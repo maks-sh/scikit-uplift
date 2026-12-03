@@ -86,4 +86,10 @@ html_theme_options = {
     'navigation_depth': 3,
 }
 
+if (
+    os.environ.get('READTHEDOCS_PROJECT') == 'scikit-uplift'
+    and os.environ.get('READTHEDOCS_VERSION_TYPE') in ('branch', 'tag')
+):
+    html_theme_options['analytics_id'] = 'G-FGKE2YFGYT'
+
 trim_footnote_reference_space = True
