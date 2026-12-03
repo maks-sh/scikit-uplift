@@ -1,3 +1,8 @@
 include *.rst
+include requirements.txt
+exclude .git_archival.txt
+prune .github
+prune docs
+prune notebooks
 recursive-include sklift/datasets/ *.rst
 include MANIFEST.in

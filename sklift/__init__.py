@@ -1,1 +1,6 @@
-__version__ = '0.5.1'
+from importlib import metadata as _metadata
+
+try:
+    __version__ = _metadata.version("scikit-uplift")
+except _metadata.PackageNotFoundError:  # Running from an uninstalled source checkout
+    __version__ = "0+unknown"

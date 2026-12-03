@@ -1,17 +1,9 @@
-import re
 import os
 import sys
 import datetime
 
-sys.path.insert(0, os.path.abspath("../"))
-
-
-def get_version():
-    current_dir = os.path.abspath(os.path.dirname(__file__))
-    root = os.path.dirname(current_dir)
-    version_file = os.path.join(root, "sklift", "__init__.py")
-    with open(version_file) as f:
-        return re.search(r'^__version__ = [\'"]([^\'"]*)[\'"]', f.read(), re.M).group(1)
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from sklift import __version__
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -37,7 +29,7 @@ author = 'Maksim Shevchenko and Contributors'
 copyright = "{}, {}".format(datetime.datetime.now().year, author)
 
 # The full version, including alpha/beta/rc tags
-release = get_version()
+release = __version__
 
 
 # -- General configuration ---------------------------------------------------

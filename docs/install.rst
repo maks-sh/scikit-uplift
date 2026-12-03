@@ -5,11 +5,11 @@ Installation
 .. _PyPI: https://pypi.org/project/scikit-uplift/
 .. _source: https://github.com/maks-sh/scikit-uplift
 
-**Install** the package by the following command from PyPI_:
+This version requires Python 3.11 or later. To install from PyPI_:
 
 .. code-block:: bash
 
-    pip install scikit-uplift
+    python -m pip install scikit-uplift
 
 Or install from source_:
 
@@ -17,4 +17,4 @@ Or install from source_:
 
     git clone https://github.com/maks-sh/scikit-uplift.git
     cd scikit-uplift
-    python setup.py install
+    python -m pip install .

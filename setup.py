@@ -1,5 +1,4 @@
 import os
-import re
 import sys
 from shutil import rmtree
 
@@ -10,7 +9,6 @@ NAME = "scikit-uplift"
 DESCRIPTION = "Classic approaches of Uplift modelling in scikit-learn style in python"
 MAINTAINER = 'Maksim Shevchenko'
 URL = "https://github.com/maks-sh/scikit-uplift"
-REQUIRES_PYTHON = ">=3.4.0"
 
 here = os.path.abspath(os.path.dirname(__file__))
 
@@ -26,12 +24,6 @@ except FileNotFoundError:
 
 # What packages are optional?
 EXTRAS = {"test": ["pytest", "pytest-cov"]}
-
-
-def get_version():
-    version_file = os.path.join(here, "sklift", "__init__.py")
-    with open(version_file, encoding="utf-8") as f:
-        return re.search(r'^__version__ = [\'"]([^\'"]*)[\'"]', f.read(), re.M).group(1)
 
 
 def get_test_requirements():
@@ -70,7 +62,7 @@ class UploadCommand(Command):
 
 setup(
     name=NAME,
-    version=get_version(),
+    use_scm_version=True,
     description=DESCRIPTION,
     long_description=LONG_DESCRIPTION,
     long_description_content_type="text/x-rst",
@@ -78,6 +70,7 @@ setup(
     url=URL,
     packages=find_packages(exclude=["tests", "docs", "images"]),
     include_package_data=True,
+    python_requires=">=3.11",
     install_requires=REQUIRED,
     extras_require=EXTRAS,
     classifiers=[
