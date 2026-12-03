@@ -698,23 +698,25 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
 
 
     df = pd.DataFrame({
-        'percentile': percentiles,
         'n_treatment': n_trmnt,
         'n_control': n_ctrl,
         'response_rate_treatment': response_rate_trmnt,
         'response_rate_control': response_rate_ctrl,
         'uplift': uplift_scores
-    })
+    }, index=pd.Index(percentiles, name='percentile'))
 
     if total:
-        response_rate_trmnt_total, variance_trmnt_total, n_trmnt_total = response_rate_by_percentile(
+        response_rate_trmnt_total, _, n_trmnt_total = response_rate_by_percentile(
             y_true, uplift, treatment, strategy=strategy, group='treatment', bins=1)
 
-        response_rate_ctrl_total, variance_ctrl_total, n_ctrl_total = response_rate_by_percentile(
+        response_rate_ctrl_total, _, n_ctrl_total = response_rate_by_percentile(
             y_true, uplift, treatment, strategy=strategy, group='control', bins=1)
 
-        df.loc[-1, :] = ['total', n_trmnt_total, n_ctrl_total, response_rate_trmnt_total,
-                         response_rate_ctrl_total, response_rate_trmnt_total - response_rate_ctrl_total]
+        df.loc['total'] = [
+            n_trmnt_total.item(), n_ctrl_total.item(),
+            response_rate_trmnt_total.item(), response_rate_ctrl_total.item(),
+            (response_rate_trmnt_total - response_rate_ctrl_total).item()
+        ]
 
     if std:
         std_treatment = np.sqrt(variance_trmnt)
@@ -730,11 +732,7 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         df.loc[:, 'std_control'] = std_control
         df.loc[:, 'std_uplift'] = std_uplift
 
-    df = df \
-        .set_index('percentile', drop=True, inplace=False) \
-        .astype({'n_treatment': 'int32', 'n_control': 'int32'})
-
-    return df
+    return df.astype({'n_treatment': 'int32', 'n_control': 'int32'})
 
 
 def treatment_balance_curve(uplift, treatment, winsize):
