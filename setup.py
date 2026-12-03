@@ -1,5 +1,4 @@
 import os
-import re
 import sys
 from shutil import rmtree
 
@@ -26,12 +25,6 @@ except FileNotFoundError:
 
 # What packages are optional?
 EXTRAS = {"test": ["pytest", "pytest-cov"]}
-
-
-def get_version():
-    version_file = os.path.join(here, "sklift", "__init__.py")
-    with open(version_file, encoding="utf-8") as f:
-        return re.search(r'^__version__ = [\'"]([^\'"]*)[\'"]', f.read(), re.M).group(1)
 
 
 def get_test_requirements():
@@ -70,7 +63,7 @@ class UploadCommand(Command):
 
 setup(
     name=NAME,
-    version=get_version(),
+    use_scm_version=True,
     description=DESCRIPTION,
     long_description=LONG_DESCRIPTION,
     long_description_content_type="text/x-rst",
