@@ -14,6 +14,25 @@ from ..models import (
 )
 
 
+@pytest.mark.parametrize("model", [
+    SoloModel(LinearRegression(), method="dummy"),
+    SoloModel(LinearRegression(), method="treatment_interaction"),
+    TwoModels(LinearRegression(), LinearRegression(), method="ddr_control"),
+    TwoModels(LinearRegression(), LinearRegression(), method="ddr_treatment"),
+])
+def test_integer_feature_names(model):
+    X = pd.DataFrame({10: [0, 1, 2, 3, 4, 5], 20: [1, 0, 1, 0, 0, 1]})
+    y = np.array([0.5, 3.0, 2.5, 4.0, 3.5, 6.0])
+    treatment = np.array([0, 1, 0, 1, 0, 1])
+    named = X.rename(columns=str)
+    expected = model.fit(named, y, treatment).predict(named)
+
+    actual = model.fit(X, y, treatment).predict(X)
+
+    np.testing.assert_allclose(actual, expected)
+    assert X.columns.tolist() == [10, 20]
+
+
 @pytest.mark.parametrize(
     "model",
     [
