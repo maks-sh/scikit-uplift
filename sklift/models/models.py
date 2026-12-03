@@ -11,7 +11,9 @@ from ..utils import check_is_binary
 
 def _stringify_integer_columns(X):
     """Normalize integer labels before adding named features for an estimator."""
-    if isinstance(X, pd.DataFrame) and X.columns.inferred_type == 'integer':
+    if not isinstance(X, pd.DataFrame):
+        return X
+    if pd.api.types.infer_dtype(np.asarray(X.columns), skipna=False) == 'integer':
         X = X.copy(deep=False)
         X.columns = X.columns.map(str)
     return X
