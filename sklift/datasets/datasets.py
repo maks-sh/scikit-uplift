@@ -8,6 +8,9 @@ from sklearn.utils import Bunch
 from tqdm.auto import tqdm
 
 
+_DATASET_RELEASES = 'https://github.com/maks-sh/scikit-uplift-data/releases/download'
+
+
 def get_data_dir():
     """Return the path of the scikit-uplift data dir.
 
@@ -179,7 +182,7 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
     """
     lenta_metadata = {
         'desc': 'Lenta dataset',
-        'url': 'https://sklift.s3.eu-west-2.amazonaws.com/lenta_dataset.csv.gz',
+        'url': f'{_DATASET_RELEASES}/lenta-v1/lenta_dataset.csv.gz',
         'hash': '6ab28ff0989ed8b8647f530e2e86452f'
     }
 
@@ -437,13 +440,13 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
     if percent10:
         criteo_metadata = {
             'desc': 'Criteo dataset (10 percent)',
-            'url': 'https://criteo-bucket.s3.eu-central-1.amazonaws.com/criteo10.csv.gz',
+            'url': f'{_DATASET_RELEASES}/criteo-v1/criteo10.csv.gz',
             'hash': 'fe159bcee2cea57548e48eb2d7d5d00c'
         }
     else:
         criteo_metadata = {
             'desc': 'Criteo dataset',
-            'url': 'https://criteo-bucket.s3.eu-central-1.amazonaws.com/criteo.csv.gz',
+            'url': f'{_DATASET_RELEASES}/criteo-v1/criteo.csv.gz',
             'hash': 'd2236769ef69e9be52556110102911ec'
         }
 
@@ -555,7 +558,7 @@ def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, downlo
 
     hillstrom_metadata = {
         'desc': 'Hillstrom dataset',
-        'url': 'https://hillstorm1.s3.us-east-2.amazonaws.com/hillstorm_no_indices.csv.gz',
+        'url': f'{_DATASET_RELEASES}/hillstrom-v1/hillstorm_no_indices.csv.gz',
         'hash': 'a68a81291f53a14f4e29002629803ba3'
     }
  
@@ -649,7 +652,7 @@ def fetch_megafon(data_home=None, dest_subdir=None, download_if_missing=True,
     """
     megafon_metadata = {
         'desc': 'Megafon dataset',
-        'url': 'https://sklift.s3.eu-west-2.amazonaws.com/megafon_dataset.csv.gz',
+        'url': f'{_DATASET_RELEASES}/megafon-v1/megafon_dataset.csv.gz',
         'hash': 'ee8d45a343d4d2cf90bb756c93959ecd'
     }
 
