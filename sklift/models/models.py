@@ -9,6 +9,16 @@ from sklearn.utils.validation import check_consistent_length
 from ..utils import check_is_binary
 
 
+def _stringify_integer_columns(X):
+    """Normalize integer labels before adding named features for an estimator."""
+    if not isinstance(X, pd.DataFrame):
+        return X
+    if pd.api.types.infer_dtype(np.asarray(X.columns), skipna=False) == 'integer':
+        X = X.copy(deep=False)
+        X.columns = X.columns.map(str)
+    return X
+
+
 class SoloModel(BaseEstimator):
     """aka Treatment Dummy approach, or Single model approach, or S-Learner.
 
@@ -101,6 +111,7 @@ class SoloModel(BaseEstimator):
         if len(treatment_values) != 2:
             raise ValueError("Expected only two unique values in treatment vector, got %s" % len(treatment_values))
 
+        X = _stringify_integer_columns(X)
         if self.method == 'dummy':
             if isinstance(X, np.ndarray):
                 X_mod = np.column_stack((X, treatment))
@@ -140,6 +151,7 @@ class SoloModel(BaseEstimator):
             array (shape (n_samples,)): uplift
         """
 
+        X = _stringify_integer_columns(X)
         if self.method == 'dummy':
             if isinstance(X, np.ndarray):
                 X_mod_trmnt = np.column_stack((X, np.ones(X.shape[0])))
@@ -558,7 +570,7 @@ class TwoModels(BaseEstimator):
             if isinstance(X_trmnt, np.ndarray):
                 X_trmnt_mod = np.column_stack((X_trmnt, ddr_control))
             elif isinstance(X_trmnt, pd.DataFrame):
-                X_trmnt_mod = X_trmnt.assign(ddr_control=ddr_control)
+                X_trmnt_mod = _stringify_integer_columns(X_trmnt).assign(ddr_control=ddr_control)
             else:
                 raise TypeError("Expected numpy.ndarray or pandas.DataFrame, got %s" % type(X_trmnt))
 
@@ -578,7 +590,7 @@ class TwoModels(BaseEstimator):
             if isinstance(X_ctrl, np.ndarray):
                 X_ctrl_mod = np.column_stack((X_ctrl, ddr_treatment))
             elif isinstance(X_trmnt, pd.DataFrame):
-                X_ctrl_mod = X_ctrl.assign(ddr_treatment=ddr_treatment)
+                X_ctrl_mod = _stringify_integer_columns(X_ctrl).assign(ddr_treatment=ddr_treatment)
             else:
                 raise TypeError("Expected numpy.ndarray or pandas.DataFrame, got %s" % type(X_ctrl))
 
@@ -608,7 +620,7 @@ class TwoModels(BaseEstimator):
             if isinstance(X, np.ndarray):
                 X_mod = np.column_stack((X, self.ctrl_preds_))
             elif isinstance(X, pd.DataFrame):
-                X_mod = X.assign(ddr_control=self.ctrl_preds_)
+                X_mod = _stringify_integer_columns(X).assign(ddr_control=self.ctrl_preds_)
             else:
                 raise TypeError("Expected numpy.ndarray or pandas.DataFrame, got %s" % type(X))
 
@@ -626,7 +638,7 @@ class TwoModels(BaseEstimator):
             if isinstance(X, np.ndarray):
                 X_mod = np.column_stack((X, self.trmnt_preds_))
             elif isinstance(X, pd.DataFrame):
-                X_mod = X.assign(ddr_treatment=self.trmnt_preds_)
+                X_mod = _stringify_integer_columns(X).assign(ddr_treatment=self.trmnt_preds_)
             else:
                 raise TypeError("Expected numpy.ndarray or pandas.DataFrame, got %s" % type(X))
 

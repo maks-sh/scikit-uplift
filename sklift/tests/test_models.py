@@ -14,6 +14,53 @@ from ..models import (
 )
 
 
+@pytest.mark.parametrize("model", [
+    SoloModel(LinearRegression(), method="dummy"),
+    SoloModel(LinearRegression(), method="treatment_interaction"),
+    TwoModels(LinearRegression(), LinearRegression(), method="ddr_control"),
+    TwoModels(LinearRegression(), LinearRegression(), method="ddr_treatment"),
+])
+@pytest.mark.parametrize("columns", [pd.Index([10, 20]), pd.CategoricalIndex([10, 20])])
+def test_integer_feature_names(model, columns):
+    X = pd.DataFrame({10: [0, 1, 2, 3, 4, 5], 20: [1, 0, 1, 0, 0, 1]}, columns=columns)
+    y = np.array([0.5, 3.0, 2.5, 4.0, 3.5, 6.0])
+    treatment = np.array([0, 1, 0, 1, 0, 1])
+    named = X.rename(columns=str)
+    expected = model.fit(named, y, treatment).predict(named)
+
+    actual = model.fit(X, y, treatment).predict(X)
+
+    np.testing.assert_allclose(actual, expected)
+    pd.testing.assert_index_equal(X.columns, columns)
+
+
+@pytest.mark.parametrize("columns", [
+    pd.MultiIndex.from_tuples([("group", "x"), ("group", "z")]),
+    pd.Index([1, "1"]),
+])
+@pytest.mark.parametrize("method", ["treatment_interaction", "ddr_control"])
+def test_estimator_can_select_original_column_labels(columns, method):
+    X = pd.DataFrame([[0, 0], [1, 0], [0, 1]] * 2, columns=columns)
+    y = np.array([0., 0., 0., 0., 1., 10.])
+    treatment = np.array([0, 0, 0, 1, 1, 1])
+
+    class LabelSelectingRegressor(LinearRegression):
+        def fit(self, X, y):
+            return super().fit(X.loc[:, columns].to_numpy(), y)
+
+        def predict(self, X):
+            return super().predict(X.loc[:, columns].to_numpy())
+
+    if method == "ddr_control":
+        model = TwoModels(LabelSelectingRegressor(), LabelSelectingRegressor(), method=method)
+    else:
+        model = SoloModel(LabelSelectingRegressor(), method=method)
+
+    model.fit(X, y, treatment)
+
+    np.testing.assert_allclose(model.predict(X.iloc[:, ::-1]), model.predict(X))
+
+
 @pytest.mark.parametrize(
     "model",
     [
