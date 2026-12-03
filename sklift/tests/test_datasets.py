@@ -12,6 +12,9 @@ from ..datasets import (
 
 
 fetch_criteo10 = partial(fetch_criteo, percent10=True)
+skip_unavailable_dataset = pytest.mark.skip(
+    reason="Criteo 10%, Lenta and Megafon downloads are temporarily unavailable"
+)
 
 @pytest.fixture(scope="session", autouse=True)
 def clear():
@@ -26,6 +29,7 @@ def lenta_dataset() -> dict:
     return data
 
 
+@skip_unavailable_dataset
 def test_fetch_lenta(lenta_dataset):
     data = fetch_lenta()
     assert isinstance(data, sklearn.utils.Bunch)
@@ -60,6 +64,7 @@ def criteo10_dataset() -> dict:
     return data
 
 
+@skip_unavailable_dataset
 @pytest.mark.parametrize(
     'target_col, target_shape',
     [('visit', (1397960,)),
@@ -130,6 +135,7 @@ def megafon_dataset() -> dict:
     return data
 
 
+@skip_unavailable_dataset
 def test_fetch_megafon(megafon_dataset):
     data = fetch_megafon()
     assert isinstance(data, sklearn.utils.Bunch)
@@ -147,7 +153,12 @@ def check_return_X_y_t(bunch, dataset_func):
     assert X_y_t_tuple[2].shape == bunch.treatment.shape
 
 
-@pytest.mark.parametrize("fetch_func", [fetch_hillstrom, fetch_criteo10, fetch_lenta, fetch_megafon])
+@pytest.mark.parametrize("fetch_func", [
+    fetch_hillstrom,
+    pytest.param(fetch_criteo10, marks=skip_unavailable_dataset),
+    pytest.param(fetch_lenta, marks=skip_unavailable_dataset),
+    pytest.param(fetch_megafon, marks=skip_unavailable_dataset),
+])
 def test_return_X_y_t(fetch_func):
     data = fetch_func()
     check_return_X_y_t(data, fetch_func)
