@@ -65,6 +65,9 @@ A `vMAJOR.MINOR.PATCH` tag starts the test suite, documentation build, and packa
 Once the checks pass, GitHub Actions uploads the checked wheel and source distribution to PyPI.
 Pull requests changing the packaging or release workflow also build and check the distributions.
 
+After tagging a release, merge `master` back into `dev` using **Create a merge commit**.
+This keeps the release tag in the history of `dev` so development builds use the new version.
+
 ### Styleguides
 
 #### Python
