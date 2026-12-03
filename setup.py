@@ -9,7 +9,6 @@ NAME = "scikit-uplift"
 DESCRIPTION = "Classic approaches of Uplift modelling in scikit-learn style in python"
 MAINTAINER = 'Maksim Shevchenko'
 URL = "https://github.com/maks-sh/scikit-uplift"
-REQUIRES_PYTHON = ">=3.4.0"
 
 here = os.path.abspath(os.path.dirname(__file__))
 
@@ -71,6 +70,7 @@ setup(
     url=URL,
     packages=find_packages(exclude=["tests", "docs", "images"]),
     include_package_data=True,
+    python_requires=">=3.11",
     install_requires=REQUIRED,
     extras_require=EXTRAS,
     classifiers=[

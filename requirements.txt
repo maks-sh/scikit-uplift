@@ -4,4 +4,3 @@ pandas
 matplotlib
 requests
 tqdm
-importlib-metadata; python_version < "3.8"

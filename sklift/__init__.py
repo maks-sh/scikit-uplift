@@ -1,7 +1,4 @@
-try:
-    from importlib import metadata as _metadata
-except ImportError:  # Python < 3.8
-    import importlib_metadata as _metadata
+from importlib import metadata as _metadata
 
 try:
     __version__ = _metadata.version("scikit-uplift")

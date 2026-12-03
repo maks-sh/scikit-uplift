@@ -25,7 +25,7 @@ Steps to reproduce the behavior:
 
  - scikit-uplift version (e.g., 0.1.2):
  - scikit-learn version (e.g., 0.22.2):
- - Python version (e.g., 3.7):
+ - Python version (e.g., 3.11):
  - OS (e.g., Linux):
  - Any other relevant information:
 
