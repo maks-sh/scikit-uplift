@@ -33,6 +33,33 @@ def test_integer_feature_names(model):
     assert X.columns.tolist() == [10, 20]
 
 
+@pytest.mark.parametrize("columns", [
+    pd.MultiIndex.from_tuples([("group", "x"), ("group", "z")]),
+    pd.Index([1, "1"]),
+])
+@pytest.mark.parametrize("method", ["treatment_interaction", "ddr_control"])
+def test_estimator_can_select_original_column_labels(columns, method):
+    X = pd.DataFrame([[0, 0], [1, 0], [0, 1]] * 2, columns=columns)
+    y = np.array([0., 0., 0., 0., 1., 10.])
+    treatment = np.array([0, 0, 0, 1, 1, 1])
+
+    class LabelSelectingRegressor(LinearRegression):
+        def fit(self, X, y):
+            return super().fit(X.loc[:, columns].to_numpy(), y)
+
+        def predict(self, X):
+            return super().predict(X.loc[:, columns].to_numpy())
+
+    if method == "ddr_control":
+        model = TwoModels(LabelSelectingRegressor(), LabelSelectingRegressor(), method=method)
+    else:
+        model = SoloModel(LabelSelectingRegressor(), method=method)
+
+    model.fit(X, y, treatment)
+
+    np.testing.assert_allclose(model.predict(X.iloc[:, ::-1]), model.predict(X))
+
+
 @pytest.mark.parametrize(
     "model",
     [
