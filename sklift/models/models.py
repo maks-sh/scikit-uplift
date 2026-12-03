@@ -268,6 +268,7 @@ class ClassTransformation(BaseEstimator):
         if estimator_fit_params is None:
             estimator_fit_params = {}
         self.estimator.fit(X, y_mod, **estimator_fit_params)
+        self.is_fitted_ = True
         return self
 
     def predict(self, X):
