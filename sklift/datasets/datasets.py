@@ -10,6 +10,13 @@ from tqdm.auto import tqdm
 
 _DATASET_RELEASES = 'https://github.com/maks-sh/scikit-uplift-data/releases/download'
 
+# The original cache and x5-v1 use different gzip encodings for train and purchases.
+_X5_MD5 = {
+    'uplift_train.csv.gz': {'2720bbb659daa9e0989b2777b6a42d19', '1e8cc349ec573a25a3ae476938dc6c74'},
+    'clients.csv.gz': {'b9cdeb2806b732771de03e819b3354c5'},
+    'purchases.csv.gz': {'48d2de13428e24e8b61d66fef02957a8', '9930b62febb9b321b35d6dabc06d5bb1'},
+}
+
 
 def get_data_dir():
     """Return the path of the scikit-uplift data dir.
@@ -104,8 +111,7 @@ def _get_file_hash(path):
             path (str): The path to file
     """
     with open(path, 'rb') as file_to_check:
-        data = file_to_check.read()    
-        return hashlib.md5(data).hexdigest()
+        return hashlib.file_digest(file_to_check, 'md5').hexdigest()
 
 
 def clear_data_dir(path=None):
@@ -282,28 +288,16 @@ def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
 
         :func:`.fetch_megafon`: Load and return the MegaFon Uplift Competition dataset (classification).
     """
-    x5_metadata = {
-        'desc_train': 'Part 1: X5 train',
-        'desc_clients': 'Part 2: X5 clients',
-        'desc_purchases': 'Part 3: X5 purchases',
-        'url_train': 'https://sklift.s3.eu-west-2.amazonaws.com/uplift_train.csv.gz',
-        'url_clients': 'https://sklift.s3.eu-west-2.amazonaws.com/clients.csv.gz',
-        'url_purchases': 'https://sklift.s3.eu-west-2.amazonaws.com/purchases.csv.gz',
-        'hash_train': '2720bbb659daa9e0989b2777b6a42d19',
-        'hash_clients': 'b9cdeb2806b732771de03e819b3354c5',
-        'hash_purchases': '48d2de13428e24e8b61d66fef02957a8'
-    }
-    file_train = x5_metadata['url_train'].split('/')[-1]
-    csv_train_path = _get_data(data_home=data_home, url=x5_metadata['url_train'], dest_subdir=dest_subdir,
-                               dest_filename=file_train,
-                               download_if_missing=download_if_missing,
-                               desc=x5_metadata['desc_train'])
+    def load_csv(filename, desc):
+        path = _get_data(data_home=data_home, url=f'{_DATASET_RELEASES}/x5-v1/{filename}',
+                         dest_subdir=dest_subdir, dest_filename=filename,
+                         download_if_missing=download_if_missing, desc=desc)
+        if _get_file_hash(path) not in _X5_MD5[filename]:
+            raise ValueError(f"The {filename} file is broken, please clean the directory "
+                             f"with the clear_data_dir() function, and run the function again")
+        return pd.read_csv(path)
 
-    if _get_file_hash(csv_train_path) != x5_metadata['hash_train']:
-        raise ValueError(f"The {file_train} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
-
-    train = pd.read_csv(csv_train_path)
+    train = load_csv('uplift_train.csv.gz', 'Part 1: X5 train')
     train_features = list(train.columns)
 
     target_col = 'target'
@@ -313,30 +307,10 @@ def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
 
     train = train.drop([target_col, treatment_col], axis=1)
 
-    file_clients = x5_metadata['url_clients'].split('/')[-1]
-    csv_clients_path = _get_data(data_home=data_home, url=x5_metadata['url_clients'], dest_subdir=dest_subdir,
-                                 dest_filename=file_clients,
-                                 download_if_missing=download_if_missing,
-                                 desc=x5_metadata['desc_clients'])
-
-    if _get_file_hash(csv_clients_path) != x5_metadata['hash_clients']:
-        raise ValueError(f"The {file_clients} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
-
-    clients = pd.read_csv(csv_clients_path)
+    clients = load_csv('clients.csv.gz', 'Part 2: X5 clients')
     clients_features = list(clients.columns)
 
-    file_purchases = x5_metadata['url_purchases'].split('/')[-1]
-    csv_purchases_path = _get_data(data_home=data_home, url=x5_metadata['url_purchases'], dest_subdir=dest_subdir,
-                                   dest_filename=file_purchases,
-                                   download_if_missing=download_if_missing,
-                                   desc=x5_metadata['desc_purchases'])
-
-    if _get_file_hash(csv_purchases_path) != x5_metadata['hash_purchases']:
-        raise ValueError(f"The {file_purchases} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
-             
-    purchases = pd.read_csv(csv_purchases_path)
+    purchases = load_csv('purchases.csv.gz', 'Part 3: X5 purchases')
     purchases_features = list(purchases.columns)
 
     data = Bunch(clients=clients, train=train, purchases=purchases)

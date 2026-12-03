@@ -1,8 +1,12 @@
+import gzip
+import hashlib
+from functools import partial
+from pathlib import Path
+
 import pytest
 import sklearn
 
-from functools import partial
-
+from ..datasets import datasets as dataset_loaders
 from ..datasets import (
     fetch_lenta, fetch_x5,
     fetch_criteo, fetch_hillstrom,
@@ -34,15 +38,63 @@ def test_fetch_lenta(lenta_dataset, data_home):
     assert data.treatment.shape == lenta_dataset['treatment.shape']
 
 
-@pytest.mark.skip(reason="X5 RetailHero archives are not available yet")
-def test_fetch_x5(data_home):
-    data = fetch_x5(data_home=data_home)
+@pytest.fixture
+def x5_archives():
+    return {
+        'uplift_train.csv.gz': gzip.compress(b'client_id,treatment_flg,target\n12,1,0\n', mtime=0),
+        'clients.csv.gz': gzip.compress(b'client_id,age\n12,38\n', mtime=0),
+        'purchases.csv.gz': gzip.compress(b'client_id,product_id\n12,75\n12,81\n', mtime=0),
+    }
+
+
+def test_fetch_x5_download(tmp_path, monkeypatch, x5_archives):
+    base_url = 'https://github.com/maks-sh/scikit-uplift-data/releases/download/x5-v1'
+    requested = []
+
+    def download(url, dest_path, *args):
+        filename = Path(dest_path).name
+        assert url == f'{base_url}/{filename}'
+        Path(dest_path).write_bytes(x5_archives[filename])
+        requested.append(filename)
+
+    monkeypatch.setattr(dataset_loaders, '_download', download)
+    for filename, content in x5_archives.items():
+        monkeypatch.setitem(dataset_loaders._X5_MD5, filename, {hashlib.md5(content).hexdigest()})
+
+    data = fetch_x5(data_home=tmp_path, dest_subdir='retailhero')
+    assert sorted(requested) == sorted(x5_archives)
     assert isinstance(data, sklearn.utils.Bunch)
     assert set(data.keys()) == {'data', 'target', 'treatment', 'DESCR', 'feature_names', 'target_name', 'treatment_name'}
     assert set(data.data.keys()) == {'clients', 'train', 'purchases'}
-    assert data.data.clients.shape == (400162, 5)
-    assert data.data.train.shape == (200039, 1)
-    assert data.target.shape == data.treatment.shape == (200039,)
+    assert data.data.train.columns.tolist() == ['client_id']
+    assert data.data.clients.age.tolist() == [38]
+    assert data.data.purchases.product_id.tolist() == [75, 81]
+    assert data.target.tolist() == [0]
+    assert data.treatment.tolist() == [1]
+
+    cache = tmp_path / 'retailhero'
+    for filename, content in x5_archives.items():
+        (cache / filename).write_bytes(content + b'corruption')
+        with pytest.raises(ValueError, match=filename):
+            fetch_x5(data_home=cache, download_if_missing=False)
+        (cache / filename).write_bytes(content)
+
+
+@pytest.mark.parametrize('train_md5, purchases_md5', [
+    ('2720bbb659daa9e0989b2777b6a42d19', '48d2de13428e24e8b61d66fef02957a8'),
+    ('1e8cc349ec573a25a3ae476938dc6c74', '9930b62febb9b321b35d6dabc06d5bb1'),
+], ids=['original', 'x5-v1'])
+def test_fetch_x5_cached_checksums(tmp_path, monkeypatch, x5_archives, train_md5, purchases_md5):
+    for filename, content in x5_archives.items():
+        (tmp_path / filename).write_bytes(content)
+
+    # Supply known archive digests while parsing the small CSV fixtures.
+    digests = {'uplift_train.csv.gz': train_md5, 'clients.csv.gz': 'b9cdeb2806b732771de03e819b3354c5',
+               'purchases.csv.gz': purchases_md5}
+    monkeypatch.setattr(dataset_loaders, '_get_file_hash', lambda path: digests[Path(path).name])
+    monkeypatch.setattr(dataset_loaders, '_download', lambda *args: pytest.fail("unexpected download"))
+    result = fetch_x5(data_home=tmp_path, download_if_missing=False)
+    assert result.data.purchases.shape == (2, 2)
 
 
 @pytest.fixture
