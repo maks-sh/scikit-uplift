@@ -20,7 +20,7 @@
 ### Models
 
 * 🔨 `ClassTransformationReg.fit` now accepts lists and tuples for the target and treatment labels. [#227](https://github.com/maks-sh/scikit-uplift/pull/227) by [@ktz03](https://github.com/ktz03).
-* ❗️ `ClassTransformationReg.fit` raises `ValueError` when pandas inputs have different row labels or a different row order. Align their indexes before fitting. Lists and NumPy arrays are matched by position.
+* ❗️ `ClassTransformationReg.fit` raises `ValueError` when pandas inputs have different row labels or a different row order. Align their indexes before fitting. Lists and NumPy arrays are matched by position. [#241](https://github.com/maks-sh/scikit-uplift/pull/241).
 * 🔨 `SoloModel` and the dependent variants of `TwoModels` now handle pandas DataFrames with integer column names when they add a feature. [#230](https://github.com/maks-sh/scikit-uplift/pull/230).
 * 🔨 Scikit-learn pipelines now recognize a fitted `ClassTransformation` model. [#232](https://github.com/maks-sh/scikit-uplift/pull/232).
 * 🔨 Wildcard imports from `sklift.models` now work. [#211](https://github.com/maks-sh/scikit-uplift/pull/211) by [@MikeMACintosh](https://github.com/MikeMACintosh).
