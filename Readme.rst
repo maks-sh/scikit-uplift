@@ -1,12 +1,16 @@
 .. -*- mode: rst -*-
 
-|Python3|_ |PyPi|_ |Docs|_ |License|_
+|Python3|_ |PyPi|_ |Downloads|_ |Docs|_ |License|_
 
-.. |Python3| image:: https://img.shields.io/badge/python-3-blue.svg
+.. |Python3| image:: https://img.shields.io/badge/python-3.11%2B-blue.svg
 .. _Python3: https://badge.fury.io/py/scikit-uplift
 
 .. |PyPi| image:: https://badge.fury.io/py/scikit-uplift.svg
 .. _PyPi: https://badge.fury.io/py/scikit-uplift
+
+.. |Downloads| image:: https://api.pepy.tech/badge/scikit-uplift
+   :alt: Total PyPI downloads
+.. _Downloads: https://pepy.tech/projects/scikit-uplift
 
 .. |Docs| image:: https://readthedocs.org/projects/scikit-uplift/badge/?version=latest
 .. _Docs: https://www.uplift-modeling.com/en/latest/
@@ -77,11 +81,11 @@ Why sklift
 Installation
 -------------
 
-**Install** the package by the following command from PyPI:
+This version requires Python 3.11 or later. To install from PyPI:
 
 .. code-block:: bash
 
-    pip install scikit-uplift
+    python -m pip install scikit-uplift
 
 Or install from source:
 
@@ -89,7 +93,7 @@ Or install from source:
 
     git clone https://github.com/maks-sh/scikit-uplift.git
     cd scikit-uplift
-    python setup.py install
+    python -m pip install .
 
 Documentation
 --------------

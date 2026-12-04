@@ -409,7 +409,6 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
         :func:`.qini_auc_score`: Compute normalized Area Under the Qini Curve from prediction scores.
     """
 
-    # TODO: checker all groups is not empty
     check_consistent_length(y_true, uplift, treatment)
     check_is_binary(treatment)
     check_is_binary(y_true)
@@ -444,9 +443,19 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
         else:
             n_size = k
 
-        # ToDo: _checker_ there are observations among two groups among first k
-        score_ctrl = y_true[order][:n_size][treatment[order][:n_size] == 0].mean()
-        score_trmnt = y_true[order][:n_size][treatment[order][:n_size] == 1].mean()
+        y_top_k = y_true[order][:n_size]
+        treatment_top_k = treatment[order][:n_size]
+
+        ctrl_mask = treatment_top_k == 0
+        trmnt_mask = treatment_top_k == 1
+        if ctrl_mask.sum() == 0 or trmnt_mask.sum() == 0:
+            raise ValueError(
+                f'With strategy={strategy} and k={k}, there are no observations from one of the groups '
+                'in the selected top-k sample. Try another k or use strategy="by_group".'
+            )
+
+        score_ctrl = y_top_k[ctrl_mask].mean()
+        score_trmnt = y_top_k[trmnt_mask].mean()
 
     else:  # strategy == 'by_group':
         if k_type == 'f':
@@ -465,7 +474,7 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
         if n_trmnt > n_samples_trmnt:
             raise ValueError(f'With k={k}, the number of the first k observations'
                              ' bigger than the number of samples'
-                             f'in the treatment group: {n_samples_ctrl}'
+                             f'in the treatment group: {n_samples_trmnt}'
                              )
 
         score_ctrl = y_true[order][treatment[order] == 0][:n_ctrl].mean()
@@ -698,23 +707,25 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
 
 
     df = pd.DataFrame({
-        'percentile': percentiles,
         'n_treatment': n_trmnt,
         'n_control': n_ctrl,
         'response_rate_treatment': response_rate_trmnt,
         'response_rate_control': response_rate_ctrl,
         'uplift': uplift_scores
-    })
+    }, index=pd.Index(percentiles, name='percentile'))
 
     if total:
-        response_rate_trmnt_total, variance_trmnt_total, n_trmnt_total = response_rate_by_percentile(
+        response_rate_trmnt_total, _, n_trmnt_total = response_rate_by_percentile(
             y_true, uplift, treatment, strategy=strategy, group='treatment', bins=1)
 
-        response_rate_ctrl_total, variance_ctrl_total, n_ctrl_total = response_rate_by_percentile(
+        response_rate_ctrl_total, _, n_ctrl_total = response_rate_by_percentile(
             y_true, uplift, treatment, strategy=strategy, group='control', bins=1)
 
-        df.loc[-1, :] = ['total', n_trmnt_total, n_ctrl_total, response_rate_trmnt_total,
-                         response_rate_ctrl_total, response_rate_trmnt_total - response_rate_ctrl_total]
+        df.loc['total'] = [
+            n_trmnt_total.item(), n_ctrl_total.item(),
+            response_rate_trmnt_total.item(), response_rate_ctrl_total.item(),
+            (response_rate_trmnt_total - response_rate_ctrl_total).item()
+        ]
 
     if std:
         std_treatment = np.sqrt(variance_trmnt)
@@ -730,11 +741,7 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         df.loc[:, 'std_control'] = std_control
         df.loc[:, 'std_uplift'] = std_uplift
 
-    df = df \
-        .set_index('percentile', drop=True, inplace=False) \
-        .astype({'n_treatment': 'int32', 'n_control': 'int32'})
-
-    return df
+    return df.astype({'n_treatment': 'int32', 'n_control': 'int32'})
 
 
 def treatment_balance_curve(uplift, treatment, winsize):

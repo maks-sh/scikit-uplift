@@ -1,17 +1,9 @@
-import re
 import os
 import sys
 import datetime
 
-sys.path.insert(0, os.path.abspath("../"))
-
-
-def get_version():
-    current_dir = os.path.abspath(os.path.dirname(__file__))
-    root = os.path.dirname(current_dir)
-    version_file = os.path.join(root, "sklift", "__init__.py")
-    with open(version_file) as f:
-        return re.search(r'^__version__ = [\'"]([^\'"]*)[\'"]', f.read(), re.M).group(1)
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from sklift import __version__
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -37,7 +29,7 @@ author = 'Maksim Shevchenko and Contributors'
 copyright = "{}, {}".format(datetime.datetime.now().year, author)
 
 # The full version, including alpha/beta/rc tags
-release = get_version()
+release = __version__
 
 
 # -- General configuration ---------------------------------------------------
@@ -75,6 +67,7 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'Readme.rst']
 # a list of builtin themes.
 #
 html_theme = 'sphinx_rtd_theme'
+html_baseurl = os.environ.get('READTHEDOCS_CANONICAL_URL', '')
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
@@ -92,5 +85,11 @@ html_show_sourcelink = False
 html_theme_options = {
     'navigation_depth': 3,
 }
+
+if (
+    os.environ.get('READTHEDOCS_PROJECT') == 'scikit-uplift'
+    and os.environ.get('READTHEDOCS_VERSION_TYPE') in ('branch', 'tag')
+):
+    html_theme_options['analytics_id'] = 'G-FGKE2YFGYT'
 
 trim_footnote_reference_space = True

@@ -34,6 +34,8 @@ It can be proved that the conditional expectation of the transformed target :mat
 
 .. hint::
     In sklift this approach corresponds to the :class:`.ClassTransformationReg` class.
+    Each row of ``X``, ``y`` and ``treatment`` must describe the same observation.
+    If two or more inputs are pandas objects, give them the same row labels in the same order.
 
 References
 ==========
