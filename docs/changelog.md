@@ -10,27 +10,30 @@
 
 ## Version 0.6.0
 
-* ❗️ **Python 3.11 or newer is required.** If your project still uses an older Python version, keep scikit-uplift pinned to `0.5.1` until you upgrade Python. [#234](https://github.com/maks-sh/scikit-uplift/pull/234)
+* ❗️ **Python 3.11 or newer is required.** If your project still uses an older Python version, keep scikit-uplift pinned to `0.5.1` until you upgrade Python. [#234](https://github.com/maks-sh/scikit-uplift/pull/234) by [@maks-sh](https://github.com/maks-sh).
+* 📝 The package metadata now lists the MIT license. [#206](https://github.com/maks-sh/scikit-uplift/pull/206) by [@WilliamRoyNelson](https://github.com/WilliamRoyNelson).
 
 ### Datasets
 
-* 🔨 The Hillstrom, Lenta, MegaFon, Criteo and X5 RetailHero loaders now download data from GitHub Releases. Both the full and 10% Criteo datasets are available. `fetch_x5` also accepts the original cached archives, so you can reuse them offline. [#235](https://github.com/maks-sh/scikit-uplift/pull/235)
+* 🔨 The Hillstrom, Lenta, MegaFon, Criteo and X5 RetailHero loaders now download data from GitHub Releases. Both the full and 10% Criteo datasets are available. `fetch_x5` also accepts the original cached archives, so you can reuse them offline. [#235](https://github.com/maks-sh/scikit-uplift/pull/235) by [@maks-sh](https://github.com/maks-sh).
 
 ### Models
 
-* 🔨 `ClassTransformationReg.fit` now accepts lists and tuples for the target and treatment labels. It also handles pandas Series with different indexes. [#227](https://github.com/maks-sh/scikit-uplift/pull/227)
-* 🔨 `SoloModel` and the dependent variants of `TwoModels` now handle pandas DataFrames with integer column names when they add a feature. [#230](https://github.com/maks-sh/scikit-uplift/pull/230)
-* 🔨 Scikit-learn pipelines now recognize a fitted `ClassTransformation` model. Wildcard imports from `sklift.models` also work again. [#232](https://github.com/maks-sh/scikit-uplift/pull/232) · [#211](https://github.com/maks-sh/scikit-uplift/pull/211)
+* 🔨 `ClassTransformationReg.fit` now accepts lists and tuples for the target and treatment labels. It also handles pandas Series with different indexes. [#227](https://github.com/maks-sh/scikit-uplift/pull/227) by [@ktz03](https://github.com/ktz03).
+* 🔨 `SoloModel` and the dependent variants of `TwoModels` now handle pandas DataFrames with integer column names when they add a feature. [#230](https://github.com/maks-sh/scikit-uplift/pull/230) by [@maks-sh](https://github.com/maks-sh).
+* 🔨 Scikit-learn pipelines now recognize a fitted `ClassTransformation` model. [#232](https://github.com/maks-sh/scikit-uplift/pull/232) by [@maks-sh](https://github.com/maks-sh).
+* 🔨 Wildcard imports from `sklift.models` now work. [#211](https://github.com/maks-sh/scikit-uplift/pull/211) by [@MikeMACintosh](https://github.com/MikeMACintosh).
 
 ### Metrics and plots
 
-* 🔨 With `strategy="overall"`, `uplift_at_k` now raises a `ValueError` when the top-k sample contains only one group. Use a larger `k` or choose `strategy="by_group"`. With `"by_group"`, the error for an oversized `k` now reports the correct treatment group size. [#226](https://github.com/maks-sh/scikit-uplift/pull/226) · [#228](https://github.com/maks-sh/scikit-uplift/pull/228)
-* 🔨 `uplift_by_percentile(..., total=True)` now returns scalar values in the total row. [#232](https://github.com/maks-sh/scikit-uplift/pull/232)
-* 🔨 You can import `sklift.viz` and use its plotting functions with scikit-learn versions that removed the private Matplotlib helper. [#214](https://github.com/maks-sh/scikit-uplift/pull/214)
+* 🔨 With `strategy="overall"`, `uplift_at_k` now raises a `ValueError` when the top-k sample contains only one group. Use a larger `k` or choose `strategy="by_group"`. [#226](https://github.com/maks-sh/scikit-uplift/pull/226) by [@RiukaRin](https://github.com/RiukaRin).
+* 🔨 With `strategy="by_group"`, the error for an oversized `k` in `uplift_at_k` now reports the correct treatment group size. [#228](https://github.com/maks-sh/scikit-uplift/pull/228) by [@Ellie-q](https://github.com/Ellie-q).
+* 🔨 `uplift_by_percentile(..., total=True)` now returns scalar values in the total row. [#232](https://github.com/maks-sh/scikit-uplift/pull/232) by [@maks-sh](https://github.com/maks-sh).
+* 🔨 You can import `sklift.viz` and use its plotting functions with scikit-learn versions that removed the private Matplotlib helper. [#214](https://github.com/maks-sh/scikit-uplift/pull/214) by [@RozeQz](https://github.com/RozeQz).
 
 ### Tutorials
 
-* 📝 The example notebooks now work with updated dependencies. In the advanced metrics tutorial, the two models now share one random line and one perfect curve on the Qini plot. [#236](https://github.com/maks-sh/scikit-uplift/pull/236)
+* 📝 The example notebooks now work with updated dependencies. In the advanced metrics tutorial, the two models now share one random line and one perfect curve on the Qini plot. [#236](https://github.com/maks-sh/scikit-uplift/pull/236) by [@maks-sh](https://github.com/maks-sh).
 
 ## Version 0.5.1
 
