@@ -354,7 +354,32 @@ def test_weighted_average_uplift_errors(strategy, bins):
 	y_true, uplift, treatment = make_predictions(binary=True)
 	with pytest.raises(ValueError):
 		weighted_average_uplift(y_true, uplift, treatment, strategy=strategy, bins=bins)
-    
+
+
+@pytest.mark.parametrize(
+    "treatment, strategy, bins, message",
+    [
+        ([1, 1, 1, 0, 1, 0], 'overall', 2, 'Bin 1 of 2 has no control observations. Try fewer bins.'),
+        ([0, 0, 0, 1, 0, 1], 'overall', 2, 'Bin 1 of 2 has no treatment observations. Try fewer bins.'),
+        ([1, 1, 1, 1, 0, 0], 'by_group', 3, 'Bin 3 of 3 has no control observations. Try fewer bins.'),
+        ([0, 0, 0, 0, 1, 1], 'by_group', 3, 'Bin 3 of 3 has no treatment observations. Try fewer bins.'),
+    ]
+)
+def test_weighted_average_uplift_empty_group_in_bin_error(treatment, strategy, bins, message):
+    y_true = [1, 0, 1, 0, 1, 0]
+    uplift = [6, 5, 4, 3, 2, 1]
+
+    with pytest.raises(ValueError, match=message):
+        weighted_average_uplift(y_true, uplift, treatment, strategy=strategy, bins=bins)
+
+
+def test_weighted_average_uplift_both_groups_in_bin():
+    y_true = [1, 0, 1, 0, 1, 0]
+    uplift = [6, 5, 4, 3, 2, 1]
+    treatment = [1, 1, 1, 0, 1, 0]
+
+    assert weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=1) == pytest.approx(0.75)
+
 
 @pytest.mark.parametrize(
     "strategy, bins, std, total, string_percentiles, data",

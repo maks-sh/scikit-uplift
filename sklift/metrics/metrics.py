@@ -606,6 +606,22 @@ def weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=
     if bins >= n_samples:
         raise ValueError(f'Number of bins = {bins} should be smaller than the length of y_true {n_samples}')
 
+    treatment_sorted = np.array(treatment)[np.argsort(np.array(uplift), kind='mergesort')[::-1]]
+
+    if strategy == 'overall':
+        trmnt_bins = np.array_split(treatment_sorted, bins)
+        n_ctrl_bins = [np.sum(trmnt == 0) for trmnt in trmnt_bins]
+        n_trmnt_bins = [np.sum(trmnt == 1) for trmnt in trmnt_bins]
+    else:  # strategy == 'by_group'
+        n_ctrl_bins = [len(trmnt) for trmnt in np.array_split(treatment_sorted[treatment_sorted == 0], bins)]
+        n_trmnt_bins = [len(trmnt) for trmnt in np.array_split(treatment_sorted[treatment_sorted == 1], bins)]
+
+    for i, (n_ctrl_bin, n_trmnt_bin) in enumerate(zip(n_ctrl_bins, n_trmnt_bins), start=1):
+        if n_ctrl_bin == 0:
+            raise ValueError(f'Bin {i} of {bins} has no control observations. Try fewer bins.')
+        if n_trmnt_bin == 0:
+            raise ValueError(f'Bin {i} of {bins} has no treatment observations. Try fewer bins.')
+
     response_rate_trmnt, variance_trmnt, n_trmnt = response_rate_by_percentile(
         y_true, uplift, treatment, group='treatment', strategy=strategy, bins=bins)
 
