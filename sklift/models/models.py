@@ -356,6 +356,10 @@ class ClassTransformationReg(BaseEstimator):
     def fit(self, X, y, treatment, estimator_fit_params=None):
         """Fit the model according to the given training data.
 
+        Keep ``X``, ``y`` and ``treatment`` in the same row order. Any pandas
+        Series or DataFrames among them must have matching row indexes.
+        Lists and NumPy arrays are matched by position.
+
         Args:
             X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of samples and
                 n_features is the number of features.
@@ -365,7 +369,19 @@ class ClassTransformationReg(BaseEstimator):
 
         Returns:
             object: self
+
+        Raises:
+            ValueError: If pandas inputs have different row labels or a different row order.
         """
+
+        indexed_inputs = [
+            (name, data.index) for name, data in (("X", X), ("y", y), ("treatment", treatment))
+            if isinstance(data, (pd.Series, pd.DataFrame))
+        ]
+        for name, index in indexed_inputs[1:]:
+            first_name, first_index = indexed_inputs[0]
+            if not first_index.equals(index):
+                raise ValueError(f"{first_name} and {name} must have the same pandas index in the same order.")
 
         check_consistent_length(X, y, treatment)
         check_is_binary(treatment)
