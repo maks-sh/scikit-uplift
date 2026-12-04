@@ -158,7 +158,7 @@ def test_input_data(X, y, treatment):
 
 
 @pytest.mark.parametrize("propensity", ['constant', 'estimated'])
-@pytest.mark.parametrize("array_type", ['list', 'tuple', 'series'])
+@pytest.mark.parametrize("array_type", ['list', 'tuple', 'array', 'series'])
 def test_classtransformation_reg_array_like(propensity, array_type):
     X = np.array([[0., 0.], [1., 0.], [0., 1.], [1., 1.],
                   [2., 0.], [2., 1.], [3., 0.], [3., 1.]])
@@ -173,10 +173,12 @@ def test_classtransformation_reg_array_like(propensity, array_type):
     expected = LinearRegression().fit(X, y * (treatment - p) / (p * (1 - p)))
 
     if array_type == 'series':
-        y_input = pd.Series(y, index=np.arange(8) + 20)
-        treatment_input = pd.Series(treatment, index=np.arange(8) + 40)
+        index = pd.Index([3, 1, 1, 5, 0, 7, 9, 2])
+        X = pd.DataFrame(X, index=index)
+        y_input = pd.Series(y, index=index)
+        treatment_input = pd.Series(treatment, index=index)
     else:
-        constructor = list if array_type == 'list' else tuple
+        constructor = {'list': list, 'tuple': tuple, 'array': np.asarray}[array_type]
         y_input, treatment_input = constructor(y), constructor(treatment)
     model = ClassTransformationReg(LinearRegression(), **kwargs)
     result = model.fit(X, y_input, treatment_input).predict(X)
@@ -184,3 +186,36 @@ def test_classtransformation_reg_array_like(propensity, array_type):
     np.testing.assert_allclose(result, expected.predict(X))
     np.testing.assert_array_equal(y_input, y)
     np.testing.assert_array_equal(treatment_input, treatment)
+
+
+@pytest.mark.parametrize("x_index,y_index,treatment_index,pair", [
+    ([10, 20], [20, 10], None, "X and y"),
+    ([10, 20], None, [10, 30], "X and treatment"),
+    (None, [10, 20], [20, 10], "y and treatment"),
+    (None, [10, 20], [30, 40], "y and treatment"),
+    ([10, 20], [10, 20], [20, 10], "X and treatment"),
+])
+def test_classtransformation_reg_rejects_mismatched_indexes(x_index, y_index, treatment_index, pair):
+    X = np.array([[0], [1]])
+    y = [10., 20.]
+    treatment = [1, 0]
+    if x_index is not None:
+        X = pd.DataFrame(X, index=x_index)
+    if y_index is not None:
+        y = pd.Series(y, index=y_index)
+    if treatment_index is not None:
+        treatment = pd.Series(treatment, index=treatment_index)
+
+    model = ClassTransformationReg(LinearRegression(), propensity_estimator=LogisticRegression())
+    with pytest.raises(ValueError, match=pair + " must have the same pandas index"):
+        model.fit(X, y, treatment)
+    assert not hasattr(model.propensity_estimator, 'classes_')
+    assert not hasattr(model.estimator, 'coef_')
+
+
+def test_classtransformation_reg_mixed_inputs_use_position():
+    X = [[0], [1]]
+    y = pd.Series([10., 20.], index=['b', 'a'])
+    treatment = np.array([1, 0])
+    model = ClassTransformationReg(LinearRegression(), propensity_val=0.5)
+    np.testing.assert_allclose(model.fit(X, y, treatment).predict(X), [20., -40.])

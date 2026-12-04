@@ -52,21 +52,29 @@ Before the first release, a PyPI project owner must add a GitHub Trusted Publish
 Use owner `maks-sh`, repository `scikit-uplift`, workflow filename `PyPi_upload.yml`
 and environment `pypi`. The publishing job authenticates using GitHub OIDC.
 
-After the release changes have been merged into `master`, tag the release commit
-and push that single tag. For example, for version `0.5.2`:
+Merge release changes into `dev`, including the entry in `docs/changelog.md`.
+Open a pull request from `dev` to `master`. Once it is merged, fetch the
+release commit and compare its SHA with the merged pull request.
 
 ```bash
 git fetch origin master
-git tag -a v0.5.2 origin/master -m "Release 0.5.2"
-git push origin refs/tags/v0.5.2
+release_commit=$(git rev-parse origin/master)
+echo "$release_commit"
+```
+
+Wait for CI to pass on that SHA. Then tag that commit and push the tag.
+For example, for version `0.6.0`, run in the same shell:
+
+```bash
+git tag -a v0.6.0 "$release_commit" -m "Release 0.6.0"
+git push origin refs/tags/v0.6.0
 ```
 
 A `vMAJOR.MINOR.PATCH` tag starts the test suite, documentation build, and package build.
 Once the checks pass, GitHub Actions uploads the checked wheel and source distribution to PyPI.
 Pull requests changing the packaging or release workflow also build and check the distributions.
 
-After tagging a release, merge `master` back into `dev` using **Create a merge commit**.
-This keeps the release tag in the history of `dev` so development builds use the new version.
+Continue development on `dev` after the release.
 
 ### Styleguides
 
