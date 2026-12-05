@@ -52,9 +52,11 @@ def missing_approvals(pull, reviews, can_write):
     return missing
 
 
-def publish_status(repo, sha, state, description, target_url):
+def publish_status(repo, sha, state, description, target_url, *, withdraw_only=False):
     current = api(f"repos/{repo}/commits/{sha}/status?per_page=100")
     previous = next((item for item in current["statuses"] if item["context"] == STATUS), None)
+    if withdraw_only and (not previous or previous["state"] != "success"):
+        return
     if previous and (previous["state"], previous["description"], previous["target_url"]) == (
         state, description, target_url
     ):
@@ -71,7 +73,7 @@ def reconcile(repo, publish):
         return info["permission"] in {"admin", "maintain", "write"}
 
     commits = defaultdict(list)
-    heads = set()
+    heads = {}
     errors = []
     pulls = api(f"repos/{repo}/pulls?state=open&per_page=100", paginate=True)
     for pull in pulls:
@@ -95,7 +97,7 @@ def reconcile(repo, publish):
         # GitHub checks the test merge commit first, falling back to the head
         # if there is no merge status. A head can be reused by a different PR.
         head = pull["head"]["sha"]
-        heads.add(head)
+        heads[head] = pull["html_url"]
         merge = pull["merge_commit_sha"]
         verdict = (state, f"#{number}: {detail}", pull["html_url"])
         waiting = ("pending", f"#{number}: Waiting for GitHub to confirm the test merge", pull["html_url"])
@@ -107,12 +109,17 @@ def reconcile(repo, publish):
 
     if publish:
         priority = {"error": 0, "pending": 1, "success": 2}
+        # An open head may be a former PR's test merge. Revoke any inherited
+        # pass, but leave ordinary heads without the duplicate required status.
+        head_only = heads.keys() - commits.keys()
+        for head in head_only:
+            commits[head].append(("pending", "Approval must be verified on this PR's test merge", heads[head]))
         for sha, decisions in commits.items():
             verdict = min(decisions, key=lambda decision: priority[decision[0]])
             if sha in heads and verdict[0] == "success":
                 verdict = ("pending", "This test merge is also an open PR head", verdict[2])
             try:
-                publish_status(repo, sha, *verdict)
+                publish_status(repo, sha, *verdict, withdraw_only=sha in head_only)
             except subprocess.CalledProcessError as error:
                 errors.append(f"{sha}: {error}")
     if errors:
