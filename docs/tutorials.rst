@@ -48,6 +48,6 @@ Exploratory data analysis
 
    tutorials/criteo-uplift-data-analysis
    tutorials/hillstrom-email-data-analysis
-   tutorials/lenta-campaign-data-analysis
+   tutorials/lenta-uplift-data-analysis
    tutorials/megafon-uplift-data-analysis
    tutorials/x5-retailhero-data-analysis
