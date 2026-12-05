@@ -106,7 +106,7 @@ customers would buy anyway, so focus on those whose chance of buying increases
 the most when they get a message.
 
 .. image:: ../../_static/images/user_guide/coffee_campaign_outcomes.webp
-   :alt: One shopper looks at a coupon on their phone. Another takes coffee from a store shelf without using a phone.
+   :alt: A dashed arrow points from a shopper viewing a phone coupon to a shopper picking up coffee from a shelf.
    :align: center
    :width: 440px
 
