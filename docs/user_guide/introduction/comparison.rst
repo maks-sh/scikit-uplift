@@ -44,6 +44,11 @@ buyers and 200 occasional buyers based on their shopping habits before the trial
 Within each group, it chose 100 people at random to receive a text. The other
 100 got no text. Everyone could buy the coffee at the same sale price.
 
+.. image:: ../../_static/images/user_guide/coffee_sms_trial.webp
+   :alt: The 200 regular buyers and the 200 occasional buyers are each split at random into 100 who get a text and 100 who get no text.
+   :align: center
+   :width: 600px
+
 The table uses made-up numbers to show one possible result. Each percentage
 is the share of customers in that group who bought the coffee within a week.
 For example, 79% means that 79 of the 100 regular buyers who got no text
@@ -82,6 +87,11 @@ some of them back to the store.
 
 When should we use uplift modeling?
 ===================================
+
+.. image:: ../../_static/images/user_guide/coffee_campaign_outcomes.webp
+   :alt: One shopper looks at a coupon on their phone. Another takes coffee from a store shelf without using a phone.
+   :align: center
+   :width: 440px
 
 Suppose the store sends a personal code that customers can get only by text.
 If the goal is to get people to use the code, response and uplift give the
