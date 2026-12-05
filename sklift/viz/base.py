@@ -57,6 +57,29 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
     return axes
 
 
+def _reference_points(label, x, y):
+    points = np.column_stack((x, y))
+    if label == "Random" and len(points) > 2:
+        # Models with tied scores can sample the same diagonal at different x values.
+        ends = points[[0, -1]]
+        if ends[0, 0] < ends[1, 0] and np.all(np.diff(points[:, 0]) >= 0) and np.allclose(
+            y, np.interp(x, ends[:, 0], ends[:, 1]), rtol=1e-12, atol=1e-14
+        ):
+            return ends
+    return points
+
+
+def _plot_reference(ax, x, y, label):
+    for line in ax.lines:
+        if getattr(line, "_sklift_reference", None) != label:
+            continue
+        previous = _reference_points(label, *line.get_data())
+        if np.array_equal(previous, _reference_points(label, x, y)):
+            return
+    line, = ax.plot(x, y, label=label)
+    line._sklift_reference = label
+
+
 class UpliftCurveDisplay:
     """Qini and Uplift curve visualization.
 
@@ -114,19 +137,14 @@ class UpliftCurveDisplay:
         self.line_, = ax.plot(self.x_actual, self.y_actual, **line_kwargs)
 
         if self.random:
-            ax.plot(self.x_baseline, self.y_baseline, label="Random")
+            _plot_reference(ax, self.x_baseline, self.y_baseline, "Random")
             ax.fill_between(self.x_actual, self.y_actual, self.y_baseline, alpha=0.2)
 
         if self.perfect:
-            ax.plot(self.x_perfect, self.y_perfect, label="Perfect")
+            _plot_reference(ax, self.x_perfect, self.y_perfect, "Perfect")
 
         ax.set_xlabel('Number targeted')
         ax.set_ylabel('Number of incremental outcome')
-
-        if len(ax.lines) > 4 and (self.random or self.perfect):
-            ax.lines[-1].remove()
-            if self.random and self.perfect:
-                ax.lines[-1].remove()
 
         if "label" in line_kwargs:
             ax.legend(loc=u'upper left', bbox_to_anchor=(1, 1))
