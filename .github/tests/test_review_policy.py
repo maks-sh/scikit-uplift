@@ -86,5 +86,16 @@ class ReviewPolicyTest(unittest.TestCase):
                      patch.object(policy, "publish_status") as publish:
                     policy.reconcile("owner/repo", publish=True)
                 api.assert_any_call("repos/owner/repo/pulls/1")
+                states = {c.args[1]: c.args[2] for c in publish.call_args_list}
+                self.assertEqual(states[listed["merge_commit_sha"]], "pending")
+                self.assertEqual(states["fresh-merge"], "success" if mergeable else "pending")
                 passing = {c.args[1] for c in publish.call_args_list if c.args[2] == "success"}
                 self.assertEqual(passing, {"fresh-merge"} if mergeable else set())
+
+    def test_revokes_success_while_mergeability_is_unknown(self):
+        pr = dict(pull(GUEST), mergeable=None)
+        with patch.object(policy, "api", side_effect=[[pr], pr, [vote(BOT)]]), \
+             patch.object(policy, "publish_status") as publish:
+            policy.reconcile("owner/repo", publish=True)
+        states = {c.args[1]: c.args[2] for c in publish.call_args_list}
+        self.assertEqual(states, {"head": "pending", "merge-1": "pending"})
