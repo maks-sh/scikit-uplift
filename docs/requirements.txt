@@ -4,4 +4,5 @@ myst-parser
 sphinxcontrib-bibtex
 nbsphinx==0.9.3
 nbsphinx-link==1.4.1
+beautifulsoup4
 ipython-pygments-lexers

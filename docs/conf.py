@@ -2,6 +2,9 @@ import os
 import sys
 import datetime
 
+from docutils import nodes
+from sphinx.util.osutil import relative_uri
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from sklift import __version__
 
@@ -60,8 +63,61 @@ nbsphinx_epilog = """
 .. only:: html
 
     :download:`Download notebook <../../{{ notebook }}>` ·
-    `Open in Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/{git_commit}/{{ notebook }}>`__
-""".replace("{git_commit}", os.environ.get("READTHEDOCS_GIT_COMMIT_HASH", "master"))
+    `Open in Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/{{ notebook }}>`__
+"""
+notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or "master"
+
+
+def configure_linked_notebook_reader(app, config):
+    # Run after nbsphinx registers its suffixes. Otherwise nbsphinx-link adds
+    # this format during parsing, invalidating the cached config on every build.
+    config.nbsphinx_custom_formats.setdefault(".nblink", ["nbformat.reads", {"as_version": 4}])
+
+
+def reset_notebook_dependency_list(app, doctree):
+    # Sphinx 5 reuses docutils settings across .nblink files. Once Sphinx has
+    # recorded this notebook's dependencies, the next notebook needs a fresh list.
+    if "nbsphinx-link-target" in app.env.metadata[app.env.docname]:
+        doctree.settings.record_dependencies.list.clear()
+
+
+def resolve_notebook_links(app, doctree, docname):
+    """Point standalone notebook URLs at the revision, pages and images in this HTML build."""
+    if app.builder.format != "html":
+        return
+
+    colab = "https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/"
+    github = "https://github.com/maks-sh/scikit-uplift/blob/master/"
+    image_base = "https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/"
+    linked_pages = {
+        github + metadata["nbsphinx-link-target"].as_posix(): page
+        for page, metadata in app.env.metadata.items()
+        if "nbsphinx-link-target" in metadata
+    }
+    is_notebook = "nbsphinx-link-target" in app.env.metadata.get(docname, {})
+    for link in doctree.findall(nodes.reference):
+        uri = link.get("refuri", "")
+        if uri.startswith(colab + "master/notebooks/"):
+            path = uri.removeprefix(colab + "master/")
+            link["refuri"] = f"{colab}{app.config.notebook_revision}/{path}"
+        elif is_notebook and uri in linked_pages:
+            link["refuri"] = app.builder.get_relative_uri(docname, linked_pages[uri])
+            link["internal"] = True
+
+    if is_notebook:
+        for image in doctree.findall(nodes.image):
+            uri = image["uri"]
+            if uri.startswith(image_base):
+                asset = "_static/images/" + uri.removeprefix(image_base)
+                image["uri"] = relative_uri(app.builder.get_target_uri(docname), asset)
+
+
+def setup(app):
+    app.add_config_value("notebook_revision", "master", "html")
+    app.connect("config-inited", configure_linked_notebook_reader, priority=800)
+    app.connect("doctree-read", reset_notebook_dependency_list, priority=900)
+    app.connect("doctree-resolved", resolve_notebook_links)
+
 
 master_doc = 'index'
 
