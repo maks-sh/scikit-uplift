@@ -20,13 +20,6 @@ Who should get a message?
    **When few people buy on their own**, a look-alike model can start with the
    early buyers and find similar shoppers.
 
-   Uplift is the chance of buying with a text minus the chance of buying
-   without one. If nobody buys without a text, we subtract zero for every
-   customer. Ranking customers by uplift then gives exactly the same order as
-   ranking them by response. If the chance of buying without a text is small
-   in every group, the scores are close, though customers with nearly equal
-   response scores can still switch places.
-
    **When many people already buy on their own**, even a successful-looking
    campaign may generate few extra sales. Uplift helps the store find the
    groups where a text makes the biggest difference.
