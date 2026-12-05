@@ -1,4 +1,4 @@
-"""Report the approvals required to merge each open PR into dev or master."""
+"""Check maintainer reviews and packaging CI on open PRs into dev or master."""
 
 import argparse
 import json
@@ -9,10 +9,15 @@ from functools import cache
 from urllib.parse import quote
 
 
-STATUS = "PR approvals / CodeRabbit and maintainer"
+STATUS = "PR merge policy"
 TARGETS = {"dev", "master"}
-# The GitHub bot user ID on a submitted review (different from the GitHub App ID).
-CODERABBIT_BOT_ID = 136622811
+# Exact PR path filters in PyPi_upload.yml. The policy tests check parity.
+PACKAGE_PATHS = {
+    ".github/workflows/PyPi_upload.yml", ".git_archival.txt", ".gitattributes",
+    "pyproject.toml", "setup.py", "MANIFEST.in", "requirements.txt", "Readme.rst",
+    "sklift/__init__.py",
+}
+GITHUB_ACTIONS_APP_ID = 15368
 
 
 def api(endpoint, *, paginate=False, fields=None):
@@ -28,7 +33,13 @@ def api(endpoint, *, paginate=False, fields=None):
     return data
 
 
-def missing_approvals(pull, reviews, can_write):
+def review_decision(repo, pull, can_write):
+    author = pull["user"]
+    owner = pull["base"]["repo"]["owner"]
+    if owner["type"] == author["type"] == "User" and owner["id"] == author["id"]:
+        return "success", "PR authored by the repository owner"
+
+    reviews = api(f"repos/{repo}/pulls/{pull['number']}/reviews?per_page=100", paginate=True)
     opinions = {}
     for review in sorted(reviews, key=lambda item: (item.get("submitted_at") or "", item["id"])):
         if review["state"] in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"} and review["user"]:
@@ -38,18 +49,28 @@ def missing_approvals(pull, reviews, can_write):
         if review["state"] == "APPROVED" and review["commit_id"] == pull["head"]["sha"]
     ]
 
-    missing = []
-    if not any(user["id"] == CODERABBIT_BOT_ID and user["type"] == "Bot" for user in approvals):
-        missing.append("CodeRabbit")
+    if any(user["type"] == "User" and user["id"] != author["id"] and can_write(user["login"])
+           for user in approvals):
+        return "success", "Approved by a maintainer"
+    return "pending", "Waiting for a maintainer to approve this revision"
 
-    author = pull["user"]
-    owner = pull["base"]["repo"]["owner"]
-    if owner["type"] == author["type"] == "User" and owner["id"] == author["id"]:
-        return missing
-    if not any(user["type"] == "User" and user["id"] != author["id"] and can_write(user["login"])
-               for user in approvals):
-        missing.append("a maintainer")
-    return missing
+
+def package_decision(repo, pull):
+    files = api(f"repos/{repo}/pulls/{pull['number']}/files?per_page=100", paginate=True)
+    if len(files) == pull["changed_files"] and not any(
+        file.get(key) in PACKAGE_PATHS for file in files for key in ("filename", "previous_filename")
+    ):
+        return None
+    name = "Build and check distributions"
+    checks = api(f"repos/{repo}/commits/{pull['head']['sha']}/check-runs"
+                 f"?check_name={quote(name)}&app_id={GITHUB_ACTIONS_APP_ID}&per_page=100")
+    latest = max((run for run in checks["check_runs"] if run["app"]["id"] == GITHUB_ACTIONS_APP_ID
+                  and run["name"] == name), key=lambda run: run["id"], default=None)
+    if not latest or latest["status"] != "completed":
+        return "pending", "Waiting for the package build"
+    if latest["conclusion"] != "success":
+        return "failure", "Package build did not pass"
+    return None
 
 
 def publish_status(repo, sha, state, description, target_url, *, withdraw_only=False):
@@ -92,13 +113,12 @@ def reconcile(repo, publish):
             pull = api(f"repos/{repo}/pulls/{number}")
             if pull["state"] != "open" or pull["base"]["ref"] not in TARGETS:
                 continue
-            reviews = api(f"repos/{repo}/pulls/{number}/reviews?per_page=100", paginate=True)
-            missing = missing_approvals(pull, reviews, can_write)
-            state = "pending" if missing else "success"
-            detail = "Waiting for " + " and ".join(missing) if missing else "Required approvals present"
+            state, detail = review_decision(repo, pull, can_write)
+            if state == "success":
+                state, detail = package_decision(repo, pull) or (state, detail)
         except (subprocess.CalledProcessError, KeyError, ValueError) as error:
             errors.append(f"PR #{number}: {error}")
-            state, detail = "error", "Could not verify reviews or reviewer access"
+            state, detail = "error", "Could not verify maintainer review or package CI"
         print(f"PR #{number} into {pull['base']['ref']}: {state} — {detail}", flush=True)
         # GitHub checks the test merge commit first, falling back to the head
         # if there is no merge status. A head can be reused by a different PR.
@@ -114,7 +134,7 @@ def reconcile(repo, publish):
             commits[merge].append(waiting if state == "success" and not verified else verdict)
 
     if publish:
-        priority = {"error": 0, "pending": 1, "success": 2}
+        priority = {"error": 0, "failure": 0, "pending": 1, "success": 2}
         # An open head may be a former PR's test merge. Revoke any inherited
         # pass, but leave ordinary heads without the duplicate required status.
         head_only = heads.keys() - commits.keys()

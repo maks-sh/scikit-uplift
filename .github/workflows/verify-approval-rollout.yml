@@ -3,6 +3,7 @@ on:
   push:
     branches: [feature/verify-approval-rollout]
 permissions:
+  checks: read
   contents: read
   pull-requests: read
   statuses: write
