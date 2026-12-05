@@ -81,3 +81,33 @@ jobs:
           name: distributions
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  release-docs:
+    name: Update release documentation
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Advance docs-release to the published tag
+        shell: bash
+        run: |
+          current_commit=$(git rev-parse refs/remotes/origin/docs-release)
+          current_tag=$(git tag --points-at "$current_commit" --sort=-version:refname |
+            sed -nE '/^v[0-9]+\.[0-9]+\.[0-9]+$/{p;q;}')
+          if [[ -z "$current_tag" ]]; then
+            echo "::error::docs-release must point to a release tag"
+            exit 1
+          fi
+          newest=$(printf '%s\n' "$current_tag" "$GITHUB_REF_NAME" | sort -V | tail -n 1)
+          if [[ "$newest" == "$current_tag" ]]; then
+            echo "Documentation already tracks $current_tag. Skipping $GITHUB_REF_NAME."
+            exit 0
+          fi
+
+          # Only fast-forward, and only if another release hasn't moved the branch.
+          git merge-base --is-ancestor "$current_commit" HEAD
+          git push --force-with-lease="refs/heads/docs-release:$current_commit" origin HEAD:refs/heads/docs-release
