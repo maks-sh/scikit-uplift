@@ -10,8 +10,20 @@ contacting a customer changes their chance of buying. Suppose a store puts coffe
 Everyone gets the same price, but the store can text only 100 customers.
 Who should get a message?
 
-.. image:: ../../_static/images/user_guide/ug_comparison_with_other_models.png
+.. figure:: ../../_static/images/user_guide/ug_comparison_with_other_models.png
+   :name: choosing-a-targeting-model
    :alt: Look-alike scores customers by similarity to past buyers. Response estimates the chance of buying after a text. Uplift estimates how much the text changes that chance.
+
+   How often do customers buy without a message?
+
+   **When few people buy on their own**, a look-alike model can start with the
+   early buyers and find similar shoppers. If the chance of buying without a
+   text is close to zero in every customer group, the response rate after a
+   text is also close to the uplift.
+
+   **When many people already buy on their own**, even a successful-looking
+   campaign may generate few extra sales. Uplift helps the store find the
+   groups where a text makes the biggest difference.
 
 The *target action* is buying the coffee within a week. The three models use
 different data to choose an audience.
