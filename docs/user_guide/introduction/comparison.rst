@@ -10,23 +10,6 @@ contacting a customer changes their chance of buying. Suppose a store puts coffe
 Everyone gets the same price, but the store can text only 100 customers.
 Who should get a message?
 
-.. figure:: ../../_static/images/user_guide/targeting_models_annotated.png
-   :name: choosing-a-targeting-model
-   :width: 700px
-   :alt: Look-alike estimates the chance of the target action based on similarity. Response estimates its chance with treatment. A brace under both reads “Rare without treatment”. Uplift compares the chance of the action with and without treatment. Its brace reads “Common without treatment”.
-
-   How often do customers buy without a message?
-
-   **When few people buy on their own**, a look-alike model can start with the
-   early buyers and find similar shoppers.
-
-   **When many people already buy on their own**, even a successful-looking
-   campaign may generate few extra sales. Uplift helps the store find the
-   groups where a text makes the biggest difference.
-
-The *target action* is buying the coffee within a week. The three models use
-different data to choose an audience.
-
 - :guilabel:`The Look-alike model` can use **positive-unlabeled (PU) learning**
   to find customers who resemble past buyers. The store starts with known
   coffee buyers (positive examples) and a sample of customers whose buyer
@@ -47,6 +30,24 @@ different data to choose an audience.
   For customers with similar shopping habits, uplift is the chance of buying
   with the text minus the chance of buying without it. An occasional buyer
   can score highly if a reminder makes them much more likely to buy.
+
+For all three models, the *target action* is buying the coffee within a week.
+Each model uses different data to choose whom to contact.
+
+.. figure:: ../../_static/images/user_guide/targeting_models_annotated.png
+   :name: choosing-a-targeting-model
+   :width: 700px
+   :alt: Look-alike estimates the chance of the target action based on similarity. Response estimates its chance with treatment. A brace under both reads “Rare without treatment”. Uplift compares the chance of the action with and without treatment. Its brace reads “Common without treatment”.
+
+   How often do customers buy without a message?
+
+   **When few people buy on their own**, a look-alike model can use early
+   buyers to find similar shoppers. A response model can use results from
+   an earlier campaign to find shoppers most likely to buy after a message.
+
+   **When many people already buy on their own**, a high response rate can
+   include purchases that would have happened anyway. An uplift model helps
+   the store find the groups where a message brings in the most extra buyers.
 
 Who should get the next 100 messages?
 =====================================
@@ -87,12 +88,12 @@ on their weekly shopping list. A text gives them little extra reason to buy.
 Occasional buyers buy less often, but a reminder about the sale may bring
 some of them back to the store.
 
-- **Response** compares the two groups who got a text. If these rates hold
-  for the next campaign, 100 texts to regular buyers would reach about 80
+- **The response model** compares the two groups who got a text. If these
+  rates hold for the next campaign, 100 texts to regular buyers would reach about 80
   people who buy, compared with 20 among occasional buyers. It picks regular
   buyers.
-- **Uplift** compares each group with its own no-text group. Among regular
-  buyers, the estimated gain is 80 minus 79, or 1 extra buyer per 100 texts.
+- **The uplift model** compares each group with its own no-text group. Among
+  regular buyers, the estimated gain is 80 minus 79, or 1 extra buyer per 100 texts.
   Among occasional buyers, it is 20 minus 10, or 10 extra buyers. To generate
   the most additional purchases with the same 100 texts, it picks occasional
   buyers.
