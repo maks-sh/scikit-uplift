@@ -136,6 +136,11 @@ The next chapter introduces the
 similar characteristics. It also defines the *propensity score*, the probability
 that a customer is assigned to receive the message.
 
+Want to try this on real campaign data? Open the `RetailHero notebook in Google
+Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__.
+You'll train uplift models on X5 retail data and compare how well they choose
+customers to contact using uplift at 30%.
+
 References
 ==========
 
