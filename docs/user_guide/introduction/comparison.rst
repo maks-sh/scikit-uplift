@@ -10,9 +10,10 @@ contacting a customer changes their chance of buying. Suppose a store puts coffe
 Everyone gets the same price, but the store can text only 100 customers.
 Who should get a message?
 
-.. figure:: ../../_static/images/user_guide/ug_comparison_with_other_models.png
+.. figure:: ../../_static/images/user_guide/targeting_models_annotated.webp
    :name: choosing-a-targeting-model
-   :alt: Look-alike scores customers by similarity to past buyers. Response estimates the chance of buying after a text. Uplift estimates how much the text changes that chance.
+   :width: 700px
+   :alt: Look-alike scores similarity to past buyers. Response estimates the chance of buying with a text. A brace under both reads “Few buy without a text”. Uplift subtracts the chance of buying without a text from the chance with a text. Its brace reads “Many buy without a text”.
 
    How often do customers buy without a message?
 
