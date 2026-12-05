@@ -30,7 +30,7 @@ def api(endpoint, *, paginate=False, fields=None):
 
 def missing_approvals(pull, reviews, can_write):
     opinions = {}
-    for review in sorted(reviews, key=lambda item: item["id"]):
+    for review in sorted(reviews, key=lambda item: (item.get("submitted_at") or "", item["id"])):
         if review["state"] in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"} and review["user"]:
             opinions[review["user"]["id"]] = review
     approvals = [
@@ -78,6 +78,10 @@ def reconcile(repo, publish):
             continue
         number = pull["number"]
         try:
+            # The individual PR endpoint also asks GitHub to compute its test merge.
+            pull = api(f"repos/{repo}/pulls/{number}")
+            if pull["state"] != "open" or pull["base"]["ref"] not in TARGETS:
+                continue
             reviews = api(f"repos/{repo}/pulls/{number}/reviews?per_page=100", paginate=True)
             missing = missing_approvals(pull, reviews, can_write)
             state = "pending" if missing else "success"
@@ -89,7 +93,7 @@ def reconcile(repo, publish):
         # GitHub checks the test merge commit first, falling back to the head
         # if there is no merge status. A head can be reused by a different PR.
         head = pull["head"]["sha"]
-        merge = pull["merge_commit_sha"]
+        merge = pull["merge_commit_sha"] if pull.get("mergeable") is True or state == "error" else None
         verdict = (state, f"#{number}: {detail}", pull["html_url"])
         if merge and merge != head:
             commits[merge].append(verdict)

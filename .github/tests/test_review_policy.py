@@ -20,7 +20,8 @@ OTHER_BOT = user(4, "different-bot", "Bot")
 
 def pull(author, number=1):
     return {
-        "number": number, "user": author, "html_url": f"https://example.org/pull/{number}",
+        "number": number, "user": author, "state": "open", "mergeable": True,
+        "html_url": f"https://example.org/pull/{number}",
         "head": {"sha": "head", "repo": {"owner": author}},
         "base": {"ref": "dev", "repo": {"owner": OWNER}}, "merge_commit_sha": f"merge-{number}",
     }
@@ -58,7 +59,7 @@ class ReviewPolicyTest(unittest.TestCase):
 
     def test_same_head_on_two_prs(self):
         with patch.object(policy, "api", side_effect=[
-            [pull(OWNER, 1), pull(GUEST, 2)], [vote(BOT)], [vote(BOT)],
+            [pull(OWNER, 1), pull(GUEST, 2)], pull(OWNER, 1), [vote(BOT)], pull(GUEST, 2), [vote(BOT)],
         ]), patch.object(policy, "publish_status") as publish:
             policy.reconcile("owner/repo", publish=True)
         states = {call.args[1]: call.args[2] for call in publish.call_args_list}
@@ -68,10 +69,22 @@ class ReviewPolicyTest(unittest.TestCase):
         for merge_sha in ["merge-1", None, "head"]:
             with self.subTest(merge_sha=merge_sha):
                 pr = dict(pull(OWNER), merge_commit_sha=merge_sha)
-                with patch.object(policy, "api", side_effect=[[pr], [vote(BOT)]]), \
+                with patch.object(policy, "api", side_effect=[[pr], pr, [vote(BOT)]]), \
                      patch.object(policy, "publish_status") as publish:
                     policy.reconcile("owner/repo", publish=True)
                 states = {call.args[1]: call.args[2] for call in publish.call_args_list}
                 self.assertEqual(states["head"], "pending")
                 self.assertEqual({sha for sha, state in states.items() if state == "success"},
                                  {"merge-1"} if merge_sha == "merge-1" else set())
+
+    def test_waits_for_github_to_compute_a_merge(self):
+        listed = pull(OWNER)
+        for mergeable in (None, False, True):
+            with self.subTest(mergeable=mergeable):
+                current = dict(listed, mergeable=mergeable, merge_commit_sha="fresh-merge")
+                with patch.object(policy, "api", side_effect=[[listed], current, [vote(BOT)]]) as api, \
+                     patch.object(policy, "publish_status") as publish:
+                    policy.reconcile("owner/repo", publish=True)
+                api.assert_any_call("repos/owner/repo/pulls/1")
+                passing = {c.args[1] for c in publish.call_args_list if c.args[2] == "success"}
+                self.assertEqual(passing, {"fresh-merge"} if mergeable else set())
