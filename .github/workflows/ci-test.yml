@@ -62,3 +62,11 @@ jobs:
         run: |
           python -m sphinx -W -b html docs "$RUNNER_TEMP/docs" | tee "$RUNNER_TEMP/docs-rebuild.log"
           grep -F 'no targets are out of date.' "$RUNNER_TEMP/docs-rebuild.log"
+      - name: Check that an edited notebook illustration is republished
+        run: |
+          asset=_static/images/SoloModel_RU.png
+          cp "docs/$asset" "$RUNNER_TEMP/original.png"
+          trap 'cp "$RUNNER_TEMP/original.png" "docs/$asset"' EXIT
+          cp docs/_static/images/SoloModel.png "docs/$asset"
+          python -m sphinx -W -b html docs "$RUNNER_TEMP/docs"
+          cmp "docs/$asset" "$RUNNER_TEMP/docs/$asset"

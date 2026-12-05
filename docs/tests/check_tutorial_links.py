@@ -22,6 +22,7 @@ def check_tutorials(site, revision):
     }
     colab = "https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/"
     github = "https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/"
+    published_docs = "https://www.uplift-modeling.com/en/latest/"
     raw_images = "https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/"
     links = Path(__file__).resolve().parents[1] / "tutorials"
     for link in links.glob("*.nblink"):
@@ -46,6 +47,13 @@ def check_tutorials(site, revision):
             target = translations[page.stem]
             assert f"]({github}{target}.ipynb)" in markdown, download
             assert doc.find("a", href=target + ".html"), page
+
+        for url in re.findall(r"\]\((https://[^)]+)\)", markdown):
+            if url.startswith(published_docs):
+                path, separator, fragment = url.removeprefix(published_docs).partition("#")
+                local = path or "index.html"
+                if (site / local).is_file():
+                    assert doc.find("a", href="../" + local + separator + fragment), (page, url)
 
         for asset in re.findall(re.escape(raw_images) + r'([^\s")]+)', markdown):
             image = doc.find("img", src=f"../_static/images/{asset}")
