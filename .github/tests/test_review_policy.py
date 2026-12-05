@@ -113,3 +113,12 @@ class ReviewPolicyTest(unittest.TestCase):
                 if writes:
                     self.assertEqual(writes[0].args[0], "repos/owner/repo/statuses/head")
                     self.assertEqual(writes[0].kwargs["fields"]["state"], "pending")
+
+    def test_withdraws_a_passing_status_on_a_later_page(self):
+        first_page = {"statuses": [{"context": f"ci-{n}"} for n in range(100)]}
+        second_page = {"statuses": [{"context": policy.STATUS, "state": "success",
+                                     "description": "Earlier PR approved", "target_url": "old"}]}
+        with patch.object(policy, "api", side_effect=[first_page, second_page, {}]) as api:
+            policy.publish_status("owner/repo", "head", "pending", "Rechecking", "pr", withdraw_only=True)
+        self.assertEqual(api.call_args_list[1].args[0], "repos/owner/repo/commits/head/status?per_page=100&page=2")
+        self.assertEqual(api.call_args_list[-1].kwargs["fields"]["state"], "pending")
