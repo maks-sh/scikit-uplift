@@ -77,62 +77,49 @@ class ReviewPolicyTest(unittest.TestCase):
                 decision = policy.package_decision("owner/repo", pr)
                 self.assertEqual(decision[0] if decision else None, expected)
 
-    def test_same_head_on_two_prs(self):
-        with patch.object(policy, "api", side_effect=[
-            [pull(OWNER, 1), pull(GUEST, 2)], pull(OWNER, 1), [], pull(GUEST, 2), [vote(BOT)],
-        ]), patch.object(policy, "publish_status") as publish:
-            policy.reconcile("owner/repo", publish=True)
-        states = {call.args[1]: call.args[2] for call in publish.call_args_list if not call.kwargs["withdraw_only"]}
-        self.assertEqual(states, {"merge-1": "success", "merge-2": "pending"})
-
-    def test_owner_approval_is_only_published_on_the_test_merge_commit(self):
-        for merge_sha in ["merge-1", None, "head"]:
+    def test_squash_uses_the_current_head_even_if_github_recreates_the_merge(self):
+        for merge_sha in ("first-test-merge", "replacement", None):
             with self.subTest(merge_sha=merge_sha):
-                pr = dict(pull(OWNER), merge_commit_sha=merge_sha)
-                with patch.object(policy, "api", side_effect=[[pr], pr, []]), \
-                     patch.object(policy, "publish_status") as publish:
+                pr = dict(pull(OWNER), merge_commit_sha=merge_sha, mergeable=None)
+                with patch.object(policy, "api", side_effect=[[pr], pr, [], []]), patch.object(policy, "publish_status") as publish:
                     policy.reconcile("owner/repo", publish=True)
-                states = {call.args[1]: call.args[2] for call in publish.call_args_list if not call.kwargs["withdraw_only"]}
-                self.assertNotIn("head", states)
-                self.assertEqual({sha for sha, state in states.items() if state == "success"},
-                                 {"merge-1"} if merge_sha == "merge-1" else set())
+                publish.assert_called_once_with("owner/repo", "head", "success",
+                                                "#1: PR authored by the repository owner", pr["html_url"])
 
-    def test_waits_for_github_to_compute_a_merge(self):
-        listed = pull(OWNER)
-        for mergeable in (None, False, True):
-            with self.subTest(mergeable=mergeable):
-                current = dict(listed, mergeable=mergeable, merge_commit_sha="fresh-merge")
-                with patch.object(policy, "api", side_effect=[[listed], current, []]) as api, \
-                     patch.object(policy, "publish_status") as publish:
+    def test_same_head_needs_every_open_pr_to_pass(self):
+        owner, guest = pull(OWNER, 1), pull(GUEST, 2)
+        guest["base"]["ref"] = "master"
+        for prs in ([owner, guest], [guest, owner]):
+            with self.subTest(prs=prs):
+                replies = [prs]
+                for pr in prs:
+                    replies.extend([pr, []])
+                replies.append([])
+                with patch.object(policy, "api", side_effect=replies), patch.object(policy, "publish_status") as publish:
                     policy.reconcile("owner/repo", publish=True)
-                api.assert_any_call("repos/owner/repo/pulls/1")
-                states = {c.args[1]: c.args[2] for c in publish.call_args_list}
-                self.assertEqual(states[listed["merge_commit_sha"]], "pending")
-                self.assertEqual(states["fresh-merge"], "success" if mergeable else "pending")
-                passing = {c.args[1] for c in publish.call_args_list if c.args[2] == "success"}
-                self.assertEqual(passing, {"fresh-merge"} if mergeable else set())
+                publish.assert_called_once_with("owner/repo", "head", "pending",
+                                                "#2: Waiting for a maintainer to approve this revision", guest["html_url"])
 
-    def test_revokes_success_while_mergeability_is_unknown(self):
-        pr = dict(pull(GUEST), mergeable=None)
-        with patch.object(policy, "api", side_effect=[[pr], pr, [vote(BOT)]]), \
+    def test_distinct_heads_receive_independent_results(self):
+        owner, guest = pull(OWNER, 1), pull(GUEST, 2)
+        guest["head"]["sha"] = "contributor-head"
+        with patch.object(policy, "api", side_effect=[[owner, guest], owner, [], guest, [], []]), \
              patch.object(policy, "publish_status") as publish:
             policy.reconcile("owner/repo", publish=True)
-        states = {c.args[1]: c.args[2] for c in publish.call_args_list if not c.kwargs["withdraw_only"]}
-        self.assertEqual(states, {"merge-1": "pending"})
+        self.assertEqual({c.args[1]: c.args[2] for c in publish.call_args_list},
+                         {"head": "success", "contributor-head": "pending"})
 
-    def test_withdraws_a_closed_prs_pass_from_a_reused_head(self):
-        pr = dict(pull(GUEST), mergeable=None, merge_commit_sha=None)
-        for previous in ([], [{"context": policy.STATUS, "state": "success",
-                                "description": "Earlier PR approved", "target_url": "old"}]):
-            with self.subTest(previous=previous):
-                responses = [[pr], pr, [vote(BOT)], {"statuses": previous}, {}]
-                with patch.object(policy, "api", side_effect=responses) as api:
-                    policy.reconcile("owner/repo", publish=True)
-                writes = [c for c in api.call_args_list if "fields" in c.kwargs]
-                self.assertEqual(len(writes), int(bool(previous)))
-                if writes:
-                    self.assertEqual(writes[0].args[0], "repos/owner/repo/statuses/head")
-                    self.assertEqual(writes[0].kwargs["fields"]["state"], "pending")
+    def test_revoke_only_an_inactive_head(self):
+        closed = dict(pull(OWNER), updated_at="9999-01-01T00:00:00Z")
+        active = pull(OWNER, 2)
+        for open_prs in ([], [active]):
+            replies = [open_prs, active, [], [closed]] if open_prs else [[], [closed]]
+            with self.subTest(open_prs=open_prs), patch.object(policy, "api", side_effect=replies), \
+                 patch.object(policy, "publish_status") as publish:
+                policy.reconcile("owner/repo", publish=True)
+                self.assertEqual(publish.call_count, 1)
+                self.assertEqual(publish.call_args.args[2], "success" if open_prs else "pending")
+                self.assertEqual(publish.call_args.kwargs.get("withdraw_only", False), not open_prs)
 
     def test_withdraws_a_passing_status_on_a_later_page(self):
         first_page = {"statuses": [{"context": f"ci-{n}"} for n in range(100)]}
