@@ -4,8 +4,9 @@
 Uplift modeling vs. response and look-alike modeling
 ****************************************************
 
-Consider customer targeting for a coffee promotion. Everyone gets the same
-sale price, but the retailer can send only 100 text messages. Who should get one?
+How can a retailer use machine learning for customer targeting? Suppose coffee
+is on sale at the same price for everyone, but the retailer can text only 100
+customers about the offer. Who should get a message?
 A look-alike model asks who resembles past buyers. A response model asks who
 is likely to buy after a message. An uplift model asks whose probability of
 buying would change the most if the retailer sent a message.
