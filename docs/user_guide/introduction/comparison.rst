@@ -12,8 +12,8 @@ Who should get a message?
 .. image:: ../../_static/images/user_guide/ug_comparison_with_other_models.png
    :alt: Look-alike scores customers by similarity to past buyers. Response estimates the chance of buying after a text. Uplift estimates how much the text changes that chance.
 
-Sending the text is the *treatment*. Buying the coffee within a week is the
-*target action*. The three models use different data to choose an audience.
+The *target action* is buying the coffee within a week. The three models use
+different data to choose an audience.
 
 - :guilabel:`The Look-alike model` can use **positive-unlabeled (PU) learning**
   to find customers who resemble past buyers. The store starts with known
@@ -24,7 +24,8 @@ Sending the text is the *treatment*. Buying the coffee within a week is the
   who have no recorded installation. A simple classifier can treat this sample
   as negative examples during training, even if some installs went unrecorded.
 - :guilabel:`The Response model` estimates a customer's **propensity to buy**
-  after receiving a message. The store trains it on people who received a
+  after receiving a message. Sending the text is the *treatment*, the action
+  the store is testing. The store trains the model on people who received a
   text in an earlier campaign. Those who bought the coffee within a week are
   positive examples. Those who did not are negative examples. A regular buyer
   may score highly even if they would buy the coffee anyway.
