@@ -5,3 +5,14 @@
 .wy-breadcrumbs {
     font-size: 12px;
 }
+
+@media (max-width: 767px) {
+    .rst-content:has(.nbinput) .wy-table-responsive table.docutils :is(th, td) {
+        padding: 0.5rem;
+        white-space: normal;
+    }
+
+    .rst-content:has(.nbinput) div.math {
+        overflow-x: auto;
+    }
+}
