@@ -13,7 +13,7 @@ Who should get a message?
 .. figure:: ../../_static/images/user_guide/targeting_models_annotated.webp
    :name: choosing-a-targeting-model
    :width: 700px
-   :alt: Look-alike scores similarity to past buyers. Response estimates the chance of buying with a text. A brace under both reads “Few buy without a text”. Uplift subtracts the chance of buying without a text from the chance with a text. Its brace reads “Many buy without a text”.
+   :alt: Look-alike estimates the chance of the target action based on similarity. Response estimates its chance with treatment. A brace under both reads “Rare without treatment”. Uplift compares the chance of the action with and without treatment. Its brace reads “Common without treatment”.
 
    How often do customers buy without a message?
 
