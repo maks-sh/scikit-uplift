@@ -1,22 +1,73 @@
-****************************
-Uplift vs other models
-****************************
+.. _uplift-vs-other-models:
 
-Companies use various channels to promote a product to a customer: it can be SMS, push notification, chatbot message in social networks, and many others.
-There are several ways to use machine learning to select customers for a marketing campaign:
+****************************************************
+Uplift modeling vs. response and look-alike modeling
+****************************************************
+
+A retailer puts a coffee brand on sale. The price is the same for everyone,
+but the retailer can send only 100 text messages. Who should get one?
+A look-alike model asks who resembles past buyers. A response model asks who
+is likely to buy after a message. An uplift model asks whose probability of
+buying would change the most if the retailer sent a message.
 
 .. image:: ../../_static/images/user_guide/ug_comparison_with_other_models.png
-    :alt: Comparison with other models
+   :alt: Look-alike ranks by similarity to known buyers, response by the probability of buying with treatment, and uplift by the difference in purchase probability with and without treatment.
 
-- :guilabel:`The Look-alike model` (or Positive Unlabeled Learning) evaluates a probability that the customer is going to accomplish a target action. A training dataset contains known positive objects (for instance, users who have installed an app) and random negative objects (a random subset of all other customers who have not installed the app). The model searches for customers who are similar to those who made the target action.
-- :guilabel:`The Response model` evaluates the probability that the customer is going to accomplish the target action if there was a communication (a.k.a treatment). In this case, the training dataset is data collected after some interaction with the customers. In contrast to the first approach, we have confirmed positive and negative observations at our disposal (for instance, the customer who decides to issue a credit card or to decline an offer).
-- :guilabel:`The Uplift model` evaluates the net effect of communication by trying to select only those customers who are going to perform the target action only when there is some advertising exposure presenting to them. The model predicts a difference between the customer's behavior when there is a treatment (communication) and when there is no treatment (no communication).
+Suppose the retailer records whether each customer buys the coffee within a
+week. Here is how each model uses purchase data to choose an audience.
+
+**Look-alike.** Start with customers who have bought this coffee before and
+rank other customers by how closely their shopping habits resemble those of
+the known buyers. Someone who regularly buys another coffee in the same price
+range might rank highly. When the training data consist of known buyers and
+an unlabeled pool of customers, positive-unlabeled learning is one way to
+build this model.
+
+**Response.** Use an earlier campaign to learn which customers bought the
+coffee in the week after receiving a message. A regular buyer may rank highly
+because they often buy the coffee after a reminder, even if they also buy it
+in weeks when they receive none.
+
+**Uplift.** Randomly assign customers in a trial to receive a message or to
+receive none. Use purchases from both groups to estimate how the message
+changes the chance of buying for customers with similar shopping habits.
+An occasional buyer can rank highly if a reminder makes a purchase more likely.
+
+.. list-table:: Illustrative purchase rates for the coffee campaign
+   :header-rows: 1
+
+   * - Customers
+     - With SMS
+     - Without SMS
+     - Extra buyers per 100 messages
+   * - Regular buyers
+     - 80%
+     - 79%
+     - 1
+   * - Occasional buyers
+     - 20%
+     - 10%
+     - 10
+
+With these rates, the response model would send the 100 messages to regular
+buyers. The retailer expects 80 of them to buy if it sends the message and 79
+if it skips the campaign. The uplift model would choose occasional
+buyers, where the same 100 messages yield an estimated 10 additional buyers.
 
 When should we use uplift modeling?
+===================================
 
-Uplift modeling is used when the customer's target action is likely to happen without any communication.
-For instance, we want to promote a popular product but we don't want to spend our marketing budget on customers who will buy the product anyway with or without communication.
-If the product is not popular and it has to be promoted to be bought, then a task turns to the response modeling task.
+The choice depends on the outcome the retailer wants to change. Suppose the
+message includes a personal code that customers can only obtain through that
+SMS. The chance of redeeming the code without the message is zero, so ranking
+customers by their probability of redemption also ranks them by the expected
+increase in redemptions.
+
+If the goal is additional coffee purchases, customers can buy the coffee with
+or without the message. As the table shows, a group with a lower response rate
+can still account for more additional buyers. The next chapter introduces the
+:doc:`conditional average treatment effect (CATE) <cate>`, which formalizes
+this comparison for customers with a given set of characteristics.
 
 References
 ==========
