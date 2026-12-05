@@ -11,23 +11,23 @@ Basic
 .. toctree::
    :maxdepth: 1
 
-   Compare uplift models on RetailHero (English) <tutorials/RetailHero_EN>
-   Compare uplift models on RetailHero (Russian) <tutorials/RetailHero>
+   Compare uplift models on RetailHero (English) <tutorials/retailhero-uplift-models>
+   Compare uplift models on RetailHero (Russian) <tutorials/retailhero-uplift-models-ru>
 
 .. _id2:
 
 .. toctree::
    :maxdepth: 1
 
-   Build an uplift pipeline (English) <tutorials/pipeline_usage_EN>
-   Build an uplift pipeline (Russian) <tutorials/pipeline_usage_RU>
+   Build an uplift pipeline (English) <tutorials/scikit-learn-uplift-pipeline>
+   Build an uplift pipeline (Russian) <tutorials/scikit-learn-uplift-pipeline-ru>
 
 .. _id3:
 
 .. toctree::
    :maxdepth: 1
 
-   tutorials/uplift_model_selection_tutorial
+   tutorials/uplift-model-selection
 
 .. _uplift-modeling-metrics:
 
@@ -37,8 +37,8 @@ Uplift metrics
 .. toctree::
    :maxdepth: 1
 
-   tutorials/uplift_metrics_tutorial
-   tutorials/uplift_metrics_tutorial_advanced
+   tutorials/uplift-metrics
+   tutorials/compare-uplift-models-with-qini
 
 Exploratory data analysis
 -------------------------
@@ -46,8 +46,8 @@ Exploratory data analysis
 .. toctree::
    :maxdepth: 1
 
-   tutorials/EDA_Criteo_dataset
-   tutorials/EDA_Hillstrom_dataset
-   tutorials/EDA_Lenta_dataset
-   tutorials/EDA_Megafon_dataset
-   tutorials/EDA_X5_dataset
+   tutorials/criteo-uplift-data-analysis
+   tutorials/hillstrom-email-data-analysis
+   tutorials/lenta-campaign-data-analysis
+   tutorials/megafon-campaign-data-analysis
+   tutorials/x5-retailhero-data-analysis

@@ -25,11 +25,15 @@ def check_tutorials(site, revision):
     published_docs = "https://www.uplift-modeling.com/en/latest/"
     raw_images = "https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/"
     links = Path(__file__).resolve().parents[1] / "tutorials"
-    for link in links.glob("*.nblink"):
-        page = site / "tutorials" / (link.stem + ".html")
+    pages = {
+        (link.parent / json.loads(link.read_text())["path"]).resolve(): link.stem + ".html"
+        for link in links.glob("*.nblink")
+    }
+    for source, filename in pages.items():
+        assert catalog.find("a", href="tutorials/" + filename), filename
+        page = site / "tutorials" / filename
         doc = article(page)
         download = page.parent / doc.select_one("a[download]")["href"]
-        source = link.parent / json.loads(link.read_text())["path"]
         content = download.read_bytes()
         assert content == source.read_bytes(), download
         markdown = "\n".join(
@@ -43,10 +47,10 @@ def check_tutorials(site, revision):
             badge = doc.select_one('a > img[src$="/colab-badge.svg"]')
             assert badge and badge.parent["href"] == url, page
 
-        if page.stem in translations:
-            target = translations[page.stem]
-            assert f"]({github}{target}.ipynb)" in markdown, download
-            assert doc.find("a", href=target + ".html"), page
+        if source.stem in translations:
+            target = source.with_name(translations[source.stem] + ".ipynb")
+            assert f"]({github}{target.name})" in markdown, download
+            assert doc.find("a", href=pages[target]), page
 
         for url in re.findall(r"\]\((https://[^)]+)\)", markdown):
             if url.startswith(published_docs):

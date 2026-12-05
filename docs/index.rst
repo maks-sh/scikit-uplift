@@ -41,9 +41,9 @@ Why sklift
 
 - Supporting any estimator compatible with scikit-learn (e.g. Xgboost, LightGBM, Catboost, etc.);
 
-- All approaches can be used in a scikit-learn pipeline. See :doc:`the pipeline tutorial <tutorials/pipeline_usage_EN>`.
+- All approaches can be used in a scikit-learn pipeline. See :doc:`the pipeline tutorial <tutorials/scikit-learn-uplift-pipeline>`.
 
-- Uplift metrics work with ``sklearn.model_selection``. See :doc:`the model selection tutorial <tutorials/uplift_model_selection_tutorial>`.
+- Uplift metrics work with ``sklearn.model_selection``. See :doc:`the model selection tutorial <tutorials/uplift-model-selection>`.
 
 - Almost all implemented approaches solve classification and regression problems;
 

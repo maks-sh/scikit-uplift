@@ -8,8 +8,8 @@
 Quick Start
 ***********
 
-Follow the RetailHero tutorial in :doc:`English <tutorials/RetailHero_EN>` |Open In Colab1|_
-or :doc:`Russian <tutorials/RetailHero>` |Open In Colab2|_ for a worked example.
+Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>` |Open In Colab1|_
+or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` |Open In Colab2|_ for a worked example.
 
 Train and predict your uplift model
 ====================================

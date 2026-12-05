@@ -15,6 +15,8 @@ and run the following commands from the repository root.
 
 Open ``docs/_build/html/index.html`` in your browser.
 
-To publish a tutorial, save the notebook with its outputs in ``notebooks/``,
-add a matching ``.nblink`` file in ``docs/tutorials/``, and list it in
-``docs/tutorials.rst``. The build renders the saved outputs without running the cells.
+To publish a tutorial, save the notebook with its outputs in ``notebooks/``.
+In ``docs/tutorials/``, add a ``.nblink`` file pointing to the notebook and list
+the page in ``docs/tutorials.rst``. The filename sets the public URL, so use
+descriptive lowercase words separated by hyphens, such as ``uplift-metrics.nblink``.
+The build renders the saved outputs without running the cells.
