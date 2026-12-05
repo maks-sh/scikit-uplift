@@ -11,6 +11,14 @@ from sklearn.tree import DecisionTreeClassifier
 from ..models import SoloModel
 
 import matplotlib as mpl
+import matplotlib.pyplot as plt
+
+
+@pytest.fixture(autouse=True)
+def close_figures():
+    yield
+    plt.close("all")
+
 
 def make_predictions():
     X_train, y_train, treat_train = (np.array([[5.1, 3.5, 1.4, 0.2], [4.9, 3.0, 1.4, 0.2], [4.7, 3.2, 1.3, 0.2]]),
@@ -64,7 +72,7 @@ def test_plot_qini_curve(random, perfect, negative_effect):
         (None, "None", "None")
     ]
 )
-def test_default_labels(qini_auc, estimator_name, expected_label):
+def test_qini_default_labels(qini_auc, estimator_name, expected_label):
     x_actual = np.array([0, 1, 2, 3, 5, 6])
     y_actual = np.array([0.0, 1.0, 2.0, 3.0, 2.5, 1.5])
 
@@ -114,7 +122,7 @@ def test_plot_uplift_curve(random, perfect):
         (None, "None", "None")
     ]
 )
-def test_default_labels(uplift_auc, estimator_name, expected_label):
+def test_uplift_default_labels(uplift_auc, estimator_name, expected_label):
     x_actual = np.array([0, 1, 2, 3, 5, 6])
     y_actual = np.array([0.0, 1.0, 2.0, 3.0, 2.5, 1.5])
 
@@ -127,15 +135,48 @@ def test_default_labels(uplift_auc, estimator_name, expected_label):
     assert disp.line_.get_label() == expected_label
 
 
-def test_plot_uplift_preds():
+@pytest.mark.parametrize("plot", [plot_qini_curve, plot_uplift_curve])
+def test_plot_models_on_shared_axes(plot):
+    y_true = [1, 0, 0, 1]
+    treatment = [1, 0, 1, 0]
+    _, ax = plt.subplots()
+    first = plot(y_true, [4, 3, 2, 1], treatment, ax=ax, name="First")
+    references = list(ax.lines[1:])
+    second = plot(y_true, [1, 2, 3, 4], treatment, ax=ax, name="Second")
+    third = plot(y_true, [1, 3, 2, 4], treatment, ax=ax, name="Third", perfect=False)
+    fourth = plot(y_true, [2, 3, 4, 1], treatment, ax=ax, name="Fourth", random=False, perfect=False)
+
+    assert [line.get_label() for line in references] == ["Random", "Perfect"]
+    assert list(ax.lines) == [first.line_, *references, second.line_, third.line_, fourth.line_]
+
+
+def test_percentile_plot_marks_zero_for_negative_uplift():
+    ax = plot_uplift_by_percentile(
+        [1, 0, 0, 1], [4, 3, 2, 1], [1, 0, 1, 0], bins=2,
+    )
+    assert [tick.get_text() for tick in ax.get_xticklabels()] == ["0-50", "50-100"]
+    np.testing.assert_allclose(ax.lines[-1].get_ydata(), [0, 0])
+
+
+def test_display_without_name_or_score_omits_legend():
+    display = UpliftCurveDisplay([0, 1], [0, 2]).plot(auc_score=None)
+    assert display.ax_.get_legend() is None
+    np.testing.assert_array_equal(display.line_.get_ydata(), [0, 2])
+
+
+@pytest.mark.parametrize("log", [False, True])
+def test_plot_uplift_preds(log):
     trmnt_preds = np.array([1,1,0,1,1,1])
     ctrl_preds = np.array([0,1,0,1,0,1])
 	 
-    viz = plot_uplift_preds(trmnt_preds, ctrl_preds, log=True, bins=5)
+    viz = plot_uplift_preds(trmnt_preds, ctrl_preds, log=log, bins=5)
 	 
     assert isinstance(viz[0], mpl.axes.Axes)
     assert isinstance(viz[1], mpl.axes.Axes)
     assert isinstance(viz[2], mpl.axes.Axes)
+    # The largest uplift is the difference between the transformed group scores.
+    expected_max = np.log(2) if log else 1
+    assert viz[2].dataLim.xmax == pytest.approx(expected_max)
     
     with pytest.raises(ValueError):
     	plot_uplift_preds(trmnt_preds, ctrl_preds, log=True, bins=0)
@@ -185,17 +226,22 @@ def test_plot_uplift_by_percentile_errors(strategy, kind, bins, string_percentil
     	viz = plot_uplift_by_percentile(y_true, uplift, treatment, strategy=strategy, kind=kind, bins=bins, string_percentiles=string_percentiles)
 
 
-def test_plot_treatment_balance_curve():
+@pytest.mark.parametrize("random", [False, True])
+def test_plot_treatment_balance_curve(random):
     y_true, uplift, treatment = make_predictions()
 
-    viz = plot_treatment_balance_curve(uplift, treatment, winsize=0.5)
+    viz = plot_treatment_balance_curve(uplift, treatment, random=random, winsize=0.5)
 
     assert viz.get_title() == "Treatment balance curve"
     assert viz.get_xlabel() == "Percentage targeted"
     assert viz.get_ylabel() == "Balance: treatment / (treatment + control)"
     assert isinstance(viz, mpl.axes.Axes)
-    
+    assert [line.get_label() for line in viz.lines] == (["Model", "Random"] if random else ["Model"])
+    if random:
+        assert_allclose(viz.lines[1].get_ydata(), treatment.mean())
+
+
 def test_plot_treatment_balance_errors():
-	y_true, uplift, treatment = make_predictions()
-	with pytest.raises(ValueError):		
-		viz = plot_treatment_balance_curve(uplift, treatment, winsize=5) 
+    _, uplift, treatment = make_predictions()
+    with pytest.raises(ValueError):
+        plot_treatment_balance_curve(uplift, treatment, winsize=5)

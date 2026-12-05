@@ -3,6 +3,8 @@ import warnings
 import pytest
 import numpy as np
 import pandas as pd
+from scipy.sparse import csr_matrix
+from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -170,7 +172,8 @@ def test_classtransformation_reg_array_like(propensity, array_type):
     else:
         kwargs = {'propensity_estimator': LogisticRegression()}
         p = LogisticRegression().fit(X, treatment).predict_proba(X)[:, 1]
-    expected = LinearRegression().fit(X, y * (treatment - p) / (p * (1 - p)))
+    weights = np.arange(1, len(y) + 1)
+    expected = LinearRegression().fit(X, y * (treatment - p) / (p * (1 - p)), sample_weight=weights)
 
     if array_type == 'series':
         index = pd.Index([3, 1, 1, 5, 0, 7, 9, 2])
@@ -181,7 +184,7 @@ def test_classtransformation_reg_array_like(propensity, array_type):
         constructor = {'list': list, 'tuple': tuple, 'array': np.asarray}[array_type]
         y_input, treatment_input = constructor(y), constructor(treatment)
     model = ClassTransformationReg(LinearRegression(), **kwargs)
-    result = model.fit(X, y_input, treatment_input).predict(X)
+    result = model.fit(X, y_input, treatment_input, estimator_fit_params={"sample_weight": weights}).predict(X)
 
     np.testing.assert_allclose(result, expected.predict(X))
     np.testing.assert_array_equal(y_input, y)
@@ -219,3 +222,69 @@ def test_classtransformation_reg_mixed_inputs_use_position():
     treatment = np.array([1, 0])
     model = ClassTransformationReg(LinearRegression(), propensity_val=0.5)
     np.testing.assert_allclose(model.fit(X, y, treatment).predict(X), [20., -40.])
+
+
+@pytest.mark.parametrize("options", [
+    {},
+    {"propensity_val": 0.4, "propensity_estimator": LogisticRegression()},
+], ids=["neither", "both"])
+def test_classtransformation_reg_requires_one_propensity_source(options):
+    with pytest.raises(ValueError, match="propensity_val.*propensity_estimator"):
+        ClassTransformationReg(LinearRegression(), **options)
+
+
+def test_predict_propensity_on_new_samples():
+    X_train = [[-2], [-1], [1], [2]]
+    treatment = [0, 0, 1, 1]
+    y = [2., 4., 3., 1.]
+    X_test = [[0.5], [-0.5]]
+
+    constant = ClassTransformationReg(LinearRegression(), propensity_val=0.3)
+    assert constant.fit(X_train, y, treatment).predict_propensity(X_test) == 0.3
+
+    estimated = ClassTransformationReg(LinearRegression(), propensity_estimator=LogisticRegression())
+    expected = LogisticRegression().fit(X_train, treatment).predict_proba(X_test)[:, 1]
+    np.testing.assert_allclose(estimated.fit(X_train, y, treatment).predict_propensity(X_test), expected)
+
+
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction", "vanilla", "ddr_control", "ddr_treatment"])
+def test_weighted_treatment_and_control_predictions(method):
+    X = np.zeros((4, 1))
+    treatment = np.array([0, 1, 0, 1])
+    y = np.array([1.5, 3., 3.5, 7.])
+    weights = np.array([1, 3, 3, 1])
+    if method in ("dummy", "treatment_interaction"):
+        model = SoloModel(LinearRegression(), method=method)
+        model.fit(X, y, treatment, estimator_fit_params={"sample_weight": weights})
+    else:
+        model = TwoModels(LinearRegression(), LinearRegression(), method=method)
+        model.fit(X, y, treatment,
+                  estimator_trmnt_fit_params={"sample_weight": weights[treatment == 1]},
+                  estimator_ctrl_fit_params={"sample_weight": weights[treatment == 0]})
+
+    # Identical features leave each group's weighted mean as its prediction.
+    np.testing.assert_allclose(model.predict(X[:2]), [1., 1.])
+    np.testing.assert_allclose(model.ctrl_preds_, [3., 3.])
+    np.testing.assert_allclose(model.trmnt_preds_, [4., 4.])
+
+
+def test_classtransformation_uses_weights_for_transformed_labels():
+    model = ClassTransformation(DummyClassifier(strategy="prior"))
+    X = np.zeros((4, 1))
+    # The transformed labels are [1, 0, 1, 1], giving a weighted prior of 3/5.
+    model.fit(X, [0, 1, 1, 1], [0, 0, 1, 1], estimator_fit_params={"sample_weight": [1, 2, 1, 1]})
+    np.testing.assert_allclose(model.predict(X[:2]), [0.2, 0.2])
+
+
+@pytest.mark.parametrize("method", ["ddr_control", "ddr_treatment"])
+def test_ddr_rejects_sparse_features(method):
+    X = np.arange(4).reshape(-1, 1)
+    y = np.array([1.5, 2.5, 0.5, 3.5])
+    treatment = np.array([0, 1, 0, 1])
+    model = TwoModels(LinearRegression(), LinearRegression(), method=method)
+
+    with pytest.raises(TypeError, match="numpy.ndarray or pandas.DataFrame"):
+        model.fit(csr_matrix(X), y, treatment)
+    model.fit(X, y, treatment)
+    with pytest.raises(TypeError, match="numpy.ndarray or pandas.DataFrame"):
+        model.predict(csr_matrix(X))

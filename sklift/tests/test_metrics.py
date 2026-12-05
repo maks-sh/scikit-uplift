@@ -1,13 +1,15 @@
 import pytest
 
 import numpy as np
+import pandas as pd
 
+from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeClassifier
 from ..models import SoloModel
 
 from sklearn.utils._testing import assert_array_almost_equal
 
-from ..metrics import make_uplift_scorer
+from ..metrics import make_uplift_scorer, max_prof_uplift
 from ..metrics import uplift_curve, uplift_auc_score, perfect_uplift_curve
 from ..metrics import qini_curve, qini_auc_score, perfect_qini_curve
 from ..metrics import (uplift_at_k, response_rate_by_percentile,
@@ -284,6 +286,65 @@ def test_uplift_at_k_overall_empty_group_error():
 
     with pytest.raises(ValueError):
         uplift_at_k(y_true, uplift, treatment, strategy='overall', k=2)
+
+
+@pytest.mark.parametrize("strategy, k, expected", [
+    ("overall", 4, 2 / 3),
+    ("overall", 0.5, 2 / 3),
+    ("by_group", 0.5, 0.5),
+])
+def test_uplift_at_k_ranked_sample(strategy, k, expected):
+    # In descending score order the top four include three treated customers.
+    uplift = [8, 1, 7, 2, 6, 3, 5, 4]
+    treatment = [1, 1, 1, 0, 1, 0, 0, 0]
+    y_true = [1, 1, 0, 1, 1, 1, 0, 0]
+    assert uplift_at_k(y_true, uplift, treatment, strategy, k) == pytest.approx(expected)
+
+
+def test_uplift_scorer_uses_validation_index_and_metric_options():
+    treatment = pd.Series([0, 0, 1, 0, 1, 1], index=list("abcdef"))
+    y_val = pd.Series([0, 1, 0, 1], index=list("cfad"))
+    X_val = np.array([[0.1], [0.9], [0.8], [0.2]])
+    # The fitted estimator returns the feature as its score. The two highest
+    # scores belong to f (treated responder) and a (control non-responder).
+    estimator = LinearRegression().fit([[0], [1]], [0, 1])
+    scorer = make_uplift_scorer("uplift_at_k", treatment, strategy="overall", k=0.5)
+    assert scorer(estimator, X_val, y_val) == pytest.approx(1)
+
+
+@pytest.mark.parametrize("pos_outcome, campaign_profit", [
+    (1, [3, 10, 5, -12]),
+    (0, [-5, -26, -25, -12]),
+])
+def test_max_prof_uplift(pos_outcome, campaign_profit):
+    ranked = pd.DataFrame({"offer": [1, 0, 1, 0], "outcome": [1, 0, 0, 1]})
+    targeted, profit_per_customer = max_prof_uplift(
+        ranked, "offer", "outcome", pos_outcome, benefit=10,
+        c_incentive=2, c_contact=1, a_cost=4,
+    )
+
+    # At the final cutoff both response rates are 1/2: zero incremental
+    # benefit, four units of incentive, four of contact and four of fixed cost.
+    np.testing.assert_allclose(targeted, [0.25, 0.5, 0.75, 1])
+    np.testing.assert_allclose(profit_per_customer, np.array(campaign_profit) / 4)
+
+
+def test_max_prof_uplift_requires_binary_positive_outcome():
+    ranked = pd.DataFrame({"offer": [0, 1], "outcome": [1, 0]})
+    with pytest.raises(ValueError, match="pos_outcome"):
+        max_prof_uplift(ranked, "offer", "outcome", pos_outcome=2, benefit=10, c_incentive=2, c_contact=1)
+
+
+def test_percentile_standard_errors_without_total():
+    table = uplift_by_percentile(
+        [1, 0, 0, 0, 1, 1, 0, 1], np.arange(8, 0, -1), [1, 0] * 4,
+        bins=2, std=True, total=False, string_percentiles=True,
+    )
+    assert table.index.tolist() == ["0-50", "50-100"]
+    np.testing.assert_allclose(table["uplift"], [0.5, -0.5])
+    np.testing.assert_allclose(table["std_treatment"], np.sqrt([1 / 8, 1 / 8]))
+    np.testing.assert_allclose(table["std_control"], [0, 0])
+    np.testing.assert_allclose(table["std_uplift"], np.sqrt([1 / 8, 1 / 8]))
 
 @pytest.mark.parametrize(
     "strategy, k",

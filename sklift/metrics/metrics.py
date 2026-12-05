@@ -899,6 +899,8 @@ def max_prof_uplift(df_sorted, treatment_name, churn_name, pos_outcome, benefit,
   elif pos_outcome == 1:
     n_y1_ct0 = np.where((df_sorted[treatment_name] == 0) & (df_sorted[churn_name] == 1), 1, 0)
     n_y1_ct1 = np.where((df_sorted[treatment_name] == 1) & (df_sorted[churn_name] == 1), 1, 0)
+  else:
+    raise ValueError("pos_outcome must be 0 or 1")
     
   cs_n_y1_ct0 = pd.Series(n_y1_ct0.cumsum())
   cs_n_y1_ct1 = pd.Series(n_y1_ct1.cumsum())
