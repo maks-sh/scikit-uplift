@@ -12,9 +12,10 @@ Who should get a message?
 
 Each of the three models below offers a different way to choose those 100 customers.
 
-- :guilabel:`The Look-alike model` can use **positive-unlabeled (PU) learning**
-  to find customers similar to past buyers. The store starts with customers
-  who have a recorded coffee purchase (*positive* examples). It also takes a
+- :guilabel:`The Look-alike model` asks *“Who is similar to past buyers?”*
+  It can use **positive-unlabeled (PU) learning** to answer this question.
+  The store starts with customers who have a recorded coffee purchase
+  (*positive* examples). It also takes a
   sample of customers with no recorded purchase. These customers are *unlabeled*
   because the store does not know whether they bought the coffee. Someone who
   usually buys a similar brand might get a high score.
@@ -23,15 +24,17 @@ Each of the three models below offers a different way to choose those 100 custom
   a random sample of customers with no recorded installation. A simple classifier
   can use those customers as negative examples during training, even if some
   installations are missing from the records.
-- :guilabel:`The Response model` estimates how likely a customer is to buy
-  after receiving a message (their **propensity to buy**). Sending the text is the
-  *treatment*, the action the store is testing. To train the model, the store
+- :guilabel:`The Response model` asks *“Who is likely to buy after a text?”*
+  It estimates each customer's **propensity to buy** after receiving the message.
+  Sending the text is the *treatment*, the action the store is testing.
+  To train the model, the store
   uses data from customers who got a text in an earlier campaign.
   Those who bought the coffee within a week are positive examples.
   Those who did not buy it are negative examples. A regular buyer may get
   a high score even if they would buy the coffee anyway.
-- :guilabel:`The Uplift model` estimates how much the message itself changes
-  the chance of a purchase (the **incremental effect**). In a trial, the store
+- :guilabel:`The Uplift model` asks *“Whose chance of buying increases most
+  because of the text?”* It estimates how much the message itself changes the
+  chance of a purchase (the **incremental effect**). In a trial, the store
   splits customers into two groups at random.
   The treatment group gets the text and the control group gets no text.
   For customers with similar shopping habits, uplift is the chance of buying
@@ -51,6 +54,8 @@ Each model uses different information to choose who gets a message.
    **When few people buy without a message**, a look-alike model can use
    the first buyers to find similar shoppers. A response model can use results from
    an earlier campaign to find shoppers most likely to buy after a message.
+   Even when purchases are rare, an uplift model can help the store find customers
+   whose chance of buying increases most because of the message.
 
    **When many people already buy without a message**, the store may see
    many purchases after a text but few extra sales. An uplift model helps
@@ -113,14 +118,16 @@ Use uplift modeling when the goal is to generate additional purchases. Some
 customers would buy anyway, so focus on those whose chance of buying increases
 the most when they get a message.
 
+Now consider a second campaign. The store sends a personal discount code by
+text and tracks **how many customers use their code**.
+
 .. image:: ../../_static/images/user_guide/coffee_campaign_outcomes.webp
    :alt: A dashed arrow points from a shopper viewing a phone coupon to a shopper picking up coffee from a shelf.
    :align: center
    :width: 440px
 
-Suppose the store wants customers to **use their personal discount code**.
-It counts each customer who uses the code, even if they already planned to buy
-the coffee. A purchase without the code adds nothing to that count.
+The store counts each customer who uses the code, even if they already planned
+to buy the coffee. A purchase without the code adds nothing to that count.
 
 The only way to get the code is by text. Suppose Alice has a 20% chance of
 using her code if she gets a text. For Bob, the chance is 5%. Without a text,
