@@ -93,13 +93,40 @@ When should we use uplift modeling?
    :align: center
    :width: 440px
 
-Suppose the store sends a personal code that customers can get only by text.
-If the goal is to get people to use the code, response and uplift give the
-same ranking. Without a text, nobody can use it.
+Suppose the store wants customers to **use a personal discount code**.
+The only way to get the code is by text. If Anna gets a text, suppose she has
+a 20% chance of using her code. Boris has a 5% chance of using his if he gets
+a text. Without a text, each has a 0% chance of using their code.
 
-If the goal is to sell more coffee, people can buy it without a text.
-Uplift helps the store find the customers whose chance of buying would
-increase the most. The next chapter introduces the
+.. list-table:: Chance of using the personal code
+   :header-rows: 1
+
+   * - Customer
+     - With a text
+     - Without a text
+     - Uplift
+   * - Anna
+     - 20%
+     - 0%
+     - +20 percentage points
+   * - Boris
+     - 5%
+     - 0%
+     - +5 percentage points
+
+If the store can send just one text, response ranks Anna first because 20%
+is higher than 5%. Uplift also ranks Anna first. Her chance of using the code
+rises by 20 percentage points, while Boris's rises by 5. Subtracting zero
+from everyone's chance of using the code keeps the customers in the same order.
+
+Now suppose the goal is to **sell more coffee**. Anna might use her code to
+save money on coffee she already planned to buy. In that case, the text led
+to one code use and zero extra purchases. Boris might have skipped the coffee
+until the text reminded him of the offer. In his case, the text led to an
+extra purchase. To choose whom to text for this goal, the store needs to
+estimate how much the message changes each customer's chance of buying coffee.
+
+The next chapter introduces the
 :doc:`conditional average treatment effect (CATE) <cate>` for customers with
 similar characteristics. It also defines the *propensity score*, the probability
 that a customer is assigned to receive the message.
