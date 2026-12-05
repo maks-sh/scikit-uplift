@@ -1,9 +1,13 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+inheritance: true
 reviews:
+  auto_approvals:
+    enabled: false
   auto_review:
     enabled: true
     base_branches:
       - '^dev$'
+      - '^master$'
   path_instructions:
     - path: 'sklift/metrics/**/*.py'
       instructions: >-
