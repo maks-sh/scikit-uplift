@@ -4,27 +4,34 @@
 Uplift modeling vs. response and look-alike modeling
 ****************************************************
 
-A store puts coffee on sale. Everyone gets the same price, but the store can
-text only 100 customers. Who should get a message? Here are three ways to use
-machine learning for customer targeting.
+Marketing teams use machine learning for customer targeting in SMS, push
+notification, and chatbot campaigns. Suppose a store puts coffee on sale.
+Everyone gets the same price, but the store can text only 100 customers.
+Who should get a message?
 
 .. image:: ../../_static/images/user_guide/ug_comparison_with_other_models.png
    :alt: Look-alike scores customers by similarity to past buyers. Response estimates the chance of buying after a text. Uplift estimates how much the text changes that chance.
 
-The store tracks who buys the coffee within a week.
+Sending the text is the *treatment*. Buying the coffee within a week is the
+*target action*. The three models use different data to choose an audience.
 
-- :guilabel:`The Look-alike model` finds customers who shop like past buyers.
-  For example, someone who buys a different coffee at a similar price might
-  get a high score. If the store has a list of known buyers and the other
-  customers are unlabeled, it can use positive-unlabeled learning.
-- :guilabel:`The Response model` predicts who is likely to buy after a text.
-  It learns from an earlier campaign where the store knows who got a text
-  and who bought the coffee. A regular buyer may score highly even if they
-  would buy the coffee anyway.
-- :guilabel:`The Uplift model` estimates how much a text changes the chance of
-  buying. In a trial, the store splits customers into two groups at random.
-  It texts one group and tracks purchases in both. An occasional buyer can
-  score highly if a reminder makes them much more likely to buy.
+- :guilabel:`The Look-alike model` can use **positive-unlabeled (PU) learning**
+  to find customers who resemble past buyers. The store starts with known
+  coffee buyers (positive examples) and a sample of customers whose buyer
+  status is unknown (unlabeled examples). Someone who usually buys a similar
+  brand might score highly. The same approach can start with people who have
+  installed an app and look for others like them.
+- :guilabel:`The Response model` estimates a customer's **propensity to buy**
+  after receiving a message. The store trains it on people who received a
+  text in an earlier campaign. Those who bought the coffee within a week are
+  positive examples. Those who did not are negative examples. A regular buyer
+  may score highly even if they would buy the coffee anyway.
+- :guilabel:`The Uplift model` estimates the **incremental effect** of sending
+  the message. In a trial, the store splits customers into two groups at random.
+  The treatment group gets the text and the control group gets no text.
+  For customers with similar shopping habits, uplift is the chance of buying
+  with the text minus the chance of buying without it. An occasional buyer
+  can score highly if a reminder makes them much more likely to buy.
 
 .. list-table:: Example purchase rates for the coffee campaign
    :header-rows: 1
@@ -56,9 +63,10 @@ same ranking. Without a text, nobody can use it.
 
 If the goal is to sell more coffee, people can buy it without a text.
 Uplift helps the store find the customers whose chance of buying would
-increase the most. The next chapter explains how to measure this change for
-a group of similar customers using the
-:doc:`conditional average treatment effect (CATE) <cate>`.
+increase the most. The next chapter introduces the
+:doc:`conditional average treatment effect (CATE) <cate>` for customers with
+similar characteristics. It also defines the *propensity score*, the probability
+that a customer is assigned to receive the message.
 
 References
 ==========
