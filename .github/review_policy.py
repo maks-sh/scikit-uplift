@@ -77,6 +77,7 @@ def reconcile(repo, publish):
         if pull["base"]["ref"] not in TARGETS:
             continue
         number = pull["number"]
+        listed_merge = pull["merge_commit_sha"]
         try:
             # The individual PR endpoint also asks GitHub to compute its test merge.
             pull = api(f"repos/{repo}/pulls/{number}")
@@ -93,10 +94,14 @@ def reconcile(repo, publish):
         # GitHub checks the test merge commit first, falling back to the head
         # if there is no merge status. A head can be reused by a different PR.
         head = pull["head"]["sha"]
-        merge = pull["merge_commit_sha"] if pull.get("mergeable") is True or state == "error" else None
+        merge = pull["merge_commit_sha"]
         verdict = (state, f"#{number}: {detail}", pull["html_url"])
+        waiting = ("pending", f"#{number}: Waiting for GitHub to confirm the test merge", pull["html_url"])
+        if listed_merge and listed_merge != merge and listed_merge != head:
+            commits[listed_merge].append(waiting)
         if merge and merge != head:
-            commits[merge].append(verdict)
+            verified = pull.get("mergeable") is True
+            commits[merge].append(waiting if state == "success" and not verified else verdict)
         if state == "success":
             verdict = ("pending", f"#{number}: Approval applies to the test merge commit", pull["html_url"])
         commits[head].append(verdict)
