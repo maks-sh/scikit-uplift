@@ -86,10 +86,16 @@ def reconcile(repo, publish):
             errors.append(f"PR #{number}: {error}")
             state, detail = "error", "Could not verify reviews or reviewer access"
         print(f"PR #{number} into {pull['base']['ref']}: {state} — {detail}", flush=True)
-        # Statuses belong to commits, not PRs. Never lend a passing head status
-        # to another open PR with the same SHA but a different author or target.
-        for sha in {pull["head"]["sha"], pull["merge_commit_sha"]} - {None}:
-            commits[sha].append((state, f"#{number}: {detail}", pull["html_url"]))
+        # GitHub checks the test merge commit first, falling back to the head
+        # if there is no merge status. A head can be reused by a different PR.
+        head = pull["head"]["sha"]
+        merge = pull["merge_commit_sha"]
+        verdict = (state, f"#{number}: {detail}", pull["html_url"])
+        if merge and merge != head:
+            commits[merge].append(verdict)
+        if state == "success":
+            verdict = ("pending", f"#{number}: Approval applies to the test merge commit", pull["html_url"])
+        commits[head].append(verdict)
 
     if publish:
         priority = {"error": 0, "pending": 1, "success": 2}
