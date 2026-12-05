@@ -53,8 +53,14 @@ def missing_approvals(pull, reviews, can_write):
 
 
 def publish_status(repo, sha, state, description, target_url, *, withdraw_only=False):
-    current = api(f"repos/{repo}/commits/{sha}/status?per_page=100")
-    previous = next((item for item in current["statuses"] if item["context"] == STATUS), None)
+    page = 1
+    while True:
+        current = api(f"repos/{repo}/commits/{sha}/status?per_page=100&page={page}")
+        statuses = current["statuses"]
+        previous = next((item for item in statuses if item["context"] == STATUS), None)
+        if previous or len(statuses) < 100:
+            break
+        page += 1
     if withdraw_only and (not previous or previous["state"] != "success"):
         return
     if previous and (previous["state"], previous["description"], previous["target_url"]) == (
