@@ -1,0 +1,17 @@
+name: PR review activity
+
+on:
+  pull_request_target:
+    branches: [dev, master]
+    types: [opened, synchronize, reopened, closed, edited, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      # The privileged workflow independently reads GitHub's current PR state.
+      - run: 'true'
