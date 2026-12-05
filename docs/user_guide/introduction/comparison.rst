@@ -93,7 +93,11 @@ When should we use uplift modeling?
    :align: center
    :width: 440px
 
-Suppose the store wants customers to **use a personal discount code**.
+Suppose the store measures this campaign's success by **how many customers use
+their personal discount code**. A coffee purchase without a code adds zero to
+that count. Using the code adds one, even if the customer would have bought the
+coffee anyway.
+
 The only way to get the code is by text. If Anna gets a text, suppose she has
 a 20% chance of using her code. Boris has a 5% chance of using his if he gets
 a text. Without a text, each has a 0% chance of using their code.
