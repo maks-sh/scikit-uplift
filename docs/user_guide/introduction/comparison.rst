@@ -19,8 +19,10 @@ Sending the text is the *treatment*. Buying the coffee within a week is the
   to find customers who resemble past buyers. The store starts with known
   coffee buyers (positive examples) and a sample of customers whose buyer
   status is unknown (unlabeled examples). Someone who usually buys a similar
-  brand might score highly. The same approach can start with people who have
-  installed an app and look for others like them.
+  brand might score highly. For an app campaign, start with customers who
+  have installed the app. Then take a random sample of the remaining customers
+  who have no recorded installation. A simple classifier can treat this sample
+  as negative examples during training, even if some installs went unrecorded.
 - :guilabel:`The Response model` estimates a customer's **propensity to buy**
   after receiving a message. The store trains it on people who received a
   text in an earlier campaign. Those who bought the coffee within a week are
