@@ -62,7 +62,7 @@ class ReviewPolicyTest(unittest.TestCase):
             [pull(OWNER, 1), pull(GUEST, 2)], pull(OWNER, 1), [vote(BOT)], pull(GUEST, 2), [vote(BOT)],
         ]), patch.object(policy, "publish_status") as publish:
             policy.reconcile("owner/repo", publish=True)
-        states = {call.args[1]: call.args[2] for call in publish.call_args_list}
+        states = {call.args[1]: call.args[2] for call in publish.call_args_list if not call.kwargs["withdraw_only"]}
         self.assertEqual(states, {"merge-1": "success", "merge-2": "pending"})
 
     def test_owner_approval_is_only_published_on_the_test_merge_commit(self):
@@ -72,7 +72,7 @@ class ReviewPolicyTest(unittest.TestCase):
                 with patch.object(policy, "api", side_effect=[[pr], pr, [vote(BOT)]]), \
                      patch.object(policy, "publish_status") as publish:
                     policy.reconcile("owner/repo", publish=True)
-                states = {call.args[1]: call.args[2] for call in publish.call_args_list}
+                states = {call.args[1]: call.args[2] for call in publish.call_args_list if not call.kwargs["withdraw_only"]}
                 self.assertNotIn("head", states)
                 self.assertEqual({sha for sha, state in states.items() if state == "success"},
                                  {"merge-1"} if merge_sha == "merge-1" else set())
@@ -97,5 +97,19 @@ class ReviewPolicyTest(unittest.TestCase):
         with patch.object(policy, "api", side_effect=[[pr], pr, [vote(BOT)]]), \
              patch.object(policy, "publish_status") as publish:
             policy.reconcile("owner/repo", publish=True)
-        states = {c.args[1]: c.args[2] for c in publish.call_args_list}
+        states = {c.args[1]: c.args[2] for c in publish.call_args_list if not c.kwargs["withdraw_only"]}
         self.assertEqual(states, {"merge-1": "pending"})
+
+    def test_withdraws_a_closed_prs_pass_from_a_reused_head(self):
+        pr = dict(pull(GUEST), mergeable=None, merge_commit_sha=None)
+        for previous in ([], [{"context": policy.STATUS, "state": "success",
+                                "description": "Earlier PR approved", "target_url": "old"}]):
+            with self.subTest(previous=previous):
+                responses = [[pr], pr, [vote(BOT)], {"statuses": previous}, {}]
+                with patch.object(policy, "api", side_effect=responses) as api:
+                    policy.reconcile("owner/repo", publish=True)
+                writes = [c for c in api.call_args_list if "fields" in c.kwargs]
+                self.assertEqual(len(writes), int(bool(previous)))
+                if writes:
+                    self.assertEqual(writes[0].args[0], "repos/owner/repo/statuses/head")
+                    self.assertEqual(writes[0].kwargs["fields"]["state"], "pending")
