@@ -44,6 +44,14 @@ Then push the changes to your GitHub account with:
     ```
 7. Create a pull request from your fork into ``dev`` branch.
 
+### Merging pull requests
+
+Pull requests into `dev` and `master` must pass the tests, documentation build,
+and distribution checks. CodeRabbit automatically reviews changes and leaves
+feedback. A reviewer with write access can approve the PR. The repository
+owner can also choose to bypass the approval when merging a PR manually.
+The required CI checks apply in both cases.
+
 ### Publishing a release
 
 The release tag sets the version in both distributions and in `sklift.__version__`.
