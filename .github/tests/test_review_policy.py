@@ -63,7 +63,7 @@ class ReviewPolicyTest(unittest.TestCase):
         ]), patch.object(policy, "publish_status") as publish:
             policy.reconcile("owner/repo", publish=True)
         states = {call.args[1]: call.args[2] for call in publish.call_args_list}
-        self.assertEqual(states, {"head": "pending", "merge-1": "success", "merge-2": "pending"})
+        self.assertEqual(states, {"merge-1": "success", "merge-2": "pending"})
 
     def test_owner_approval_is_only_published_on_the_test_merge_commit(self):
         for merge_sha in ["merge-1", None, "head"]:
@@ -73,7 +73,7 @@ class ReviewPolicyTest(unittest.TestCase):
                      patch.object(policy, "publish_status") as publish:
                     policy.reconcile("owner/repo", publish=True)
                 states = {call.args[1]: call.args[2] for call in publish.call_args_list}
-                self.assertEqual(states["head"], "pending")
+                self.assertNotIn("head", states)
                 self.assertEqual({sha for sha, state in states.items() if state == "success"},
                                  {"merge-1"} if merge_sha == "merge-1" else set())
 
@@ -98,4 +98,4 @@ class ReviewPolicyTest(unittest.TestCase):
              patch.object(policy, "publish_status") as publish:
             policy.reconcile("owner/repo", publish=True)
         states = {c.args[1]: c.args[2] for c in publish.call_args_list}
-        self.assertEqual(states, {"head": "pending", "merge-1": "pending"})
+        self.assertEqual(states, {"merge-1": "pending"})

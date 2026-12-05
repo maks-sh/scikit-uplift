@@ -71,6 +71,7 @@ def reconcile(repo, publish):
         return info["permission"] in {"admin", "maintain", "write"}
 
     commits = defaultdict(list)
+    heads = set()
     errors = []
     pulls = api(f"repos/{repo}/pulls?state=open&per_page=100", paginate=True)
     for pull in pulls:
@@ -94,6 +95,7 @@ def reconcile(repo, publish):
         # GitHub checks the test merge commit first, falling back to the head
         # if there is no merge status. A head can be reused by a different PR.
         head = pull["head"]["sha"]
+        heads.add(head)
         merge = pull["merge_commit_sha"]
         verdict = (state, f"#{number}: {detail}", pull["html_url"])
         waiting = ("pending", f"#{number}: Waiting for GitHub to confirm the test merge", pull["html_url"])
@@ -102,14 +104,13 @@ def reconcile(repo, publish):
         if merge and merge != head:
             verified = pull.get("mergeable") is True
             commits[merge].append(waiting if state == "success" and not verified else verdict)
-        if state == "success":
-            verdict = ("pending", f"#{number}: Approval applies to the test merge commit", pull["html_url"])
-        commits[head].append(verdict)
 
     if publish:
         priority = {"error": 0, "pending": 1, "success": 2}
         for sha, decisions in commits.items():
             verdict = min(decisions, key=lambda decision: priority[decision[0]])
+            if sha in heads and verdict[0] == "success":
+                verdict = ("pending", "This test merge is also an open PR head", verdict[2])
             try:
                 publish_status(repo, sha, *verdict)
             except subprocess.CalledProcessError as error:
