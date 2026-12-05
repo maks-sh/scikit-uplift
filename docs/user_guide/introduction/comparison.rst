@@ -168,8 +168,8 @@ called the :doc:`conditional average treatment effect (CATE) <cate>`.
 The next chapter also explains the *propensity score*. In this example, it is
 the chance that the store chooses a customer with those habits to receive a text.
 
-Want to try this on real campaign data? Open the `RetailHero notebook in Google
-Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__.
+Want to try this on real campaign data? Open the
+:doc:`RetailHero notebook </tutorials/retailhero-uplift-models>`.
 You'll train uplift models on X5 retail data and compare them using *uplift at
 30%*. For each model, take the 30% of customers with the highest predicted
 uplift in each group. For those customers, subtract the control group's
