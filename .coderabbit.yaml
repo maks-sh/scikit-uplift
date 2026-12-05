@@ -4,3 +4,14 @@ reviews:
     enabled: true
     base_branches:
       - '^dev$'
+  path_instructions:
+    - path: 'sklift/metrics/**/*.py'
+      instructions: >-
+        When a PR changes a metric, check treatment and control counts at tied
+        uplift scores and at cutoffs where one group is empty. For an incorrect
+        result, show a small input and the expected value from the metric definition.
+    - path: 'sklift/models/**/*.py'
+      instructions: >-
+        When fit or predict changes, check that features, outcomes and treatment
+        stay aligned for pandas and NumPy inputs. Check that the feature columns
+        built at prediction time match those used to train each estimator.
