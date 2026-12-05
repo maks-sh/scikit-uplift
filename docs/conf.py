@@ -178,7 +178,10 @@ html_static_path = ['_static']
 html_css_files = [
     'css/custom.css',
 ]
-html_js_files = ['https://buttons.github.io/buttons.js']
+html_js_files = [
+    'https://buttons.github.io/buttons.js',
+    ('js/external-links.js', {'defer': 'defer'}),
+]
 html_logo = "./_static/sklift-logo.png"
 
 # Removing the view source link
