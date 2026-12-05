@@ -5,7 +5,8 @@ Uplift modeling vs. response and look-alike modeling
 ****************************************************
 
 Marketing teams use machine learning for customer targeting in SMS, push
-notification, and chatbot campaigns. Suppose a store puts coffee on sale.
+notification, and chatbot campaigns. Uplift modeling estimates how much
+contacting a customer changes their chance of buying. Suppose a store puts coffee on sale.
 Everyone gets the same price, but the store can text only 100 customers.
 Who should get a message?
 
@@ -88,6 +89,10 @@ some of them back to the store.
 When should we use uplift modeling?
 ===================================
 
+Use uplift modeling when the goal is to generate additional purchases. Some
+customers would buy anyway, so focus on those whose chance of buying increases
+the most when they get a message.
+
 .. image:: ../../_static/images/user_guide/coffee_campaign_outcomes.webp
    :alt: One shopper looks at a coupon on their phone. Another takes coffee from a store shelf without using a phone.
    :align: center
@@ -98,8 +103,8 @@ their personal discount code**. A coffee purchase without a code adds zero to
 that count. Using the code adds one, even if the customer would have bought the
 coffee anyway.
 
-The only way to get the code is by text. If Anna gets a text, suppose she has
-a 20% chance of using her code. Boris has a 5% chance of using his if he gets
+The only way to get the code is by text. If Alice gets a text, suppose she has
+a 20% chance of using her code. Bob has a 5% chance of using his if he gets
 a text. Without a text, each has a 0% chance of using their code.
 
 .. list-table:: Chance of using the personal code
@@ -109,24 +114,24 @@ a text. Without a text, each has a 0% chance of using their code.
      - With a text
      - Without a text
      - Uplift
-   * - Anna
+   * - Alice
      - 20%
      - 0%
      - +20 percentage points
-   * - Boris
+   * - Bob
      - 5%
      - 0%
      - +5 percentage points
 
-If the store can send just one text, response ranks Anna first because 20%
-is higher than 5%. Uplift also ranks Anna first. Her chance of using the code
-rises by 20 percentage points, while Boris's rises by 5. Subtracting zero
+If the store can send just one text, response ranks Alice first because 20%
+is higher than 5%. Uplift also ranks Alice first. Her chance of using the code
+rises by 20 percentage points, while Bob's rises by 5. Subtracting zero
 from everyone's chance of using the code keeps the customers in the same order.
 
 Now let's get back to real life. The store wants to **sell more coffee**.
-Will a text lead to a sale that wouldn't otherwise happen? Anna might use her code to
+Will a text lead to a sale that wouldn't otherwise happen? Alice might use her code to
 save money on coffee she already planned to buy. In that case, the text led
-to one code use and zero extra purchases. Boris might have skipped the coffee
+to one code use and zero extra purchases. Bob might have skipped the coffee
 until the text reminded him of the offer. In his case, the text led to an
 extra purchase. To choose whom to text for this goal, the store needs to
 estimate how much the message changes each customer's chance of buying coffee.
