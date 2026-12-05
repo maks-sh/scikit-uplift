@@ -36,12 +36,25 @@ different data to choose an audience.
   with the text minus the chance of buying without it. An occasional buyer
   can score highly if a reminder makes them much more likely to buy.
 
-.. list-table:: Example purchase rates for the coffee campaign
+Who should get the next 100 messages?
+=====================================
+
+Imagine an earlier trial of the same offer. The store picked 200 regular coffee
+buyers and 200 occasional buyers based on their shopping habits before the trial.
+Within each group, it chose 100 people at random to receive a text. The other
+100 got no text. Everyone could buy the coffee at the same sale price.
+
+The table uses made-up numbers to show one possible result. Each percentage
+is the share of customers in that group who bought the coffee within a week.
+For example, 79% means that 79 of the 100 regular buyers who got no text
+bought the coffee anyway.
+
+.. list-table:: Share of customers who bought the coffee within a week
    :header-rows: 1
 
    * - Customers
-     - With SMS
-     - Without SMS
+     - Bought with SMS
+     - Bought without SMS
      - Extra buyers per 100 messages
    * - Regular buyers
      - 80%
@@ -52,10 +65,20 @@ different data to choose an audience.
      - 10%
      - 10
 
-The response model picks regular buyers. Out of 100, about 80 would buy after
-a text, and 79 would buy without one. That's one extra buyer. The uplift model
-picks occasional buyers. Sending them the same 100 texts would bring the store
-about 10 extra buyers.
+Why might the numbers look like this? Regular buyers may already have coffee
+on their weekly shopping list. A text gives them little extra reason to buy.
+Occasional buyers buy less often, but a reminder about the sale may bring
+some of them back to the store.
+
+- **Response** compares the two groups who got a text. If these rates hold
+  for the next campaign, 100 texts to regular buyers would reach about 80
+  people who buy, compared with 20 among occasional buyers. It picks regular
+  buyers.
+- **Uplift** compares each group with its own no-text group. Among regular
+  buyers, the estimated gain is 80 minus 79, or 1 extra buyer per 100 texts.
+  Among occasional buyers, it is 20 minus 10, or 10 extra buyers. To generate
+  the most additional purchases with the same 100 texts, it picks occasional
+  buyers.
 
 When should we use uplift modeling?
 ===================================
