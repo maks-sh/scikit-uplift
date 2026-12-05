@@ -10,6 +10,8 @@ contacting a customer changes their chance of buying. Suppose a store puts coffe
 Everyone gets the same price, but the store can text only 100 customers.
 Who should get a message?
 
+Each of the three models below offers a different way to choose those 100 customers.
+
 - :guilabel:`The Look-alike model` can use **positive-unlabeled (PU) learning**
   to find customers who resemble past buyers. The store starts with known
   coffee buyers (positive examples) and a sample of customers whose buyer
