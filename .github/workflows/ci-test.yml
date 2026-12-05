@@ -47,6 +47,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install Pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
       - name: Install package and documentation dependencies
         run: python -m pip install . -r docs/requirements.txt
       - name: Build HTML with warnings as errors

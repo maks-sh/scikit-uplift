@@ -5,12 +5,16 @@ Documentation
 
 The full documentation is available at `uplift-modeling.com`_.
 
-Or you can build the documentation locally using `Sphinx <http://sphinx-doc.org/>`_ 1.4 or later:
+To build the documentation locally, install `Pandoc <https://pandoc.org/installing.html>`_
+and run the following commands from the repository root.
 
 .. code-block:: bash
 
-    cd docs
-    pip install -r requirements.txt
-    make html
+    python -m pip install . -r docs/requirements.txt
+    make -C docs html
 
-And if you now point your browser to ``_build/html/index.html``, you should see a documentation site.
+Open ``docs/_build/html/index.html`` in your browser.
+
+To publish a tutorial, save the notebook with its outputs in ``notebooks/``,
+add a matching ``.nblink`` file in ``docs/tutorials/``, and list it in
+``docs/tutorials.rst``. The build renders the saved outputs without running the cells.

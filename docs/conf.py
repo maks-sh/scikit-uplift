@@ -44,11 +44,24 @@ extensions = [
     "sphinx.ext.napoleon",
     "myst_parser",
     "sphinx.ext.intersphinx",
-    "sphinxcontrib.bibtex"
+    "sphinxcontrib.bibtex",
+    "nbsphinx_link",
 ]
 
 bibtex_bibfiles = ['refs.bib']
 bibtex_reference_style = 'author_year'
+
+# Render the saved results. The notebooks use widgets only for download progress.
+nbsphinx_execute = "never"
+nbsphinx_widgets_path = ""
+nbsphinx_requirejs_path = ""
+nbsphinx_epilog = """
+{% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
+.. only:: html
+
+    :download:`Download notebook <../../{{ notebook }}>` ·
+    `Open in Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/{git_commit}/{{ notebook }}>`__
+""".replace("{git_commit}", os.environ.get("READTHEDOCS_GIT_COMMIT_HASH", "master"))
 
 master_doc = 'index'
 
