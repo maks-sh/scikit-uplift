@@ -4,10 +4,12 @@ from functools import partial
 from pathlib import Path
 
 import pytest
+import requests
 import sklearn
 
 from ..datasets import datasets as dataset_loaders
 from ..datasets import (
+    clear_data_dir, get_data_dir,
     fetch_lenta, fetch_x5,
     fetch_criteo, fetch_hillstrom,
     fetch_megafon
@@ -15,6 +17,83 @@ from ..datasets import (
 
 
 fetch_criteo10 = partial(fetch_criteo, percent10=True)
+
+
+def test_default_data_dir():
+    assert Path(get_data_dir()) == Path.home() / "scikit-uplift-data"
+
+
+@pytest.mark.parametrize("dest_subdir", [None, "campaign"])
+def test_missing_dataset_in_default_cache(tmp_path, monkeypatch, dest_subdir):
+    cache = tmp_path / "cache"
+    monkeypatch.setattr(dataset_loaders, "get_data_dir", lambda: str(cache))
+    with pytest.raises(IOError, match="Dataset missing"):
+        fetch_lenta(dest_subdir=dest_subdir, download_if_missing=False)
+    expected_dir = cache if dest_subdir is None else cache / dest_subdir
+    assert expected_dir.is_dir()
+    assert list(expected_dir.iterdir()) == []
+
+
+@pytest.mark.parametrize("use_default", [True, False])
+def test_clear_data_dir(tmp_path, monkeypatch, use_default):
+    cache = tmp_path / "cache"
+    other = tmp_path / "other"
+    other.mkdir()
+    nested = cache / "campaign"
+    nested.mkdir(parents=True)
+    (nested / "dataset.gz").write_bytes(b"cached")
+    monkeypatch.setattr(dataset_loaders, "get_data_dir", lambda: str(cache if use_default else other))
+
+    path = None if use_default else cache
+    clear_data_dir(path)
+    clear_data_dir(path)  # Clearing an already empty cache is safe.
+    assert not cache.exists()
+    assert other.is_dir()
+
+
+@pytest.mark.parametrize("fetch, filename", [
+    (fetch_lenta, "lenta_dataset.csv.gz"),
+    (fetch_criteo, "criteo.csv.gz"),
+    (fetch_criteo10, "criteo10.csv.gz"),
+    (fetch_hillstrom, "hillstorm_no_indices.csv.gz"),
+    (fetch_megafon, "megafon_dataset.csv.gz"),
+])
+def test_rejects_corrupt_cached_archive(tmp_path, fetch, filename):
+    (tmp_path / filename).write_bytes(b"corrupt archive")
+    with pytest.raises(ValueError, match=f"{filename} file is broken"):
+        fetch(data_home=tmp_path, download_if_missing=False)
+
+
+def test_full_criteo_keeps_only_features(tmp_path, monkeypatch):
+    archive = tmp_path / "criteo.csv.gz"
+    archive.write_bytes(gzip.compress(
+        b"f0,treatment,exposure,visit,conversion\n0.5,1,0,1,0\n0.8,0,0,0,0\n"
+    ))
+    # Stand in for the release digest while exercising the real CSV parser.
+    monkeypatch.setattr(dataset_loaders, "_get_file_hash", lambda path: "d2236769ef69e9be52556110102911ec")
+    data = fetch_criteo(data_home=tmp_path, download_if_missing=False)
+    assert data.feature_names == data.data.columns.tolist() == ["f0"]
+    assert data.data["f0"].tolist() == [0.5, 0.8]
+    assert data.target.name == data.target_name == "visit"
+    assert data.target.tolist() == [1, 0]
+    assert data.treatment.name == data.treatment_name == "treatment"
+    assert data.treatment.tolist() == [1, 0]
+
+
+def test_download_rejects_non_string_url(tmp_path):
+    dest = tmp_path / "data.csv"
+    with pytest.raises(TypeError, match="URL must be a string"):
+        dataset_loaders._download(None, dest)
+    assert not dest.exists()
+
+
+def test_http_error_does_not_create_cached_file(tmp_path, monkeypatch):
+    response = requests.Response()
+    response.status_code = 404
+    monkeypatch.setattr(dataset_loaders.requests, "get", lambda url, stream: response)
+    with pytest.raises(requests.HTTPError, match="404"):
+        fetch_hillstrom(data_home=tmp_path)
+    assert list(tmp_path.iterdir()) == []
 
 
 @pytest.fixture(scope="module")

@@ -123,15 +123,10 @@ class UpliftCurveDisplay:
         ax.set_xlabel('Number targeted')
         ax.set_ylabel('Number of incremental outcome')
 
-        if self.random == self.perfect:
-            variance = False
-        else:
-            variance = True
-
-        if len(ax.lines) > 4:
-            ax.lines.pop(len(ax.lines) - 1)
-            if variance == False:
-                ax.lines.pop(len(ax.lines) - 1)
+        if len(ax.lines) > 4 and (self.random or self.perfect):
+            ax.lines[-1].remove()
+            if self.random and self.perfect:
+                ax.lines[-1].remove()
 
         if "label" in line_kwargs:
             ax.legend(loc=u'upper left', bbox_to_anchor=(1, 1))
