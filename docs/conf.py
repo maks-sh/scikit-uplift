@@ -1,6 +1,10 @@
 import os
 import sys
 import datetime
+from urllib.parse import urljoin
+
+from docutils import nodes
+from sphinx.util.osutil import relative_uri
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from sklift import __version__
@@ -44,11 +48,109 @@ extensions = [
     "sphinx.ext.napoleon",
     "myst_parser",
     "sphinx.ext.intersphinx",
-    "sphinxcontrib.bibtex"
+    "sphinxcontrib.bibtex",
+    "nbsphinx_link",
 ]
 
 bibtex_bibfiles = ['refs.bib']
 bibtex_reference_style = 'author_year'
+
+# Render the saved results. The notebooks use widgets only for download progress.
+nbsphinx_execute = "never"
+nbsphinx_widgets_path = ""
+nbsphinx_requirejs_path = ""
+nbsphinx_epilog = """
+{% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
+.. only:: html
+
+    :download:`Download notebook <../../{{ notebook }}>` ·
+    `Open in Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/{{ notebook }}>`__
+"""
+notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or "master"
+
+
+def configure_linked_notebook_reader(app, config):
+    # Run after nbsphinx registers its suffixes. Otherwise nbsphinx-link adds
+    # this format during parsing, invalidating the cached config on every build.
+    config.nbsphinx_custom_formats.setdefault(".nblink", ["nbformat.reads", {"as_version": 4}])
+
+
+def notebook_images(doctree):
+    prefix = "https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/"
+    for image in doctree.findall(nodes.image):
+        uri = image["uri"]
+        if uri.startswith(prefix):
+            yield image, "_static/images/" + uri.removeprefix(prefix)
+
+
+def record_notebook_dependencies(app, doctree):
+    if "nbsphinx-link-target" not in app.env.metadata[app.env.docname]:
+        return
+    for _, asset in notebook_images(doctree):
+        app.env.note_dependency(asset)
+    # Sphinx 5 reuses docutils settings across .nblink files. Once Sphinx has
+    # recorded this notebook's dependencies, the next notebook needs a fresh list.
+    doctree.settings.record_dependencies.list.clear()
+
+
+def resolve_notebook_links(app, doctree, docname):
+    """Point standalone notebook URLs at the revision, pages and images in this HTML build."""
+    if app.builder.format != "html":
+        return
+
+    colab = "https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/"
+    github = "https://github.com/maks-sh/scikit-uplift/blob/master/"
+    published_docs = "https://www.uplift-modeling.com/en/latest/"
+    linked_pages = {
+        github + metadata["nbsphinx-link-target"].as_posix(): page
+        for page, metadata in app.env.metadata.items()
+        if "nbsphinx-link-target" in metadata
+    }
+    is_notebook = "nbsphinx-link-target" in app.env.metadata.get(docname, {})
+    if is_notebook:
+        linked_pages.update({f"{published_docs}{page}.html": page for page in app.env.found_docs})
+        linked_pages[published_docs] = app.config.master_doc
+
+    for link in doctree.findall(nodes.reference):
+        uri = link.get("refuri", "")
+        if uri.startswith(colab + "master/notebooks/"):
+            path = uri.removeprefix(colab + "master/")
+            link["refuri"] = f"{colab}{app.config.notebook_revision}/{path}"
+        elif is_notebook:
+            page_url, separator, fragment = uri.partition("#")
+            if page_url in linked_pages:
+                page_uri = app.builder.get_relative_uri(docname, linked_pages[page_url])
+                link["refuri"] = page_uri + separator + fragment
+                link["internal"] = True
+
+    if is_notebook:
+        for image, asset in notebook_images(doctree):
+            image["uri"] = relative_uri(app.builder.get_target_uri(docname), asset)
+
+
+def set_tutorial_language(app, pagename, templatename, context, doctree):
+    if not pagename.startswith("tutorials/"):
+        return
+    english = pagename.removesuffix("-ru")
+    russian = english + "-ru"
+    if not {english, russian} <= app.env.found_docs:
+        return
+
+    context["language"] = "ru" if pagename == russian else "en"
+    if context["pageurl"]:
+        context["tutorial_alternates"] = {
+            language: urljoin(context["pageurl"], app.builder.get_relative_uri(pagename, page))
+            for language, page in (("en", english), ("ru", russian))
+        }
+
+
+def setup(app):
+    app.add_config_value("notebook_revision", "master", "html")
+    app.connect("config-inited", configure_linked_notebook_reader, priority=800)
+    app.connect("doctree-read", record_notebook_dependencies, priority=900)
+    app.connect("doctree-resolved", resolve_notebook_links)
+    app.connect("html-page-context", set_tutorial_language)
+
 
 master_doc = 'index'
 
