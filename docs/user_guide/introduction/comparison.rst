@@ -123,7 +123,8 @@ is higher than 5%. Uplift also ranks Anna first. Her chance of using the code
 rises by 20 percentage points, while Boris's rises by 5. Subtracting zero
 from everyone's chance of using the code keeps the customers in the same order.
 
-Now suppose the goal is to **sell more coffee**. Anna might use her code to
+Now let's get back to real life. The store wants to **sell more coffee**.
+Will a text lead to a sale that wouldn't otherwise happen? Anna might use her code to
 save money on coffee she already planned to buy. In that case, the text led
 to one code use and zero extra purchases. Boris might have skipped the coffee
 until the text reminded him of the offer. In his case, the text led to an
