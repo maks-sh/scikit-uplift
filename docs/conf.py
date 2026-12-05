@@ -1,6 +1,7 @@
 import os
 import sys
 import datetime
+from urllib.parse import urljoin
 
 from docutils import nodes
 from sphinx.util.osutil import relative_uri
@@ -127,11 +128,28 @@ def resolve_notebook_links(app, doctree, docname):
             image["uri"] = relative_uri(app.builder.get_target_uri(docname), asset)
 
 
+def set_tutorial_language(app, pagename, templatename, context, doctree):
+    if not pagename.startswith("tutorials/"):
+        return
+    english = pagename.removesuffix("-ru")
+    russian = english + "-ru"
+    if not {english, russian} <= app.env.found_docs:
+        return
+
+    context["language"] = "ru" if pagename == russian else "en"
+    if context["pageurl"]:
+        context["tutorial_alternates"] = {
+            language: urljoin(context["pageurl"], app.builder.get_relative_uri(pagename, page))
+            for language, page in (("en", english), ("ru", russian))
+        }
+
+
 def setup(app):
     app.add_config_value("notebook_revision", "master", "html")
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
+    app.connect("html-page-context", set_tutorial_language)
 
 
 master_doc = 'index'

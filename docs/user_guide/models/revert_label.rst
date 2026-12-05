@@ -87,7 +87,7 @@ Examples using ``sklift.models.ClassTransformation``
 .. |Open In Colab2| image:: https://colab.research.google.com/assets/colab-badge.svg
    :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb
 
-1. The overview of the basic approaches to the Uplift Modeling problem
+1. Compare uplift models on X5 RetailHero
 
 .. list-table::
     :align: center

@@ -43,7 +43,7 @@ Why sklift
 
 - All approaches can be used in a scikit-learn pipeline. See :doc:`the pipeline tutorial <tutorials/scikit-learn-uplift-pipeline>`.
 
-- Uplift metrics work with ``sklearn.model_selection``. See :doc:`the model selection tutorial <tutorials/uplift-model-selection>`.
+- Uplift metrics work with ``sklearn.model_selection``. See :doc:`the cross-validation tutorial <tutorials/uplift-model-cross-validation>`.
 
 - Almost all implemented approaches solve classification and regression problems;
 

@@ -11,8 +11,8 @@ Basic
 .. toctree::
    :maxdepth: 1
 
-   Compare uplift models on RetailHero (English) <tutorials/retailhero-uplift-models>
-   Compare uplift models on RetailHero (Russian) <tutorials/retailhero-uplift-models-ru>
+   Compare uplift models on X5 RetailHero (English) <tutorials/retailhero-uplift-models>
+   Compare uplift models on X5 RetailHero (Russian) <tutorials/retailhero-uplift-models-ru>
 
 .. _id2:
 
@@ -27,7 +27,7 @@ Basic
 .. toctree::
    :maxdepth: 1
 
-   tutorials/uplift-model-selection
+   tutorials/uplift-model-cross-validation
 
 .. _uplift-modeling-metrics:
 
@@ -49,5 +49,5 @@ Exploratory data analysis
    tutorials/criteo-uplift-data-analysis
    tutorials/hillstrom-email-data-analysis
    tutorials/lenta-campaign-data-analysis
-   tutorials/megafon-campaign-data-analysis
+   tutorials/megafon-uplift-data-analysis
    tutorials/x5-retailhero-data-analysis

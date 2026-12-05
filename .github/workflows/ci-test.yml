@@ -42,6 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       READTHEDOCS_GIT_COMMIT_HASH: ${{ github.sha }}
+      READTHEDOCS_CANONICAL_URL: https://docs.example.org/en/test-version/
     steps:
       - uses: actions/checkout@v7
         with:
