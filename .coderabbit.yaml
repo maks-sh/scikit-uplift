@@ -1,5 +1,9 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 reviews:
+  auto_approvals:
+    enabled: true
+    allow_author_approval: false
+    approve_on_skipped_review: false
   auto_review:
     enabled: true
     base_branches:

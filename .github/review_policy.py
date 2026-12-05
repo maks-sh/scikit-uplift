@@ -1,0 +1,109 @@
+"""Report the approvals required to merge each open PR into dev or master."""
+
+import argparse
+import json
+import os
+import subprocess
+from collections import defaultdict
+from functools import cache
+from urllib.parse import quote
+
+
+STATUS = "PR approvals / CodeRabbit and maintainer"
+TARGETS = {"dev", "master"}
+# The GitHub bot user ID on a submitted review (different from the GitHub App ID).
+CODERABBIT_BOT_ID = 136622811
+
+
+def api(endpoint, *, paginate=False, fields=None):
+    args = ["gh", "api", endpoint]
+    if paginate:
+        args.extend(["--paginate", "--slurp"])
+    for key, value in (fields or {}).items():
+        args.extend(["-f", f"{key}={value}"])
+    raw = subprocess.check_output(args, text=True)
+    data = json.loads(raw)
+    if paginate:
+        return [item for page in data for item in page]
+    return data
+
+
+def missing_approvals(pull, reviews, can_write):
+    opinions = {}
+    for review in sorted(reviews, key=lambda item: item["id"]):
+        if review["state"] in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"} and review["user"]:
+            opinions[review["user"]["id"]] = review
+    approvals = [
+        review["user"] for review in opinions.values()
+        if review["state"] == "APPROVED" and review["commit_id"] == pull["head"]["sha"]
+    ]
+
+    missing = []
+    if not any(user["id"] == CODERABBIT_BOT_ID and user["type"] == "Bot" for user in approvals):
+        missing.append("CodeRabbit")
+
+    author = pull["user"]
+    owner = pull["base"]["repo"]["owner"]
+    if owner["type"] == author["type"] == "User" and owner["id"] == author["id"]:
+        return missing
+    if not any(user["type"] == "User" and user["id"] != author["id"] and can_write(user["login"])
+               for user in approvals):
+        missing.append("a maintainer")
+    return missing
+
+
+def publish_status(repo, sha, state, description, target_url):
+    current = api(f"repos/{repo}/commits/{sha}/status?per_page=100")
+    previous = next((item for item in current["statuses"] if item["context"] == STATUS), None)
+    if previous and (previous["state"], previous["description"], previous["target_url"]) == (
+        state, description, target_url
+    ):
+        return
+    api(f"repos/{repo}/statuses/{sha}", fields={
+        "context": STATUS, "state": state, "description": description, "target_url": target_url,
+    })
+
+
+def reconcile(repo, publish):
+    @cache
+    def can_write(login):
+        info = api(f"repos/{repo}/collaborators/{quote(login, safe='')}/permission")
+        return info["permission"] in {"admin", "maintain", "write"}
+
+    commits = defaultdict(list)
+    errors = []
+    pulls = api(f"repos/{repo}/pulls?state=open&per_page=100", paginate=True)
+    for pull in pulls:
+        if pull["base"]["ref"] not in TARGETS:
+            continue
+        number = pull["number"]
+        try:
+            reviews = api(f"repos/{repo}/pulls/{number}/reviews?per_page=100", paginate=True)
+            missing = missing_approvals(pull, reviews, can_write)
+            state = "pending" if missing else "success"
+            detail = "Waiting for " + " and ".join(missing) if missing else "Required approvals present"
+        except (subprocess.CalledProcessError, KeyError, ValueError) as error:
+            errors.append(f"PR #{number}: {error}")
+            state, detail = "error", "Could not verify reviews or reviewer access"
+        print(f"PR #{number} into {pull['base']['ref']}: {state} — {detail}", flush=True)
+        # Statuses belong to commits, not PRs. Never lend a passing head status
+        # to another open PR with the same SHA but a different author or target.
+        for sha in {pull["head"]["sha"], pull["merge_commit_sha"]} - {None}:
+            commits[sha].append((state, f"#{number}: {detail}", pull["html_url"]))
+
+    if publish:
+        priority = {"error": 0, "pending": 1, "success": 2}
+        for sha, decisions in commits.items():
+            verdict = min(decisions, key=lambda decision: priority[decision[0]])
+            try:
+                publish_status(repo, sha, *verdict)
+            except subprocess.CalledProcessError as error:
+                errors.append(f"{sha}: {error}")
+    if errors:
+        raise SystemExit("\n".join(errors))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--publish", action="store_true")
+    reconcile(os.environ["GITHUB_REPOSITORY"], parser.parse_args().publish)
