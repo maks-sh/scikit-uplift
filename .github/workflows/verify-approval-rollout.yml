@@ -1,0 +1,22 @@
+name: Verify approval policy rollout
+on:
+  push:
+    branches: [feature/verify-approval-rollout]
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+concurrency:
+  group: publish-pr-approval-policy
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s .github/tests -v
+      - run: python3 .github/review_policy.py --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
