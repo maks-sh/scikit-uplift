@@ -108,6 +108,9 @@ jobs:
             exit 0
           fi
 
-          # Only fast-forward, and only if another release hasn't moved the branch.
-          git merge-base --is-ancestor "$current_commit" HEAD
+          if ! git merge-base --is-ancestor "$current_commit" HEAD; then
+            echo "::error::$GITHUB_REF_NAME does not descend from $current_tag on docs-release. See Publishing a release in .github/CONTRIBUTING.md."
+            exit 1
+          fi
+          # Reject the push if another release moved the branch after checkout.
           git push --force-with-lease="refs/heads/docs-release:$current_commit" origin HEAD:refs/heads/docs-release
