@@ -74,6 +74,17 @@ A `vMAJOR.MINOR.PATCH` tag starts the test suite, documentation build, and packa
 Once the checks pass, GitHub Actions uploads the checked wheel and source distribution to PyPI.
 Pull requests changing the packaging or release workflow also build and check the distributions.
 
+Read the Docs builds [the public guide](https://www.uplift-modeling.com/en/latest/)
+from `docs-release`. After a successful PyPI upload, the workflow advances this branch
+when the release has a higher version and its tagged commit descends from the current
+`docs-release` commit. Merging into `master` alone leaves the guide on the previous release.
+
+If another release updates the branch during the push, rerun the failed job so it can
+check the latest version. If the tagged commit and `docs-release` have diverged, the
+guide stays on its previous release. A maintainer must reconcile the two histories on
+`master` and publish a new release from that history. Retrying the original tag cannot
+resolve the divergence.
+
 Continue development on `dev` after the release.
 
 ### Styleguides
