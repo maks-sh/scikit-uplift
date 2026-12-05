@@ -4,8 +4,8 @@
 Uplift modeling vs. response and look-alike modeling
 ****************************************************
 
-A retailer puts a coffee brand on sale. The price is the same for everyone,
-but the retailer can send only 100 text messages. Who should get one?
+Consider customer targeting for a coffee promotion. Everyone gets the same
+sale price, but the retailer can send only 100 text messages. Who should get one?
 A look-alike model asks who resembles past buyers. A response model asks who
 is likely to buy after a message. An uplift model asks whose probability of
 buying would change the most if the retailer sent a message.
@@ -16,22 +16,21 @@ buying would change the most if the retailer sent a message.
 Suppose the retailer records whether each customer buys the coffee within a
 week. Here is how each model uses purchase data to choose an audience.
 
-**Look-alike.** Start with customers who have bought this coffee before and
-rank other customers by how closely their shopping habits resemble those of
-the known buyers. Someone who regularly buys another coffee in the same price
-range might rank highly. When the training data consist of known buyers and
-an unlabeled pool of customers, positive-unlabeled learning is one way to
-build this model.
-
-**Response.** Use an earlier campaign to learn which customers bought the
-coffee in the week after receiving a message. A regular buyer may rank highly
-because they often buy the coffee after a reminder, even if they also buy it
-in weeks when they receive none.
-
-**Uplift.** Randomly assign customers in a trial to receive a message or to
-receive none. Use purchases from both groups to estimate how the message
-changes the chance of buying for customers with similar shopping habits.
-An occasional buyer can rank highly if a reminder makes a purchase more likely.
+- :guilabel:`The Look-alike model` starts with customers who have bought this
+  coffee before. It ranks other customers by how closely their shopping habits
+  resemble those of the known buyers. Someone who regularly buys another coffee
+  in the same price range might rank highly. When the training data consist of
+  known buyers and an unlabeled pool of customers, positive-unlabeled learning
+  is one way to build this model.
+- :guilabel:`The Response model` learns from customers who received a message
+  in an earlier campaign and whether they bought the coffee within a week.
+  A regular buyer may rank highly because they often buy the coffee after a
+  reminder, even if they also buy it in weeks when they receive none.
+- :guilabel:`The Uplift model` uses data from a trial in which the retailer
+  randomly assigns customers to receive a message or to receive none. Purchases
+  in both groups help the model estimate how the message changes the chance of
+  buying for customers with similar shopping habits. An occasional buyer can
+  rank highly if a reminder makes a purchase more likely.
 
 .. list-table:: Illustrative purchase rates for the coffee campaign
    :header-rows: 1
