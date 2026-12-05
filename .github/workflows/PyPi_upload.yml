@@ -4,16 +4,6 @@ on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
-    paths:
-      - '.github/workflows/PyPi_upload.yml'
-      - '.git_archival.txt'
-      - '.gitattributes'
-      - 'pyproject.toml'
-      - 'setup.py'
-      - 'MANIFEST.in'
-      - 'requirements.txt'
-      - 'Readme.rst'
-      - 'sklift/__init__.py'
 
 permissions:
   contents: read
