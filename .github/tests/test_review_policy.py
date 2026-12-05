@@ -14,13 +14,13 @@ def user(user_id, login, kind="User"):
 OWNER = user(1, "owner")
 MEMBER = user(2, "member")
 GUEST = user(3, "guest")
-BOT = user(policy.CODERABBIT_BOT_ID, "reviewer", "Bot")
+BOT = user(6, "reviewer", "Bot")
 OTHER_BOT = user(4, "different-bot", "Bot")
 
 
 def pull(author, number=1):
     return {
-        "number": number, "user": author, "state": "open", "mergeable": True,
+        "number": number, "changed_files": 0, "user": author, "state": "open", "mergeable": True,
         "html_url": f"https://example.org/pull/{number}",
         "head": {"sha": "head", "repo": {"owner": author}},
         "base": {"ref": "dev", "repo": {"owner": OWNER}}, "merge_commit_sha": f"merge-{number}",
@@ -34,32 +34,52 @@ def vote(actor, state="APPROVED", sha="head", order=1):
 class ReviewPolicyTest(unittest.TestCase):
     def test_votes(self):
         cases = [
-            (OWNER, [vote(BOT)], []),
-            (user(OWNER["id"], "renamed-owner"), [vote(BOT)], []),
-            (OWNER, [vote(MEMBER)], ["CodeRabbit"]),
-            (GUEST, [vote(BOT)], ["a maintainer"]),
-            (GUEST, [vote(MEMBER)], ["CodeRabbit"]),
-            (GUEST, [vote(BOT), vote(MEMBER)], []),
-            (GUEST, [vote(OWNER), vote(MEMBER)], ["CodeRabbit"]),
-            (MEMBER, [vote(BOT), vote(MEMBER)], ["a maintainer"]),
-            (GUEST, [vote(BOT), vote(user(5, "reader"))], ["a maintainer"]),
-            (GUEST, [vote(BOT), vote(OTHER_BOT)], ["a maintainer"]),
-            (OWNER, [vote(OTHER_BOT)], ["CodeRabbit"]),
-            (GUEST, [vote(BOT), vote(MEMBER), vote(MEMBER, "DISMISSED", order=2)], ["a maintainer"]),
-            (OWNER, [vote(BOT), vote(BOT, "CHANGES_REQUESTED", order=2)], ["CodeRabbit"]),
-            (GUEST, [vote(BOT), vote(MEMBER), vote(MEMBER, "COMMENTED", order=2)], []),
-            (OWNER, [vote(BOT, sha="old")], ["CodeRabbit"]),
-            (GUEST, [vote(BOT), vote(MEMBER, sha="old")], ["a maintainer"]),
+            (OWNER, [], "success"),
+            (user(OWNER["id"], "renamed-owner"), [], "success"),
+            (OWNER, [vote(BOT, "CHANGES_REQUESTED")], "success"),
+            (GUEST, [], "pending"),
+            (GUEST, [vote(BOT), vote(OTHER_BOT)], "pending"),
+            (GUEST, [vote(MEMBER)], "success"),
+            (GUEST, [vote(OWNER), vote(BOT, "CHANGES_REQUESTED")], "success"),
+            (MEMBER, [vote(MEMBER)], "pending"),
+            (GUEST, [vote(user(5, "reader"))], "pending"),
+            (GUEST, [vote(MEMBER), vote(MEMBER, "DISMISSED", order=2)], "pending"),
+            (GUEST, [vote(MEMBER), vote(MEMBER, "CHANGES_REQUESTED", order=2)], "pending"),
+            (GUEST, [vote(MEMBER), vote(MEMBER, "COMMENTED", order=2)], "success"),
+            (GUEST, [vote(MEMBER, sha="old")], "pending"),
         ]
         for author, reviews, expected in cases:
-            with self.subTest(author=author, reviews=reviews):
-                self.assertEqual(policy.missing_approvals(
-                    pull(author), reviews, {"owner", "member"}.__contains__,
-                ), expected)
+            with self.subTest(author=author, reviews=reviews), patch.object(policy, "api", return_value=reviews) as api:
+                state, _ = policy.review_decision("owner/repo", pull(author), {"owner", "member"}.__contains__)
+                self.assertEqual(state, expected)
+                if author["id"] == OWNER["id"]:
+                    api.assert_not_called()
+
+    def test_package_paths_match_the_workflow(self):
+        workflow = (Path(__file__).resolve().parents[1] / "workflows/PyPi_upload.yml").read_text()
+        paths = workflow.split("    paths:\n", 1)[1].split("\n\n", 1)[0].splitlines()
+        self.assertEqual({item.strip().removeprefix("- ").strip("'") for item in paths}, policy.PACKAGE_PATHS)
+
+    def test_package_build(self):
+        pr = dict(pull(OWNER), changed_files=1)
+        def run(conclusion, app_id=15368, run_id=1):
+            return {"id": run_id, "status": "completed" if conclusion else "in_progress",
+                    "app": {"id": app_id}, "name": "Build and check distributions", "conclusion": conclusion}
+        for file, runs, expected in [
+            ({"filename": "docs/example.rst"}, [], None),
+            ({"filename": "setup.py"}, [], "pending"),
+            ({"filename": "moved", "previous_filename": "setup.py"}, [run("failure")], "failure"),
+            ({"filename": "setup.py"}, [run("success", app_id=123)], "pending"),
+            ({"filename": "setup.py"}, [run("success"), run(None, run_id=2)], "pending"),
+            ({"filename": "setup.py"}, [run("success")], None),
+        ]:
+            with self.subTest(file=file, runs=runs), patch.object(policy, "api", side_effect=[[file], {"check_runs": runs}]):
+                decision = policy.package_decision("owner/repo", pr)
+                self.assertEqual(decision[0] if decision else None, expected)
 
     def test_same_head_on_two_prs(self):
         with patch.object(policy, "api", side_effect=[
-            [pull(OWNER, 1), pull(GUEST, 2)], pull(OWNER, 1), [vote(BOT)], pull(GUEST, 2), [vote(BOT)],
+            [pull(OWNER, 1), pull(GUEST, 2)], pull(OWNER, 1), [], pull(GUEST, 2), [vote(BOT)],
         ]), patch.object(policy, "publish_status") as publish:
             policy.reconcile("owner/repo", publish=True)
         states = {call.args[1]: call.args[2] for call in publish.call_args_list if not call.kwargs["withdraw_only"]}
@@ -69,7 +89,7 @@ class ReviewPolicyTest(unittest.TestCase):
         for merge_sha in ["merge-1", None, "head"]:
             with self.subTest(merge_sha=merge_sha):
                 pr = dict(pull(OWNER), merge_commit_sha=merge_sha)
-                with patch.object(policy, "api", side_effect=[[pr], pr, [vote(BOT)]]), \
+                with patch.object(policy, "api", side_effect=[[pr], pr, []]), \
                      patch.object(policy, "publish_status") as publish:
                     policy.reconcile("owner/repo", publish=True)
                 states = {call.args[1]: call.args[2] for call in publish.call_args_list if not call.kwargs["withdraw_only"]}
@@ -82,7 +102,7 @@ class ReviewPolicyTest(unittest.TestCase):
         for mergeable in (None, False, True):
             with self.subTest(mergeable=mergeable):
                 current = dict(listed, mergeable=mergeable, merge_commit_sha="fresh-merge")
-                with patch.object(policy, "api", side_effect=[[listed], current, [vote(BOT)]]) as api, \
+                with patch.object(policy, "api", side_effect=[[listed], current, []]) as api, \
                      patch.object(policy, "publish_status") as publish:
                     policy.reconcile("owner/repo", publish=True)
                 api.assert_any_call("repos/owner/repo/pulls/1")
