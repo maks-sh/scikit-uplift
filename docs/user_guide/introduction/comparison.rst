@@ -37,7 +37,7 @@ Each model uses different data to choose whom to contact.
 .. figure:: ../../_static/images/user_guide/targeting_models_annotated.png
    :name: choosing-a-targeting-model
    :width: 700px
-   :alt: Look-alike estimates the chance of the target action based on similarity. Response estimates its chance with treatment. A brace under both reads “Rare without treatment”. Uplift compares the chance of the action with and without treatment. Its brace reads “Common without treatment”.
+   :alt: Look-alike estimates the chance of the target action based on similarity. Response estimates its chance with treatment. A brace under both reads “Rare outcome without treatment”. Uplift compares the chance of the action with and without treatment. Its brace reads “Common outcome without treatment”.
 
    How often do customers buy without a message?
 
