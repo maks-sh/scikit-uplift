@@ -2,14 +2,15 @@ name: Evaluate PR approvals
 
 on:
   workflow_run:
-    workflows: [PR review activity]
-    types: [requested]
+    workflows: [PR review activity, Publish to PyPI]
+    types: [completed]
   workflow_dispatch:
   # Reconcile missed notifications, permission changes, and old fork PRs.
   schedule:
     - cron: '7,17,27,37,47,57 * * * *'
 
 permissions:
+  checks: read
   contents: read
   pull-requests: read
   statuses: write
