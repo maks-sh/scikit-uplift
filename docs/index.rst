@@ -9,7 +9,7 @@
    :alt: Contributors
 
 .. meta::
-    :description: Train uplift models in Python with scikit-uplift. Learn how to choose a model, evaluate a campaign with uplift@k and Qini curves, and work with real retail data.
+    :description: Choose an uplift model in Python, evaluate it with uplift@k and Qini curves, and use scikit-uplift to explore a real retail SMS experiment.
 
 .. _scikit-uplift:
 
@@ -33,10 +33,10 @@ Why sklift
 ##########
 
 * :doc:`Choose an uplift model <user_guide/models/classification>`.
-  You can fit one model to all customers or fit separate models for customers
-  who received a message and those who did not. Both approaches work with
-  scikit-learn estimators.
-* :doc:`Evaluate a campaign with uplift@k and Qini curves <tutorials/uplift-metrics>`.
+  One approach trains a single model with a feature that records who received
+  the message. Another trains two models, one for customers who received it
+  and one for those who did not. Both work with scikit-learn estimators.
+* :doc:`Evaluate an uplift model with uplift@k and Qini curves <tutorials/uplift-metrics>`.
   If you can contact only 10% of your customers, use uplift@10% to estimate
   the effect among the customers your model ranks highest. A Qini curve shows
   how the ranking performs as you contact a larger share.
@@ -61,12 +61,14 @@ or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cro
 3. Area Under Qini Curve
 4. Weighted average uplift
 
-For more examples of customer targeting, such as choosing who should receive
-a retention offer or an app promotion, see the :ref:`User Guide <user_guide>`.
-The Russian series on Habr covers the topic in three articles,
-`Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__,
+Uplift modeling can also help you choose who receives a retention offer or an
+app promotion. The User Guide explains :doc:`how to collect training data from
+treatment and control groups <user_guide/introduction/data_collection>`.
+
+Read the three-part introduction on Habr in Russian
+(`Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__,
 `Part 2 <https://habr.com/ru/company/ru_mts/blog/485976/>`__ and
-`Part 3 <https://habr.com/ru/company/ru_mts/blog/538934/>`__.
+`Part 3 <https://habr.com/ru/company/ru_mts/blog/538934/>`__).
 
 Project info
 #############
