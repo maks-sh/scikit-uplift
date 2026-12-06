@@ -209,5 +209,6 @@ if (
     and os.environ.get('READTHEDOCS_VERSION_TYPE') in ('branch', 'tag')
 ):
     html_theme_options['analytics_id'] = 'G-FGKE2YFGYT'
+    html_js_files.append(('js/notebook-downloads.js', {'defer': 'defer'}))
 
 trim_footnote_reference_space = True
