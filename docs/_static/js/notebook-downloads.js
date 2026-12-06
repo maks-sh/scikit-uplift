@@ -4,6 +4,7 @@ for (const link of document.querySelectorAll('a.reference.download.internal[down
             window.gtag('event', 'file_download', {
                 file_name: link.pathname.split('/').pop(),
                 file_extension: 'ipynb',
+                link_url: link.href,
             });
         }
     });
