@@ -25,3 +25,6 @@
     {{ super() }}
   {% endblock %}
 
+{%- if pagename == "user_guide/datasets/index" %}
+  {%- set docstitle = project %}
+{%- endif %}

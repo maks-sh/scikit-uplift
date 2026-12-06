@@ -74,6 +74,7 @@ Read the three-part introduction on Habr in Russian
 Project info
 #############
 
+* :doc:`Compare uplift modeling datasets <user_guide/datasets/index>`
 * GitHub repository: https://github.com/maks-sh/scikit-uplift
 * Github examples: https://github.com/maks-sh/scikit-uplift/tree/master/notebooks
 * Documentation: https://www.uplift-modeling.com/en/latest/index.html
