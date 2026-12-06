@@ -54,7 +54,7 @@ Why sklift
 
 1. Solo Model (aka S-learner or Treatment Dummy, Treatment interaction) approach
 2. Class Transformation (aka Class Variable Transformation or Revert Label) approach
-3. Two Models (aka X-learner, or naïve approach, or difference score method, or double classifier approach) approach, including Dependent Data Representation
+3. :ref:`Two models <TwoModels>`: a T-learner with two independent estimators (the vanilla method), or two dependent models using Dependent Data Representation.
 
 **And the following metrics:**
 
