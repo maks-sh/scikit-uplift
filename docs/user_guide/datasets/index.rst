@@ -10,18 +10,19 @@ Which intervention are you evaluating, and what would count as a good outcome?
 The nine public datasets below cover email, retail offers, retention calls,
 gym incentives and advertising. Each has a Python loader and a worked example.
 
-* **Try a first uplift model with Hillstrom.** Compare one email campaign with
+* :ref:`Try a first uplift model with Hillstrom <#hillstrom>`. Compare one email campaign with
   the no-email group and use a visit or purchase as the binary outcome.
-* **Study churn prevention with Orange Belgium.** Customers were already at
+* :ref:`Study churn prevention with Orange Belgium <#orange-belgium>`. Customers were already at
   high risk of leaving. Use retention as the outcome to give a successful
   call a positive effect.
-* **Evaluate targeted offers with Lazada.** Train on vouchers issued by the
+* :ref:`Evaluate targeted offers with Lazada <#lazada>`. Train on vouchers issued by the
   production policy and evaluate on the original randomized test sample.
-* **Compare several incentives with Gym.** Count visits in each experiment
+* :ref:`Compare several incentives with Gym <#gym>`. Count visits in each experiment
   separately. The two experiments share 45 reference participants.
-* **Choose the Criteo experiment that matches the decision.** Criteo Uplift
-  Prediction measures whether advertising changes visits or conversions.
-  Criteo UVET compares five bid multipliers on value and spend under a budget.
+* **Choose the Criteo experiment that matches the decision.**
+  :ref:`Criteo Uplift Prediction <#criteo-uplift>` measures whether advertising
+  changes visits or conversions. :ref:`Criteo UVET <#criteo-uvet>` compares five
+  bid multipliers on value and spend under a budget.
 
 Compare the datasets
 --------------------
@@ -31,6 +32,9 @@ Download sizes are rounded, compressed sizes from the
 Rows refer to the unit used for evaluation. Follow the publisher link in the
 last column for the source and reuse terms.
 
+.. Prefix row labels with # to keep their Sphinx names distinct from the API
+   labels while preserving short HTML fragments such as #hillstrom.
+
 .. list-table::
    :class: uplift-dataset-comparison
    :header-rows: 1
@@ -39,7 +43,9 @@ last column for the source and reuse terms.
    * - Dataset and Python resources
      - Assignment, outcome and evaluation
      - Scale and data terms
-   * - **Hillstrom / MineThatData**
+   * - .. _#hillstrom:
+
+       :ref:`Hillstrom / MineThatData <#hillstrom>`
 
        :doc:`Hillstrom loader </api/datasets/fetch_hillstrom>` ·
        :doc:`Email campaign analysis </tutorials/hillstrom-email-data-analysis>`
@@ -49,7 +55,9 @@ last column for the source and reuse terms.
        Hillstrom invited readers to analyze the data. The
        `original challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__
        gives no explicit reuse license.
-   * - **Lenta BigTarget**
+   * - .. _#lenta:
+
+       :ref:`Lenta BigTarget <#lenta>`
 
        :doc:`Lenta loader </api/datasets/fetch_lenta>` ·
        :doc:`Store visit analysis </tutorials/lenta-uplift-data-analysis>`
@@ -58,7 +66,9 @@ last column for the source and reuse terms.
      - 687,029 customers · 145 MB.
        The `organizers' announcement <https://habr.com/ru/companies/microsoft/articles/506960/>`__
        describes participant access without specifying a reuse license.
-   * - **X5 RetailHero**
+   * - .. _#x5-retailhero:
+
+       :ref:`X5 RetailHero <#x5-retailhero>`
 
        :doc:`RetailHero loader </api/datasets/fetch_x5>` ·
        :doc:`RetailHero purchase analysis </tutorials/x5-retailhero-data-analysis>`
@@ -68,7 +78,9 @@ last column for the source and reuse terms.
        history. Consult the
        `RetailHero competition materials <https://ods.ai/competitions/x5-retailhero-uplift-modeling/data>`__
        for reuse terms.
-   * - **MegaFon Uplift Competition**
+   * - .. _#megafon:
+
+       :ref:`MegaFon Uplift Competition <#megafon>`
 
        :doc:`MegaFon loader </api/datasets/fetch_megafon>` ·
        :doc:`MegaFon conversion analysis </tutorials/megafon-uplift-data-analysis>`
@@ -77,7 +89,9 @@ last column for the source and reuse terms.
      - 600,000 records · 276 MB. Consult the
        `MegaFon competition materials <https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data>`__
        for reuse terms.
-   * - **Criteo Uplift Prediction**
+   * - .. _#criteo-uplift:
+
+       :ref:`Criteo Uplift Prediction <#criteo-uplift>`
 
        :doc:`Criteo Uplift loader </api/datasets/fetch_criteo>` ·
        :doc:`Advertising incrementality analysis </tutorials/criteo-uplift-data-analysis>`
@@ -87,7 +101,9 @@ last column for the source and reuse terms.
      - 13,979,592 users · 311 MB. The 10% sample is 32 MB
        (``percent10=True``).
        `Criteo AI Lab (CC BY-NC-SA 4.0) <https://ailab.criteo.com/criteo-uplift-prediction-dataset/>`__.
-   * - **Lazada vouchers**
+   * - .. _#lazada:
+
+       :ref:`Lazada vouchers <#lazada>`
 
        `Lazada loader <../../api/datasets/fetch_lazada.html>`__ ·
        `Voucher targeting analysis <../../tutorials/lazada-vouchers-data-analysis.html>`__
@@ -95,7 +111,9 @@ last column for the source and reuse terms.
        to evaluate a ranking independently of the production targeting rule.
      - 926,669 training and 181,669 test records · 102 MB together.
        `DESCN data and two-clause BSD-style license <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__.
-   * - **Orange Belgium churn**
+   * - .. _#orange-belgium:
+
+       :ref:`Orange Belgium churn <#orange-belgium>`
 
        `Orange loader <../../api/datasets/fetch_orange.html>`__ ·
        `Orange Belgium churn uplift analysis <../../tutorials/orange-churn-data-analysis.html>`__
@@ -103,7 +121,9 @@ last column for the source and reuse terms.
        The outcome is churn within two months. Use ``1 - target`` for retention.
      - 11,896 customers · 16.5 MB.
        `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__.
-   * - **Gym attendance incentives**
+   * - .. _#gym:
+
+       :ref:`Gym attendance incentives <#gym>`
 
        `Gym loader <../../api/datasets/fetch_gym.html>`__ ·
        `Gym incentive analysis <../../tutorials/gym-incentives-data-analysis.html>`__
@@ -111,7 +131,9 @@ last column for the source and reuse terms.
        experiment. The outcome is the number of visits per participant.
      - 196 and 94 participants across the two experiments, 245 distinct · 9.7 kB.
        `Authors' data on Zenodo (CC BY 4.0) <https://doi.org/10.5281/zenodo.18866086>`__.
-   * - **Criteo UVET**
+   * - .. _#criteo-uvet:
+
+       :ref:`Criteo UVET <#criteo-uvet>`
 
        `UVET loader <../../api/datasets/fetch_criteo_uvet.html>`__ ·
        `Bid multiplier and budget analysis <../../tutorials/criteo-uvet-data-analysis.html>`__

@@ -11,6 +11,10 @@
     vertical-align: top;
 }
 
+.uplift-dataset-comparison td > p[id]:first-child {
+    font-weight: bold;
+}
+
 /* Stack the three comparison cells so a full dataset fits on a phone. */
 @media (max-width: 600px) {
     .rst-content table.uplift-dataset-comparison,
