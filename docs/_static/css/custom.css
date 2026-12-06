@@ -6,6 +6,39 @@
     font-size: 12px;
 }
 
+/* Keep expanded sections and the selected page in the sidebar's dark palette. */
+.wy-menu-vertical li.current {
+    background: transparent;
+}
+
+.wy-nav-side .wy-menu-vertical li.current a.reference.internal {
+    background: transparent;
+    border: 0;
+    color: #d9d9d9;
+}
+
+.wy-nav-side .wy-menu-vertical li.current a.reference.internal:hover {
+    background: #4e4a4a;
+    color: #fff;
+}
+
+.wy-nav-side .wy-menu-vertical li.current > a.current.reference.internal {
+    background: #244d66;
+    box-shadow: inset 3px 0 #63b9ec;
+    color: #fff;
+    font-weight: 700;
+}
+
+.wy-nav-side .wy-menu-vertical a.reference.internal button.toctree-expand {
+    color: inherit;
+}
+
+.wy-nav-side .wy-menu-vertical a:focus-visible,
+.wy-nav-side .wy-menu-vertical button.toctree-expand:focus-visible {
+    outline: 2px solid #63b9ec;
+    outline-offset: -2px;
+}
+
 .rst-content .wy-table-responsive table.uplift-dataset-comparison :is(th, td) {
     white-space: normal;
     vertical-align: top;
