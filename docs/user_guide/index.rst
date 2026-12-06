@@ -6,8 +6,8 @@ User Guide
 
 .. meta::
     :description:
-        Learn how to collect campaign data and train uplift models in Python with scikit-
-        uplift to estimate how a message changes a customer's chance of buying.
+        Learn how to collect campaign data and train uplift models in Python with
+        scikit-uplift to estimate how a message changes a customer's chance of buying.
 
 .. image:: https://habrastorage.org/webt/hf/7i/nu/hf7inuu3agtnwl1yo0g--mznzno.jpeg
    :alt: Cover of User Guide for uplift modeling and causal inference
