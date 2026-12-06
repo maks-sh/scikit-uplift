@@ -9,33 +9,36 @@ Transformed Outcome
         Use a propensity score to transform the observed outcome, then fit a regression
         model to estimate uplift. See how ClassTransformationReg works in scikit-uplift.
 
-Let's redefine target variable, which indicates that treatment make some impact on target or
-did target is negative without treatment:
+The Transformed Outcome method gives each customer a new training target based on their
+observed outcome and whether they received treatment:
 
 .. math::
-    Z = Y * \frac{(W - p)}{(p * (1 - p))}
+    Z_i = Y_i \frac{W_i - p_i}{p_i(1 - p_i)}
 
-* :math:`Y` - target vector,
-* :math:`W` - vector of binary communication flags, and
-* :math:`p` is a *propensity score* (the probabilty that each :math:`y_i` is assigned to the treatment group.).
+Here :math:`Y_i` is the observed outcome and :math:`W_i` is 1 for treatment and 0 for control.
+The *propensity score* :math:`p_i = P(W_i=1 \mid X_i)` is the probability that a customer
+with features :math:`X_i` receives treatment. It must be strictly between 0 and 1.
 
-It is important to note here that it is possible to estimate :math:`p` as the proportion of objects with :math:`W = 1`
-in the sample. Or use the method from [2], in which it is proposed to evaluate math:`p` as a function of :math:`X` by
-training the classifier on the available data :math:`X = x`, and taking the communication flag vector math:`W` as
-the target variable.
+If everyone in a randomized experiment has the same chance of treatment, use that
+probability, or estimate it from the share of customers treated. If the probability
+varies with customer features, you can estimate it by training a classifier to predict
+the treatment flag from those features.
 
 .. image:: https://habrastorage.org/r/w1560/webt/35/d2/z_/35d2z_-3yhyqhwtw-mt-npws6xk.png
     :align: center
     :alt: Transformation of the target in Transformed Outcome approach
 
-After applying the formula, we get a new target variable :math:`Z_i` and can train a regression model with the error
-functional :math:`MSE= \frac{1}{n}\sum_{i=0}^{n} (Z_i - \hat{Z_i})^2`. Since it is precisely when using MSE that the
-predictions of the model are the conditional mathematical expectation of the target variable.
-
-It can be proved that the conditional expectation of the transformed target :math:`Z_i` is the desired causal effect:
+Fit a regression model to :math:`Z_i` using squared error. The model estimates the
+average transformed outcome for customers with features :math:`x`. When treatment
+is randomized within groups with the same features, this is the conditional average
+treatment effect (CATE):
 
 .. math::
-    E[Z_i| X_i = x] = Y_i^1 - Y_i^0 = \tau_i
+    E[Z_i \mid X_i = x] = E[Y_i^1 - Y_i^0 \mid X_i = x] = \mathrm{CATE}(x).
+
+For example, if the outcome is a purchase, the prediction estimates how much treatment
+changes the purchase rate among customers with those features. See
+:doc:`Causal Inference: Basics <../introduction/cate>` for the assumptions behind this interpretation.
 
 .. hint::
     In sklift this approach corresponds to the :class:`.ClassTransformationReg` class.

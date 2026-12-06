@@ -26,11 +26,12 @@ Researchers are typically interested in estimating the :guilabel:`Conditional Av
 
 Where :math:`X_i` - features vector describing :math:`i`-th person.
 
-We can observe neither causal effect nor CATE for the :math:`i`-th object, and, accordingly, we can't optimize it.
-But we can estimate CATE or *uplift* of an object:
+For each customer we observe only the outcome under the treatment they actually received.
+In a randomized experiment, we can estimate the average effect for customers with features
+:math:`x` by comparing outcomes in the treatment and control groups:
 
 .. math::
-    \textbf{uplift} = \widehat{CATE} = E[Y_i \vert X_i = x, W_i = 1] - E[Y_i \vert X_i = x, W_i = 0]
+    \mathrm{CATE}(x) = E[Y_i \vert X_i = x, W_i = 1] - E[Y_i \vert X_i = x, W_i = 0]
 
 Where:
 

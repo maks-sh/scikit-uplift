@@ -44,8 +44,8 @@ If you find this User Guide useful for your research, please consider citing:
 .. code:: latex
 
     @misc{user-guide-for-uplift-modeling,
-      author = {Maksim Shevchenko, Irina Elisova},
-      title = {User Guide for uplift modeling and casual inference},
+      author = {Maksim Shevchenko and Irina Elisova},
+      title = {User Guide for uplift modeling and causal inference},
       year = {2020},
       publisher = {GitHub},
       journal = {GitHub repository},
