@@ -8,6 +8,10 @@
 * 🔨 something that previously didn’t work as documented – or according to reasonable expectations – should now work.
 * ❗️ you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
+## Unreleased
+
+* 💥 Add loaders for the Lazada voucher, Orange Belgium churn, Gym attendance and Criteo UVET experiments. All four download versioned files from [scikit-uplift-data](https://github.com/maks-sh/scikit-uplift-data/releases). UVET supports loading a single part of a split.
+
 ## Version 0.6.0
 
 * ❗️ **Python 3.11 or newer is required.** If your project still uses an older Python version, keep scikit-uplift pinned to `0.5.1` until you upgrade Python. [#234](https://github.com/maks-sh/scikit-uplift/pull/234).
