@@ -8,6 +8,24 @@ Uplift modeling techniques can be grouped into :guilabel:`data preprocessing` an
     :align: center
     :alt: Classification of uplift modeling techniques: data preprocessing and data processing
 
+How does an S-learner differ from a T-learner?
+==============================================
+
+Suppose a shop sends a coupon to a random group of customers. For each customer,
+we want to estimate the chance of a purchase with a coupon and without one.
+
+* An **S-learner** (:ref:`SoloModel <SoloModel>`) trains one model on both groups.
+  The model uses a treatment flag as a feature. For the same customer, it
+  predicts twice: once with the flag set to 1 and once with it set to 0.
+* A **T-learner** (:ref:`TwoModels <TwoModels>` with ``method="vanilla"``) trains two independent
+  models. One learns from customers who received the coupon and the other
+  learns from customers who did not. Each model
+  predicts the chance of a purchase for the same customer.
+
+Both approaches subtract the predicted chance without a coupon from the
+predicted chance with one. For example, 20% with a coupon and 15% without one
+give an estimated uplift of 5 percentage points.
+
 Data preprocessing
 ====================
 
