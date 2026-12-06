@@ -8,6 +8,7 @@ Installation
 This version requires Python 3.11 or later. To install from PyPI_:
 
 .. code-block:: bash
+    :class: pip-install
 
     python -m pip install scikit-uplift
 

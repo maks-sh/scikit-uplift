@@ -22,6 +22,7 @@ estimates that change. Use **scikit-uplift** (``sklift``) to train and evaluate
 uplift models with a scikit-learn-style API.
 
 .. code-block:: bash
+    :class: pip-install
 
     python -m pip install scikit-uplift
 
