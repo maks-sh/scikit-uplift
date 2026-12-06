@@ -1,6 +1,17 @@
 {% extends "!layout.html" %}
+  {%- block htmltitle %}
+    {%- if pagename == root_doc %}
+      <title>{{ title|striptags|e }}</title>
+    {%- else %}
+      {{ super() }}
+    {%- endif %}
+  {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
+    {%- if pagename in (root_doc, 'install') %}
+    <script defer src="{{ pathto('_static/js/copy-install.js', 1) }}"
+            data-analytics-id="{{ theme_analytics_id|e }}"></script>
+    {%- endif %}
     <meta name="google-site-verification" content="b85cnQ7Wo0WqTtLY0iREMg4zYafNPO5QE-Md7ozY9JU" />
     {%- for language, url in (tutorial_alternates|default({})).items() %}
     <link rel="alternate" hreflang="{{ language }}" href="{{ url|e }}" />
