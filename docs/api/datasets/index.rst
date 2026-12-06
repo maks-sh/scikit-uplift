@@ -12,3 +12,7 @@
    ./fetch_criteo
    ./fetch_hillstrom
    ./fetch_megafon
+   ./fetch_lazada
+   ./fetch_orange
+   ./fetch_gym
+   ./fetch_criteo_uvet
