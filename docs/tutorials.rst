@@ -12,7 +12,7 @@ Basic
    :maxdepth: 1
 
    Compare uplift models on X5 RetailHero (English) <tutorials/retailhero-uplift-models>
-   Compare uplift models on X5 RetailHero (Russian) <tutorials/retailhero-uplift-models-ru>
+   tutorials/retailhero-uplift-models-ru
 
 .. _id2:
 
