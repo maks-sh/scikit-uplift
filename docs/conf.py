@@ -144,12 +144,22 @@ def set_tutorial_language(app, pagename, templatename, context, doctree):
         }
 
 
+def resolve_404_links(app, doctree, docname):
+    # sphinx-notfound-page handles the menu and images, but not body links.
+    if docname == app.config.notfound_pagename and app.builder.format == "html":
+        for link in doctree.findall(nodes.reference):
+            if link.get("internal") and "refuri" in link:
+                link["refuri"] = urljoin(app.config.notfound_urls_prefix, link["refuri"])
+
+
 def setup(app):
     app.add_config_value("notebook_revision", "master", "html")
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("html-page-context", set_tutorial_language)
+    if "notfound.extension" in app.extensions:
+        app.connect("doctree-resolved", resolve_404_links)
 
 
 master_doc = 'index'
@@ -170,6 +180,9 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'Readme.rst']
 #
 html_theme = 'sphinx_rtd_theme'
 html_baseurl = os.environ.get('READTHEDOCS_CANONICAL_URL', '')
+if html_baseurl:
+    # A hosted 404 can be served at any URL. Local HTML uses relative links.
+    extensions.append("notfound.extension")
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
