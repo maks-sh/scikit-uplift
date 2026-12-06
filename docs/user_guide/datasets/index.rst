@@ -160,6 +160,45 @@ last column for the source and reuse terms.
        The worked example uses 212 MB across validation and test.
        `Criteo dataset card (CC BY-NC-SA 4.0) <https://huggingface.co/datasets/criteo/uvet-benchmark>`__.
 
+Reported treatment and response figures
+---------------------------------------
+
+The bundled dataset descriptions report the following aggregate figures. They
+describe the original releases, not necessarily a filtered training split;
+use them as a quick comparison rather than as expected rates after sampling.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 27 25 30
+
+   * - Dataset
+     - Treatment assignment
+     - Reported outcome rate
+     - EDA notebook
+   * - Criteo Uplift Prediction
+     - 85% treatment
+     - Visit: 4.6992%; conversion: 0.292%
+     - `Criteo EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_dataset.ipynb>`__
+   * - Hillstrom / MineThatData
+     - Three equal arms: men's email, women's email, and no email
+     - Visit: 15%; conversion: 0.9%
+     - `Hillstrom EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Hillstrom_dataset.ipynb>`__
+   * - Lenta BigTarget
+     - 75% treatment
+     - Store visit (``response_att``): 10%
+     - `Lenta EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lenta_dataset.ipynb>`__
+   * - MegaFon
+     - 50% treatment
+     - Purchase conversion: 20%
+     - `MegaFon EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Megafon_dataset.ipynb>`__
+   * - X5 RetailHero
+     - 50% treatment in the labeled training data
+     - Purchase (``target``): 62%
+     - `X5 EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_X5_dataset.ipynb>`__
+
+The loader and full API return types are linked in the comparison above, and
+each EDA notebook can be opened directly from the table.
+
 Load a dataset in Python
 ------------------------
 
