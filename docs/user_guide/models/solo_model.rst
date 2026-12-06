@@ -6,8 +6,8 @@ Single model approaches
 
 .. meta::
     :description:
-        An S-learner estimates uplift by predicting the same customer's outcome twice. See
-        how SoloModel uses a treatment flag and how to add treatment interactions.
+        An S-learner predicts a customer's outcome with and without treatment. See how
+        SoloModel estimates uplift from the difference between those predictions.
 
 Single model with treatment as feature
 ========================================
