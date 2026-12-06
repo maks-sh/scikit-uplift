@@ -51,3 +51,7 @@ Exploratory data analysis
    tutorials/lenta-uplift-data-analysis
    tutorials/megafon-uplift-data-analysis
    tutorials/x5-retailhero-data-analysis
+   tutorials/lazada-vouchers-data-analysis
+   tutorials/orange-churn-data-analysis
+   tutorials/gym-incentives-data-analysis
+   tutorials/criteo-uvet-data-analysis
