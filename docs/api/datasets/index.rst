@@ -2,6 +2,9 @@
 `sklift <../>`_.datasets
 ************************
 
+:doc:`Compare uplift modeling datasets </user_guide/datasets/index>` by intervention,
+outcome, size and reuse terms, then choose a loader below.
+
 .. toctree::
    :maxdepth: 3
 

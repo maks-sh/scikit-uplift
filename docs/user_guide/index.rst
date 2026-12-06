@@ -16,6 +16,7 @@ This guide is going to shed some light on the essentials of causal inference est
    :caption: Contents
 
    ./introduction/index
+   Datasets <./datasets/index>
    ./models/index
 
 Credits
