@@ -8,53 +8,52 @@
    :target: https://github.com/maks-sh/scikit-uplift/graphs/contributors
    :alt: Contributors
 
-**************
-scikit-uplift
-**************
+.. meta::
+    :description: Choose an uplift model in Python, evaluate it with uplift@k and Qini curves, and use scikit-uplift to explore a real retail SMS experiment.
 
-**scikit-uplift (sklift)** is an uplift modeling python package that provides fast sklearn-style models implementation, evaluation metrics and visualization tools.
+.. _scikit-uplift:
 
-The main idea is to provide easy-to-use and fast python package for uplift modeling. It delivers the model interface with the familiar scikit-learn API. One can use any popular estimator (for instance, from the Catboost library).
+*****************************************
+scikit-uplift — Uplift modeling in Python
+*****************************************
 
-*Uplift modeling* estimates a causal effect of treatment and uses it to effectively target customers that are most likely to respond to a marketing campaign.
+Does sending a message make a customer more likely to buy? Uplift modeling
+estimates that change. Use **scikit-uplift** (``sklift``) to train and evaluate
+uplift models with a scikit-learn-style API.
 
-**Use cases for uplift modeling:**
+.. code-block:: bash
+    :class: pip-install
 
-* Target customers in the marketing campaign. Quite useful in promotion of some popular product where there is a big part of customers who make a target action by themself without any influence. By modeling uplift you can find customers who are likely to make the target action (for instance, install an app) only when treated (for instance, received a push).
+    python -m pip install scikit-uplift
 
-* Combine a churn model and an uplift model to offer some bonus to a group of customers who are likely to churn.
-
-* Select a tiny group of customers in the campaign where a price per customer is high.
-
-Read more about *uplift modeling* problem in :ref:`the User Guide <user_guide>`.
-
-Articles in russian on habr.com: `Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__ ,
-`Part 2 <https://habr.com/ru/company/ru_mts/blog/485976/>`__
-and `Part 3 <https://habr.com/ru/company/ru_mts/blog/538934/>`__.
+:doc:`Train your first uplift model <quick_start>` ·
+:doc:`Understand uplift vs. response <user_guide/introduction/comparison>` ·
+:doc:`Browse the API <api/index>`
 
 Why sklift
-#############
+##########
 
-- Сomfortable and intuitive *scikit-learn*-like API;
+* :doc:`Choose an uplift model <user_guide/models/classification>`.
+  One approach trains a single model with a feature that records who received
+  the message. Another trains two models, one for customers who received it
+  and one for those who did not. Both work with scikit-learn estimators.
+* :doc:`Evaluate an uplift model with uplift@k and Qini curves <tutorials/uplift-metrics>`.
+  If you can contact only 10% of your customers, use uplift@10% to estimate
+  the effect among the customers your model ranks highest. A Qini curve shows
+  how the ranking performs as you contact a larger share.
+* **Work through a real campaign.** In the X5 RetailHero SMS experiment,
+  compare five ways to choose whom to contact. Read the
+  :doc:`RetailHero tutorial in English <tutorials/retailhero-uplift-models>`
+  or :doc:`in Russian <tutorials/retailhero-uplift-models-ru>`.
 
-- More uplift metrics than you have ever seen in one place! Include brilliants like  *Area Under Uplift Curve* (AUUC) or *Area Under Qini Curve* (Qini coefficient) with ideal cases;
-
-- Supporting any estimator compatible with scikit-learn (e.g. Xgboost, LightGBM, Catboost, etc.);
-
-- All approaches can be used in the ``sklearn.pipeline``. See the example of usage on `the Tutorials page <https://www.uplift-modeling.com/en/latest/tutorials.html>`__;
-
-- Also metrics are compatible with the classes from ``sklearn.model_selection``. See the example of usage on `the Tutorials page <https://www.uplift-modeling.com/en/latest/tutorials.html>`__;
-
-- Almost all implemented approaches solve classification and regression problems;
-
-- Nice and useful viz for analysing a performance model.
-
+You can also :doc:`build a scikit-learn pipeline <tutorials/scikit-learn-uplift-pipeline>`
+or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cross-validation>`.
 
 **The package currently supports the following methods:**
 
 1. Solo Model (aka S-learner or Treatment Dummy, Treatment interaction) approach
 2. Class Transformation (aka Class Variable Transformation or Revert Label) approach
-3. Two Models (aka X-learner, or naïve approach, or difference score method, or double classifier approach) approach, including Dependent Data Representation
+3. :ref:`Two models <TwoModels>`: a T-learner with two independent estimators (the vanilla method), or two dependent models using Dependent Data Representation.
 
 **And the following metrics:**
 
@@ -63,13 +62,23 @@ Why sklift
 3. Area Under Qini Curve
 4. Weighted average uplift
 
+Uplift modeling can also help you choose who receives a retention offer or an
+app promotion. The User Guide explains :doc:`how to collect training data from
+treatment and control groups <user_guide/introduction/data_collection>`.
+
+Read the three-part introduction on Habr in Russian
+(`Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__,
+`Part 2 <https://habr.com/ru/company/ru_mts/blog/485976/>`__ and
+`Part 3 <https://habr.com/ru/company/ru_mts/blog/538934/>`__).
+
 Project info
 #############
 
+* :doc:`Compare uplift modeling datasets <user_guide/datasets/index>`
 * GitHub repository: https://github.com/maks-sh/scikit-uplift
 * Github examples: https://github.com/maks-sh/scikit-uplift/tree/master/notebooks
 * Documentation: https://www.uplift-modeling.com/en/latest/index.html
-* Contributing guide: https://www.uplift-modeling.com/en/latest/contributing.html
+* :doc:`Contributing guide <contributing>`
 * License: `MIT <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__
 
 Community

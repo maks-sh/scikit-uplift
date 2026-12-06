@@ -2,6 +2,11 @@
 Types of customers
 ******************************************
 
+.. meta::
+    :description:
+        Compare four customer types in uplift modeling. See how persuadables, sure things,
+        lost causes and sleeping dogs would respond with and without a message.
+
 We can determine 4 types of customers based on a response to treatment:
 
 .. image:: ../../_static/images/user_guide/ug_clients_types.jpg

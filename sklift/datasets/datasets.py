@@ -1,6 +1,7 @@
 import hashlib
 import os
 import shutil
+import tempfile
 
 import pandas as pd
 import requests
@@ -37,8 +38,7 @@ def _create_data_dir(path):
     Args:
         path (str): The path to scikit-uplift data dir.
     """
-    if not os.path.isdir(path):
-        os.makedirs(path)
+    os.makedirs(path, exist_ok=True)
 
 
 def _download(url, dest_path, content_length_header_key='Content-Length', desc=None):
@@ -65,7 +65,7 @@ def _download(url, dest_path, content_length_header_key='Content-Length', desc=N
 
 
 def _get_data(data_home, url, dest_subdir, dest_filename, download_if_missing,
-              content_length_header_key='Content-Length', desc=None):
+              content_length_header_key='Content-Length', desc=None, sha256=None):
     """Return the path to the dataset.
 
     Args:
@@ -75,6 +75,7 @@ def _get_data(data_home, url, dest_subdir, dest_filename, download_if_missing,
         dest_filename (str): The name of the dataset.
         download_if_missing (bool): If False, raise a IOError if the data is not locally available instead of
             trying to download the data from the source site.
+        sha256 (str): Optional expected SHA-256 of the file.
         content_length_header_key (str): The key in the HTTP response headers that lists the response size in bytes.
             Used for progress bar.
 
@@ -96,11 +97,22 @@ def _get_data(data_home, url, dest_subdir, dest_filename, download_if_missing,
 
     dest_path = os.path.join(data_dir, dest_filename)
 
-    if not os.path.isfile(dest_path):
-        if download_if_missing:
-            _download(url, dest_path, content_length_header_key, desc)
-        else:
-            raise IOError("Dataset missing")
+    def verify(path):
+        if sha256 is not None:
+            with open(path, 'rb') as stream:
+                if hashlib.file_digest(stream, 'sha256').hexdigest() != sha256:
+                    raise ValueError(f"SHA-256 mismatch for {dest_filename}")
+
+    if os.path.isfile(dest_path):
+        verify(dest_path)
+    elif download_if_missing:
+        with tempfile.TemporaryDirectory(dir=data_dir) as staging:
+            pending = os.path.join(staging, dest_filename)
+            _download(url, pending, content_length_header_key, desc)
+            verify(pending)
+            os.replace(pending, dest_path)
+    else:
+        raise IOError("Dataset missing")
     return dest_path
 
 

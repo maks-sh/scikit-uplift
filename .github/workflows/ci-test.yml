@@ -40,6 +40,9 @@ jobs:
   check_sphinx_build:
     name: Build documentation
     runs-on: ubuntu-latest
+    env:
+      READTHEDOCS_GIT_COMMIT_HASH: ${{ github.sha }}
+      READTHEDOCS_CANONICAL_URL: https://docs.example.org/en/test-version/
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,7 +50,24 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install Pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
       - name: Install package and documentation dependencies
         run: python -m pip install . -r docs/requirements.txt
       - name: Build HTML with warnings as errors
         run: python -m sphinx -W -b html docs "$RUNNER_TEMP/docs"
+      - name: Check tutorial links in HTML and notebook downloads
+        run: python docs/tests/check_tutorial_links.py "$RUNNER_TEMP/docs" "$GITHUB_SHA"
+      - name: Check that unchanged documentation reuses the build cache
+        shell: bash
+        run: |
+          python -m sphinx -W -b html docs "$RUNNER_TEMP/docs" | tee "$RUNNER_TEMP/docs-rebuild.log"
+          grep -F 'no targets are out of date.' "$RUNNER_TEMP/docs-rebuild.log"
+      - name: Check that an edited notebook illustration is republished
+        run: |
+          asset=_static/images/SoloModel_RU.png
+          cp "docs/$asset" "$RUNNER_TEMP/original.png"
+          trap 'cp "$RUNNER_TEMP/original.png" "docs/$asset"' EXIT
+          cp docs/_static/images/SoloModel.png "docs/$asset"
+          python -m sphinx -W -b html docs "$RUNNER_TEMP/docs"
+          cmp "docs/$asset" "$RUNNER_TEMP/docs/$asset"

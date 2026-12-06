@@ -135,3 +135,23 @@ Below you find jupyter notebooks with EDA of these datasets and a simple baselin
       - |Open In Colab10|
       - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Megafon_dataset.ipynb>`__
       - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Megafon_dataset.ipynb>`__
+    * - EDA of the Lazada voucher experiment
+      - In English 🇬🇧
+      - `Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__
+      - `nbviewer <https://nbviewer.org/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__
+      - `github <EDA_Lazada_dataset.ipynb>`__
+    * - EDA of the Orange Belgium retention campaign
+      - In English 🇬🇧
+      - `Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__
+      - `nbviewer <https://nbviewer.org/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__
+      - `github <EDA_Orange_dataset.ipynb>`__
+    * - EDA of the gym attendance experiments
+      - In English 🇬🇧
+      - `Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__
+      - `nbviewer <https://nbviewer.org/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__
+      - `github <EDA_Gym_dataset.ipynb>`__
+    * - EDA of the Criteo UVET bidding experiment
+      - In English 🇬🇧
+      - `Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__
+      - `nbviewer <https://nbviewer.org/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__
+      - `github <EDA_Criteo_UVET_dataset.ipynb>`__

@@ -4,6 +4,11 @@
 User Guide
 **********
 
+.. meta::
+    :description:
+        Learn how to collect campaign data and train uplift models in Python with
+        scikit-uplift to estimate how a message changes a customer's chance of buying.
+
 .. image:: https://habrastorage.org/webt/hf/7i/nu/hf7inuu3agtnwl1yo0g--mznzno.jpeg
    :alt: Cover of User Guide for uplift modeling and causal inference
 
@@ -16,6 +21,7 @@ This guide is going to shed some light on the essentials of causal inference est
    :caption: Contents
 
    ./introduction/index
+   Datasets <./datasets/index>
    ./models/index
 
 Credits
@@ -39,8 +45,8 @@ If you find this User Guide useful for your research, please consider citing:
 .. code:: latex
 
     @misc{user-guide-for-uplift-modeling,
-      author = {Maksim Shevchenko, Irina Elisova},
-      title = {User Guide for uplift modeling and casual inference},
+      author = {Maksim Shevchenko and Irina Elisova},
+      title = {User Guide for uplift modeling and causal inference},
       year = {2020},
       publisher = {GitHub},
       journal = {GitHub repository},

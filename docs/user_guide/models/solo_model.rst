@@ -4,11 +4,20 @@
 Single model approaches
 *********************************
 
+.. meta::
+    :description:
+        An S-learner predicts a customer's outcome with and without treatment. See how
+        SoloModel estimates uplift from the difference between those predictions.
+
+:class:`.SoloModel` implements the S-learner. It trains one model on both groups
+and uses a feature to record who received treatment.
+
 Single model with treatment as feature
 ========================================
 
-The most intuitive and simple uplift modeling technique. A training set consists of two groups: treatment samples and control samples. There is also a binary treatment flag added as a feature to the training set. After the model is trained, at the scoring time it is going to be applied twice:
-with the treatment flag equals `1` and with the treatment flag equals `0`. Subtracting these model's outcomes for each test sample, we will get an estimate of the uplift.
+The treatment flag is ``1`` for customers in the treatment group and ``0`` for those in the control group.
+To estimate uplift for a customer, predict their outcome twice, first with the flag set to ``1``
+and then with it set to ``0``. Subtract the prediction without treatment from the prediction with treatment.
 
 .. image:: ../../_static/images/SoloModel.png
     :align: center
@@ -45,17 +54,17 @@ Examples using ``sklift.models.SoloModel``
 .. |Open In Colab2| image:: https://colab.research.google.com/assets/colab-badge.svg
    :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb
 
-1. The overview of the basic approaches to solving the Uplift Modeling problem
+1. Compare uplift models on X5 RetailHero
 
 .. list-table::
     :align: center
     :widths: 12 15 10 8
 
-    * - In English 🇬🇧
+    * - :doc:`Read in English </tutorials/retailhero-uplift-models>`
       - |Open In Colab1|
       - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__
       - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__
-    * - In Russian 🇷🇺
+    * - :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`
       - |Open In Colab2|
       - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb>`__
       - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb>`__
