@@ -4,6 +4,11 @@
 Transformed Outcome
 ********************
 
+.. meta::
+    :description:
+        Use a propensity score to transform the observed outcome, then fit a regression
+        model to estimate uplift. See how ClassTransformationReg works in scikit-uplift.
+
 Let's redefine target variable, which indicates that treatment make some impact on target or
 did target is negative without treatment:
 

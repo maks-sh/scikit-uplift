@@ -4,6 +4,12 @@
 Two models approaches
 **************************
 
+.. meta::
+    :description:
+        A T-learner fits separate models for treatment and control. See how TwoModels
+        estimates uplift and how its dependent variants use one model's predictions in the
+        other.
+
 .. _in the scikit-learn documentation: https://scikit-learn.org/stable/modules/calibration.html
 
 The two models approach can be found in almost every uplift modeling research. It is often used as a baseline model.

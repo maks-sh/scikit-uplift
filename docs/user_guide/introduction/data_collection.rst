@@ -2,6 +2,11 @@
 Data collection
 **********************
 
+.. meta::
+    :description:
+        Collect training data for uplift modeling by randomly assigning customers to
+        treatment and control groups and recording outcomes for both groups.
+
 We need to evaluate a difference between two events that are mutually exclusive for a particular customer (either we communicate with a person, or we don't; you can't do both actions at the same time). This is why there are additional requirements for collecting data when building an uplift model.
 
 There are few additional steps different from a standard data collection procedure. You should run an experiment:

@@ -2,6 +2,11 @@
 Causal Inference: Basics
 ******************************************
 
+.. meta::
+    :description:
+        What is the conditional average treatment effect (CATE)? Learn how potential
+        outcomes and treatment assignment explain what an uplift model can estimate.
+
 In a perfect world, we want to calculate a difference in a person's reaction received communication, and the reaction without receiving any communication.
 But there is a problem: we can not make a communication (send an e-mail) and do not make a communication (no e-mail) at the same time.
 

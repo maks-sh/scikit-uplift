@@ -4,6 +4,11 @@
 Uplift modeling vs. response and look-alike modeling
 ****************************************************
 
+.. meta::
+    :description:
+        Who should get the next 100 text messages? Compare uplift, response and look-alike
+        models in a coffee promotion where customers can buy with or without a message.
+
 Marketing teams use machine learning for customer targeting in SMS, push
 notification, and chatbot campaigns. Uplift modeling estimates how much a
 message changes a customer's chance of buying. Suppose a store offers everyone

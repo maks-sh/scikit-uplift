@@ -4,6 +4,11 @@ Approach classification
 
 Uplift modeling techniques can be grouped into :guilabel:`data preprocessing` and :guilabel:`data processing` approaches.
 
+.. meta::
+    :description:
+        Compare uplift modeling techniques that change the training data with methods that
+        change how a model learns. See where single models, two models and uplift trees fit.
+
 .. image:: ../../_static/images/user_guide/ug_uplift_approaches.png
     :align: center
     :alt: Classification of uplift modeling techniques: data preprocessing and data processing
