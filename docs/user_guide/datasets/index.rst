@@ -6,9 +6,16 @@ Uplift modeling datasets
 .. meta::
    :description: Compare public uplift modeling datasets by treatment, outcome, experiment design, size, and license. Load them in Python and explore worked examples.
 
-Which intervention are you evaluating, and what would count as a good outcome?
-The nine public datasets below cover email, retail offers, retention calls,
-gym incentives and advertising. Each has a Python loader and a worked example.
+Which customers are most likely to change their behavior because of an intervention?
+Seven datasets support this uplift ranking task with a binary outcome. Choose from
+:ref:`Hillstrom <#hillstrom>`, :ref:`Lenta BigTarget <#lenta>`,
+:ref:`X5 RetailHero <#x5-retailhero>`, :ref:`MegaFon <#megafon>`,
+:ref:`Criteo Uplift Prediction <#criteo-uplift>`, :ref:`Lazada <#lazada>`
+and :ref:`Orange Belgium <#orange-belgium>`.
+
+Two datasets in the catalog address related questions. :ref:`Gym <#gym>` measures
+how attendance varies across incentive groups. :ref:`Criteo UVET <#criteo-uvet>`
+asks which bid multiplier to use to maximize total advertising value within a budget.
 
 * :ref:`Try a first uplift model with Hillstrom <#hillstrom>`. Compare one email campaign with
   the no-email group and use a visit or purchase as the binary outcome.
@@ -17,12 +24,19 @@ gym incentives and advertising. Each has a Python loader and a worked example.
   call a positive effect.
 * :ref:`Evaluate targeted offers with Lazada <#lazada>`. Train on vouchers issued by the
   production policy and evaluate on the original randomized test sample.
-* :ref:`Compare several incentives with Gym <#gym>`. Count visits in each experiment
-  separately. The two experiments share 45 reference participants.
+* :ref:`Compare several incentives with Gym <#gym>`. Compare mean visits per
+  participant within each experiment. The experiments share 45 reference
+  participants, and teammates' attendance may be correlated.
 * **Choose the Criteo experiment that matches the decision.**
   :ref:`Criteo Uplift Prediction <#criteo-uplift>` measures whether advertising
   changes visits or conversions. :ref:`Criteo UVET <#criteo-uvet>` compares five
   bid multipliers on value and spend under a budget.
+
+To evaluate an uplift ranking with scikit-uplift's
+:doc:`Qini AUC score </api/metrics/qini_auc_score>`, select one treatment arm
+and one control arm, and encode both assignment and outcome as 0 or 1. Score
+the model on held-out data. Random assignment in the evaluation set supports
+a causal interpretation of the ranking.
 
 Compare the datasets
 --------------------
@@ -62,7 +76,8 @@ last column for the source and reuse terms.
        :doc:`Lenta loader </api/datasets/fetch_lenta>` ·
        :doc:`Store visit analysis </tutorials/lenta-uplift-data-analysis>`
      - Compare the campaign and control groups on a subsequent store visit
-       (``response_att``). Customer features summarize earlier purchases.
+       (``response_att``). The public description identifies the two groups
+       but does not specify how customers were assigned.
      - 687,029 customers · 145 MB.
        The `organizers' announcement <https://habr.com/ru/companies/microsoft/articles/506960/>`__
        describes participant access without specifying a reuse license.
@@ -85,7 +100,8 @@ last column for the source and reuse terms.
        :doc:`MegaFon loader </api/datasets/fetch_megafon>` ·
        :doc:`MegaFon conversion analysis </tutorials/megafon-uplift-data-analysis>`
      - Synthetic treated and control groups with a binary purchase outcome.
-       Use the anonymized features to benchmark conversion rankings.
+       Rank customers by the predicted increase in purchase probability
+       from receiving the communication.
      - 600,000 records · 276 MB. Consult the
        `MegaFon competition materials <https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data>`__
        for reuse terms.
