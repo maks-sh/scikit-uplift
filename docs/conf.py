@@ -50,6 +50,7 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinxcontrib.bibtex",
     "nbsphinx_link",
+    "notfound.extension",
 ]
 
 bibtex_bibfiles = ['refs.bib']
