@@ -10,7 +10,30 @@
 
 ## Unreleased
 
-* 💥 Add loaders for the Lazada voucher, Orange Belgium churn, Gym attendance and Criteo UVET experiments. All four download versioned files from [scikit-uplift-data](https://github.com/maks-sh/scikit-uplift-data/releases). UVET supports loading a single part of a split.
+## Version 0.7.0
+
+### Datasets
+
+* 💥 Add `fetch_lazada` for the Lazada voucher experiment, with the original production-targeted training split and randomized test split. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 💥 Add `fetch_orange` for the Orange Belgium retention-call experiment, with churn as the outcome. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 💥 Add `fetch_gym` for two gym attendance experiments. The loader preserves the original treatment arms and visit counts; choose the experiment with `experiment=1` or `experiment=2`. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 💥 Add `fetch_criteo_uvet` for Criteo's bid-multiplier experiment, with training, validation and test splits and a choice of value, spend or both outcomes. Use `part` to load one file instead of an entire split. The loader preserves the original bid multipliers and continuous outcomes; follow the dataset's evaluation protocol when comparing policies. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 🔨 Dataset downloads now use temporary files so an interrupted download does not leave a partial file in the cache. The four new loaders download versioned assets from [scikit-uplift-data](https://github.com/maks-sh/scikit-uplift-data/releases) and verify SHA-256 checksums for both downloads and cached files. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+
+### Metrics and plots
+
+* ❗️ `weighted_average_uplift` now raises `ValueError` when any bin has no treatment or no control observations, for both `strategy="overall"` and `strategy="by_group"`. Use fewer bins so that both groups are represented in each bin. [#242](https://github.com/maks-sh/scikit-uplift/pull/242).
+* 🔨 `max_prof_uplift` now raises `ValueError` when `pos_outcome` is neither `0` nor `1`. [#247](https://github.com/maks-sh/scikit-uplift/pull/247).
+* 🔨 Uplift and Qini plots on shared axes now retain every model curve, draw identical random and perfect reference curves once, and preserve distinct reference curves when they differ. The `random` and `perfect` options are respected when adding more models. [#247](https://github.com/maks-sh/scikit-uplift/pull/247).
+
+### Documentation and tutorials
+
+* 💥 Read 16 Jupyter tutorials directly in the documentation, with saved results, notebook downloads and links to Colab at the documentation build's revision. [#243](https://github.com/maks-sh/scikit-uplift/pull/243).
+* 💥 Add exploratory notebooks for Lazada, Orange Belgium, Gym and Criteo UVET, covering treatment assignment, outcomes and evaluation choices. [#261](https://github.com/maks-sh/scikit-uplift/pull/261).
+* 📝 Add a guide comparing all nine datasets by experiment design, treatment, outcome, size and reuse terms, with links to loaders and worked examples. It explains which datasets support binary uplift ranking and Qini evaluation. [#263](https://github.com/maks-sh/scikit-uplift/pull/263).
+* 📝 Explain uplift metrics through a campaign with a fixed contact budget, and expand the guides to S-learners, T-learners, response models and look-alike models. Clarify the transformed outcome's interpretation as a conditional average treatment effect. [#244](https://github.com/maks-sh/scikit-uplift/pull/244), [#255](https://github.com/maks-sh/scikit-uplift/pull/255), [#256](https://github.com/maks-sh/scikit-uplift/pull/256), [#264](https://github.com/maks-sh/scikit-uplift/pull/264).
+* 📝 Expand the RetailHero campaign introduction and update the worked model comparison. [#258](https://github.com/maks-sh/scikit-uplift/pull/258).
+* 📝 Refresh the documentation home page and README, add a copyable installation command, open external documentation links in a new tab, fix navigation from nested 404 pages and reduce the size of two User Guide illustrations. [#245](https://github.com/maks-sh/scikit-uplift/pull/245), [#254](https://github.com/maks-sh/scikit-uplift/pull/254), [#260](https://github.com/maks-sh/scikit-uplift/pull/260), [#265](https://github.com/maks-sh/scikit-uplift/pull/265), [#267](https://github.com/maks-sh/scikit-uplift/pull/267).
 
 ## Version 0.6.0
 
