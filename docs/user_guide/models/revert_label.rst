@@ -4,6 +4,11 @@
 Class Transformation
 ********************
 
+.. meta::
+    :description:
+        See how class transformation flips binary outcomes in the control group and turns a
+        classifier's output into an uplift estimate in a randomized 50/50 experiment.
+
 .. warning::
     This approach is only suitable for classification problem
 

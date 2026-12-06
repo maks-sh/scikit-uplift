@@ -1,9 +1,9 @@
 .. _models:
 
 .. meta::
-    :description lang=en:
-        Introduction to approaches for building uplift model with examples
-        on Python using scikit-uplift (sklift) package.
+    :description:
+        Explore single-model and two-model approaches, class transformation and transformed
+        outcomes in scikit-uplift. Follow the links to Python examples.
 
 ******
 Models
