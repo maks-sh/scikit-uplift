@@ -34,7 +34,7 @@
 
 .. image:: https://raw.githubusercontent.com/maks-sh/scikit-uplift/dev/docs/_static/sklift-github-logo.png
     :align: center
-    :alt: scikit-uplift: uplift modeling in scikit-learn style in python
+    :alt: scikit-uplift: uplift modeling in scikit-learn style in Python
 
 .. |Contribs| image:: https://contrib.rocks/image?repo=maks-sh/scikit-uplift
    :target: https://github.com/maks-sh/scikit-uplift/graphs/contributors
@@ -43,40 +43,39 @@
 scikit-uplift
 ===============
 
-**scikit-uplift (sklift)** is an uplift modeling python package that provides fast sklearn-style models implementation, evaluation metrics and visualization tools.
+**scikit-uplift (sklift)** is a Python package for uplift modeling, with fast model implementations, evaluation metrics, and visualization tools built around the scikit-learn API.
 
-Uplift modeling estimates a causal effect of treatment and uses it to effectively target customers that are most likely to respond to a marketing campaign.
+Uplift modeling estimates the causal effect of a treatment, helping identify customers whose behavior is most likely to change because of a marketing campaign.
 
 **Use cases for uplift modeling:**
 
-* Target customers in the marketing campaign. Quite useful in promotion of some popular product where there is a big part of customers who make a target action by themself without any influence. By modeling uplift you can find customers who are likely to make the target action (for instance, install an app) only when treated (for instance, received a push).
+* Identify customers whose behavior is likely to change because of a campaign. This is especially useful when many customers would take the desired action anyway, such as installing an app without receiving a push notification.
 
 * Combine a churn model and an uplift model to offer some bonus to a group of customers who are likely to churn.
 
-* Select a tiny group of customers in the campaign where a price per customer is high.
+* Focus campaigns on a small group of customers when the cost per customer is high.
 
 Read more about uplift modeling problem in `User Guide <https://www.uplift-modeling.com/en/latest/user_guide/index.html>`__.
 
-Articles in russian on habr.com: `Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__ ,
+Articles in Russian on habr.com: `Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__,
 `Part 2 <https://habr.com/ru/company/ru_mts/blog/485976/>`__
 and `Part 3 <https://habr.com/ru/company/ru_mts/blog/538934/>`__.
 
 Why sklift
--------------
+----------
 
-- Сomfortable and intuitive *scikit-learn*-like API;
+- **Choose from multiple uplift modeling approaches.** Use scikit-learn-compatible
+  estimators with approaches including S-learners, class transformation,
+  transformed outcomes, and two-model methods.
 
-- More uplift metrics than you have ever seen in one place! Include brilliants like  *Area Under Uplift Curve* (AUUC) or *Area Under Qini Curve* (Qini coefficient) with ideal cases;
+- **Evaluate campaign targeting.** If you can contact only 10% of your customers,
+  use uplift@10% to estimate the effect among those your model ranks highest.
+  Qini curves show how the ranking performs as you contact a larger share.
 
-- Supporting any estimator compatible with scikit-learn (e.g. Xgboost, LightGBM, Catboost, etc.);
+- **Experiment with nine uplift datasets.** Explore different treatment settings,
+  compare modeling approaches, and benchmark new methods for uplift research.
 
-- All approaches can be used in the ``sklearn.pipeline``. See the example of usage on `the Tutorials page <https://www.uplift-modeling.com/en/latest/tutorials.html>`__;
-
-- Also metrics are compatible with the classes from ``sklearn.model_selection``. See the example of usage on `the Tutorials page <https://www.uplift-modeling.com/en/latest/tutorials.html>`__;
-
-- Almost all implemented approaches solve classification and regression problems;
-
-- Nice and useful viz for analysing a performance model.
+Build scikit-learn pipelines and compare uplift models with cross-validation.
 
 Installation
 -------------
@@ -115,15 +114,15 @@ Quick Start
 
 See the **RetailHero tutorial notebook** (`EN <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__ |Open In Colab1|_, `RU <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb>`__ |Open In Colab2|_) for details.
 
-**Train and predict uplift model**
+**Train an uplift model and make predictions**
 
-Use the intuitive python API to train uplift models with `sklift.models  <https://www.uplift-modeling.com/en/latest/api/models/index.html>`__.
+Use the intuitive Python API to train uplift models with `sklift.models  <https://www.uplift-modeling.com/en/latest/api/models/index.html>`__.
 
 .. code-block:: python
 
     # import approaches
     from sklift.models import SoloModel, ClassTransformation
-    # import any estimator adheres to scikit-learn conventions.
+    # Import an estimator that follows scikit-learn conventions.
     from lightgbm import LGBMClassifier
 
     # define models
@@ -171,7 +170,7 @@ Uplift model evaluation metrics are available in `sklift.metrics  <https://www.u
     wau = weighted_average_uplift(y_true=y_val, uplift=uplift_slearner,
                                   treatment=trmnt_val)
 
-**Vizualize the results**
+**Visualize the results**
 
 Visualize performance metrics with `sklift.viz  <https://www.uplift-modeling.com/en/latest/api/viz/index.html>`__.
 
@@ -195,7 +194,6 @@ Visualize performance metrics with `sklift.viz  <https://www.uplift-modeling.com
 
 .. image:: docs/_static/images/quick_start_qini.png
     :width: 514px
-    :height: 400px
     :alt: Example of some models qini curves, perfect qini curve and random qini curve
 
 Development
