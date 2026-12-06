@@ -1,47 +1,9 @@
-:root {
-    --sklift-nav-blue: #0062a2;
-    --sklift-nav-accent: #55a5d9;
-}
-
 .wy-side-nav-search, .wy-nav-top {
-    background: var(--sklift-nav-blue);
+    background: #0062a2;
 }
 
 .wy-breadcrumbs {
     font-size: 12px;
-}
-
-/* Keep expanded sections and the selected page in the sidebar's dark palette. */
-.wy-menu-vertical li.current {
-    background: transparent;
-}
-
-.wy-nav-side .wy-menu-vertical li.current a.reference.internal {
-    background: transparent;
-    border: 0;
-    color: #d9d9d9;
-}
-
-.wy-nav-side .wy-menu-vertical li.current a.reference.internal:hover {
-    background: #4e4a4a;
-    color: #fff;
-}
-
-.wy-nav-side .wy-menu-vertical li.current > a.current.reference.internal {
-    background: var(--sklift-nav-blue);
-    box-shadow: inset 3px 0 var(--sklift-nav-accent);
-    color: #fff;
-    font-weight: 700;
-}
-
-.wy-nav-side .wy-menu-vertical a.reference.internal button.toctree-expand {
-    color: inherit;
-}
-
-.wy-nav-side .wy-menu-vertical a:focus-visible,
-.wy-nav-side .wy-menu-vertical button.toctree-expand:focus-visible {
-    outline: 2px solid var(--sklift-nav-accent);
-    outline-offset: -2px;
 }
 
 .rst-content .wy-table-responsive table.uplift-dataset-comparison :is(th, td) {
