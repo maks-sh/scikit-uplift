@@ -98,7 +98,7 @@ If you have any questions, please contact us at team@uplift-modeling.com
 .. toctree::
    :hidden:
 
-   self
+   Overview <self>
 
 .. toctree::
    :maxdepth: 2
