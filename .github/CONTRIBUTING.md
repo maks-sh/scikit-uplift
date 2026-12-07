@@ -98,16 +98,31 @@ the job explicitly requests a rebuild of `/en/latest/` so that a new tag on an
 already-published commit updates the displayed package version too. Repeating an
 older release leaves documentation for the newer release alone.
 
-For these rebuilds, a project maintainer must create a
-[Read the Docs API token](https://app.readthedocs.org/accounts/tokens/) and save it as
-the `READTHEDOCS_TOKEN` repository secret in
-[Actions secrets](https://github.com/maks-sh/scikit-uplift/settings/secrets/actions).
-The token is used only for an explicit rebuild when no branch push is needed;
-ordinary branch updates use the existing Git integration. A missing token or failed
-rebuild request fails the documentation job and can be retried after fixing access.
-The job requests a build through the
-[Read the Docs API](https://docs.readthedocs.com/platform/stable/api/v3.html#build-triggering);
-check its outcome on Read the Docs after the request is accepted.
+For these rebuilds, configure a dedicated integration for this project:
+
+1. Open the [scikit-uplift project on Read the Docs](https://app.readthedocs.org/projects/scikit-uplift/)
+   with a maintainer account. Go to **Settings → Integrations → Add integration**,
+   select **Generic API incoming webhook**, and save it. Keep the existing GitHub
+   integration for ordinary branch updates.
+2. Open the new integration's details and copy its **Webhook URL** and **Token**.
+   The URL must have the form
+   `https://app.readthedocs.org/api/v2/webhook/scikit-uplift/<id>/`.
+3. In GitHub, open **Settings → Secrets and variables → Actions** for this repository.
+   Under [Variables](https://github.com/maks-sh/scikit-uplift/settings/variables/actions),
+   add `READTHEDOCS_WEBHOOK_URL` with the webhook URL. Under
+   [Secrets](https://github.com/maks-sh/scikit-uplift/settings/secrets/actions), add
+   `READTHEDOCS_WEBHOOK_TOKEN` with the integration's token.
+
+This integration token can trigger builds only for `scikit-uplift`. The workflow
+sends it in the POST body to that project's webhook, rejects redirects, and verifies
+that the response confirms a build of `latest`. It does not use a personal API token
+or the earlier `READTHEDOCS_TOKEN` secret. See the
+[generic integration documentation](https://docs.readthedocs.com/platform/stable/guides/setup/git-repo-manual.html#using-the-generic-api-integration).
+
+These settings are used only for an explicit rebuild when no branch push is needed;
+ordinary branch updates use the existing Git integration. Missing settings or a failed
+rebuild request fail the documentation job and can be retried after fixing access.
+An accepted request starts a separate RTD build; check its outcome on Read the Docs.
 
 If the two histories have diverged, reconcile
 them on `master` before publishing again; retrying the same commit cannot resolve

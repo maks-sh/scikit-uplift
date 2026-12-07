@@ -91,5 +91,6 @@ jobs:
           python-version: '3.11'
       - name: Advance docs-release to the published tag
         env:
-          READTHEDOCS_TOKEN: ${{ secrets.READTHEDOCS_TOKEN }}
+          READTHEDOCS_WEBHOOK_URL: ${{ vars.READTHEDOCS_WEBHOOK_URL }}
+          READTHEDOCS_WEBHOOK_TOKEN: ${{ secrets.READTHEDOCS_WEBHOOK_TOKEN }}
         run: python .github/scripts/docs_release.py publish-release

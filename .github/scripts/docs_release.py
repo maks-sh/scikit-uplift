@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 
 REPOSITORY = "maks-sh/scikit-uplift"
@@ -17,7 +17,8 @@ VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 SHA = re.compile(r"[0-9a-f]{40}")
 PYPI_URL = "https://pypi.org/pypi/scikit-uplift/json"
 API_URL = "https://api.github.com"
-RTD_BUILD_URL = "https://app.readthedocs.org/api/v3/projects/scikit-uplift/versions/latest/builds/"
+RTD_PROJECT = "scikit-uplift"
+RTD_WEBHOOK_URL = re.compile(r"https://app[.]readthedocs[.]org/api/v2/webhook/scikit-uplift/[1-9][0-9]*/")
 PRETEND_VERSION = "SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SCIKIT_UPLIFT"
 DOCS_FILES = {
     "Readme.rst", "CITATION.cff", ".readthedocs.yml", ".github/CONTRIBUTING.md",
@@ -202,24 +203,44 @@ def require_successful_ci(target):
         raise PublicationError("Both tests and the documentation build must pass on this commit")
 
 
+class NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # Never forward the integration token to a redirected endpoint.
+        return None
+
+
 def rebuild_latest():
-    token = os.environ.get("READTHEDOCS_TOKEN")
+    url = os.environ.get("READTHEDOCS_WEBHOOK_URL", "")
+    if not RTD_WEBHOOK_URL.fullmatch(url):
+        raise PublicationError("Set the READTHEDOCS_WEBHOOK_URL Actions variable to "
+                               "https://app.readthedocs.org/api/v2/webhook/scikit-uplift/<id>/")
+    token = os.environ.get("READTHEDOCS_WEBHOOK_TOKEN")
     if not token:
-        raise PublicationError("Set the READTHEDOCS_TOKEN Actions secret to rebuild /en/latest/ "
-                               "when docs-release already contains the release")
-    request = Request(RTD_BUILD_URL, data=b"", method="POST", headers={
-        "Authorization": f"Token {token}",
+        raise PublicationError("Set the READTHEDOCS_WEBHOOK_TOKEN Actions secret to the "
+                               "scikit-uplift Generic API integration token")
+    request = Request(url, data=urlencode({"branches": DOCS_BRANCH, "token": token}).encode(),
+                      method="POST", headers={
+        "Content-Type": "application/x-www-form-urlencoded",
         "Accept": "application/json",
         "User-Agent": "scikit-uplift-docs-publication",
     })
     try:
-        with urlopen(request, timeout=30) as response:
-            if response.status != 202:
+        with build_opener(NoRedirects()).open(request, timeout=30) as response:
+            if response.status != 200:
                 raise PublicationError("Read the Docs did not accept the /en/latest/ rebuild")
-    except OSError as exc:
+            content = response.read(65_537)
+        if len(content) > 65_536:
+            raise ValueError("Response too large")
+        result = json.loads(content)
+    except (OSError, ValueError) as exc:
         # Never log a request, token, or remote error response.
-        raise PublicationError("Could not request the /en/latest/ rebuild; check READTHEDOCS_TOKEN "
-                               "and retry the documentation job") from exc
+        raise PublicationError("Could not request the /en/latest/ rebuild; check the Read the Docs "
+                               "integration settings and retry the documentation job") from exc
+    if (not isinstance(result, dict) or result.get("project") != RTD_PROJECT
+            or result.get("build_triggered") is not True
+            or not isinstance(result.get("versions"), list) or "latest" not in result["versions"]):
+        raise PublicationError("Read the Docs did not trigger /en/latest/; check that latest is active "
+                               "and tracks docs-release, then retry the documentation job")
 
 
 def publish(publication, git, dry_run=False):

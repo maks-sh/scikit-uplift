@@ -1,3 +1,5 @@
+from email.message import Message
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -7,6 +9,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qs
+from urllib.request import HTTPSHandler, build_opener
+from urllib.response import addinfourl
 
 import docs_release as docs
 
@@ -328,42 +333,108 @@ class MetadataTests(unittest.TestCase):
 
 
 class RebuildTests(unittest.TestCase):
-    def test_the_latest_build_is_requested_with_only_the_rtd_token(self):
-        with patch.dict(os.environ, {"READTHEDOCS_TOKEN": "rtd-test-only", "GH_TOKEN": "github-test-only"}), \
-                patch.object(docs, "urlopen") as urlopen:
-            urlopen.return_value.__enter__.return_value.status = 202
-            docs.rebuild_latest()
-        request = urlopen.call_args.args[0]
-        self.assertEqual(request.full_url,
-                         "https://app.readthedocs.org/api/v3/projects/scikit-uplift/versions/latest/builds/")
-        self.assertEqual(request.get_method(), "POST")
-        self.assertEqual(request.get_header("Authorization"), "Token rtd-test-only")
-        self.assertEqual(request.data, b"")
-        self.assertEqual(urlopen.call_args.kwargs["timeout"], 30)
+    def setUp(self):
+        self.url = "https://app.readthedocs.org/api/v2/webhook/scikit-uplift/123/"
+        self.token = "rtd-test+only&token=value/ü"
+        env = patch.dict(os.environ, {"READTHEDOCS_WEBHOOK_URL": self.url,
+                                      "READTHEDOCS_WEBHOOK_TOKEN": self.token,
+                                      "READTHEDOCS_TOKEN": "legacy-personal-test-only",
+                                      "GH_TOKEN": "github-test-only"})
+        env.start()
+        self.addCleanup(env.stop)
+        opener = patch.object(docs, "build_opener")
+        self.factory = opener.start()
+        self.addCleanup(opener.stop)
+        self.open = self.factory.return_value.open
+        self.response = self.open.return_value.__enter__.return_value
+        self.response.status = 200
+        self.success = {"build_triggered": True, "project": "scikit-uplift", "versions": ["latest"]}
+        self.response.read.return_value = json.dumps(self.success).encode()
 
-    def test_a_missing_rtd_token_fails_before_making_a_request(self):
-        with patch.dict(os.environ, {"READTHEDOCS_TOKEN": ""}), patch.object(docs, "urlopen") as urlopen:
-            with self.assertRaisesRegex(docs.PublicationError, "READTHEDOCS_TOKEN Actions secret"):
+    def test_latest_is_requested_with_the_project_integration_token_in_the_body(self):
+        docs.rebuild_latest()
+        request = self.open.call_args.args[0]
+        self.assertEqual(request.full_url, self.url)
+        self.assertEqual(request.get_method(), "POST")
+        self.assertIsNone(request.get_header("Authorization"))
+        self.assertEqual(request.get_header("Content-type"), "application/x-www-form-urlencoded")
+        self.assertEqual(parse_qs(request.data.decode()), {"branches": ["docs-release"], "token": [self.token]})
+        self.assertEqual(self.open.call_args.kwargs["timeout"], 30)
+
+    def test_missing_integration_settings_fail_before_making_a_request(self):
+        for name in ["READTHEDOCS_WEBHOOK_URL", "READTHEDOCS_WEBHOOK_TOKEN"]:
+            with self.subTest(name=name), patch.dict(os.environ, {name: ""}):
+                with self.assertRaisesRegex(docs.PublicationError, name):
+                    docs.rebuild_latest()
+        self.open.assert_not_called()
+
+    def test_a_personal_api_token_cannot_replace_the_integration_token(self):
+        with patch.dict(os.environ, {"READTHEDOCS_WEBHOOK_TOKEN": ""}):
+            with self.assertRaisesRegex(docs.PublicationError, "READTHEDOCS_WEBHOOK_TOKEN"):
                 docs.rebuild_latest()
-        urlopen.assert_not_called()
+        self.open.assert_not_called()
+
+    def test_only_this_projects_canonical_webhook_url_is_allowed(self):
+        urls = [self.url.replace("scikit-uplift", "another-project"),
+                self.url.replace("app.readthedocs.org", "example.invalid"),
+                self.url.replace("https://", "http://"),
+                self.url.replace("https://", "https://user:password@"),
+                self.url + "?token=unexpected", self.url.replace("123", "not-an-id"),
+                self.url.replace("123/", "123/../456/"), self.url.rstrip("/")]
+        for url in urls:
+            with self.subTest(url=url), patch.dict(os.environ, {"READTHEDOCS_WEBHOOK_URL": url}):
+                with self.assertRaisesRegex(docs.PublicationError, "READTHEDOCS_WEBHOOK_URL"):
+                    docs.rebuild_latest()
+        self.open.assert_not_called()
 
     def test_only_an_accepted_build_request_counts_as_success(self):
-        with patch.dict(os.environ, {"READTHEDOCS_TOKEN": "rtd-test-only"}), \
-                patch.object(docs, "urlopen") as urlopen:
-            urlopen.return_value.__enter__.return_value.status = 200
-            with self.assertRaisesRegex(docs.PublicationError, "did not accept"):
-                docs.rebuild_latest()
+        for status in [202, 204]:
+            with self.subTest(status=status):
+                self.response.status = status
+                with self.assertRaisesRegex(docs.PublicationError, "did not accept"):
+                    docs.rebuild_latest()
+
+    def test_http_success_without_a_latest_build_is_rejected(self):
+        results = [{**self.success, "build_triggered": False},
+                   {**self.success, "build_triggered": "true"},
+                   {**self.success, "project": "another-project"},
+                   {**self.success, "versions": ["docs-release"]},
+                   {**self.success, "versions": None}, {}, None, []]
+        for result in results:
+            with self.subTest(result=result):
+                self.response.read.return_value = json.dumps(result).encode()
+                with self.assertRaisesRegex(docs.PublicationError, "did not trigger"):
+                    docs.rebuild_latest()
+
+    def test_invalid_or_oversized_responses_are_rejected(self):
+        for body in [b"not JSON", b" " * 65_537]:
+            with self.subTest(size=len(body)):
+                self.response.read.return_value = body
+                with self.assertRaisesRegex(docs.PublicationError, "Could not request"):
+                    docs.rebuild_latest()
+        self.response.read.assert_called_with(65_537)
 
     def test_network_and_api_errors_fail_without_logging_secrets(self):
-        for error in [URLError("rtd-test-only"),
-                      HTTPError(docs.RTD_BUILD_URL, 403, "rtd-test-only", {}, None)]:
-            with self.subTest(error=type(error).__name__), \
-                    patch.dict(os.environ, {"READTHEDOCS_TOKEN": "rtd-test-only"}), \
-                    patch.object(docs, "urlopen", side_effect=error):
+        for error in [URLError(self.token), HTTPError(self.url, 403, self.token, {}, None)]:
+            with self.subTest(error=type(error).__name__):
+                self.open.side_effect = error
                 with self.assertRaises(docs.PublicationError) as caught:
                     docs.rebuild_latest()
                 self.assertIn("retry the documentation job", str(caught.exception))
-                self.assertNotIn("rtd-test-only", str(caught.exception))
+                self.assertNotIn(self.token, str(caught.exception))
+
+    def test_redirects_do_not_forward_the_integration_token(self):
+        self.factory.side_effect = build_opener
+        for status in [301, 302, 303, 307, 308]:
+            headers = Message()
+            headers["Location"] = "https://example.invalid/collect"
+            response = addinfourl(BytesIO(b""), headers, self.url, code=status)
+            response.msg = "Redirect"
+            with self.subTest(status=status), \
+                    patch.object(HTTPSHandler, "https_open", return_value=response) as transport:
+                with self.assertRaisesRegex(docs.PublicationError, "Could not request"):
+                    docs.rebuild_latest()
+                transport.assert_called_once()
 
 
 if __name__ == "__main__":
