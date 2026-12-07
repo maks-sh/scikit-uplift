@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     concurrency:
       group: docs-release
+      queue: max
       cancel-in-progress: false
     permissions:
       contents: write

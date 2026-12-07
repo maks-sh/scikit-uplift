@@ -17,6 +17,7 @@ VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 SHA = re.compile(r"[0-9a-f]{40}")
 PYPI_URL = "https://pypi.org/pypi/scikit-uplift/json"
 API_URL = "https://api.github.com"
+RTD_BUILD_URL = "https://app.readthedocs.org/api/v3/projects/scikit-uplift/versions/latest/builds/"
 PRETEND_VERSION = "SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SCIKIT_UPLIFT"
 DOCS_FILES = {
     "Readme.rst", "CITATION.cff", ".readthedocs.yml", ".github/CONTRIBUTING.md",
@@ -133,6 +134,7 @@ class Publication:
     target: str
     release: Release
     update: bool
+    rebuild: bool = False
 
 
 def forward_publication(git, current, target, release):
@@ -165,8 +167,12 @@ def plan_release(git, target, current, master, tag, versions):
     if target != release.commit or not git.ancestor(target, master):
         raise PublicationError("The release commit must match its tag and belong to master")
     previous = released_ancestor(git, current, versions)
-    if version <= previous.version:
+    if version < previous.version:
         return Publication(current, target, previous, False)
+    if version == previous.version:
+        # A new tag may point to documentation already built under an older
+        # package version. Without a branch push, RTD needs an explicit rebuild.
+        return Publication(current, target, previous, False, rebuild=True)
     return forward_publication(git, current, target, release)
 
 
@@ -196,6 +202,26 @@ def require_successful_ci(target):
         raise PublicationError("Both tests and the documentation build must pass on this commit")
 
 
+def rebuild_latest():
+    token = os.environ.get("READTHEDOCS_TOKEN")
+    if not token:
+        raise PublicationError("Set the READTHEDOCS_TOKEN Actions secret to rebuild /en/latest/ "
+                               "when docs-release already contains the release")
+    request = Request(RTD_BUILD_URL, data=b"", method="POST", headers={
+        "Authorization": f"Token {token}",
+        "Accept": "application/json",
+        "User-Agent": "scikit-uplift-docs-publication",
+    })
+    try:
+        with urlopen(request, timeout=30) as response:
+            if response.status != 202:
+                raise PublicationError("Read the Docs did not accept the /en/latest/ rebuild")
+    except OSError as exc:
+        # Never log a request, token, or remote error response.
+        raise PublicationError("Could not request the /en/latest/ rebuild; check READTHEDOCS_TOKEN "
+                               "and retry the documentation job") from exc
+
+
 def publish(publication, git, dry_run=False):
     if publication.update:
         action = "Would update" if dry_run else "Update"
@@ -207,6 +233,13 @@ def publish(publication, git, dry_run=False):
     if publication.update and not dry_run:
         git.run("push", f"--force-with-lease=refs/heads/docs-release:{publication.current}",
                 "origin", f"{publication.target}:refs/heads/docs-release")
+    if publication.rebuild:
+        if not dry_run:
+            rebuild_latest()
+        action = "Would request" if dry_run else "Requested"
+        rebuild_message = f"{action} /en/latest/ rebuild to refresh the released package version"
+        print(rebuild_message)
+        message += "\n" + rebuild_message
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as stream:

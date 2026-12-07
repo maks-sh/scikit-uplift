@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 import docs_release as docs
 
@@ -114,17 +115,51 @@ class RepositoryTests(unittest.TestCase):
         plan = docs.plan_release(self.git, target, current, target, "v0.8.0", {V7, V8})
         self.assertTrue(plan.update)
         self.assertEqual(plan.release.version, V8)
+        self.assertFalse(plan.rebuild)
+
+    def test_a_release_on_the_published_docs_commit_rebuilds_with_the_new_version(self):
+        remote = Path(self.temporary.name) / "remote.git"
+        subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
+        self.git.run("remote", "add", "origin", str(remote))
+        self.git.run("push", "origin", "master", "docs-release", "--tags")
+        target = self.documentation_commit()
+        self.git.run("push", "origin", "master")
+        docs.publish(docs.plan_docs(self.git, target, self.base, target, {V7}), self.git)
+        installations, _ = self.install("docs-release")
+        self.assertEqual(installations[0][1]["env"][docs.PRETEND_VERSION], "0.7.0")
+
+        self.git.run("tag", "-a", "v0.8.0", "-m", "Release 0.8.0")
+        self.git.run("push", "origin", "refs/tags/v0.8.0")
+        current = docs.Git(remote).resolve("refs/heads/docs-release")
+        plan = docs.plan_release(self.git, target, current, target, "v0.8.0", {V7, V8})
+        self.assertFalse(plan.update)
+        self.assertTrue(plan.rebuild)
+        self.assertEqual(plan.release.version, V8)
+        with patch.object(docs, "rebuild_latest") as rebuild, patch.object(self.git, "run") as run:
+            docs.publish(plan, self.git)
+        run.assert_not_called()
+        rebuild.assert_called_once_with()
+        self.assertEqual(docs.Git(remote).resolve("refs/heads/docs-release"), target)
+        installations, _ = self.install("docs-release", {V7, V8})
+        self.assertEqual(installations[0][1]["env"][docs.PRETEND_VERSION], "0.8.0")
 
     def test_retrying_a_release_keeps_its_newer_documentation(self):
         current = self.documentation_commit()
         plan = docs.plan_release(self.git, self.base, current, current, "v0.7.0", {V7})
         self.assertFalse(plan.update)
+        self.assertTrue(plan.rebuild)
+        self.assertEqual(plan.current, current)
 
     def test_an_old_release_cannot_roll_back_a_newer_release(self):
         current = self.next_release()
         plan = docs.plan_release(self.git, self.base, current, current, "v0.7.0", {V7, V8})
         self.assertFalse(plan.update)
         self.assertEqual(plan.release.version, V8)
+        self.assertFalse(plan.rebuild)
+        with patch.object(docs, "rebuild_latest") as rebuild, patch.object(self.git, "run") as run:
+            docs.publish(plan, self.git)
+        run.assert_not_called()
+        rebuild.assert_not_called()
 
     def test_a_tag_is_not_enough_without_a_successful_pypi_publication(self):
         target = self.next_release()
@@ -184,7 +219,14 @@ class RepositoryTests(unittest.TestCase):
             docs.publish(plan, self.git, dry_run=True)
         run.assert_not_called()
 
-    def install(self, identifier):
+    def test_dry_run_does_not_request_a_release_rebuild(self):
+        plan = docs.plan_release(self.git, self.base, self.base, self.base, "v0.7.0", {V7})
+        with patch.object(docs, "rebuild_latest") as rebuild, patch.object(self.git, "run") as run:
+            docs.publish(plan, self.git, dry_run=True)
+        run.assert_not_called()
+        rebuild.assert_not_called()
+
+    def install(self, identifier, versions=None):
         actual_run = subprocess.run
         installations = []
 
@@ -197,7 +239,7 @@ class RepositoryTests(unittest.TestCase):
             return actual_run(command, **kwargs)
 
         with patch.dict(os.environ, {"READTHEDOCS_GIT_IDENTIFIER": identifier}), \
-                patch.object(docs, "published_versions", return_value={V7}) as releases, \
+                patch.object(docs, "published_versions", return_value={V7} if versions is None else versions) as releases, \
                 patch.object(docs.subprocess, "run", side_effect=run):
             docs.install_docs(self.git)
         return installations, releases
@@ -283,6 +325,45 @@ class MetadataTests(unittest.TestCase):
             with self.assertRaisesRegex(docs.PublicationError, "Branch: master"):
                 docs.main()
             ci.assert_not_called()
+
+
+class RebuildTests(unittest.TestCase):
+    def test_the_latest_build_is_requested_with_only_the_rtd_token(self):
+        with patch.dict(os.environ, {"READTHEDOCS_TOKEN": "rtd-test-only", "GH_TOKEN": "github-test-only"}), \
+                patch.object(docs, "urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.status = 202
+            docs.rebuild_latest()
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url,
+                         "https://app.readthedocs.org/api/v3/projects/scikit-uplift/versions/latest/builds/")
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(request.get_header("Authorization"), "Token rtd-test-only")
+        self.assertEqual(request.data, b"")
+        self.assertEqual(urlopen.call_args.kwargs["timeout"], 30)
+
+    def test_a_missing_rtd_token_fails_before_making_a_request(self):
+        with patch.dict(os.environ, {"READTHEDOCS_TOKEN": ""}), patch.object(docs, "urlopen") as urlopen:
+            with self.assertRaisesRegex(docs.PublicationError, "READTHEDOCS_TOKEN Actions secret"):
+                docs.rebuild_latest()
+        urlopen.assert_not_called()
+
+    def test_only_an_accepted_build_request_counts_as_success(self):
+        with patch.dict(os.environ, {"READTHEDOCS_TOKEN": "rtd-test-only"}), \
+                patch.object(docs, "urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.status = 200
+            with self.assertRaisesRegex(docs.PublicationError, "did not accept"):
+                docs.rebuild_latest()
+
+    def test_network_and_api_errors_fail_without_logging_secrets(self):
+        for error in [URLError("rtd-test-only"),
+                      HTTPError(docs.RTD_BUILD_URL, 403, "rtd-test-only", {}, None)]:
+            with self.subTest(error=type(error).__name__), \
+                    patch.dict(os.environ, {"READTHEDOCS_TOKEN": "rtd-test-only"}), \
+                    patch.object(docs, "urlopen", side_effect=error):
+                with self.assertRaises(docs.PublicationError) as caught:
+                    docs.rebuild_latest()
+                self.assertIn("retry the documentation job", str(caught.exception))
+                self.assertNotIn("rtd-test-only", str(caught.exception))
 
 
 if __name__ == "__main__":

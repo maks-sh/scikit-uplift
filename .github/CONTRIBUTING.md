@@ -90,9 +90,26 @@ commits may follow a release tag on this branch. Merging into `master` alone lea
 the public guide unchanged.
 
 Release publication and manual documentation publication share a concurrency group.
+Up to 100 pending jobs are queued instead of replacing the waiting publication.
 Both reject a push if another process has moved `docs-release` since the check. Rerun
 the job to check its latest state. Repeating a release keeps documentation that already
-includes that release or a newer one. If the two histories have diverged, reconcile
+includes that release or a newer one. When the branch already contains the release,
+the job explicitly requests a rebuild of `/en/latest/` so that a new tag on an
+already-published commit updates the displayed package version too. Repeating an
+older release leaves documentation for the newer release alone.
+
+For these rebuilds, a project maintainer must create a
+[Read the Docs API token](https://app.readthedocs.org/accounts/tokens/) and save it as
+the `READTHEDOCS_TOKEN` repository secret in
+[Actions secrets](https://github.com/maks-sh/scikit-uplift/settings/secrets/actions).
+The token is used only for an explicit rebuild when no branch push is needed;
+ordinary branch updates use the existing Git integration. A missing token or failed
+rebuild request fails the documentation job and can be retried after fixing access.
+The job requests a build through the
+[Read the Docs API](https://docs.readthedocs.com/platform/stable/api/v3.html#build-triggering);
+check its outcome on Read the Docs after the request is accepted.
+
+If the two histories have diverged, reconcile
 them on `master` before publishing again; retrying the same commit cannot resolve
 the divergence.
 
