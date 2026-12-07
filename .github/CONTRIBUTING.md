@@ -84,16 +84,51 @@ Pull requests changing the packaging or release workflow also build and check th
 
 Read the Docs builds [the public guide](https://www.uplift-modeling.com/en/latest/)
 from `docs-release`. After a successful PyPI upload, the workflow advances this branch
-when the release has a higher version and its tagged commit descends from the current
-`docs-release` commit. Merging into `master` alone leaves the guide on the previous release.
+when the release has a higher version than the published release in its history and
+its tagged commit descends from the current `docs-release` commit. Documentation-only
+commits may follow a release tag on this branch. Merging into `master` alone leaves
+the public guide unchanged.
 
-If another release updates the branch during the push, rerun the failed job so it can
-check the latest version. If the tagged commit and `docs-release` have diverged, the
-guide stays on its previous release. A maintainer must reconcile the two histories on
-`master` and publish a new release from that history. Retrying the original tag cannot
-resolve the divergence.
+Release publication and manual documentation publication share a concurrency group.
+Both reject a push if another process has moved `docs-release` since the check. Rerun
+the job to check its latest state. Repeating a release keeps documentation that already
+includes that release or a newer one. If the two histories have diverged, reconcile
+them on `master` before publishing again; retrying the same commit cannot resolve
+the divergence.
 
 Continue development on `dev` after the release.
+
+### Publishing documentation without a package release
+
+Merge the documentation changes into `dev` and then `master`. If `dev` also contains
+unreleased library changes, prepare a documentation-only fix from `master` and merge
+it into both branches instead.
+
+Once the tests and documentation build pass on the resulting `master` commit:
+
+1. Open [Actions](https://github.com/maks-sh/scikit-uplift/actions).
+2. Select **Publish documentation**.
+3. Click **Run workflow**, select **Branch: master**, then click **Run workflow**.
+
+This workflow is manual only. Its button becomes available after the workflow file
+is merged into `master`. It verifies the latest push CI run on the exact commit and
+compares the changes with the latest non-yanked stable version published on PyPI.
+Pages, assets, notebooks, citation metadata and the documentation publishing tools
+are allowed. Package implementation, dependencies and packaging changes require a
+package release. If CI is pending or `master` has moved since the run was started,
+wait for the current commit's checks and run the workflow again.
+
+The workflow advances `docs-release` without creating a tag or uploading to PyPI.
+Read the Docs rebuilds `/en/latest/` through its existing integration. When building
+this branch, the package is installed with the version of the published release in
+its history, so documentation updates for `0.7.0` still display `0.7.0` rather than a
+development version. Unreleased package code is rejected during that installation
+too. Tag builds and pull request builds retain their normal source-derived versions;
+tag builds can start before the corresponding PyPI upload completes.
+
+Documentation under a versioned tag URL, such as `/en/v0.7.0/`, remains a snapshot
+of that tag. Check the Read the Docs build and the public `/en/latest/` pages after
+the workflow succeeds; moving the branch starts that separate build.
 
 ### Styleguides
 
