@@ -84,83 +84,49 @@ Pull requests changing the packaging or release workflow also build and check th
 
 Read the Docs builds [the public guide](https://www.uplift-modeling.com/en/latest/)
 from `docs-release`. After a successful PyPI upload, the workflow advances this branch
-when the release has a higher version than the published release in its history and
-its tagged commit descends from the current `docs-release` commit. Documentation-only
-commits may follow a release tag on this branch. Merging into `master` alone leaves
+when the release has a higher version than the latest release tag in the branch's
+history and its tagged commit descends from the current `docs-release` commit.
+Documentation-only commits may follow that tag. Merging into `master` alone leaves
 the public guide unchanged.
 
-Release publication and manual documentation publication share a concurrency group.
-Up to 100 pending jobs are queued instead of replacing the waiting publication.
-Both reject a push if another process has moved `docs-release` since the check. Rerun
-the job to check its latest state. Repeating a release keeps documentation that already
-includes that release or a newer one. When the branch already contains the release,
-the job explicitly requests a rebuild of `/en/latest/` so that a new tag on an
-already-published commit updates the displayed package version too. Repeating an
-older release leaves documentation for the newer release alone.
-
-For these rebuilds, configure a dedicated integration for this project:
-
-1. Open the [scikit-uplift project on Read the Docs](https://app.readthedocs.org/projects/scikit-uplift/)
-   with a maintainer account. Go to **Settings → Integrations → Add integration**,
-   select **Generic API incoming webhook**, and save it. Keep the existing GitHub
-   integration for ordinary branch updates.
-2. Open the new integration's details and copy its **Webhook URL** and **Token**.
-   The URL must have the form
-   `https://app.readthedocs.org/api/v2/webhook/scikit-uplift/<id>/`.
-3. In GitHub, open **Settings → Secrets and variables → Actions** for this repository.
-   Under [Variables](https://github.com/maks-sh/scikit-uplift/settings/variables/actions),
-   add `READTHEDOCS_WEBHOOK_URL` with the webhook URL. Under
-   [Secrets](https://github.com/maks-sh/scikit-uplift/settings/secrets/actions), add
-   `READTHEDOCS_WEBHOOK_TOKEN` with the integration's token.
-
-This integration token can trigger builds only for `scikit-uplift`. The workflow
-sends it in the POST body to that project's webhook, rejects redirects, and verifies
-that the response confirms a build of `latest`. It does not use a personal API token
-or the earlier `READTHEDOCS_TOKEN` secret. See the
-[generic integration documentation](https://docs.readthedocs.com/platform/stable/guides/setup/git-repo-manual.html#using-the-generic-api-integration).
-
-These settings are used only for an explicit rebuild when no branch push is needed;
-ordinary branch updates use the existing Git integration. Missing settings or a failed
-rebuild request fail the documentation job and can be retried after fixing access.
-An accepted request starts a separate RTD build; check its outcome on Read the Docs.
-
-If the two histories have diverged, reconcile
-them on `master` before publishing again; retrying the same commit cannot resolve
-the divergence.
+If another release updates the branch during the push, rerun the failed job so it can
+check the latest version. If the tagged commit and `docs-release` have diverged, the
+guide stays on its previous release. A maintainer must reconcile the two histories on
+`master` and publish a new release from that history. Retrying the original tag cannot
+resolve the divergence.
 
 Continue development on `dev` after the release.
 
-### Publishing documentation without a package release
+### Updating documentation between releases
 
-Merge the documentation changes into `dev` and then `master`. If `dev` also contains
-unreleased library changes, prepare a documentation-only fix from `master` and merge
-it into both branches instead.
+Merge documentation changes into `dev` and `master`, then wait for CI on the resulting
+`master` commit. If `dev` also contains unreleased library changes, prepare the docs-only
+fix from `master` and merge it into both branches. Review the diff from the current
+package tag, then advance `docs-release` with a normal fast-forward push. For 0.7.0:
 
-Once the tests and documentation build pass on the resulting `master` commit:
+```bash
+git fetch origin master docs-release --tags
+git diff --stat v0.7.0 origin/master
+git rev-parse origin/master
+git merge-base --is-ancestor origin/docs-release origin/master
+git push origin origin/master:refs/heads/docs-release
+```
 
-1. Open [Actions](https://github.com/maks-sh/scikit-uplift/actions).
-2. Select **Publish documentation**.
-3. Click **Run workflow**, select **Branch: master**, then click **Run workflow**.
+The push starts a build through the existing Read the Docs integration. To repeat a
+build, open the [RTD project](https://app.readthedocs.org/projects/scikit-uplift/), select
+**latest**, and click **Build version**. Verify the build's commit and the public pages.
 
-This workflow is manual only. Its button becomes available after the workflow file
-is merged into `master`. It verifies the latest push CI run on the exact commit and
-compares the changes with the latest non-yanked stable version published on PyPI.
-Pages, assets, notebooks, citation metadata and the documentation publishing tools
-are allowed. Package implementation, dependencies and packaging changes require a
-package release. If CI is pending or `master` has moved since the run was started,
-wait for the current commit's checks and run the workflow again.
+RTD installs `docs-release` with the latest non-yanked stable package version published
+on PyPI whose tag is in that commit's history. Docs-only commits after `v0.7.0` therefore
+continue to display `0.7.0`. The installer rejects changes to package code, dependencies
+and packaging instead of labelling unreleased code as a release. Tag and PR builds
+retain their normal version behavior and can start before a PyPI upload completes.
 
-The workflow advances `docs-release` without creating a tag or uploading to PyPI.
-Read the Docs rebuilds `/en/latest/` through its existing integration. When building
-this branch, the package is installed with the version of the published release in
-its history, so documentation updates for `0.7.0` still display `0.7.0` rather than a
-development version. Unreleased package code is rejected during that installation
-too. Tag builds and pull request builds retain their normal source-derived versions;
-tag builds can start before the corresponding PyPI upload completes.
-
-Documentation under a versioned tag URL, such as `/en/v0.7.0/`, remains a snapshot
-of that tag. Check the Read the Docs build and the public `/en/latest/` pages after
-the workflow succeeds; moving the branch starts that separate build.
+Keep documentation commits in `master` so the next package release includes their
+history. If a release job finds that `docs-release` already contains its tag, it keeps
+the branch and prints the SHA and version to verify after a manual **Build version →
+latest** in RTD. This also refreshes the version when a new tag points to an already
+published docs commit. Tagged documentation URLs remain snapshots of their tags.
 
 ### Styleguides
 
