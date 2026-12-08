@@ -146,10 +146,12 @@ class DocumentationTests(unittest.TestCase):
     def test_unreleased_package_and_packaging_changes_are_rejected(self):
         for name in ["sklift/models.py", "requirements.txt", "setup.py", "pyproject.toml", "MANIFEST.in"]:
             with self.subTest(name=name):
+                self.git.run("checkout", "--detach", self.base)
                 self.write(name, "unreleased code\n")
                 self.commit()
-                with self.assertRaisesRegex(docs.DocumentationError, "package release"):
+                with self.assertRaisesRegex(docs.DocumentationError, "package release") as error:
                     self.version()
+                self.assertIn(repr(name), str(error.exception))
 
     def test_renaming_package_code_into_docs_does_not_hide_the_deletion(self):
         self.git.run("mv", "sklift/models.py", "docs/models.txt")

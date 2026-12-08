@@ -99,17 +99,25 @@ Continue development on `dev` after the release.
 
 ### Updating documentation between releases
 
-Merge documentation changes into `dev` and `master`, then wait for CI on the resulting
-`master` commit. If `dev` also contains unreleased library changes, prepare the docs-only
-fix from `master` and merge it into both branches. Review the diff from the current
-package tag, then advance `docs-release` with a normal fast-forward push. For 0.7.0:
+Merge documentation changes into `dev` and `master`. If `dev` also contains unreleased
+library changes, prepare the docs-only fix from `master` and merge it into both branches.
+Capture the intended `master` commit once and review its diff from the current package
+tag. For 0.7.0:
 
 ```bash
 git fetch origin master docs-release --tags
-git diff --stat v0.7.0 origin/master
-git rev-parse origin/master
-git merge-base --is-ancestor origin/docs-release origin/master
-git push origin origin/master:refs/heads/docs-release
+docs_sha=$(git rev-parse origin/master)
+echo "$docs_sha"
+git diff --stat v0.7.0 "$docs_sha"
+```
+
+Verify that CI passed for **that exact SHA** and that the diff contains only documentation
+changes. In the same shell, advance `docs-release` with a normal fast-forward push:
+
+```bash
+if git merge-base --is-ancestor origin/docs-release "$docs_sha"; then
+    git push origin "$docs_sha:refs/heads/docs-release"
+fi
 ```
 
 The push starts a build through the existing Read the Docs integration. To repeat a
