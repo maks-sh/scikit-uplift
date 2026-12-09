@@ -252,8 +252,6 @@ Courses and seminars
   `2024–25 <https://github.com/Murcha1990/ML_AI24/blob/17feb92085107ef3ce35ad5f999f7b7d72c2e425/Hometasks/Base/AI_HW6_uplift.ipynb>`__
   and `2025–26 <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Hometasks/Base/AI_HW6_uplift.ipynb>`__
   both award two points for using scikit-uplift pipelines.
-  A `student’s 2024–25 solution <https://github.com/vasilyryabtsev/ml-hse-24-25/blob/de668fe3826ea11ca14cf2fead710c59070fbad2/HW6_Uplift/AI_HW6_uplift.ipynb>`__
-  fits ``SoloModel``, ``TwoModels`` and ``ClassTransformation`` and compares models using Qini scores.
   The `2025–26 seminar notebook <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Lesson15_Uplift/2_uplift_practice.ipynb>`__
   shows how to plot Qini curves.
 
