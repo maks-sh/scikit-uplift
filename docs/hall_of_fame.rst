@@ -2,7 +2,7 @@
 Hall of Fame
 ************
 
-Research publications, books, talks and competition entries that use or cite scikit-uplift.
+Research publications, courses, books, talks, software projects and competition entries that use or cite scikit-uplift.
 
 Competitions
 ============
@@ -21,9 +21,9 @@ shows how he used scikit-uplift’s ``ClassTransformation`` with an XGBoost clas
 Research using or citing scikit-uplift
 ======================================
 
-The links below point to the publications and to the passages that mention the software,
-its documentation or a dataset distributed through the package. The list includes
-journal and conference papers, preprints, technical reports and theses.
+These papers, preprints, technical reports and theses use or cite scikit-uplift,
+its documentation or its datasets. Each entry links to the publication and, where available,
+to the passage or code that shows how the authors used the project.
 
 Know of a publication that uses or cites scikit-uplift and is missing from this list?
 Please `add it in a pull request <https://github.com/maks-sh/scikit-uplift/edit/dev/docs/hall_of_fame.rst>`__
@@ -170,9 +170,18 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
   Victor S. Y. Lo et al. (Journal of Marketing Analytics, published online in 2024).
   Builds transformation, solo and two-model estimators with scikit-uplift for a fairness evaluation. `Uplift modeling section <https://link.springer.com/article/10.1057/s41270-024-00339-6>`__.
 
+* `Optimizing Campaigns with Uplift Modeling: An Empirical Study in Turkish Financial Sector <https://avesis.bogazici.edu.tr/advisingtheses/showdocument/308c2c08-0085-4e0d-8551-6b6b080459ba>`__.
+  Mert Güneş (master’s thesis, Boğaziçi University).
+  Uses scikit-uplift to calculate uplift and Qini curves for campaign models and cites the documentation in reference 66.
+
 * `Statistical Approaches to Enhance Decision Support in Time Series and Causality Problems <https://edoc.hu-berlin.de/server/api/core/bitstreams/bc398403-ada7-4a1e-a53a-dd1014f41878/content>`__.
   Björn Bokelmann (doctoral thesis, Humboldt-Universität zu Berlin).
   Uses Lenta data in a sampling experiment and links to ``fetch_lenta``. `Chapter 5, PDF p. 128 <https://edoc.hu-berlin.de/server/api/core/bitstreams/bc398403-ada7-4a1e-a53a-dd1014f41878/content#page=128>`__.
+
+* `Uplift Modelling via Gradient Boosting <https://doi.org/10.1145/3637528.3672019>`__.
+  Bulat Ibragimov and Anton Vakhrushev (KDD).
+  The authors’ `evaluation code <https://github.com/sb-ai-lab/uplift-via-gbdt/blob/d1727c7aa19b6c1a5ba274a894f2f85cfd4ae5c1/source/runner.py#L6-L19>`__
+  calls ``uplift_auc_score`` for each treatment group against the control group.
 
 * `UTBoost: A Tree-boosting based System for Uplift Modeling <https://arxiv.org/abs/2312.02573v1>`__.
   Junjie Gao et al. (OpenReview manuscript).
@@ -180,6 +189,11 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
 
 2023
 ----
+
+* `Activity-Oriented Causal Process Mining: An End-to-End Approach Utilizing Ylearn <https://hdl.handle.net/10062/93829>`__.
+  Lukas Baltramaitis (master’s thesis, University of Tartu).
+  Compares scikit-uplift with other causal inference tools when selecting software.
+  `Table 4, p. 28 <https://dspace.ut.ee/server/api/core/bitstreams/521de6fd-5fb8-40c5-9e6a-2ec464c1d763/content#page=28>`__.
 
 * `Explicit Feature Interaction-aware Uplift Network for Online Marketing <https://doi.org/10.1145/3580305.3599820>`__.
   Dugang Liu et al. (KDD).
@@ -200,6 +214,11 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
 2022
 ----
 
+* `DESCN: Deep Entire Space Cross Networks for Individual Treatment Effect Estimation <https://doi.org/10.1145/3534678.3539198>`__.
+  Kailiang Zhong et al. (KDD).
+  The authors’ `evaluation script for the Lazada dataset <https://github.com/kailiang-zhong/DESCN/blob/80fd11e02d05af241eeaf67d701be599da528cb1/eval4real_data.py#L128>`__
+  calls ``qini_auc_score`` on the predicted treatment effects.
+
 * `Interpretable Personalized Experimentation <https://doi.org/10.1145/3534678.3539175>`__.
   Han Wu et al. (KDD).
   Links to the project’s documentation for the Hillstrom email experiment. `Data reference, p. 9 <https://arxiv.org/pdf/2111.03267#page=9>`__.
@@ -218,6 +237,25 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
 * `Використання Uplift-моделювання для виявлення груп впливу <https://ela.kpi.ua/server/api/core/bitstreams/8f7d6368-bc5f-492f-ba9e-e5d10b3fb126/content>`__.
   Марія Бондар (bachelor’s thesis, Igor Sikorsky Kyiv Polytechnic Institute).
   Uses the two-model and class transformation approaches from ``sklift.models``. `Methods, pp. 30–32 <https://ela.kpi.ua/server/api/core/bitstreams/8f7d6368-bc5f-492f-ba9e-e5d10b3fb126/content#page=31>`__.
+
+Courses and seminars
+====================
+
+* `AI Marketing Attribution <https://www.coursera.org/learn/ai-marketing-attribution#modules>`__.
+  SkillsBooster Academy (English-language course on Coursera).
+  In module 4, learners fit separate models for the treatment and control groups on email campaign data
+  using scikit-uplift in Google Colab. They use a Qini curve to decide which customers should receive an offer.
+
+* `Machine Learning <https://www.hse.ru/edu/courses/1048921618>`__.
+  HSE University (Artificial Intelligence master’s program).
+  The homework rubrics for
+  `2024–25 <https://github.com/Murcha1990/ML_AI24/blob/17feb92085107ef3ce35ad5f999f7b7d72c2e425/Hometasks/Base/AI_HW6_uplift.ipynb>`__
+  and `2025–26 <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Hometasks/Base/AI_HW6_uplift.ipynb>`__
+  both award two points for using scikit-uplift pipelines.
+  A `student’s 2024–25 solution <https://github.com/vasilyryabtsev/ml-hse-24-25/blob/de668fe3826ea11ca14cf2fead710c59070fbad2/HW6_Uplift/AI_HW6_uplift.ipynb>`__
+  fits ``SoloModel``, ``TwoModels`` and ``ClassTransformation`` and compares models using Qini scores.
+  The `2025–26 seminar notebook <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Lesson15_Uplift/2_uplift_practice.ipynb>`__
+  shows how to plot Qini curves.
 
 Books and talks
 ===============
@@ -238,6 +276,18 @@ Books and talks
   Aleksander Molak (Packt, 2023).
   Lists scikit-uplift in its overview of Python causal inference libraries and links to the User Guide. `Chapter 7, p. 127 <https://subscription.packtpub.com/book/data/9781804612989/9/ch09lvl1sec50/introduction-to-dowhy-and-econml>`__.
 
+* `Introduction to Uplift Modeling <https://pycon.de/archive/2022/talks/introduction-to-uplift-modeling/>`__.
+  Juan Camilo Orduz (PyCon DE & PyData Berlin, 2022).
+  The `companion notebook <https://juanitorduz.github.io/uplift/>`__ builds on the scikit-uplift RetailHero tutorial
+  and uses the package to compare models with Qini curves and uplift by percentile.
+
 * `Uplift Modeling Methods 1 <https://upliftworkshop.ipipan.waw.pl/pdf/01_methods1.pdf>`__.
   Szymon Jaroszewicz and Wouter Verbeke (ECML PKDD tutorial, 2022).
   Includes scikit-uplift in the tutorial’s overview of software packages. `Slide 46 <https://upliftworkshop.ipipan.waw.pl/pdf/01_methods1.pdf#page=46>`__.
+
+Software projects
+=================
+
+* `Automatic Uplift Framework (AUF) <https://github.com/Alfa-Advanced-Analytics/auf>`__.
+  Alfa-Bank’s open-source AutoML library for uplift modeling calls scikit-uplift’s
+  ``qini_auc_score`` in its `evaluation metric <https://github.com/Alfa-Advanced-Analytics/auf/blob/d3f0fb8a59426bc1103df30a37261a9317430092/auf/metrics/by_top.py#L195-L208>`__.
