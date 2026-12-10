@@ -7,7 +7,7 @@ User Guide
 .. meta::
     :description:
         Learn how to collect campaign data and train uplift models in Python with
-        scikit-uplift to estimate how a message changes a customer's chance of buying.
+        scikit-uplift, then evaluate targeting with uplift@k, AUUC and Qini curves.
 
 .. image:: https://habrastorage.org/webt/hf/7i/nu/hf7inuu3agtnwl1yo0g--mznzno.jpeg
    :alt: Cover of User Guide for uplift modeling and causal inference
@@ -23,6 +23,7 @@ This guide is going to shed some light on the essentials of causal inference est
    ./introduction/index
    Datasets <./datasets/index>
    ./models/index
+   ./metrics/index
 
 Credits
 --------
