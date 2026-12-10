@@ -18,18 +18,6 @@
 .. |License| image:: https://img.shields.io/badge/license-MIT-green
 .. _License: https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE
 
-.. |Open In Colab1| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab1: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb
-
-.. |Open In Colab2| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab2: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb
-
-.. |Open In Colab3| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab3: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_EN.ipynb
-
-.. |Open In Colab4| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab4: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_RU.ipynb
-
 .. _uplift-modeling.com: https://www.uplift-modeling.com/en/latest/
 
 .. image:: https://raw.githubusercontent.com/maks-sh/scikit-uplift/dev/docs/_static/sklift-github-logo.png
@@ -112,7 +100,10 @@ And if you now point your browser to ``_build/html/index.html``, you should see 
 Quick Start
 -----------
 
-See the **RetailHero tutorial notebook** (`EN <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__ |Open In Colab1|_, `RU <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb>`__ |Open In Colab2|_) for details.
+Follow the **RetailHero tutorial** in
+`English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__
+or `Russian <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html>`__
+for a worked example.
 
 **Train an uplift model and make predictions**
 

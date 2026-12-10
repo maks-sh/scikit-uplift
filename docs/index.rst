@@ -1,9 +1,3 @@
-.. |Open In Colab3| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab3: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_EN.ipynb
-
-.. |Open In Colab4| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab4: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/uplift_model_selection_tutorial.ipynb
-
 .. |Contribs| image:: https://contrib.rocks/image?repo=maks-sh/scikit-uplift
    :target: https://github.com/maks-sh/scikit-uplift/graphs/contributors
    :alt: Contributors
