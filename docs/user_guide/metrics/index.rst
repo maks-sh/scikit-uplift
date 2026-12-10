@@ -7,7 +7,8 @@ Uplift metrics
 .. meta::
     :description:
         Choose uplift metrics for a campaign budget or a whole ranking. Learn how
-        uplift@k, normalized AUUC, Qini and weighted average uplift are calculated.
+        uplift@k, uplift by percentile, normalized AUUC, Qini and weighted average
+        uplift are calculated.
 
 An uplift model ranks customers by how much a treatment is expected to change
 their outcome. A store that can send messages to only 10% of its customers
@@ -20,7 +21,7 @@ control groups. The comparisons below assume random treatment assignment with
 the same assignment probability across the evaluation population. See
 :doc:`how to collect treatment and control data </user_guide/introduction/data_collection>`.
 
-The four metrics on this page use the same information:
+The metrics on this page use the same information:
 
 * observed binary outcomes, such as a purchase or no purchase;
 * predicted uplift scores, where higher values rank customers as more likely
@@ -39,6 +40,9 @@ predictions for customers whose outcomes were not used to fit the model.
      - Scale
    * - :ref:`Uplift@k <uplift-at-k>`
      - The treatment effect among the highest-ranked customers at a chosen budget
+     - Difference in response rates
+   * - :ref:`Uplift by percentile <uplift-by-percentile>`
+     - Treatment effects in separate score bands
      - Difference in response rates
    * - :ref:`Area Under Uplift Curve <uplift-auc>`
      - Ranking quality across audience sizes, using an uplift curve
@@ -87,6 +91,35 @@ larger audience before interpreting its treatment effect.
     Integer ``k`` applies to the whole audience with ``overall`` and to each
     arm with ``by_group``. With ``overall``, the function raises ``ValueError``
     if the selected audience is missing one arm.
+
+.. _uplift-by-percentile:
+
+Uplift by percentile
+====================
+
+Inspect separate score bands when the contact budget is undecided. Sort the
+audience by predicted uplift and split it into bands; ten bands are deciles.
+The 10–20% band excludes the top 10%, unlike cumulative uplift@20%.
+
+Compare response rates and group sizes within each band. Positive differences
+favor treatment; negative differences favor control, but sampling noise can
+affect either. For independent binary observations in band :math:`b`, the
+estimated standard error is:
+
+.. math::
+
+    \widehat{\operatorname{SE}}(\Delta_b) =
+    \sqrt{\frac{\hat p_{T,b}(1-\hat p_{T,b})}{N_{T,b}}
+        + \frac{\hat p_{C,b}(1-\hat p_{C,b})}{N_{C,b}}}.
+
+Here, :math:`\hat p` denotes an observed response rate and :math:`N` the group
+size. The plotted error bars show one estimated standard error, not a 95%
+confidence interval.
+
+.. hint::
+    In sklift, use :func:`.uplift_by_percentile` with ``bins`` and ``std=True``.
+    :func:`.plot_uplift_by_percentile` plots the bands. ``total=True`` in the
+    table reports full-audience uplift, rather than a sum of band uplifts.
 
 .. _uplift-auc:
 
@@ -209,3 +242,9 @@ Worked example
 to calculate these metrics and read their plots. See the
 :doc:`metrics API </api/metrics/index>` for function parameters and the
 :doc:`visualization API </api/viz/index>` for plotting options.
+
+References
+==========
+
+`Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`_.
+Irina Elisova and Maksim Shevchenko, 2021.
