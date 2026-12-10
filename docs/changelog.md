@@ -29,7 +29,7 @@
 * 📝 Add separate citations for the library and User Guide, with BibTeX entries on the documentation home page and in the README. [#272](https://github.com/maks-sh/scikit-uplift/pull/272), [#277](https://github.com/maks-sh/scikit-uplift/pull/277).
 * 📝 Improve documentation navigation and example links, including the Overview home link, and make release-history formatting consistent. [#271](https://github.com/maks-sh/scikit-uplift/pull/271), [#277](https://github.com/maks-sh/scikit-uplift/pull/277).
 * 📝 Check the latest stable PyPI wheel weekly on Python 3.11–3.15, verifying dependencies and running the full test suite shipped in the wheel in clean environments. [#276](https://github.com/maks-sh/scikit-uplift/pull/276).
-* 🔨 Restore PR coverage summaries with test counts and links to CI reports, including for fork PRs. [#281](https://github.com/maks-sh/scikit-uplift/pull/281).
+* 🔨 Restore PR coverage summaries with test counts, tested revisions and links to CI reports. [#281](https://github.com/maks-sh/scikit-uplift/pull/281).
 
 ## Version 0.7.0
 
