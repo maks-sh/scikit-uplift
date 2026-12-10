@@ -29,6 +29,15 @@ Basic
 
    tutorials/uplift-model-cross-validation
 
+Model interpretation
+--------------------
+
+.. toctree::
+   :maxdepth: 1
+
+   SHAP values for uplift models in Python (English) <tutorials/uplift-model-shap-values>
+   SHAP values for uplift models in Python (Russian) <tutorials/uplift-model-shap-values-ru>
+
 .. _uplift-modeling-metrics:
 
 Uplift metrics
