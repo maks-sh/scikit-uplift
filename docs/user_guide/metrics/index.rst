@@ -20,16 +20,15 @@ control groups. The comparisons below assume random treatment assignment with
 the same assignment probability across the evaluation population. See
 :doc:`how to collect treatment and control data </user_guide/introduction/data_collection>`.
 
-The four metrics on this page use the same inputs:
+The four metrics on this page use the same information:
 
-* ``y_true``: observed binary outcomes, such as ``1`` for a purchase and ``0``
-  for no purchase;
-* ``uplift``: model scores, where higher values rank customers as more likely
+* observed binary outcomes, such as a purchase or no purchase;
+* predicted uplift scores, where higher values rank customers as more likely
   to benefit from treatment;
-* ``treatment``: ``1`` for customers who received treatment and ``0`` for control.
+* treatment assignment, identifying the treatment and control groups.
 
-Keep all three arrays in the same row order. Use predictions for customers
-whose outcomes were not used to fit the model.
+Keep outcomes, scores and treatment labels in the same row order. Use
+predictions for customers whose outcomes were not used to fit the model.
 
 .. list-table:: Choose a metric for the decision
    :header-rows: 1
@@ -56,9 +55,9 @@ whose outcomes were not used to fit the model.
 Uplift@k
 ========
 
-Use :func:`.uplift_at_k` when you know how many customers you can contact.
-With ``strategy="overall"``, sort all evaluation customers by predicted uplift
-and select the top ``k``. In that selected audience, count treatment customers
+Use uplift@k when you know how many customers you can contact. Sort all
+evaluation customers by predicted uplift and select the top fraction or number
+of customers. In that selected audience, count treatment customers
 (:math:`N_T`), control customers (:math:`N_C`) and their positive outcomes
 (:math:`R_T` and :math:`R_C`). Then compute:
 
@@ -68,35 +67,34 @@ and select the top ``k``. In that selected audience, count treatment customers
 
 For example, suppose the top 10% contains 500 treated customers with 120
 purchases and 500 control customers with 90 purchases. Their response rates
-are 24% and 18%, so uplift@10% is ``0.06``: a difference of **6 percentage
+are 24% and 18%, so uplift@10% is 0.06: a difference of **6 percentage
 points**. This is the estimated effect in the selected audience.
 
-.. code-block:: python
+An alternative is to select the top customers within each arm separately.
+The two selected groups can then have different score thresholds. Keep the
+selection rule and budget fixed when comparing models.
 
-    from sklift.metrics import uplift_at_k
+Both selected groups need observations. If an audience contains no customers
+from one arm, its response-rate difference cannot be calculated. Choose a
+larger audience before interpreting its treatment effect.
 
-    uplift10 = uplift_at_k(
-        y_true, uplift, treatment, strategy="overall", k=0.10
-    )
+.. hint::
+    In sklift, this metric corresponds to :func:`.uplift_at_k`.
+    Use ``strategy="overall"`` for the pooled ranking or
+    ``strategy="by_group"`` to select within each arm separately.
 
-A float ``k`` selects a proportion; an integer selects a number of customers.
-With ``strategy="by_group"``, the function instead selects the top fraction
-within each arm separately. Those arms can have different score thresholds.
-For integer ``k``, ``by_group`` selects ``k`` customers from each arm, while
-``overall`` selects ``k`` in total. Keep the strategy and budget fixed when
-comparing models.
-
-Both selected groups need observations. With ``overall``, an audience missing
-one arm raises ``ValueError``; choose a larger audience before interpreting
-its treatment effect.
+    A float ``k`` selects a proportion; an integer selects a number of customers.
+    Integer ``k`` applies to the whole audience with ``overall`` and to each
+    arm with ``by_group``. With ``overall``, the function raises ``ValueError``
+    if the selected audience is missing one arm.
 
 .. _uplift-auc:
 
 Area Under Uplift Curve
 =======================
 
-Use :func:`.uplift_auc_score` to summarize a ranking across audience sizes.
-For each prefix of the ranked audience, :func:`.uplift_curve` multiplies the
+Use the area under the uplift curve to summarize a ranking across audience
+sizes. For each prefix of the ranked audience, the uplift curve multiplies the
 treatment-minus-control response rate by the number of selected customers.
 For a prefix containing both arms, its height is:
 
@@ -121,15 +119,13 @@ divides by the corresponding area for a perfect reference:
 The random line connects the origin to the full-audience endpoint. The perfect
 reference is constructed from observed outcomes and treatment labels; it does
 not reveal any customer's unobserved outcome. When the denominator is nonzero,
-``0`` matches the random reference area and ``1`` matches the perfect reference
+0 matches the random reference area and 1 matches the perfect reference
 area. A negative score means less area than the random reference. If the
 perfect and random reference areas coincide, the normalized score is undefined.
 
-.. code-block:: python
-
-    from sklift.metrics import uplift_auc_score
-
-    auuc = uplift_auc_score(y_true, uplift, treatment)
+.. hint::
+    In sklift, the normalized area corresponds to :func:`.uplift_auc_score`.
+    The curve values are available through :func:`.uplift_curve`.
 
 A model with a higher AUUC can still have a lower uplift at your particular
 contact budget. Check :ref:`uplift@k <uplift-at-k>` for that budget as well.
@@ -139,10 +135,9 @@ contact budget. Check :ref:`uplift@k <uplift-at-k>` for that budget as well.
 Area Under Qini Curve
 =====================
 
-Use :func:`.qini_auc_score`, also called the **Qini coefficient**, for another
-summary of the whole ranking. For a prefix containing both arms,
-:func:`.qini_curve` subtracts control responses scaled to the treatment-group
-size from the observed treatment responses:
+The **Qini coefficient** is another summary of the whole ranking. For a prefix
+containing both arms, the Qini curve subtracts control responses scaled to the
+treatment-group size from the observed treatment responses:
 
 .. math::
 
@@ -158,26 +153,26 @@ subtract the random reference area, then divide by the perfect reference area
 above random. It also needs a nonzero denominator. Its values describe ranking
 quality, rather than a response-rate difference or a number of purchases.
 
-.. code-block:: python
+Keep the perfect-reference definition fixed when comparing scores. For a
+fixed campaign budget, also inspect :ref:`uplift@k <uplift-at-k>`.
 
-    from sklift.metrics import qini_auc_score
+.. hint::
+    In sklift, the Qini coefficient corresponds to :func:`.qini_auc_score`.
+    The curve values are available through :func:`.qini_curve`.
 
-    qini = qini_auc_score(y_true, uplift, treatment, negative_effect=True)
-
-``negative_effect=True`` allows negative treatment effects in the perfect
-reference. Setting it to ``False`` changes that reference and the normalization,
-so compare scores calculated with the same setting. For a fixed campaign
-budget, also inspect :ref:`uplift@k <uplift-at-k>`.
+    ``negative_effect=True`` allows negative treatment effects in the perfect
+    reference. Setting it to ``False`` changes that reference and the
+    normalization, so compare scores calculated with the same setting.
 
 .. _weighted-average-uplift:
 
 Weighted average uplift
 =======================
 
-Use :func:`.weighted_average_uplift` to summarize differences in response rates
-across score bands. Sort customers by predicted uplift, split them into
-``bins`` bands, and calculate treatment-minus-control response rates in each
-band. These bands are separate audiences, rather than cumulative prefixes.
+Weighted average uplift summarizes differences in response rates across
+score bands. Sort customers by predicted uplift, split them into bands, and
+calculate treatment-minus-control response rates in each band. These bands
+are separate audiences, rather than cumulative prefixes.
 
 If band :math:`b` has uplift :math:`\Delta_b` and :math:`N_{T,b}` treatment
 customers, the result is:
@@ -187,26 +182,25 @@ customers, the result is:
     \operatorname{weighted\ average\ uplift} =
     \frac{\sum_b N_{T,b}\Delta_b}{\sum_b N_{T,b}}.
 
-The weights are treatment-group counts. For example, ``0.02`` is a weighted
+The weights are treatment-group counts. For example, 0.02 is a weighted
 average response-rate difference of **2 percentage points**.
 
-.. code-block:: python
+Every band needs treatment and control observations to estimate a response-rate
+difference. Use fewer bands when the evaluation sample is too small.
 
-    from sklift.metrics import weighted_average_uplift
+The number of bands and the grouping rule can change the result. Keep them
+fixed when comparing models, and inspect the individual bands to understand
+which ones drive the average. This average does not isolate the audience at
+a particular contact budget.
 
-    weighted_uplift = weighted_average_uplift(
-        y_true, uplift, treatment, strategy="overall", bins=10
-    )
+.. hint::
+    In sklift, this metric corresponds to :func:`.weighted_average_uplift`.
+    Set the number of bands with ``bins``. The ``strategy="overall"`` option
+    splits the pooled ranking; ``strategy="by_group"`` splits each arm
+    separately and compares corresponding bands.
 
-``overall`` splits the pooled ranking into bands. ``by_group`` splits each
-arm separately and compares corresponding bands. Every band needs both
-treatment and control observations; the function raises ``ValueError`` if an
-arm is missing. Use fewer bands when the evaluation sample is too small.
-
-Changing ``bins`` or ``strategy`` can change the result. Keep them fixed when
-comparing models, and inspect :func:`.uplift_by_percentile` to see which bands
-drive the average. This average does not isolate the audience at a particular
-contact budget.
+    The function raises ``ValueError`` if any band is missing an arm.
+    Use :func:`.uplift_by_percentile` to inspect the individual bands.
 
 Worked example
 ==============
