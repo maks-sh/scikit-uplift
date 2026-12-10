@@ -1,7 +1,6 @@
 import numpy as np
 import pandas as pd
 from sklearn.metrics import auc
-from sklearn.utils.extmath import stable_cumsum
 from sklearn.utils.validation import check_consistent_length
 from sklearn.metrics import make_scorer
 
@@ -111,13 +110,13 @@ def uplift_curve(y_true, uplift, treatment):
     distinct_value_indices = np.where(np.diff(uplift))[0]
     threshold_indices = np.r_[distinct_value_indices, uplift.size - 1]
 
-    num_trmnt = stable_cumsum(treatment)[threshold_indices]
-    y_trmnt = stable_cumsum(y_true_trmnt)[threshold_indices]
+    num_trmnt = np.cumsum(treatment, dtype=np.float64)[threshold_indices]
+    y_trmnt = np.cumsum(y_true_trmnt, dtype=np.float64)[threshold_indices]
 
     num_all = threshold_indices + 1
 
     num_ctrl = num_all - num_trmnt
-    y_ctrl = stable_cumsum(y_true_ctrl)[threshold_indices]
+    y_ctrl = np.cumsum(y_true_ctrl, dtype=np.float64)[threshold_indices]
 
     curve_values = (np.divide(y_trmnt, num_trmnt, out=np.zeros_like(y_trmnt), where=num_trmnt != 0) -
                     np.divide(y_ctrl, num_ctrl, out=np.zeros_like(y_ctrl), where=num_ctrl != 0)) * num_all
@@ -256,13 +255,13 @@ def qini_curve(y_true, uplift, treatment):
     distinct_value_indices = np.where(np.diff(uplift))[0]
     threshold_indices = np.r_[distinct_value_indices, uplift.size - 1]
 
-    num_trmnt = stable_cumsum(treatment)[threshold_indices]
-    y_trmnt = stable_cumsum(y_true_trmnt)[threshold_indices]
+    num_trmnt = np.cumsum(treatment, dtype=np.float64)[threshold_indices]
+    y_trmnt = np.cumsum(y_true_trmnt, dtype=np.float64)[threshold_indices]
 
     num_all = threshold_indices + 1
 
     num_ctrl = num_all - num_trmnt
-    y_ctrl = stable_cumsum(y_true_ctrl)[threshold_indices]
+    y_ctrl = np.cumsum(y_true_ctrl, dtype=np.float64)[threshold_indices]
 
     curve_values = y_trmnt - y_ctrl * np.divide(num_trmnt, num_ctrl, out=np.zeros_like(num_trmnt), where=num_ctrl != 0)
     if num_all.size == 0 or curve_values[0] != 0 or num_all[0] != 0:

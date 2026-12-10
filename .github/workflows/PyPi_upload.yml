@@ -45,6 +45,30 @@ jobs:
               if tag != f"v{__version__}":
                   raise SystemExit(f"Tag {tag} does not match package version {__version__}")
           PY
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Exercise metrics from the installed wheel
+        run: |
+          cd "$RUNNER_TEMP"
+          python -m venv wheel-smoke
+          source wheel-smoke/bin/activate
+          python -m pip install "$GITHUB_WORKSPACE"/dist/*.whl
+          python -I - <<'PY'
+          import sysconfig
+          from pathlib import Path
+
+          from sklift import metrics
+
+          installed = Path(sysconfig.get_path("purelib")) / "sklift/metrics/__init__.py"
+          assert Path(metrics.__file__).resolve() == installed.resolve(), metrics.__file__
+
+          y_true = [1, 0, 0, 1]
+          uplift = [3, 2, 1, 0]
+          treatment = [1, 0, 1, 0]
+          assert metrics.qini_auc_score(y_true, uplift, treatment) == 1.0
+          assert metrics.uplift_auc_score(y_true, uplift, treatment) == 1.0
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: distributions
