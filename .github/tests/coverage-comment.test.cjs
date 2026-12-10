@@ -68,8 +68,14 @@ function harness(f) {
       } },
       issues: {
         listComments: endpoints.comments,
-        createComment: async params => writes.push({ kind: 'create', ...params }),
-        updateComment: async params => writes.push({ kind: 'update', ...params }),
+        createComment: async params => {
+          f.beforeWrite?.();
+          writes.push({ kind: 'create', ...params });
+        },
+        updateComment: async params => {
+          f.beforeWrite?.();
+          writes.push({ kind: 'update', ...params });
+        },
       },
     },
     paginate: async (endpoint, params) => {
@@ -111,6 +117,25 @@ test('publishes for the associated current merge and labels all tested revisions
   for (const key of ['merge_sha', 'head_sha', 'base_sha']) assert(h.writes[0].body.includes(f.report[key]));
   assert(h.writes[0].body.includes('/actions/runs/1234/attempts/2'));
 });
+
+for (const kind of ['create', 'update']) {
+  test(`labels a historical snapshot if the PR moves during comment ${kind}`, async () => {
+    const f = fixture();
+    if (kind === 'update') f.comments.push({
+      id: 3, user: { login: 'github-actions[bot]' }, body: '<!-- scikit-uplift-coverage -->',
+    });
+    f.beforeWrite = () => { f.pr.head.sha = sha('d'); f.pr.merge_commit_sha = sha('e'); };
+    const h = harness(f);
+    await h.publish();
+    assert.equal(h.writes.length, 1);
+    assert.equal(h.writes[0].kind, kind);
+    assert.equal(f.pr.head.sha, sha('d'));
+    assert(h.writes[0].body.includes('## Test coverage snapshot'));
+    assert(h.writes[0].body.includes('use required CI checks for its current status'));
+    assert(h.writes[0].body.includes(f.report.merge_sha));
+    assert(!h.writes[0].body.includes(f.pr.merge_commit_sha));
+  });
+}
 
 test('does not guess a remaining open PR when a fork run has no association', async () => {
   const f = fixture();

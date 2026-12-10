@@ -210,9 +210,11 @@ jobs:
             const body = [
               marker,
               '',
-              '## Test coverage',
+              '## Test coverage snapshot',
               '',
               `**${coverage}%**`,
+              '',
+              'Results for the tested revision below. The PR may have moved; use required CI checks for its current status.',
               '',
               `Tested merge: \`${report.merge_sha}\` (head \`${report.head_sha}\`, base \`${report.base_sha}\`).`,
               '',

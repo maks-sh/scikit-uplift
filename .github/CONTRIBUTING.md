@@ -55,11 +55,17 @@ The required CI checks apply in both cases.
 After the test workflow finishes, a separate workflow posts a compact coverage and
 test summary with a link to the full CI report. It updates the same PR comment on
 subsequent runs and labels the tested merge, head and base revisions. Reports must
-match GitHub's run-to-PR association and the current merge revision; unverifiable
-runs (including fork runs with no PR association) are skipped. Report parsing uses
-a read-only job. A separate publisher revalidates the PR and bounded numeric
-summary before writing; it does not download reports or run PR code. Tests retain
-read-only permissions.
+match GitHub's run-to-PR association and the PR revision at the publisher's final
+lookup; unverifiable runs (including fork runs with no PR association) are skipped.
+Report parsing uses a read-only job. A separate publisher revalidates the PR and
+bounded numeric summary before writing; it does not download reports or run PR
+code. Tests retain read-only permissions.
+
+The comment is a snapshot of the displayed revision. GitHub's comment API cannot
+make the write conditional on the PR revision: the PR can move after the final
+lookup, during the write or later. Missing or rejected newer reports leave the
+previous snapshot in place. Use the required CI checks to assess the current PR;
+the coverage comment is advisory.
 The comment workflow must be present on the default branch (`master`) to activate.
 
 ### Publishing a release
