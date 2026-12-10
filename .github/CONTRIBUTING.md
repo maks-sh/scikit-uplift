@@ -99,8 +99,8 @@ Continue development on `dev` after the release.
 
 ### Updating documentation between releases
 
-Merge documentation changes into `dev` and `master`. If `dev` contains unreleased
-library changes, prepare the docs-only fix from `master` and merge it into both branches.
+Merge documentation or related CI changes into `dev` and `master`. If `dev` contains
+unreleased library changes, prepare the fix from `master` and merge it into both branches.
 Capture the intended `master` SHA and review its diff from the current release tag
 (replace `v0.7.0` below when a newer release is published):
 
@@ -112,7 +112,8 @@ git diff --stat v0.7.0 "$docs_sha"
 ```
 
 Verify that CI passed for **that exact SHA** and that the diff contains only documentation
-changes. In the same shell, advance `docs-release` with a normal fast-forward push:
+or related CI changes. Library code, runtime dependencies and packaging must match the
+current release. In the same shell, advance `docs-release` with a normal fast-forward push:
 
 ```bash
 git push origin "${docs_sha:?}:refs/heads/docs-release"
