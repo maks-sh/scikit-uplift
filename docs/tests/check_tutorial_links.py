@@ -37,6 +37,7 @@ def check_tutorials(site, revision, base_url):
     translations = {
         "RetailHero_EN": "RetailHero", "RetailHero": "RetailHero_EN",
         "pipeline_usage_EN": "pipeline_usage_RU", "pipeline_usage_RU": "pipeline_usage_EN",
+        "uplift_shap_EN": "uplift_shap_RU", "uplift_shap_RU": "uplift_shap_EN",
     }
     colab = "https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/"
     github = "https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/"
@@ -67,7 +68,7 @@ def check_tutorials(site, revision, base_url):
             badge = doc.select_one('a > img[src$="/colab-badge.svg"]')
             assert badge and badge.parent["href"] == url, page
 
-        language = "ru" if source.stem in ("RetailHero", "pipeline_usage_RU") else "en"
+        language = "ru" if source.stem == "RetailHero" or source.stem.endswith("_RU") else "en"
         assert html.html["lang"] == language, page
         alternates = html.head.select('link[rel~="alternate"][hreflang]')
         expected_alternates = []

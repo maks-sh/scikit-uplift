@@ -8,6 +8,9 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
+    {%- if pagename == 'tutorials/uplift-model-shap-values' %}
+    <meta name="description" content="Explain a customer's predicted uplift with a SHAP waterfall plot, compare treatment and control contributions in a T-learner, and rank features across four uplift models." />
+    {%- endif %}
     {%- if pagename in (root_doc, 'install') %}
     <script defer src="{{ pathto('_static/js/copy-install.js', 1) }}"
             data-analytics-id="{{ theme_analytics_id|e }}"></script>

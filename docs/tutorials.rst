@@ -29,6 +29,15 @@ Basic
 
    tutorials/uplift-model-cross-validation
 
+Model interpretation
+--------------------
+
+.. toctree::
+   :maxdepth: 1
+
+   tutorials/uplift-model-shap-values
+   tutorials/uplift-model-shap-values-ru
+
 .. _uplift-modeling-metrics:
 
 Uplift metrics
