@@ -88,6 +88,19 @@ It is better to start scikit-uplift from the basic tutorials.
       - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_RU.ipynb>`__
       - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_RU.ipynb>`__
 
+Explain uplift model predictions with SHAP
+----------------------------------------------------------------------------------
+
+.. list-table::
+    :align: center
+
+    * - In English 🇬🇧
+      - `SHAP values for uplift models in Python <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-shap-values.html>`__
+      - `Open in Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/uplift_shap_EN.ipynb>`__
+    * - In Russian 🇷🇺
+      - `Читать пример <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-shap-values-ru.html>`__
+      - `Открыть в Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/uplift_shap_RU.ipynb>`__
+
 `Example of usage model from sklift.models in sklearn.model_selection`_
 ----------------------------------------------------------------------------------
 
