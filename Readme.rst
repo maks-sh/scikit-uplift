@@ -201,14 +201,36 @@ Citation
 
 If you use this project in your research, please cite the work you used:
 
-* **scikit-uplift library:** cite the software when you use its models, metrics,
-  datasets, or visualization tools. Report the version used in your experiments.
-* **User Guide for uplift modeling and causal inference:** cite the guide when
-  you use its explanations or methodological discussion.
+**scikit-uplift library**
+
+Cite the software when you use its models, metrics, datasets, or visualization
+tools. Report the version used in your experiments.
+
+.. code-block:: bibtex
+
+    @software{scikit-uplift,
+      author = {Shevchenko, Maksim and {scikit-uplift contributors}},
+      title = {{scikit-uplift}},
+      url = {https://github.com/maks-sh/scikit-uplift}
+    }
+
+**User Guide for uplift modeling and causal inference**
+
+Cite the guide when you use its explanations or methodological discussion.
+
+.. code-block:: bibtex
+
+    @misc{user-guide-for-uplift-modeling,
+      author = {Shevchenko, Maksim and Elisova, Irina},
+      title = {{User Guide for uplift modeling and causal inference}},
+      year = {2020},
+      howpublished = {Online documentation},
+      url = {https://www.uplift-modeling.com/en/latest/user_guide/index.html}
+    }
 
 If you use both, you can cite both works. Download the two BibTeX entries from
 `CITATION.bib <https://github.com/maks-sh/scikit-uplift/blob/master/CITATION.bib>`__ or see the
-`citation guide <https://www.uplift-modeling.com/en/latest/citation.html>`__.
+`Citation in the documentation <https://www.uplift-modeling.com/en/latest/index.html#citation>`__.
 Library citation metadata is also available in `CITATION.cff <https://github.com/maks-sh/scikit-uplift/blob/master/CITATION.cff>`__.
 
 Development

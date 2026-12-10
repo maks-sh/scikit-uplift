@@ -81,13 +81,32 @@ Project info
 * :doc:`Contributing guide <contributing>`
 * License: `MIT <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__
 
+.. _citation:
+
 Citation
 ########
 
 Cite the scikit-uplift library when you use the software in your research, and
 cite the User Guide when you use its explanations or methodological discussion.
-If you use both, you can cite both. See :doc:`citation` for BibTeX entries and
-a downloadable bibliography.
+If you use both, you can cite both.
+
+:download:`Download both BibTeX entries <../CITATION.bib>`.
+
+**scikit-uplift library**
+
+In the methods section of your work, report the scikit-uplift version used in
+your experiments.
+
+.. literalinclude:: ../CITATION.bib
+   :language: bibtex
+   :start-at: @software{scikit-uplift,
+   :end-before: @misc{user-guide-for-uplift-modeling,
+
+**User Guide for uplift modeling and causal inference**
+
+.. literalinclude:: ../CITATION.bib
+   :language: bibtex
+   :start-at: @misc{user-guide-for-uplift-modeling,
 
 Community
 #############
@@ -117,7 +136,6 @@ If you have any questions, please contact us at team@uplift-modeling.com
    user_guide/index
    api/index
    tutorials
-   citation
    contributing
    changelog
    hall_of_fame

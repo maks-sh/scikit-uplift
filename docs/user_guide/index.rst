@@ -49,5 +49,5 @@ research, please cite:
    :start-at: @misc{user-guide-for-uplift-modeling,
 
 If you also use the scikit-uplift library, you can cite it separately. See the
-:doc:`citation guide <../citation>` for the library entry and a download of both
+:ref:`Citation section <citation>` for the library entry and a download of both
 BibTeX entries.
