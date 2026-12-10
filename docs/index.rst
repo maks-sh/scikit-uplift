@@ -57,10 +57,10 @@ or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cro
 
 **And the following metrics:**
 
-1. Uplift@k
-2. Area Under Uplift Curve
-3. Area Under Qini Curve
-4. Weighted average uplift
+1. :ref:`Uplift@k </tutorials/uplift-metrics.nblink#calculate-uplift-at-the-contact-budget>`
+2. :ref:`Area Under Uplift Curve </tutorials/uplift-metrics.nblink#read-the-uplift-curve>`
+3. :ref:`Area Under Qini Curve </tutorials/uplift-metrics.nblink#read-the-qini-curve>`
+4. :ref:`Weighted average uplift </tutorials/uplift-metrics.nblink#find-the-weighted-average-uplift>`
 
 Uplift modeling can also help you choose who receives a retention offer or an
 app promotion. The User Guide explains :doc:`how to collect training data from
