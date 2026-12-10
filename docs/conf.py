@@ -70,6 +70,35 @@ nbsphinx_epilog = """
 """
 notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or "master"
 
+# Keep links to sections published before the EDA headings were revised.
+NOTEBOOK_SECTION_ALIASES = {
+    "tutorials/criteo-uvet-data-analysis": {
+        "Explore-the-Criteo-UVET-bidding-experiment": "EDA-of-the-Criteo-UVET-bidding-experiment",
+        "Compare-value-and-spend-by-multiplier": "Count-won-impressions-and-compare-arm-totals",
+        "Select-a-multiplier-on-validation": "Select-fixed-multipliers-on-validation",
+        "Check-the-selected-multipliers-on-test": "Evaluate-both-fixed-choices-on-the-held-out-part",
+        "Results": "Reading-the-result",
+    },
+    "tutorials/gym-incentives-data-analysis": {
+        "Explore-the-gym-attendance-experiments": "EDA-of-the-gym-attendance-experiments",
+        "Compare-attendance-by-group": "Identify-the-participants-and-arms",
+        "Adjust-for-earlier-attendance": "A-baseline-adjusted-for-earlier-attendance",
+        "Results": "Reading-the-result",
+    },
+    "tutorials/lazada-vouchers-data-analysis": {
+        "Explore-the-Lazada-voucher-experiment": "EDA-of-the-Lazada-voucher-experiment",
+        "Compare-the-training-and-test-groups": "Voucher-exposure-and-response",
+        "Train-a-first-uplift-model": "Evaluate-a-two-model-ranking",
+        "Results": "Reading-the-result",
+    },
+    "tutorials/orange-churn-data-analysis": {
+        "Explore-the-Orange-Belgium-retention-campaign": "EDA-of-the-Orange-Belgium-retention-campaign",
+        "Compare-retention-by-group": "Measure-retention-in-the-randomized-groups",
+        "Compare-two-ways-to-prioritize-calls": "Compare-call-priorities-on-held-out-customers",
+        "Results": "Reading-the-result",
+    },
+}
+
 
 def configure_linked_notebook_reader(app, config):
     # Run after nbsphinx registers its suffixes. Otherwise nbsphinx-link adds
@@ -130,6 +159,12 @@ def resolve_notebook_links(app, doctree, docname):
     if is_notebook:
         for image, asset in notebook_images(doctree):
             image["uri"] = relative_uri(app.builder.get_target_uri(docname), asset)
+
+        aliases = NOTEBOOK_SECTION_ALIASES.get(docname, {})
+        for section in doctree.findall(nodes.section):
+            for anchor in section["ids"][:]:
+                if anchor in aliases:
+                    section["ids"].append(aliases[anchor])
 
 
 def set_notebook_image_alt(app, doctree):
