@@ -8,6 +8,29 @@
 * 🔨 something that previously didn’t work as documented – or according to reasonable expectations – should now work.
 * ❗️ you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
+## Version 0.7.1
+
+### [sklift.metrics](api/metrics/index.rst)
+
+* 🔨 Restore uplift and Qini metric imports and curve calculations with scikit-learn 1.10. [#275](https://github.com/maks-sh/scikit-uplift/pull/275).
+
+### [User Guide](user_guide/index.rst)
+
+* 📝 Add an illustrated guide to uplift@k, uplift by percentile, normalized AUUC, the Qini coefficient and weighted average uplift, with formulas, treatment/control requirements and links to the API. [#277](https://github.com/maks-sh/scikit-uplift/pull/277).
+
+### [Tutorials](tutorials.rst)
+
+* 💥 Add English and Russian SHAP tutorials for four uplift models, covering individual predictions, feature importance and treatment-minus-control contributions for `TwoModels`. [#279](https://github.com/maks-sh/scikit-uplift/pull/279).
+* 🔨 Add missing notebook setup cells and dependencies, use `%pip` for installation, and align the Lazada, Orange Belgium, Gym and Criteo UVET EDA tutorials with the existing examples while preserving published tutorial URLs and section links. [#278](https://github.com/maks-sh/scikit-uplift/pull/278).
+
+### Miscellaneous
+
+* 📝 Expand the [Hall of Fame](hall_of_fame.rst) with research, courses, talks and tools that use or cite scikit-uplift. [#270](https://github.com/maks-sh/scikit-uplift/pull/270), [#274](https://github.com/maks-sh/scikit-uplift/pull/274).
+* 📝 Add separate citations for the library and User Guide, with BibTeX entries on the documentation home page and in the README. [#272](https://github.com/maks-sh/scikit-uplift/pull/272), [#277](https://github.com/maks-sh/scikit-uplift/pull/277).
+* 📝 Improve documentation navigation and example links, including the Overview home link, and make release-history formatting consistent. [#271](https://github.com/maks-sh/scikit-uplift/pull/271), [#277](https://github.com/maks-sh/scikit-uplift/pull/277).
+* 📝 Check the latest stable PyPI wheel weekly on Python 3.11–3.15, verifying dependencies and running the full test suite shipped in the wheel in clean environments. [#276](https://github.com/maks-sh/scikit-uplift/pull/276).
+* 🔨 Restore PR coverage summaries with test counts and links to CI reports, including for fork PRs. [#281](https://github.com/maks-sh/scikit-uplift/pull/281).
+
 ## Version 0.7.0
 
 ### [sklift.datasets](api/datasets/index.rst)
