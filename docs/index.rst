@@ -81,6 +81,14 @@ Project info
 * :doc:`Contributing guide <contributing>`
 * License: `MIT <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__
 
+Citation
+########
+
+Cite the scikit-uplift library when you use the software in your research, and
+cite the User Guide when you use its explanations or methodological discussion.
+If you use both, you can cite both. See :doc:`citation` for BibTeX entries and
+a downloadable bibliography.
+
 Community
 #############
 
@@ -109,6 +117,7 @@ If you have any questions, please contact us at team@uplift-modeling.com
    user_guide/index
    api/index
    tutorials
+   citation
    contributing
    changelog
    hall_of_fame

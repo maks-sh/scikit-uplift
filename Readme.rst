@@ -196,6 +196,21 @@ Visualize performance metrics with `sklift.viz  <https://www.uplift-modeling.com
     :width: 514px
     :alt: Example of some models qini curves, perfect qini curve and random qini curve
 
+Citation
+--------
+
+If you use this project in your research, please cite the work you used:
+
+* **scikit-uplift library:** cite the software when you use its models, metrics,
+  datasets, or visualization tools. Report the version used in your experiments.
+* **User Guide for uplift modeling and causal inference:** cite the guide when
+  you use its explanations or methodological discussion.
+
+If you use both, you can cite both works. Download the two BibTeX entries from
+`CITATION.bib <https://github.com/maks-sh/scikit-uplift/blob/master/CITATION.bib>`__ or see the
+`citation guide <https://www.uplift-modeling.com/en/latest/citation.html>`__.
+Library citation metadata is also available in `CITATION.cff <https://github.com/maks-sh/scikit-uplift/blob/master/CITATION.cff>`__.
+
 Development
 -----------
 

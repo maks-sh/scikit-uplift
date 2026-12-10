@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use scikit-uplift in your research, please cite the library using these metadata. See CITATION.bib for a separate User Guide citation."
+type: software
+title: "scikit-uplift"
+authors:
+  - family-names: "Shevchenko"
+    given-names: "Maksim"
+  - name: "scikit-uplift contributors"
+url: "https://github.com/maks-sh/scikit-uplift"
+license: MIT
