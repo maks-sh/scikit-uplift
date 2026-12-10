@@ -76,6 +76,14 @@ jobs:
           python -m pip install --only-binary=scikit-uplift "scikit-uplift[test]==$SKLIFT_VERSION"
           python -m pip list
           python -m pip check
+          python -I - <<'PY'
+          from importlib.metadata import metadata
+
+          if "test" not in metadata("scikit-uplift").get_all("Provides-Extra", []):
+              raise SystemExit("The installed wheel does not declare the [test] extra")
+          import pytest
+          import pytest_cov.plugin
+          PY
       - name: Smoke-test the installed metrics
         working-directory: ${{ runner.temp }}
         run: |
