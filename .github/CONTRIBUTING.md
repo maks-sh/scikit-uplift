@@ -105,6 +105,15 @@ resolve the divergence.
 
 Continue development on `dev` after the release.
 
+### Weekly PyPI compatibility
+
+The weekly matrix uses one selected version across Python 3.11–3.15. Each job
+first downloads a compatible wheel without installing it, then checks its current
+PyPI yank status and SHA-256 before installing that exact local file. A withdrawn,
+unavailable or mismatched wheel fails the job instead of selecting another release.
+Yanking after this final check cannot stop code already being installed or run;
+cancel active compatibility runs if a release must be withdrawn immediately.
+
 ### Styleguides
 
 #### Python

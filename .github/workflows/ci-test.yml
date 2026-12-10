@@ -23,8 +23,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      - name: Check coverage comment guards
-        run: node --test .github/tests/coverage-comment.test.cjs
+      - name: Check CI workflow guards
+        run: node --test .github/tests/*.test.cjs
       - name: Install package and test dependencies
         run: python -m pip install . -r test_requirements.txt
       - name: Run tests
