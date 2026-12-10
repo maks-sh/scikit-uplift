@@ -52,6 +52,12 @@ feedback. A reviewer with write access can approve the PR. The repository
 owner can also choose to bypass the approval when merging a PR manually.
 The required CI checks apply in both cases.
 
+After the test workflow finishes, a separate workflow posts the coverage and test
+summary in the PR and updates the same comment on subsequent runs, including for
+forks. It skips reports for an older PR commit. The commenter reads the uploaded
+reports without checking out or running PR code; tests retain read-only permissions.
+The comment workflow must be present on the default branch (`master`) to activate.
+
 ### Publishing a release
 
 The release tag sets the version in both distributions and in `sklift.__version__`.
