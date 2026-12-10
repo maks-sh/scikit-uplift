@@ -52,8 +52,8 @@ jobs:
               raise SystemExit("No stable scikit-uplift release with a non-yanked file on PyPI")
           PY
 
-  metrics:
-    name: PyPI ${{ needs.release.outputs.version }} metrics on Python ${{ matrix.python }}
+  tests:
+    name: PyPI ${{ needs.release.outputs.version }} tests on Python ${{ matrix.python }}
     needs: release
     runs-on: ubuntu-latest
     strategy:
@@ -64,7 +64,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Install the published wheel and exercise both metrics
+      - name: Install the published wheel and test dependencies
+        id: install
         env:
           SKLIFT_VERSION: ${{ needs.release.outputs.version }}
         run: |
@@ -72,10 +73,13 @@ jobs:
           python --version
           python -m venv wheel-smoke
           source wheel-smoke/bin/activate
-          python -m pip install --only-binary=scikit-uplift "scikit-uplift==$SKLIFT_VERSION"
+          python -m pip install --only-binary=scikit-uplift "scikit-uplift[test]==$SKLIFT_VERSION"
           python -m pip list
           python -m pip check
-          python -I - <<'PY'
+      - name: Smoke-test the installed metrics
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheel-smoke/bin/python -I - <<'PY'
           import sysconfig
           from pathlib import Path
 
@@ -90,4 +94,27 @@ jobs:
           for metric in (metrics.qini_auc_score, metrics.uplift_auc_score):
               score = metric(y_true, uplift, treatment)
               assert score == 1.0, f"{metric.__name__} returned {score!r}, expected 1.0"
+          PY
+      - name: Run the test suite shipped in the wheel
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheel-smoke/bin/python -I - <<'PY'
+          from urllib.parse import urlsplit
+          from unittest.mock import patch
+
+          import pytest
+          import requests
+
+          # Allow the dataset loaders to fetch GitHub release assets, including redirects.
+          send = requests.Session.send
+
+          def github_only(session, request, **kwargs):
+              host = urlsplit(request.url).hostname
+              if host not in {"github.com", "release-assets.githubusercontent.com"}:
+                  raise RuntimeError(f"Dataset download from {host} is blocked in weekly CI")
+              return send(session, request, **kwargs)
+
+          with patch.object(requests.Session, "send", github_only):
+              raise SystemExit(pytest.main(["--pyargs", "sklift.tests", "--continue-on-collection-errors", "-ra"]))
           PY
