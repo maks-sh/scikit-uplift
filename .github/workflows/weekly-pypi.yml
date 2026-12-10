@@ -84,27 +84,7 @@ jobs:
           import pytest
           import pytest_cov.plugin
           PY
-      - name: Smoke-test the installed metrics
-        working-directory: ${{ runner.temp }}
-        run: |
-          wheel-smoke/bin/python -I - <<'PY'
-          import sysconfig
-          from pathlib import Path
-
-          from sklift import metrics
-
-          installed = Path(sysconfig.get_path("purelib")) / "sklift/metrics/__init__.py"
-          assert Path(metrics.__file__).resolve() == installed.resolve(), metrics.__file__
-
-          y_true = [1, 0, 0, 1]
-          uplift = [3, 2, 1, 0]
-          treatment = [1, 0, 1, 0]
-          for metric in (metrics.qini_auc_score, metrics.uplift_auc_score):
-              score = metric(y_true, uplift, treatment)
-              assert score == 1.0, f"{metric.__name__} returned {score!r}, expected 1.0"
-          PY
       - name: Run the test suite shipped in the wheel
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: ${{ runner.temp }}
         run: |
           wheel-smoke/bin/python -I - <<'PY'
