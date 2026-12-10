@@ -204,13 +204,14 @@ and we'll add it to our
 
 To cite the library, you can use the entry below. Please also mention the
 version used in your experiments in the methods section of your work.
+For classic BibTeX styles, load the ``url`` or ``hyperref`` package in your LaTeX document.
 
 .. code-block:: bibtex
 
-    @software{scikit-uplift,
+    @misc{scikit-uplift,
       author = {Shevchenko, Maksim and {scikit-uplift contributors}},
       title = {{scikit-uplift}},
-      url = {https://github.com/maks-sh/scikit-uplift}
+      howpublished = {\url{https://github.com/maks-sh/scikit-uplift}}
     }
 
 **User Guide for uplift modeling and causal inference**
@@ -223,8 +224,7 @@ To cite the User Guide, you can use this entry:
       author = {Shevchenko, Maksim and Elisova, Irina},
       title = {{User Guide for uplift modeling and causal inference}},
       year = {2020},
-      howpublished = {Online documentation},
-      url = {https://www.uplift-modeling.com/en/latest/user_guide/index.html}
+      howpublished = {\url{https://www.uplift-modeling.com/en/latest/user_guide/index.html}}
     }
 
 If you use both, you can cite both works. Download the two BibTeX entries from
