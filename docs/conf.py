@@ -1,6 +1,8 @@
 import os
 import sys
 import datetime
+import json
+from pathlib import Path
 from urllib.parse import urljoin
 
 from docutils import nodes
@@ -130,6 +132,28 @@ def resolve_notebook_links(app, doctree, docname):
             image["uri"] = relative_uri(app.builder.get_target_uri(docname), asset)
 
 
+def set_notebook_image_alt(app, doctree):
+    if "nbsphinx-link-target" not in app.env.metadata[app.env.docname]:
+        return
+
+    link_path = Path(app.env.doc2path(app.env.docname))
+    link = json.loads(link_path.read_text(encoding="utf-8"))
+    notebook_path = link_path.parent / link["path"]
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    descriptions = {}
+    for cell in notebook["cells"]:
+        for output in cell.get("outputs", []):
+            metadata = output.get("metadata", {})
+            if metadata.get("filename") and metadata.get("alt"):
+                descriptions[metadata["filename"]] = metadata["alt"]
+
+    # nbsphinx uses the saved output filename but does not pass through its alt text.
+    for image in doctree.findall(nodes.image):
+        filename = Path(image["uri"]).name
+        if filename in descriptions:
+            image.setdefault("alt", descriptions[filename])
+
+
 def set_tutorial_language(app, pagename, templatename, context, doctree):
     if not pagename.startswith("tutorials/"):
         return
@@ -158,6 +182,7 @@ def setup(app):
     app.add_config_value("notebook_revision", "master", "html")
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
+    app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("html-page-context", set_tutorial_language)
     if "notfound.extension" in app.extensions:
