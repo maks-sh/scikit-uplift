@@ -84,8 +84,10 @@ Pull requests changing the packaging or release workflow also build and check th
 
 Read the Docs builds [the public guide](https://www.uplift-modeling.com/en/latest/)
 from `docs-release`. After a successful PyPI upload, the workflow advances this branch
-when the release has a higher version and its tagged commit descends from the current
-`docs-release` commit. Merging into `master` alone leaves the guide on the previous release.
+when the release has a higher version than the latest release tag in the branch's
+history and its tagged commit descends from the current `docs-release` commit.
+Documentation-only commits may follow that tag. Merging into `master` alone leaves
+the public guide unchanged.
 
 If another release updates the branch during the push, rerun the failed job so it can
 check the latest version. If the tagged commit and `docs-release` have diverged, the
@@ -94,6 +96,39 @@ guide stays on its previous release. A maintainer must reconcile the two histori
 resolve the divergence.
 
 Continue development on `dev` after the release.
+
+### Updating documentation between releases
+
+Merge documentation or related CI changes into `dev` and `master`. If `dev` contains
+unreleased library changes, prepare the fix from `master` and merge it into both branches.
+Capture the intended `master` SHA and review its diff from the current release tag
+(replace `v0.7.0` below when a newer release is published):
+
+```bash
+git fetch origin master docs-release --tags
+docs_sha=$(git rev-parse origin/master)
+echo "$docs_sha"
+git diff --stat v0.7.0 "$docs_sha"
+```
+
+Verify that CI passed for **that exact SHA** and that the diff contains only documentation
+or related CI changes. Library code, runtime dependencies and packaging must match the
+current release. In the same shell, advance `docs-release` with a normal fast-forward push:
+
+```bash
+git push origin "${docs_sha:?}:refs/heads/docs-release"
+```
+
+The push starts a build of **latest** through the existing Read the Docs integration.
+Verify the build's SHA and public pages. To retry a build, select **latest** and click
+**Build version** in the [RTD project](https://app.readthedocs.org/projects/scikit-uplift/).
+Also rebuild **latest** if a new release tag points at an already published docs commit.
+
+No new tag or PyPI upload is needed. On `docs-release`, Sphinx displays the latest
+stable tag in the checkout's history, so documentation and CI fixes after `v0.7.0`
+still display `0.7.0`. Tag, PR and local builds retain their normal version behavior;
+package versioning is unchanged. Keep documentation commits in `master` so the next
+release tag descends from them.
 
 ### Styleguides
 
