@@ -30,9 +30,39 @@ def check_local_links(article, page):
 
 def check_tutorials(site, revision, base_url):
     site = site.resolve()
+    published_fragments = {
+        "tutorials.html": ("id1", "id2", "id3", "uplift-modeling-metrics"),
+        "tutorials/criteo-uvet-data-analysis.html": (
+            "EDA-of-the-Criteo-UVET-bidding-experiment",
+            "Count-won-impressions-and-compare-arm-totals",
+            "Select-fixed-multipliers-on-validation",
+            "Evaluate-both-fixed-choices-on-the-held-out-part",
+            "Reading-the-result",
+        ),
+        "tutorials/gym-incentives-data-analysis.html": (
+            "EDA-of-the-gym-attendance-experiments",
+            "Identify-the-participants-and-arms",
+            "A-baseline-adjusted-for-earlier-attendance",
+            "Reading-the-result",
+        ),
+        "tutorials/lazada-vouchers-data-analysis.html": (
+            "EDA-of-the-Lazada-voucher-experiment",
+            "Voucher-exposure-and-response",
+            "Evaluate-a-two-model-ranking",
+            "Reading-the-result",
+        ),
+        "tutorials/orange-churn-data-analysis.html": (
+            "EDA-of-the-Orange-Belgium-retention-campaign",
+            "Measure-retention-in-the-randomized-groups",
+            "Compare-call-priorities-on-held-out-customers",
+            "Reading-the-result",
+        ),
+    }
+    for filename, anchors in published_fragments.items():
+        article = read_html(site / filename).select_one('[role="main"]')
+        for anchor in anchors:
+            assert len(article.find_all(id=anchor)) == 1, f"Expected one target for {filename}#{anchor}"
     catalog = read_html(site / "tutorials.html").select_one('[role="main"]')
-    for anchor in ("id1", "id2", "id3", "uplift-modeling-metrics"):
-        assert catalog.find(id=anchor), f"Missing tutorials.html#{anchor}"
 
     translations = {
         "RetailHero_EN": "RetailHero", "RetailHero": "RetailHero_EN",
