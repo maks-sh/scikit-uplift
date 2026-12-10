@@ -73,7 +73,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   release-docs:
-    name: Update docs-release branch
+    name: Update release documentation
     needs: publish
     runs-on: ubuntu-latest
     permissions:
@@ -94,16 +94,7 @@ jobs:
           fi
           newest=$(printf '%s\n' "$current_tag" "$GITHUB_REF_NAME" | sort -V | tail -n 1)
           if [[ "$newest" == "$current_tag" ]]; then
-            echo "docs-release already includes $current_tag. Skipping $GITHUB_REF_NAME."
-            if [[ "$current_tag" == "$GITHUB_REF_NAME" ]]; then
-              echo "::warning::Build latest manually in Read the Docs to refresh the package version. Expected commit: $current_commit; version: ${current_tag#v}."
-              {
-                echo "### Manual RTD build required for /en/latest/"
-                echo "docs-release already contains this release; no branch push was needed."
-                echo "Open https://app.readthedocs.org/projects/scikit-uplift/, select **latest**, and click **Build version**."
-                echo "After the build succeeds, verify commit **$current_commit** and package version **${current_tag#v}**."
-              } >> "$GITHUB_STEP_SUMMARY"
-            fi
+            echo "Documentation already tracks $current_tag. Skipping $GITHUB_REF_NAME."
             exit 0
           fi
 

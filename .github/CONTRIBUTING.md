@@ -99,10 +99,10 @@ Continue development on `dev` after the release.
 
 ### Updating documentation between releases
 
-Merge documentation changes into `dev` and `master`. If `dev` also contains unreleased
+Merge documentation changes into `dev` and `master`. If `dev` contains unreleased
 library changes, prepare the docs-only fix from `master` and merge it into both branches.
-Capture the intended `master` commit once and review its diff from the current package
-tag. For 0.7.0:
+Capture the intended `master` SHA and review its diff from the current release tag
+(replace `v0.7.0` below when a newer release is published):
 
 ```bash
 git fetch origin master docs-release --tags
@@ -115,26 +115,16 @@ Verify that CI passed for **that exact SHA** and that the diff contains only doc
 changes. In the same shell, advance `docs-release` with a normal fast-forward push:
 
 ```bash
-if git merge-base --is-ancestor origin/docs-release "$docs_sha"; then
-    git push origin "$docs_sha:refs/heads/docs-release"
-fi
+git push origin "${docs_sha:?}:refs/heads/docs-release"
 ```
 
-The push starts a build through the existing Read the Docs integration. To repeat a
-build, open the [RTD project](https://app.readthedocs.org/projects/scikit-uplift/), select
-**latest**, and click **Build version**. Verify the build's commit and the public pages.
+The push starts a build of **latest** through the existing Read the Docs integration.
+Verify the build's SHA and public pages. To retry a build, select **latest** and click
+**Build version** in the [RTD project](https://app.readthedocs.org/projects/scikit-uplift/).
 
-RTD installs `docs-release` with the latest non-yanked stable package version published
-on PyPI whose tag is in that commit's history. Docs-only commits after `v0.7.0` therefore
-continue to display `0.7.0`. The installer rejects changes to package code, dependencies
-and packaging instead of labelling unreleased code as a release. Tag and PR builds
-retain their normal version behavior and can start before a PyPI upload completes.
-
-Keep documentation commits in `master` so the next package release includes their
-history. If a release job finds that `docs-release` already contains its tag, it keeps
-the branch and prints the SHA and version to verify after a manual **Build version →
-latest** in RTD. This also refreshes the version when a new tag points to an already
-published docs commit. Tagged documentation URLs remain snapshots of their tags.
+No new tag or PyPI upload is needed. Untagged documentation builds use the normal
+development version; the published package is unchanged. Keep documentation commits
+in `master` so the next release tag descends from them.
 
 ### Styleguides
 
