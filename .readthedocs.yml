@@ -11,6 +11,16 @@ build:
     python: "3.11"
   apt_packages:
     - pandoc
+  jobs:
+    post_checkout:
+      - |
+        if [ "$READTHEDOCS_GIT_IDENTIFIER" = "docs-release" ]; then
+          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+            git fetch --unshallow --tags origin
+          else
+            git fetch --tags origin
+          fi
+        fi
 
 # Build documentation in the docs/ directory with Sphinx
 sphinx:

@@ -121,10 +121,13 @@ git push origin "${docs_sha:?}:refs/heads/docs-release"
 The push starts a build of **latest** through the existing Read the Docs integration.
 Verify the build's SHA and public pages. To retry a build, select **latest** and click
 **Build version** in the [RTD project](https://app.readthedocs.org/projects/scikit-uplift/).
+Also rebuild **latest** if a new release tag points at an already published docs commit.
 
-No new tag or PyPI upload is needed. Untagged documentation builds use the normal
-development version; the published package is unchanged. Keep documentation commits
-in `master` so the next release tag descends from them.
+No new tag or PyPI upload is needed. On `docs-release`, Sphinx displays the latest
+stable tag in the checkout's history, so documentation and CI fixes after `v0.7.0`
+still display `0.7.0`. Tag, PR and local builds retain their normal version behavior;
+package versioning is unchanged. Keep documentation commits in `master` so the next
+release tag descends from them.
 
 ### Styleguides
 

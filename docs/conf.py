@@ -1,6 +1,8 @@
 import os
 import sys
 import datetime
+import re
+import subprocess
 from urllib.parse import urljoin
 
 from docutils import nodes
@@ -32,8 +34,16 @@ project = 'scikit-uplift'
 author = 'Maksim Shevchenko and Contributors'
 copyright = "{}, {}".format(datetime.datetime.now().year, author)
 
-# The full version, including alpha/beta/rc tags
+# Public docs keep their release label after documentation-only commits.
 release = __version__
+if os.environ.get("READTHEDOCS_GIT_IDENTIFIER") == "docs-release":
+    tags = subprocess.check_output(
+        ["git", "tag", "--merged", "HEAD", "--sort=-version:refname"],
+        cwd=os.path.dirname(__file__), text=True,
+    ).splitlines()
+    release = next((tag[1:] for tag in tags if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag)), None)
+    if release is None:
+        raise RuntimeError("docs-release must have a stable release tag in its history")
 
 
 # -- General configuration ---------------------------------------------------
