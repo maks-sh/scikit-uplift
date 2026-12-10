@@ -41,8 +41,14 @@ Credits
 Citations
 ----------
 
-If you use this guide's explanations or methodological discussion in your
-research, please cite:
+If this guide helps with your research, we'd love it if you cited our work.
+Your citations help others discover the project and give credit to the people
+who build it.
+
+Share a link to your publication by
+`opening an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__
+or emailing `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__,
+and we'll add it to our :doc:`Hall of Fame <../hall_of_fame>`!
 
 .. literalinclude:: ../../CITATION.bib
    :language: bibtex

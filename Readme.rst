@@ -190,12 +190,20 @@ Visualize performance metrics with `sklift.viz  <https://www.uplift-modeling.com
 Citation
 --------
 
-If you use this project in your research, please cite the work you used:
+If scikit-uplift or our User Guide helps with your research, we'd love it if
+you cited our work. Your citations help others discover the project and give
+credit to the people who build it.
+
+Share a link to your publication by
+`opening an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__
+or emailing `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__,
+and we'll add it to our
+`Hall of Fame <https://www.uplift-modeling.com/en/latest/hall_of_fame.html>`__!
 
 **scikit-uplift library**
 
-Cite the software when you use its models, metrics, datasets, or visualization
-tools. Report the version used in your experiments.
+To cite the library, you can use the entry below. Please also mention the
+version used in your experiments in the methods section of your work.
 
 .. code-block:: bibtex
 
@@ -207,7 +215,7 @@ tools. Report the version used in your experiments.
 
 **User Guide for uplift modeling and causal inference**
 
-Cite the guide when you use its explanations or methodological discussion.
+To cite the User Guide, you can use this entry:
 
 .. code-block:: bibtex
 

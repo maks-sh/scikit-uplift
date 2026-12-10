@@ -80,16 +80,21 @@ Project info
 Citation
 ########
 
-Cite the scikit-uplift library when you use the software in your research, and
-cite the User Guide when you use its explanations or methodological discussion.
-If you use both, you can cite both.
+If scikit-uplift or our User Guide helps with your research, we'd love it if
+you cited our work. Your citations help others discover the project and give
+credit to the people who build it.
+
+Share a link to your publication by
+`opening an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__
+or emailing `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__,
+and we'll add it to our :doc:`Hall of Fame <hall_of_fame>`!
 
 :download:`Download both BibTeX entries <../CITATION.bib>`.
 
 **scikit-uplift library**
 
-In the methods section of your work, report the scikit-uplift version used in
-your experiments.
+Please also mention the scikit-uplift version used in your experiments in the
+methods section of your work.
 
 .. literalinclude:: ../CITATION.bib
    :language: bibtex
