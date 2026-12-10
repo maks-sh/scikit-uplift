@@ -89,6 +89,8 @@ References
 Examples
 ========
 
+:doc:`Explain an individual uplift prediction with SHAP </tutorials/uplift-model-shap-values>`.
+
 **Compare uplift models on X5 RetailHero**
 
 Train a class transformation model and compare it with other uplift approaches

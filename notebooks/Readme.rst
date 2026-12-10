@@ -21,6 +21,14 @@ Basic
 * `Compare uplift models with cross-validation <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html>`__.
   Use uplift scorers for model selection in scikit-learn.
 
+Model interpretation
+--------------------
+
+* **Explain uplift predictions with SHAP.** Compare treatment and control
+  contributions to individual predictions.
+  `English <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-shap-values.html>`__ ·
+  `Russian <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-shap-values-ru.html>`__.
+
 Uplift metrics
 --------------
 

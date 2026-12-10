@@ -89,6 +89,8 @@ References
 Examples
 ========
 
+:doc:`Explain the difference between treatment and control predictions with SHAP </tutorials/uplift-model-shap-values>`.
+
 **Compare uplift models on X5 RetailHero**
 
 Compare independent and dependent two-model estimators in a retail SMS campaign.

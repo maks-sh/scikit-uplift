@@ -51,6 +51,8 @@ References
 Examples
 ========
 
+:doc:`Explain a SoloModel uplift prediction with SHAP </tutorials/uplift-model-shap-values>`.
+
 **Compare uplift models on X5 RetailHero**
 
 Train an S-learner and compare it with other uplift approaches in a retail SMS campaign.
