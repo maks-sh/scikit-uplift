@@ -9,8 +9,52 @@ permissions:
   contents: read
 
 jobs:
+  release:
+    name: Find the latest stable scikit-uplift release on PyPI
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.latest.outputs.version }}
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install packaging
+      - id: latest
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from urllib.request import Request, urlopen
+
+          from packaging.version import InvalidVersion, Version
+
+          index = Request("https://pypi.org/simple/scikit-uplift/",
+                          headers={"Accept": "application/vnd.pypi.simple.v1+json"})
+          with urlopen(index, timeout=30) as response:
+              versions = json.load(response)["versions"]
+
+          stable = []
+          for raw in versions:
+              try:
+                  version = Version(raw)
+              except InvalidVersion:
+                  continue
+              if not version.is_prerelease:
+                  stable.append(version)
+
+          for version in sorted(stable, reverse=True):
+              url = f"https://pypi.org/pypi/scikit-uplift/{version}/json"
+              with urlopen(url, timeout=30) as response:
+                  files = json.load(response)["urls"]
+              if any(not file["yanked"] for file in files):
+                  print(f"version={version}")
+                  break
+          else:
+              raise SystemExit("No stable scikit-uplift release with a non-yanked file on PyPI")
+          PY
+
   metrics:
-    name: PyPI metrics on Python ${{ matrix.python }}
+    name: PyPI ${{ needs.release.outputs.version }} metrics on Python ${{ matrix.python }}
+    needs: release
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -21,12 +65,14 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the published wheel and exercise both metrics
+        env:
+          SKLIFT_VERSION: ${{ needs.release.outputs.version }}
         run: |
           cd "$RUNNER_TEMP"
           python --version
           python -m venv wheel-smoke
           source wheel-smoke/bin/activate
-          python -m pip install --only-binary=scikit-uplift scikit-uplift
+          python -m pip install --only-binary=scikit-uplift "scikit-uplift==$SKLIFT_VERSION"
           python -m pip list
           python -m pip check
           python -I - <<'PY'
@@ -41,6 +87,7 @@ jobs:
           y_true = [1, 0, 0, 1]
           uplift = [3, 2, 1, 0]
           treatment = [1, 0, 1, 0]
-          assert metrics.qini_auc_score(y_true, uplift, treatment) == 1.0
-          assert metrics.uplift_auc_score(y_true, uplift, treatment) == 1.0
+          for metric in (metrics.qini_auc_score, metrics.uplift_auc_score):
+              score = metric(y_true, uplift, treatment)
+              assert score == 1.0, f"{metric.__name__} returned {score!r}, expected 1.0"
           PY
