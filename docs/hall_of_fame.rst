@@ -2,7 +2,7 @@
 Hall of Fame
 ************
 
-Research publications, courses, books, talks, software projects and competition entries that use or cite scikit-uplift.
+Research publications, courses, books, talks, tools and competition entries that use or cite scikit-uplift.
 
 Competitions
 ============
@@ -255,8 +255,10 @@ Courses and seminars
   The `2025–26 seminar notebook <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Lesson15_Uplift/2_uplift_practice.ipynb>`__
   shows how to plot Qini curves.
 
-Books and talks
-===============
+.. _books-and-talks:
+
+Books, talks and tools
+======================
 
 * `Marketing Science in Python <https://marketing-science-in-python.com/>`__.
   Hajime Takeda (online book, 2026).
@@ -283,9 +285,4 @@ Books and talks
   Szymon Jaroszewicz and Wouter Verbeke (ECML PKDD tutorial, 2022).
   Includes scikit-uplift in the tutorial’s overview of software packages. `Slide 46 <https://upliftworkshop.ipipan.waw.pl/pdf/01_methods1.pdf#page=46>`__.
 
-Software projects
-=================
-
-* `Automatic Uplift Framework (AUF) <https://github.com/Alfa-Advanced-Analytics/auf>`__.
-  Alfa-Bank’s open-source AutoML library for uplift modeling calls scikit-uplift’s
-  ``qini_auc_score`` in its `evaluation metric <https://github.com/Alfa-Advanced-Analytics/auf/blob/d3f0fb8a59426bc1103df30a37261a9317430092/auf/metrics/by_top.py#L195-L208>`__.
+* `Automatic Uplift Framework (AUF) <https://github.com/Alfa-Advanced-Analytics/auf>`__ uses scikit-uplift’s ``qini_auc_score``.
