@@ -248,12 +248,12 @@ Courses and seminars
 
 * `Machine Learning <https://www.hse.ru/edu/courses/1048921618>`__.
   HSE University (Artificial Intelligence master’s program).
+  Slides 8 and 11 of the `2025–26 lecture <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Lesson15_Uplift/UPLIFT-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.pdf>`__
+  use the scikit-uplift User Guide diagrams for the single-model and two-model approaches, respectively.
   The homework rubrics for
   `2024–25 <https://github.com/Murcha1990/ML_AI24/blob/17feb92085107ef3ce35ad5f999f7b7d72c2e425/Hometasks/Base/AI_HW6_uplift.ipynb>`__
   and `2025–26 <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Hometasks/Base/AI_HW6_uplift.ipynb>`__
   both award two points for using scikit-uplift pipelines.
-  The `2025–26 seminar notebook <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Lesson15_Uplift/2_uplift_practice.ipynb>`__
-  shows how to plot Qini curves.
 
 .. _books-and-talks:
 
