@@ -2,7 +2,7 @@ name: Weekly PyPI compatibility
 
 on:
   schedule:
-    - cron: '23 8 * * 1'
+    - cron: '0 7 * * 5'
   workflow_dispatch:
 
 permissions:
