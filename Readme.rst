@@ -207,9 +207,9 @@ If you use this project in your research, please cite the work you used:
   you use its explanations or methodological discussion.
 
 If you use both, you can cite both works. Download the two BibTeX entries from
-`CITATION.bib <CITATION.bib>`__ or see the
+`CITATION.bib <https://github.com/maks-sh/scikit-uplift/blob/master/CITATION.bib>`__ or see the
 `citation guide <https://www.uplift-modeling.com/en/latest/citation.html>`__.
-Library citation metadata is also available in `CITATION.cff <CITATION.cff>`__.
+Library citation metadata is also available in `CITATION.cff <https://github.com/maks-sh/scikit-uplift/blob/master/CITATION.cff>`__.
 
 Development
 -----------
