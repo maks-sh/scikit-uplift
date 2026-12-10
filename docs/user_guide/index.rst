@@ -7,7 +7,7 @@ User Guide
 .. meta::
     :description:
         Learn how to collect campaign data and train uplift models in Python with
-        scikit-uplift to estimate how a message changes a customer's chance of buying.
+        scikit-uplift, then evaluate targeting with uplift@k, AUUC and Qini curves.
 
 .. image:: https://habrastorage.org/webt/hf/7i/nu/hf7inuu3agtnwl1yo0g--mznzno.jpeg
    :alt: Cover of User Guide for uplift modeling and causal inference
@@ -23,6 +23,7 @@ This guide is going to shed some light on the essentials of causal inference est
    ./introduction/index
    Datasets <./datasets/index>
    ./models/index
+   ./metrics/index
 
 Credits
 --------
@@ -40,13 +41,19 @@ Credits
 Citations
 ----------
 
-If you use this guide's explanations or methodological discussion in your
-research, please cite:
+If this guide helps with your research, we'd love it if you cited our work.
+Your citations help others discover the project and give credit to the people
+who build it.
+
+Share a link to your publication by
+`opening an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__
+or emailing `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__,
+and we'll add it to our :doc:`Hall of Fame <../hall_of_fame>`!
 
 .. literalinclude:: ../../CITATION.bib
    :language: bibtex
    :start-at: @misc{user-guide-for-uplift-modeling,
 
 If you also use the scikit-uplift library, you can cite it separately. See the
-:doc:`citation guide <../citation>` for the library entry and a download of both
+:ref:`Citation section <citation>` for the library entry and a download of both
 BibTeX entries.
