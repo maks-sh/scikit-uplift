@@ -18,18 +18,6 @@
 .. |License| image:: https://img.shields.io/badge/license-MIT-green
 .. _License: https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE
 
-.. |Open In Colab1| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab1: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb
-
-.. |Open In Colab2| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab2: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb
-
-.. |Open In Colab3| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab3: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_EN.ipynb
-
-.. |Open In Colab4| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab4: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_RU.ipynb
-
 .. _uplift-modeling.com: https://www.uplift-modeling.com/en/latest/
 
 .. image:: https://raw.githubusercontent.com/maks-sh/scikit-uplift/dev/docs/_static/sklift-github-logo.png
@@ -112,7 +100,10 @@ And if you now point your browser to ``_build/html/index.html``, you should see 
 Quick Start
 -----------
 
-See the **RetailHero tutorial notebook** (`EN <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__ |Open In Colab1|_, `RU <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb>`__ |Open In Colab2|_) for details.
+Follow the **RetailHero tutorial** in
+`English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__
+or `Russian <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html>`__
+for a worked example.
 
 **Train an uplift model and make predictions**
 
@@ -195,6 +186,51 @@ Visualize performance metrics with `sklift.viz  <https://www.uplift-modeling.com
 .. image:: docs/_static/images/quick_start_qini.png
     :width: 514px
     :alt: Example of some models qini curves, perfect qini curve and random qini curve
+
+Citation
+--------
+
+If scikit-uplift or our User Guide helps with your research, we'd love it if
+you cited our work. Your citations help others discover the project and give
+credit to the people who build it.
+
+Share a link to your publication by
+`opening an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__
+or emailing `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__,
+and we'll add it to our
+`Hall of Fame <https://www.uplift-modeling.com/en/latest/hall_of_fame.html>`__!
+
+**scikit-uplift library**
+
+To cite the library, you can use the entry below. Please also mention the
+version used in your experiments in the methods section of your work.
+For classic BibTeX styles, load the ``url`` or ``hyperref`` package in your LaTeX document.
+
+.. code-block:: bibtex
+
+    @misc{scikit-uplift,
+      author = {Shevchenko, Maksim and {scikit-uplift contributors}},
+      title = {{scikit-uplift}},
+      howpublished = {\url{https://github.com/maks-sh/scikit-uplift}}
+    }
+
+**User Guide for uplift modeling and causal inference**
+
+To cite the User Guide, you can use this entry:
+
+.. code-block:: bibtex
+
+    @misc{user-guide-for-uplift-modeling,
+      author = {Shevchenko, Maksim and Elisova, Irina},
+      title = {{User Guide for uplift modeling and causal inference}},
+      year = {2020},
+      howpublished = {\url{https://www.uplift-modeling.com/en/latest/user_guide/index.html}}
+    }
+
+If you use both, you can cite both works. Download the two BibTeX entries from
+`CITATION.bib <https://github.com/maks-sh/scikit-uplift/blob/master/CITATION.bib>`__ or see the
+`Citation in the documentation <https://www.uplift-modeling.com/en/latest/index.html#citation>`__.
+Library citation metadata is also available in `CITATION.cff <https://github.com/maks-sh/scikit-uplift/blob/master/CITATION.cff>`__.
 
 Development
 -----------

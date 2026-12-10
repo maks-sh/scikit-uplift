@@ -1,6 +1,8 @@
 import os
 import sys
 import datetime
+import json
+from pathlib import Path
 from urllib.parse import urljoin
 
 from docutils import nodes
@@ -68,6 +70,35 @@ nbsphinx_epilog = """
 """
 notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or "master"
 
+# Keep links to sections published before the EDA headings were revised.
+NOTEBOOK_SECTION_ALIASES = {
+    "tutorials/criteo-uvet-data-analysis": {
+        "Explore-the-Criteo-UVET-bidding-experiment": "EDA-of-the-Criteo-UVET-bidding-experiment",
+        "Compare-value-and-spend-by-multiplier": "Count-won-impressions-and-compare-arm-totals",
+        "Select-a-multiplier-on-validation": "Select-fixed-multipliers-on-validation",
+        "Check-the-selected-multipliers-on-test": "Evaluate-both-fixed-choices-on-the-held-out-part",
+        "Results": "Reading-the-result",
+    },
+    "tutorials/gym-incentives-data-analysis": {
+        "Explore-the-gym-attendance-experiments": "EDA-of-the-gym-attendance-experiments",
+        "Compare-attendance-by-group": "Identify-the-participants-and-arms",
+        "Adjust-for-earlier-attendance": "A-baseline-adjusted-for-earlier-attendance",
+        "Results": "Reading-the-result",
+    },
+    "tutorials/lazada-vouchers-data-analysis": {
+        "Explore-the-Lazada-voucher-experiment": "EDA-of-the-Lazada-voucher-experiment",
+        "Compare-the-training-and-test-groups": "Voucher-exposure-and-response",
+        "Train-a-first-uplift-model": "Evaluate-a-two-model-ranking",
+        "Results": "Reading-the-result",
+    },
+    "tutorials/orange-churn-data-analysis": {
+        "Explore-the-Orange-Belgium-retention-campaign": "EDA-of-the-Orange-Belgium-retention-campaign",
+        "Compare-retention-by-group": "Measure-retention-in-the-randomized-groups",
+        "Compare-two-ways-to-prioritize-calls": "Compare-call-priorities-on-held-out-customers",
+        "Results": "Reading-the-result",
+    },
+}
+
 
 def configure_linked_notebook_reader(app, config):
     # Run after nbsphinx registers its suffixes. Otherwise nbsphinx-link adds
@@ -86,6 +117,8 @@ def notebook_images(doctree):
 def record_notebook_dependencies(app, doctree):
     if "nbsphinx-link-target" not in app.env.metadata[app.env.docname]:
         return
+    # The tutorial catalog sets the labels in each notebook's sidebar.
+    app.env.note_dependency("tutorials.rst")
     for _, asset in notebook_images(doctree):
         app.env.note_dependency(asset)
     # Sphinx 5 reuses docutils settings across .nblink files. Once Sphinx has
@@ -127,6 +160,34 @@ def resolve_notebook_links(app, doctree, docname):
         for image, asset in notebook_images(doctree):
             image["uri"] = relative_uri(app.builder.get_target_uri(docname), asset)
 
+        aliases = NOTEBOOK_SECTION_ALIASES.get(docname, {})
+        for section in doctree.findall(nodes.section):
+            for anchor in section["ids"][:]:
+                if anchor in aliases:
+                    section["ids"].append(aliases[anchor])
+
+
+def set_notebook_image_alt(app, doctree):
+    if "nbsphinx-link-target" not in app.env.metadata[app.env.docname]:
+        return
+
+    link_path = Path(app.env.doc2path(app.env.docname))
+    link = json.loads(link_path.read_text(encoding="utf-8"))
+    notebook_path = link_path.parent / link["path"]
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    descriptions = {}
+    for cell in notebook["cells"]:
+        for output in cell.get("outputs", []):
+            metadata = output.get("metadata", {})
+            if metadata.get("filename") and metadata.get("alt"):
+                descriptions[metadata["filename"]] = metadata["alt"]
+
+    # nbsphinx uses the saved output filename but does not pass through its alt text.
+    for image in doctree.findall(nodes.image):
+        filename = Path(image["uri"]).name
+        if filename in descriptions:
+            image.setdefault("alt", descriptions[filename])
+
 
 def set_tutorial_language(app, pagename, templatename, context, doctree):
     if not pagename.startswith("tutorials/"):
@@ -156,6 +217,7 @@ def setup(app):
     app.add_config_value("notebook_revision", "master", "html")
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
+    app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("html-page-context", set_tutorial_language)
     if "notfound.extension" in app.extensions:

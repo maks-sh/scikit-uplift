@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: >-
+  If scikit-uplift helps with your research, we'd love it if you cited our work.
+  Share your publication at https://github.com/maks-sh/scikit-uplift/issues/new
+  and we'll add it to our Hall of Fame. See CITATION.bib for the User Guide citation.
+type: software
+title: "scikit-uplift"
+authors:
+  - family-names: "Shevchenko"
+    given-names: "Maksim"
+  - name: "scikit-uplift contributors"
+url: "https://github.com/maks-sh/scikit-uplift"
+license: MIT

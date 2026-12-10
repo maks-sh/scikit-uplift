@@ -1,157 +1,54 @@
-.. _The overview of the basic approaches to solving the Uplift Modeling problem: https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb
-.. |Open In Colab1| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb
-.. |Open In Colab2| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb
-
-.. _Example of usage model from sklift.models in sklearn.pipeline: https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_EN.ipynb
-.. |Open In Colab3| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_EN.ipynb
-.. |Open In Colab4| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_RU.ipynb
-
-.. _Example of usage model from sklift.models in sklearn.model_selection: https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/uplift_model_selection_tutorial.ipynb
-.. |Open In Colab5| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/uplift_model_selection_tutorial.ipynb
-
-.. |Open In Colab6| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Lenta_dataset.ipynb
-
-.. _EDA of X5 dataset: https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_x5_dataset.ipynb
-.. |Open In Colab7| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_x5_dataset.ipynb
-
-.. _EDA of Criteo dataset: https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Criteo_dataset.ipynb
-.. |Open In Colab8| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Criteo_dataset.ipynb
-
-.. _EDA of Hillstrom dataset: https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Hillstrom_dataset.ipynb
-.. |Open In Colab9| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Hillstrom_dataset.ipynb
-
-.. _EDA of Megafon dataset: https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Megafon_dataset.ipynb
-.. |Open In Colab10| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Megafon_dataset.ipynb
-
-
-
-**********
 Tutorials
-**********
+=========
+
+Read the tutorials and their saved results on the
+`documentation website <https://www.uplift-modeling.com/en/latest/tutorials.html>`__.
+Each tutorial includes links to download the notebook and open it in Colab.
 
 Basic
-########
+-----
 
-It is better to start scikit-uplift from the basic tutorials.
+* **Compare uplift models on X5 RetailHero.** Train and compare uplift models
+  in a retail SMS campaign.
+  `English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__ ·
+  `Russian <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html>`__.
 
-`The overview of the basic approaches to solving the Uplift Modeling problem`_
-----------------------------------------------------------------------------------
+* **Build an uplift pipeline.** Combine preprocessing and an uplift model
+  with scikit-learn.
+  `English <https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline.html>`__ ·
+  `Russian <https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline-ru.html>`__.
 
-.. list-table::
-    :align: center
-    :widths: 12 15 10 8
+* `Compare uplift models with cross-validation <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html>`__.
+  Use uplift scorers for model selection in scikit-learn.
 
-    * - In English 🇬🇧
-      - |Open In Colab1|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__
-    * - In Russian 🇷🇺
-      - |Open In Colab2|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb>`__
+Model interpretation
+--------------------
 
-`Uplift modeling metrics`_
-----------------------------------------------------------------------------------
+* **Explain uplift predictions with SHAP.** Compare treatment and control
+  contributions to individual predictions.
+  `English <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-shap-values.html>`__ ·
+  `Russian <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-shap-values-ru.html>`__.
 
-.. list-table::
-    :align: center
-    :widths: 12 15 10 8
+Uplift metrics
+--------------
 
-    * - In English 🇬🇧
-      - |Open In Colab1|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/uplift_metrics_tutorial.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/uplift_metrics_tutorial.ipynb>`__
+* `Evaluate an uplift model: uplift@k, Qini and AUUC <https://www.uplift-modeling.com/en/latest/tutorials/uplift-metrics.html>`__.
+  Evaluate campaign targeting at a fixed contact budget and across audience sizes.
 
-`Example of usage model from sklift.models in sklearn.pipeline`_
-----------------------------------------------------------------------------------
-
-.. list-table::
-    :align: center
-    :widths: 12 15 10 8
-
-    * - In English 🇬🇧
-      - |Open In Colab3|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_EN.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_EN.ipynb>`__
-    * - In Russian 🇷🇺
-      - |Open In Colab4|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_RU.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_RU.ipynb>`__
-
-`Example of usage model from sklift.models in sklearn.model_selection`_
-----------------------------------------------------------------------------------
-
-.. list-table::
-    :align: center
-    :widths: 12 15 10 8
-
-    * - In English 🇬🇧
-      - |Open In Colab5|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/uplift_model_selection_tutorial.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/uplift_model_selection_tutorial.ipynb>`__
+* `Compare uplift models with Qini curves <https://www.uplift-modeling.com/en/latest/tutorials/compare-uplift-models-with-qini.html>`__.
+  Work through the advanced metrics tutorial and compare model rankings.
 
 Exploratory data analysis
-############################
+-------------------------
 
-The package contains various public datasets for uplift modeling.
-Below you find jupyter notebooks with EDA of these datasets and a simple baseline.
+Explore treatment assignment, outcomes and baseline models for the bundled datasets.
 
-.. list-table::
-    :align: center
-    :widths: 30 12 15 10 8
-
-    * - EDA of :ref:`Lenta dataset <Lenta>`
-      - In English 🇬🇧
-      - |Open In Colab6|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Lenta_dataset.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Lenta_dataset.ipynb>`__
-    * - EDA of :ref:`X5 dataset <X5>`
-      - In English 🇬🇧
-      - |Open In Colab7|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_x5_dataset.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_x5_dataset.ipynb>`__
-    * - EDA of :ref:`Criteo dataset <Criteo>`
-      - In English 🇬🇧
-      - |Open In Colab8|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Criteo_dataset.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Criteo_dataset.ipynb>`__
-    * - EDA of :ref:`Hillstrom dataset <Hillstrom>`
-      - In English 🇬🇧
-      - |Open In Colab9|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Hillstrom_dataset.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Hillstrom_dataset.ipynb>`__
-    * - EDA of :ref:`Megafon dataset <Megafon>`
-      - In English 🇬🇧
-      - |Open In Colab10|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Megafon_dataset.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Megafon_dataset.ipynb>`__
-    * - EDA of the Lazada voucher experiment
-      - In English 🇬🇧
-      - `Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__
-      - `nbviewer <https://nbviewer.org/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__
-      - `github <EDA_Lazada_dataset.ipynb>`__
-    * - EDA of the Orange Belgium retention campaign
-      - In English 🇬🇧
-      - `Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__
-      - `nbviewer <https://nbviewer.org/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__
-      - `github <EDA_Orange_dataset.ipynb>`__
-    * - EDA of the gym attendance experiments
-      - In English 🇬🇧
-      - `Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__
-      - `nbviewer <https://nbviewer.org/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__
-      - `github <EDA_Gym_dataset.ipynb>`__
-    * - EDA of the Criteo UVET bidding experiment
-      - In English 🇬🇧
-      - `Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__
-      - `nbviewer <https://nbviewer.org/github/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__
-      - `github <EDA_Criteo_UVET_dataset.ipynb>`__
+* `Criteo advertising dataset <https://www.uplift-modeling.com/en/latest/tutorials/criteo-uplift-data-analysis.html>`__.
+* `Hillstrom email campaign <https://www.uplift-modeling.com/en/latest/tutorials/hillstrom-email-data-analysis.html>`__.
+* `Lenta retail campaign <https://www.uplift-modeling.com/en/latest/tutorials/lenta-uplift-data-analysis.html>`__.
+* `MegaFon campaign <https://www.uplift-modeling.com/en/latest/tutorials/megafon-uplift-data-analysis.html>`__.
+* `X5 RetailHero data <https://www.uplift-modeling.com/en/latest/tutorials/x5-retailhero-data-analysis.html>`__.
+* `Lazada voucher experiment <https://www.uplift-modeling.com/en/latest/tutorials/lazada-vouchers-data-analysis.html>`__.
+* `Orange Belgium retention campaign <https://www.uplift-modeling.com/en/latest/tutorials/orange-churn-data-analysis.html>`__.
+* `Gym attendance experiments <https://www.uplift-modeling.com/en/latest/tutorials/gym-incentives-data-analysis.html>`__.
+* `Criteo UVET bidding experiment <https://www.uplift-modeling.com/en/latest/tutorials/criteo-uvet-data-analysis.html>`__.

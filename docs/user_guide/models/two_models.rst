@@ -84,25 +84,16 @@ References
 
 2️⃣ Zhao, Yan & Fang, Xiao & Simchi-Levi, David. (2017). Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66.
 
-Examples using ``sklift.models.TwoModels``
-============================================
+.. _examples-using-sklift-models-twomodels:
 
-.. |Open In Colab1| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb
-.. |Open In Colab2| image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb
+Examples
+========
 
-1. Compare uplift models on X5 RetailHero
+:doc:`Explain the difference between treatment and control predictions with SHAP </tutorials/uplift-model-shap-values>`.
 
-.. list-table::
-    :align: center
-    :widths: 12 15 10 8
+**Compare uplift models on X5 RetailHero**
 
-    * - :doc:`Read in English </tutorials/retailhero-uplift-models>`
-      - |Open In Colab1|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb>`__
-    * - :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`
-      - |Open In Colab2|
-      - `nbviewer <https://nbviewer.jupyter.org/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb>`__
-      - `github <https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb>`__
+Compare independent and dependent two-model estimators in a retail SMS campaign.
+
+:doc:`Read in English </tutorials/retailhero-uplift-models>` ·
+:doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`.

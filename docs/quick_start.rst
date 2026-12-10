@@ -1,15 +1,9 @@
-.. |Open In Colab1| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab1: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb
-
-.. |Open In Colab2| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab2: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero.ipynb
-
 ***********
 Quick Start
 ***********
 
-Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>` |Open In Colab1|_
-or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` |Open In Colab2|_ for a worked example.
+Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>`
+or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` for a worked example.
 
 Train and predict your uplift model
 ====================================

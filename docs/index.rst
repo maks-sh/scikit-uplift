@@ -1,9 +1,3 @@
-.. |Open In Colab3| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab3: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/pipeline_usage_EN.ipynb
-
-.. |Open In Colab4| image:: https://colab.research.google.com/assets/colab-badge.svg
-.. _Open In Colab4: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/uplift_model_selection_tutorial.ipynb
-
 .. |Contribs| image:: https://contrib.rocks/image?repo=maks-sh/scikit-uplift
    :target: https://github.com/maks-sh/scikit-uplift/graphs/contributors
    :alt: Contributors
@@ -51,16 +45,16 @@ or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cro
 
 **The package currently supports the following methods:**
 
-1. Solo Model (aka S-learner or Treatment Dummy, Treatment interaction) approach
-2. Class Transformation (aka Class Variable Transformation or Revert Label) approach
+1. :ref:`Solo Model <SoloModel>` (aka S-learner or Treatment Dummy, Treatment interaction) approach
+2. :ref:`Class Transformation <ClassTransformation>` (aka Class Variable Transformation or Revert Label) approach
 3. :ref:`Two models <TwoModels>`: a T-learner with two independent estimators (the vanilla method), or two dependent models using Dependent Data Representation.
 
 **And the following metrics:**
 
-1. Uplift@k
-2. Area Under Uplift Curve
-3. Area Under Qini Curve
-4. Weighted average uplift
+1. :ref:`Uplift@k <uplift-at-k>`
+2. :ref:`Area Under Uplift Curve <uplift-auc>`
+3. :ref:`Area Under Qini Curve <qini-auc>`
+4. :ref:`Weighted average uplift <weighted-average-uplift>`
 
 Uplift modeling can also help you choose who receives a retention offer or an
 app promotion. The User Guide explains :doc:`how to collect training data from
@@ -81,6 +75,39 @@ Project info
 * :doc:`Contributing guide <contributing>`
 * License: `MIT <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__
 
+.. _citation:
+
+Citation
+########
+
+If scikit-uplift or our User Guide helps with your research, we'd love it if
+you cited our work. Your citations help others discover the project and give
+credit to the people who build it.
+
+Share a link to your publication by
+`opening an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__
+or emailing `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__,
+and we'll add it to our :doc:`Hall of Fame <hall_of_fame>`!
+
+:download:`Download both BibTeX entries <../CITATION.bib>`.
+
+**scikit-uplift library**
+
+Please also mention the scikit-uplift version used in your experiments in the
+methods section of your work.
+For classic BibTeX styles, load the ``url`` or ``hyperref`` package in your LaTeX document.
+
+.. literalinclude:: ../CITATION.bib
+   :language: bibtex
+   :start-at: @misc{scikit-uplift,
+   :end-before: @misc{user-guide-for-uplift-modeling,
+
+**User Guide for uplift modeling and causal inference**
+
+.. literalinclude:: ../CITATION.bib
+   :language: bibtex
+   :start-at: @misc{user-guide-for-uplift-modeling,
+
 Community
 #############
 
@@ -98,7 +125,7 @@ If you have any questions, please contact us at team@uplift-modeling.com
 .. toctree::
    :hidden:
 
-   self
+   Overview <self>
 
 .. toctree::
    :maxdepth: 2

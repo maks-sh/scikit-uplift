@@ -52,6 +52,22 @@ feedback. A reviewer with write access can approve the PR. The repository
 owner can also choose to bypass the approval when merging a PR manually.
 The required CI checks apply in both cases.
 
+After the test workflow finishes, a separate workflow posts a compact coverage and
+test summary with a link to the full CI report. It updates the same PR comment on
+subsequent runs and labels the tested merge, head and base revisions. Reports must
+match GitHub's run-to-PR association and the PR revision at the publisher's final
+lookup; unverifiable runs (including fork runs with no PR association) are skipped.
+Report parsing uses a read-only job. A separate publisher revalidates the PR and
+bounded numeric summary before writing; it does not download reports or run PR
+code. Tests retain read-only permissions.
+
+The comment is a snapshot of the displayed revision. GitHub's comment API cannot
+make the write conditional on the PR revision: the PR can move after the final
+lookup, during the write or later. Missing or rejected newer reports leave the
+previous snapshot in place. Use the required CI checks to assess the current PR;
+the coverage comment is advisory.
+The comment workflow must be present on the default branch (`master`) to activate.
+
 ### Publishing a release
 
 The release tag sets the version in both distributions and in `sklift.__version__`.
@@ -94,6 +110,15 @@ guide stays on its previous release. A maintainer must reconcile the two histori
 resolve the divergence.
 
 Continue development on `dev` after the release.
+
+### Weekly PyPI compatibility
+
+The weekly matrix uses one selected version across Python 3.11–3.15. Each job
+first downloads a compatible wheel without installing it, then checks its current
+PyPI yank status and SHA-256 before installing that exact local file. A withdrawn,
+unavailable or mismatched wheel fails the job instead of selecting another release.
+Yanking after this final check cannot stop code already being installed or run;
+cancel active compatibility runs if a release must be withdrawn immediately.
 
 ### Styleguides
 

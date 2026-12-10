@@ -8,60 +8,95 @@
 * 🔨 something that previously didn’t work as documented – or according to reasonable expectations – should now work.
 * ❗️ you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
-## Unreleased
+## Version 0.7.1
+
+### [sklift.metrics](api/metrics/index.rst)
+
+* 🔨 Restore uplift and Qini metric imports and curve calculations with scikit-learn 1.10. [#275](https://github.com/maks-sh/scikit-uplift/pull/275).
+
+### [User Guide](user_guide/index.rst)
+
+* 📝 Add an illustrated guide to uplift@k, uplift by percentile, normalized AUUC, the Qini coefficient and weighted average uplift, with formulas, treatment/control requirements and links to the API. [#277](https://github.com/maks-sh/scikit-uplift/pull/277).
+
+### [Tutorials](tutorials.rst)
+
+* 💥 Add English and Russian SHAP tutorials for four uplift models, covering individual predictions, feature importance and treatment-minus-control contributions for `TwoModels`. [#279](https://github.com/maks-sh/scikit-uplift/pull/279).
+* 🔨 Add missing notebook setup cells and dependencies, use `%pip` for installation, and align the Lazada, Orange Belgium, Gym and Criteo UVET EDA tutorials with the existing examples while preserving published tutorial URLs and section links. [#278](https://github.com/maks-sh/scikit-uplift/pull/278).
+
+### Miscellaneous
+
+* 📝 Expand the [Hall of Fame](hall_of_fame.rst) with research, courses, talks and tools that use or cite scikit-uplift. [#270](https://github.com/maks-sh/scikit-uplift/pull/270), [#274](https://github.com/maks-sh/scikit-uplift/pull/274).
+* 📝 Add separate citations for the library and User Guide, with BibTeX entries on the documentation home page and in the README. [#272](https://github.com/maks-sh/scikit-uplift/pull/272), [#277](https://github.com/maks-sh/scikit-uplift/pull/277).
+* 📝 Improve documentation navigation and example links, including the Overview home link, and make release-history formatting consistent. [#271](https://github.com/maks-sh/scikit-uplift/pull/271), [#277](https://github.com/maks-sh/scikit-uplift/pull/277).
+* 📝 Check the latest stable PyPI wheel weekly on Python 3.11–3.15, verifying dependencies and running the full test suite shipped in the wheel in clean environments. [#276](https://github.com/maks-sh/scikit-uplift/pull/276).
+* 🔨 Restore PR coverage summaries with test counts, tested revisions and links to CI reports. [#281](https://github.com/maks-sh/scikit-uplift/pull/281).
 
 ## Version 0.7.0
 
-### Datasets
+### [sklift.datasets](api/datasets/index.rst)
 
-* 💥 Add `fetch_lazada` for the Lazada voucher experiment, with the original production-targeted training split and randomized test split. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
-* 💥 Add `fetch_orange` for the Orange Belgium retention-call experiment, with churn as the outcome. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
-* 💥 Add `fetch_gym` for two gym attendance experiments. The loader preserves the original treatment arms and visit counts; choose the experiment with `experiment=1` or `experiment=2`. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
-* 💥 Add `fetch_criteo_uvet` for Criteo's bid-multiplier experiment, with training, validation and test splits and a choice of value, spend or both outcomes. Use `part` to load one file instead of an entire split. The loader preserves the original bid multipliers and continuous outcomes; follow the dataset's evaluation protocol when comparing policies. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
-* 🔨 Dataset downloads now use temporary files so an interrupted download does not leave a partial file in the cache. The four new loaders download versioned assets from [scikit-uplift-data](https://github.com/maks-sh/scikit-uplift-data/releases) and verify SHA-256 checksums for both downloads and cached files. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 💥 Add [`fetch_lazada`](api/datasets/fetch_lazada.rst) for the Lazada voucher experiment, with production-targeted training and randomized test splits. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 💥 Add [`fetch_orange`](api/datasets/fetch_orange.rst) for the Orange Belgium retention-call experiment, with churn as the outcome. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 💥 Add [`fetch_gym`](api/datasets/fetch_gym.rst) for two gym attendance experiments (`experiment=1` or `experiment=2`), preserving treatment arms and visit counts. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 💥 Add [`fetch_criteo_uvet`](api/datasets/fetch_criteo_uvet.rst) for Criteo's bid-multiplier experiment, with train, validation and test splits, value and/or spend outcomes, and a `part` option for individual files. It preserves bid multipliers and continuous outcomes; follow the dataset protocol when comparing policies. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 🔨 Download datasets to temporary files to avoid incomplete cache entries. The four new loaders use versioned [scikit-uplift-data](https://github.com/maks-sh/scikit-uplift-data/releases) assets and verify SHA-256 checksums for downloaded and cached files. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
 
-### Metrics and plots
+### [sklift.metrics](api/metrics/index.rst)
 
-* ❗️ `weighted_average_uplift` now raises `ValueError` when any bin has no treatment or no control observations, for both `strategy="overall"` and `strategy="by_group"`. Use fewer bins so that both groups are represented in each bin. [#242](https://github.com/maks-sh/scikit-uplift/pull/242).
-* 🔨 `max_prof_uplift` now raises `ValueError` when `pos_outcome` is neither `0` nor `1`. [#247](https://github.com/maks-sh/scikit-uplift/pull/247).
-* 🔨 Uplift and Qini plots on shared axes now retain every model curve, draw identical random and perfect reference curves once, and preserve distinct reference curves when they differ. The `random` and `perfect` options are respected when adding more models. [#247](https://github.com/maks-sh/scikit-uplift/pull/247).
+* ❗️ [`weighted_average_uplift`](api/metrics/weighted_average_uplift.rst) raises `ValueError` if any bin lacks treatment or control observations, for both `strategy="overall"` and `strategy="by_group"`. Use fewer bins so every bin contains both groups. [#242](https://github.com/maks-sh/scikit-uplift/pull/242).
+* 🔨 [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) raises `ValueError` if `pos_outcome` is not `0` or `1`. [#247](https://github.com/maks-sh/scikit-uplift/pull/247).
 
-### Documentation and tutorials
+### [sklift.viz](api/viz/index.rst)
 
-* 💥 Read 16 Jupyter tutorials directly in the documentation, with saved results, notebook downloads and links to Colab at the documentation build's revision. [#243](https://github.com/maks-sh/scikit-uplift/pull/243).
-* 💥 Add exploratory notebooks for Lazada, Orange Belgium, Gym and Criteo UVET, covering treatment assignment, outcomes and evaluation choices. [#261](https://github.com/maks-sh/scikit-uplift/pull/261).
-* 📝 Add a guide comparing all nine datasets by experiment design, treatment, outcome, size and reuse terms, with links to loaders and worked examples. It explains which datasets support binary uplift ranking and Qini evaluation. [#263](https://github.com/maks-sh/scikit-uplift/pull/263).
-* 📝 Explain uplift metrics through a campaign with a fixed contact budget, and expand the guides to S-learners, T-learners, response models and look-alike models. Clarify the transformed outcome's interpretation as a conditional average treatment effect. [#244](https://github.com/maks-sh/scikit-uplift/pull/244), [#255](https://github.com/maks-sh/scikit-uplift/pull/255), [#256](https://github.com/maks-sh/scikit-uplift/pull/256), [#264](https://github.com/maks-sh/scikit-uplift/pull/264).
+* 🔨 [`plot_uplift_curve`](api/viz/plot_uplift_curve.rst) and [`plot_qini_curve`](api/viz/plot_qini_curve.rst) keep every model curve on shared axes, draw identical random and perfect references only once, and retain distinct references. They respect `random` and `perfect` when adding models. [#247](https://github.com/maks-sh/scikit-uplift/pull/247).
+
+### [User Guide](user_guide/index.rst)
+
+* 📝 Add a [guide to all nine datasets](user_guide/datasets/index.rst) covering experiment design, treatment, outcome, size and reuse terms, with links to loaders and examples and guidance on binary uplift ranking and Qini evaluation. [#263](https://github.com/maks-sh/scikit-uplift/pull/263).
+* 📝 Explain uplift metrics with a fixed campaign budget, expand the S-learner, T-learner, response-model and look-alike guides, and clarify how transformed outcomes relate to conditional average treatment effects. [#244](https://github.com/maks-sh/scikit-uplift/pull/244), [#255](https://github.com/maks-sh/scikit-uplift/pull/255), [#256](https://github.com/maks-sh/scikit-uplift/pull/256), [#264](https://github.com/maks-sh/scikit-uplift/pull/264).
+
+### [Tutorials](tutorials.rst)
+
+* 💥 Render 16 Jupyter tutorials with saved results, notebook downloads and Colab links at the documentation build's revision. [#243](https://github.com/maks-sh/scikit-uplift/pull/243).
+* 💥 Add exploratory notebooks for Lazada, Orange Belgium, Gym and Criteo UVET, covering treatment assignment, outcomes and evaluation. [#261](https://github.com/maks-sh/scikit-uplift/pull/261).
 * 📝 Expand the RetailHero campaign introduction and update the worked model comparison. [#258](https://github.com/maks-sh/scikit-uplift/pull/258).
-* 📝 Refresh the documentation home page and README, add a copyable installation command, open external documentation links in a new tab, fix navigation from nested 404 pages and reduce the size of two User Guide illustrations. [#245](https://github.com/maks-sh/scikit-uplift/pull/245), [#254](https://github.com/maks-sh/scikit-uplift/pull/254), [#260](https://github.com/maks-sh/scikit-uplift/pull/260), [#265](https://github.com/maks-sh/scikit-uplift/pull/265), [#267](https://github.com/maks-sh/scikit-uplift/pull/267).
+
+### Miscellaneous
+
+* 📝 Refresh the documentation home page and README, add a copyable install command, open external docs links in a new tab, fix nested 404 navigation and shrink two User Guide illustrations. [#245](https://github.com/maks-sh/scikit-uplift/pull/245), [#254](https://github.com/maks-sh/scikit-uplift/pull/254), [#260](https://github.com/maks-sh/scikit-uplift/pull/260), [#265](https://github.com/maks-sh/scikit-uplift/pull/265), [#267](https://github.com/maks-sh/scikit-uplift/pull/267).
 
 ## Version 0.6.0
 
-* ❗️ **Python 3.11 or newer is required.** If your project still uses an older Python version, keep scikit-uplift pinned to `0.5.1` until you upgrade Python. [#234](https://github.com/maks-sh/scikit-uplift/pull/234).
-* 📝 The package metadata now lists the MIT license. [#206](https://github.com/maks-sh/scikit-uplift/pull/206) by [@WilliamRoyNelson](https://github.com/WilliamRoyNelson).
+### [sklift.datasets](api/datasets/index.rst)
 
-### Datasets
+* 🔨 Download the Hillstrom, Lenta, MegaFon, Criteo and X5 RetailHero datasets from GitHub Releases. Both the full and 10% Criteo datasets are available. [`fetch_x5`](api/datasets/fetch_x5.rst) also accepts the original cached archives for offline reuse. [#235](https://github.com/maks-sh/scikit-uplift/pull/235).
 
-* 🔨 The Hillstrom, Lenta, MegaFon, Criteo and X5 RetailHero loaders now download data from GitHub Releases. Both the full and 10% Criteo datasets are available. `fetch_x5` also accepts the original cached archives, so you can reuse them offline. [#235](https://github.com/maks-sh/scikit-uplift/pull/235).
+### [sklift.models](api/models/index.rst)
 
-### Models
+* 🔨 [`ClassTransformationReg.fit`](api/models/ClassTransformationReg.rst) accepts lists and tuples for the target and treatment labels. [#227](https://github.com/maks-sh/scikit-uplift/pull/227) by [@ktz03](https://github.com/ktz03).
+* ❗️ [`ClassTransformationReg.fit`](api/models/ClassTransformationReg.rst) raises `ValueError` when pandas inputs have different row labels or a different row order. Align their indexes before fitting. Lists and NumPy arrays are matched by position. [#241](https://github.com/maks-sh/scikit-uplift/pull/241).
+* 🔨 [`SoloModel`](api/models/SoloModel.rst) and the dependent variants of [`TwoModels`](api/models/TwoModels.rst) handle pandas DataFrames with integer column names when they add a feature. [#230](https://github.com/maks-sh/scikit-uplift/pull/230).
+* 🔨 Scikit-learn pipelines recognize a fitted [`ClassTransformation`](api/models/ClassTransformation.rst) model. [#232](https://github.com/maks-sh/scikit-uplift/pull/232).
+* 🔨 Fix wildcard imports from `sklift.models`. [#211](https://github.com/maks-sh/scikit-uplift/pull/211) by [@MikeMACintosh](https://github.com/MikeMACintosh).
 
-* 🔨 `ClassTransformationReg.fit` now accepts lists and tuples for the target and treatment labels. [#227](https://github.com/maks-sh/scikit-uplift/pull/227) by [@ktz03](https://github.com/ktz03).
-* ❗️ `ClassTransformationReg.fit` raises `ValueError` when pandas inputs have different row labels or a different row order. Align their indexes before fitting. Lists and NumPy arrays are matched by position. [#241](https://github.com/maks-sh/scikit-uplift/pull/241).
-* 🔨 `SoloModel` and the dependent variants of `TwoModels` now handle pandas DataFrames with integer column names when they add a feature. [#230](https://github.com/maks-sh/scikit-uplift/pull/230).
-* 🔨 Scikit-learn pipelines now recognize a fitted `ClassTransformation` model. [#232](https://github.com/maks-sh/scikit-uplift/pull/232).
-* 🔨 Wildcard imports from `sklift.models` now work. [#211](https://github.com/maks-sh/scikit-uplift/pull/211) by [@MikeMACintosh](https://github.com/MikeMACintosh).
+### [sklift.metrics](api/metrics/index.rst)
 
-### Metrics and plots
+* 🔨 With `strategy="overall"`, [`uplift_at_k`](api/metrics/uplift_at_k.rst) raises `ValueError` when the top-k sample contains only one group. Use a larger `k` or choose `strategy="by_group"`. [#226](https://github.com/maks-sh/scikit-uplift/pull/226) by [@RiukaRin](https://github.com/RiukaRin).
+* 🔨 With `strategy="by_group"`, the error for an oversized `k` in [`uplift_at_k`](api/metrics/uplift_at_k.rst) reports the correct treatment group size. [#228](https://github.com/maks-sh/scikit-uplift/pull/228) by [@Ellie-q](https://github.com/Ellie-q).
+* 🔨 [`uplift_by_percentile(..., total=True)`](api/metrics/uplift_by_percentile.rst) returns scalar values in the total row. [#232](https://github.com/maks-sh/scikit-uplift/pull/232).
 
-* 🔨 With `strategy="overall"`, `uplift_at_k` now raises a `ValueError` when the top-k sample contains only one group. Use a larger `k` or choose `strategy="by_group"`. [#226](https://github.com/maks-sh/scikit-uplift/pull/226) by [@RiukaRin](https://github.com/RiukaRin).
-* 🔨 With `strategy="by_group"`, the error for an oversized `k` in `uplift_at_k` now reports the correct treatment group size. [#228](https://github.com/maks-sh/scikit-uplift/pull/228) by [@Ellie-q](https://github.com/Ellie-q).
-* 🔨 `uplift_by_percentile(..., total=True)` now returns scalar values in the total row. [#232](https://github.com/maks-sh/scikit-uplift/pull/232).
-* 🔨 You can import `sklift.viz` and use its plotting functions with scikit-learn versions that removed the private Matplotlib helper. [#214](https://github.com/maks-sh/scikit-uplift/pull/214) by [@RozeQz](https://github.com/RozeQz).
+### [sklift.viz](api/viz/index.rst)
 
-### Tutorials
+* 🔨 Allow importing `sklift.viz` and using its plotting functions with scikit-learn versions that removed the private Matplotlib helper. [#214](https://github.com/maks-sh/scikit-uplift/pull/214) by [@RozeQz](https://github.com/RozeQz).
 
-* 📝 The example notebooks now work with updated dependencies. In the advanced metrics tutorial, the two models now share one random line and one perfect curve on the Qini plot. [#236](https://github.com/maks-sh/scikit-uplift/pull/236).
+### [Tutorials](tutorials.rst)
+
+* 📝 Update the example notebooks for newer dependencies. In the advanced metrics tutorial, the two models share one random line and one perfect curve on the Qini plot. [#236](https://github.com/maks-sh/scikit-uplift/pull/236).
+
+### Miscellaneous
+
+* ❗️ Require **Python 3.11 or newer**. If your project still uses an older Python version, keep scikit-uplift pinned to `0.5.1` until you upgrade Python. [#234](https://github.com/maks-sh/scikit-uplift/pull/234).
+* 📝 Declare the MIT license in the package metadata. [#206](https://github.com/maks-sh/scikit-uplift/pull/206) by [@WilliamRoyNelson](https://github.com/WilliamRoyNelson).
 
 ## Version 0.5.1
 

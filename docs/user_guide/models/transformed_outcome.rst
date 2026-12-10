@@ -45,6 +45,8 @@ changes the purchase rate among customers with those features. See
     Each row of ``X``, ``y`` and ``treatment`` must describe the same observation.
     If two or more inputs are pandas objects, give them the same row labels in the same order.
 
+:doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`.
+
 References
 ==========
 

@@ -12,7 +12,7 @@ Basic
    :maxdepth: 1
 
    Compare uplift models on X5 RetailHero (English) <tutorials/retailhero-uplift-models>
-   tutorials/retailhero-uplift-models-ru
+   Compare uplift models on X5 RetailHero (Russian) <tutorials/retailhero-uplift-models-ru>
 
 .. _id2:
 
@@ -28,6 +28,15 @@ Basic
    :maxdepth: 1
 
    tutorials/uplift-model-cross-validation
+
+Model interpretation
+--------------------
+
+.. toctree::
+   :maxdepth: 1
+
+   SHAP values for uplift models in Python (English) <tutorials/uplift-model-shap-values>
+   SHAP values for uplift models in Python (Russian) <tutorials/uplift-model-shap-values-ru>
 
 .. _uplift-modeling-metrics:
 

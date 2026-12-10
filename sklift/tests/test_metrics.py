@@ -55,6 +55,21 @@ def test_uplift_curve(binary, test_x_actual, test_y_actual):
         assert x_actual.shape == y_actual.shape
 
 
+@pytest.mark.parametrize("curve, expected", [
+    (uplift_curve, [0, 2, 1.5, 0]),
+    (qini_curve, [0, 1, 0.5, 0]),
+])
+def test_curve_counts_at_tied_scores(curve, expected):
+    y_true = [1, 1, 0, 0]
+    uplift = [0.5, 0.75, 0.25, 0.75]
+    treatment = [0, 1, 1, 0]
+
+    x, y = curve(y_true, uplift, treatment)
+
+    np.testing.assert_array_equal(x, [0, 2, 3, 4])
+    np.testing.assert_allclose(y, expected)
+
+
 def test_uplift_curve_hard():
     with pytest.raises(Exception):
         y_true, uplift, treatment = make_predictions(binary=True)
