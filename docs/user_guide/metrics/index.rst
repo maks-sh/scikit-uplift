@@ -101,6 +101,19 @@ Inspect separate score bands when the contact budget is undecided. Sort the
 audience by predicted uplift and split it into bands; ten bands are deciles.
 The 10–20% band excludes the top 10%, unlike cumulative uplift@20%.
 
+.. figure:: ../../_static/images/user_guide/ug_uplift_by_percentile_en.png
+    :align: center
+    :width: 640px
+    :alt: Schematic percentile bands with positive uplift on the left and
+        negative uplift on the right; treatment response is green and control
+        response is yellow.
+
+    Red bars show uplift; green and yellow bars show treatment and control
+    response rates. The :doc:`customer types </user_guide/introduction/clients>`
+    illustrate an idealized ranking. They cannot be identified for individual
+    customers from a single observed outcome. English labels translated from
+    the original illustration in our metrics article.
+
 Compare response rates and group sizes within each band. Positive differences
 favor treatment; negative differences favor control, but sampling noise can
 affect either. For independent binary observations in band :math:`b`, the
@@ -185,6 +198,18 @@ The Qini coefficient uses the same area normalization described above:
 subtract the random reference area, then divide by the perfect reference area
 above random. It also needs a nonzero denominator. Its values describe ranking
 quality, rather than a response-rate difference or a number of purchases.
+
+.. figure:: ../../_static/images/user_guide/ug_qini_coefficient.png
+    :align: center
+    :width: 600px
+    :alt: Qini diagram with a blue model curve, red perfect curve, black random
+        baseline and normalized coefficient S1 divided by S2.
+
+    Original illustration from our metrics article. Blue is the model, red is
+    the perfect reference and black is random targeting. :math:`S_1` is the
+    area between the model and random curves. :math:`S_2` is the entire area
+    between the perfect and random curves, including the part covered by
+    :math:`S_1`. Their ratio is the normalized Qini coefficient.
 
 Keep the perfect-reference definition fixed when comparing scores. For a
 fixed campaign budget, also inspect :ref:`uplift@k <uplift-at-k>`.
