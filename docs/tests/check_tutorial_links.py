@@ -28,8 +28,22 @@ def check_local_links(article, page):
             assert html.find(id=fragment) or html.find("a", attrs={"name": fragment}), (page, url.geturl())
 
 
+def check_shap_sidebar(site):
+    labels = {
+        site / "tutorials/uplift-model-shap-values.html": "SHAP values for uplift models in Python (English)",
+        site / "tutorials/uplift-model-shap-values-ru.html": "SHAP values for uplift models in Python (Russian)",
+    }
+    for page in (site / "tutorials.html", *labels):
+        sidebar = read_html(page).select_one(".wy-menu-vertical")
+        for target, label in labels.items():
+            href = "#" if target == page else Path(os.path.relpath(target, page.parent)).as_posix()
+            link = sidebar.find("a", href=href)
+            assert link and link.get_text(strip=True) == label, (page, href)
+
+
 def check_tutorials(site, revision, base_url):
     site = site.resolve()
+    check_shap_sidebar(site)
     published_fragments = {
         "tutorials.html": ("id1", "id2", "id3", "uplift-modeling-metrics"),
         "tutorials/criteo-uvet-data-analysis.html": (
@@ -67,6 +81,7 @@ def check_tutorials(site, revision, base_url):
     translations = {
         "RetailHero_EN": "RetailHero", "RetailHero": "RetailHero_EN",
         "pipeline_usage_EN": "pipeline_usage_RU", "pipeline_usage_RU": "pipeline_usage_EN",
+        "uplift_shap_EN": "uplift_shap_RU", "uplift_shap_RU": "uplift_shap_EN",
     }
     colab = "https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/"
     github = "https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/"
@@ -97,7 +112,7 @@ def check_tutorials(site, revision, base_url):
             badge = doc.select_one('a > img[src$="/colab-badge.svg"]')
             assert badge and badge.parent["href"] == url, page
 
-        language = "ru" if source.stem in ("RetailHero", "pipeline_usage_RU") else "en"
+        language = "ru" if source.stem == "RetailHero" or source.stem.endswith("_RU") else "en"
         assert html.html["lang"] == language, page
         alternates = html.head.select('link[rel~="alternate"][hreflang]')
         expected_alternates = []

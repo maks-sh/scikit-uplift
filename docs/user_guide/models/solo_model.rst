@@ -49,6 +49,8 @@ References
 Examples using ``sklift.models.SoloModel``
 ============================================
 
+:doc:`Explain a SoloModel uplift prediction with SHAP </tutorials/uplift-model-shap-values>`.
+
 .. |Open In Colab1| image:: https://colab.research.google.com/assets/colab-badge.svg
    :target: https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/notebooks/RetailHero_EN.ipynb
 .. |Open In Colab2| image:: https://colab.research.google.com/assets/colab-badge.svg
