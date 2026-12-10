@@ -51,8 +51,8 @@ or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cro
 
 **The package currently supports the following methods:**
 
-1. Solo Model (aka S-learner or Treatment Dummy, Treatment interaction) approach
-2. Class Transformation (aka Class Variable Transformation or Revert Label) approach
+1. :ref:`Solo Model <SoloModel>` (aka S-learner or Treatment Dummy, Treatment interaction) approach
+2. :ref:`Class Transformation <ClassTransformation>` (aka Class Variable Transformation or Revert Label) approach
 3. :ref:`Two models <TwoModels>`: a T-learner with two independent estimators (the vanilla method), or two dependent models using Dependent Data Representation.
 
 **And the following metrics:**
