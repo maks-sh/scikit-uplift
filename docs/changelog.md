@@ -16,7 +16,7 @@
 
 * 💥 Add [`fetch_lazada`](api/datasets/fetch_lazada.rst) for the Lazada voucher experiment, with production-targeted training and randomized test splits. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
 * 💥 Add [`fetch_orange`](api/datasets/fetch_orange.rst) for the Orange Belgium retention-call experiment, with churn as the outcome. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
-* 💥 Add [`fetch_gym`](api/datasets/fetch_gym.rst) for two gym attendance experiments (`experiment=1` or `experiment=2)), preserving treatment arms and visit counts. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
+* 💥 Add [`fetch_gym`](api/datasets/fetch_gym.rst) for two gym attendance experiments (`experiment=1` or `experiment=2`), preserving treatment arms and visit counts. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
 * 💥 Add [`fetch_criteo_uvet`](api/datasets/fetch_criteo_uvet.rst) for Criteo's bid-multiplier experiment, with train, validation and test splits, value and/or spend outcomes, and a `part` option for individual files. It preserves bid multipliers and continuous outcomes; follow the dataset protocol when comparing policies. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
 * 🔨 Download datasets to temporary files to avoid incomplete cache entries. The four new loaders use versioned [scikit-uplift-data](https://github.com/maks-sh/scikit-uplift-data/releases) assets and verify SHA-256 checksums for downloaded and cached files. [#259](https://github.com/maks-sh/scikit-uplift/pull/259).
 
