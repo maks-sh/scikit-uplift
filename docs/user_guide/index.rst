@@ -40,15 +40,13 @@ Credits
 Citations
 ----------
 
-If you find this User Guide useful for your research, please consider citing:
+If you use this guide's explanations or methodological discussion in your
+research, please cite:
 
-.. code:: latex
+.. literalinclude:: ../../CITATION.bib
+   :language: bibtex
+   :start-at: @misc{user-guide-for-uplift-modeling,
 
-    @misc{user-guide-for-uplift-modeling,
-      author = {Maksim Shevchenko and Irina Elisova},
-      title = {User Guide for uplift modeling and causal inference},
-      year = {2020},
-      publisher = {GitHub},
-      journal = {GitHub repository},
-      howpublished = {\url{https://www.uplift-modeling.com/en/latest/user_guide/index.html}}
-    }
+If you also use the scikit-uplift library, you can cite it separately. See the
+:doc:`citation guide <../citation>` for the library entry and a download of both
+BibTeX entries.
