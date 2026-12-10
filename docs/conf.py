@@ -86,6 +86,8 @@ def notebook_images(doctree):
 def record_notebook_dependencies(app, doctree):
     if "nbsphinx-link-target" not in app.env.metadata[app.env.docname]:
         return
+    # The tutorial catalog sets the labels in each notebook's sidebar.
+    app.env.note_dependency("tutorials.rst")
     for _, asset in notebook_images(doctree):
         app.env.note_dependency(asset)
     # Sphinx 5 reuses docutils settings across .nblink files. Once Sphinx has

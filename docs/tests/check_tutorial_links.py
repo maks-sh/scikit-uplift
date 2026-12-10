@@ -28,8 +28,22 @@ def check_local_links(article, page):
             assert html.find(id=fragment) or html.find("a", attrs={"name": fragment}), (page, url.geturl())
 
 
+def check_shap_sidebar(site):
+    labels = {
+        site / "tutorials/uplift-model-shap-values.html": "SHAP values for uplift models in Python (English)",
+        site / "tutorials/uplift-model-shap-values-ru.html": "SHAP values for uplift models in Python (Russian)",
+    }
+    for page in (site / "tutorials.html", *labels):
+        sidebar = read_html(page).select_one(".wy-menu-vertical")
+        for target, label in labels.items():
+            href = "#" if target == page else Path(os.path.relpath(target, page.parent)).as_posix()
+            link = sidebar.find("a", href=href)
+            assert link and link.get_text(strip=True) == label, (page, href)
+
+
 def check_tutorials(site, revision, base_url):
     site = site.resolve()
+    check_shap_sidebar(site)
     catalog = read_html(site / "tutorials.html").select_one('[role="main"]')
     for anchor in ("id1", "id2", "id3", "uplift-modeling-metrics"):
         assert catalog.find(id=anchor), f"Missing tutorials.html#{anchor}"
