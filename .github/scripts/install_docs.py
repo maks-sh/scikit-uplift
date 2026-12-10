@@ -12,7 +12,7 @@ VERSION_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 PYPI_URL = "https://pypi.org/pypi/scikit-uplift/json"
 PRETEND_VERSION = "SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SCIKIT_UPLIFT"
 DOCS_FILES = {
-    "Readme.rst", "CITATION.cff", ".readthedocs.yml", ".github/CONTRIBUTING.md",
+    "Readme.rst", "CITATION.bib", "CITATION.cff", ".readthedocs.yml", ".github/CONTRIBUTING.md",
     ".github/workflows/PyPi_upload.yml", ".github/workflows/ci-test.yml",
     ".github/scripts/install_docs.py", ".github/scripts/test_install_docs.py",
 }

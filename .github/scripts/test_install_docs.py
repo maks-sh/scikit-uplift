@@ -124,6 +124,11 @@ class DocumentationTests(unittest.TestCase):
         self.docs_commit()
         self.assertEqual(self.version(), "0.7.0")
 
+    def test_citation_bibliography_keeps_the_published_version(self):
+        self.write("CITATION.bib", "@software{scikit-uplift, title={scikit-uplift}}\n")
+        self.commit()
+        self.assertEqual(self.version(), "0.7.0")
+
     def test_the_docs_installation_tools_are_allowed_for_the_first_update(self):
         for name in docs.DOCS_FILES:
             self.write(name, "documentation tools\n")
