@@ -1,3 +1,5 @@
+import math
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import auc
@@ -5,6 +7,44 @@ from sklearn.utils.validation import check_consistent_length
 from sklearn.metrics import make_scorer
 
 from ..utils import check_is_binary
+
+
+def _scalar_close(a, b, rtol=1e-12, atol=1e-12):
+    """Same rule as ``np.isclose(a, b, rtol, atol)`` for two Python floats, without NumPy call overhead."""
+    if a == b:
+        return True
+    if not (math.isfinite(a) and math.isfinite(b)):
+        return False
+    return abs(a - b) <= atol + rtol * abs(b)
+
+
+def _distinct_value_indices(sorted_scores):
+    """Indices where a sorted score differs from the next one, ignoring float noise.
+
+    Scores are tied only if each is close to the first score of its group, so a chain of
+    near-equal neighbours cannot grow a group wider than the tolerance.
+    """
+    scores = np.asarray(sorted_scores, dtype=np.float64)
+
+    if scores.size < 2:
+        return np.array([], dtype=np.intp)
+
+    def close(a, b):
+        return np.isclose(a, b, rtol=1e-12, atol=1e-12)
+
+    ends = np.r_[np.flatnonzero(~close(scores[1:], scores[:-1])), scores.size - 1]
+    starts = np.r_[0, ends[:-1] + 1]
+    splits = []
+    values = scores.tolist()
+    for k in np.flatnonzero(~close(scores[starts], scores[ends])):
+        anchor = int(starts[k])
+        anchor_value = values[anchor]
+        for i in range(anchor + 1, int(ends[k]) + 1):
+            if not _scalar_close(anchor_value, values[i]):
+                splits.append(i - 1)
+                anchor = i
+                anchor_value = values[i]
+    return np.union1d(ends, np.array(splits, dtype=np.intp))[:-1].astype(np.intp)
 
 
 def make_uplift_scorer(metric_name, treatment, **kwargs):
@@ -107,7 +147,7 @@ def uplift_curve(y_true, uplift, treatment):
     y_true_ctrl[treatment == 1] = 0
     y_true_trmnt[treatment == 0] = 0
 
-    distinct_value_indices = np.where(np.diff(uplift))[0]
+    distinct_value_indices = _distinct_value_indices(uplift)
     threshold_indices = np.r_[distinct_value_indices, uplift.size - 1]
 
     num_trmnt = np.cumsum(treatment, dtype=np.float64)[threshold_indices]
@@ -252,7 +292,7 @@ def qini_curve(y_true, uplift, treatment):
     y_true_ctrl[treatment == 1] = 0
     y_true_trmnt[treatment == 0] = 0
 
-    distinct_value_indices = np.where(np.diff(uplift))[0]
+    distinct_value_indices = _distinct_value_indices(uplift)
     threshold_indices = np.r_[distinct_value_indices, uplift.size - 1]
 
     num_trmnt = np.cumsum(treatment, dtype=np.float64)[threshold_indices]
