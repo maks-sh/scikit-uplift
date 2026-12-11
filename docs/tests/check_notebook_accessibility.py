@@ -75,6 +75,8 @@ def check(site, revision, baseline=None):
             totals["html_images_with_alt"] += 1
         if baseline:
             old = read_html(baseline / "tutorials" / page.name).select_one('[role="main"]')
+            saved_image_urls = {i["src"] for i in old.find_all("img") if i["src"].startswith("../_images/")}
+            assert saved_image_urls <= {i["src"] for i in article.find_all("img")}, page
             for section in old.select("div.section[id], section[id]"):
                 assert article.find(id=section["id"]), (page, section["id"])
                 totals["preserved_section_anchors"] += 1

@@ -56,7 +56,7 @@ Clean `Sphinx -E -a -W` passed. The existing tutorial-link checker passed, as di
 - 67 content images have descriptive HTML alt text: 61 saved figures and 6 diagrams.
 - The checker requires each saved figure's actual description to occur in HTML;
   a filename fallback does not pass. The existing hook now handles SVG suffixes.
-- All 133 baseline section anchors remain. Downloaded notebooks match source bytes.
+- All 133 baseline section anchors and all 61 saved-figure URLs remain. Downloaded notebooks match source bytes.
 - Internal links, image files, canonical URLs and the three reciprocal language
   pairs passed. Generated pages contain no `noindex` meta directive.
 - All 225 original saved outputs retain their contents; only descriptive figure
