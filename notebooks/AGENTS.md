@@ -7,18 +7,24 @@ with the docs, add the wrapper to the [Sphinx catalog](../docs/tutorials.rst) an
 
 ## Choose the package for the example
 
-- **Before release**, give readers a setup that installs the candidate containing the new API.
-  Build the wheel from the revision under test with `python -m build --wheel`. In a fresh kernel
-  outside the checkout, install that exact wheel by path with `%pip` before importing `sklift`.
-  In Colab, upload the wheel first. Keep any other notebook dependencies in the setup cell.
-- **For a published example**, set the package's lower bound to the first release containing
-  all the APIs used. The [Gym EDA](EDA_Gym_dataset.ipynb) uses `%pip install "scikit-uplift>=0.7.0"`
-  because `fetch_gym` first shipped in that release.
-- When checking an existing published setup against a candidate that satisfies its lower bound,
-  start the kernel with `PIP_CONSTRAINT` pointing to a file containing
-  `scikit-uplift @ <absolute file URI of the candidate wheel>`. This keeps the setup cell runnable
-  unchanged. After setup, check the installed distribution's `direct_url.json` against the wheel's
-  SHA-256 and confirm `sklift` imports from the kernel's environment.
+Keep the reader's setup cell in the tracked notebook. Set the minimum `scikit-uplift` version
+to the first published or planned release containing every API the example uses. Include the other
+notebook dependencies. The [Gym EDA](EDA_Gym_dataset.ipynb) uses `scikit-uplift>=0.7.0` for `fetch_gym`.
+
+Before release, build a wheel from the candidate SHA and run all cells in a fresh kernel outside
+the checkout. Choose the setup according to the wheel's version.
+
+- If it satisfies the notebook's lower bound, set `PIP_CONSTRAINT` before starting the kernel.
+  Point it at a file containing `scikit-uplift @ <absolute file URI of the candidate wheel>`.
+  Run the tracked setup cell unchanged.
+- If a development wheel is below the planned minimum, run a disposable copy of the notebook.
+  In that copy's setup cell replace only the scikit-uplift requirement with the exact wheel path.
+  Keep the remaining dependencies and cells intact. In Colab, upload the wheel to the test session.
+  Save only reader-facing results back to the source. Keep its published install command intact
+  and discard any setup output containing local paths.
+
+After setup, check that the installed distribution's `direct_url.json` records the candidate
+wheel's SHA-256 and that `sklift` imports from the kernel's environment.
 
 ## Verify the tutorial
 

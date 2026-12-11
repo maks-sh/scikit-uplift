@@ -21,6 +21,8 @@ Keep repository instructions out of Sphinx's published pages and search index.
 
 With Pandoc on PATH, run these commands from the repository root. Use the same build revision
 and canonical URL for Sphinx and the tutorial checker, as in [CI](../.github/workflows/ci-test.yml).
+For notebook review, use a clean worktree at the tested commit so that new notebooks and edited
+outputs are in that revision. A build with uncommitted changes is useful for a local preview.
 
 ```sh
 python -m pip install . -r docs/requirements.txt
@@ -32,3 +34,9 @@ python docs/tests/check_tutorial_links.py "$html_dir" "$READTHEDOCS_GIT_COMMIT_H
 ```
 
 Open the affected HTML and follow the links a reader would use from the guide or tutorial catalog.
+
+For each changed notebook, compare the downloaded file with the blob at the build SHA
+(`git show "${READTHEDOCS_GIT_COMMIT_HASH}:notebooks/<filename>.ipynb"`). Once that revision is
+available on GitHub, follow **Open in Colab** from the rendered page and check that it opens the
+tested notebook. For a local-only commit, report the live Colab check as pending. The tutorial
+checker verifies the URL and compares the download to the working copy.

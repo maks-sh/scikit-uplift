@@ -17,7 +17,9 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    and run the tutorial link checker. Give the reviewer a preview or an archive of the complete HTML
    directory with `index.html` as its entry point. List the changelog and affected Guide, API and
    tutorial pages. Ask the reviewer to follow the changed navigation and inspect figures, formulas,
-   tables and notebook downloads as applicable. Record what was reviewed and resolve findings before merge.
+   tables and notebook downloads as applicable. For changed tutorials, confirm the
+   [reader's setup cell](../../notebooks/AGENTS.md#choose-the-package-for-the-example) uses a PyPI
+   requirement with the intended lower bound. Record what was reviewed and resolve findings before merge.
 
 ## Tag the verified master commit
 
