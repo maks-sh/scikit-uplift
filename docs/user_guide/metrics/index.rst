@@ -44,6 +44,9 @@ predictions for customers whose outcomes were not used to fit the model.
    * - :ref:`Uplift by percentile <uplift-by-percentile>`
      - Treatment effects in separate score bands
      - Difference in response rates
+   * - :ref:`Uplift calibration <uplift-calibration>`
+     - Agreement between mean predictions and observed effects in shared bands
+     - Difference in response rates
    * - :ref:`Area Under Uplift Curve <uplift-auc>`
      - Ranking quality across audience sizes, using an uplift curve
      - Normalized area
@@ -133,6 +136,121 @@ confidence interval.
     In sklift, use :func:`.uplift_by_percentile` with ``bins`` and ``std=True``.
     :func:`.plot_uplift_by_percentile` plots the bands. ``total=True`` in the
     table reports full-audience uplift, rather than a sum of band uplifts.
+
+.. _uplift-calibration:
+
+Compare predicted and observed uplift
+-------------------------------------
+
+Use :func:`.uplift_calibration_by_percentile` when the *size* of a predicted
+effect matters, as well as its rank. Qini evaluates a ranking: a model can rank
+customers well while systematically overstating or understating their effects.
+This calibration table compares mean predictions with observed effects in the
+same holdout bands. Agreement is a diagnostic at the band level, not proof of
+individual treatment effects.
+
+Supply three one-dimensional arrays in the same row order: binary outcomes
+``y_true``, finite real predictions ``uplift`` in probability-difference units,
+and binary ``treatment`` labels (1 treated, 0 control). Use predictions on an
+out-of-sample randomized holdout, with a fixed model and bin count chosen
+without tuning on holdout outcomes. The difference of means assumes the same
+assignment probability across participants; that probability need not be 50%.
+Realized treatment/control sizes may differ. This is not a ready-made estimator
+for observational data with confounding or varying assignment probabilities.
+
+The function sorts the pooled audience by decreasing prediction and creates
+**at most** ``bins`` non-overlapping rank bands. For each ``k = 1, ..., bins - 1``,
+the nominal boundary is the pooled rank ``ceil(k * n / bins)``. If that rank is
+inside an equal-score block, the boundary moves to the end of the block: all
+participants with that score stay on the higher-score side. Duplicate
+boundaries and a boundary at the end of the audience are discarded. This
+rule uses only predictions, never assignment or outcomes, and is independent
+of input row order. Treatment and control are **never split into their own
+quantiles**. Both table columns use exactly the same participants in each band:
+
+.. math::
+
+    \widehat\Delta_{\mathrm{pred},b}
+        = \frac{1}{N_b}\sum_{i\in b}\widehat\tau_i,
+    \qquad
+    \widehat\Delta_{\mathrm{obs},b}
+        = \overline y_{T,b} - \overline y_{C,b}.
+
+``predicted_uplift`` averages predictions over everyone in the band, including
+both arms; it is not an unweighted average of two arm-specific prediction
+means. ``observed_uplift`` is the treated outcome mean minus the control outcome
+mean. For example, 0.03 means **3 percentage points**, not a 3% relative increase.
+Counts ``n_treatment`` and ``n_control`` show how much evidence supports each
+comparison. Bin 1 contains the highest scores. Without ties, band sizes differ
+by at most one: five bins give approximately 20% each, rather than cumulative
+prefixes. With large tie blocks, sizes may differ substantially and there can
+be fewer than five bands. Read the returned counts rather than assuming equal
+percentile widths.
+
+Equal scores are never split, even if a block spans several nominal boundaries.
+For example, 13 identical top scores in a 20-person holdout with ``bins=5``
+occupy one 13-person band: the target boundaries at ranks 4, 8 and 12 all move
+to rank 13. Constant predictions produce exactly one full-audience band, so the
+overall observed effect remains estimable when both arms are present, including
+when rows are sorted with all control participants first. A constant model
+provides no ranking information; the one-row comparison only checks its mean
+prediction against the full-holdout effect.
+
+If a band has no treated or no control participants, ``observed_uplift`` is
+``NaN``, not zero. The prediction and both counts are still returned. Exclude
+such bands from comparisons or use fewer bins; never replace their effect with
+zero. Even when both arms are present, small groups give noisy estimates.
+This function returns no standard errors or confidence intervals. The simple
+binary standard error described above is a plug-in approximation; it can be
+misleading with tiny arms or response rates of zero or one, and does not
+account for fitting or selecting a model. The plot below has no error bars.
+
+A reproducible synthetic holdout
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+This example downloads no data and fits no model to holdout outcomes. A fixed
+score rule deliberately shrinks the effect by a factor of 0.6, then rounds to
+two decimal places to produce ties. Treatment is assigned independently with
+probability 0.5 and outcomes are binary. The resulting bands keep equal scores
+together, so their sizes differ. This lets us compare a useful coarse ranking
+with an incorrect predicted scale.
+
+.. literalinclude:: ../../_examples/uplift_calibration.py
+    :language: python
+    :start-at: import matplotlib
+
+Output (probability differences):
+
+.. literalinclude:: ../../_examples/uplift_calibration.txt
+    :language: text
+
+.. figure:: ../../_static/images/user_guide/ug_uplift_calibration.png
+    :align: center
+    :width: 600px
+    :alt: Mean predictions and observed holdout effects across five shared rank
+        bands; observed effects have a larger magnitude than the predictions.
+
+    Predictions understate the observed effect sizes on this realization.
+    Sampling noise also contributes to the gaps; agreement in a single plot
+    does not establish calibration for every individual or future population.
+
+A rank correlation between the two columns, if used, should include only
+valid bands and requires nonconstant values in both columns. It measures rank
+agreement, not effect-size calibration: rescaling predictions by a positive
+constant can leave correlation unchanged. It is also **not** Model Stability
+Rank Correlation (MSRC) as defined by Michel et al., section 4.2.3 of
+`Validation of Net Models <https://link.springer.com/chapter/10.1007/978-3-030-22625-1_4>`_.
+That stability comparison uses effects in corresponding training/validation
+segments. A full MSRC API needs both samples and an explicit segment-alignment
+protocol and is left for separate work. This function compares predictions and
+outcomes within one holdout and introduces no metric named MSRC.
+
+See the :doc:`calibration API </api/metrics/uplift_calibration_by_percentile>`
+for the exact input and return contract. Existing
+:func:`.uplift_by_percentile`, :func:`.response_rate_by_percentile` and
+:func:`.plot_uplift_by_percentile` retain their behavior and binary-outcome
+requirements. Their legacy rank splits can divide tied scores; the calibration
+function keeps each tied block intact.
 
 .. _uplift-auc:
 
