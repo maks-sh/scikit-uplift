@@ -1,0 +1,89 @@
+# Maintainer release guide
+
+Maintainers prepare the changelog on `dev` using the [changelog rules](../CONTRIBUTING.md#writing-a-changelog-entry).
+Open a PR into `master` from `dev` or from the release branch agreed for this version.
+Use the canonical project, `maks-sh/scikit-uplift`, for release operations. In a fork checkout, `origin` belongs to the fork.
+
+## Review the release candidate
+
+Use a clean worktree at the release PR's final **head SHA**. Match `git rev-parse HEAD` to the head
+shown by GitHub. Complete both checks before merging. If the head changes, repeat them on the new SHA.
+
+1. Follow the [local candidate wheel checks](verify-wheel.md). Build wheel and sdist into an empty
+   `dist/`, run Twine, and install that exact wheel with its test extra in a fresh environment outside
+   the checkout. Run `pip check` and the full shipped `pytest --pyargs sklift.tests` suite with the
+   guide's dataset policy. Record the candidate SHA, wheel filename, test results and skips on the PR.
+2. [Build HTML locally](../../docs/AGENTS.md#check-the-built-site) at the same SHA with Sphinx `-W`
+   and run the tutorial link checker. Give the reviewer a preview or an archive of the complete HTML
+   directory with `index.html` as its entry point. List the changelog and affected Guide, API and
+   tutorial pages. Ask the reviewer to follow the changed navigation and inspect figures, formulas,
+   tables and notebook downloads as applicable. For changed tutorials, confirm the
+   [reader's setup cell](../../notebooks/AGENTS.md#choose-the-package-for-the-example) uses a PyPI
+   requirement with the intended lower bound. Record what was reviewed and resolve findings before merge.
+
+## Tag the verified master commit
+
+After merge, take the full **resulting commit SHA** from the merged PR. Wait for the
+[push CI on `master`](../workflows/ci-test.yml) to pass on that exact SHA. If the merge changed
+the candidate's tree, repeat the wheel and HTML checks on the resulting tree before tagging.
+A merge into `master` leaves publication pending until a version tag is pushed.
+
+Only with explicit authorization, set `merged_sha` to that verified full SHA and `release_tag` to
+the approved `vMAJOR.MINOR.PATCH`. Run this block in the same shell. The first line selects
+HTTPS for the fetch and push. To use SSH, replace that line with
+`project_url=git@github.com:maks-sh/scikit-uplift.git` before running the block.
+
+```sh
+project_url=https://github.com/maks-sh/scikit-uplift.git
+git fetch --no-tags "$project_url" refs/heads/master &&
+    test "$(git rev-parse FETCH_HEAD)" = "${merged_sha:?set the merged PR SHA}" &&
+    printf '%s\n' "${release_tag:?set the authorized tag}" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' &&
+    git tag -a "$release_tag" "$merged_sha" -m "Release ${release_tag#v}" &&
+    tag_object=$(git rev-parse "refs/tags/$release_tag") &&
+    test "$(git rev-parse "${tag_object}^{commit}")" = "$merged_sha" &&
+    git push "$project_url" "${tag_object}:refs/tags/${release_tag}"
+```
+
+Stop on failure. If `master` has moved, reconcile the intended release with the maintainer.
+If the tag already exists, inspect its target and the existing release run before taking further action.
+
+## Verify publication and documentation
+
+The [tag workflow](../workflows/PyPi_upload.yml) checks that the commit belongs to the history of
+`master`, runs package CI, and rebuilds wheel and sdist from the tagged source. The tag supplies the
+version for both distributions and `sklift.__version__`. Actions publishes the checked artifacts via
+OIDC. The [PyPI Trusted Publisher](https://pypi.org/manage/project/scikit-uplift/settings/publishing/)
+must name owner `maks-sh`, repository `scikit-uplift`, workflow `PyPi_upload.yml` and environment `pypi`.
+
+After upload, follow the [published-wheel checks](verify-wheel.md) for that exact PyPI version.
+The [weekly matrix](../workflows/weekly-pypi.yml) independently selects the latest stable version
+with a non-yanked file. If a selected wheel is withdrawn, cancel any active runs that must stop.
+
+After a successful upload, Actions advances `docs-release` for [Read the Docs](https://www.uplift-modeling.com/en/latest/)
+only when its tip carries a release tag, the new version is higher and the new commit descends
+from that tip. Older or equal versions leave the site on its current release. If another release
+moves the branch during the push, rerun the failed documentation job. If the histories diverge,
+reconcile them on `master` and publish a new release from that history.
+
+## Sync master back into dev
+
+After successful PyPI publication, open a PR with **base `dev` and head `master`**, even if the
+release came from a release branch. Wait for the required checks. Choose **Create a merge commit**
+to retain the published commit in `dev`. The current linear-history protection on `dev` requires
+the owner or an administrator exempt from that protection to complete this merge. The required CI
+checks still apply. If the merge method is unavailable to you, hand the PR to the owner.
+
+After the PR merges, set `release_tag` to the exact published tag. Fetch both references from the
+canonical project and check that the tagged commit is an ancestor of the fetched `dev` tip.
+The first line selects HTTPS. To use SSH for both fetches, replace that line with
+`project_url=git@github.com:maks-sh/scikit-uplift.git` before running the block.
+
+```sh
+project_url=https://github.com/maks-sh/scikit-uplift.git
+git fetch --no-tags "$project_url" "refs/tags/${release_tag:?set the published tag}:refs/tags/${release_tag}" &&
+    git fetch --no-tags "$project_url" refs/heads/dev &&
+    git merge-base --is-ancestor "refs/tags/${release_tag}^{commit}" FETCH_HEAD
+```
+
+A successful block exits with status 0. If the ancestry check returns 1, inspect the PR's base,
+head and merge method before marking the release complete.

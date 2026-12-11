@@ -1,0 +1,42 @@
+# Documentation
+
+Choose the page by the reader's question.
+
+- **How do I call it?** Add or update the page under [api](api/) for the public symbol. Use
+  the existing autodoc directive and include new pages in the corresponding index's toctree.
+- **When should I use it?** Update the relevant [User Guide](user_guide/index.rst) chapter for a
+  new capability or change in interpretation. Extend a section when it answers the same question.
+  Give a new method its own page and toctree entry when its assumptions or interpretation need
+  a separate explanation. Show the inputs and explain what the result means for the user's
+  decision. Link the API entry and the worked notebook from the guide.
+  See the [model chapters](user_guide/models/index.rst) and the [metric selection guide](user_guide/metrics/index.rst).
+- **How do I use it end to end?** Link to a worked [tutorial](tutorials.rst). For changes to a
+  notebook or its rendered page, also read the [notebook guide](../notebooks/AGENTS.md).
+
+Preserve published page paths, section anchors and download links when editing the navigation.
+For release changes, describe the user-visible effect in [the changelog](changelog.md).
+Keep repository instructions out of Sphinx's published pages and search index.
+
+## Check the built site
+
+With Pandoc on PATH, run these commands from the repository root. Use the same build revision
+and canonical URL for Sphinx and the tutorial checker, as in [CI](../.github/workflows/ci-test.yml).
+For notebook review, use a clean worktree at the tested commit so that new notebooks and edited
+outputs are in that revision. A build with uncommitted changes is useful for a local preview.
+
+```sh
+python -m pip install . -r docs/requirements.txt
+export READTHEDOCS_GIT_COMMIT_HASH="$(git rev-parse HEAD)"
+export READTHEDOCS_CANONICAL_URL="https://docs.example.org/en/test-version/"
+html_dir="$(mktemp -d)"
+python -m sphinx -W -b html docs "$html_dir"
+python docs/tests/check_tutorial_links.py "$html_dir" "$READTHEDOCS_GIT_COMMIT_HASH"
+```
+
+Open the affected HTML and follow the links a reader would use from the guide or tutorial catalog.
+
+For each changed notebook, compare the downloaded file with the blob at the build SHA
+(`git show "${READTHEDOCS_GIT_COMMIT_HASH}:notebooks/<filename>.ipynb"`). Once that revision is
+available on GitHub, follow **Open in Colab** from the rendered page and check that it opens the
+tested notebook. For a local-only commit, report the live Colab check as pending. The tutorial
+checker verifies the URL and compares the download to the working copy.
