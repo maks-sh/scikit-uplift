@@ -169,6 +169,21 @@ not reveal any customer's unobserved outcome. When the denominator is nonzero,
 area. A negative score means less area than the random reference. If the
 perfect and random reference areas coincide, the normalized score is undefined.
 
+The perfect AUUC reference maximizes trapezoidal area, including rankings with
+tied scores. It puts treated responders and control nonresponders first, then
+compares the two orders of the remaining categories: treated nonresponders
+and control responders. Each category forms a tied score group. The order
+with the larger area is used; equal areas retain the historical order.
+
+Earlier versions chose that order from category counts alone, which could
+underestimate the reference area and produce normalized AUUC above 1. The
+corrected reference can change both AUUC values and the plotted perfect curve.
+Recompute historical model comparisons with the same library version. With a
+positive denominator the normalized score is at most 1, up to floating-point
+rounding; negative scores remain possible. This correction does not change
+the Qini reference or define a score for a zero denominator. Qini and AUUC
+scale prefix response-rate differences differently and need separate references.
+
 .. hint::
     In sklift, the normalized area corresponds to :func:`.uplift_auc_score`.
     The curve values are available through :func:`.uplift_curve`.
