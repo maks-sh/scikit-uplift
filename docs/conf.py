@@ -186,10 +186,14 @@ def set_notebook_image_alt(app, doctree):
     for image in doctree.findall(nodes.image):
         filename = Path(image["uri"]).name
         if filename in descriptions:
-            image.setdefault("alt", descriptions[filename])
+            image["alt"] = descriptions[filename]
 
 
 def set_tutorial_language(app, pagename, templatename, context, doctree):
+    catalog = json.loads((Path(__file__).parent / "notebook_catalog.json").read_text(encoding="utf-8"))
+    entry = catalog.get(pagename.removeprefix("tutorials/"))
+    if entry:
+        context["notebook_description"] = entry["description"]
     if not pagename.startswith("tutorials/"):
         return
     english = pagename.removesuffix("-ru")
