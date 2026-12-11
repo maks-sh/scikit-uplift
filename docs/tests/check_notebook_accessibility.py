@@ -19,6 +19,10 @@ from check_tutorial_links import read_html, check_local_links
 def check(site, revision, baseline=None):
     docs = Path(__file__).resolve().parents[1]
     descriptions_by_page = json.loads((docs / "notebook_descriptions.json").read_text())
+    image_aliases = json.loads((docs / "notebook_image_aliases.json").read_text())
+    image_dir = site / "_images"
+    for old_name, current_name in image_aliases.items():
+        assert (image_dir / old_name).read_bytes() == (image_dir / current_name).read_bytes(), old_name
     sources = set((docs.parent / "notebooks").glob("*.ipynb"))
     linked_sources = set()
     totals = Counter()
@@ -76,7 +80,12 @@ def check(site, revision, baseline=None):
         if baseline:
             old = read_html(baseline / "tutorials" / page.name).select_one('[role="main"]')
             saved_image_urls = {i["src"] for i in old.find_all("img") if i["src"].startswith("../_images/")}
-            assert saved_image_urls <= {i["src"] for i in article.find_all("img")}, page
+            rendered_urls = {i["src"] for i in article.find_all("img")}
+            for url in saved_image_urls:
+                name = Path(url).name
+                expected = "../_images/" + image_aliases.get(name, name)
+                assert expected in rendered_urls, (page, url)
+                totals["preserved_figure_urls"] += 1
             for section in old.select("div.section[id], section[id]"):
                 assert article.find(id=section["id"]), (page, section["id"])
                 totals["preserved_section_anchors"] += 1

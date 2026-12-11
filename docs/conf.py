@@ -2,6 +2,7 @@ import os
 import sys
 import datetime
 import json
+from shutil import copyfile
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -70,32 +71,35 @@ nbsphinx_epilog = """
 """
 notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or "master"
 
-# Keep links to sections published before the EDA headings were revised.
+# Keep links to sections published under earlier notebook headings.
 NOTEBOOK_SECTION_ALIASES = {
+    "tutorials/compare-uplift-models-with-qini": {
+        "Try-different-values-of-k": ("Uplift@k-for-ClassTransformation", "Uplift@k-for-TwoModels"),
+    },
     "tutorials/criteo-uvet-data-analysis": {
-        "Explore-the-Criteo-UVET-bidding-experiment": "EDA-of-the-Criteo-UVET-bidding-experiment",
-        "Compare-value-and-spend-by-multiplier": "Count-won-impressions-and-compare-arm-totals",
-        "Select-a-multiplier-on-validation": "Select-fixed-multipliers-on-validation",
-        "Check-the-selected-multipliers-on-test": "Evaluate-both-fixed-choices-on-the-held-out-part",
-        "Results": "Reading-the-result",
+        "Explore-the-Criteo-UVET-bidding-experiment": ("EDA-of-the-Criteo-UVET-bidding-experiment",),
+        "Compare-value-and-spend-by-multiplier": ("Count-won-impressions-and-compare-arm-totals",),
+        "Select-a-multiplier-on-validation": ("Select-fixed-multipliers-on-validation",),
+        "Check-the-selected-multipliers-on-test": ("Evaluate-both-fixed-choices-on-the-held-out-part",),
+        "Results": ("Reading-the-result",),
     },
     "tutorials/gym-incentives-data-analysis": {
-        "Explore-the-gym-attendance-experiments": "EDA-of-the-gym-attendance-experiments",
-        "Compare-attendance-by-group": "Identify-the-participants-and-arms",
-        "Adjust-for-earlier-attendance": "A-baseline-adjusted-for-earlier-attendance",
-        "Results": "Reading-the-result",
+        "Explore-the-gym-attendance-experiments": ("EDA-of-the-gym-attendance-experiments",),
+        "Compare-attendance-by-group": ("Identify-the-participants-and-arms",),
+        "Adjust-for-earlier-attendance": ("A-baseline-adjusted-for-earlier-attendance",),
+        "Results": ("Reading-the-result",),
     },
     "tutorials/lazada-vouchers-data-analysis": {
-        "Explore-the-Lazada-voucher-experiment": "EDA-of-the-Lazada-voucher-experiment",
-        "Compare-the-training-and-test-groups": "Voucher-exposure-and-response",
-        "Train-a-first-uplift-model": "Evaluate-a-two-model-ranking",
-        "Results": "Reading-the-result",
+        "Explore-the-Lazada-voucher-experiment": ("EDA-of-the-Lazada-voucher-experiment",),
+        "Compare-the-training-and-test-groups": ("Voucher-exposure-and-response",),
+        "Train-a-first-uplift-model": ("Evaluate-a-two-model-ranking",),
+        "Results": ("Reading-the-result",),
     },
     "tutorials/orange-churn-data-analysis": {
-        "Explore-the-Orange-Belgium-retention-campaign": "EDA-of-the-Orange-Belgium-retention-campaign",
-        "Compare-retention-by-group": "Measure-retention-in-the-randomized-groups",
-        "Compare-two-ways-to-prioritize-calls": "Compare-call-priorities-on-held-out-customers",
-        "Results": "Reading-the-result",
+        "Explore-the-Orange-Belgium-retention-campaign": ("EDA-of-the-Orange-Belgium-retention-campaign",),
+        "Compare-retention-by-group": ("Measure-retention-in-the-randomized-groups",),
+        "Compare-two-ways-to-prioritize-calls": ("Compare-call-priorities-on-held-out-customers",),
+        "Results": ("Reading-the-result",),
     },
 }
 
@@ -174,7 +178,19 @@ def resolve_notebook_links(app, doctree, docname):
         for section in doctree.findall(nodes.section):
             for anchor in section["ids"][:]:
                 if anchor in aliases:
-                    section["ids"].append(aliases[anchor])
+                    section["ids"].extend(aliases[anchor])
+
+
+def copy_notebook_image_aliases(app, exception):
+    """Keep published figure URLs when two notebook plots become one."""
+    if exception is not None or app.builder.format != "html":
+        return
+    image_dir = Path(app.outdir) / app.builder.imagedir
+    aliases = json.loads((Path(app.confdir) / "notebook_image_aliases.json").read_text(encoding="utf-8"))
+    for old_name, current_name in aliases.items():
+        current = image_dir / current_name
+        if current.is_file():  # A partial build may omit this notebook.
+            copyfile(current, image_dir / old_name)
 
 
 def set_notebook_image_alt(app, doctree):
@@ -241,6 +257,7 @@ def setup(app):
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("html-page-context", set_tutorial_language)
+    app.connect("build-finished", copy_notebook_image_aliases)
     if "notfound.extension" in app.extensions:
         app.connect("doctree-resolved", resolve_404_links)
 
