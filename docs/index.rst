@@ -95,10 +95,11 @@ and we'll add it to our :doc:`Hall of Fame <hall_of_fame>`!
 
 Please also mention the scikit-uplift version used in your experiments in the
 methods section of your work.
+For classic BibTeX styles, load the ``url`` or ``hyperref`` package in your LaTeX document.
 
 .. literalinclude:: ../CITATION.bib
    :language: bibtex
-   :start-at: @software{scikit-uplift,
+   :start-at: @misc{scikit-uplift,
    :end-before: @misc{user-guide-for-uplift-modeling,
 
 **User Guide for uplift modeling and causal inference**

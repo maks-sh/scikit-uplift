@@ -73,7 +73,35 @@ jobs:
           python --version
           python -m venv wheel-smoke
           source wheel-smoke/bin/activate
-          python -m pip install --only-binary=scikit-uplift "scikit-uplift[test]==$SKLIFT_VERSION"
+          python -m pip download --no-deps --only-binary=:all: --dest wheelhouse "scikit-uplift==$SKLIFT_VERSION"
+          python - <<'CHECK_WHEEL'
+          import hashlib
+          import json
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+
+          wheels = list(Path("wheelhouse").glob("*.whl"))
+          if len(wheels) != 1:
+              raise SystemExit("Expected exactly one downloaded scikit-uplift wheel")
+          wheel = wheels[0]
+          version = quote(os.environ["SKLIFT_VERSION"], safe="")
+          request = Request(f"https://pypi.org/pypi/scikit-uplift/{version}/json",
+                            headers={"Cache-Control": "no-cache"})
+          with urlopen(request, timeout=30) as response:
+              files = json.load(response)["urls"]
+          matches = [file for file in files if file["filename"] == wheel.name
+                     and file["packagetype"] == "bdist_wheel"]
+          if len(matches) != 1 or matches[0].get("yanked") is not False:
+              raise SystemExit("The downloaded wheel is withdrawn or unavailable on PyPI; refusing installation")
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          if digest != matches[0].get("digests", {}).get("sha256"):
+              raise SystemExit("The downloaded wheel does not match its PyPI SHA-256")
+          subprocess.run([sys.executable, "-m", "pip", "install", f"{wheel.resolve()}[test]"], check=True)
+          CHECK_WHEEL
           python -m pip list
           python -m pip check
           python -I - <<'PY'
