@@ -1,150 +1,83 @@
 # Contributing to scikit-uplift
 
-First off, thanks for taking the time to contribute! 🙌👍🎉
-
-All development is done on GitHub: https://github.com/maks-sh/scikit-uplift.
+Open contributor pull requests against `dev` in [maks-sh/scikit-uplift](https://github.com/maks-sh/scikit-uplift).
+Maintainers handle release PRs into `master` and publication to PyPI.
 
 ## Submitting a bug report or a feature request
 
-We use GitHub issues to track all bugs and feature requests.
-Feel free to open an issue if you have found a bug or wish to see a feature implemented at https://github.com/maks-sh/scikit-uplift/issues.
+Use [GitHub Issues](https://github.com/maks-sh/scikit-uplift/issues). For a bug, include a small
+example, the package version, and the expected and observed behavior.
 
 ## Contributing code
 
 ### How to contribute
 
-The code in the master branch should meet the current release. 
-So, please make a pull request to the ``dev`` branch.
+Fork the project and clone your fork, replacing `YOUR-USERNAME` with your GitHub username.
+In this checkout, `origin` points to your fork and `upstream` to the project.
 
-1. Fork the [project repository](https://github.com/maks-sh/scikit-uplift).
-2. Clone your fork of the scikit-uplift repo from your GitHub account to your local disk:
-    ``` bash
-    $ git clone https://github.com/YourName/scikit-uplift
-    $ cd scikit-uplift
-    ```
-3. Add the upstream remote. This saves a reference to the main scikit-uplift repository, which you can use to keep your repository synchronized with the latest changes:
-    ``` bash
-    $ git remote add upstream https://github.com/maks-sh/scikit-uplift.git
-    ```
-4. Synchronize your ``dev`` branch with the upstream ``dev`` branch:
-    ``` bash
-    $ git checkout dev
-    $ git pull upstream dev
-    ```
-5. Create a feature branch to hold your development changes:
-    ``` bash
-    $ git checkout -b feature/my_new_feature
-    ```
-    and start making changes. Always use a feature branch. It’s a good practice.
-6. Develop the feature on your feature branch on your computer, using Git to do the version control. When you’re done editing, add changed files using ``git add .`` and then ``git commit``
-Then push the changes to your GitHub account with:
+```sh
+git clone https://github.com/YOUR-USERNAME/scikit-uplift.git
+cd scikit-uplift
+git remote add upstream https://github.com/maks-sh/scikit-uplift.git
+git fetch upstream dev && git switch --no-track -c feature/my-change upstream/dev
+```
 
-    ``` bash
-    $ git push -u origin feature/my_new_feature
-    ```
-7. Create a pull request from your fork into ``dev`` branch.
+Use a descriptive branch name. Before opening the PR, check the parts of the project you changed.
+
+- For a fix, add a regression test that exercises the failing behavior and update affected examples.
+- For a new public model, metric or dataset, include a public API test and reference entry,
+  a User Guide section or page, and a runnable example in a new or existing notebook. Link the
+  guide to the API and tutorial. For a dataset, include an exploratory data analysis (EDA) using the public loader.
+  Exercise scikit-learn pipelines for new models, parameter search for tunable models and cross-validation
+  for metrics intended for model selection. See the [library](../sklift/AGENTS.md),
+  [dataset](../sklift/datasets/AGENTS.md) and [notebook](../notebooks/AGENTS.md) guides.
+- In a fresh Python environment, reproduce the checkout tests with `python -m pip install . -r test_requirements.txt`
+  and `python -m pytest`. For changes to documentation or notebooks, follow the
+  [HTML build and tutorial checks](../docs/AGENTS.md#check-the-built-site) and open the affected pages.
+
+Stage the files for your change, commit, and push your topic branch to your fork
+(`git push -u origin feature/my-change` in the example). Open the PR with base `maks-sh/scikit-uplift:dev`.
+Describe the behavior change, link the issue if applicable, record what you tested, and include a
+[release note](#writing-a-changelog-entry) for user-visible changes.
 
 ### Merging pull requests
 
-Pull requests into `dev` and `master` must pass the tests, documentation build,
-and distribution checks. CodeRabbit automatically reviews changes and leaves
-feedback. A reviewer with write access can approve the PR. The repository
-owner can also choose to bypass the approval when merging a PR manually.
-The required CI checks apply in both cases.
+On every PR into `dev` or `master`, GitHub requires **Run pytest**, **Build documentation** and
+**Build and check distributions**. CodeRabbit supplies review feedback. A reviewer with write
+access can approve the PR. The owner can bypass the approval requirement when merging manually.
+The three CI checks still apply.
 
-After the test workflow finishes, a separate workflow posts a compact coverage and
-test summary with a link to the full CI report. It updates the same PR comment on
-subsequent runs and labels the tested merge, head and base revisions. Reports must
-match GitHub's run-to-PR association and the PR revision at the publisher's final
-lookup; unverifiable runs (including fork runs with no PR association) are skipped.
-Report parsing uses a read-only job. A separate publisher revalidates the PR and
-bounded numeric summary before writing; it does not download reports or run PR
-code. Tests retain read-only permissions.
+The [coverage comment](workflows/coverage-comment.yml) identifies the tested merge, head and base
+revisions. It may show an older run or be absent, including for fork runs that GitHub cannot match
+to the PR. Use the required checks on the current revision to judge merge readiness.
 
-The comment is a snapshot of the displayed revision. GitHub's comment API cannot
-make the write conditional on the PR revision: the PR can move after the final
-lookup, during the write or later. Missing or rejected newer reports leave the
-previous snapshot in place. Use the required CI checks to assess the current PR;
-the coverage comment is advisory.
-The comment workflow must be present on the default branch (`master`) to activate.
+## Writing a changelog entry
 
-### Publishing a release
+For a user-visible change, write one sentence under **Release note** in the
+[PR template](pull_request_template.md). Name the affected API or workflow and say what a user
+can now do or what behavior changed. For a breaking change or deprecation, say who is affected
+and how to adapt their code. Omit the release note section for internal changes with no user impact.
 
-The release tag sets the version in both distributions and in `sklift.__version__`.
-Before the first release, a PyPI project owner must add a GitHub Trusted Publisher in
-[scikit-uplift's publishing settings](https://pypi.org/manage/project/scikit-uplift/settings/publishing/).
-Use owner `maks-sh`, repository `scikit-uplift`, workflow filename `PyPi_upload.yml`
-and environment `pypi`. The publishing job authenticates using GitHub OIDC.
+When preparing a release on `dev`, the maintainer compares the previous published tag with the
+candidate and checks the release notes of the included PRs. Add `## Version X.Y.Z` immediately
+below the [changelog legend](../docs/changelog.md#legend-for-changelogs). Group related changes
+under the affected module, User Guide, Tutorials or Miscellaneous. Start each bullet with the
+symbol from the legend, link its PRs, and link an API or guide page when it helps readers use the change.
+Keep earlier versions and their links intact.
 
-Merge release changes into `dev`, including the entry in `docs/changelog.md`.
-Open a pull request into `master` from `dev` or from the release branch agreed for this release.
-Once it is merged, fetch the release commit and compare its SHA with the merged pull request.
+## Styleguides
 
-```bash
-git fetch origin master
-release_commit=$(git rev-parse origin/master)
-echo "$release_commit"
-```
+### Python
 
-Wait for CI to pass on that SHA. Then tag that commit and push the tag.
-For example, for version `0.6.0`, run in the same shell:
+Follow PEP 8 and use Google-style docstrings for public functions and classes.
 
-```bash
-release_tag=v0.6.0
-git tag -a "$release_tag" "$release_commit" -m "Release ${release_tag#v}"
-git push origin "refs/tags/$release_tag"
-```
+### Git Commit Messages
 
-A `vMAJOR.MINOR.PATCH` tag starts the test suite, documentation build, and package build.
-Once the checks pass, GitHub Actions uploads the checked wheel and source distribution to PyPI.
-Pull requests changing the packaging or release workflow also build and check the distributions.
+Write an imperative, present-tense subject of at most 72 characters. Put issue and PR references in the body.
 
-Read the Docs builds [the public guide](https://www.uplift-modeling.com/en/latest/)
-from `docs-release`. After a successful PyPI upload, the workflow advances this branch
-when the release has a higher version and its tagged commit descends from the current
-`docs-release` commit. Merging into `master` alone leaves the guide on the previous release.
+## Publishing a release
 
-If another release updates the branch during the push, rerun the failed job so it can
-check the latest version. If the tagged commit and `docs-release` have diverged, the
-guide stays on its previous release. A maintainer must reconcile the two histories on
-`master` and publish a new release from that history. Retrying the original tag cannot
-resolve the divergence.
-
-#### Sync master back into dev
-
-After successful PyPI publication, open a pull request with **base `dev`** and **head `master`**,
-including when a release branch was used for the PR into `master`. Choose **Create a merge commit**.
-Squash and rebase merges can copy the changes without preserving the tagged commit in the history of `dev`.
-
-After the PR merges, set `release_tag` to the exact tag just published, then run:
-
-```bash
-git fetch origin refs/heads/dev:refs/remotes/origin/dev "refs/tags/${release_tag:?}:refs/tags/${release_tag}"
-git merge-base --is-ancestor "refs/tags/${release_tag}^{commit}" origin/dev
-```
-
-The ancestry check exits silently with status 0 when `dev` contains the tagged commit.
-Status 1 means the commit is still missing. Check the merged PR and its merge method before
-marking the release complete.
-
-### Weekly PyPI compatibility
-
-The weekly matrix uses one selected version across Python 3.11–3.15. Each job
-first downloads a compatible wheel without installing it, then checks its current
-PyPI yank status and SHA-256 before installing that exact local file. A withdrawn,
-unavailable or mismatched wheel fails the job instead of selecting another release.
-Yanking after this final check cannot stop code already being installed or run;
-cancel active compatibility runs if a release must be withdrawn immediately.
-
-### Styleguides
-
-#### Python
-
-We follow the PEP8 style guide for Python. Docstrings follow google style.
-
-#### Git Commit Messages
-
-* Use the present tense ("Add feature" not "Added feature")
-* Use the imperative mood ("Move cursor to..." not "Moves cursor to...")
-* Limit the first line to 72 characters or less
-* Reference issues and pull requests liberally after the first line
+Maintainers follow the [release guide](guides/release.md). Before merging a release PR into
+`master`, rebuild and test the wheel from its final head SHA. Build the HTML locally from that
+same revision with Sphinx warnings treated as errors, check tutorial links, and give the reviewer
+the rendered site and a list of changed pages to inspect. Repeat these checks when the candidate changes.

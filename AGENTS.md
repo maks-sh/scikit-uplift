@@ -1,7 +1,8 @@
 # Working on scikit-uplift
 
-Start ordinary work from a freshly fetched `origin/dev`. Use a local task branch in a separate
-worktree and leave the owner's checkout and other worktrees alone. Keep changes within the request.
+Start ordinary work from a fresh fetch of the project's `dev` branch (`upstream/dev` in a fork).
+Use a local task branch in a separate worktree. Leave the owner's checkout and other worktrees
+alone and keep changes within the request.
 Pushes, pull requests, merges, tags, releases, workflow dispatches, settings changes and external
 comments require an explicit request. Keep private data, credentials and machine paths out of commits.
 
@@ -18,12 +19,14 @@ Commands in these guides assume the repository root unless they specify another 
 
 | Task | Read |
 | --- | --- |
+| Open a contributor PR into `dev` or write its release note | [Contributing](.github/CONTRIBUTING.md#how-to-contribute) and [changelog rules](.github/CONTRIBUTING.md#writing-a-changelog-entry) |
 | Add or change a model, metric or plot | [Library](sklift/AGENTS.md) and [documentation](docs/AGENTS.md) |
 | Add or change a dataset loader | [Library](sklift/AGENTS.md), [dataset loaders](sklift/datasets/AGENTS.md) and [documentation](docs/AGENTS.md) |
 | Edit the User Guide, API reference or Sphinx build | [Documentation](docs/AGENTS.md) |
 | Add or change a tutorial | [Notebooks](notebooks/AGENTS.md) and [documentation](docs/AGENTS.md) |
 | Change packaging or CI | [CI and distribution checks](.github/AGENTS.md#which-check-to-use) |
-| Prepare a release or sync `dev` after publication | [Release sequence](.github/AGENTS.md#release-sequence) and [Publishing a release](.github/CONTRIBUTING.md#publishing-a-release) |
+| Review a release PR into `master` | [Maintainer release guide](.github/guides/release.md#review-the-release-candidate) and [wheel checks](.github/guides/verify-wheel.md) |
+| Publish or bring `master` back into `dev` | [Tag the verified commit](.github/guides/release.md#tag-the-verified-master-commit) and [sync after publication](.github/guides/release.md#sync-master-back-into-dev) |
 
 ## What belongs in the change
 
@@ -37,6 +40,3 @@ fit a model, call a metric or interpret a result, update the affected guide and 
 
 For a bug fix, cover the failing case and correct any affected examples or promises in the docs.
 Choose checks that exercise the changed behavior. Report the commands you ran and any gaps.
-
-Ordinary PRs target `dev`. Release preparation includes the changelog and a PR into `master`.
-Publication begins with an explicitly authorized version tag after CI passes on the final commit.

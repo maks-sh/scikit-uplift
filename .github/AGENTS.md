@@ -1,7 +1,7 @@
 # CI, packages and releases
 
-Use [CONTRIBUTING.md](CONTRIBUTING.md) and the workflow YAML for current procedures,
-job conditions, Python versions and schedules.
+Use the [contributor guide](CONTRIBUTING.md) for PRs into `dev`. The workflow YAML defines job conditions,
+Python versions and schedules.
 
 ## Which check to use
 
@@ -21,18 +21,12 @@ job conditions, Python versions and schedules.
 
 ## Release sequence
 
-1. Collect release changes and the [changelog entry](../docs/changelog.md) on `dev`.
-   Open a PR from `dev`, or a release branch confirmed for this release, into `master`.
-2. After merge, fetch `origin/master`, match its SHA to the merged PR and wait for CI to pass
-   on that exact commit.
-3. With explicit authorization, create and push the `vMAJOR.MINOR.PATCH` tag on that SHA.
-   Pushing the tag starts publication. Merging into `master` alone does not publish.
-4. Actions checks that the tagged commit is on the history of `master`, rebuilds the wheel and
-   sdist from the tag, runs package CI and publishes the checked artifacts to PyPI via OIDC.
-   Verify the exact published version with the [wheel verification guide](guides/verify-wheel.md).
-5. After publication, Actions advances `docs-release` for Read the Docs only if the new version
-   is higher and its commit descends from the release tag currently at the tip of `docs-release`.
-   If histories diverge, reconcile them on `master` and publish a new release.
-6. After PyPI publication, open a PR from `master` into `dev` and choose **Create a merge commit**
-   to preserve the tagged commit in the history of `dev`. After merge, fetch `origin/dev` and
-   [verify that it contains the release tag](CONTRIBUTING.md#sync-master-back-into-dev).
+Use the [maintainer release guide](guides/release.md) for the candidate wheel and HTML review,
+tagging the verified `master` commit, checking the published package and syncing `master` into `dev`.
+
+## Coverage reports
+
+Keep the report parser read-only. The publisher rechecks GitHub's run-to-PR association, PR
+revision and bounded numeric summary before updating the same comment. It must never run PR code
+or download the reports. The revision can change during or after the write. A missing or rejected
+report leaves the previous snapshot in place. The comment workflow runs from the default branch.
