@@ -1,42 +1,30 @@
 # Notebook editing
 
-Use the existing `.nblink` page as the published destination. Keep notebook paths,
-page names and existing heading anchors stable. A language pair shares the example
-and its assumptions; translate the explanation rather than copying English prose.
+Keep existing notebook paths, `.nblink` destinations and heading anchors.
+Use one H1, a concrete question, notebook navigation and `%pip` before imports.
+Preserve the language and the example's seeds, splits and model parameters.
 
 ## EDA
 
-Start with one H1 and the question the dataset can answer. Link to Colab, nbviewer
-and the notebook on GitHub. Install its packages with `%pip` before imports.
-
-Load only the data needed for the question and name the observation unit,
-assignment, outcome and time window. Check missingness and denominators before
-comparing groups. Select baseline distributions that affect the interpretation;
-a table or chart must answer a dataset-specific question. Distinguish randomized
-contrasts, observational comparisons and ranking evaluation. End with the observed
-result, the population or sample it covers, and its limitations. Link to the dataset
-and model guides for the schema, general methods and derivations.
+Identify the observation unit, assignment, outcome and time window. Check quality
+and group denominators before comparing outcomes. Select baseline distributions
+that affect the interpretation. Each table or chart must answer a dataset-specific
+question. End with the observed result, its population/sample and limitations.
 
 ## Tutorial
 
-Start with one H1, the task and the result the reader will produce. Use the same
-notebook navigation and current-kernel setup as EDA. Walk through preparation,
-holdout, fitting and evaluation with descriptive H2 headings. Explain the choices
-needed to run this example. End with how to read its result and when it may not
-transfer. Link to User Guide for reusable theory instead of copying a derivation.
+Walk through preparation, holdout, fitting and evaluation using descriptive H2
+headings. Explain the choices needed for this example. End with how to read the
+result and when it may not transfer. Link to specific User Guide sections where
+needed instead of copying their derivations.
 
-## Images and saved results
+## Saved figures and HTML
 
-Describe Markdown images in their alt text. For saved figure outputs, use the
-existing `metadata.filename` and `metadata.alt` convention. State axes, units and
-compared groups; include a conclusion only when it is supported by the figure.
-The Sphinx `set_notebook_image_alt` hook copies this description to HTML. Keep
-image descriptions when updating a saved figure. Decorative images use an empty
-alt deliberately; a missing description is not a decorative-image decision.
+Use meaningful Markdown alt text and `metadata.filename` / `metadata.alt` for saved
+figures. Preserve published figure filenames and unchanged output data. Say when
+results are unexecuted or cover only a sample. The existing Sphinx alt hook must
+render the descriptions in HTML, including SVG representations.
 
-Preserve unchanged saved outputs. New diagnostics can be saved after execution on
-the stated data. A sample run is evidence for that sample, not a full-data result;
-leave unexecuted cells unexecuted and identify them next to the cell.
-
-`docs/notebook_catalog.json` maps all sources to page names, languages and unique
-page descriptions. Validate the generated HTML, not only the notebook metadata.
+`.nblink` files define the source/page mapping; the existing language configuration
+defines reciprocal pages. `docs/notebook_descriptions.json` stores only descriptions.
+Run both HTML checkers after a warning-free Sphinx build.

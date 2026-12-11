@@ -18,16 +18,16 @@ from check_tutorial_links import read_html, check_local_links
 
 def check(site, revision, baseline=None):
     docs = Path(__file__).resolve().parents[1]
-    catalog = json.loads((docs / "notebook_catalog.json").read_text())
+    descriptions_by_page = json.loads((docs / "notebook_descriptions.json").read_text())
     sources = set((docs.parent / "notebooks").glob("*.ipynb"))
     linked_sources = set()
     totals = Counter()
     titles, descriptions = set(), set()
     transform = TransformerManager()
-    for slug, entry in catalog.items():
-        link = docs / "tutorials" / (slug + ".nblink")
+    for link in sorted((docs / "tutorials").glob("*.nblink")):
+        slug = link.stem
+        description = descriptions_by_page[slug]
         source = (link.parent / json.loads(link.read_text())["path"]).resolve()
-        assert source.name == entry["notebook"], link
         linked_sources.add(source)
         notebook = nbformat.read(source, as_version=4)
         nbformat.validate(notebook)
@@ -54,10 +54,10 @@ def check(site, revision, baseline=None):
         assert title not in titles, title
         titles.add(title)
         metas = html.head.select('meta[name="description"]')
-        assert len(metas) == 1 and metas[0]["content"] == entry["description"], page
-        assert entry["description"] not in descriptions, page
-        descriptions.add(entry["description"])
-        assert html.html["lang"] == entry["language"], page
+        assert len(metas) == 1 and metas[0]["content"] == description, page
+        assert description not in descriptions, page
+        descriptions.add(description)
+        assert html.html["lang"] == ("ru" if slug.endswith("-ru") else "en"), page
         assert not html.select('meta[name="robots"][content*="noindex"]'), page
         check_local_links(article, page)
         for label, prefix in (
@@ -82,7 +82,8 @@ def check(site, revision, baseline=None):
                 totals["preserved_section_anchors"] += 1
         totals["notebooks"] += 1
         totals["html_pages"] += 1
-        totals[entry["type"]] += 1
+        totals["eda" if source.name.startswith("EDA_") else "tutorial"] += 1
+    assert set(descriptions_by_page) == {p.stem for p in (docs / "tutorials").glob("*.nblink")}
     assert sources == linked_sources, sources ^ linked_sources
     print(json.dumps(dict(totals), indent=2))
 

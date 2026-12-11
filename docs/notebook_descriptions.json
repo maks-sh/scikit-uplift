@@ -1,0 +1,20 @@
+{
+  "criteo-uvet-data-analysis": "Compare logged Criteo bid multipliers using total value and spend; choose fixed policies on validation and check them on held-out file parts.",
+  "criteo-uplift-data-analysis": "Inspect the Criteo advertising benchmark: feature quality, treatment allocation, website visits and a held-out two-model Qini curve.",
+  "gym-incentives-data-analysis": "Explore gym incentive groups, overlapping participants and baseline attendance; compare visits within each experiment and adjust the partner contrast for prior visits.",
+  "hillstrom-email-data-analysis": "Explore the three-arm Hillstrom email experiment: customer history, group balance and website visits, with separate interpretations for each email comparison.",
+  "lazada-vouchers-data-analysis": "Compare Lazada’s targeted training sample with randomized voucher assignments, inspect response rates and evaluate a two-tree uplift ranking.",
+  "lenta-uplift-data-analysis": "Inspect Lenta campaign groups, missing customer features and visit rates before fitting a first uplift model.",
+  "megafon-uplift-data-analysis": "Explore the synthetic MegaFon campaign data, feature balance and conversion by group, then evaluate a two-model ranking on held-out customers.",
+  "orange-churn-data-analysis": "Explore the Orange Belgium retention experiment: missing features, rare churn events, retention differences and held-out call-priority rankings.",
+  "x5-retailhero-data-analysis": "Explore X5 RetailHero customer, campaign and purchase tables; check customer-level joins and purchase rates before training a first uplift model.",
+  "retailhero-uplift-models-ru": "Сравните пять подходов uplift-моделирования на X5 RetailHero: одна проверочная выборка и uplift при выборе 30% клиентов.",
+  "retailhero-uplift-models": "Compare five uplift modeling approaches on X5 RetailHero using the same holdout and uplift at a 30% contact budget.",
+  "scikit-learn-uplift-pipeline": "Build a Hillstrom uplift pipeline with category encoding and ClassTransformation, route treatment labels to fit, and evaluate uplift at a 30% contact budget.",
+  "scikit-learn-uplift-pipeline-ru": "Постройте uplift pipeline на Hillstrom: кодирование категорий, передача treatment в ClassTransformation и оценка uplift при бюджете 30%.",
+  "uplift-metrics": "Evaluate Lenta uplift predictions at a fixed contact budget, compare score bands and interpret Qini and uplift curves on held-out customers.",
+  "compare-uplift-models-with-qini": "Compare ClassTransformation and TwoModels on Lenta using uplift at different contact budgets and Qini curves on the same validation set.",
+  "uplift-model-cross-validation": "Cross-validate a MegaFon uplift model with treatment-aware scoring and compare its held-out Qini curve with random and perfect rankings.",
+  "uplift-model-shap-values": "Explain a customer’s predicted uplift with SHAP, compare treatment and control contributions, and inspect feature importance across four models.",
+  "uplift-model-shap-values-ru": "Объясните прогноз uplift с SHAP: вклады признаков для одного клиента, прогнозы treatment и control и важность признаков четырёх моделей."
+}

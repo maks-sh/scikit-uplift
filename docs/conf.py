@@ -119,7 +119,7 @@ def record_notebook_dependencies(app, doctree):
         return
     # The tutorial catalog sets the labels in each notebook's sidebar.
     app.env.note_dependency("tutorials.rst")
-    app.env.note_dependency("notebook_catalog.json")
+    app.env.note_dependency("notebook_descriptions.json")
     for _, asset in notebook_images(doctree):
         app.env.note_dependency(asset)
     # Sphinx 5 reuses docutils settings across .nblink files. Once Sphinx has
@@ -207,10 +207,10 @@ def set_notebook_image_alt(app, doctree):
 
 
 def set_tutorial_language(app, pagename, templatename, context, doctree):
-    catalog = json.loads((Path(__file__).parent / "notebook_catalog.json").read_text(encoding="utf-8"))
+    catalog = json.loads((Path(__file__).parent / "notebook_descriptions.json").read_text(encoding="utf-8"))
     entry = catalog.get(pagename.removeprefix("tutorials/"))
     if entry:
-        context["notebook_description"] = entry["description"]
+        context["notebook_description"] = entry
     if not pagename.startswith("tutorials/"):
         return
     english = pagename.removesuffix("-ru")
