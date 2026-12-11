@@ -1,0 +1,89 @@
+"""Validate the published notebook pages, including saved figure accessibility.
+
+Usage: python docs/tests/check_notebook_accessibility.py HTML REVISION [BASELINE_HTML]
+The optional baseline preserves every published section anchor while allowing new
+sections. Run after Sphinx and check_tutorial_links.py.
+"""
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+import nbformat
+from IPython.core.inputtransformer2 import TransformerManager
+
+from check_tutorial_links import read_html, check_local_links
+
+
+def check(site, revision, baseline=None):
+    docs = Path(__file__).resolve().parents[1]
+    catalog = json.loads((docs / "notebook_catalog.json").read_text())
+    sources = set((docs.parent / "notebooks").glob("*.ipynb"))
+    linked_sources = set()
+    totals = Counter()
+    titles, descriptions = set(), set()
+    transform = TransformerManager()
+    for slug, entry in catalog.items():
+        link = docs / "tutorials" / (slug + ".nblink")
+        source = (link.parent / json.loads(link.read_text())["path"]).resolve()
+        assert source.name == entry["notebook"], link
+        linked_sources.add(source)
+        notebook = nbformat.read(source, as_version=4)
+        nbformat.validate(notebook)
+        markdown = "\n".join(c.source for c in notebook.cells if c.cell_type == "markdown")
+        assert len(re.findall(r"^# ", markdown, re.M)) == 1, source
+        setup = next(c for c in notebook.cells if c.cell_type == "code")
+        assert re.search(r"^%pip install ", setup.source, re.M), source
+        figure_descriptions = Counter()
+        for cell in notebook.cells:
+            if cell.cell_type == "code":
+                compile(transform.transform_cell(cell.source), str(source), "exec")
+                for output in cell.get("outputs", []):
+                    if any(k.startswith("image/") for k in output.get("data", {})):
+                        assert output.metadata.get("filename") and output.metadata.get("alt"), source
+                        figure_descriptions[output.metadata["alt"]] += 1
+                        totals["saved_figures"] += 1
+
+        page = site / "tutorials" / (slug + ".html")
+        html = read_html(page)
+        article = html.select_one('[role="main"]')
+        assert len(article.find_all("h1")) == 1, page
+        assert len(article.find_all("h2")) >= 3, page
+        title = html.title.get_text(strip=True)
+        assert title not in titles, title
+        titles.add(title)
+        metas = html.head.select('meta[name="description"]')
+        assert len(metas) == 1 and metas[0]["content"] == entry["description"], page
+        assert entry["description"] not in descriptions, page
+        descriptions.add(entry["description"])
+        assert html.html["lang"] == entry["language"], page
+        assert not html.select('meta[name="robots"][content*="noindex"]'), page
+        check_local_links(article, page)
+        for label, prefix in (
+            ("Colab", "https://colab.research.google.com/github/"),
+            ("nbviewer", "https://nbviewer.org/github/"),
+            ("GitHub", "https://github.com/"),
+        ):
+            url = f'{prefix}maks-sh/scikit-uplift/blob/{revision}/notebooks/{source.name}'
+            assert article.find("a", string=label, href=url), (page, label, url)
+        rendered_descriptions = Counter(image.get("alt", "") for image in article.find_all("img"))
+        assert not (figure_descriptions - rendered_descriptions), (page, figure_descriptions - rendered_descriptions)
+        for image in article.find_all("img"):
+            assert image.get("alt", "").strip(), (page, image.get("src"))
+            assert image["alt"] not in ("plot", "image", "graph"), page
+            totals["html_images_with_alt"] += 1
+        if baseline:
+            old = read_html(baseline / "tutorials" / page.name).select_one('[role="main"]')
+            for section in old.select("div.section[id], section[id]"):
+                assert article.find(id=section["id"]), (page, section["id"])
+                totals["preserved_section_anchors"] += 1
+        totals["notebooks"] += 1
+        totals["html_pages"] += 1
+        totals[entry["type"]] += 1
+    assert sources == linked_sources, sources ^ linked_sources
+    print(json.dumps(dict(totals), indent=2))
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]) if len(sys.argv) > 3 else None)
