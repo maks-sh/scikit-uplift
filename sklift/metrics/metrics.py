@@ -8,8 +8,29 @@ from ..utils import check_is_binary
 
 
 def _distinct_value_indices(sorted_scores):
-    """Indices where a sorted score differs from the next one, ignoring float noise."""
-    return np.where(~np.isclose(sorted_scores[1:], sorted_scores[:-1], rtol=1e-12, atol=1e-12))[0]
+    """Indices where a sorted score differs from the next one, ignoring float noise.
+
+    Scores are tied only if each is close to the first score of its group, so a chain of
+    near-equal neighbours cannot grow a group wider than the tolerance.
+    """
+    scores = np.asarray(sorted_scores, dtype=np.float64)
+
+    if scores.size < 2:
+        return np.array([], dtype=np.intp)
+
+    def close(a, b):
+        return np.isclose(a, b, rtol=1e-12, atol=1e-12)
+
+    ends = np.r_[np.flatnonzero(~close(scores[1:], scores[:-1])), scores.size - 1]
+    starts = np.r_[0, ends[:-1] + 1]
+    splits = []
+    for k in np.flatnonzero(~close(scores[starts], scores[ends])):
+        anchor = starts[k]
+        for i in range(anchor + 1, ends[k] + 1):
+            if not close(scores[anchor], scores[i]):
+                splits.append(i - 1)
+                anchor = i
+    return np.union1d(ends, np.array(splits, dtype=np.intp))[:-1].astype(np.intp)
 
 
 def make_uplift_scorer(metric_name, treatment, **kwargs):

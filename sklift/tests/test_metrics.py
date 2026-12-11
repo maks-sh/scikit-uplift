@@ -84,6 +84,29 @@ def test_curve_float_noise_scores_are_ties(curve):
     np.testing.assert_allclose(y_noisy, y_tied)
 
 
+@pytest.mark.parametrize("curve", [uplift_curve, qini_curve])
+def test_curve_tie_group_does_not_chain_past_tolerance(curve):
+    y_true = [1, 0, 0, 0]
+    treatment = [1, 1, 0, 0]
+    uplift = [0.5 + 3e-12, 0.5 + 2e-12, 0.5 + 1e-12, 0.5]
+
+    x, _ = curve(y_true, uplift, treatment)
+
+    np.testing.assert_array_equal(x, [0, 2, 4])
+
+
+@pytest.mark.parametrize("curve", [uplift_curve, qini_curve])
+def test_curve_accepts_numeric_object_scores(curve):
+    y_true = [1, 0]
+    treatment = [1, 0]
+
+    x_obj, y_obj = curve(y_true, np.array([0.5, 0.3], dtype=object), treatment)
+    x_flt, y_flt = curve(y_true, np.array([0.5, 0.3]), treatment)
+
+    np.testing.assert_array_equal(x_obj, x_flt)
+    np.testing.assert_allclose(y_obj, y_flt)
+
+
 def test_uplift_curve_hard():
     with pytest.raises(Exception):
         y_true, uplift, treatment = make_predictions(binary=True)
