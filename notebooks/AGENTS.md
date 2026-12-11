@@ -11,8 +11,11 @@ Keep the reader's setup cell in the tracked notebook. Set the minimum `scikit-up
 to the first published or planned release containing every API the example uses. Include the other
 notebook dependencies. The [Gym EDA](EDA_Gym_dataset.ipynb) uses `scikit-uplift>=0.7.0` for `fetch_gym`.
 
-Before release, build a wheel from the candidate SHA and run all cells in a fresh kernel outside
-the checkout. Choose the setup according to the wheel's version.
+Before release, build a wheel from the candidate SHA. Create a new virtual environment with
+`python -m venv`, install `ipykernel` there, and select that environment's Python for the kernel.
+Use its Python to run `python -m pip show scikit-uplift` and confirm the package is absent before
+running the setup cell. Run the notebook from a working directory outside the checkout.
+Choose the setup according to the wheel's version.
 
 - If it satisfies the notebook's lower bound, set `PIP_CONSTRAINT` before starting the kernel.
   Point it at a file containing `scikit-uplift @ <absolute file URI of the candidate wheel>`.
@@ -23,8 +26,10 @@ the checkout. Choose the setup according to the wheel's version.
   Save only reader-facing results back to the source. Keep its published install command intact
   and discard any setup output containing local paths.
 
-After setup, check that the installed distribution's `direct_url.json` records the candidate
-wheel's SHA-256 and that `sklift` imports from the kernel's environment.
+Compute the wheel's SHA-256 with `python -m pip hash /path/to/candidate.whl`. After setup,
+read the installed metadata with `distribution("scikit-uplift").read_text("direct_url.json")`,
+using `distribution` from `importlib.metadata`. Confirm that `archive_info.hashes.sha256` matches
+the candidate's digest and that `sklift.__file__` points to the kernel's environment.
 
 ## Verify the tutorial
 

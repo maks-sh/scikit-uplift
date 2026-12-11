@@ -29,8 +29,9 @@ the candidate's tree, repeat the wheel and HTML checks on the resulting tree bef
 A merge into `master` leaves publication pending until a version tag is pushed.
 
 Only with explicit authorization, set `merged_sha` to that verified full SHA and `release_tag` to
-the approved `vMAJOR.MINOR.PATCH`. Run this block in the same shell. It uses the canonical GitHub
-URL for fetch and push. For SSH, use `git@github.com:maks-sh/scikit-uplift.git` as `project_url`.
+the approved `vMAJOR.MINOR.PATCH`. Run this block in the same shell. The first line selects
+HTTPS for the fetch and push. To use SSH, replace that line with
+`project_url=git@github.com:maks-sh/scikit-uplift.git` before running the block.
 
 ```sh
 project_url=https://github.com/maks-sh/scikit-uplift.git
@@ -74,6 +75,8 @@ checks still apply. If the merge method is unavailable to you, hand the PR to th
 
 After the PR merges, set `release_tag` to the exact published tag. Fetch both references from the
 canonical project and check that the tagged commit is an ancestor of the fetched `dev` tip.
+The first line selects HTTPS. To use SSH for both fetches, replace that line with
+`project_url=git@github.com:maks-sh/scikit-uplift.git` before running the block.
 
 ```sh
 project_url=https://github.com/maks-sh/scikit-uplift.git
