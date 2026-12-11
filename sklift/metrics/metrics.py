@@ -1,3 +1,5 @@
+import math
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import auc
@@ -5,6 +7,15 @@ from sklearn.utils.validation import check_consistent_length
 from sklearn.metrics import make_scorer
 
 from ..utils import check_is_binary
+
+
+def _scalar_close(a, b, rtol=1e-12, atol=1e-12):
+    """Same rule as ``np.isclose(a, b, rtol, atol)`` for two Python floats, without NumPy call overhead."""
+    if a == b:
+        return True
+    if not (math.isfinite(a) and math.isfinite(b)):
+        return False
+    return abs(a - b) <= atol + rtol * abs(b)
 
 
 def _distinct_value_indices(sorted_scores):
@@ -24,12 +35,15 @@ def _distinct_value_indices(sorted_scores):
     ends = np.r_[np.flatnonzero(~close(scores[1:], scores[:-1])), scores.size - 1]
     starts = np.r_[0, ends[:-1] + 1]
     splits = []
+    values = scores.tolist()
     for k in np.flatnonzero(~close(scores[starts], scores[ends])):
-        anchor = starts[k]
-        for i in range(anchor + 1, ends[k] + 1):
-            if not close(scores[anchor], scores[i]):
+        anchor = int(starts[k])
+        anchor_value = values[anchor]
+        for i in range(anchor + 1, int(ends[k]) + 1):
+            if not _scalar_close(anchor_value, values[i]):
                 splits.append(i - 1)
                 anchor = i
+                anchor_value = values[i]
     return np.union1d(ends, np.array(splits, dtype=np.intp))[:-1].astype(np.intp)
 
 
