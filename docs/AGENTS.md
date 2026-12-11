@@ -5,9 +5,11 @@ Choose the page by the reader's question.
 - **How do I call it?** Add or update the page under [api](api/) for the public symbol. Use
   the existing autodoc directive and include new pages in the corresponding index's toctree.
 - **When should I use it?** Update the relevant [User Guide](user_guide/index.rst) chapter for a
-  new capability or change in interpretation. Give a concrete use case, assumptions, a small
-  example and an explanation of the result. Link to the API. The [metrics guide](user_guide/metrics/index.rst)
-  shows how to connect a user's decision to the right metric.
+  new capability or change in interpretation. Extend a section when it answers the same question.
+  Give a new method its own page and toctree entry when its assumptions or interpretation need
+  a separate explanation. Show the inputs and explain what the result means for the user's
+  decision. Link the API entry and the worked notebook from the guide.
+  See the [model chapters](user_guide/models/index.rst) and the [metric selection guide](user_guide/metrics/index.rst).
 - **How do I use it end to end?** Link to a worked [tutorial](tutorials.rst). For changes to a
   notebook or its rendered page, also read the [notebook guide](../notebooks/AGENTS.md).
 

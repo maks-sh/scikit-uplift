@@ -6,9 +6,15 @@ symbol through the subpackage's `__init__.py` and `__all__`. Document parameters
 and relevant exceptions in a Google-style docstring.
 
 - For estimators, exercise the public `fit` and `predict` path, including treatment assignment.
-  Preserve scikit-learn cloning and pipeline behavior. Check row alignment for pandas inputs.
+  Check that `clone` preserves constructor settings and that the model works as the final
+  step in a preprocessing [Pipeline](../notebooks/pipeline_usage_EN.ipynb). Pass treatment
+  to the model step during fitting and predict uplift on held-out rows.
 - For a metric, use a small example with a hand-computed answer. Cover the boundary the change
-  affects, such as tied scores or a selected group with no control observations.
+  affects, such as tied scores or a selected group with no control observations. For a new
+  scalar metric intended for model selection, support it in `make_uplift_scorer` and test it
+  with `cross_validate`. Keep the same unique row labels on the outcome and treatment Series
+  so the scorer selects the held-out fold's assignments. The [model selection notebook](../notebooks/uplift_model_selection_tutorial.ipynb)
+  shows scoring and parameter search with `GridSearchCV`.
 - For plots, check the plotted values against the metric and exercise a caller-supplied axis
   when the helper accepts one.
 - For loaders, follow the [dataset guide](datasets/AGENTS.md).

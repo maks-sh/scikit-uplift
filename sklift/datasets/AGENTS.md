@@ -19,4 +19,10 @@ experiment, treatment and outcome definitions, and the source's stated terms of 
 Connect the [API page](../../docs/api/datasets/fetch_gym.rst) to the bundled description and
 add the loader to the [API index](../../docs/api/datasets/index.rst). Update the
 [User Guide comparison](../../docs/user_guide/datasets/index.rst) with the decision the dataset
-supports. Check that descriptions and checksums are readable from the installed wheel.
+supports and link its API page and rendered EDA tutorial from that entry. Check that descriptions
+and checksums are readable from the installed wheel.
+
+For the EDA, load the dataset through its public import, identify the treatment arms and outcome,
+and compare group sizes and observed outcomes. Explain what the experiment lets the reader infer
+and one limitation that matters for this dataset. The [Gym EDA](../../notebooks/EDA_Gym_dataset.ipynb)
+shows how to do this for attendance counts.
