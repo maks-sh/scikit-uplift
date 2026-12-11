@@ -7,6 +7,11 @@ from sklearn.metrics import make_scorer
 from ..utils import check_is_binary
 
 
+def _distinct_value_indices(sorted_scores):
+    """Indices where a sorted score differs from the next one, ignoring float noise."""
+    return np.where(~np.isclose(sorted_scores[1:], sorted_scores[:-1], rtol=1e-12, atol=1e-12))[0]
+
+
 def make_uplift_scorer(metric_name, treatment, **kwargs):
     """Make uplift scorer which can be used with the same API as ``sklearn.metrics.make_scorer``.
 
@@ -107,7 +112,7 @@ def uplift_curve(y_true, uplift, treatment):
     y_true_ctrl[treatment == 1] = 0
     y_true_trmnt[treatment == 0] = 0
 
-    distinct_value_indices = np.where(np.diff(uplift))[0]
+    distinct_value_indices = _distinct_value_indices(uplift)
     threshold_indices = np.r_[distinct_value_indices, uplift.size - 1]
 
     num_trmnt = np.cumsum(treatment, dtype=np.float64)[threshold_indices]
@@ -252,7 +257,7 @@ def qini_curve(y_true, uplift, treatment):
     y_true_ctrl[treatment == 1] = 0
     y_true_trmnt[treatment == 0] = 0
 
-    distinct_value_indices = np.where(np.diff(uplift))[0]
+    distinct_value_indices = _distinct_value_indices(uplift)
     threshold_indices = np.r_[distinct_value_indices, uplift.size - 1]
 
     num_trmnt = np.cumsum(treatment, dtype=np.float64)[threshold_indices]

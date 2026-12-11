@@ -70,6 +70,20 @@ def test_curve_counts_at_tied_scores(curve, expected):
     np.testing.assert_allclose(y, expected)
 
 
+@pytest.mark.parametrize("curve", [uplift_curve, qini_curve])
+def test_curve_float_noise_scores_are_ties(curve):
+    y_true = [1, 0, 1, 0, 1, 0]
+    treatment = [1, 0, 0, 1, 1, 0]
+    tied = [0.3, 0.3, 0.3, 0.1, 0.1, 0.1]
+    noisy = [0.1 + 0.2, 0.3, 0.3 + 5e-17, 0.1, 0.1 + 1e-17, 0.1 - 1e-17]
+
+    x_tied, y_tied = curve(y_true, tied, treatment)
+    x_noisy, y_noisy = curve(y_true, noisy, treatment)
+
+    np.testing.assert_array_equal(x_noisy, x_tied)
+    np.testing.assert_allclose(y_noisy, y_tied)
+
+
 def test_uplift_curve_hard():
     with pytest.raises(Exception):
         y_true, uplift, treatment = make_predictions(binary=True)
