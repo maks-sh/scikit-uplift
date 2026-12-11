@@ -9,6 +9,11 @@ and relevant exceptions in a Google-style docstring.
   Check that `clone` preserves constructor settings and that the model works as the final
   step in a preprocessing [Pipeline](../notebooks/pipeline_usage_EN.ipynb). Pass treatment
   to the model step during fitting and predict uplift on held-out rows.
+  For a tunable model, run a small `GridSearchCV` with an uplift scorer and two distinct
+  non-default values for one parameter. Pass treatment to each fit. After refit, check that
+  the winning value in `best_params_` affected the learner fitted inside `best_estimator_`.
+  For example, on data that grows a tree to either depth, compare the selected
+  `model__estimator__max_depth` with that tree's learned `tree_.max_depth`.
 - For a metric, use a small example with a hand-computed answer. Cover the boundary the change
   affects, such as tied scores or a selected group with no control observations. For a new
   scalar metric intended for model selection, support it in `make_uplift_scorer` and test it
