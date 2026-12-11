@@ -560,6 +560,89 @@ def response_rate_by_percentile(y_true, uplift, treatment, group, strategy='over
     return response_rate, variance, group_size
 
 
+def uplift_calibration_by_percentile(y_true, uplift, treatment, bins=10):
+    """Compare mean predicted and observed uplift in shared score bands.
+
+    Use out-of-sample predictions on a randomized holdout with a constant
+    treatment assignment probability across participants. The observed
+    difference of means estimates a band-level effect, not an individual's
+    unobservable treatment effect. It is not an adjustment for confounding
+    in observational data.
+
+    Args:
+        y_true (1d array-like): Observed binary outcomes, coded 0 or 1.
+        uplift (1d array-like): Finite real predicted differences in outcome
+            probability, in the same row order as ``y_true``.
+        treatment (1d array-like): Assignment labels, 1 for treatment and
+            0 for control, in the same row order as ``y_true``.
+        bins (int): Number of non-overlapping rank bands, from 1 to the
+            number of participants. Default is 10. Sort the pooled audience
+            by decreasing predicted uplift, then split into nearly equal
+            sizes (earlier bands receive any extra rows). Equal scores keep
+            input order and may straddle a boundary. Consequently, results
+            within ties can depend on input order, including for constant
+            predictions. Neither outcomes nor treatment determine the bins.
+
+    Returns:
+        pandas.DataFrame: One row per band, indexed by ``bin`` starting at 1
+        (highest scores). Columns are ``n_treatment``, ``n_control``,
+        ``predicted_uplift`` (mean prediction over *all* participants in the
+        band) and ``observed_uplift`` (treated outcome mean minus control
+        outcome mean in that same band). If either arm is absent, the
+        observed uplift is NaN; counts and mean prediction remain available.
+        Effects are probability differences: 0.01 is one percentage point.
+
+    Raises:
+        ValueError: If inputs are not one-dimensional with matching nonzero
+            lengths, outcomes or assignments are not binary, predictions
+            are not finite real numbers, or ``bins`` is invalid.
+
+    See also:
+        :func:`.uplift_by_percentile`: Observed uplift and response rates.
+
+        :ref:`uplift-calibration`: Interpretation and a runnable plot example.
+    """
+    arrays = [np.asarray(values) for values in (y_true, uplift, treatment)]
+    for name, values in zip(('y_true', 'uplift', 'treatment'), arrays):
+        if values.ndim != 1:
+            raise ValueError(f'{name} must be one-dimensional.')
+    y_true, uplift, treatment = arrays
+    check_consistent_length(y_true, uplift, treatment)
+    n_samples = len(y_true)
+    if n_samples == 0:
+        raise ValueError('Inputs must contain at least one participant.')
+    for name, values in (('y_true', y_true), ('treatment', treatment)):
+        if not np.isin(values, [0, 1]).all():
+            raise ValueError(
+                f'{name} must contain only binary values 0 and 1.')
+    if uplift.dtype.kind not in 'biuf' or not np.isfinite(uplift).all():
+        raise ValueError('uplift must contain only finite real numbers.')
+    if (isinstance(bins, (bool, np.bool_))
+            or not isinstance(bins, (int, np.integer))
+            or not 1 <= bins <= n_samples):
+        raise ValueError('bins must be an integer from 1 to the sample size.')
+
+    uplift = uplift.astype(float)
+    order = np.argsort(-uplift, kind='mergesort')
+    rows = []
+    for indices in np.array_split(order, bins):
+        treated = treatment[indices] == 1
+        n_treatment = int(treated.sum())
+        n_control = len(indices) - n_treatment
+        observed = np.nan
+        if n_treatment and n_control:
+            outcomes = y_true[indices]
+            observed = outcomes[treated].mean() - outcomes[~treated].mean()
+        rows.append((n_treatment, n_control,
+                     uplift[indices].mean(), observed))
+
+    return pd.DataFrame(
+        rows, index=pd.RangeIndex(1, bins + 1, name='bin'),
+        columns=['n_treatment', 'n_control',
+                 'predicted_uplift', 'observed_uplift'],
+    )
+
+
 def weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=10):
     """Weighted average uplift.
 
