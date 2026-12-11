@@ -8,7 +8,8 @@ rng = np.random.default_rng(42)
 x = rng.uniform(-1, 1, 6000)
 treatment = rng.binomial(1, .5, len(x))
 true_effect = .15 * x
-uplift = .6 * true_effect  # An illustrative model understates effect sizes.
+# Coarse model scores understate the effects and contain ties.
+uplift = np.round(.6 * true_effect, 2)
 y_true = rng.binomial(1, .3 + treatment * true_effect)
 
 table = uplift_calibration_by_percentile(y_true, uplift, treatment, bins=5)

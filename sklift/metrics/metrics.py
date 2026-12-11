@@ -570,27 +570,29 @@ def uplift_calibration_by_percentile(y_true, uplift, treatment, bins=10):
     in observational data.
 
     Args:
-        y_true (1d array-like): Observed binary outcomes, coded 0 or 1.
+        y_true (1d array-like): Real binary outcomes, coded 0 or 1.
         uplift (1d array-like): Finite real predicted differences in outcome
             probability, in the same row order as ``y_true``.
-        treatment (1d array-like): Assignment labels, 1 for treatment and
-            0 for control, in the same row order as ``y_true``.
-        bins (int): Number of non-overlapping rank bands, from 1 to the
-            number of participants. Default is 10. Sort the pooled audience
-            by decreasing predicted uplift, then split into nearly equal
-            sizes (earlier bands receive any extra rows). Equal scores keep
-            input order and may straddle a boundary. Consequently, results
-            within ties can depend on input order, including for constant
-            predictions. Neither outcomes nor treatment determine the bins.
+        treatment (1d array-like): Real binary assignment labels, 1 for
+            treatment and 0 for control, in the same row order as ``y_true``.
+        bins (int): Maximum number of non-overlapping pooled rank bands,
+            from 1 to the number of participants. Default is 10. In descending
+            score order, target each boundary at rank ``ceil(k * n / bins)``
+            for ``k = 1, ..., bins - 1``. Move a boundary to the end of its
+            equal-score block, then discard duplicate and final boundaries.
+            Equal scores are never split: bands may be unequal in size and
+            fewer than requested. Constant scores yield one band. Neither
+            outcomes, assignment nor input row order determine the boundaries.
 
     Returns:
-        pandas.DataFrame: One row per band, indexed by ``bin`` starting at 1
-        (highest scores). Columns are ``n_treatment``, ``n_control``,
-        ``predicted_uplift`` (mean prediction over *all* participants in the
-        band) and ``observed_uplift`` (treated outcome mean minus control
-        outcome mean in that same band). If either arm is absent, the
-        observed uplift is NaN; counts and mean prediction remain available.
-        Effects are probability differences: 0.01 is one percentage point.
+        pandas.DataFrame: One row per nonempty band, indexed by ``bin``
+        starting at 1 (highest scores). Columns are ``n_treatment``,
+        ``n_control``, ``predicted_uplift`` (mean prediction over *all*
+        participants in the band) and ``observed_uplift`` (treated outcome
+        mean minus control outcome mean in that same band). If either arm
+        is absent, the observed uplift is NaN; counts and mean prediction
+        remain available. Effects are probability differences: 0.01 is one
+        percentage point.
 
     Raises:
         ValueError: If inputs are not one-dimensional with matching nonzero
@@ -612,9 +614,10 @@ def uplift_calibration_by_percentile(y_true, uplift, treatment, bins=10):
     if n_samples == 0:
         raise ValueError('Inputs must contain at least one participant.')
     for name, values in (('y_true', y_true), ('treatment', treatment)):
-        if not np.isin(values, [0, 1]).all():
+        if (values.dtype.kind not in 'biuf'
+                or not np.isin(values, [0, 1]).all()):
             raise ValueError(
-                f'{name} must contain only binary values 0 and 1.')
+                f'{name} must contain only real binary values 0 and 1.')
     if uplift.dtype.kind not in 'biuf' or not np.isfinite(uplift).all():
         raise ValueError('uplift must contain only finite real numbers.')
     if (isinstance(bins, (bool, np.bool_))
@@ -622,22 +625,31 @@ def uplift_calibration_by_percentile(y_true, uplift, treatment, bins=10):
             or not 1 <= bins <= n_samples):
         raise ValueError('bins must be an integer from 1 to the sample size.')
 
-    uplift = uplift.astype(float)
-    order = np.argsort(-uplift, kind='mergesort')
+    order = np.argsort(uplift, kind='mergesort')[::-1]
+    sorted_scores = uplift[order]
+    block_ends = np.r_[
+        np.flatnonzero(sorted_scores[:-1] != sorted_scores[1:]) + 1,
+        n_samples,
+    ]
+    target_ranks = (np.arange(1, bins) * n_samples + bins - 1) // bins
+    # A boundary includes the entire score block on its higher-score side.
+    cuts = np.unique(block_ends[np.searchsorted(block_ends, target_ranks)])
+    cuts = cuts[cuts < n_samples]
     rows = []
-    for indices in np.array_split(order, bins):
+    for indices in np.split(order, cuts):
         treated = treatment[indices] == 1
         n_treatment = int(treated.sum())
         n_control = len(indices) - n_treatment
         observed = np.nan
         if n_treatment and n_control:
             outcomes = y_true[indices]
-            observed = outcomes[treated].mean() - outcomes[~treated].mean()
+            observed = (outcomes[treated].mean(dtype=float)
+                        - outcomes[~treated].mean(dtype=float))
         rows.append((n_treatment, n_control,
-                     uplift[indices].mean(), observed))
+                     uplift[indices].mean(dtype=float), observed))
 
     return pd.DataFrame(
-        rows, index=pd.RangeIndex(1, bins + 1, name='bin'),
+        rows, index=pd.RangeIndex(1, len(rows) + 1, name='bin'),
         columns=['n_treatment', 'n_control',
                  'predicted_uplift', 'observed_uplift'],
     )

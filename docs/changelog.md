@@ -12,7 +12,7 @@
 
 ### [sklift.metrics](api/metrics/index.rst)
 
-* 💥 Add [`uplift_calibration_by_percentile`](api/metrics/uplift_calibration_by_percentile.rst) to compare pooled mean predictions and observed binary response-rate differences in shared holdout bands, with group counts and a reproducible {ref}`User Guide example <uplift-calibration>`. Refs [#169](https://github.com/maks-sh/scikit-uplift/issues/169).
+* 💥 Add [`uplift_calibration_by_percentile`](api/metrics/uplift_calibration_by_percentile.rst) to compare pooled mean predictions and observed binary response-rate differences in shared holdout bands that keep equal predictions together, with group counts and a reproducible {ref}`User Guide example <uplift-calibration>`. Refs [#169](https://github.com/maks-sh/scikit-uplift/issues/169).
 
 ## Version 0.7.1
 

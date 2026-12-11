@@ -62,16 +62,96 @@ def test_calibration_pool_mean_unequal_arms():
     assert result.loc[1, 'n_control'] == 1
 
 
-@pytest.mark.parametrize('scores', [[.8, .8, .8, .2, .2, .2], [.4] * 6])
-def test_calibration_ties_keep_input_order_and_share_membership(scores):
-    result = uplift_calibration_by_percentile(
-        [1, 0, 0, 0, 1, 1], scores, [1, 0, 1, 0, 1, 0], bins=3,
+def assert_permutations_match(y, scores, treatment, bins, expected):
+    # Include ordinary treatment-sorted data as well as shuffled holdouts.
+    permutations = [np.argsort(treatment), np.arange(len(y))[::-1]]
+    permutations += [np.random.default_rng(seed).permutation(len(y))
+                     for seed in range(5)]
+    for order in permutations:
+        result = uplift_calibration_by_percentile(
+            y[order], scores[order], treatment[order], bins=bins,
+        )
+        assert_frame_equal(result, expected, atol=1e-15)
+
+
+@pytest.mark.parametrize('bins', [1, 2, 3, 6])
+def test_calibration_constant_scores_and_treatment_sorted_rows(bins):
+    y = np.array([0, 1, 0, 1, 1, 0])
+    treatment = np.array([0, 0, 0, 1, 1, 1])
+    scores = np.full(6, .4)
+    expected = pd.DataFrame({
+        'n_treatment': [3], 'n_control': [3],
+        'predicted_uplift': [.4], 'observed_uplift': [1 / 3],
+    }, index=pd.RangeIndex(1, 2, name='bin'))
+    assert_frame_equal(
+        uplift_calibration_by_percentile(y, scores, treatment, bins=bins),
+        expected,
     )
-    np.testing.assert_allclose(result['predicted_uplift'],
-                               [.8, .5, .2] if scores[0] == .8 else [.4] * 3)
-    np.testing.assert_allclose(result['observed_uplift'], [1, 0, 0])
-    assert result['n_treatment'].tolist() == [1, 1, 1]
-    assert result['n_control'].tolist() == [1, 1, 1]
+    assert_permutations_match(y, scores, treatment, bins, expected)
+
+
+def test_calibration_tied_scores_never_split_and_share_membership():
+    y = np.array([1, 0, 0, 0, 1, 1])
+    scores = np.array([.8, .8, .8, .2, .2, .2])
+    treatment = np.array([1, 0, 1, 0, 1, 0])
+    expected = pd.DataFrame({
+        'n_treatment': [2, 1], 'n_control': [1, 2],
+        'predicted_uplift': [.8, .2], 'observed_uplift': [.5, .5],
+    }, index=pd.RangeIndex(1, 3, name='bin'))
+    assert_frame_equal(
+        uplift_calibration_by_percentile(y, scores, treatment, bins=3),
+        expected,
+    )
+    assert_permutations_match(y, scores, treatment, 3, expected)
+
+
+def test_calibration_large_tie_blocks_collapse_boundaries():
+    # Nominal ranks 4, 8, 12 all move to the end of the first 13-row block.
+    scores = np.repeat([.8, .2, -.1], [13, 4, 3])
+    treatment = np.array([1] * 7 + [0] * 6 + [1, 0, 1, 0, 1, 0, 0])
+    y = np.array([1] * 5 + [0] * 2 + [1] * 2 + [0] * 4
+                 + [1, 1, 0, 0, 0, 1, 0])
+    expected = pd.DataFrame({
+        'n_treatment': [7, 2, 1], 'n_control': [6, 2, 2],
+        'predicted_uplift': [.8, .2, -.1],
+        'observed_uplift': [5 / 7 - 2 / 6, 0, -.5],
+    }, index=pd.RangeIndex(1, 4, name='bin'))
+    assert_frame_equal(
+        uplift_calibration_by_percentile(y, scores, treatment, bins=5),
+        expected,
+    )
+    assert_permutations_match(y, scores, treatment, 5, expected)
+
+
+def test_calibration_no_ties_uses_ceiling_quantile_ranks():
+    scores = np.arange(10, 0, -1)
+    treatment = np.array([1, 0] * 5)
+    y = treatment.copy()
+    expected = pd.DataFrame({
+        'n_treatment': [2, 1, 1, 1], 'n_control': [1, 1, 2, 1],
+        'predicted_uplift': [9, 6.5, 4, 1.5],
+        'observed_uplift': [1., 1., 1., 1.],
+    }, index=pd.RangeIndex(1, 5, name='bin'))
+    assert_frame_equal(
+        uplift_calibration_by_percentile(y, scores, treatment, bins=4),
+        expected,
+    )
+    assert_permutations_match(y, scores, treatment, 4, expected)
+
+
+def test_calibration_tied_band_with_missing_arm():
+    y = np.array([1, 0, 1, 0, 1, 0])
+    scores = np.repeat([.8, .2], 3)
+    treatment = np.array([1, 1, 1, 0, 1, 0])
+    expected = pd.DataFrame({
+        'n_treatment': [3, 1], 'n_control': [0, 2],
+        'predicted_uplift': [.8, .2], 'observed_uplift': [np.nan, 1.],
+    }, index=pd.RangeIndex(1, 3, name='bin'))
+    assert_frame_equal(
+        uplift_calibration_by_percentile(y, scores, treatment, bins=3),
+        expected,
+    )
+    assert_permutations_match(y, scores, treatment, 3, expected)
 
 
 def test_calibration_uneven_band_sizes_and_integer_predictions():
@@ -146,7 +226,9 @@ def test_calibration_requires_matching_lengths(arg):
 
 
 @pytest.mark.parametrize('arg', [0, 2])
-@pytest.mark.parametrize('bad', [2, -.1, .5, np.nan, np.inf, '1'])
+@pytest.mark.parametrize('bad', [
+    2, -.1, .5, np.nan, np.inf, '1', 0 + 0j, 1 + 0j, 1 + 2j,
+])
 def test_calibration_requires_binary_outcomes_and_treatment(arg, bad):
     values = [[0, 1], [.1, .2], [0, 1]]
     values[arg] = [0, bad]
@@ -178,3 +260,13 @@ def test_existing_percentile_metrics_still_reject_continuous_y(function_name):
     with pytest.raises(ValueError, match='not binary'):
         getattr(metrics, function_name)([.1, .3], [.1, .2], [0, 1],
                                         bins=1, **kwargs)
+
+
+@pytest.mark.parametrize('dtype', [bool, np.int64, np.float32, np.float64])
+def test_calibration_accepts_real_binary_dtypes(holdout, dtype):
+    y, scores, treatment = holdout
+    expected = uplift_calibration_by_percentile(*holdout, bins=3)
+    result = uplift_calibration_by_percentile(
+        y.astype(dtype), scores, treatment.astype(dtype), bins=3,
+    )
+    assert_frame_equal(result, expected)

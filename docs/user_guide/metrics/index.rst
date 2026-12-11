@@ -158,11 +158,15 @@ assignment probability across participants; that probability need not be 50%.
 Realized treatment/control sizes may differ. This is not a ready-made estimator
 for observational data with confounding or varying assignment probabilities.
 
-The function sorts the pooled audience by decreasing prediction and splits it
-into ``bins`` non-overlapping, nearly equal-sized rank bands. Earlier bands
-receive any extra rows when the sample size is not divisible by ``bins``.
-Treatment and control are **never split into their own quantiles**. Both table
-columns use exactly the same participants in each band:
+The function sorts the pooled audience by decreasing prediction and creates
+**at most** ``bins`` non-overlapping rank bands. For each ``k = 1, ..., bins - 1``,
+the nominal boundary is the pooled rank ``ceil(k * n / bins)``. If that rank is
+inside an equal-score block, the boundary moves to the end of the block: all
+participants with that score stay on the higher-score side. Duplicate
+boundaries and a boundary at the end of the audience are discarded. This
+rule uses only predictions, never assignment or outcomes, and is independent
+of input row order. Treatment and control are **never split into their own
+quantiles**. Both table columns use exactly the same participants in each band:
 
 .. math::
 
@@ -177,15 +181,20 @@ both arms; it is not an unweighted average of two arm-specific prediction
 means. ``observed_uplift`` is the treated outcome mean minus the control outcome
 mean. For example, 0.03 means **3 percentage points**, not a 3% relative increase.
 Counts ``n_treatment`` and ``n_control`` show how much evidence supports each
-comparison. Bin 1 contains the highest scores; with five bins each row is
-approximately 20% of the audience, rather than a cumulative prefix.
+comparison. Bin 1 contains the highest scores. Without ties, band sizes differ
+by at most one: five bins give approximately 20% each, rather than cumulative
+prefixes. With large tie blocks, sizes may differ substantially and there can
+be fewer than five bands. Read the returned counts rather than assuming equal
+percentile widths.
 
-Equal scores keep their input order and may be split across a boundary. This
-makes the requested number of rank bands reproducible for a fixed row order,
-but permuting tied rows may change the observed effects. With constant scores
-all predicted band means are equal: differences in observed effects do not
-establish a meaningful model ranking. Choose an input order independent of
-outcomes and assignment, and consider fewer bins for coarse scores.
+Equal scores are never split, even if a block spans several nominal boundaries.
+For example, 13 identical top scores in a 20-person holdout with ``bins=5``
+occupy one 13-person band: the target boundaries at ranks 4, 8 and 12 all move
+to rank 13. Constant predictions produce exactly one full-audience band, so the
+overall observed effect remains estimable when both arms are present, including
+when rows are sorted with all control participants first. A constant model
+provides no ranking information; the one-row comparison only checks its mean
+prediction against the full-holdout effect.
 
 If a band has no treated or no control participants, ``observed_uplift`` is
 ``NaN``, not zero. The prediction and both counts are still returned. Exclude
@@ -200,9 +209,11 @@ A reproducible synthetic holdout
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 This example downloads no data and fits no model to holdout outcomes. A fixed
-score rule deliberately shrinks the effect by a factor of 0.6; treatment is
-assigned independently with probability 0.5 and outcomes are binary. This lets
-us compare a useful ranking with an incorrect predicted scale.
+score rule deliberately shrinks the effect by a factor of 0.6, then rounds to
+two decimal places to produce ties. Treatment is assigned independently with
+probability 0.5 and outcomes are binary. The resulting bands keep equal scores
+together, so their sizes differ. This lets us compare a useful coarse ranking
+with an incorrect predicted scale.
 
 .. literalinclude:: ../../_examples/uplift_calibration.py
     :language: python
@@ -238,7 +249,8 @@ See the :doc:`calibration API </api/metrics/uplift_calibration_by_percentile>`
 for the exact input and return contract. Existing
 :func:`.uplift_by_percentile`, :func:`.response_rate_by_percentile` and
 :func:`.plot_uplift_by_percentile` retain their behavior and binary-outcome
-requirements.
+requirements. Their legacy rank splits can divide tied scores; the calibration
+function keeps each tied block intact.
 
 .. _uplift-auc:
 
