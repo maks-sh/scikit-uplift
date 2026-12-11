@@ -119,6 +119,7 @@ def record_notebook_dependencies(app, doctree):
         return
     # The tutorial catalog sets the labels in each notebook's sidebar.
     app.env.note_dependency("tutorials.rst")
+    app.env.note_dependency("notebook_catalog.json")
     for _, asset in notebook_images(doctree):
         app.env.note_dependency(asset)
     # Sphinx 5 reuses docutils settings across .nblink files. Once Sphinx has
@@ -146,7 +147,16 @@ def resolve_notebook_links(app, doctree, docname):
 
     for link in doctree.findall(nodes.reference):
         uri = link.get("refuri", "")
-        if uri.startswith(colab + "master/notebooks/"):
+        source_links = (
+            ("https://nbviewer.org/github/maks-sh/scikit-uplift/blob/", "nbviewer"),
+            ("https://github.com/maks-sh/scikit-uplift/blob/", "GitHub"),
+        )
+        source_link = next((prefix for prefix, label in source_links
+                            if link.astext() == label and uri.startswith(prefix + "master/notebooks/")), None)
+        if source_link:
+            path = uri.removeprefix(source_link + "master/")
+            link["refuri"] = f"{source_link}{app.config.notebook_revision}/{path}"
+        elif uri.startswith(colab + "master/notebooks/"):
             path = uri.removeprefix(colab + "master/")
             link["refuri"] = f"{colab}{app.config.notebook_revision}/{path}"
         elif is_notebook:
@@ -180,7 +190,14 @@ def set_notebook_image_alt(app, doctree):
         for output in cell.get("outputs", []):
             metadata = output.get("metadata", {})
             if metadata.get("filename") and metadata.get("alt"):
-                descriptions[metadata["filename"]] = metadata["alt"]
+                filename = metadata["filename"]
+                descriptions[filename] = metadata["alt"]
+                # nbconvert appends the MIME extension when the saved filename
+                # names another representation (e.g. plot.png -> plot.png.svg).
+                for mime, extension in (("image/png", ".png"), ("image/jpeg", ".jpg"),
+                                        ("image/svg+xml", ".svg")):
+                    if mime in output.get("data", {}) and not filename.endswith(extension):
+                        descriptions[filename + extension] = metadata["alt"]
 
     # nbsphinx uses the saved output filename but does not pass through its alt text.
     for image in doctree.findall(nodes.image):
