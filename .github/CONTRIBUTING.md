@@ -77,8 +77,8 @@ Use owner `maks-sh`, repository `scikit-uplift`, workflow filename `PyPi_upload.
 and environment `pypi`. The publishing job authenticates using GitHub OIDC.
 
 Merge release changes into `dev`, including the entry in `docs/changelog.md`.
-Open a pull request from `dev` to `master`. Once it is merged, fetch the
-release commit and compare its SHA with the merged pull request.
+Open a pull request into `master` from `dev` or from the release branch agreed for this release.
+Once it is merged, fetch the release commit and compare its SHA with the merged pull request.
 
 ```bash
 git fetch origin master
@@ -90,8 +90,9 @@ Wait for CI to pass on that SHA. Then tag that commit and push the tag.
 For example, for version `0.6.0`, run in the same shell:
 
 ```bash
-git tag -a v0.6.0 "$release_commit" -m "Release 0.6.0"
-git push origin refs/tags/v0.6.0
+release_tag=v0.6.0
+git tag -a "$release_tag" "$release_commit" -m "Release ${release_tag#v}"
+git push origin "refs/tags/$release_tag"
 ```
 
 A `vMAJOR.MINOR.PATCH` tag starts the test suite, documentation build, and package build.
@@ -109,7 +110,22 @@ guide stays on its previous release. A maintainer must reconcile the two histori
 `master` and publish a new release from that history. Retrying the original tag cannot
 resolve the divergence.
 
-Continue development on `dev` after the release.
+#### Sync master back into dev
+
+After successful PyPI publication, open a pull request with **base `dev`** and **head `master`**,
+including when a release branch was used for the PR into `master`. Choose **Create a merge commit**.
+Squash and rebase merges can copy the changes without preserving the tagged commit in the history of `dev`.
+
+After the PR merges, set `release_tag` to the exact tag just published, then run:
+
+```bash
+git fetch origin refs/heads/dev:refs/remotes/origin/dev "refs/tags/${release_tag:?}:refs/tags/${release_tag}"
+git merge-base --is-ancestor "refs/tags/${release_tag}^{commit}" origin/dev
+```
+
+The ancestry check exits silently with status 0 when `dev` contains the tagged commit.
+Status 1 means the commit is still missing. Check the merged PR and its merge method before
+marking the release complete.
 
 ### Weekly PyPI compatibility
 

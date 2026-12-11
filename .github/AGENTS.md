@@ -33,3 +33,6 @@ job conditions, Python versions and schedules.
 5. After publication, Actions advances `docs-release` for Read the Docs only if the new version
    is higher and its commit descends from the release tag currently at the tip of `docs-release`.
    If histories diverge, reconcile them on `master` and publish a new release.
+6. After PyPI publication, open a PR from `master` into `dev` and choose **Create a merge commit**
+   to preserve the tagged commit in the history of `dev`. After merge, fetch `origin/dev` and
+   [verify that it contains the release tag](CONTRIBUTING.md#sync-master-back-into-dev).

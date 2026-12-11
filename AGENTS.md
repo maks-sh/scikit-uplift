@@ -22,7 +22,8 @@ Commands in these guides assume the repository root unless they specify another 
 | Add or change a dataset loader | [Library](sklift/AGENTS.md), [dataset loaders](sklift/datasets/AGENTS.md) and [documentation](docs/AGENTS.md) |
 | Edit the User Guide, API reference or Sphinx build | [Documentation](docs/AGENTS.md) |
 | Add or change a tutorial | [Notebooks](notebooks/AGENTS.md) and [documentation](docs/AGENTS.md) |
-| Change packaging or CI, or prepare a release | [CI and releases](.github/AGENTS.md) and [contributing guide](.github/CONTRIBUTING.md) |
+| Change packaging or CI | [CI and distribution checks](.github/AGENTS.md#which-check-to-use) |
+| Prepare a release or sync `dev` after publication | [Release sequence](.github/AGENTS.md#release-sequence) and [Publishing a release](.github/CONTRIBUTING.md#publishing-a-release) |
 
 ## What belongs in the change
 
