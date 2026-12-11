@@ -35,6 +35,9 @@ def check(site, revision, baseline=None):
         linked_sources.add(source)
         notebook = nbformat.read(source, as_version=4)
         nbformat.validate(notebook)
+        widget_state = notebook.metadata.get("widgets", {}).get("application/vnd.jupyter.widget-state+json")
+        if widget_state is not None:
+            assert isinstance(widget_state.get("state"), dict), (source, "Invalid Jupyter widget state")
         markdown = "\n".join(c.source for c in notebook.cells if c.cell_type == "markdown")
         assert len(re.findall(r"^# ", markdown, re.M)) == 1, source
         setup = next(c for c in notebook.cells if c.cell_type == "code")
