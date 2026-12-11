@@ -16,5 +16,6 @@
   "compare-uplift-models-with-qini": "Compare ClassTransformation and TwoModels on Lenta using uplift at different contact budgets and Qini curves on the same validation set.",
   "uplift-model-cross-validation": "Cross-validate a MegaFon uplift model with treatment-aware scoring and compare its held-out Qini curve with random and perfect rankings.",
   "uplift-model-shap-values": "Explain a customer’s predicted uplift with SHAP, compare treatment and control contributions, and inspect feature importance across four models.",
-  "uplift-model-shap-values-ru": "Объясните прогноз uplift с SHAP: вклады признаков для одного клиента, прогнозы treatment и control и важность признаков четырёх моделей."
+  "uplift-model-shap-values-ru": "Объясните прогноз uplift с SHAP: вклады признаков для одного клиента, прогнозы treatment и control и важность признаков четырёх моделей.",
+  "synthetic-uplift-classification": "Generate a randomized binary experiment with known treatment effects, compare observed response rates, and evaluate a two-model uplift ranking."
 }

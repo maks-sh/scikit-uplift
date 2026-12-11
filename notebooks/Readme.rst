@@ -8,6 +8,9 @@ Each tutorial includes links to download the notebook and open it in Colab.
 Basic
 -----
 
+* `Generate a binary uplift experiment <https://www.uplift-modeling.com/en/latest/tutorials/synthetic-uplift-classification.html>`__.
+  Fit a model on synthetic data and compare its ranking with a known causal effect.
+
 * **Compare uplift models on X5 RetailHero.** Train and compare uplift models
   in a retail SMS campaign.
   `English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__ ·
