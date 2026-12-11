@@ -1,42 +1,120 @@
 # Notebook tutorials
 
 Edit the source `.ipynb` in this directory. Each published tutorial has a
-[wrapper](../docs/tutorials/) whose `.nblink` points to that source. To publish a new tutorial
-with the docs, add the wrapper to the [Sphinx catalog](../docs/tutorials.rst) and update the
-[notebook index](Readme.rst). Preserve existing page slugs and section anchors.
+[wrapper](../docs/tutorials/) whose `.nblink` points to that source. For a new tutorial,
+add the wrapper to the [Sphinx catalog](../docs/tutorials.rst) and update the
+[notebook index](Readme.rst). Preserve existing source paths, page slugs, section
+anchors and figure URLs. Keep an alias when renaming a published heading.
 
-## Choose the package for the example
+## Structure and writing
 
-Keep the reader's setup cell in the tracked notebook. Set the minimum `scikit-uplift` version
-to the first published or planned release containing every API the example uses. Include the other
-notebook dependencies. The [Gym EDA](EDA_Gym_dataset.ipynb) uses `scikit-uplift>=0.7.0` for `fetch_gym`.
+Use one H1 that identifies the dataset or task. Open with the question the example
+answers and what the reader will do. Put Colab, nbviewer and GitHub links near the
+start, followed by setup before imports. For translated pairs, preserve each
+language and link both ways.
 
-Before release, build a wheel from the candidate SHA. Create a new virtual environment with
-`python -m venv`, install `ipykernel` there, and select that environment's Python for the kernel.
-Use its Python to run `python -m pip show scikit-uplift` and confirm the package is absent before
-running the setup cell. Run the notebook from a working directory outside the checkout.
-Choose the setup according to the wheel's version.
+Use descriptive H2 headings for the steps. Keep an example independently runnable,
+with setup, data preparation, analysis or fitting, evaluation and a short conclusion.
+Choose the content for the dataset and question. Add a table or chart when it answers
+a specific question, and explain the observed result beside it. Remove repeated
+background and method derivations by linking the relevant User Guide or API section.
 
-- If it satisfies the notebook's lower bound, set `PIP_CONSTRAINT` before starting the kernel.
-  Point it at a file containing `scikit-uplift @ <absolute file URI of the candidate wheel>`.
-  Run the tracked setup cell unchanged.
-- If a development wheel is below the planned minimum, run a disposable copy of the notebook.
-  In that copy's setup cell replace only the scikit-uplift requirement with the exact wheel path.
-  Keep the remaining dependencies and cells intact. In Colab, upload the wheel to the test session.
-  Save only reader-facing results back to the source. Keep its published install command intact
-  and discard any setup output containing local paths.
+Keep existing JSON formatting. Review the diff for unrelated metadata changes,
+base64 image replacements and stale execution output.
 
-Compute the wheel's SHA-256 with `python -m pip hash /path/to/candidate.whl`. After setup,
-read the installed metadata with `distribution("scikit-uplift").read_text("direct_url.json")`,
-using `distribution` from `importlib.metadata`. Confirm that `archive_info.hashes.sha256` matches
-the candidate's digest and that `sklift.__file__` points to the kernel's environment.
+## Exploratory data analysis
 
-## Verify the tutorial
+Explain the observation unit, treatment assignment, outcome and measurement window.
+Check dataset size, missing values, customer keys, treatment/control denominators
+and baseline feature balance before modeling. Show distributions that affect the
+interpretation, then an informative group comparison or model baseline.
 
-- Run the notebook from the first cell through the last in a fresh kernel and save the outputs
-  readers need. Sphinx renders saved outputs with `nbsphinx_execute = "never"`.
-- Check the nearby User Guide explanation when a result or recommendation changes. For an
-  existing translated pair, check the corresponding passage and the links in both directions.
-- Run the [documentation checks](../docs/AGENTS.md). Open the built page from the catalog and
-  inspect changed figures, captions and links. Check that the downloadable notebook matches
-  the source and that Open in Colab targets the tested revision.
+Adapt the analysis to the study. Retain separate arms where they have different
+interventions, account for repeated participants or visits, and label value/spend
+units. Estimate treatment effects only where assignment and feature timing support
+the interpretation. State the denominator for percentages and the assumptions behind
+intervals. Check leakage from features measured after assignment.
+
+End with the dataset-specific findings and limits. State when a sample, part or
+subset was used, including its size and how it was selected. Choose subgroup rules
+and model settings on training/validation data before checking the final holdout.
+
+## Modeling tutorials
+
+Explain the inputs, treatment encoding, split, fit call and metric used for the
+decision. Demonstrate familiar scikit-learn pipelines, scorers and parameter search
+where relevant. Explain how treatment labels remain aligned with the rows.
+
+Preserve seeds, splits and model parameters when editing presentation. If a rerun
+changes a result, compare the data, preprocessing, metric strategy, dependencies and
+hardware before updating the saved outputs. Update adjacent prose, tables, plots,
+captions and the translated example together. A model-selection example should
+refit the winner of its current comparison.
+
+## Setup and package verification
+
+Keep the reader's setup cell in the tracked notebook. Use `%pip install` in the current
+kernel and include every imported dependency. Install scikit-uplift without a version
+constraint to select the current published release. Mention an API's required release
+in the explanation when it matters. Constrain other dependencies only when a reproduced
+compatibility or reproducibility requirement justifies it.
+
+Before release, build a wheel from the candidate SHA. Create a new virtual environment
+with `python -m venv`, install ipykernel there, and select that environment's Python for
+the kernel. Confirm with `python -m pip show scikit-uplift` that the package is absent
+before running setup. Run the notebook outside the checkout.
+
+- For a wheel selectable by the tracked setup command, set `PIP_CONSTRAINT` before
+  starting the kernel. Point it at a file containing
+  `scikit-uplift @ <absolute file URI of the candidate wheel>` and run setup unchanged.
+- If pip cannot select the development wheel through that command, use a disposable
+  notebook copy. Replace only the scikit-uplift requirement in setup with the wheel
+  path. In Colab, upload the wheel to the test session. Keep the other dependencies
+  and cells intact, and save only reader-facing results back to the tracked source.
+
+Compute the wheel's SHA-256 with `python -m pip hash`. After setup, inspect
+`distribution("scikit-uplift").read_text("direct_url.json")` from `importlib.metadata`.
+Confirm `archive_info.hashes.sha256` matches the candidate digest and `sklift.__file__`
+points inside the kernel's environment. Discard setup output containing machine paths.
+See [wheel verification](../.github/guides/verify-wheel.md) for distribution checks.
+
+## Data, outputs and accessibility
+
+Use the public dataset loader and verified cache where available. Record which release,
+checksum and subset were executed in the review evidence. If a large-data check uses
+chunked aggregation, verify its equivalence and state which original cells were run.
+
+Run from first cell to last in a fresh kernel. Save useful results, and keep the text's
+numbers consistent with them. Record versions and hardware when they affect a result.
+Distinguish a skipped install cell from an executed installation in the review summary.
+Sphinx renders saved outputs with `nbsphinx_execute = "never"`.
+
+Give static images meaningful alt text. For saved plot outputs, set `metadata.filename`
+and `metadata.alt` so the existing `docs/conf.py` hook renders them in HTML. Describe the
+variables, axes and groups, adding the main finding when it helps. Check actual rendered
+alt attributes. Remove obsolete download-progress widgets. Retained interactive widgets
+must have valid state metadata and export successfully.
+
+## Check the built tutorial
+
+Read the [documentation guide](../docs/AGENTS.md) and run its Sphinx and link checks
+using the tested commit and canonical URL. Then run the notebook accessibility checker
+with the same HTML directory and revision.
+
+```sh
+python docs/tests/check_notebook_accessibility.py "$html_dir" "$READTHEDOCS_GIT_COMMIT_HASH"
+```
+
+If a baseline HTML build is available, pass its directory as the third argument to
+check preservation of published image URLs and section anchors. Open the affected page
+from the catalog, inspect figures and captions, and follow internal and translation
+links. Check unique title/description, one H1, language and canonical/hreflang metadata.
+
+The `.nblink` files define source/page mappings, existing Sphinx configuration defines
+language pairs, and `docs/notebook_descriptions.json` stores descriptions. Use those
+sources when checking coverage.
+
+Compare the downloadable notebook with its blob at the tested SHA, as described in
+the documentation guide. Check Colab/nbviewer against that revision when it is available
+on GitHub. For local-only commits, report those live checks as pending. List unexecuted
+cells, sample-only coverage and other verification gaps in the review summary.
