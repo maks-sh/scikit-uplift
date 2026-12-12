@@ -18,8 +18,9 @@ from check_tutorial_links import read_html, check_local_links
 
 
 def check_setup(source, path):
-    commands = (shlex.split(command) for command in re.findall(r"^%pip install (.*)$", source, re.M))
-    assert any("scikit-uplift" in args and "--upgrade" in args for args in commands), (
+    source = source.replace('\\\n', "")
+    commands = (shlex.split(command, comments=True) for command in re.findall(r"^%pip install (.*)$", source, re.M))
+    assert any("scikit-uplift" in args and ("--upgrade" in args or "-U" in args) for args in commands), (
         path, "The command installing scikit-uplift must request an upgrade"
     )
 
