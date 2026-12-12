@@ -69,6 +69,10 @@ def check_tutorials(zh, index, lessons, base):
         assert CHINESE.search(item["description"])
         doc = html.select_one('[role="main"]')
         assert not doc.select('a[href*="colab.research.google.com"]')
+        # Nested Markdown code in a link label can leak raw reST and leave a
+        # bare /en/latest/ URL that Sphinx cannot rebase on a tagged build.
+        for link in doc.select('a[href*="uplift-modeling.com/"]'):
+            assert link.get_text(strip=True) != link["href"], (filename, link)
         download, = doc.select("a[download]")
         file = (page.parent / download["href"]).resolve()
         assert file.is_relative_to(zh / "_downloads") and file.name == item["file"]
@@ -88,6 +92,7 @@ def check_tutorials(zh, index, lessons, base):
         assert all(CHINESE.search(o.metadata["alt"]) for o in figures)
     published = {p for p in zh.rglob("*.ipynb") if p.relative_to(zh).parts[0] != ".doctrees"}
     assert published == downloads | {zh / (name + ".ipynb") for name in lessons}
+    assert not list(zh.rglob("*.nblink"))
     if (zh / "sitemap.xml").is_file():
         import xml.etree.ElementTree as ET
         urls = {e.text for e in ET.parse(zh / "sitemap.xml").iterfind(".//{*}loc")}

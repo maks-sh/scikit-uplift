@@ -4,7 +4,7 @@
     "2": "# Hillstrom 邮件实验中，哪些顾客更可能因为邮件而访问网站？",
     "3": "2008 年 3 月，Kevin Hillstrom 在 [MineThatData 邮件营销分析挑战赛](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html)中公布了这次实验。Hillstrom 创办的 MineThatData 帮助企业了解顾客对营销活动的反应。\n\n这次实验比较两封推广不同商品的邮件和不发邮件三种方案。我们先看各组的访问率，再分别为两封邮件建模，看看模型排在前 10% 的顾客中，各组的访问率相差多少。",
     "4": "## 加载数据",
-    "5": "参与实验的 64,000 名顾客在此前 12 个月内都买过商品。他们被随机分到人数大致相等的三组。一组收到介绍男士商品的邮件，一组收到介绍女士商品的邮件，另一组不收邮件。\n\n用 `fetch_hillstrom()` 读取数据。参数和返回值见 [`fetch_hillstrom` API 文档（英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_hillstrom.html)。",
+    "5": "参与实验的 64,000 名顾客在此前 12 个月内都买过商品。他们被随机分到人数大致相等的三组。一组收到介绍男士商品的邮件，一组收到介绍女士商品的邮件，另一组不收邮件。\n\n用 `fetch_hillstrom()` 读取数据。参数和返回值见 [fetch_hillstrom API 文档（英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_hillstrom.html)。",
     "6": "**哪些字段记录了顾客的分组和实验结果？**",
     "7": "- `visit` 为 1 表示顾客在随后两周内访问过网站。\n- `conversion` 为 1 表示顾客在这两周内购买过商品。\n- `spend` 记录顾客在这两周内的消费金额，单位为美元。\n- `segment` 记录顾客收到了哪封邮件，或未收到邮件。\n\n本例使用默认的 `visit` 作为目标变量。每位顾客只记录是否访问过，访问多次也记为 1。其余字段见[字段说明（英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_hillstrom.html#hillstrom)。",
     "10": "## 探索顾客数据\n\n`dataset.data` 包含实验前的 8 个顾客特征。先看前后各 5 条记录，再检查每列的数据类型和非缺失值个数。",
