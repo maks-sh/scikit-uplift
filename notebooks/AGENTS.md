@@ -17,7 +17,13 @@ Use descriptive H2 headings for the steps. Keep an example independently runnabl
 with setup, data preparation, analysis or fitting, evaluation and a short conclusion.
 Choose the content for the dataset and question. Add a table or chart when it answers
 a specific question, and explain the observed result beside it. Remove repeated
-background and method derivations by linking the relevant User Guide or API section.
+background only when it repeats the same explanation without helping the reader. Link
+the User Guide or API for further detail; keep enough explanation to follow the example.
+
+Preserve the author’s voice, examples, humor and progression of ideas. Correct factual
+errors and stale numbers locally; do not replace a conversational explanation with terse
+instructions or move it out merely because the User Guide covers the same topic. A shared
+structure does not require identical wording.
 
 Keep existing JSON formatting. Review the diff for unrelated metadata changes,
 base64 image replacements and stale execution output.
