@@ -35,17 +35,35 @@
     "title": "用 uplift@k 和 Qini 曲线比较两个增量模型",
     "description": "用 Lenta 营销数据比较标签变换法和双模型法。逐步扩大联系范围，查看两种方法的 uplift@k，检查训练集和验证集的差异，再比较 Qini 曲线。"
   },
+  "criteo-uplift-data-analysis": {
+    "file": "EDA_Criteo_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "用 Criteo 广告数据分析网站访问率",
+    "description": "区分广告实验分组和实际曝光，比较 Criteo 干预组与对照组的网站访问率，用双模型法预测访问概率的变化，再用验证集上的 Qini 曲线评估排序效果。"
+  },
   "hillstrom-email-data-analysis": {
     "file": "EDA_Hillstrom_dataset_ZH.ipynb",
     "section": "数据探索",
     "title": "Hillstrom 邮件营销分析",
     "description": "分析 Hillstrom 邮件实验中三组顾客的网站访问率，用标签变换法为两封邮件分别建模，比较合并排序和组内排序得到的 uplift@10%。"
   },
+  "lenta-uplift-data-analysis": {
+    "file": "EDA_Lenta_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Lenta BigTarget 到店分析",
+    "description": "比较 Lenta 营销活动组和对照组的到店率，检查历史短信响应和缺失值，用 CatBoost 给顾客排序，再用 uplift@30% 评估入选顾客的到店率差异。"
+  },
   "megafon-uplift-data-analysis": {
     "file": "EDA_Megafon_dataset_ZH.ipynb",
     "section": "数据探索",
     "title": "探索 MegaFon 竞赛数据并预测转化增量",
     "description": "用 MegaFon 竞赛的 60 万条模拟顾客记录比较干预组和对照组的转化率，训练两个 LightGBM 分类器，再用验证集上的 Qini 曲线检查排序效果。"
+  },
+  "x5-retailhero-data-analysis": {
+    "file": "EDA_X5_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "X5 RetailHero 购买行为分析",
+    "description": "从 X5 RetailHero 的会员卡和购物明细中提取顾客特征，用 SoloModel 和 CatBoost 预测短信营销增量，在验证集上比较得分最高的 10% 顾客中两组的购买率。"
   },
   "lazada-vouchers-data-analysis": {
     "file": "EDA_Lazada_dataset_ZH.ipynb",

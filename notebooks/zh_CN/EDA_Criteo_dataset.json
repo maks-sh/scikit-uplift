@@ -1,0 +1,54 @@
+{
+  "sha256": "1cdf61949ce6e5e04bbe30b16ac73bb62fbfd7262bd14789e0ac845f6936c9d3",
+  "markdown": {
+    "0": "# 用 Criteo 广告数据分析网站访问率",
+    "1": "2018 年，Criteo 在 AdKDD 研讨会上随论文《A Large Scale Benchmark for Uplift Modeling》发布了这份数据集。论文作者为 Criteo AI Lab 的 Eustache Diemert、Artem Betlei 和 Christophe Renaudin，以及 LIG（Grenoble INP）的 Massih-Reza Amini。\n\n这份数据来自多次广告实验。每次实验中，Criteo 都会随机选出一部分用户作为对照组，不向他们投放本次活动的广告。",
+    "2": "原始数据包含以下字段。\n\n* `f0` 至 `f11` 是描述用户的 12 个数值特征。\n* `treatment` 表示实验分组。值为 1 时，广告主可以参与竞价，争取向该用户展示广告的机会。值为 0 时，用户属于对照组。\n* `exposure` 表示广告是否实际曝光。广告主赢得竞价并向用户展示广告时，记为 1。\n* `conversion` 表示用户是否完成广告主关注的转化行为，完成记为 1。\n* `visit` 表示用户是否访问过网站，访问过记为 1。\n\n进入干预组的用户不一定会看到广告，只有赢得竞价后才有实际曝光。",
+    "5": "## 加载数据\n\n调用 `sklift.datasets` 中的 `fetch_criteo()` 时，可以选择要加载的内容。\n\n* `target_col` 指定目标变量，可选网站访问（`'visit'`）、转化（`'conversion'`）或两者（`'all'`）。\n* `treatment_col` 指定干预变量，可选实验分组（`'treatment'`）、实际曝光（`'exposure'`）或两者（`'all'`）。\n* 设置 `percent10=True` 可以加载一个较小的文件，其中包含原数据的 10%。\n\n这里使用默认设置，加载完整数据集，以 `visit` 为目标变量，按 `treatment` 区分干预组和对照组。",
+    "8": "## 查看数据",
+    "9": "先查看各列的数据类型和前后几条记录，再检查每个特征的取值范围和缺失情况。",
+    "14": "特征表共有 13,979,592 行，12 个数值特征均为浮点型，没有缺失值。",
+    "15": "### 两组各有多少用户？有多少人访问过网站？",
+    "16": "第一张柱状图按实验分组统计用户人数，横轴上的 0 表示对照组，1 表示干预组。第二张图按是否访问过网站统计人数，0 表示未访问，1 表示访问过。两张图的纵轴都是用户人数。\n\n接下来的交叉表按行计算比例，每行对应一个组。比较列 `1` 中的两个数值，就能看出两组网站访问率的差异。",
+    "22": "干预组约占全体用户的 85%。访问过网站的用户共 656,929 人，约占全体用户的 4.70%。干预组的网站访问率约为 4.85%，对照组约为 3.82%，相差约 1.03 个百分点。这里比较的是实验分组，不能把这个差值直接解释为看到广告后访问概率的变化。",
+    "23": "## 训练第一个增量模型",
+    "24": "完整数据集占用的内存较大。下面尝试用精度较低的浮点数存储特征，并把分组标记和访问记录转换为 `int8`，以减少内存占用。",
+    "27": "按实验分组和是否访问过网站的组合分层抽样，取 70% 的用户作为训练集，剩下 30% 作为验证集。这样，“干预组中访问过网站的用户”等四类用户在两个集合中的占比大致相同。\n\n接下来用双模型法（`TwoModels`）。设置 `method='vanilla'`，在干预组和对照组上各训练一个独立的 LightGBM 分类器。对验证集中的每位用户，用干预组模型预测的网站访问概率减去对照组模型的预测值，得到预测增量。\n\n### 在验证集上解读 Qini 曲线\n\n最后用验证集中的 4,193,878 位用户计算 Qini 系数并绘图。按预测增量从高到低排列用户，横轴表示从名单开头选取的用户人数。纵轴表示预计累计增加的访客人数，每位访客只计一次。当入选用户中两组都有人时，用干预组的网站访问率减去对照组的网站访问率，再乘以入选的干预组人数，就得到这个估计值。\n\n图例中标有 AUC 的蓝线表示按模型得分排序的结果，橙线表示“随机排序”，绿线表示“理想排序”。AUC 的数值是归一化 Qini 系数，用来衡量整份名单的排序效果。蓝线起初上升较快，随后逐渐变平。越往后，每多选入相同数量的用户，估计能增加的访客人数总体上越少。"
+  },
+  "replace": {
+    "Install the packages for this notebook.": "安装本例所需的包。",
+    "Dataset type: ": "数据集类型：",
+    "Dataset features shape: ": "特征表的形状：",
+    "Dataset target shape: ": "目标变量的形状：",
+    "Dataset treatment shape: ": "干预标记的形状：",
+    "Train shape: ": "训练集的形状：",
+    "Validation shape: ": "验证集的形状：",
+    "data holds the customer features. target and treatment each have one value per customer.": "data 保存顾客特征，target 和 treatment 分别记录每位顾客的结果和干预标记。",
+    "Number NA:": "缺失值总数：",
+    "Compare the area under the model’s Qini curve with the areas for random and perfect rankings.": "将模型的 Qini 曲线下面积与随机排序和理想排序的曲线下面积比较。",
+    "Qini coefficient on full data: ": "验证集上的 Qini 系数：",
+    "Include the perfect Qini curve for comparison.": "加入理想排序的 Qini 曲线作为参照。"
+  },
+  "alt": [
+    "Criteo 实验分组。干预组有 11,882,655 人，对照组有 2,096,937 人，干预组人数明显更多。",
+    "网站访问情况。656,929 人访问过网站，13,322,663 人没有访问过。",
+    "Criteo 验证集上的 Qini 曲线。模型估计的额外访客人数起初增长较快，随后趋于平稳，曲线在大部分区间高于随机排序基准线。"
+  ],
+  "plots": {
+    "setup": 4,
+    "cells": [
+      17,
+      19,
+      33
+    ],
+    "labels": {
+      "Number targeted": "选中的用户人数",
+      "Number of incremental outcome": "预计新增访客人数",
+      "Random": "随机排序",
+      "Perfect": "理想排序",
+      "treatment": "是否纳入广告投放（1 为是）",
+      "visit": "是否访问网站（1 为是）",
+      "count": "用户人数"
+    }
+  }
+}
