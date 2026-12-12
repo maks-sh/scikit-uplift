@@ -6,6 +6,7 @@ sections. Run after Sphinx and check_tutorial_links.py.
 """
 import json
 import re
+import shlex
 import sys
 from collections import Counter
 from pathlib import Path
@@ -14,6 +15,13 @@ import nbformat
 from IPython.core.inputtransformer2 import TransformerManager
 
 from check_tutorial_links import read_html, check_local_links
+
+
+def check_setup(source, path):
+    commands = (shlex.split(command) for command in re.findall(r"^%pip install (.*)$", source, re.M))
+    assert any("scikit-uplift" in args and "--upgrade" in args for args in commands), (
+        path, "The command installing scikit-uplift must request an upgrade"
+    )
 
 
 def check(site, revision, baseline=None):
@@ -41,8 +49,7 @@ def check(site, revision, baseline=None):
         markdown = "\n".join(c.source for c in notebook.cells if c.cell_type == "markdown")
         assert len(re.findall(r"^# ", markdown, re.M)) == 1, source
         setup = next(c for c in notebook.cells if c.cell_type == "code")
-        assert re.search(r"^%pip install ", setup.source, re.M), source
-        assert re.search(r"^%pip install .*--upgrade", setup.source, re.M), source
+        check_setup(setup.source, source)
         figure_descriptions = Counter()
         for cell in notebook.cells:
             if cell.cell_type == "code":
