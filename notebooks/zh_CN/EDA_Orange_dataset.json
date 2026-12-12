@@ -1,0 +1,35 @@
+{
+  "sha256": "c69b995c1b8a12f1a7b4f063942257b73c6c85720f982104cfd86c71ee1cb358",
+  "markdown": {
+    "0": "# Orange Belgium 应该优先给哪些客户打挽留电话？\n\n流失风险最高的客户，也是最有可能因为一通电话而留下来的人吗？Orange Belgium 将 11,896 名流失风险高的客户随机分到挽留电话名单或对照组。我们先比较两组客户在两个月后的留存率，再比较两种确定拨打顺序的办法。",
+    "1": "## 加载数据\n\n用 `sklift.datasets` 中的 `fetch_orange()` 加载数据。Théo Verhelst、Denis Mercier、Jeevan Shrestha 和 Gianluca Bontempi 在 [OpenML](https://www.openml.org/d/45580) 发布了这份数据，也提供了[原始 CSV 文件和引用信息](https://github.com/TheoVerhelst/Churn-Uplift-Dataset-Paper)。",
+    "4": "## 比较两组的留存率\n\n`campaign.treatment` 记录客户是否被列入挽留电话名单。即使变量名叫 `called`，也不能据此判断电话是否实际拨出或接通。这里估计的是**将客户列入名单**对留存率的影响。\n\n`campaign.target` 为 1 表示客户在两个月内流失。用 `1 - campaign.target` 表示是否留存，留存记为 1，这样正增量就表示留存率提高了。算出两组各自的留存率后，用名单组的留存率减去对照组的留存率。",
+    "7": "名单组的 9,010 名客户中有 303 人流失，留存率为 96.64%。对照组的 2,886 名客户中有 105 人流失，留存率为 96.36%。上面的计算用两组各自的留存率和人数估计差值的标准误，再以差值为中心，向两侧各取 1.96 倍标准误，得到近似的 95% 置信区间。\n\n## 比较两种拨打顺序\n\n用同一组以 `PC` 开头的 160 个匿名特征，分别为名单组和对照组训练一棵预测留存概率的决策树。划分数据时，按是否列入名单和是否流失这两个变量的组合分层，留出 35% 的客户做测试，使训练集和测试集中各类客户的占比接近。\n\n- **按流失风险排序。** 用 1 减去对照组模型预测的留存概率，得到未列入名单时的预测流失概率。流失风险越高，优先级越高。\n- **按预测留存率增量排序。** 用名单组模型预测的留存概率减去对照组模型对同一位客户的预测值。预计列入名单后留存概率提高得越多，优先级越高。\n\n下图纵轴列出两种排序方法，青绿色条表示按预测增量排序，灰色条表示按流失风险排序。横轴是测试集上的归一化 Qini 系数，0 对应随机排序。读图时要看横轴刻度，条形的长度差不能直接换算成多留住了多少位客户。",
+    "10": "## 如何解读结果\n\n被列入电话名单的客户，留存率估计比对照组高 **0.28 个百分点**。近似的 95% 置信区间为 −0.50 到 +1.05 个百分点，包含 0。仅凭这次实验，还不能确定列入名单能提高留存率。\n\n本次测试中，按流失风险排序的 Qini 系数为 **0.0072**，按预测留存率增量排序为 **0.0025**。前者略高，但两者都接近 0，而且测试集中只有 143 名客户流失。还没有足够的证据说明哪种拨打顺序能稳定地挽留更多客户。"
+  },
+  "replace": {
+    "Install the packages for this notebook.": "安装本例所需的包。",
+    "scikit-uplift 0.7.0's metrics require scikit-learn < 1.10.": "scikit-uplift 0.7.0 的评估指标要求 scikit-learn 版本低于 1.10。",
+    " percentage points": " 个百分点",
+    "Retention difference (assigned minus control): ": "留存率之差（干预组减对照组）：",
+    "Approximate 95% interval: ": "近似 95% 置信区间：",
+    "Held-out retention Qini": "测试集上的留存 Qini 系数",
+    " components; ": " 个主成分，",
+    " held-out churn events": " 位测试集顾客流失",
+    "Normalized Qini (random ranking = 0)": "归一化 Qini 系数（随机排序为 0）",
+    "Who should receive a call?": "该给谁打电话？"
+  },
+  "alt": [
+    "横向条形图显示，按预测留存率增量排序的归一化 Qini 系数为 0.0025，按流失风险排序为 0.0072。两者都接近随机排序的基准值 0。"
+  ],
+  "plots": {
+    "setup": 3,
+    "cells": [
+      9
+    ],
+    "groups": {
+      "Churn risk without a call": "未列入名单时的流失风险",
+      "Predicted retention uplift": "预测留存率增量"
+    }
+  }
+}

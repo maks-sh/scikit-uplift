@@ -10,5 +10,29 @@
     "section": "建模与验证",
     "title": "用 scikit-learn 流水线训练增量模型",
     "description": "用 Hillstrom 邮件实验的数据，把类别编码和标签变换模型放进同一条 scikit-learn 流水线，再用 uplift@30% 估计发邮件能让排名前 30% 的顾客的网站访问率提高多少。"
+  },
+  "lazada-vouchers-data-analysis": {
+    "file": "EDA_Lazada_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Lazada 定向发券分析",
+    "description": "比较 Lazada 定向发券与随机发券时的响应率，用双模型法估计发券带来的增量，再用随机分组测试集上的 Qini 曲线评估排序效果。"
+  },
+  "orange-churn-data-analysis": {
+    "file": "EDA_Orange_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Orange Belgium 客户挽留增量分析",
+    "description": "根据 Orange Belgium 的随机分组实验估计两个月后的留存率差异，比较按流失风险和按预测留存率增量安排挽留电话的效果。"
+  },
+  "gym-incentives-data-analysis": {
+    "file": "EDA_Gym_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Gym 健身激励措施分析",
+    "description": "比较两项健身房激励实验中各组的人均到访次数，用线性回归调整实验前的到访次数，并了解为什么两项实验要分开分析。"
+  },
+  "criteo-uvet-data-analysis": {
+    "file": "EDA_Criteo_UVET_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Criteo UVET 出价倍数与预算分析",
+    "description": "用 Criteo UVET 验证集比较五种广告出价倍数，在两种预算上限下分别选出总价值最高的方案，再到测试集上核对总支出和总价值。"
   }
 }
