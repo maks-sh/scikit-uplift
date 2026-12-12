@@ -152,7 +152,6 @@ def resolve_notebook_links(app, doctree, docname):
     for link in doctree.findall(nodes.reference):
         uri = link.get("refuri", "")
         source_links = (
-            ("https://nbviewer.org/github/maks-sh/scikit-uplift/blob/", "nbviewer"),
             ("https://github.com/maks-sh/scikit-uplift/blob/", "GitHub"),
         )
         source_link = next((prefix for prefix, label in source_links

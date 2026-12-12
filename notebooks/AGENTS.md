@@ -9,7 +9,7 @@ anchors and figure URLs. Keep an alias when renaming a published heading.
 ## Structure and writing
 
 Use one H1 that identifies the dataset or task. Open with the question the example
-answers and what the reader will do. Put Colab, nbviewer and GitHub links near the
+answers and what the reader will do. Put Colab and GitHub links near the
 start, followed by setup before imports. For translated pairs, preserve each
 language and link both ways.
 
@@ -131,6 +131,6 @@ language pairs, and `docs/notebook_descriptions.json` stores descriptions. Use t
 sources when checking coverage.
 
 Compare the downloadable notebook with its blob at the tested SHA, as described in
-the documentation guide. Check Colab/nbviewer against that revision when it is available
+the documentation guide. Check Colab against that revision when it is available
 on GitHub. For local-only commits, report those live checks as pending. List unexecuted
 cells, sample-only coverage and other verification gaps in the review summary.

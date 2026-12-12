@@ -80,7 +80,6 @@ def check(site, revision, baseline=None):
         check_local_links(article, page)
         for label, prefix in (
             ("Colab", "https://colab.research.google.com/github/"),
-            ("nbviewer", "https://nbviewer.org/github/"),
             ("GitHub", "https://github.com/"),
         ):
             url = f'{prefix}maks-sh/scikit-uplift/blob/{revision}/notebooks/{source.name}'
