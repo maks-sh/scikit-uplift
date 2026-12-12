@@ -79,4 +79,4 @@ msgstr "用零售商的短信营销数据训练 S-learner，并与其他增量�
 
 #: user_guide/models/solo_model.rst:60
 msgid ":doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`."
-msgstr ":doc:`阅读英文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"
+msgstr ":doc:`阅读中文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"

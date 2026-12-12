@@ -128,7 +128,7 @@ def record_notebook_dependencies(app, doctree):
     if "nbsphinx-link-target" not in app.env.metadata[app.env.docname]:
         return
     # The tutorial catalog sets the labels in each notebook's sidebar.
-    app.env.note_dependency("tutorials.rst")
+    app.env.note_dependency("locale/zh_CN/tutorials.rst.in" if app.config.language == "zh_CN" else "tutorials.rst")
     for _, asset in notebook_images(doctree):
         app.env.note_dependency(asset)
     # Sphinx 5 reuses docutils settings across .nblink files. Once Sphinx has
@@ -181,9 +181,8 @@ def set_notebook_image_alt(app, doctree):
     if "nbsphinx-link-target" not in app.env.metadata[app.env.docname]:
         return
 
-    link_path = Path(app.env.doc2path(app.env.docname))
-    link = json.loads(link_path.read_text(encoding="utf-8"))
-    notebook_path = link_path.parent / link["path"]
+    # Use the link actually parsed for this language.
+    notebook_path = Path(app.srcdir).parent / app.env.metadata[app.env.docname]["nbsphinx-link-target"]
     notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
     descriptions = {}
     for cell in notebook["cells"]:
@@ -245,6 +244,19 @@ CHINESE_PAGES = [
     'user_guide/models/two_models',
     'user_guide/metrics/index',
 ]
+
+# Keep the published docnames. Only reviewed notebooks belong to this tree.
+CHINESE_TUTORIALS = {
+    'tutorials': 'tutorials.rst',
+    'tutorials/retailhero-uplift-models': 'tutorials/retailhero-uplift-models.nblink',
+}
+
+
+def read_chinese_tutorial(app, docname, source):
+    if docname in CHINESE_TUTORIALS:
+        path = 'locale/zh_CN/' + CHINESE_TUTORIALS[docname] + '.in'
+        app.env.note_dependency(path)
+        source[0] = Path(app.srcdir, path).read_text(encoding='utf-8')
 
 
 class TranslatedTocTree(TocTree):
@@ -337,6 +349,14 @@ def configure_chinese_docs(app, config):
         raise ConfigError('Use -D language=zh_CN for the Sphinx translation catalogs.')
     if config.language == 'zh_CN':
         config.include_patterns = [page + '.rst' for page in CHINESE_PAGES]
+        config.include_patterns.extend(CHINESE_TUTORIALS.values())
+        config.nbsphinx_epilog = ''
+        config.nbsphinx_prolog = """
+{% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
+.. only:: html
+
+    :download:`下载中文笔记本（.ipynb） <../../{{ notebook }}>`，在 Jupyter 中打开并运行全部单元格。
+"""
         config.html_copy_source = False  # The .rst sources are in English.
         config.html_use_index = False  # The API entries are in the English edition.
         config.html_search_options = {'dict': str(Path(app.srcdir, 'locale/zh_CN/search.txt'))}
@@ -344,6 +364,7 @@ def configure_chinese_docs(app, config):
             # The 404 sidebar concatenates the version prefix and page name.
             config.notfound_urls_prefix = config.notfound_urls_prefix.rstrip('/') + '/'
         app.add_directive('toctree', TranslatedTocTree, override=True)
+        app.connect('source-read', read_chinese_tutorial)
         app.connect('builder-inited', check_chinese_catalogs)
         app.connect('doctree-read', prepare_chinese_page, priority=400)
         app.connect('missing-reference', link_to_original)

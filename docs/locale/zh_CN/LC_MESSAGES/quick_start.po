@@ -15,7 +15,7 @@ msgstr "快速上手"
 
 #: quick_start.rst:5
 msgid "Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>` or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` for a worked example."
-msgstr "要看完整示例，请参阅 RetailHero 教程的 :doc:`英文版 <tutorials/retailhero-uplift-models>` 或 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`。"
+msgstr ":doc:`X5 RetailHero 短信营销教程 <tutorials/retailhero-uplift-models>` 从加载数据开始，演示如何训练、评估和比较五种增量模型。（另有 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`）"
 
 #: quick_start.rst:9
 msgid "Train and predict your uplift model"

@@ -223,7 +223,7 @@ msgstr "短信对购物习惯相似的一组顾客产生的平均影响，称为
 
 #: user_guide/introduction/comparison.rst:176
 msgid "Want to try this on real campaign data? Open the :doc:`RetailHero notebook </tutorials/retailhero-uplift-models>`. You'll train uplift models on X5 retail data and compare them using *uplift at 30%*. For each model, take the 30% of customers with the highest predicted uplift in each group. For those customers, subtract the control group's purchase rate from the treatment group's purchase rate."
-msgstr "想用真实的营销数据试一试吗？打开 :doc:`RetailHero Notebook </tutorials/retailhero-uplift-models>`，用 X5 的零售数据训练增量模型，并用 *uplift@30%* 比较模型表现。对每个模型，分别在干预组和对照组内选出预测增量最高的 30% 的顾客。然后只看这些顾客，用干预组的购买率减去对照组的购买率。"
+msgstr "想用真实的营销数据试一试吗？打开 :doc:`RetailHero 中文笔记本 </tutorials/retailhero-uplift-models>`，用 X5 的零售数据训练增量模型，并用 *uplift@30%* 比较模型表现。对每个模型，分别在干预组和对照组内选出预测增量最高的 30% 的顾客。然后只看这些顾客，用干预组的购买率减去对照组的购买率。"
 
 #: user_guide/introduction/comparison.rst:184
 msgid "References"

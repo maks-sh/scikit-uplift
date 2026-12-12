@@ -119,7 +119,7 @@ msgstr "用零售商的短信营销数据训练标签变换模型，并与其他
 
 #: user_guide/models/revert_label.rst:99
 msgid ":doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`."
-msgstr ":doc:`阅读英文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"
+msgstr ":doc:`阅读中文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"
 
 #: user_guide/models/revert_label.rst:102
 msgid "**RetailHero: 2nd-place solution**"

@@ -51,7 +51,7 @@ msgstr ":doc:`用 uplift@k 和 Qini 曲线评估增量模型 <tutorials/uplift-m
 
 #: index.rst:38
 msgid "**Work through a real campaign.** In the X5 RetailHero SMS experiment, compare five ways to choose whom to contact. Read the :doc:`RetailHero tutorial in English <tutorials/retailhero-uplift-models>` or :doc:`in Russian <tutorials/retailhero-uplift-models-ru>`."
-msgstr "**分析真实的营销活动。** 在 X5 RetailHero 短信实验中，比较五种选择目标顾客的方法。请参阅 RetailHero 教程的 :doc:`英文版 <tutorials/retailhero-uplift-models>` 或 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`。"
+msgstr "**分析真实的营销活动。** :doc:`用 X5 RetailHero 数据比较五种增量模型 <tutorials/retailhero-uplift-models>`，看给哪些顾客发短信能带来更多购买。（另有 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`）"
 
 #: index.rst:43
 msgid "You can also :doc:`build a scikit-learn pipeline <tutorials/scikit-learn-uplift-pipeline>` or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cross-validation>`."
