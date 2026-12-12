@@ -113,6 +113,10 @@ html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
     color: #fff;
 }
 
+.doc-languages > a:visited {
+    color: #fff;
+}
+
 .doc-languages [aria-current] {
     background: #fff;
     color: #00548c;
