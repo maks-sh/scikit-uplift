@@ -59,8 +59,7 @@ refit the winner of its current comparison.
 
 ## Setup and package verification
 
-Keep the reader's setup cell in the tracked notebook. Tell readers to use a dedicated
-virtual environment as their Jupyter kernel or a fresh Colab runtime. Upgrade scikit-uplift
+Keep the reader's setup cell in the tracked notebook. Upgrade scikit-uplift
 with `%pip install --upgrade scikit-uplift`, then install the other dependencies in a
 separate `%pip install` command. Keep scikit-uplift unconstrained so pip selects the
 current published release even when an older version is already installed. Mention an API's required release
