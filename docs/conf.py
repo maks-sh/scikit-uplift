@@ -6,6 +6,9 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 from docutils import nodes
+from sphinx.directives.other import TocTree
+from sphinx.util import docname_join, url_re
+from sphinx.util.nodes import explicit_title_re
 from sphinx.util.osutil import relative_uri
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -36,6 +39,11 @@ copyright = "{}, {}".format(datetime.datetime.now().year, author)
 
 # The full version, including alpha/beta/rc tags
 release = __version__
+
+locale_dirs = ['locale']
+gettext_compact = False
+if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn':
+    language = 'zh_CN'
 
 
 # -- General configuration ---------------------------------------------------
@@ -213,8 +221,85 @@ def resolve_404_links(app, doctree, docname):
                 link["refuri"] = urljoin(app.config.notfound_urls_prefix, link["refuri"])
 
 
+# Only list reviewed pages. Sphinx silently falls back to English for missing
+# catalog entries, which would otherwise publish untranslated pages and search hits.
+CHINESE_PAGES = [
+    'index',
+    '404',
+]
+
+
+class TranslatedTocTree(TocTree):
+    """Omit untranslated entries before Sphinx checks the toctree targets."""
+
+    def parse_content(self, toctree):
+        def included(entry):
+            explicit = explicit_title_re.match(entry)
+            target = explicit.group(2) if explicit else entry
+            if target == 'self' or url_re.match(target):
+                return True
+            target = self.env.path2doc(target) or target
+            doc = docname_join(self.env.docname, target)
+            # Leave broken links to Sphinx's normal warning machinery.
+            return doc in self.env.found_docs or not Path(self.env.doc2path(doc)).is_file()
+
+        self.content = [entry for entry in self.content if included(entry)]
+        return super().parse_content(toctree)
+
+
+ENGLISH_DOCS = 'https://www.uplift-modeling.com/en/latest/'
+
+
+def link_to_original(app, env, node, contnode):
+    """Resolve only known targets omitted from the translated tree."""
+    target = node['reftarget']
+    fragment = ''
+    if node['reftype'] == 'doc':
+        page = docname_join(node['refdoc'], target)
+    elif node['reftype'] == 'ref':
+        page = {
+            'solomodel': 'user_guide/models/solo_model',
+            'classtransformation': 'user_guide/models/revert_label',
+            'twomodels': 'user_guide/models/two_models',
+            'uplift-at-k': 'user_guide/metrics/index',
+            'uplift-auc': 'user_guide/metrics/index',
+            'qini-auc': 'user_guide/metrics/index',
+            'weighted-average-uplift': 'user_guide/metrics/index',
+        }.get(target)
+        fragment = '#' + target
+    else:
+        return None
+    if not page or page in env.found_docs or not Path(env.doc2path(page)).is_file():
+        return None
+    url = urljoin(ENGLISH_DOCS, page + '.html' + fragment)
+    return nodes.reference('', '', contnode, refuri=url)
+
+
+def localize_original_links(app, doctree, docname):
+    """Keep the requested version, including for existing absolute links."""
+    base = app.config.html_baseurl
+    english = base.replace('/zh-cn/', '/en/', 1) if '/zh-cn/' in base else ENGLISH_DOCS
+    for link in doctree.findall(nodes.reference):
+        uri = link.get('refuri', '')
+        if not uri.startswith(ENGLISH_DOCS) or link.astext() == uri:
+            continue
+        page = uri.removeprefix(ENGLISH_DOCS)
+        link['refuri'] = urljoin(english, page)
+        if '英文' not in link.astext() and '俄文' not in link.astext():
+            link += nodes.Text('（俄文）' if page.endswith('-ru.html') else '（英文）')
+
+
+def configure_chinese_docs(app, config):
+    if config.language == 'zh_CN':
+        config.include_patterns = [page + '.rst' for page in CHINESE_PAGES]
+        app.add_directive('toctree', TranslatedTocTree, override=True)
+        app.connect('missing-reference', link_to_original)
+        app.connect('doctree-resolved', localize_original_links)
+
+
 def setup(app):
     app.add_config_value("notebook_revision", "master", "html")
+    app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
