@@ -26,7 +26,7 @@ Commands in these guides assume the repository root unless they specify another 
 | Add or change a tutorial | [Notebooks](notebooks/AGENTS.md) and [documentation](docs/AGENTS.md) |
 | Change packaging or CI | [CI and distribution checks](.github/AGENTS.md#which-check-to-use) |
 | Review a release PR into `master` | [Maintainer release guide](.github/guides/release.md#review-the-release-candidate) and [wheel checks](.github/guides/verify-wheel.md) |
-| Publish or bring `master` back into `dev` | [Tag the verified commit](.github/guides/release.md#tag-the-verified-master-commit) and [sync after publication](.github/guides/release.md#sync-master-back-into-dev) |
+| Publish or bring `master` back into `dev` | [Tag the verified commit](.github/guides/release.md#tag-the-verified-master-commit), [publish the GitHub Release](.github/guides/release.md#publish-the-github-release) and [sync after publication](.github/guides/release.md#sync-master-back-into-dev) |
 
 ## What belongs in the change
 
