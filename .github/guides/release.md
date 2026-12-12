@@ -18,8 +18,9 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    directory with `index.html` as its entry point. List the changelog and affected Guide, API and
    tutorial pages. Ask the reviewer to follow the changed navigation and inspect figures, formulas,
    tables and notebook downloads as applicable. For changed tutorials, confirm the
-   [reader's setup cell](../../notebooks/AGENTS.md#choose-the-package-for-the-example) uses a PyPI
-   requirement with the intended lower bound. Record what was reviewed and resolve findings before merge.
+   [reader's setup cell](../../notebooks/AGENTS.md#setup-and-package-verification) upgrades the
+   unconstrained `scikit-uplift` requirement with `%pip install --upgrade scikit-uplift`.
+   Record what was reviewed and resolve findings before merge.
 
 ## Tag the verified master commit
 
@@ -65,6 +66,39 @@ from that tip. Older or equal versions leave the site on its current release. If
 moves the branch during the push, rerun the failed documentation job. If the histories diverge,
 reconcile them on `master` and publish a new release from that history.
 
+## Publish the GitHub Release
+
+The tag workflow uploads to PyPI and advances `docs-release`; it does not create a GitHub Release.
+Publishing that release page is a separate step. Use the maintainer's explicit authorization
+already given in the task. If GitHub Release publication is not authorized, report this step as
+pending instead of declaring the release complete.
+
+After verifying publication, inspect the canonical repository's release for the approved tag.
+If it already exists, check its tag, notes and publication state before taking any action; do not
+recreate it or move the tag. Prepare `release_notes_file` from that version's `docs/changelog.md`
+entry at the published tag, covering all included changes. Use absolute links in the notes and
+include the install command, PyPI package and comparison with the previous published tag.
+
+For a missing release, set `release_tag` to the existing approved tag and `release_notes_file`
+to the prepared notes file. Set `release_latest=true` for the newest stable version, or
+`release_latest=false` for an older version. With explicit publication authorization, run:
+
+```sh
+gh release create "${release_tag:?set the authorized tag}" \
+    --repo maks-sh/scikit-uplift \
+    --verify-tag \
+    --latest="${release_latest:?set true for newest stable, false for older versions}" \
+    --title "Version ${release_tag#v}" \
+    --notes-file "${release_notes_file:?set the prepared release notes file}" &&
+    gh release view "$release_tag" --repo maks-sh/scikit-uplift \
+        --json tagName,name,isDraft,isPrerelease,url,body
+```
+
+Confirm the release targets the intended tag, is published (`isDraft` is false), has the
+intended release notes and is not a prerelease for a stable version. For the newest stable
+version, also verify that GitHub marks it as **Latest**; do not promote an older release over
+a newer one. Record the public GitHub Release URL in the completion report.
+
 ## Sync master back into dev
 
 After successful PyPI publication, open a PR with **base `dev` and head `master`**, even if the
@@ -86,4 +120,5 @@ git fetch --no-tags "$project_url" "refs/tags/${release_tag:?set the published t
 ```
 
 A successful block exits with status 0. If the ancestry check returns 1, inspect the PR's base,
-head and merge method before marking the release complete.
+head and merge method before marking the release complete. The GitHub Release must also be
+published with release notes; a missing or draft release page leaves that step pending.

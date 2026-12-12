@@ -22,7 +22,10 @@ Python versions and schedules.
 ## Release sequence
 
 Use the [maintainer release guide](guides/release.md) for the candidate wheel and HTML review,
-tagging the verified `master` commit, checking the published package and syncing `master` into `dev`.
+tagging the verified `master` commit, checking the published package,
+[publishing the GitHub Release](guides/release.md#publish-the-github-release) and syncing `master` into `dev`.
+A pushed tag and a PyPI upload do not complete the GitHub Release step. Confirm that its public
+release page contains the intended release notes before reporting the release complete.
 
 ## Coverage reports
 
