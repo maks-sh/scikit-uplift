@@ -1,0 +1,302 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/metrics/index.rst:5
+msgid "Uplift metrics"
+msgstr "增量评估指标"
+
+#: user_guide/metrics/index.rst:7
+msgid "Choose uplift metrics for a campaign budget or a whole ranking. Learn how uplift@k, uplift by percentile, normalized AUUC, Qini and weighted average uplift are calculated."
+msgstr "根据营销预算或整体排序效果选择评估指标，了解如何计算 uplift@k、各百分位区间的增量、归一化 AUUC、Qini 系数和加权平均增量。"
+
+#: user_guide/metrics/index.rst:13
+msgid "An uplift model ranks customers by how much a treatment is expected to change their outcome. A store that can send messages to only 10% of its customers needs to know how much the messages help that selected audience. It may also want to compare models across several possible campaign sizes."
+msgstr "增量模型按预测的干预效应从高到低对顾客排序。假设一家商店只能给 10% 的顾客发消息，它需要知道发消息对选出的这部分顾客有多大作用。商店可能还想比较不同模型在多种发送规模下的表现。"
+
+#: user_guide/metrics/index.rst:18
+msgid "We cannot observe the same customer's outcome both with and without a message. Instead, evaluate predictions on a held-out experiment with treatment and control groups. The comparisons below assume random treatment assignment with the same assignment probability across the evaluation population. See :doc:`how to collect treatment and control data </user_guide/introduction/data_collection>`."
+msgstr "对同一位顾客，我们无法同时观测到发消息和不发消息两种情况下的结果。因此，要用留出的实验数据评估预测效果，数据中应同时包含干预组和对照组。以下比较假设干预是随机分配的，且所有参与评估的顾客接受干预的概率相同。参见 :doc:`如何收集干预组和对照组的数据 </user_guide/introduction/data_collection>`。"
+
+#: user_guide/metrics/index.rst:24
+msgid "The metrics on this page use the same information:"
+msgstr "本页各项指标都用到以下三类信息。"
+
+#: user_guide/metrics/index.rst:26
+msgid "observed binary outcomes, such as a purchase or no purchase;"
+msgstr "实际观测到的二元结果，例如是否购买。"
+
+#: user_guide/metrics/index.rst:27
+msgid "predicted uplift scores, where higher values rank customers as more likely to benefit from treatment;"
+msgstr "模型预测的增量得分。得分越高，模型认为该顾客越可能从干预中受益，排名也就越靠前。"
+
+#: user_guide/metrics/index.rst:29
+msgid "treatment assignment, identifying the treatment and control groups."
+msgstr "干预分配情况，用于区分干预组和对照组。"
+
+#: user_guide/metrics/index.rst:31
+msgid "Keep outcomes, scores and treatment labels in the same row order. Use predictions for customers whose outcomes were not used to fit the model."
+msgstr "请确保观测结果、预测得分和干预标记的行顺序一致。评估时应使用留出样本的预测值，训练模型时不能用这些顾客的观测结果。"
+
+#: user_guide/metrics/index.rst:34
+msgid "Choose a metric for the decision"
+msgstr "根据决策需求选择指标"
+
+#: user_guide/metrics/index.rst:38
+msgid "Metric"
+msgstr "指标"
+
+#: user_guide/metrics/index.rst:39
+msgid "What it measures"
+msgstr "衡量的内容"
+
+#: user_guide/metrics/index.rst:40
+msgid "Scale"
+msgstr "数值含义"
+
+#: user_guide/metrics/index.rst:41
+msgid ":ref:`Uplift@k <uplift-at-k>`"
+msgstr ":ref:`Uplift@k <uplift-at-k>`"
+
+#: user_guide/metrics/index.rst:42
+msgid "The treatment effect among the highest-ranked customers at a chosen budget"
+msgstr "在给定预算下，对排名靠前的入选顾客实施干预的平均效果"
+
+#: user_guide/metrics/index.rst:43 user_guide/metrics/index.rst:46 user_guide/metrics/index.rst:55
+msgid "Difference in response rates"
+msgstr "响应率之差"
+
+#: user_guide/metrics/index.rst:44
+msgid ":ref:`Uplift by percentile <uplift-by-percentile>`"
+msgstr ":ref:`按百分位区间计算增量 <uplift-by-percentile>`"
+
+#: user_guide/metrics/index.rst:45
+msgid "Treatment effects in separate score bands"
+msgstr "各个得分区间内的干预效应"
+
+#: user_guide/metrics/index.rst:47
+msgid ":ref:`Area Under Uplift Curve <uplift-auc>`"
+msgstr ":ref:`增量曲线下面积 <uplift-auc>`"
+
+#: user_guide/metrics/index.rst:48
+msgid "Ranking quality across audience sizes, using an uplift curve"
+msgstr "用增量曲线衡量不同人群规模下的排序质量"
+
+#: user_guide/metrics/index.rst:49 user_guide/metrics/index.rst:52
+msgid "Normalized area"
+msgstr "归一化面积"
+
+#: user_guide/metrics/index.rst:50
+msgid ":ref:`Area Under Qini Curve <qini-auc>`"
+msgstr ":ref:`Qini 曲线下面积 <qini-auc>`"
+
+#: user_guide/metrics/index.rst:51
+msgid "Ranking quality across audience sizes, using a Qini curve"
+msgstr "用 Qini 曲线衡量不同人群规模下的排序质量"
+
+#: user_guide/metrics/index.rst:53
+msgid ":ref:`Weighted average uplift <weighted-average-uplift>`"
+msgstr ":ref:`加权平均增量 <weighted-average-uplift>`"
+
+#: user_guide/metrics/index.rst:54
+msgid "The average of response-rate differences in score bands"
+msgstr "各得分区间内响应率之差的加权平均值"
+
+#: user_guide/metrics/index.rst:60
+msgid "Uplift@k"
+msgstr "Uplift@k"
+
+#: user_guide/metrics/index.rst:62
+msgid "Use uplift@k when you know how many customers you can contact. Sort all evaluation customers by predicted uplift and select the top fraction or number of customers. In that selected audience, count treatment customers (:math:`N_T`), control customers (:math:`N_C`) and their positive outcomes (:math:`R_T` and :math:`R_C`). Then compute:"
+msgstr "如果已经知道能联系多少位顾客，可以用 uplift@k。将参与评估的所有顾客按预测增量从高到低排序，再按指定比例或人数选出排名靠前的顾客。在入选人群中，分别统计干预组人数（:math:`N_T`）、对照组人数（:math:`N_C`）以及两组中有响应的人数（:math:`R_T` 和 :math:`R_C`）。计算公式如下。"
+
+#: user_guide/metrics/index.rst:68
+msgid "\\operatorname{uplift@k} = \\frac{R_T}{N_T} - \\frac{R_C}{N_C}."
+msgstr "\\operatorname{uplift@k} = \\frac{R_T}{N_T} - \\frac{R_C}{N_C}."
+
+#: user_guide/metrics/index.rst:72
+msgid "For example, suppose the top 10% contains 500 treated customers with 120 purchases and 500 control customers with 90 purchases. Their response rates are 24% and 18%, so uplift@10% is 0.06: a difference of **6 percentage points**. This is the estimated effect in the selected audience."
+msgstr "例如，假设排名前 10% 的顾客中，干预组有 500 人，其中 120 人购买了商品。对照组也有 500 人，其中 90 人购买了商品。两组的响应率分别为 24% 和 18%，所以 uplift@10% 为 0.06，即两组响应率相差 **6 个百分点**。这就是对入选人群中干预效应的估计。"
+
+#: user_guide/metrics/index.rst:77
+msgid "An alternative is to select the top customers within each arm separately. The two selected groups can then have different score thresholds. Keep the selection rule and budget fixed when comparing models."
+msgstr "也可以在干预组和对照组内分别选出排名靠前的顾客。这样一来，两组的入选分数线可能不同。比较模型时，请保持筛选规则和预算一致。"
+
+#: user_guide/metrics/index.rst:81
+msgid "Both selected groups need observations. If an audience contains no customers from one arm, its response-rate difference cannot be calculated. Choose a larger audience before interpreting its treatment effect."
+msgstr "入选人群中必须同时有干预组和对照组的顾客。如果缺少其中一组，就无法计算两组响应率之差。此时应先扩大入选范围，再解读干预效应。"
+
+#: user_guide/metrics/index.rst:86
+msgid "In sklift, this metric corresponds to :func:`.uplift_at_k`. Use ``strategy=\"overall\"`` for the pooled ranking or ``strategy=\"by_group\"`` to select within each arm separately."
+msgstr "在 sklift 中，用 :func:`.uplift_at_k` 计算该指标。设置 ``strategy=\"overall\"`` 可将两组合并排序，设置 ``strategy=\"by_group\"`` 则在两组内分别排序和筛选。"
+
+#: user_guide/metrics/index.rst:90
+msgid "A float ``k`` selects a proportion; an integer selects a number of customers. Integer ``k`` applies to the whole audience with ``overall`` and to each arm with ``by_group``. With ``overall``, the function raises ``ValueError`` if the selected audience is missing one arm."
+msgstr "``k`` 为浮点数时表示入选比例，为整数时表示入选人数。若 ``k`` 为整数，``overall`` 指定的是两组合计的入选人数，``by_group`` 指定的是每组各自的入选人数。使用 ``overall`` 时，如果入选人群缺少其中一组，函数会抛出 ``ValueError``。"
+
+#: user_guide/metrics/index.rst:98
+msgid "Uplift by percentile"
+msgstr "按百分位区间计算增量"
+
+#: user_guide/metrics/index.rst:100
+msgid "Inspect separate score bands when the contact budget is undecided. Sort the audience by predicted uplift and split it into bands; ten bands are deciles. The 10–20% band excludes the top 10%, unlike cumulative uplift@20%."
+msgstr "如果还没确定能联系多少位顾客，可以分别考察各个得分区间。将顾客按预测增量从高到低排序，再按排名分成若干等份。例如，分成十等份时，每个区间覆盖 10% 的顾客。排名在 10% 到 20% 之间的区间不含前 10% 的顾客，而累计计算的 uplift@20% 包含前 10% 的顾客。"
+
+#: user_guide/metrics/index.rst:111
+msgid "Schematic percentile bands with positive uplift on the left and\nnegative uplift on the right; treatment response is green and control\nresponse is yellow."
+msgstr "百分位区间示意图。左侧的增量为正，右侧为负。绿色表示干预组响应率，黄色表示对照组响应率。"
+
+#: user_guide/metrics/index.rst:111
+msgid "Red bars show uplift; green and yellow bars show treatment and control response rates. The :doc:`customer types </user_guide/introduction/clients>` illustrate an idealized ranking. They cannot be identified for individual customers from a single observed outcome. English labels translated from the original illustration in our metrics article."
+msgstr "红色柱表示增量，绿色柱和黄色柱分别表示干预组和对照组的响应率。图中的 :doc:`顾客类型 </user_guide/introduction/clients>` 展示了理想情况下的排序。仅凭一次观测结果，无法判断某位顾客属于哪种类型。图中的英文标签译自我们在评估指标一文中使用的原图。"
+
+#: user_guide/metrics/index.rst:117
+msgid "Compare response rates and group sizes within each band. Positive differences favor treatment; negative differences favor control, but sampling noise can affect either. For independent binary observations in band :math:`b`, the estimated standard error is:"
+msgstr "在每个区间内，比较两组的响应率和人数。响应率之差为正时，干预组表现更好，为负时，对照组表现更好。两种情况都可能受到抽样波动的影响。如果区间 :math:`b` 内的二元观测结果相互独立，响应率之差的标准误可按下式估计。"
+
+#: user_guide/metrics/index.rst:122
+msgid "\\widehat{\\operatorname{SE}}(\\Delta_b) =\n\\sqrt{\\frac{\\hat p_{T,b}(1-\\hat p_{T,b})}{N_{T,b}}\n    + \\frac{\\hat p_{C,b}(1-\\hat p_{C,b})}{N_{C,b}}}."
+msgstr "\\widehat{\\operatorname{SE}}(\\Delta_b) =\n\\sqrt{\\frac{\\hat p_{T,b}(1-\\hat p_{T,b})}{N_{T,b}}\n    + \\frac{\\hat p_{C,b}(1-\\hat p_{C,b})}{N_{C,b}}}."
+
+#: user_guide/metrics/index.rst:128
+msgid "Here, :math:`\\hat p` denotes an observed response rate and :math:`N` the group size. The plotted error bars show one estimated standard error, not a 95% confidence interval."
+msgstr "其中，:math:`\\hat p` 表示观测到的响应率，:math:`N` 表示组内人数。图中的误差棒表示上下各一个估计标准误，不能将其解读为 95% 置信区间。"
+
+#: user_guide/metrics/index.rst:133
+msgid "In sklift, use :func:`.uplift_by_percentile` with ``bins`` and ``std=True``. :func:`.plot_uplift_by_percentile` plots the bands. ``total=True`` in the table reports full-audience uplift, rather than a sum of band uplifts."
+msgstr "在 sklift 中，调用 :func:`.uplift_by_percentile` 时可用 ``bins`` 指定区间数，并设置 ``std=True``。用 :func:`.plot_uplift_by_percentile` 绘制各区间的结果。设置 ``total=True`` 后，表格中的汇总行会用全体顾客的数据计算增量，不能把各区间的增量直接相加。"
+
+#: user_guide/metrics/index.rst:140
+msgid "Area Under Uplift Curve"
+msgstr "增量曲线下面积"
+
+#: user_guide/metrics/index.rst:142
+msgid "Use the area under the uplift curve to summarize a ranking across audience sizes. For each prefix of the ranked audience, the uplift curve multiplies the treatment-minus-control response rate by the number of selected customers. For a prefix containing both arms, its height is:"
+msgstr "增量曲线下面积（AUUC）可以概括不同入选人数下的整体排序效果。从排名第一的顾客开始，逐步扩大入选范围。每一步都用入选顾客总数乘以干预组与对照组的响应率之差。只要入选人群中两组都有顾客，增量曲线在该点的高度就可以按下式计算。"
+
+#: user_guide/metrics/index.rst:147
+msgid "U(n) = n\\left(\\frac{R_T(n)}{N_T(n)} - \\frac{R_C(n)}{N_C(n)}\\right)."
+msgstr "U(n) = n\\left(\\frac{R_T(n)}{N_T(n)} - \\frac{R_C(n)}{N_C(n)}\\right)."
+
+#: user_guide/metrics/index.rst:151
+msgid "Here, :math:`n` is the total number of selected customers; the counts in parentheses use only those customers. A higher curve indicates more estimated extra responses if an audience like that prefix receives treatment."
+msgstr "其中，:math:`n` 是入选顾客总数，括号内的各项计数都只统计这些顾客。入选人数相同时，曲线越高，表明对类似人群实施干预预计能带来更多额外响应。"
+
+#: user_guide/metrics/index.rst:155
+msgid "scikit-uplift reports a **normalized** area under this curve, rather than its raw area. It subtracts the area under the random-targeting line and divides by the corresponding area for a perfect reference:"
+msgstr "scikit-uplift 给出的是 **归一化** 后的增量曲线下面积。先从模型的曲线下面积中减去随机选择顾客时的基准面积，再除以理想曲线下面积与同一基准面积之差。"
+
+#: user_guide/metrics/index.rst:159
+msgid "\\operatorname{AUUC}_{\\mathrm{normalized}} =\n\\frac{A_{\\mathrm{model}} - A_{\\mathrm{random}}}\n     {A_{\\mathrm{perfect}} - A_{\\mathrm{random}}}."
+msgstr "\\operatorname{AUUC}_{\\mathrm{normalized}} =\n\\frac{A_{\\mathrm{model}} - A_{\\mathrm{random}}}\n     {A_{\\mathrm{perfect}} - A_{\\mathrm{random}}}."
+
+#: user_guide/metrics/index.rst:165
+msgid "The random line connects the origin to the full-audience endpoint. The perfect reference is constructed from observed outcomes and treatment labels; it does not reveal any customer's unobserved outcome. When the denominator is nonzero, 0 matches the random reference area and 1 matches the perfect reference area. A negative score means less area than the random reference. If the perfect and random reference areas coincide, the normalized score is undefined."
+msgstr "随机基准线连接原点和全体顾客入选时的终点。理想曲线根据观测结果和干预标记构造，无法据此得知任何顾客在另一种干预条件下未被观测到的结果。当分母不为零时，得分为 0 表示模型的曲线下面积与随机基准相同，得分为 1 表示与理想曲线相同，负分则表示低于随机基准。若理想曲线与随机基准的面积相等，归一化得分就没有定义。"
+
+#: user_guide/metrics/index.rst:173
+msgid "In sklift, the normalized area corresponds to :func:`.uplift_auc_score`. The curve values are available through :func:`.uplift_curve`."
+msgstr "在 sklift 中，用 :func:`.uplift_auc_score` 计算归一化面积，用 :func:`.uplift_curve` 获取增量曲线上各点的数值。"
+
+#: user_guide/metrics/index.rst:176
+msgid "A model with a higher AUUC can still have a lower uplift at your particular contact budget. Check :ref:`uplift@k <uplift-at-k>` for that budget as well."
+msgstr "即使一个模型的 AUUC 更高，在你实际能联系的顾客人数下，它的增量仍可能更低。因此，还要查看该预算对应的 :ref:`uplift@k <uplift-at-k>`。"
+
+#: user_guide/metrics/index.rst:182
+msgid "Area Under Qini Curve"
+msgstr "Qini 曲线下面积"
+
+#: user_guide/metrics/index.rst:184
+msgid "The **Qini coefficient** is another summary of the whole ranking. For a prefix containing both arms, the Qini curve subtracts control responses scaled to the treatment-group size from the observed treatment responses:"
+msgstr "**Qini 系数** 也可以衡量整体排序效果。当入选人群同时包含干预组和对照组时，先将对照组的响应人数按干预组人数等比例折算，再从干预组实际观测到的响应人数中减去这个折算值，就得到 Qini 曲线在该点的高度。"
+
+#: user_guide/metrics/index.rst:188
+msgid "Q(n) = R_T(n) - R_C(n)\\frac{N_T(n)}{N_C(n)}."
+msgstr "Q(n) = R_T(n) - R_C(n)\\frac{N_T(n)}{N_C(n)}."
+
+#: user_guide/metrics/index.rst:192
+msgid "The Qini curve therefore scales the response-rate difference by the number of treated customers in the prefix. The uplift curve scales it by the total number of customers. The two curves can differ as the treatment share varies along the ranking."
+msgstr "因此，Qini 曲线用两组响应率之差乘以入选顾客中的干预组人数，增量曲线则乘以入选顾客总数。随着入选范围扩大，如果干预组所占比例发生变化，两条曲线的形状也可能不同。"
+
+#: user_guide/metrics/index.rst:197
+msgid "The Qini coefficient uses the same area normalization described above: subtract the random reference area, then divide by the perfect reference area above random. It also needs a nonzero denominator. Its values describe ranking quality, rather than a response-rate difference or a number of purchases."
+msgstr "Qini 系数沿用上述面积归一化方法。先减去随机基准面积，再除以理想曲线下面积与随机基准面积之差。这里也要求分母不为零。Qini 系数衡量的是排序质量，不能把它解读为响应率之差或购买次数。"
+
+#: user_guide/metrics/index.rst:208
+msgid "Qini diagram with a blue model curve, red perfect curve, black random\nbaseline and normalized coefficient S1 divided by S2."
+msgstr "Qini 曲线示意图。蓝色为模型曲线，红色为理想曲线，黑色为随机基准线。归一化 Qini 系数为 S1 除以 S2。"
+
+#: user_guide/metrics/index.rst:208
+msgid "Original illustration from our metrics article. Blue is the model, red is the perfect reference and black is random targeting. :math:`S_1` is the area between the model and random curves. :math:`S_2` is the entire area between the perfect and random curves, including the part covered by :math:`S_1`. Their ratio is the normalized Qini coefficient."
+msgstr "原图出自我们介绍评估指标的文章。蓝色代表模型，红色代表理想排序，黑色代表随机选择顾客。:math:`S_1` 是模型曲线与随机基准线之间的面积。:math:`S_2` 是理想曲线与随机基准线之间的全部面积，其中包含 :math:`S_1` 所覆盖的部分。两者的比值就是归一化 Qini 系数。"
+
+#: user_guide/metrics/index.rst:214
+msgid "Keep the perfect-reference definition fixed when comparing scores. For a fixed campaign budget, also inspect :ref:`uplift@k <uplift-at-k>`."
+msgstr "比较得分时，请使用相同的理想曲线定义。如果营销预算已确定，还要查看 :ref:`uplift@k <uplift-at-k>`。"
+
+#: user_guide/metrics/index.rst:218
+msgid "In sklift, the Qini coefficient corresponds to :func:`.qini_auc_score`. The curve values are available through :func:`.qini_curve`."
+msgstr "在 sklift 中，用 :func:`.qini_auc_score` 计算 Qini 系数，用 :func:`.qini_curve` 获取 Qini 曲线上各点的数值。"
+
+#: user_guide/metrics/index.rst:221
+msgid "``negative_effect=True`` allows negative treatment effects in the perfect reference. Setting it to ``False`` changes that reference and the normalization, so compare scores calculated with the same setting."
+msgstr "``negative_effect=True`` 允许理想曲线包含负的干预效应。将其设为 ``False`` 会改变理想曲线和归一化结果，因此比较得分时要保持这一设置一致。"
+
+#: user_guide/metrics/index.rst:228
+msgid "Weighted average uplift"
+msgstr "加权平均增量"
+
+#: user_guide/metrics/index.rst:230
+msgid "Weighted average uplift summarizes differences in response rates across score bands. Sort customers by predicted uplift, split them into bands, and calculate treatment-minus-control response rates in each band. These bands are separate audiences, rather than cumulative prefixes."
+msgstr "加权平均增量汇总了各得分区间内两组响应率的差异。先按预测增量对顾客排序并划分区间，再在每个区间内用干预组响应率减去对照组响应率。各区间互不重叠，计算某个区间的增量时只统计该区间内的顾客。"
+
+#: user_guide/metrics/index.rst:235
+msgid "If band :math:`b` has uplift :math:`\\Delta_b` and :math:`N_{T,b}` treatment customers, the result is:"
+msgstr "如果区间 :math:`b` 的增量为 :math:`\\Delta_b`，干预组人数为 :math:`N_{T,b}`，则加权平均增量为"
+
+#: user_guide/metrics/index.rst:238
+msgid "\\operatorname{weighted\\ average\\ uplift} =\n\\frac{\\sum_b N_{T,b}\\Delta_b}{\\sum_b N_{T,b}}."
+msgstr "\\operatorname{weighted\\ average\\ uplift} =\n\\frac{\\sum_b N_{T,b}\\Delta_b}{\\sum_b N_{T,b}}."
+
+#: user_guide/metrics/index.rst:243
+msgid "The weights are treatment-group counts. For example, 0.02 is a weighted average response-rate difference of **2 percentage points**."
+msgstr "每个区间都以该区间的干预组人数为权重。例如，结果为 0.02，表示两组响应率之差的加权平均值为 **2 个百分点**。"
+
+#: user_guide/metrics/index.rst:246
+msgid "Every band needs treatment and control observations to estimate a response-rate difference. Use fewer bands when the evaluation sample is too small."
+msgstr "每个区间都需要同时包含干预组和对照组的样本，才能估计响应率之差。如果评估样本太少，请减少区间数。"
+
+#: user_guide/metrics/index.rst:249
+msgid "The number of bands and the grouping rule can change the result. Keep them fixed when comparing models, and inspect the individual bands to understand which ones drive the average. This average does not isolate the audience at a particular contact budget."
+msgstr "区间数和划分规则都可能影响结果。比较模型时，请保持这两项设置一致，并逐个查看各区间的结果，了解哪些区间对平均值影响较大。这个平均值无法单独反映特定预算下入选人群的增量。"
+
+#: user_guide/metrics/index.rst:255
+msgid "In sklift, this metric corresponds to :func:`.weighted_average_uplift`. Set the number of bands with ``bins``. The ``strategy=\"overall\"`` option splits the pooled ranking; ``strategy=\"by_group\"`` splits each arm separately and compares corresponding bands."
+msgstr "在 sklift 中，用 :func:`.weighted_average_uplift` 计算该指标，用 ``bins`` 设置区间数。``strategy=\"overall\"`` 先将两组合并排序，再划分区间。``strategy=\"by_group\"`` 在两组内分别排序和划分区间，再比较两组中对应的区间。"
+
+#: user_guide/metrics/index.rst:260
+msgid "The function raises ``ValueError`` if any band is missing an arm. Use :func:`.uplift_by_percentile` to inspect the individual bands."
+msgstr "如果任一区间缺少干预组或对照组的样本，函数会抛出 ``ValueError``。可以用 :func:`.uplift_by_percentile` 查看各区间的结果。"
+
+#: user_guide/metrics/index.rst:264
+msgid "Worked example"
+msgstr "实例分析"
+
+#: user_guide/metrics/index.rst:266
+msgid ":doc:`Evaluate an uplift model on the Lenta campaign </tutorials/uplift-metrics>` to calculate these metrics and read their plots. See the :doc:`metrics API </api/metrics/index>` for function parameters and the :doc:`visualization API </api/viz/index>` for plotting options."
+msgstr "通过 :doc:`评估 Lenta 营销活动中的增量模型 </tutorials/uplift-metrics>`，了解如何计算这些指标并解读图表。函数参数见 :doc:`评估指标 API </api/metrics/index>`，绘图选项见 :doc:`可视化 API </api/viz/index>`。"
+
+#: user_guide/metrics/index.rst:272
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/metrics/index.rst:274
+msgid "`Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`_. Irina Elisova and Maksim Shevchenko, 2021."
+msgstr "`Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`_. Irina Elisova and Maksim Shevchenko, 2021."

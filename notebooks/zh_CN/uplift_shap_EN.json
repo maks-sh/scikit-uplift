@@ -1,0 +1,54 @@
+{
+  "sha256": "135955c7e25601ee5568632f833276e59f64107484932421deab908e166e44a3",
+  "markdown": {
+    "0": "# 用 SHAP 解释增量模型的预测\n\n给 7730 号顾客发邮件，会让这位顾客更有可能访问商店的网站吗？`SoloModel` 预测访问概率会提高 5.54 个百分点，`TwoModels` 却预测会降低 0.94 个百分点。\n\n同一位顾客，为什么两个模型给出的答案正好相反？我们用 Hillstrom 邮件实验的数据，在 Python 中结合 SHAP 和 scikit-uplift，看看各个特征如何影响模型预测的访问概率之差。\n\n[GitHub 项目](https://github.com/maks-sh/scikit-uplift/) · [文档首页](https://www.uplift-modeling.com/en/latest/) · [用户指南](https://www.uplift-modeling.com/en/latest/user_guide/index.html) · [英文版](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/uplift_shap_EN.ipynb) · [俄文版](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/uplift_shap_RU.ipynb)",
+    "2": "## 用同一份数据训练四个模型\n\n从 Hillstrom 实验中选取两组顾客。干预组收到介绍女士商品的邮件，对照组没有收到邮件。结果变量 `visit` 表示顾客在随后两周内是否访问过网站，访问过记为 1，否则记为 0。\n\n四个模型使用同一份训练集和同一个类别编码器。编码器只用训练集拟合。要把预处理和建模放进同一条流水线，可以参考 [scikit-learn 流水线示例](https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline.html)。",
+    "4": "## 计算预测增量的 SHAP 值\n\n应该把哪个函数交给 SHAP？这里直接解释四个模型各自的 `model.predict`。它们估计的是，对于特征相同的顾客，发邮件会让网站访问概率改变多少，也就是[条件平均处理效应](https://www.uplift-modeling.com/en/latest/user_guide/introduction/cate.html)（CATE）。\n\n| 模型 | 如何估计增量 |\n| --- | --- |\n| `SoloModel`（S-learner） | 用同一个分类器对同一位顾客预测两次。先把发邮件的标记设为 1，再设为 0，用第一次预测的访问概率减去第二次的预测值。 |\n| `ClassTransformation` | 用新标签 `Z = (visit == treatment)` 训练分类器。当分入两组的概率相等时，增量估计值为 `2 × P(Z=1 ∣ X) − 1`。 |\n| `TwoModels`（T-learner） | 在两组上各训练一个分类器。用干预组模型预测的访问概率减去对照组模型的预测值。 |\n| `ClassTransformationReg` | 同样在两组分配概率各为 50% 的条件下，干预组的训练目标为 `2 × visit`，对照组为 `−2 × visit`。用这些目标训练回归模型，其预测值就是估计的增量。 |\n\n从训练集中抽取 64 位顾客作为 SHAP 的背景样本。每个模型在这 64 位顾客上的平均预测增量就是它的基准值。这里只有 8 个特征，可以用 `algorithm='exact'` 枚举全部 256 个特征子集。为了用百分点表示访问概率的变化，下面把基准值和各项特征贡献都乘以 100。",
+    "6": "## 解释一位顾客的预测增量\n\n先看验证集中的第一位顾客。下表每行对应一个模型。将第一列的基准值与第二列的 SHAP 值之和相加，就得到最后一列的预测增量。要查看其他顾客，可以把 `customer_id` 改成 `X_val` 中的其他索引值。\n\n这些贡献解释的是模型为什么给出这个预测。仅凭这些数值，无法确定邮件对某位顾客的真实影响。",
+    "8": "### 读懂 SHAP 瀑布图\n\n下面四张图分别对应四个模型。以第三张图中的 `TwoModels` 为例，从下往上读。横轴是预测增量，单位为百分点。左侧列出了每个特征及这位顾客的特征值。\n\n1. 从底部的 `E[f(X)]` 出发。它是模型在背景样本上的平均预测增量，为 +6.43 个百分点。\n2. 沿箭头依次加上每个特征的贡献。红色箭头向右，表示该特征提高了预测增量。蓝色箭头向左，表示该特征降低了预测增量。箭头越长，贡献的绝对值越大。\n3. 到达顶部的 `f(x)`，即模型对 7730 号顾客的预测增量，为 −0.94 个百分点。",
+    "10": "7730 号顾客过去一年消费了 503.73 美元。同一个消费金额（`history`），在 `SoloModel` 中让预测增量提高了 1.50 个百分点，在 `TwoModels` 中却让预测增量降低了 2.11 个百分点。\n\n顾客的邮编对应乡村地区（`zip_code = Rural`）。这一特征在两个模型中都降低了预测增量，但幅度不同，在 `SoloModel` 中降低了 0.93 个百分点，在 `TwoModels` 中降低了 5.52 个百分点。将 8 个特征的贡献分别加到各自的基准值上，两个模型最终预测的增量分别为 +5.54 和 −0.94 个百分点。",
+    "12": "### 拆解 T-learner（TwoModels）的 SHAP 值\n\n对于 `TwoModels(method='vanilla')`，还可以分别解释两个分类器。一个预测发邮件时的访问概率，另一个预测不发邮件时的访问概率。这里使用与解释 `TwoModels.predict` 时相同的顾客和背景样本。\n\n**对每个特征，用干预组模型的 SHAP 值减去对照组模型的 SHAP 值，就得到这个特征对预测增量的贡献。** 两个模型的基准值按同样的顺序相减，就得到增量的基准值。\n\n请对照下表最后两列。倒数第二列是两个分类器各自的特征贡献之差，最后一列是直接解释 `TwoModels.predict` 得到的 SHAP 值。",
+    "14": "看 7730 号顾客的 `history` 这一行。过去一年的消费金额对两个分类器预测的访问概率都有正贡献，发邮件时为 +2.55 个百分点，不发邮件时为 +4.65 个百分点。用未四舍五入的数值相减，得到 −2.11 个百分点。这就是该特征对预测增量的贡献。虽然两边的贡献都为正，但对照组模型中的贡献更大，所以相减后为负。",
+    "15": "## 用 SHAP 衡量增量模型的特征重要性\n\n把多位顾客放在一起看，哪些特征最影响预测？从验证集中抽取 50 位顾客，四个模型都用这批顾客来比较。对每个特征，先取它对每位顾客预测增量的贡献的绝对值，再对 50 人求平均。这样，即使一个特征对某位顾客的贡献为正，对另一位顾客的贡献为负，两者也不会相互抵消。",
+    "17": "### 读懂 SHAP 蜂群图\n\n先看 `TwoModels`。图中每行代表一个特征，每个点代表一位顾客。横轴是特征对预测增量的贡献，单位为百分点。零线右侧的点表示正贡献，左侧的点表示负贡献。各行按 SHAP 值的平均绝对值从大到小排列。\n\n对于数值特征，蓝色表示取值较低，红色表示取值较高。类别特征用灰色表示。比如第一行的 `womens` 表示顾客过去一年是否买过女士商品。在这 50 位顾客中，买过的顾客对应的点位于零线右侧，没买过的顾客对应的点位于左侧。修改 `model_name` 可以查看其他模型的蜂群图。",
+    "19": "### 比较四个模型的特征重要性\n\n热力图的每一行是一个特征，每一列是一个模型。单元格中的数字是 50 位顾客的 SHAP 值的平均绝对值，单位为百分点。颜色越深，表示该特征对预测增量的平均影响幅度越大。\n\n对 `TwoModels` 而言，最重要的特征是过去一年是否买过女士商品（`womens`），平均绝对贡献为 3.96 个百分点。对 `ClassTransformationReg` 而言，排在首位的则是历史消费额区间（`history_segment`），平均绝对贡献为 3.13 个百分点。\n\n解读时，建议把 `history` 和 `history_segment` 放在一起看。前者记录实际消费金额，后者由这笔金额划分而来。SHAP 用背景样本中的值替换部分特征时，可能会把一位顾客的消费金额和另一位顾客的消费额区间拼在一起，导致两者不匹配。"
+  },
+  "replace": {
+    "'Baseline'": "'基准值'",
+    "'Sum of SHAP values'": "'SHAP 值之和'",
+    "'Uplift'": "'预测增量'",
+    "uplift-shap-{name}-en.png": "uplift-shap-{name}-zh.png",
+    " · customer {customer_id} · uplift (percentage points)": " · 顾客 {customer_id} · 预测增量（百分点）",
+    "SHAP waterfall plot for {name}, from average uplift to predicted uplift for customer {customer_id}.": "{name} 的 SHAP 瀑布图，从平均预测增量到顾客 {customer_id} 的预测增量。",
+    "Customer value": "顾客特征值",
+    "first customer, all features, visit class": "第一位顾客的全部特征，取访问网站这一类别",
+    "'Email':": "'发邮件':",
+    "'No email':": "'不发邮件':",
+    "'Difference':": "'差值':",
+    "'Uplift SHAP':": "'增量的 SHAP 值':",
+    "color_bar_label='Feature value'": "color_bar_label='特征值'",
+    "feature contributions for {len(cohort)} customers": "各特征对 {len(cohort)} 位顾客预测增量的贡献",
+    "Contribution to predicted uplift (percentage points)": "对预测增量的贡献（百分点）",
+    "SHAP beeswarm plot showing feature contributions to predicted uplift for {len(cohort)} customers in {model_name}.": "{model_name} 的 SHAP 蜂群图，展示各特征对 {len(cohort)} 位顾客预测增量的贡献。",
+    "Mean absolute contribution to uplift (percentage points)": "各特征对增量的平均绝对贡献（百分点）",
+    "Heatmap comparing mean absolute SHAP contributions for eight features across four uplift models.": "热力图比较八个特征在四种增量模型中的平均绝对 SHAP 值。"
+  },
+  "alt": [
+    "7730 号顾客的 SoloModel 瀑布图。预测增量从基准值 +4.32 变为 +5.54 个百分点，买过女士商品的正贡献最大。",
+    "7730 号顾客的 ClassTransformation 瀑布图。地区类型和历史消费金额的负贡献最大，预测增量从 +5.15 降至 −8.86 个百分点。",
+    "7730 号顾客的 TwoModels 瀑布图。乡村地区这一特征贡献了 −5.52 个百分点，所有特征使预测增量从 +6.43 降至 −0.94 个百分点。",
+    "7730 号顾客的 ClassTransformationReg 瀑布图。地区类型和销售渠道拉低了预测值，预测增量从 +3.03 降至 −1.39 个百分点。",
+    "TwoModels 对 50 位顾客的 SHAP 蜂群图。是否买过女士商品排在首位，买过的顾客对应正贡献，没买过的顾客对应负贡献。",
+    "四个增量模型的特征重要性热力图。TwoModels 最看重是否买过女士商品，ClassTransformationReg 最看重历史消费额区间。"
+  ],
+  "plots": {
+    "setup": 5,
+    "cells": [
+      18
+    ],
+    "groups": {
+      "Low": "低",
+      "High": "高"
+    }
+  }
+}

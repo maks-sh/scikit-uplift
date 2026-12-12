@@ -15,8 +15,24 @@
     font-weight: bold;
 }
 
+html[lang="zh-CN"] .rst-content div.math {
+    overflow-x: auto;
+}
+
+html[lang="zh-CN"] .rst-content table.docutils :is(th, td) {
+    white-space: normal;
+}
+
+html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
+    line-height: 1.55;
+}
+
 /* Stack the three comparison cells so a full dataset fits on a phone. */
 @media (max-width: 600px) {
+    html[lang="zh-CN"] .rst-content table.docutils:not(.uplift-dataset-comparison) :is(th, td) {
+        padding: .4rem;
+    }
+
     .rst-content table.uplift-dataset-comparison,
     .rst-content table.uplift-dataset-comparison :is(tbody, tr, td) {
         display: block;
@@ -42,6 +58,18 @@
 }
 
 @media (max-width: 767px) {
+    /* Keep the labels legible in the scrollable three-panel notebook output. */
+    html[lang="zh-CN"] .nboutput .output_area > img[src*="retailhero-"] {
+        width: 840px;
+        max-width: none;
+    }
+
+    html[lang="zh-CN"] .nboutput .output_area:has(> img[src*="retailhero-"])::before {
+        content: "左右滑动查看三幅图";
+        color: #555;
+        font-size: .875rem;
+    }
+
     .rst-content:has(.nbinput) .wy-table-responsive table.docutils :is(th, td) {
         padding: 0.5rem;
         white-space: normal;

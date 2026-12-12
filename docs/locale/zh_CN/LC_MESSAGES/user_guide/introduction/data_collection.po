@@ -1,0 +1,62 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/introduction/data_collection.rst:3
+msgid "Data collection"
+msgstr "数据收集"
+
+#: user_guide/introduction/data_collection.rst:5
+msgid "Collect training data for uplift modeling by randomly assigning customers to treatment and control groups and recording outcomes for both groups."
+msgstr "将顾客随机分到干预组和对照组，并记录两组的结果，为增量建模收集训练数据。"
+
+#: user_guide/introduction/data_collection.rst:10
+msgid "We need to evaluate a difference between two events that are mutually exclusive for a particular customer (either we communicate with a person, or we don't; you can't do both actions at the same time). This is why there are additional requirements for collecting data when building an uplift model."
+msgstr "要估计增量，我们需要比较给顾客发消息和不发消息时的结果。对同一位顾客来说，这两种情况不可能同时发生。因此，训练增量模型对数据收集有额外的要求。"
+
+#: user_guide/introduction/data_collection.rst:12
+msgid "There are few additional steps different from a standard data collection procedure. You should run an experiment:"
+msgstr "除了常规的数据收集步骤，还需要做一次实验。"
+
+#: user_guide/introduction/data_collection.rst:14
+msgid "Randomly divide a representative part of the customer base into a treatment (receiving communication) and a control (receiving no communication) groups;"
+msgstr "选取一批有代表性的顾客，随机分为干预组（收到消息）和对照组（不收消息）。"
+
+#: user_guide/introduction/data_collection.rst:15
+msgid "Evaluate the marketing experiment for the treatment group."
+msgstr "只向干预组发送营销消息。"
+
+#: user_guide/introduction/data_collection.rst:17
+msgid "Data collected from the marketing experiment consists of the customer's responses to the marketing offer (target)."
+msgstr "记录两组顾客在同一观察期内是否完成目标行为（例如购买），将这一结果作为目标变量。"
+
+#: user_guide/introduction/data_collection.rst:19
+msgid "The only difference between the experiment and the future uplift model's campaign is a fact that in the first case we choose random customers to make a promotion. In the second case, the choice of a customer to communicate with is based on the predicted value returned by the uplift model. If the marketing campaign significantly differs from the experiment used to collect data, the model will be less accurate."
+msgstr "收集数据的实验和后续使用增量模型的营销活动，区别在于如何选择联系对象。实验中随机选择顾客，实际活动中则根据模型预测的增量选择顾客。如果实际活动与收集数据时的实验差异很大，模型的预测准确性就会下降。"
+
+#: user_guide/introduction/data_collection.rst:21
+msgid "There is a trick: before running the marketing campaign, it is recommended to randomly subset a small part of the customer base and divide it into a control and a treatment group again, similar to the previous experiment. Using this data, you will not only be able to accurately evaluate the effectiveness of the campaign but also collect additional data for a further model retraining."
+msgstr "有个实用的做法。每次开展营销活动前，先从全部顾客中随机抽取一小部分，像之前做实验时一样，再把他们随机分为对照组和干预组。这样收集的数据既能用来准确评估活动效果，也能用于后续重新训练模型。"
+
+#: user_guide/introduction/data_collection.rst
+msgid "Animation: Design of a train data collection experiment for uplift modeling"
+msgstr "动画演示如何设计实验，为增量建模收集训练数据"
+
+#: user_guide/introduction/data_collection.rst:26
+msgid "It is recommended to configure a development of the uplift model and the campaign launch as an iterative process: each iteration will collect new training data. It should consist of a mix of a random customer subset and customers selected by the model."
+msgstr "建议将模型开发和营销活动安排成一个反复迭代的过程。每轮都收集新的训练数据，既包括随机抽取的顾客，也包括由模型选出的顾客。"
+
+#: user_guide/introduction/data_collection.rst:29
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/introduction/data_collection.rst:31
+msgid "1️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
+msgstr "1️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."

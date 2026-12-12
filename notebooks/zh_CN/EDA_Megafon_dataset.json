@@ -1,0 +1,57 @@
+{
+  "sha256": "972c25a9a0e702c28ce36aa978012a31d21a536f5ac6fa40f2221a697f5767bd",
+  "markdown": {
+    "0": "# 探索 MegaFon 竞赛数据并预测转化增量",
+    "1": "2021 年 5 月，MegaFon 为 [MegaFon 增量建模竞赛](https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data)提供了这份合成数据。每行记录一位模拟顾客的信息。\n\n* `treatment_group` 表示顾客属于干预组还是对照组。\n* `X_1` 至 `X_50` 是 50 个匿名数值特征。\n* `conversion` 是目标变量，表示顾客是否完成了营销活动所关注的转化行为。完成记为 1，否则记为 0。",
+    "4": "## 加载数据\n\n调用 `sklift.datasets` 中的 `fetch_megafon()` 加载数据。`dataset.data` 存放顾客特征，`dataset.target` 和 `dataset.treatment` 分别记录每位顾客的转化结果和分组，三者的行顺序一致。",
+    "7": "## 查看数据",
+    "8": "先看特征表开头和结尾的几条记录，再查看各列的统计量和数据类型，检查是否有缺失值。",
+    "13": "特征表共有 60 万行、50 列。所有特征都是数值型，没有缺失值。",
+    "14": "### 比较两组顾客的转化率",
+    "15": "先看下面两张柱状图。第一张的横轴表示顾客所属的组，第二张的横轴表示是否转化。两张图的纵轴都表示顾客人数。\n\n想知道每组有多大比例的顾客发生了转化，可以看接下来的交叉表。`normalize='index'` 表示按行计算比例，每行对应一组，列 `1` 就是该组的转化率。",
+    "21": "干预组和对照组各占约一半。60 万位顾客中有 122,514 人转化，约占五分之一。干预组的转化率约为 22.89%，对照组约为 17.94%，相差约 4.95 个百分点。",
+    "22": "## 训练第一个增量模型",
+    "23": "先把干预组（`treatment`）编码为 1，对照组（`control`）编码为 0。",
+    "26": "按顾客分组和是否转化的组合分层抽样，取 70% 的顾客作为训练集，剩下 30% 作为验证集。这样，“干预组中已转化的顾客”等四类顾客在两个集合中的占比大致相同。\n\n接下来用双模型法（`TwoModels`）。设置 `method='vanilla'`，在干预组和对照组上各训练一个独立的 LightGBM 分类器。对验证集中的每位顾客，用干预组模型预测的转化概率减去对照组模型的预测值，得到预测增量。\n\n### 在验证集上解读 Qini 曲线\n\n最后用验证集中的 18 万位顾客计算 Qini 系数并绘图。从预测增量最高的顾客开始，沿横轴向右逐步增加入选人数。纵轴表示预计累计增加的转化人数。当入选顾客中两组都有人时，用干预组的转化率减去对照组的转化率，再乘以入选的干预组人数，就得到这个估计值。\n\n图例中标有 AUC 的蓝线表示按模型得分排序的结果，橙线表示“随机排序”，绿线表示“理想排序”。AUC 的数值是归一化 Qini 系数，用来衡量模型在整份名单上的排序效果。蓝线在大部分区间高于橙线，说明选取相同人数时，按模型排序预计能比随机排序多带来一些转化。"
+  },
+  "replace": {
+    "Install the packages for this notebook.": "安装本例所需的包。",
+    "Dataset type: ": "数据集类型：",
+    "Dataset features shape: ": "特征表的形状：",
+    "Dataset target shape: ": "目标变量的形状：",
+    "Dataset treatment shape: ": "干预标记的形状：",
+    "Train shape: ": "训练集的形状：",
+    "Validation shape: ": "验证集的形状：",
+    "data holds the customer features. target and treatment each have one value per customer.": "data 保存顾客特征，target 和 treatment 分别记录每位顾客的结果和干预标记。",
+    "Number NA:": "缺失值总数：",
+    "Compare the area under the model’s Qini curve with the areas for random and perfect rankings.": "将模型的 Qini 曲线下面积与随机排序和理想排序的曲线下面积比较。",
+    "Qini coefficient on full data: ": "验证集上的 Qini 系数：",
+    "Include the perfect Qini curve for comparison.": "加入理想排序的 Qini 曲线作为参照。"
+  },
+  "alt": [
+    "MegaFon 顾客分组。干预组有 300,368 人，对照组有 299,632 人，两组人数接近。",
+    "MegaFon 顾客的转化情况。122,514 人转化，477,486 人未转化。",
+    "MegaFon 验证集上的 Qini 曲线。随着入选人数增加，模型估计的额外转化人数先升后降，在大部分区间高于随机排序的结果。"
+  ],
+  "plots": {
+    "setup": 3,
+    "cells": [
+      16,
+      18,
+      32
+    ],
+    "groups": {
+      "treatment": "干预组",
+      "control": "对照组"
+    },
+    "labels": {
+      "Number targeted": "选中的顾客人数",
+      "Number of incremental outcome": "预计新增转化人数",
+      "Random": "随机排序",
+      "Perfect": "理想排序",
+      "treatment_group": "实验分组",
+      "conversion": "是否转化（1 为是）",
+      "count": "顾客人数"
+    }
+  }
+}

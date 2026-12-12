@@ -24,3 +24,124 @@ The build renders the saved outputs without running the cells.
 For an English/Russian pair, give the Russian page the same filename with
 ``-ru`` before the extension. Sphinx sets each page's language and uses the
 configured public base URL to link both versions with ``hreflang``.
+
+Simplified Chinese
+------------------
+
+Use the same dependencies as above. From the repository root, build the two
+languages in separate directories and check the rendered pages against the
+English originals and the current message templates.
+
+.. code-block:: bash
+
+    make -C docs html SPHINXOPTS="-W"
+    make -C docs gettext SPHINXOPTS="-W"
+    make -C docs html BUILDDIR=_build/zh_CN SPHINXOPTS="-W -D language=zh_CN"
+    python notebooks/zh_CN/retailhero.py --check
+    python docs/tests/check_zh_cn.py docs/_build/html docs/_build/zh_CN/html docs/_build/gettext
+
+Open ``docs/_build/zh_CN/html/index.html``. The Chinese edition covers installation,
+Quick Start, the User Guide and the tutorials in ``docs/locale/zh_CN/tutorials.json``.
+Local builds use the public English ``latest`` site for API links.
+
+Chinese tutorials
+~~~~~~~~~~~~~~~~~
+
+The registry maps each reviewed tutorial's existing page name to its Chinese
+download, section, title and description. Sphinx selects the pages before it
+reads or indexes them and generates the catalog from this same list. No
+training data or model packages are needed to render the saved results.
+
+For each new translation, start from the corresponding English notebook.
+Use its filename without the extension as the key for the JSON in
+``notebooks/zh_CN/``. Bind Markdown by zero-based cell position and check
+the entire ordered source fingerprint, including original IDs. Limit code
+replacements to comments and presentation. List image descriptions in
+display order. For example, from the repository root with Python 3.11 and
+``nbformat`` installed, run
+
+.. code-block:: bash
+
+    script=notebooks/zh_CN/generate.py
+    name=pipeline_usage_EN
+    python "$script" "$name" --fingerprint
+    python "$script" "$name" --prepare /tmp/pipeline.ipynb
+    # Run All in a fresh Jupyter kernel, then save the executed notebook.
+    python "$script" "$name" --record /tmp/pipeline.ipynb
+    python "$script" "$name" --check
+
+Compare the original and Chinese runs in separate kernels with the same
+dependencies, data and random seeds. Check the splits, scores, graphs,
+Chinese glyphs and numbers in the text before adding the registry entry.
+Commit the translation JSON, registry entry and generated notebook together.
+For a prose-only correction, omit the flag to reuse verified results.
+Review any source changes before updating the fingerprint and execute a new
+draft for changes to code or plot labels. Use a clean HTML build when removing
+pages. Pass ``--complete`` to ``check_zh_cn.py`` above to require coverage of
+every distinct lesson in the original catalog.
+
+RetailHero tutorial
+~~~~~~~~~~~~~~~~~~~
+
+Edit the Markdown sections in ``notebooks/zh_CN/retailhero.md``. Keep their
+original cell IDs. Run ``python notebooks/zh_CN/retailhero.py`` to refresh
+``notebooks/RetailHero_ZH.ipynb`` with the saved results. Commit both files.
+
+The English notebook supplies the code. The generator checks a digest of the
+ordered cell types, source and Colab IDs, including cells with no ID. If it
+changes, review the English diff, Markdown bindings and presentation edits
+before accepting the new digest. When code or plot labels change, start again
+from a clean notebook.
+
+.. code-block:: bash
+
+    python notebooks/zh_CN/retailhero.py --prepare /tmp/retailhero.ipynb
+    # Run All in a fresh Jupyter kernel, then save the executed notebook.
+    python notebooks/zh_CN/retailhero.py --record /tmp/retailhero.ipynb
+    python notebooks/zh_CN/retailhero.py --check
+
+Use Python 3.11 with a Chinese font such as Noto Sans CJK SC. Check the
+rendered glyphs and all numbers quoted in the text. Run the English and
+Russian notebooks in the same environment in separate directories, since
+each writes ``sub1.csv``. Compare validation rankings and predictions by
+``client_id``. The first row before rounding determines which model to refit.
+Test data is used only for prediction.
+
+Updating a translation
+~~~~~~~~~~~~~~~~~~~~~~
+
+The English source sets the page path and anchor IDs. Sphinx extracts one
+gettext catalog per page. After rebuilding ``gettext``, use Babel (installed with
+Sphinx) to refresh a single page. This command updates the datasets catalog.
+
+.. code-block:: bash
+
+    page=user_guide/datasets/index
+    pybabel update -l zh_CN --no-wrap --no-fuzzy-matching --init-missing \
+        -i "docs/_build/gettext/$page.pot" \
+        -o "docs/locale/zh_CN/LC_MESSAGES/$page.po"
+
+Translate prose, headings, descriptions and image alt text in ``msgstr``.
+Keep role targets, links, formulas, code and bibliographic entries intact.
+Copy the original into ``msgstr`` when it should stay unchanged. Review changed
+messages before adding a new page to ``CHINESE_PAGES`` in ``docs/conf.py``.
+Sphinx falls back to English for stale or empty entries, so rerun the checks
+above. Commit the reviewed ``.po`` files. Sphinx compiles ``.mo`` files locally.
+
+Use 增量建模 for uplift modeling, 响应率 for response rate, 干预组 and 对照组 for
+treatment and control, 个体处理效应 for ITE and 条件平均处理效应 for CATE.
+Shared UI strings live in ``sphinx.po``. Add compound search terms to
+``docs/locale/zh_CN/search.txt`` when jieba splits a technical term too finely.
+
+Hosting
+~~~~~~~
+
+A local build sets the HTML language to ``zh-CN``. To serve
+``/zh-cn/<version>/``, a maintainer must configure a separate
+`Read the Docs translation project <https://docs.readthedocs.com/platform/stable/localization.html>`_
+for the same repository, select Simplified Chinese (``zh-cn``), match the
+parent project's ``docs-release`` branch and active versions, and link it under
+the English project's Translations settings. Enable only versions that include
+these catalogs and build settings. Check both projects' canonical URLs, version
+selector, search and 404 links on the intended domain. No English/Chinese
+``hreflang`` links are advertised before both translations are available.

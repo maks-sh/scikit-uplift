@@ -1,0 +1,92 @@
+{
+  "retailhero-uplift-models": {
+    "file": "RetailHero_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "用 X5 RetailHero 数据比较五种增量模型",
+    "description": "如果预算只够给三成顾客发短信，该选哪些人？用 X5 RetailHero 的短信实验数据训练五种增量模型，比较各自选出的人群中的购买率增量。"
+  },
+  "scikit-learn-uplift-pipeline": {
+    "file": "pipeline_usage_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "用 scikit-learn 流水线训练增量模型",
+    "description": "用 Hillstrom 邮件实验的数据，把类别编码和标签变换模型放进同一条 scikit-learn 流水线，再用 uplift@30% 估计发邮件能让排名前 30% 的顾客的网站访问率提高多少。"
+  },
+  "uplift-model-cross-validation": {
+    "file": "uplift_model_selection_tutorial_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "用 scikit-learn 对增量模型做交叉验证",
+    "description": "用 MegaFon 数据训练 S-learner，把干预标记传给模型和评分器，在交叉验证中比较 Qini 系数，最后在独立测试集上查看 Qini 曲线。"
+  },
+  "uplift-model-shap-values": {
+    "file": "uplift_shap_ZH.ipynb",
+    "section": "模型解释",
+    "title": "用 SHAP 解释增量模型的预测",
+    "description": "同一位顾客，为什么两个模型预测的增量一正一负？用 Hillstrom 邮件实验数据读懂 SHAP 瀑布图，拆解双模型法的预测，再比较四个模型的特征重要性。"
+  },
+  "uplift-metrics": {
+    "file": "uplift_metrics_tutorial_ZH.ipynb",
+    "section": "评估指标",
+    "title": "用 uplift@k、Qini 和 AUUC 评估增量模型",
+    "description": "用 Lenta 的营销数据比较排名前 10% 的顾客中干预组和对照组的到店率，分区间查看增量，再用 Qini 系数和归一化 AUUC 衡量整体排序效果。"
+  },
+  "compare-uplift-models-with-qini": {
+    "file": "uplift_metrics_tutorial_advanced_ZH.ipynb",
+    "section": "评估指标",
+    "title": "用 uplift@k 和 Qini 曲线比较两个增量模型",
+    "description": "用 Lenta 营销数据比较标签变换法和双模型法。逐步扩大联系范围，查看两种方法的 uplift@k，检查训练集和验证集的差异，再比较 Qini 曲线。"
+  },
+  "criteo-uplift-data-analysis": {
+    "file": "EDA_Criteo_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "用 Criteo 广告数据分析网站访问率",
+    "description": "区分广告实验分组和实际曝光，比较 Criteo 干预组与对照组的网站访问率，用双模型法预测访问概率的变化，再用验证集上的 Qini 曲线评估排序效果。"
+  },
+  "hillstrom-email-data-analysis": {
+    "file": "EDA_Hillstrom_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Hillstrom 邮件营销分析",
+    "description": "分析 Hillstrom 邮件实验中三组顾客的网站访问率，用标签变换法为两封邮件分别建模，比较合并排序和组内排序得到的 uplift@10%。"
+  },
+  "lenta-uplift-data-analysis": {
+    "file": "EDA_Lenta_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Lenta BigTarget 到店分析",
+    "description": "比较 Lenta 营销活动组和对照组的到店率，检查历史短信响应和缺失值，用 CatBoost 给顾客排序，再用 uplift@30% 评估入选顾客的到店率差异。"
+  },
+  "megafon-uplift-data-analysis": {
+    "file": "EDA_Megafon_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "探索 MegaFon 竞赛数据并预测转化增量",
+    "description": "用 MegaFon 竞赛的 60 万条模拟顾客记录比较干预组和对照组的转化率，训练两个 LightGBM 分类器，再用验证集上的 Qini 曲线检查排序效果。"
+  },
+  "x5-retailhero-data-analysis": {
+    "file": "EDA_X5_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "X5 RetailHero 购买行为分析",
+    "description": "从 X5 RetailHero 的会员卡和购物明细中提取顾客特征，用 SoloModel 和 CatBoost 预测短信营销增量，在验证集上比较得分最高的 10% 顾客中两组的购买率。"
+  },
+  "lazada-vouchers-data-analysis": {
+    "file": "EDA_Lazada_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Lazada 定向发券分析",
+    "description": "比较 Lazada 定向发券与随机发券时的响应率，用双模型法估计发券带来的增量，再用随机分组测试集上的 Qini 曲线评估排序效果。"
+  },
+  "orange-churn-data-analysis": {
+    "file": "EDA_Orange_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Orange Belgium 客户挽留增量分析",
+    "description": "根据 Orange Belgium 的随机分组实验估计两个月后的留存率差异，比较按流失风险和按预测留存率增量安排挽留电话的效果。"
+  },
+  "gym-incentives-data-analysis": {
+    "file": "EDA_Gym_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Gym 健身激励措施分析",
+    "description": "比较两项健身房激励实验中各组的人均到访次数，用线性回归调整实验前的到访次数，并了解为什么两项实验要分开分析。"
+  },
+  "criteo-uvet-data-analysis": {
+    "file": "EDA_Criteo_UVET_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Criteo UVET 出价倍数与预算分析",
+    "description": "用 Criteo UVET 验证集比较五种广告出价倍数，在两种预算上限下分别选出总价值最高的方案，再到测试集上核对总支出和总价值。"
+  }
+}

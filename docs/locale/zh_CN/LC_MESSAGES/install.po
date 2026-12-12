@@ -1,0 +1,22 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: install.rst:3
+msgid "Installation"
+msgstr "安装"
+
+#: install.rst:8
+msgid "This version requires Python 3.11 or later. To install from PyPI_:"
+msgstr "当前版本需要 Python 3.11 或更高版本。要从 PyPI_ 安装，请运行以下命令。"
+
+#: install.rst:15
+msgid "Or install from source_:"
+msgstr "也可以从 `源代码 <source_>`_ 安装。"

@@ -1,0 +1,90 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/introduction/cate.rst:3
+msgid "Causal Inference: Basics"
+msgstr "因果推断基础"
+
+#: user_guide/introduction/cate.rst:5
+msgid "The conditional average treatment effect (CATE) is the average effect of a treatment for people with the same measured characteristics. See how it relates to uplift."
+msgstr "条件平均处理效应（CATE）指干预对观测特征相同的一组人产生的平均影响。本节介绍它与增量的关系。"
+
+#: user_guide/introduction/cate.rst:10
+msgid "In a perfect world, we want to calculate a difference in a person's reaction received communication, and the reaction without receiving any communication. But there is a problem: we can not make a communication (send an e-mail) and do not make a communication (no e-mail) at the same time."
+msgstr "理想情况下，我们想比较同一个人收到消息和没收到消息时的反应，看看两者相差多少。难点在于，我们无法同时给同一个人发邮件又不发邮件。"
+
+#: user_guide/introduction/cate.rst
+msgid "Joke about Schrodinger's cat"
+msgstr "一则关于薛定谔的猫的笑话"
+
+#: user_guide/introduction/cate.rst:17
+msgid "Denoting :math:`Y_i^1` person :math:`i`’s outcome when receives the treatment (a presence of the communication) and :math:`Y_i^0` :math:`i`’s outcome when he receives no treatment (control, no communication), the :guilabel:`causal effect` :math:`\\tau_i` of the treatment *vis-a-vis* no treatment is given by:"
+msgstr "用 :math:`Y_i^1` 表示第 :math:`i` 个人接受干预（收到消息）时的潜在结果，用 :math:`Y_i^0` 表示第 :math:`i` 个人未接受干预（对照，即没收到消息）时的潜在结果。干预对这个人的 :guilabel:`因果效应` :math:`\\tau_i` 也称为个体处理效应（ITE），等于这两个潜在结果之差。"
+
+#: user_guide/introduction/cate.rst:19
+msgid "\\tau_i = Y_i^1 - Y_i^0\n\n"
+msgstr "\\tau_i = Y_i^1 - Y_i^0\n\n"
+
+#: user_guide/introduction/cate.rst:22
+msgid "Researchers are typically interested in estimating the :guilabel:`Conditional Average Treatment Effect` (CATE), that is, the expected causal effect of the treatment for a subgroup in the population:"
+msgstr "研究者通常希望估计 :guilabel:`条件平均处理效应` （CATE），即干预对具有特定特征的一组人产生的因果效应的期望值。"
+
+#: user_guide/introduction/cate.rst:24
+msgid "CATE = E[Y_i^1 \\vert X_i] - E[Y_i^0 \\vert X_i]\n\n"
+msgstr "CATE = E[Y_i^1 \\vert X_i] - E[Y_i^0 \\vert X_i]\n\n"
+
+#: user_guide/introduction/cate.rst:27
+msgid "Where :math:`X_i` - features vector describing :math:`i`-th person."
+msgstr "其中，:math:`X_i` 是描述第 :math:`i` 个人的特征向量。"
+
+#: user_guide/introduction/cate.rst:29
+msgid "For each customer we observe only the outcome under the treatment they actually received. In a randomized experiment, we can estimate the average effect for customers with features :math:`x` by comparing outcomes in the treatment and control groups:"
+msgstr "对于每位顾客，我们只能观测到其实际干预状态下的结果。在随机实验中，可以在特征为 :math:`x` 的顾客中比较干预组和对照组的平均结果，估计干预对这类顾客的平均效应。"
+
+#: user_guide/introduction/cate.rst:33
+msgid "\\mathrm{CATE}(x) = E[Y_i \\vert X_i = x, W_i = 1] - E[Y_i \\vert X_i = x, W_i = 0]\n\n"
+msgstr "\\mathrm{CATE}(x) = E[Y_i \\vert X_i = x, W_i = 1] - E[Y_i \\vert X_i = x, W_i = 0]\n\n"
+
+#: user_guide/introduction/cate.rst:36
+msgid "Where:"
+msgstr "式中各变量的含义如下。"
+
+#: user_guide/introduction/cate.rst:38
+msgid ":math:`W_i \\in {0, 1}` - a binary variable: 1 if person :math:`i` receives the :guilabel:`treatment group`, and 0 if person :math:`i` receives no treatment :guilabel:`control group`;"
+msgstr ":math:`W_i \\in {0, 1}` 是一个二元变量。取值为 1 表示第 :math:`i` 个人属于 :guilabel:`干预组`，接受了干预。取值为 0 表示第 :math:`i` 个人属于 :guilabel:`对照组`，未接受干预。"
+
+#: user_guide/introduction/cate.rst:39
+msgid ":math:`Y_i` - person :math:`i`’s observed outcome, which is equal:"
+msgstr ":math:`Y_i` 是第 :math:`i` 个人的实际观测结果，可写成下式。"
+
+#: user_guide/introduction/cate.rst:41
+msgid "Y_i = W_i * Y_i^1 + (1 - W_i) * Y_i^0 = \\\n\\begin{cases}\n    Y_i^1, & \\mbox{if } W_i = 1 \\\\\n    Y_i^0, & \\mbox{if } W_i = 0 \\\\\n\\end{cases}\n\n"
+msgstr "Y_i = W_i * Y_i^1 + (1 - W_i) * Y_i^0 = \\\n\\begin{cases}\n    Y_i^1, & \\mbox{if } W_i = 1 \\\\\n    Y_i^0, & \\mbox{if } W_i = 0 \\\\\n\\end{cases}\n\n"
+
+#: user_guide/introduction/cate.rst:48
+msgid "This won’t identify the CATE unless one is willing to assume that :math:`W_i` is independent of :math:`Y_i^1` and :math:`Y_i^0` conditional on :math:`X_i`. This assumption is the so-called *Unconfoundedness Assumption* or the *Conditional Independence Assumption* (CIA) found in the social sciences and medical literature. This assumption holds true when treatment assignment is random conditional on :math:`X_i`. Briefly, this can be written as:"
+msgstr "要通过上述比较识别 CATE，需要假设干预分配 :math:`W_i` 与由两个潜在结果 :math:`Y_i^1` 和 :math:`Y_i^0` 组成的向量在给定 :math:`X_i` 的条件下独立。社会科学和医学文献将这一假设称为 *无混杂假设* 或 *条件独立假设* （CIA）。给定 :math:`X_i` 后，如果干预是随机分配的，这一假设就成立。用公式表示如下。"
+
+#: user_guide/introduction/cate.rst:52
+msgid "CIA : \\{Y_i^0, Y_i^1\\} \\perp \\!\\!\\! \\perp W_i \\vert X_i\n\n"
+msgstr "CIA : \\{Y_i^0, Y_i^1\\} \\perp \\!\\!\\! \\perp W_i \\vert X_i\n\n"
+
+#: user_guide/introduction/cate.rst:55
+msgid "Also, introduce additional useful notation. Let us define the :guilabel:`propensity score`, :math:`p(X_i) = P(W_i = 1| X_i)`, i.e. the probability of treatment given :math:`X_i`."
+msgstr "另一个常用概念是 :guilabel:`倾向得分`，记作 :math:`p(X_i) = P(W_i = 1| X_i)`，表示给定 :math:`X_i` 时接受干预的概率。"
+
+#: user_guide/introduction/cate.rst:59
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/introduction/cate.rst:61
+msgid "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
+msgstr "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."

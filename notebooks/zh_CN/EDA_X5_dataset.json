@@ -1,0 +1,62 @@
+{
+  "sha256": "1aa16aef9ce8d4137701d04dafa620060eb686d55db4968d2089a75315f073e2",
+  "markdown": {
+    "0": "# 用 X5 RetailHero 的购物记录分析短信营销效果",
+    "1": "X5 Retail Group 为 2019 年冬季的 [RetailHero 竞赛](https://ods.ai/competitions/x5-retailhero-uplift-modeling/data)提供了这份数据。如果短信预算只够覆盖一成顾客，能否用活动前的购物记录帮助选人？我们先把购物明细整理成每位顾客一行的特征表，再给顾客打分，比较高分人群中短信组和对照组的购买率。",
+    "2": "## 加载数据",
+    "3": "本例用 Plotly 绘图，通过 Kaleido 将图表显示为 PNG 图片。重新运行绘图单元格时需要 Chrome 或 Chromium。安装下面的依赖后，如果系统里还没有浏览器，可以在终端运行 `plotly_get_chrome` 安装 Chrome。要显示中文标注，系统中还需要支持中文的字体，例如 Noto Sans CJK SC。\n\n用 [fetch_x5()（API 文档，英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_x5.html#x5-retailhero-uplift-modeling-dataset) 加载数据。首次下载的三个压缩文件合计约 620 MB。购物明细有 4,500 多万行，读入内存和合并表格时需要预留足够空间。",
+    "6": "用 `keys()` 查看可以按名称读取的字段。`dataset['data']` 中有顾客表 `clients`、有标签的顾客名单 `train` 和历史购买明细表 `purchases`。与 `train` 逐行对应的干预标记和购买标签分别保存在 `dataset['treatment']` 和 `dataset['target']` 中。",
+    "9": "## 探索数据",
+    "10": "### 顾客信息",
+    "11": "先看 `clients`。每行对应一位顾客，包含顾客编号（`client_id`）、首次办卡时间（`first_issue_date`）、首次兑换积分的时间（`first_redeem_date`）、年龄和性别。",
+    "14": "顾客表共有 400,162 行、5 列。先检查年龄分布，再看看这些顾客分别在什么时候办了第一张会员卡。",
+    "16": "年龄的中位数是 45 岁，但最小值为 −7,491，最大值为 1,901，显然有异常记录。为了看清主要年龄段，下面的直方图只保留年龄严格大于第 1 百分位数、严格小于第 99 百分位数的顾客。**这个筛选只影响绘图**，后面的模型仍会使用原始年龄。\n\n直方图的横轴是年龄（岁），纵轴是各年龄区间的顾客人数。随后按性别标记统计人数，再画首次办卡人数的折线图。折线图的横轴是首次办卡日期，纵轴是当天首次办卡的顾客人数，按天统计。",
+    "20": "直方图中，30 岁出头和接近 60 岁的顾客较多。性别标记为 `F`、`M` 和 `U` 的顾客分别有 147,649 人、66,807 人和 185,706 人。首次办卡人数在 2017 年中期波动较大，部分日期超过 2,000 人。\n\n### 活动前的购物明细",
+    "21": "`purchases` 记录顾客在活动前买过哪些商品。查看前几行时，留意同一笔交易的交易编号（`transaction_id`）、商品编号（`product_id`）和交易总额（`purchase_sum`）。",
+    "24": "明细表有 45,786,568 行，每行记录一笔交易中的一种商品。同一笔交易可能占多行。前 5 行的交易编号相同，交易总额也都是 1,007，但商品编号各不相同。直接数行会把一笔交易算成多笔，按行累加交易总额也会重复计入同一笔消费。",
+    "25": "### 短信分组与活动后的购买情况",
+    "26": "`train` 中的 200,039 位顾客有分组和购买标签。`treatment` 为 1 表示分到短信组，为 0 表示分到对照组。`target` 为 1 表示顾客在活动后购买过商品，购买多件也只记为 1。先将这两列加到 `train`，再按 `client_id` 匹配顾客信息，保留全部有标签的顾客。",
+    "30": "短信组和对照组的人数几乎相同。上表以**全部 200,039 位有标签的顾客**为分母，四个格子的占比合计为 100%。右下角的 31.813% 表示全部有标签的顾客中，既分到短信组又在活动后购买的顾客所占的比例。\n\n要比较两组的购买率，还需用每行右侧的数值除以这一行的合计值。按表中数据计算，短信组的购买率约为 63.65%，对照组约为 60.33%，相差约 3.32 个百分点。",
+    "31": "## 准备模型输入",
+    "32": "把首次办卡和首次兑换积分的时间都换算为从 1970 年 1 月 1 日起经过的秒数，再计算两者相隔的秒数（`issue_redeem_delay`）。如果没有首次兑换时间，时间差也会缺失。代码没有按发短信的时间截断首次兑换日期。实际使用前要核对时间，短信发出后才发生的兑换应按当时尚未兑换处理，防止信息泄漏。\n\n然后按顾客编号汇总活动前的购买记录。`nunique()` 分别统计每位顾客不同的交易编号数和商品编号数。汇总后的 `transaction_id` 表示交易笔数，`product_id` 表示买过多少种商品。最后按 `client_id` 将这两个计数合并到有标签的顾客表中。",
+    "36": "### 划分训练集和验证集\n\n固定随机种子，将有标签的顾客随机划分为训练集和验证集，留出 30% 做验证。划分时把 `treatment` 和特征放在一起，保证它们的行一一对应。划分后再单独取出 `treatment`，留给增量模型使用。模型输入中还剩 7 个顾客特征。",
+    "40": "## 训练增量模型",
+    "41": "本例用 `SoloModel` 包装 CatBoost 分类器，将 `gender` 作为类别特征。训练时，`SoloModel` 把干预标记作为一个额外特征。预测时，针对同一位顾客，分别将标记设为 1 和 0，把两次预测的购买概率相减，得到预测增量。其他方法见[增量模型用户指南](https://www.uplift-modeling.com/en/latest/user_guide/models/index.html)。\n\n评估时，`strategy='overall'` 将验证集中的短信组和对照组合并排序，`k=0.1` 选出预测增量最高的 10%。在入选顾客中，用短信组的实际购买率减去对照组的实际购买率，得到 `uplift@10%`。",
+    "45": "模型得分最高的 6,001 位顾客中，短信组有 2,964 人，其中 1,657 人购买了商品；对照组有 3,037 人，其中 1,419 人购买了商品。两组购买率分别约为 55.90% 和 46.72%。按原始人数计算，本次验证的 `uplift@10%` 约为 **0.0918**，即相差 **9.18 个百分点**。前面算出的 3.32 个百分点覆盖全部有标签的顾客，两者对应的人群不同。这些组间差异也无法告诉我们某位顾客是否因为短信才购买。\n\n[用 X5 RetailHero 数据比较五种增量模型](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html)一课采用了不同的特征、数据划分和筛选比例。要比较模型，应在同一份验证集上按同样的规则评估。更多例子见[增量建模教程目录](https://www.uplift-modeling.com/en/latest/tutorials.html)。"
+  },
+  "replace": {
+    "Install the packages for this notebook.": "安装本例所需的包。",
+    "scikit-uplift 0.7.0's metrics require scikit-learn < 1.10.": "scikit-uplift 0.7.0 的评估指标要求 scikit-learn 版本低于 1.10。",
+    "The data field contains three tables.": "data 字段包含三张表。",
+    "Customer details": "顾客信息",
+    "Customers in the campaign test": "营销实验中的顾客",
+    "Purchase history": "历史购买记录",
+    "Treatment is 1 if X5 contacted the customer and 0 otherwise.": "X5 联系过的顾客记为 1，其余顾客记为 0。",
+    "The target is 1 if the customer made a purchase after the campaign.": "顾客在活动后有购买行为时，目标变量为 1。",
+    "Check customer ages.": "查看顾客年龄。",
+    "Count customers in each gender category.": "按性别统计顾客人数。",
+    "Count how many customers got their first card on each date.": "统计每天首次办卡的顾客人数。",
+    "Convert the card dates to seconds and find the time between them.": "将日期换算为以秒为单位的时间戳，再计算两者的时间差。",
+    "Count distinct transactions and products for each customer.": "为每位顾客统计不同的交易笔数和商品种类数。",
+    "Choose the model inputs.": "选择模型使用的特征。",
+    "Measure uplift for the top 10% of customers on the validation set.": "在验证集中评估排名前 10% 的顾客的增量。"
+  },
+  "alt": [
+    "剔除年龄分布两端的记录后，直方图在 30 岁出头和接近 60 岁处各有一个高峰，前一个峰更高。",
+    "每日首次办卡人数在 2017 年中期波动较大，最高超过 2,000 人。2018 年大部分时间每天约有数百人首次办卡，年底人数有所上升。"
+  ],
+  "plots": {
+    "plotly": {
+      "17": {
+        "x": "年龄（岁）",
+        "y": "顾客人数",
+        "trace": "年龄"
+      },
+      "19": {
+        "x": "首次办卡日期",
+        "y": "顾客人数",
+        "date": "%Y-%m"
+      }
+    }
+  }
+}

@@ -1,0 +1,134 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/models/revert_label.rst:5
+msgid "Class Transformation"
+msgstr "标签变换法"
+
+#: user_guide/models/revert_label.rst:7
+msgid "See how class transformation flips binary outcomes in the control group and turns a classifier's output into an uplift estimate in a randomized 50/50 experiment."
+msgstr "在按 1∶1 随机分组的实验中，了解如何翻转对照组的二元标签，并将分类器的输出转换为增量估计值。"
+
+#: user_guide/models/revert_label.rst:13
+msgid "This approach is only suitable for classification problem"
+msgstr "该方法仅适用于分类问题。"
+
+#: user_guide/models/revert_label.rst:15
+msgid "Simple yet powerful and mathematically proven uplift modeling method, presented in 2012. The main idea is to predict a slightly changed target :math:`Z_i`:"
+msgstr "标签变换法于 2012 年提出，简单有效，有严格的数学依据。核心思路是对原始标签稍作变换，再预测新标签 :math:`Z_i`。"
+
+#: user_guide/models/revert_label.rst:18
+msgid "Z_i = Y_i \\cdot W_i + (1 - Y_i) \\cdot (1 - W_i),\n\n"
+msgstr "Z_i = Y_i \\cdot W_i + (1 - Y_i) \\cdot (1 - W_i),\n\n"
+
+#: user_guide/models/revert_label.rst:21
+msgid ":math:`Z_i` - a new target for the :math:`i` customer;"
+msgstr ":math:`Z_i` 是第 :math:`i` 位顾客的新标签。"
+
+#: user_guide/models/revert_label.rst:23
+msgid ":math:`Y_i` - a previous target for the :math:`i` customer;"
+msgstr ":math:`Y_i` 是第 :math:`i` 位顾客的原始标签。"
+
+#: user_guide/models/revert_label.rst:25
+msgid ":math:`W_i` - treatment flag assigned to the :math:`i` customer."
+msgstr ":math:`W_i` 是第 :math:`i` 位顾客的干预标记。"
+
+#: user_guide/models/revert_label.rst:27
+msgid "In other words, the new target equals 1 if a response in the treatment group is as good as a response in the control group and equals 0 otherwise:"
+msgstr "也就是说，干预组中有响应的顾客和对照组中无响应的顾客，新标签都为 1。其余顾客的新标签为 0。"
+
+#: user_guide/models/revert_label.rst:29
+msgid "Z_i = \\begin{cases}\n    1, & \\mbox{if } W_i = 1 \\mbox{ and } Y_i = 1 \\\\\n    1, & \\mbox{if } W_i = 0 \\mbox{ and } Y_i = 0 \\\\\n    0, & \\mbox{otherwise}\n   \\end{cases}\n\n"
+msgstr "Z_i = \\begin{cases}\n    1, & \\mbox{if } W_i = 1 \\mbox{ and } Y_i = 1 \\\\\n    1, & \\mbox{if } W_i = 0 \\mbox{ and } Y_i = 0 \\\\\n    0, & \\mbox{otherwise}\n   \\end{cases}\n\n"
+
+#: user_guide/models/revert_label.rst:36
+msgid "Let's go deeper and estimate the conditional probability of the target variable:"
+msgstr "下面推导给定顾客特征时，新标签取 1 的条件概率。"
+
+#: user_guide/models/revert_label.rst:38
+msgid "P(Z=1|X = x) = \\\\\n= P(Z=1|X = x, W = 1) \\cdot P(W = 1|X = x) + \\\\\n+ P(Z=1|X = x, W = 0) \\cdot P(W = 0|X = x) = \\\\\n= P(Y=1|X = x, W = 1) \\cdot P(W = 1|X = x) + \\\\\n+ P(Y=0|X = x, W = 0) \\cdot P(W = 0|X = x).\n\n"
+msgstr "P(Z=1|X = x) = \\\\\n= P(Z=1|X = x, W = 1) \\cdot P(W = 1|X = x) + \\\\\n+ P(Z=1|X = x, W = 0) \\cdot P(W = 0|X = x) = \\\\\n= P(Y=1|X = x, W = 1) \\cdot P(W = 1|X = x) + \\\\\n+ P(Y=0|X = x, W = 0) \\cdot P(W = 0|X = x).\n\n"
+
+#: user_guide/models/revert_label.rst:45
+msgid "We assume that :math:`W` is independent of :math:`X = x` by design. Thus we have: :math:`P(W | X = x) = P(W)` and"
+msgstr "假设实验设计保证干预分配 :math:`W` 与顾客特征 :math:`X = x` 相互独立。于是 :math:`P(W | X = x) = P(W)`，上式可以化简为"
+
+#: user_guide/models/revert_label.rst:48
+msgid "P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) \\cdot P(W = 1) + \\\\\n+ P^C(Y=0|X = x) \\cdot P(W = 0)\n\n"
+msgstr "P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) \\cdot P(W = 1) + \\\\\n+ P^C(Y=0|X = x) \\cdot P(W = 0)\n\n"
+
+#: user_guide/models/revert_label.rst:53
+msgid "Also, we assume that :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`, which means that during the experiment the control and the treatment groups were divided in equal proportions. Then we get the following:"
+msgstr "再假设 :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`，即实验按相同比例将顾客分入干预组和对照组。由此可得"
+
+#: user_guide/models/revert_label.rst:56
+msgid "P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) \\cdot \\frac{1}{2} + P^C(Y=0|X = x) \\cdot \\frac{1}{2} \\Rightarrow \\\\\n\n2 \\cdot P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) + P^C(Y=0|X = x) = \\\\\n= P^T(Y=1|X = x) + 1 - P^C(Y=1|X = x) \\Rightarrow \\\\\n\\Rightarrow P^T(Y=1|X = x) - P^C(Y=1|X = x) = \\\\\n = uplift = 2 \\cdot P(Z=1|X = x) - 1"
+msgstr "P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) \\cdot \\frac{1}{2} + P^C(Y=0|X = x) \\cdot \\frac{1}{2} \\Rightarrow \\\\\n\n2 \\cdot P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) + P^C(Y=0|X = x) = \\\\\n= P^T(Y=1|X = x) + 1 - P^C(Y=1|X = x) \\Rightarrow \\\\\n\\Rightarrow P^T(Y=1|X = x) - P^C(Y=1|X = x) = \\\\\n = uplift = 2 \\cdot P(Z=1|X = x) - 1"
+
+#: user_guide/models/revert_label.rst
+msgid "Mem about class transformation approach for uplift modeling"
+msgstr "用表情包解释增量建模中的标签变换法"
+
+#: user_guide/models/revert_label.rst:70
+msgid "Thus, by doubling the estimate of the new target :math:`Z` and subtracting one we will get an estimation of the uplift:"
+msgstr "因此，将新标签 :math:`Z` 取 1 的估计概率乘以 2，再减去 1，就能得到增量估计值。"
+
+#: user_guide/models/revert_label.rst:72
+msgid "uplift = 2 \\cdot P(Z=1) - 1\n\n"
+msgstr "uplift = 2 \\cdot P(Z=1) - 1\n\n"
+
+#: user_guide/models/revert_label.rst:76
+msgid "This approach is based on the assumption: :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`. That is the reason that it has to be used only in cases where the number of treated customers (communication) is equal to the number of control customers (no communication)."
+msgstr "这种方法的前提是 :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`。因此，只应在干预组（收到消息）和对照组（未收到消息）按 1∶1 分组的实验中使用。"
+
+#: user_guide/models/revert_label.rst:80
+msgid "In sklift this approach corresponds to the :class:`.ClassTransformation` class."
+msgstr "sklift 中的 :class:`.ClassTransformation` 类实现了这种方法。"
+
+#: user_guide/models/revert_label.rst:83
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/models/revert_label.rst:85
+msgid "1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. Uplift modeling for clinical trial data. ICML Workshop on Clinical Data Analysis, 2012."
+msgstr "1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. Uplift modeling for clinical trial data. ICML Workshop on Clinical Data Analysis, 2012."
+
+#: user_guide/models/revert_label.rst:90
+msgid "Examples"
+msgstr "示例"
+
+#: user_guide/models/revert_label.rst:92
+msgid ":doc:`Explain an individual uplift prediction with SHAP </tutorials/uplift-model-shap-values>`."
+msgstr ":doc:`用 SHAP 解释单个顾客的增量预测结果 </tutorials/uplift-model-shap-values>`。"
+
+#: user_guide/models/revert_label.rst:94
+msgid "**Compare uplift models on X5 RetailHero**"
+msgstr "**在 X5 RetailHero 数据集上比较增量模型**"
+
+#: user_guide/models/revert_label.rst:96
+msgid "Train a class transformation model and compare it with other uplift approaches in a retail SMS campaign."
+msgstr "用零售商的短信营销数据训练标签变换模型，并与其他增量建模方法比较。"
+
+#: user_guide/models/revert_label.rst:99
+msgid ":doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`."
+msgstr ":doc:`阅读中文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"
+
+#: user_guide/models/revert_label.rst:102
+msgid "**RetailHero: 2nd-place solution**"
+msgstr "**RetailHero 竞赛亚军方案**"
+
+#: user_guide/models/revert_label.rst:104
+msgid "External notebook by `Kirill Liksakov <https://github.com/kirrlix1994>`_ (English)."
+msgstr "由 `Kirill Liksakov <https://github.com/kirrlix1994>`_ 编写的外部 Notebook（英文）。"
+
+#: user_guide/models/revert_label.rst:106
+msgid "`View notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__ · `Source on GitHub <https://github.com/kirrlix1994/Retail_hero>`__."
+msgstr "`查看 Notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__ · `查看 GitHub 源码 <https://github.com/kirrlix1994/Retail_hero>`__。"

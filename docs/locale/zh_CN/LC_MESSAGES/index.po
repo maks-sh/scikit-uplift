@@ -1,0 +1,294 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: index.rst:125
+msgid "Overview"
+msgstr "概览"
+
+#: index.rst:130
+msgid "Contents"
+msgstr "目录"
+
+#: index.rst
+msgid "Contributors"
+msgstr "项目贡献者"
+
+#: index.rst:5
+msgid "Choose an uplift model in Python, evaluate it with uplift@k and Qini curves, and use scikit-uplift to explore a real retail SMS experiment."
+msgstr "在 Python 中选择增量模型，用 uplift@k 和 Qini 曲线评估模型表现，再用 scikit-uplift 分析零售业的一次真实短信营销实验。"
+
+#: index.rst:12
+msgid "scikit-uplift — Uplift modeling in Python"
+msgstr "scikit-uplift — 用 Python 做增量建模"
+
+#: index.rst:14
+msgid "Does sending a message make a customer more likely to buy? Uplift modeling estimates that change. Use **scikit-uplift** (``sklift``) to train and evaluate uplift models with a scikit-learn-style API."
+msgstr "给顾客发一条消息，能提高购买概率吗？增量建模（uplift modeling）可以估计这条消息让购买概率改变了多少。 **scikit-uplift** （``sklift``）提供与 scikit-learn 风格一致的 API，用于训练和评估增量模型。"
+
+#: index.rst:23
+msgid ":doc:`Train your first uplift model <quick_start>` · :doc:`Understand uplift vs. response <user_guide/introduction/comparison>` · :doc:`Browse the API <api/index>`"
+msgstr ":doc:`训练第一个增量模型 <quick_start>` · :doc:`了解增量与响应的区别 <user_guide/introduction/comparison>` · :doc:`查阅 API <api/index>`"
+
+#: index.rst:28
+msgid "Why sklift"
+msgstr "为什么用 sklift"
+
+#: index.rst:30
+msgid ":doc:`Choose an uplift model <user_guide/models/classification>`. One approach trains a single model with a feature that records who received the message. Another trains two models, one for customers who received it and one for those who did not. Both work with scikit-learn estimators."
+msgstr ":doc:`选择增量模型 <user_guide/models/classification>`。可以只训练一个模型，把顾客是否收到消息作为一个特征。也可以把收到消息和没收到消息的顾客分成两组，分别训练模型。两种方法都能使用 scikit-learn 的估计器。"
+
+#: index.rst:34
+msgid ":doc:`Evaluate an uplift model with uplift@k and Qini curves <tutorials/uplift-metrics>`. If you can contact only 10% of your customers, use uplift@10% to estimate the effect among the customers your model ranks highest. A Qini curve shows how the ranking performs as you contact a larger share."
+msgstr ":doc:`用 uplift@k 和 Qini 曲线评估增量模型 <tutorials/uplift-metrics>`。如果只能给 10% 的顾客发消息，可以用 uplift@10% 估计发消息对排名前 10% 的顾客的平均影响。Qini 曲线展示了发送范围逐步扩大时，模型的排序效果如何变化。"
+
+#: index.rst:38
+msgid "**Work through a real campaign.** In the X5 RetailHero SMS experiment, compare five ways to choose whom to contact. Read the :doc:`RetailHero tutorial in English <tutorials/retailhero-uplift-models>` or :doc:`in Russian <tutorials/retailhero-uplift-models-ru>`."
+msgstr "**分析真实的营销活动。** :doc:`用 X5 RetailHero 数据比较五种增量模型 <tutorials/retailhero-uplift-models>`，看给哪些顾客发短信能带来更多购买。（另有 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`）"
+
+#: index.rst:43
+msgid "You can also :doc:`build a scikit-learn pipeline <tutorials/scikit-learn-uplift-pipeline>` or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cross-validation>`."
+msgstr "你还可以 :doc:`构建 scikit-learn 流水线 <tutorials/scikit-learn-uplift-pipeline>`，或 :doc:`通过交叉验证比较增量模型 <tutorials/uplift-model-cross-validation>`。"
+
+#: index.rst:46
+msgid "**The package currently supports the following methods:**"
+msgstr "**目前支持的建模方法**"
+
+#: index.rst:48
+msgid ":ref:`Solo Model <SoloModel>` (aka S-learner or Treatment Dummy, Treatment interaction) approach"
+msgstr ":ref:`单模型法 <SoloModel>` （S-learner）。用指示变量表示是否接受干预，也可以加入该变量与其他特征的交互项。"
+
+#: index.rst:49
+msgid ":ref:`Class Transformation <ClassTransformation>` (aka Class Variable Transformation or Revert Label) approach"
+msgstr ":ref:`标签变换法 <ClassTransformation>`，也称类别变量变换法或标签翻转法。"
+
+#: index.rst:50
+msgid ":ref:`Two models <TwoModels>`: a T-learner with two independent estimators (the vanilla method), or two dependent models using Dependent Data Representation."
+msgstr ":ref:`双模型法 <TwoModels>`。可以训练两个相互独立的估计器（基本的 T-learner），也可以采用依赖数据表示（Dependent Data Representation，DDR），将一个模型的预测结果作为另一个模型的输入特征。"
+
+#: index.rst:52
+msgid "**And the following metrics:**"
+msgstr "**目前支持的评估指标**"
+
+#: index.rst:54
+msgid ":ref:`Uplift@k <uplift-at-k>`"
+msgstr ":ref:`Uplift@k <uplift-at-k>`"
+
+#: index.rst:55
+msgid ":ref:`Area Under Uplift Curve <uplift-auc>`"
+msgstr ":ref:`增量曲线下面积 <uplift-auc>`"
+
+#: index.rst:56
+msgid ":ref:`Area Under Qini Curve <qini-auc>`"
+msgstr ":ref:`Qini 曲线下面积 <qini-auc>`"
+
+#: index.rst:57
+msgid ":ref:`Weighted average uplift <weighted-average-uplift>`"
+msgstr ":ref:`加权平均增量 <weighted-average-uplift>`"
+
+#: index.rst:59
+msgid "Uplift modeling can also help you choose who receives a retention offer or an app promotion. The User Guide explains :doc:`how to collect training data from treatment and control groups <user_guide/introduction/data_collection>`."
+msgstr "在挽留顾客或推广应用时，也可以用增量模型来选择向哪些人发放优惠或推送消息。用户指南介绍了 :doc:`如何从干预组和对照组收集训练数据 <user_guide/introduction/data_collection>`。"
+
+#: index.rst:63
+msgid "Read the three-part introduction on Habr in Russian (`Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__, `Part 2 <https://habr.com/ru/company/ru_mts/blog/485976/>`__ and `Part 3 <https://habr.com/ru/company/ru_mts/blog/538934/>`__)."
+msgstr "Habr 上有三篇俄文入门文章（`第一篇 <https://habr.com/ru/company/ru_mts/blog/485980/>`__、`第二篇 <https://habr.com/ru/company/ru_mts/blog/485976/>`__ 和 `第三篇 <https://habr.com/ru/company/ru_mts/blog/538934/>`__）。"
+
+#: index.rst:69
+msgid "Project info"
+msgstr "项目信息"
+
+#: index.rst:71
+msgid ":doc:`Compare uplift modeling datasets <user_guide/datasets/index>`"
+msgstr ":doc:`比较增量建模数据集 <user_guide/datasets/index>`"
+
+#: index.rst:72
+msgid "GitHub repository: https://github.com/maks-sh/scikit-uplift"
+msgstr "GitHub 代码仓库： https://github.com/maks-sh/scikit-uplift"
+
+#: index.rst:73
+msgid "Github examples: https://github.com/maks-sh/scikit-uplift/tree/master/notebooks"
+msgstr "GitHub 示例： https://github.com/maks-sh/scikit-uplift/tree/master/notebooks"
+
+#: index.rst:74
+msgid "Documentation: https://www.uplift-modeling.com/en/latest/index.html"
+msgstr "`英文文档 <https://www.uplift-modeling.com/en/latest/index.html>`__"
+
+#: index.rst:75
+msgid ":doc:`Contributing guide <contributing>`"
+msgstr ":doc:`贡献指南 <contributing>`"
+
+#: index.rst:76
+msgid "License: `MIT <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__"
+msgstr "许可证：`MIT <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__"
+
+#: index.rst:81
+msgid "Citation"
+msgstr "如何引用"
+
+#: index.rst:83
+msgid "If scikit-uplift or our User Guide helps with your research, we'd love it if you cited our work. Your citations help others discover the project and give credit to the people who build it."
+msgstr "如果 scikit-uplift 或用户指南对你的研究有帮助，欢迎在论文中引用。这样既能让更多人了解本项目，也能让贡献者的工作得到认可。"
+
+#: index.rst:87
+msgid "Share a link to your publication by `opening an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ or emailing `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__, and we'll add it to our :doc:`Hall of Fame <hall_of_fame>`!"
+msgstr "你可以通过 `提交 Issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ 或发邮件至 `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__ 分享论文链接。我们会把你的论文列入 :doc:`项目荣誉榜 <hall_of_fame>`。"
+
+#: index.rst:92
+msgid ":download:`Download both BibTeX entries <../CITATION.bib>`."
+msgstr ":download:`下载两条 BibTeX 引用记录 <../CITATION.bib>`。"
+
+#: index.rst:94
+msgid "**scikit-uplift library**"
+msgstr "**scikit-uplift 库**"
+
+#: index.rst:96
+msgid "Please also mention the scikit-uplift version used in your experiments in the methods section of your work. For classic BibTeX styles, load the ``url`` or ``hyperref`` package in your LaTeX document."
+msgstr "请在论文的方法部分注明实验所用的 scikit-uplift 版本。如果采用传统的 BibTeX 样式，请在 LaTeX 文档中加载 ``url`` 或 ``hyperref`` 宏包。"
+
+#: index.rst:105
+msgid "**User Guide for uplift modeling and causal inference**"
+msgstr "**《增量建模与因果推断用户指南》**"
+
+#: index.rst:112
+msgid "Community"
+msgstr "社区"
+
+#: index.rst:114
+msgid "Sklift is being actively maintained and welcomes new contributors of all experience levels."
+msgstr "我们一直在维护 sklift。无论经验多少，都欢迎参与。"
+
+#: index.rst:116
+msgid "Please see our `Contributing Guide <https://www.uplift-modeling.com/en/latest/contributing.html>`_ for more details."
+msgstr "详情请参阅 `贡献指南 <https://www.uplift-modeling.com/en/latest/contributing.html>`_。"
+
+#: index.rst:117
+msgid "By participating in this project, you agree to abide by its `Code of Conduct <https://github.com/maks-sh/scikit-uplift/blob/master/.github/CODE_OF_CONDUCT.md>`__."
+msgstr "参与本项目即表示你同意遵守项目的 `行为准则 <https://github.com/maks-sh/scikit-uplift/blob/master/.github/CODE_OF_CONDUCT.md>`__。"
+
+#: index.rst:119
+msgid "Thanks to all our contributors!"
+msgstr "感谢每一位贡献者！"
+
+#: index.rst:121
+msgid "|Contribs|"
+msgstr "|Contribs|"
+
+#: index.rst:123
+msgid "If you have any questions, please contact us at team@uplift-modeling.com"
+msgstr "如有疑问，请发邮件至 team@uplift-modeling.com"
+
+#: index.rst:147
+msgid "Papers and materials"
+msgstr "论文与参考资料"
+
+#: index.rst:151
+msgid "Gutierrez, P., & Gérardy, J. Y."
+msgstr "Gutierrez, P., & Gérardy, J. Y."
+
+#: index.rst:150
+msgid "Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
+msgstr "Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
+
+#: index.rst:155
+msgid "Artem Betlei, Criteo Research; Eustache Diemert, Criteo Research; Massih-Reza Amini, Univ. Grenoble Alpes"
+msgstr "Artem Betlei, Criteo Research; Eustache Diemert, Criteo Research; Massih-Reza Amini, Univ. Grenoble Alpes"
+
+#: index.rst:154
+msgid "Dependent and Shared Data Representations improve Uplift Prediction in Imbalanced Treatment Conditions FAIM'18 Workshop on CausalML."
+msgstr "Dependent and Shared Data Representations improve Uplift Prediction in Imbalanced Treatment Conditions FAIM'18 Workshop on CausalML."
+
+#: index.rst:159
+msgid "Eustache Diemert, Artem Betlei, Christophe Renaudin, and Massih-Reza Amini. 2018."
+msgstr "Eustache Diemert, Artem Betlei, Christophe Renaudin, and Massih-Reza Amini. 2018."
+
+#: index.rst:158
+msgid "A Large Scale Benchmark for Uplift Modeling. In Proceedings of AdKDD & TargetAd (ADKDD’18). ACM, New York, NY, USA, 6 pages."
+msgstr "A Large Scale Benchmark for Uplift Modeling. In Proceedings of AdKDD & TargetAd (ADKDD’18). ACM, New York, NY, USA, 6 pages."
+
+#: index.rst:163
+msgid "Athey, Susan, and Imbens, Guido. 2015."
+msgstr "Athey, Susan, and Imbens, Guido. 2015."
+
+#: index.rst:162
+msgid "Machine learning methods for estimating heterogeneous causal effects. Preprint, arXiv:1504.01132. Google Scholar."
+msgstr "Machine learning methods for estimating heterogeneous causal effects. Preprint, arXiv:1504.01132. Google Scholar."
+
+#: index.rst:167
+msgid "Oscar Mesalles Naranjo. 2012."
+msgstr "Oscar Mesalles Naranjo. 2012."
+
+#: index.rst:166
+msgid "Testing a New Metric for Uplift Models. Dissertation Presented for the Degree of MSc in Statistics and Operational Research."
+msgstr "Testing a New Metric for Uplift Models. Dissertation Presented for the Degree of MSc in Statistics and Operational Research."
+
+#: index.rst:172
+msgid "Kane, K., V. S. Y. Lo, and J. Zheng. 2014."
+msgstr "Kane, K., V. S. Y. Lo, and J. Zheng. 2014."
+
+#: index.rst:170
+msgid "Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238."
+msgstr "Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238."
+
+#: index.rst:176
+msgid "Maciej Jaskowski and Szymon Jaroszewicz."
+msgstr "Maciej Jaskowski and Szymon Jaroszewicz."
+
+#: index.rst:175
+msgid "Uplift modeling for clinical trial data. ICML Workshop on Clinical Data Analysis, 2012."
+msgstr "Uplift modeling for clinical trial data. ICML Workshop on Clinical Data Analysis, 2012."
+
+#: index.rst:180
+msgid "Lo, Victor. 2002."
+msgstr "Lo, Victor. 2002."
+
+#: index.rst:179
+msgid "The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
+msgstr "The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
+
+#: index.rst:183
+msgid "Zhao, Yan & Fang, Xiao & Simchi-Levi, David. 2017."
+msgstr "Zhao, Yan & Fang, Xiao & Simchi-Levi, David. 2017."
+
+#: index.rst:183
+msgid "Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66."
+msgstr "Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66."
+
+#: index.rst:187
+msgid "Nicholas J Radcliffe. 2007."
+msgstr "Nicholas J Radcliffe. 2007."
+
+#: index.rst:186
+msgid "Using control groups to target on predicted lift: Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007."
+msgstr "Using control groups to target on predicted lift: Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007."
+
+#: index.rst:190
+msgid "Devriendt, F., Guns, T., & Verbeke, W. 2020."
+msgstr "Devriendt, F., Guns, T., & Verbeke, W. 2020."
+
+#: index.rst:190
+msgid "Learning to rank for uplift modeling. ArXiv, abs/2002.05897."
+msgstr "Learning to rank for uplift modeling. ArXiv, abs/2002.05897."
+
+#: index.rst:195
+msgid "Tags"
+msgstr "标签"
+
+#: index.rst:196
+msgid "**EN**: uplift modeling, uplift modelling, causal inference, causal effect, causality, individual treatment effect, true lift, net lift, incremental modeling"
+msgstr "**EN**: uplift modeling, uplift modelling, causal inference, causal effect, causality, individual treatment effect, true lift, net lift, incremental modeling"
+
+#: index.rst:198
+msgid "**RU**: аплифт моделирование, Uplift модель"
+msgstr "**RU**: аплифт моделирование, Uplift модель"
+
+#: index.rst:200
+msgid "**ZH**: uplift增量建模, 因果推断, 因果效应, 因果关系, 个体干预因果效应, 真实增量, 净增量, 增量建模"
+msgstr "**ZH**: uplift增量建模, 因果推断, 因果效应, 因果关系, 个体干预因果效应, 真实增量, 净增量, 增量建模"

@@ -8,13 +8,19 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
-    {%- if pagename == 'tutorials/uplift-model-shap-values' %}
+    {%- if tutorial_description is defined %}
+    <meta name="description" content="{{ tutorial_description|e }}" />
+    {%- elif pagename == 'tutorials/uplift-model-shap-values' %}
     <meta name="description" content="Explain a customer's predicted uplift with a SHAP waterfall plot, compare treatment and control contributions in a T-learner, and rank features across four uplift models." />
     {%- elif pagename == 'tutorials/uplift-model-shap-values-ru' %}
     <meta name="description" content="Разберите прогноз аплифт-модели на данных Hillstrom. Посчитайте вклады признаков с SHAP и сравните прогнозы четырёх моделей." />
     {%- endif %}
     {%- if pagename in (root_doc, 'install') %}
     <script defer src="{{ pathto('_static/js/copy-install.js', 1) }}"
+            {%- if language == 'zh-CN' %}
+            data-copy="{{ _('Copy')|e }}" data-label="{{ _('Copy install command')|e }}"
+            data-copied="{{ _('Copied.')|e }}" data-manual="{{ _('Select the command and copy it manually.')|e }}"
+            {%- endif %}
             data-analytics-id="{{ theme_analytics_id|e }}"></script>
     {%- endif %}
     <meta name="google-site-verification" content="b85cnQ7Wo0WqTtLY0iREMg4zYafNPO5QE-Md7ozY9JU" />

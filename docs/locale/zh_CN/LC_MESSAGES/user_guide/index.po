@@ -1,0 +1,78 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/index.rst:19
+msgid "Datasets"
+msgstr "数据集"
+
+#: user_guide/index.rst:19
+msgid "Contents"
+msgstr "目录"
+
+#: user_guide/index.rst:5
+msgid "User Guide"
+msgstr "用户指南"
+
+#: user_guide/index.rst:7
+msgid "Learn how to collect campaign data and train uplift models in Python with scikit-uplift, then evaluate targeting with uplift@k, AUUC and Qini curves."
+msgstr "学习如何收集营销活动数据，在 Python 中用 scikit-uplift 训练增量模型，再用 uplift@k、AUUC 和 Qini 曲线评估目标顾客的选择效果。"
+
+#: user_guide/index.rst
+msgid "Cover of User Guide for uplift modeling and causal inference"
+msgstr "《增量建模与因果推断用户指南》封面"
+
+#: user_guide/index.rst:15
+msgid "Uplift modeling estimates the effect of communication action on some customer outcomes and gives an opportunity to efficiently target customers which are most likely to respond to a marketing campaign. It is relatively easy to implement, but surprisingly poorly covered in the machine learning courses and literature. This guide is going to shed some light on the essentials of causal inference estimating and uplift modeling."
+msgstr "给顾客发消息，会怎样影响他们的行为？增量建模可以估计这种影响，帮助你找出最有可能因营销活动而改变行为的顾客。增量建模并不难实现，但机器学习课程和文献很少详细介绍它。本指南将介绍因果效应估计和增量建模的基本原理。"
+
+#: user_guide/index.rst:29
+msgid "Credits"
+msgstr "作者与致谢"
+
+#: user_guide/index.rst:31
+msgid "**Authors:**"
+msgstr "**作者**"
+
+#: user_guide/index.rst:33
+msgid "`Irina Elisova <https://github.com/ElisovaIra>`_"
+msgstr "`Irina Elisova <https://github.com/ElisovaIra>`_"
+
+#: user_guide/index.rst:34
+msgid "`Maksim Shevchenko <https://github.com/maks-sh>`_"
+msgstr "`Maksim Shevchenko <https://github.com/maks-sh>`_"
+
+#: user_guide/index.rst:36
+msgid "**Acknowledgements:**"
+msgstr "**致谢**"
+
+#: user_guide/index.rst:38
+msgid "`Kirill Liksakov <https://github.com/kirrlix1994>`_ - uplift metrics research"
+msgstr "`Kirill Liksakov <https://github.com/kirrlix1994>`_ 研究了增量模型的评估指标。"
+
+#: user_guide/index.rst:39
+msgid "`Alina Zhukova <https://www.linkedin.com/in/alina-zhukova-a307b677/>`_ - artwork: User Guide cover and key pictures"
+msgstr "`Alina Zhukova <https://www.linkedin.com/in/alina-zhukova-a307b677/>`_ 绘制了用户指南的封面和主要插图。"
+
+#: user_guide/index.rst:42
+msgid "Citations"
+msgstr "如何引用"
+
+#: user_guide/index.rst:44
+msgid "If this guide helps with your research, we'd love it if you cited our work. Your citations help others discover the project and give credit to the people who build it."
+msgstr "如果本指南对你的研究有帮助，欢迎在论文中引用。这样既能让更多人了解本项目，也能让贡献者的工作得到认可。"
+
+#: user_guide/index.rst:48
+msgid "Share a link to your publication by `opening an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ or emailing `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__, and we'll add it to our :doc:`Hall of Fame <../hall_of_fame>`!"
+msgstr "你可以通过 `提交 Issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ 或发邮件至 `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__ 分享论文链接。我们会把你的论文列入 :doc:`项目荣誉榜 <../hall_of_fame>`。"
+
+#: user_guide/index.rst:57
+msgid "If you also use the scikit-uplift library, you can cite it separately. See the :ref:`Citation section <citation>` for the library entry and a download of both BibTeX entries."
+msgstr "如果你也使用了 scikit-uplift 库，可以单独引用它。请参阅 :ref:`如何引用 <citation>`，查看库的引用信息并下载两条 BibTeX 引用记录。"

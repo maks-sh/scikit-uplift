@@ -1,0 +1,205 @@
+"""Check a Chinese HTML build against the corresponding English HTML and gettext output."""
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+
+from babel.messages.pofile import read_po
+import nbformat
+
+from check_tutorial_links import read_html
+
+
+CHINESE = re.compile(r"[\u4e00-\u9fff]")
+LOCALE = Path(__file__).resolve().parents[1] / "locale/zh_CN/LC_MESSAGES"
+DOCS = Path(__file__).resolve().parents[1]
+X5 = "tutorials/retailhero-uplift-models"
+
+
+def read_registry(complete):
+    registry = json.loads((DOCS / "locale/zh_CN/tutorials.json").read_text(encoding="utf-8"))
+    sources = {p.stem for p in (DOCS / "tutorials").glob("*.nblink")}
+    catalog = re.findall(r"tutorials/([\w-]+)", (DOCS / "tutorials.rst").read_text(encoding="utf-8"))
+    assert len(catalog) == len(sources) and set(catalog) == sources
+    canonical = {name.removesuffix("-ru") if name.removesuffix("-ru") in sources else name
+                 for name in sources}
+    assert registry.keys() <= canonical
+    if complete:
+        assert registry.keys() == canonical, canonical.symmetric_difference(registry)
+    for slug, item in registry.items():
+        source = json.loads((DOCS / "tutorials" / (slug + ".nblink")).read_text(encoding="utf-8"))
+        stem = Path(source["path"]).stem.removesuffix("_EN")
+        assert item["file"] == stem + "_ZH.ipynb", (slug, item["file"])
+    assert len({item["file"] for item in registry.values()}) == len(registry)
+    assert (set(item["file"] for item in registry.values())
+            == {p.name for p in (DOCS.parent / "notebooks").glob("*_ZH.ipynb")})
+    return {"tutorials/" + name: item for name, item in registry.items()}
+
+
+def check_tutorials(zh, index, lessons, base):
+    expected = {doc + ".html" for doc in lessons}
+    titles = dict(zip(index["docnames"], index["titles"], strict=True))
+    assert len(titles) == len(index["docnames"])
+    assert {name + ".html" for name in titles if name.startswith("tutorials/")} == expected
+
+    def check_menu(page, selector):
+        links = read_html(zh / page).select(selector + " a[href]")
+        found = []
+        for a in links:
+            target = urljoin(base + page, a["href"]).split("#")[0]
+            if "/tutorials/" in target:
+                assert target.startswith(base) and CHINESE.search(a.text), (page, a)
+                if "#" not in a["href"] or a["href"] == "#":
+                    found.append(target.removeprefix(base))
+        assert set(found) == expected and len(found) == len(expected), (page, found)
+
+    catalog = read_html(zh / "tutorials.html")
+    assert not catalog.select('[role="main"] a[href^="http"], [role="main"] a[href*=".ipynb"]')
+    check_menu("tutorials.html", '[role="main"]')
+    check_menu("tutorials.html", ".wy-menu-vertical")
+    downloads = set()
+    for name, item in lessons.items():
+        filename = name + ".html"
+        page = zh / filename
+        check_menu(filename, ".wy-menu-vertical")
+        html = read_html(page)
+        assert CHINESE.search(titles[name]) and CHINESE.search(item["title"])
+        assert [t["content"] for t in html.select('meta[name="description"]')] == [item["description"]]
+        assert CHINESE.search(item["description"])
+        doc = html.select_one('[role="main"]')
+        assert not doc.select('a[href*="colab.research.google.com"]')
+        # Nested Markdown code in a link label can leak raw reST and leave a
+        # bare /en/latest/ URL that Sphinx cannot rebase on a tagged build.
+        for link in doc.select('a[href*="uplift-modeling.com/"]'):
+            assert link.get_text(strip=True) != link["href"], (filename, link)
+        download, = doc.select("a[download]")
+        file = (page.parent / download["href"]).resolve()
+        assert file.is_relative_to(zh / "_downloads") and file.name == item["file"]
+        assert file.read_bytes() == (DOCS.parent / "notebooks" / item["file"]).read_bytes()
+        assert page.with_suffix(".ipynb").read_bytes() == file.read_bytes()
+        downloads.add(file)
+        notebook = nbformat.read(file, as_version=4)
+        nbformat.validate(notebook)
+        code = [cell for cell in notebook.cells if cell.cell_type == "code" and cell.source.strip()]
+        assert [cell.execution_count for cell in code] == list(range(1, len(code) + 1)), name
+        assert all(CHINESE.search(c.source) or c.source.strip() == '---'
+                   for c in notebook.cells if c.cell_type == 'markdown'), name
+        outputs = [out for c in code for out in c.outputs]
+        assert not any(o.output_type == "error" for o in outputs)
+        figures = [o for o in outputs if {"image/png", "image/svg+xml"} & o.get("data", {}).keys()]
+        assert len(doc.select(".nboutput img")) == len(figures), name
+        assert all(CHINESE.search(o.metadata["alt"]) for o in figures)
+    published = {p for p in zh.rglob("*.ipynb") if p.relative_to(zh).parts[0] != ".doctrees"}
+    assert published == downloads | {zh / (name + ".ipynb") for name in lessons}
+    assert not list(zh.rglob("*.nblink"))
+    if (zh / "sitemap.xml").is_file():
+        import xml.etree.ElementTree as ET
+        urls = {e.text for e in ET.parse(zh / "sitemap.xml").iterfind(".//{*}loc")}
+        assert {u for u in urls if "/tutorials/" in u} == {base + page for page in expected}
+
+    lesson = X5 + ".html"
+    doc = read_html(zh / lesson).select_one('[role="main"]')
+    assert len(doc.select('.nboutput img')) == 4
+    assert len(doc.select('div.math')) >= 10
+    assert len(doc.select('a[href^="#"]:not(.headerlink)')) >= 10
+    for source in ("index", "quick_start", "user_guide/introduction/comparison",
+                   "user_guide/models/solo_model", "user_guide/models/revert_label",
+                   "user_guide/models/two_models"):
+        page = zh / (source + ".html")
+        links = read_html(page).select(f'[role="main"] a[href$="{lesson}"]')
+        assert links and all((page.parent / a["href"]).resolve() == zh / lesson
+                             and "英文" not in a.text for a in links), source
+    expected = DOCS.parent / "notebooks/RetailHero_ZH.ipynb"
+    # A tutorial must display the same ranking, CSV preview and feature scores
+    # in all three languages. Compare the executable cells as well as the text.
+    def final_steps(path):
+        notebook = nbformat.read(path, as_version=4)
+        nbformat.validate(notebook)
+        return [(cell.source, cell.outputs[0].data["text/plain"])
+                for cell in [c for c in notebook.cells if c.cell_type == "code"][-3:]]
+
+    assert (final_steps(expected) == final_steps(expected.with_name("RetailHero_EN.ipynb"))
+            == final_steps(expected.with_name("RetailHero.ipynb")))
+
+
+def check_catalog(name, templates):
+    with (templates / (name + ".pot")).open("rb") as src:
+        messages = read_po(src, abort_invalid=True)
+    with (LOCALE / (name + ".po")).open("rb") as src:
+        translated = read_po(src, abort_invalid=True)
+    for message in messages:
+        if message.id:
+            entry = translated.get(message.id)
+            assert entry and entry.string.strip() and not entry.fuzzy, (name, message.id)
+
+
+def check_links(html, filename, sites):
+    for tag in html.select("a[href], img[src], script[src], link[href], form[action]"):
+        href = tag.get("href") or tag.get("src") or tag.get("action") or ""
+        url = urlsplit(urljoin(sites["zh-cn"][0] + filename, href))
+        for prefix, folder in sites.values():
+            if url.geturl().startswith(prefix):
+                target = folder / unquote(url.path.removeprefix(urlsplit(prefix).path))
+                assert target.is_file(), (filename, href)
+                if target.suffix == ".html" and url.fragment:
+                    assert read_html(target).find(id=unquote(url.fragment)), (filename, href)
+                break
+        else:
+            assert url.hostname != urlsplit(sites["zh-cn"][0]).hostname, (filename, href)
+
+
+def check_pages(en, zh, templates, complete=False):
+    lessons = read_registry(complete)
+    tutorials = set(lessons) | {"tutorials"}
+    pages = {p.relative_to(LOCALE).with_suffix("").as_posix() for p in LOCALE.rglob("*.po")}
+    for page in pages:
+        check_catalog(page, templates)
+    pages.remove("sphinx")  # Jinja template strings
+    pages.update(tutorials)
+    files = {p.relative_to(zh).as_posix() for p in zh.rglob("*.html")}
+    assert files == {p + ".html" for p in pages} | {"search.html"}, files
+    data = (zh / "searchindex.js").read_text(encoding="utf-8").strip()
+    index = json.loads(data.removeprefix("Search.setIndex(").removesuffix(")"))
+    assert set(index["docnames"]) == pages, index["docnames"]
+    assert {"增量建模", "数据集"} <= index["titleterms"].keys()
+
+    canonical = read_html(zh / "index.html").select_one('link[rel="canonical"]')
+    base = urljoin(canonical["href"], "./") if canonical else "https://www.uplift-modeling.com/zh-cn/latest/"
+    assert "/zh-cn/" in base, base
+    check_tutorials(zh, index, lessons, base)
+    sites = {"zh-cn": (base, zh), "en": (base.replace("/zh-cn/", "/en/", 1), en)}
+    for filename in sorted(files):
+        html = read_html(zh / filename)
+        assert html.html["lang"] == "zh-CN" and CHINESE.search(html.title.text), filename
+        links = html.select('link[rel="canonical"]')
+        assert [link["href"] for link in links] == ([base + filename] if canonical else []), filename
+        assert not html.select("link[hreflang]"), filename
+        for link in html.select('a[href*="tutorials/"]'):
+            target = urljoin(base + filename, link["href"]).split("#")[0]
+            if target.startswith(base):
+                assert target.removeprefix(base).removesuffix(".html") in lessons, link
+            elif "/en/" in target:
+                assert target.endswith("-ru.html") and "俄文" in link.text, link
+                assert target.removeprefix(sites["en"][0]).removesuffix("-ru.html") in lessons, link
+        check_links(html, filename, sites)
+        original = read_html(en / filename)
+        assert original.html["lang"] == "en", filename
+        if original.select_one('meta[name="description"]'):
+            assert CHINESE.search(html.select_one('meta[name="description"]')["content"]), filename
+        for image in html.select('[role="main"] img'):
+            assert CHINESE.search(image.get("alt", "")), (filename, image)
+        for ref in html.select('[role="main"] .xref'):
+            assert ref.find_parent("a", href=True), (filename, ref)
+        if filename.removesuffix(".html") in tutorials:
+            # The catalog is shorter and the notebook has its own headings and examples.
+            continue
+        for selector in ('[role="main"] pre', '[role="main"] .math'):
+            assert [s.text for s in original.select(selector)] == [s.text for s in html.select(selector)], filename
+        for node in original.select('[role="main"] [id]'):
+            assert html.find(id=node["id"]), (filename, node["id"])
+    print(f"Checked {len(pages)} translated documents, search, navigation, assets and English targets.")
+
+
+if __name__ == "__main__":
+    check_pages(*(Path(arg).resolve() for arg in sys.argv[1:4]), complete="--complete" in sys.argv[4:])
