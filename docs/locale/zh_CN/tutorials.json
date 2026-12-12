@@ -23,6 +23,18 @@
     "title": "用 SHAP 解释增量模型的预测",
     "description": "同一位顾客，为什么两个模型预测的增量一正一负？用 Hillstrom 邮件实验数据读懂 SHAP 瀑布图，拆解双模型法的预测，再比较四个模型的特征重要性。"
   },
+  "hillstrom-email-data-analysis": {
+    "file": "EDA_Hillstrom_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "Hillstrom 邮件营销分析",
+    "description": "分析 Hillstrom 邮件实验中三组顾客的网站访问率，用标签变换法为两封邮件分别建模，比较合并排序和组内排序得到的 uplift@10%。"
+  },
+  "megafon-uplift-data-analysis": {
+    "file": "EDA_Megafon_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "探索 MegaFon 竞赛数据并预测转化增量",
+    "description": "用 MegaFon 竞赛的 60 万条模拟顾客记录比较干预组和对照组的转化率，训练两个 LightGBM 分类器，再用验证集上的 Qini 曲线检查排序效果。"
+  },
   "lazada-vouchers-data-analysis": {
     "file": "EDA_Lazada_dataset_ZH.ipynb",
     "section": "数据探索",
