@@ -42,6 +42,7 @@ def check(site, revision, baseline=None):
         assert len(re.findall(r"^# ", markdown, re.M)) == 1, source
         setup = next(c for c in notebook.cells if c.cell_type == "code")
         assert re.search(r"^%pip install ", setup.source, re.M), source
+        assert re.search(r"^%pip install .*--upgrade", setup.source, re.M), source
         figure_descriptions = Counter()
         for cell in notebook.cells:
             if cell.cell_type == "code":

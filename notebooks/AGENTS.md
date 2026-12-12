@@ -53,9 +53,9 @@ refit the winner of its current comparison.
 
 ## Setup and package verification
 
-Keep the reader's setup cell in the tracked notebook. Use `%pip install` in the current
-kernel and include every imported dependency. Install scikit-uplift without a version
-constraint to select the current published release. Mention an API's required release
+Keep the reader's setup cell in the tracked notebook. Use `%pip install --upgrade` in the current
+kernel and include every imported dependency. Keep scikit-uplift unconstrained so pip
+selects the current published release even when an older version is already installed. Mention an API's required release
 in the explanation when it matters. Constrain other dependencies only when a reproduced
 compatibility or reproducibility requirement justifies it.
 
