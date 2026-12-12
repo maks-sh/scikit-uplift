@@ -125,6 +125,12 @@ last column for the source and reuse terms.
        `Voucher targeting analysis <../../tutorials/lazada-vouchers-data-analysis.html>`__
      - Binary voucher assignment and response. Use the randomized test split
        to evaluate a ranking independently of the production targeting rule.
+       In that randomized test release, 52.12% of the 181,669 records were
+       assigned a voucher and 47.88% were not; response (``label``) was 3.70%
+       with a voucher and 3.33% without. The targeted training release has a
+       different mix (22.17% voucher), so read assignment shares in the split
+       being scored. Figures from the
+       `Lazada EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__.
      - 926,669 training and 181,669 test records · 102 MB together.
        `DESCN data and two-clause BSD-style license <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__.
    * - .. _#orange-belgium:
@@ -135,6 +141,10 @@ last column for the source and reuse terms.
        `Orange Belgium churn uplift analysis <../../tutorials/orange-churn-data-analysis.html>`__
      - High-risk customers were randomized to a retention call list or control.
        The outcome is churn within two months. Use ``1 - target`` for retention.
+       In the 11,896-record release, 9,010 customers (75.8%) were assigned a
+       call and 2,886 (24.3%) were controls; churn was 3.36% in the call group
+       and 3.64% among controls (retention 96.64% vs. 96.36%). Figures from
+       the `Orange EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__.
      - 11,896 customers · 16.5 MB.
        `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__.
    * - .. _#gym:
@@ -145,6 +155,12 @@ last column for the source and reuse terms.
        `Gym incentive analysis <../../tutorials/gym-incentives-data-analysis.html>`__
      - Compare assigned incentives with the green reference group within each
        experiment. The outcome is the number of visits per participant.
+       Mean visits per participant in the released experiments were 4.08
+       (aqua, 49 participants), 2.04 (green reference, 45), 2.85 (red, 52) and
+       2.98 (yellow, 50) in experiment 1, and 3.49 (grey, 49) against the same
+       45 green participants in experiment 2. There is no single treatment
+       share to report across these arms. Figures from the
+       `Gym EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__.
      - 196 and 94 participants across the two experiments, 245 distinct · 9.7 kB.
        `Authors' data on Zenodo (CC BY 4.0) <https://doi.org/10.5281/zenodo.18866086>`__.
    * - .. _#criteo-uvet:
@@ -156,6 +172,12 @@ last column for the source and reuse terms.
      - Five randomized bid multipliers with 1.0 as reference. Compare total
        value and spend by arm. The release scales the reference arm differently,
        so per-impression means cannot be compared across arms.
+       No single treatment share or outcome rate is reported for this release:
+       the five multipliers are the arms and the outcomes are the continuous
+       ``value`` and ``spend``. Compare arms by total value and spend relative
+       to the 1.0 arm within a split or part, as the
+       `Criteo UVET EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__
+       does, rather than by per-impression means.
      - 86,708,561 won impressions · 5.49 GB across 19 parts.
        The worked example uses 212 MB across validation and test.
        `Criteo dataset card (CC BY-NC-SA 4.0) <https://huggingface.co/datasets/criteo/uvet-benchmark>`__.
