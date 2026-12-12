@@ -340,6 +340,9 @@ def configure_chinese_docs(app, config):
         config.html_copy_source = False  # The .rst sources are in English.
         config.html_use_index = False  # The API entries are in the English edition.
         config.html_search_options = {'dict': str(Path(app.srcdir, 'locale/zh_CN/search.txt'))}
+        if 'notfound.extension' in app.extensions and config.notfound_urls_prefix:
+            # The 404 sidebar concatenates the version prefix and page name.
+            config.notfound_urls_prefix = config.notfound_urls_prefix.rstrip('/') + '/'
         app.add_directive('toctree', TranslatedTocTree, override=True)
         app.connect('builder-inited', check_chinese_catalogs)
         app.connect('doctree-read', prepare_chinese_page, priority=400)
