@@ -80,12 +80,14 @@ entry at the published tag, covering all included changes. Use absolute links in
 include the install command, PyPI package and comparison with the previous published tag.
 
 For a missing release, set `release_tag` to the existing approved tag and `release_notes_file`
-to the prepared notes file. With explicit publication authorization, run:
+to the prepared notes file. Set `release_latest=true` for the newest stable version, or
+`release_latest=false` for an older version. With explicit publication authorization, run:
 
 ```sh
 gh release create "${release_tag:?set the authorized tag}" \
     --repo maks-sh/scikit-uplift \
     --verify-tag \
+    --latest="${release_latest:?set true for newest stable, false for older versions}" \
     --title "Version ${release_tag#v}" \
     --notes-file "${release_notes_file:?set the prepared release notes file}" &&
     gh release view "$release_tag" --repo maks-sh/scikit-uplift \

@@ -39,8 +39,8 @@ base64 image replacements and stale execution output.
 
 ## Exploratory data analysis
 
-Explain the observation unit, treatment assignment, outcome and measurement window.
-Check dataset size, missing values, customer keys, treatment/control denominators
+Explain the observation unit, treatment assignment and outcome. Include the measurement
+window when the source documents it. Check dataset size, missing values, customer keys, treatment/control denominators
 and baseline feature balance before modeling. Show distributions that affect the
 interpretation, then an informative group comparison or model baseline.
 
