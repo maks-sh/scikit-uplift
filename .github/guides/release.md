@@ -18,8 +18,9 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    directory with `index.html` as its entry point. List the changelog and affected Guide, API and
    tutorial pages. Ask the reviewer to follow the changed navigation and inspect figures, formulas,
    tables and notebook downloads as applicable. For changed tutorials, confirm the
-   [reader's setup cell](../../notebooks/AGENTS.md#choose-the-package-for-the-example) uses a PyPI
-   requirement with the intended lower bound. Record what was reviewed and resolve findings before merge.
+   [reader's setup cell](../../notebooks/AGENTS.md#setup-and-package-verification) upgrades the
+   unconstrained `scikit-uplift` requirement with `%pip install --upgrade scikit-uplift`.
+   Record what was reviewed and resolve findings before merge.
 
 ## Tag the verified master commit
 
