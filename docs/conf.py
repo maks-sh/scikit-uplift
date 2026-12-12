@@ -2,11 +2,13 @@ import os
 import sys
 import datetime
 import json
+from importlib import import_module
 from pathlib import Path
 from urllib.parse import urljoin
 
 from docutils import nodes
 from sphinx.directives.other import TocTree
+from sphinx.errors import ConfigError
 from sphinx.util import docname_join, url_re
 from sphinx.util.nodes import explicit_title_re
 from sphinx.util.osutil import relative_uri
@@ -226,6 +228,22 @@ def resolve_404_links(app, doctree, docname):
 CHINESE_PAGES = [
     'index',
     '404',
+    'install',
+    'quick_start',
+    'user_guide/index',
+    'user_guide/introduction/index',
+    'user_guide/introduction/comparison',
+    'user_guide/introduction/cate',
+    'user_guide/introduction/data_collection',
+    'user_guide/introduction/clients',
+    'user_guide/datasets/index',
+    'user_guide/models/index',
+    'user_guide/models/classification',
+    'user_guide/models/solo_model',
+    'user_guide/models/revert_label',
+    'user_guide/models/transformed_outcome',
+    'user_guide/models/two_models',
+    'user_guide/metrics/index',
 ]
 
 
@@ -256,20 +274,20 @@ def link_to_original(app, env, node, contnode):
     fragment = ''
     if node['reftype'] == 'doc':
         page = docname_join(node['refdoc'], target)
-    elif node['reftype'] == 'ref':
-        page = {
-            'solomodel': 'user_guide/models/solo_model',
-            'classtransformation': 'user_guide/models/revert_label',
-            'twomodels': 'user_guide/models/two_models',
-            'uplift-at-k': 'user_guide/metrics/index',
-            'uplift-auc': 'user_guide/metrics/index',
-            'qini-auc': 'user_guide/metrics/index',
-            'weighted-average-uplift': 'user_guide/metrics/index',
-        }.get(target)
-        fragment = '#' + target
+    elif node['refdomain'] == 'py' and node['reftype'] in ('class', 'func'):
+        # Autodoc's anchors include the defining module, unlike public imports.
+        name = target.rsplit('.', 1)[-1]
+        for section in ('models', 'metrics', 'viz'):
+            module = import_module('sklift.' + section)
+            if name in module.__all__:
+                page = f'api/{section}/{name}'
+                fragment = f'#{getattr(module, name).__module__}.{name}'
+                break
+        else:
+            return None
     else:
         return None
-    if not page or page in env.found_docs or not Path(env.doc2path(page)).is_file():
+    if page in env.found_docs or not Path(env.doc2path(page)).is_file():
         return None
     url = urljoin(ENGLISH_DOCS, page + '.html' + fragment)
     return nodes.reference('', '', contnode, refuri=url)
@@ -277,22 +295,54 @@ def link_to_original(app, env, node, contnode):
 
 def localize_original_links(app, doctree, docname):
     """Keep the requested version, including for existing absolute links."""
-    base = app.config.html_baseurl
+    base = app.config.html_baseurl.rstrip('/') + '/'
     english = base.replace('/zh-cn/', '/en/', 1) if '/zh-cn/' in base else ENGLISH_DOCS
     for link in doctree.findall(nodes.reference):
         uri = link.get('refuri', '')
-        if not uri.startswith(ENGLISH_DOCS) or link.astext() == uri:
+        if uri.startswith(ENGLISH_DOCS) and link.astext() != uri:
+            page = uri.removeprefix(ENGLISH_DOCS)
+        elif uri.startswith('../') and uri.endswith('.html'):
+            # The dataset catalog also contains plain relative HTML links.
+            page = docname_join(docname, uri)
+            if page.removesuffix('.html') in app.env.found_docs:
+                continue
+        else:
             continue
-        page = uri.removeprefix(ENGLISH_DOCS)
         link['refuri'] = urljoin(english, page)
         if '英文' not in link.astext() and '俄文' not in link.astext():
             link += nodes.Text('（俄文）' if page.endswith('-ru.html') else '（英文）')
 
 
+def prepare_chinese_page(app, doctree):
+    # Sphinx tracks each page's own catalog but not these shared inputs.
+    app.env.note_dependency('locale/zh_CN/LC_MESSAGES/sphinx.po')
+    app.env.note_dependency('locale/zh_CN/search.txt')
+    # Sphinx 5 ignores explicit .. title:: directives in gettext catalogs.
+    # Set it before the title collector populates both HTML and search results.
+    if app.env.docname == 'user_guide/datasets/index':
+        doctree['title'] = '用于 Python 增量建模的数据集'
+
+
+def check_chinese_catalogs(app):
+    if app.builder.format == 'html':
+        root = Path(app.srcdir, 'locale', 'zh_CN', 'LC_MESSAGES')
+        for name in ['sphinx', *CHINESE_PAGES]:
+            catalog = root / (name + '.po')
+            if not catalog.is_file():
+                raise ConfigError(f'Missing Chinese translation catalog: {catalog}')
+
+
 def configure_chinese_docs(app, config):
+    if config.language.lower() == 'zh-cn':
+        raise ConfigError('Use -D language=zh_CN for the Sphinx translation catalogs.')
     if config.language == 'zh_CN':
         config.include_patterns = [page + '.rst' for page in CHINESE_PAGES]
+        config.html_copy_source = False  # The .rst sources are in English.
+        config.html_use_index = False  # The API entries are in the English edition.
+        config.html_search_options = {'dict': str(Path(app.srcdir, 'locale/zh_CN/search.txt'))}
         app.add_directive('toctree', TranslatedTocTree, override=True)
+        app.connect('builder-inited', check_chinese_catalogs)
+        app.connect('doctree-read', prepare_chinese_page, priority=400)
         app.connect('missing-reference', link_to_original)
         app.connect('doctree-resolved', localize_original_links)
 

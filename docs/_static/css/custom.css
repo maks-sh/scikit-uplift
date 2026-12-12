@@ -15,8 +15,24 @@
     font-weight: bold;
 }
 
+html[lang="zh-CN"] .rst-content div.math {
+    overflow-x: auto;
+}
+
+html[lang="zh-CN"] .rst-content table.docutils :is(th, td) {
+    white-space: normal;
+}
+
+html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
+    line-height: 1.55;
+}
+
 /* Stack the three comparison cells so a full dataset fits on a phone. */
 @media (max-width: 600px) {
+    html[lang="zh-CN"] .rst-content table.docutils:not(.uplift-dataset-comparison) :is(th, td) {
+        padding: .4rem;
+    }
+
     .rst-content table.uplift-dataset-comparison,
     .rst-content table.uplift-dataset-comparison :is(tbody, tr, td) {
         display: block;

@@ -1,0 +1,70 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/models/transformed_outcome.rst:5
+msgid "Transformed Outcome"
+msgstr "结果变换法"
+
+#: user_guide/models/transformed_outcome.rst:7
+msgid "Use a propensity score to transform the observed outcome, then fit a regression model to estimate uplift. See how ClassTransformationReg works in scikit-uplift."
+msgstr "了解 scikit-uplift 中的 ClassTransformationReg 如何利用倾向得分变换观测结果，再拟合回归模型来估计增量。"
+
+#: user_guide/models/transformed_outcome.rst:12
+msgid "The Transformed Outcome method gives each customer a new training target based on their observed outcome and whether they received treatment:"
+msgstr "结果变换法（Transformed Outcome）根据每位顾客的实际观测结果和是否接受干预，为其构造新的训练目标。"
+
+#: user_guide/models/transformed_outcome.rst:15
+msgid "Z_i = Y_i \\frac{W_i - p_i}{p_i(1 - p_i)}\n\n"
+msgstr "Z_i = Y_i \\frac{W_i - p_i}{p_i(1 - p_i)}\n\n"
+
+#: user_guide/models/transformed_outcome.rst:18
+msgid "Here :math:`Y_i` is the observed outcome and :math:`W_i` is 1 for treatment and 0 for control. The *propensity score* :math:`p_i = P(W_i=1 \\mid X_i)` is the probability that a customer with features :math:`X_i` receives treatment. It must be strictly between 0 and 1."
+msgstr "其中，:math:`Y_i` 是实际观测到的结果，:math:`W_i` 在干预组取 1，在对照组取 0。*倾向得分* :math:`p_i = P(W_i=1 \\mid X_i)` 表示特征为 :math:`X_i` 的顾客接受干预的概率。该概率必须大于 0 且小于 1。"
+
+#: user_guide/models/transformed_outcome.rst:22
+msgid "If everyone in a randomized experiment has the same chance of treatment, use that probability, or estimate it from the share of customers treated. If the probability varies with customer features, you can estimate it by training a classifier to predict the treatment flag from those features."
+msgstr "如果随机实验中每位顾客接受干预的概率相同，可以直接使用这个概率，也可以用干预组顾客占全体顾客的比例来估计。如果概率随顾客特征而变化，可以训练一个分类器，根据这些特征预测干预标记，从而估计每位顾客接受干预的概率。"
+
+#: user_guide/models/transformed_outcome.rst
+msgid "Transformation of the target in Transformed Outcome approach"
+msgstr "结果变换法根据观测结果、干预标记和倾向得分构造新的训练目标"
+
+#: user_guide/models/transformed_outcome.rst:31
+msgid "Fit a regression model to :math:`Z_i` using squared error. The model estimates the average transformed outcome for customers with features :math:`x`. When treatment is randomized within groups with the same features, this is the conditional average treatment effect (CATE):"
+msgstr "以 :math:`Z_i` 为目标变量，以平方误差为损失函数拟合回归模型。对于特征为 :math:`x` 的顾客，模型估计的是变换后结果的平均值。如果在特征相同的顾客中随机分配干预，这个均值就是条件平均处理效应（CATE）。"
+
+#: user_guide/models/transformed_outcome.rst:36
+msgid "E[Z_i \\mid X_i = x] = E[Y_i^1 - Y_i^0 \\mid X_i = x] = \\mathrm{CATE}(x).\n\n"
+msgstr "E[Z_i \\mid X_i = x] = E[Y_i^1 - Y_i^0 \\mid X_i = x] = \\mathrm{CATE}(x).\n\n"
+
+#: user_guide/models/transformed_outcome.rst:39
+msgid "For example, if the outcome is a purchase, the prediction estimates how much treatment changes the purchase rate among customers with those features. See :doc:`Causal Inference: Basics <../introduction/cate>` for the assumptions behind this interpretation."
+msgstr "例如，当结果是顾客是否购买时，模型预测的是干预使具有这些特征的顾客的购买率改变了多少。有关这种解释成立的前提，参见 :doc:`因果推断基础 <../introduction/cate>`。"
+
+#: user_guide/models/transformed_outcome.rst:44
+msgid "In sklift this approach corresponds to the :class:`.ClassTransformationReg` class. Each row of ``X``, ``y`` and ``treatment`` must describe the same observation. If two or more inputs are pandas objects, give them the same row labels in the same order."
+msgstr "sklift 中的 :class:`.ClassTransformationReg` 类实现了这种方法。``X``、``y`` 和 ``treatment`` 中同一行的数据必须对应同一个样本。如果有两个或更多输入是 pandas 对象，请确保它们的行索引及其顺序完全一致。"
+
+#: user_guide/models/transformed_outcome.rst:48
+msgid ":doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`."
+msgstr ":doc:`用 SHAP 解释结果变换法的预测结果 </tutorials/uplift-model-shap-values>`。"
+
+#: user_guide/models/transformed_outcome.rst:51
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/models/transformed_outcome.rst:53
+msgid "1️⃣  Susan Athey and Guido W Imbens. Machine learning methods for estimating heterogeneouscausal effects. stat, 1050:5, 2015."
+msgstr "1️⃣  Susan Athey and Guido W Imbens. Machine learning methods for estimating heterogeneouscausal effects. stat, 1050:5, 2015."
+
+#: user_guide/models/transformed_outcome.rst:55
+msgid "2️⃣  P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. Bayesian regression tree models for causal inference: regularization, confounding, and heterogeneous effects. 2019."
+msgstr "2️⃣  P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. Bayesian regression tree models for causal inference: regularization, confounding, and heterogeneous effects. 2019."

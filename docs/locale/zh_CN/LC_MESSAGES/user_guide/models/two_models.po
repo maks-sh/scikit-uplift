@@ -1,0 +1,142 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/models/two_models.rst:5
+msgid "Two models approaches"
+msgstr "双模型法"
+
+#: user_guide/models/two_models.rst:7
+msgid "A T-learner fits separate models for treatment and control. See how TwoModels estimates uplift and how its dependent variants use one model's predictions in the other."
+msgstr "T-learner 分别为干预组和对照组拟合模型。了解 TwoModels 如何估计增量，以及在两个模型有依赖关系时，如何将一个模型的预测结果用于另一个模型。"
+
+#: user_guide/models/two_models.rst:15
+msgid "The two models approach can be found in almost every uplift modeling research. It is often used as a baseline model."
+msgstr "几乎所有增量建模研究都会用到双模型法，通常将它作为比较其他方法的基线。"
+
+#: user_guide/models/two_models.rst:18
+msgid "Two independent models"
+msgstr "两个相互独立的模型"
+
+#: user_guide/models/two_models.rst:21
+msgid "In sklift this approach corresponds to the :class:`sklift.models.TwoModels` class and the **vanilla** method."
+msgstr "在 sklift 中，使用 :class:`sklift.models.TwoModels` 类的 **vanilla** 方式即可实现。"
+
+#: user_guide/models/two_models.rst:23
+msgid "The main idea is to estimate the conditional probabilities of the treatment and control groups separately."
+msgstr "这种方法分别估计给定顾客特征时，干预组和对照组的响应概率。"
+
+#: user_guide/models/two_models.rst:25
+msgid "Train the first model using the treatment set."
+msgstr "用干预组的数据训练第一个模型。"
+
+#: user_guide/models/two_models.rst:26
+msgid "Train the second model using the control set."
+msgstr "用对照组的数据训练第二个模型。"
+
+#: user_guide/models/two_models.rst:27
+msgid "Inference: subtract the control model scores from the treatment model scores."
+msgstr "预测时，用干预组模型的得分减去对照组模型的得分。"
+
+#: user_guide/models/two_models.rst
+msgid "Two independent models vanilla"
+msgstr "双模型法的 vanilla 方式，分别训练两个相互独立的模型"
+
+#: user_guide/models/two_models.rst:33
+msgid "The main disadvantage of this method is that if the uplift signal is weak, it can be lost since both models focus on predicting an original response, not the uplift."
+msgstr "这种方法的主要局限在于，两个模型的训练目标都是预测各自组内的响应。因此，增量信号较弱时，模型可能捕捉不到两组之间的差异。"
+
+#: user_guide/models/two_models.rst:36
+msgid "Two dependent models"
+msgstr "两个有依赖关系的模型"
+
+#: user_guide/models/two_models.rst:38
+msgid "The dependent data representation approach is based on the classifier chain method originally developed for multi-class classification problems. The idea is that if there are :math:`L` different labels, you can build :math:`L` different classifiers, each of which solves the problem of binary classification and in the learning process, each subsequent classifier uses the predictions of the previous ones as additional features. The authors of this method proposed to use the same idea to solve the problem of uplift modeling in two stages."
+msgstr "依赖数据表示（Dependent Data Representation，DDR）借鉴了分类器链的思路。分类器链最初用于处理涉及多个标签的分类问题。如果有 :math:`L` 个不同的标签，就可以训练 :math:`L` 个二分类器，每个分类器负责预测一个标签。训练时，后面的分类器将前面分类器的预测结果作为额外特征。DDR 的提出者沿用这一思路，分两个阶段进行增量建模。"
+
+#: user_guide/models/two_models.rst:45
+msgid "In sklift this approach corresponds to the :class:`.TwoModels` class and the **ddr_control** method."
+msgstr "在 sklift 中，使用 :class:`.TwoModels` 类的 **ddr_control** 方式即可实现。"
+
+#: user_guide/models/two_models.rst:47
+msgid "At the beginning, we train the classifier based on the control data:"
+msgstr "首先，用对照组的数据训练分类器。"
+
+#: user_guide/models/two_models.rst:49
+msgid "P^C = P(Y=1| X, W = 0),\n\n"
+msgstr "P^C = P(Y=1| X, W = 0),\n\n"
+
+#: user_guide/models/two_models.rst:52
+msgid "Next, we estimate the :math:`P_C` predictions and use them as a feature for the second classifier. It effectively reflects a dependency between treatment and control datasets:"
+msgstr "接着，将对照组分类器 :math:`P_C` 的预测结果作为第二个分类器的一个特征。这样，干预组模型就能利用对照组数据中包含的信息。"
+
+#: user_guide/models/two_models.rst:55
+msgid "P^T = P(Y=1| X, P_C(X), W = 1)\n\n"
+msgstr "P^T = P(Y=1| X, P_C(X), W = 1)\n\n"
+
+#: user_guide/models/two_models.rst:58
+msgid "To get the uplift for each observation, calculate the difference:"
+msgstr "对每个样本，将两个预测值相减即可得到增量估计值。"
+
+#: user_guide/models/two_models.rst:60
+msgid "uplift(x_i) = P^T (x_i, P_C(x_i)) - P^C(x_i)\n\n"
+msgstr "uplift(x_i) = P^T (x_i, P_C(x_i)) - P^C(x_i)\n\n"
+
+#: user_guide/models/two_models.rst:63
+msgid "Intuitively, the second classifier learns the difference between the expected probability in the treatment and the control sets which is the uplift."
+msgstr "直观地说，第二个分类器借助对照组模型的预测值估计干预组的响应概率。用这个概率减去对照组模型预测的响应概率，就能估计增量。"
+
+#: user_guide/models/two_models.rst
+msgid "Two independent models dependent data representation control"
+msgstr "双模型法的 ddr_control 方式，将对照组模型的预测结果作为干预组模型的输入特征"
+
+#: user_guide/models/two_models.rst:70
+msgid "Similarly, you can first train the :math:`P_T` classifier and then use its predictions as a feature for the :math:`P_C` classifier."
+msgstr "同理，也可以先训练干预组分类器 :math:`P_T`，再将它的预测结果作为对照组分类器 :math:`P_C` 的一个特征。"
+
+#: user_guide/models/two_models.rst:74
+msgid "In sklift this approach corresponds to the :class:`.TwoModels` class and the **ddr_treatment** method."
+msgstr "在 sklift 中，使用 :class:`.TwoModels` 类的 **ddr_treatment** 方式即可实现。"
+
+#: user_guide/models/two_models.rst:76
+msgid "There is an important remark about the data nature. It is important to calibrate the model's scores into probabilities if treatment and control data have a different nature. Model calibration techniques are well described `in the scikit-learn documentation`_."
+msgstr "如果干预组和对照组的数据性质不同，尤其要注意将模型得分校准为概率。具体的校准方法参见 `scikit-learn 文档 <in the scikit-learn documentation_>`_。"
+
+#: user_guide/models/two_models.rst:81
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/models/two_models.rst:83
+msgid "1️⃣ Betlei, Artem & Diemert, Eustache & Amini, Massih-Reza. (2018). Uplift Prediction with Dependent Feature Representation in Imbalanced Treatment and Control Conditions: 25th International Conference, ICONIP 2018, Siem Reap, Cambodia, December 13–16, 2018, Proceedings, Part V. 10.1007/978-3-030-04221-9_5."
+msgstr "1️⃣ Betlei, Artem & Diemert, Eustache & Amini, Massih-Reza. (2018). Uplift Prediction with Dependent Feature Representation in Imbalanced Treatment and Control Conditions: 25th International Conference, ICONIP 2018, Siem Reap, Cambodia, December 13–16, 2018, Proceedings, Part V. 10.1007/978-3-030-04221-9_5."
+
+#: user_guide/models/two_models.rst:85
+msgid "2️⃣ Zhao, Yan & Fang, Xiao & Simchi-Levi, David. (2017). Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66."
+msgstr "2️⃣ Zhao, Yan & Fang, Xiao & Simchi-Levi, David. (2017). Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66."
+
+#: user_guide/models/two_models.rst:90
+msgid "Examples"
+msgstr "示例"
+
+#: user_guide/models/two_models.rst:92
+msgid ":doc:`Explain the difference between treatment and control predictions with SHAP </tutorials/uplift-model-shap-values>`."
+msgstr ":doc:`用 SHAP 解释干预组与对照组预测值的差异 </tutorials/uplift-model-shap-values>`。"
+
+#: user_guide/models/two_models.rst:94
+msgid "**Compare uplift models on X5 RetailHero**"
+msgstr "**在 X5 RetailHero 数据集上比较增量模型**"
+
+#: user_guide/models/two_models.rst:96
+msgid "Compare independent and dependent two-model estimators in a retail SMS campaign."
+msgstr "用零售商的短信营销数据比较两种双模型法，一种独立训练两个模型，另一种让一个模型使用另一个模型的预测结果。"
+
+#: user_guide/models/two_models.rst:98
+msgid ":doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`."
+msgstr ":doc:`阅读英文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"

@@ -46,11 +46,11 @@ def check_pages(en, zh, templates):
         check_catalog(page, templates)
     pages.remove("sphinx")  # Jinja template strings
     files = {p.relative_to(zh).as_posix() for p in zh.rglob("*.html")}
-    assert files == {p + ".html" for p in pages} | {"search.html", "genindex.html"}, files
+    assert files == {p + ".html" for p in pages} | {"search.html"}, files
     data = (zh / "searchindex.js").read_text(encoding="utf-8").strip()
     index = json.loads(data.removeprefix("Search.setIndex(").removesuffix(")"))
     assert set(index["docnames"]) == pages, index["docnames"]
-    assert "增量" in index["titleterms"]
+    assert {"增量建模", "数据集"} <= index["titleterms"].keys()
 
     canonical = read_html(zh / "index.html").select_one('link[rel="canonical"]')
     base = urljoin(canonical["href"], "./") if canonical else "https://www.uplift-modeling.com/zh-cn/latest/"
@@ -67,12 +67,14 @@ def check_pages(en, zh, templates):
         assert original.html["lang"] == "en", filename
         if original.select_one('meta[name="description"]'):
             assert CHINESE.search(html.select_one('meta[name="description"]')["content"]), filename
-        for image in html.select('[role="main"] img[alt]'):
-            assert CHINESE.search(image["alt"]), (filename, image)
+        for image in html.select('[role="main"] img'):
+            assert CHINESE.search(image.get("alt", "")), (filename, image)
+        for ref in html.select('[role="main"] .xref'):
+            assert ref.find_parent("a", href=True), (filename, ref)
         for selector in ('[role="main"] pre', '[role="main"] .math'):
             assert [s.text for s in original.select(selector)] == [s.text for s in html.select(selector)], filename
-        for section in original.select('section[id], section > span[id], tr [id]'):
-            assert html.find(id=section["id"]), (filename, section["id"])
+        for node in original.select('[role="main"] [id]'):
+            assert html.find(id=node["id"]), (filename, node["id"])
     print(f"Checked {len(pages)} translated documents, search, navigation, assets and English targets.")
 
 

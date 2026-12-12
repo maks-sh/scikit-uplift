@@ -119,7 +119,7 @@ msgstr "GitHub 示例： https://github.com/maks-sh/scikit-uplift/tree/master/no
 
 #: index.rst:74
 msgid "Documentation: https://www.uplift-modeling.com/en/latest/index.html"
-msgstr "英文文档： https://www.uplift-modeling.com/en/latest/index.html"
+msgstr "`英文文档 <https://www.uplift-modeling.com/en/latest/index.html>`__"
 
 #: index.rst:75
 msgid ":doc:`Contributing guide <contributing>`"
