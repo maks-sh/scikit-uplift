@@ -1,0 +1,13 @@
+{% if language_links is defined %}
+<div class="doc-languages" role="group" aria-label="{{ '文档语言' if language == 'zh-CN' else 'Documentation language' }}">
+  {% for code, label in [('en', 'English'), ('zh-cn', '简体中文')] %}
+    {% if language|lower == code %}
+      <span lang="{{ code }}" aria-current="true">{{ label }}</span>
+    {% else %}
+      <a lang="{{ code }}" href="{{ language_links[code]|e }}"
+         {% if code == 'zh-cn' and chinese_home %}title="简体中文首页"{% endif %}>{{ label }}</a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% include "!searchbox.html" %}

@@ -160,6 +160,27 @@ def check_links(html, filename, sites):
             assert url.hostname != urlsplit(sites["zh-cn"][0]).hostname, (filename, href)
 
 
+def check_language_switcher(sites, translated):
+    for locale, (base, folder) in sites.items():
+        for path in folder.rglob("*.html"):
+            filename = path.relative_to(folder).as_posix()
+            html = read_html(path)
+            switch, = html.select(".wy-side-nav-search .doc-languages")
+            assert switch.get_text(" ", strip=True) == "English 简体中文", filename
+            current = html.html["lang"].lower()
+            active = switch.select('[aria-current="true"]')
+            assert [a["lang"] for a in active] == ([] if current == "ru" else [locale]), filename
+            page = filename.removesuffix(".html").removesuffix("-ru") + ".html"
+            links = {a["lang"]: urljoin(base + filename, a["href"]) for a in switch.select("a[href]")}
+            assert set(links) == sites.keys() - {current}, filename
+            for lang, href in links.items():
+                target = page
+                if page == "404.html" or (lang == "zh-cn" and page not in translated):
+                    target = "index.html"
+                assert href == sites[lang][0] + target, (filename, href)
+                assert (sites[lang][1] / target).is_file(), (filename, target)
+
+
 def check_pages(en, zh, templates, complete=False):
     lessons = read_registry(complete)
     tutorials = set(lessons) | {"tutorials"}
@@ -180,6 +201,7 @@ def check_pages(en, zh, templates, complete=False):
     assert "/zh-cn/" in base, base
     check_tutorials(zh, index, lessons, base)
     sites = {"zh-cn": (base, zh), "en": (base.replace("/zh-cn/", "/en/", 1), en)}
+    check_language_switcher(sites, files)
     for filename in sorted(files):
         html = read_html(zh / filename)
         assert html.html["lang"] == "zh-CN" and CHINESE.search(html.title.text), filename
@@ -187,6 +209,8 @@ def check_pages(en, zh, templates, complete=False):
         assert [link["href"] for link in links] == ([base + filename] if canonical else []), filename
         assert not html.select("link[hreflang]"), filename
         for link in html.select('a[href*="tutorials/"]'):
+            if link.find_parent(class_="doc-languages"):
+                continue  # Checked separately against the exact counterpart.
             target = urljoin(base + filename, link["href"]).split("#")[0]
             if target.startswith(base):
                 assert target.removeprefix(base).removesuffix(".html") in lessons, link

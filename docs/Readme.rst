@@ -44,6 +44,17 @@ Open ``docs/_build/zh_CN/html/index.html``. The Chinese edition covers installat
 Quick Start, the User Guide and the tutorials in ``docs/locale/zh_CN/tutorials.json``.
 Local builds use the public English ``latest`` site for API links.
 
+To try the language switcher, serve both editions under the same version.
+From the repository root, run the following commands and open
+``http://127.0.0.1:8765/zh-cn/latest/``. Pages without a Chinese translation
+link to the Chinese home page.
+
+.. code-block:: bash
+
+    python -m sphinx -W -b html docs docs/_build/site/en/latest
+    python -m sphinx -W -b html -D language=zh_CN docs docs/_build/site/zh-cn/latest
+    python -m http.server 8765 --bind 127.0.0.1 --directory docs/_build/site
+
 Chinese tutorials
 ~~~~~~~~~~~~~~~~~
 

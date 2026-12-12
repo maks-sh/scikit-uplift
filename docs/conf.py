@@ -5,7 +5,7 @@ import json
 from importlib import import_module
 from shutil import copyfile
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from docutils import nodes
 from sphinx.directives.other import TocTree
@@ -237,7 +237,7 @@ def set_tutorial_language(app, pagename, templatename, context, doctree):
         context["notebook_description"] = entry
     if not pagename.startswith("tutorials/"):
         return
-    if pagename in app.config.chinese_tutorials:
+    if app.config.language == 'zh_CN' and pagename in app.config.chinese_tutorials:
         context["notebook_description"] = app.config.chinese_tutorials[pagename]["description"]
         return
     english = pagename.removesuffix("-ru")
@@ -303,6 +303,34 @@ def load_chinese_tutorials(app):
             raise ConfigError(f'Invalid Chinese tutorial: {name} -> {target}')
         result[name] = item
     return result
+
+
+def add_language_switcher(app, pagename, templatename, context, doctree):
+    """Link sibling builds at <language>/<version>/, including local previews."""
+    if app.builder.name != "html":
+        return
+    locale = "zh-cn" if app.config.language == "zh_CN" else "en"
+    base = urlsplit(app.config.html_baseurl).path.rstrip("/") + "/"
+    if f"/{locale}/" not in base:
+        base = f"/{locale}/latest/"
+    page = pagename.removesuffix("-ru") if pagename.startswith("tutorials/") else pagename
+    translated = (page in CHINESE_PAGES or page in ("search", "tutorials")
+                  or page in app.config.chinese_tutorials)
+    current = base + app.builder.get_target_uri(pagename)
+    links = {}
+    for lang in ("en", "zh-cn"):
+        target = page if translated or lang == "en" else "index"
+        if page == "404":
+            target = "index"
+        path = base.replace(f"/{locale}/", f"/{lang}/", 1) + app.builder.get_target_uri(target)
+        # Hosted error pages can be served at arbitrary depths. Other links
+        # stay relative so paired builds also work in an extracted archive.
+        if page == "404" and app.config.html_baseurl:
+            links[lang] = path
+        else:
+            links[lang] = relative_uri(current.lstrip("/"), path.lstrip("/"))
+    context["language_links"] = links
+    context["chinese_home"] = not translated or page == "404"
 
 
 def read_chinese_tutorial(app, docname, source):
@@ -415,9 +443,9 @@ def check_chinese_catalogs(app):
 def configure_chinese_docs(app, config):
     if config.language.lower() == 'zh-cn':
         raise ConfigError('Use -D language=zh_CN for the Sphinx translation catalogs.')
+    config.chinese_tutorials = load_chinese_tutorials(app)
     if config.language == 'zh_CN':
         config.include_patterns = [page + '.rst' for page in CHINESE_PAGES]
-        config.chinese_tutorials = load_chinese_tutorials(app)
         config.include_patterns.append('tutorials.rst')
         config.include_patterns.extend(name + '.nblink' for name in config.chinese_tutorials)
         config.nbsphinx_epilog = ''
@@ -450,6 +478,7 @@ def setup(app):
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("html-page-context", set_tutorial_language)
+    app.connect("html-page-context", add_language_switcher)
     app.connect("build-finished", copy_notebook_image_aliases)
     if "notfound.extension" in app.extensions:
         app.connect("doctree-resolved", resolve_404_links)
