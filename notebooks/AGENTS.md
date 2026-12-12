@@ -16,14 +16,23 @@ language and link both ways.
 Use descriptive H2 headings for the steps. Keep an example independently runnable,
 with setup, data preparation, analysis or fitting, evaluation and a short conclusion.
 Choose the content for the dataset and question. Add a table or chart when it answers
-a specific question, and explain the observed result beside it. Remove repeated
-background only when it repeats the same explanation without helping the reader. Link
-the User Guide or API for further detail; keep enough explanation to follow the example.
+a specific question, and explain the observed result beside it.
 
-Preserve the author’s voice, examples, humor and progression of ideas. Correct factual
-errors and stale numbers locally; do not replace a conversational explanation with terse
-instructions or move it out merely because the User Guide covers the same topic. A shared
-structure does not require identical wording.
+When editing an existing notebook, start from its author's text. Preserve the voice,
+examples, humor, illustrations and progression of ideas. Correct errors and stale numbers
+in the affected passage. Keep maintenance tasks such as setup, result refreshes, SEO,
+accessibility and navigation focused on those changes; reserve broad narrative rewrites
+for an explicit editorial request. Apply a shared structure without imposing shared prose.
+
+Keep explanations where the reader needs them to understand the next code cell or result.
+Remove accidental repetition within a notebook, but retain useful intuition, worked examples
+and derivations even when the User Guide covers the topic. Link the guide for further detail;
+do not replace the notebook's explanation with a link alone.
+
+Review the Markdown diff separately from code and outputs. For each deleted example,
+illustration or explanation, identify the concrete error, obsolete content or accidental
+repetition being removed. Read the changed passage with its surrounding cells to check
+that the original reasoning and tone still work.
 
 Keep existing JSON formatting. Review the diff for unrelated metadata changes,
 base64 image replacements and stale execution output.
