@@ -1,5 +1,7 @@
 """Check a Chinese HTML build against the corresponding English HTML and gettext output."""
+import csv
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -116,11 +118,20 @@ def check_tutorials(zh, index, lessons, base):
     def final_steps(path):
         notebook = nbformat.read(path, as_version=4)
         nbformat.validate(notebook)
-        return [(cell.source, cell.outputs[0].data["text/plain"])
-                for cell in [c for c in notebook.cells if c.cell_type == "code"][-3:]]
+        ranking, submission, importance = [c for c in notebook.cells if c.cell_type == "code"][-3:]
+        rows = list(csv.reader(submission.outputs[0].text.splitlines()))
+        assert rows[0] == ["client_id", "uplift"] and len(rows) > 1
+        return ([ranking.source, submission.source, importance.source],
+                ranking.outputs[0].data["text/plain"], importance.outputs[0].data["text/plain"],
+                rows[1:])
 
-    assert (final_steps(expected) == final_steps(expected.with_name("RetailHero_EN.ipynb"))
-            == final_steps(expected.with_name("RetailHero.ipynb")))
+    chinese = final_steps(expected)
+    for original in ("RetailHero_EN.ipynb", "RetailHero.ipynb"):
+        reference = final_steps(expected.with_name(original))
+        assert chinese[:3] == reference[:3], original
+        for (key, score), (ref_key, ref_score) in zip(chinese[3], reference[3], strict=True):
+            assert key == ref_key and math.isclose(float(score), float(ref_score),
+                                                   rel_tol=0, abs_tol=1e-12), key
 
 
 def check_catalog(name, templates):

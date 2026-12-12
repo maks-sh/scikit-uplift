@@ -57,7 +57,7 @@
     "file": "EDA_Megafon_dataset_ZH.ipynb",
     "section": "数据探索",
     "title": "探索 MegaFon 竞赛数据并预测转化增量",
-    "description": "用 MegaFon 竞赛的 60 万条模拟顾客记录比较干预组和对照组的转化率，训练两个 LightGBM 分类器，再用验证集上的 Qini 曲线检查排序效果。"
+    "description": "用 MegaFon 的 60 万条模拟顾客记录，比较不同特征区间内两组转化率的差异，再用 Qini 曲线评估双模型法的排序效果。"
   },
   "x5-retailhero-data-analysis": {
     "file": "EDA_X5_dataset_ZH.ipynb",
@@ -87,6 +87,6 @@
     "file": "EDA_Criteo_UVET_dataset_ZH.ipynb",
     "section": "数据探索",
     "title": "Criteo UVET 出价倍数与预算分析",
-    "description": "用 Criteo UVET 验证集比较五种广告出价倍数，在两种预算上限下分别选出总价值最高的方案，再到测试集上核对总支出和总价值。"
+    "description": "用 Criteo UVET 数据比较五种固定出价倍数和按特征分两档出价的策略。在验证集上按预算选择方案，再用测试集核对总支出和总价值。"
   }
 }

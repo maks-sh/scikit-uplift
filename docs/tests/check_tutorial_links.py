@@ -132,8 +132,10 @@ def check_tutorials(site, revision, base_url):
             if url.startswith(published_docs):
                 path, separator, fragment = url.removeprefix(published_docs).partition("#")
                 local = path or "index.html"
-                if (site / local).is_file():
-                    assert doc.find("a", href="../" + local + separator + fragment), (page, url)
+                target = site / local
+                if target.is_file():
+                    href = "" if target == page else Path(os.path.relpath(target, page.parent)).as_posix()
+                    assert doc.find("a", href=href + separator + fragment), (page, url)
 
         for asset in re.findall(re.escape(raw_images) + r'([^\s")]+)', markdown):
             image = doc.find("img", src=f"../_static/images/{asset}")

@@ -1,5 +1,5 @@
 {
-  "sha256": "62dde6919fc3a6ec6e836a323908182ad6108490f0c8c78b5b1e3f8c015c79a9",
+  "sha256": "342add334d6355dea350029063da29ffae899666fef4b4b92c21f01f9c85aa27",
   "markdown": {
     "0": "# 用 Python 评估增量模型：uplift@k、Qini 和 AUUC\n\n一家超市只能给 10% 的顾客发消息。在模型排名前 10% 的顾客中，收到消息的人有多少去过门店？同样排在前 10%、但没有收到消息的人，到店率又是多少？\n\n能联系的顾客比例已确定时，用 uplift@k 比较两组的到店率。要衡量整个名单的排序效果，可以看 Qini 系数或归一化增量曲线下面积（AUUC）。\n\n[先看结果](#先看结果) · [英文版](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/uplift_metrics_tutorial.ipynb)",
     "1": "## 先看结果\n\n将 Lenta 验证集中的所有顾客按预测增量从高到低排序，取前 10%。在这批顾客中，分别计算干预组和对照组至少到店一次的顾客占比。\n\n| 分组 | 顾客人数 | 到店人数 | 到店率 |\n| --- | ---: | ---: | ---: |\n| 收到消息 | 12,709 | 4,677 | 36.80% |\n| 没有收到消息 | 7,901 | 1,722 | 21.79% |\n\n用未经四舍五入的到店率计算，两组相差 **15.01 个百分点**，这就是采用 `overall` 策略计算的 uplift@10%。可以直接查看[计算过程](#按营销预算计算增量)，也可以通过 [Qini 曲线](#解读-Qini-曲线)看看扩大联系范围后结果如何变化。",
@@ -20,7 +20,6 @@
   },
   "replace": {
     "Use 1 for treatment and 0 for control.": "干预组记为 1，对照组记为 0。",
-    "Install the packages for this notebook.": "安装本例所需的包。",
     "The first run downloads the data to the local data folder.": "首次运行时将数据下载到本地 data 目录。",
     "Dataset type: ": "数据集类型：",
     "Dataset features shape: ": "特征表的形状：",
@@ -43,7 +42,8 @@
     "10% contact budget": "覆盖 10% 顾客的预算上限",
     "Customers selected": "选中的顾客人数",
     "Estimated additional visitors": "预计新增到店人数",
-    "visits.assign(visit_rate=visits[\"visit_rate\"].map(\"{:.2%}\".format))": "(visits.assign(visit_rate=visits[\"visit_rate\"].map(\"{:.2%}\".format))\n       .rename(index={\"Received a message\": \"收到消息\", \"Received no message\": \"没有收到消息\"},\n               columns={\"customers\": \"顾客人数\", \"visits\": \"到店人数\", \"visit_rate\": \"到店率\"})\n       .rename_axis(\"分组\"))"
+    "visits.assign(visit_rate=visits[\"visit_rate\"].map(\"{:.2%}\".format))": "(visits.assign(visit_rate=visits[\"visit_rate\"].map(\"{:.2%}\".format))\n       .rename(index={\"Received a message\": \"收到消息\", \"Received no message\": \"没有收到消息\"},\n               columns={\"customers\": \"顾客人数\", \"visits\": \"到店人数\", \"visit_rate\": \"到店率\"})\n       .rename_axis(\"分组\"))",
+    "Install packages in the current kernel.": "在当前内核中安装所需的包。"
   },
   "alt": [
     "十个得分区间的到店率和增量折线图。得分最高的 20,611 位顾客中，两组到店率相差约 15 个百分点。此后两组的到店率总体上趋于接近。",
