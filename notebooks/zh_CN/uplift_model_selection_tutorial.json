@@ -1,0 +1,41 @@
+{
+  "sha256": "0d9431b5d04f53e5a667be2239bf60469fb3c48aff365f0b08561ae950e66620",
+  "markdown": {
+    "0": "# 用 scikit-learn 对增量模型做交叉验证",
+    "1": "同一个增量模型，换一批顾客验证，排序效果还稳定吗？我们用 [MegaFon 增量建模竞赛](https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data)的合成数据，演示如何在交叉验证中训练模型、计算 Qini 系数，再用留出的测试集检查最终表现。",
+    "2": "## 准备顾客特征、分组和转化结果\n\n我们想估计的是，给哪些顾客发消息最有可能提高他们的购买概率。先加载顾客特征（`data`）、干预分组（`treatment`）和实际是否转化（`target`）。请保留原始行索引，后面评分时要用它为每条转化记录找到对应的干预标记。",
+    "8": "---",
+    "9": "## 检查分组并训练模型\n\n先把干预组编码为 1，对照组编码为 0。",
+    "11": "### 能根据顾客特征猜出谁被分到了干预组吗？",
+    "12": "先做一项检查。用顾客特征训练分类器，这一次要预测的是顾客所属的组。两组人数大致相等，如果顾客是随机分组的，分类器的微平均 F1 分数预计在 0.50 左右。下面用三折交叉验证计算这个分数。",
+    "14": "微平均 F1 分数约为 0.50，说明这个分类器很难根据现有特征区分两组。仅凭这一结果无法确认分组是随机的，还需要了解原实验的分组规则。",
+    "15": "### 用两组数据训练同一个模型\n\n这种方法称为 S-learner。可以先了解[单模型法](https://www.uplift-modeling.com/en/latest/user_guide/models/solo_model.html)，也可以阅读 [S-learner 教程（俄文）](https://habr.com/ru/company/ru_mts/blog/485980/)。",
+    "16": "把干预标记作为一个特征，用两组数据训练同一个模型。对同一位顾客，先将干预标记设为 1，预测接受干预时的转化概率，再将标记设为 0，预测未接受干预时的转化概率。用前者减去后者，就得到预测增量。\n\n### 在交叉验证中计算 Qini 系数\n\n1. 按干预标记和转化结果的组合分层，留出 20% 的顾客作为最终测试集。其余 80% 用于交叉验证。\n2. 用 `SoloModel` 封装 LightGBM 分类器。调用 `cross_validate` 时，通过 `params` 传入干预标记，模型拟合时会收到当前训练子集对应的标记。\n3. 用 `make_uplift_scorer` 创建评分器。评分器根据验证子集中 `y` 的索引，从 `trmnt_cv` 取出相应的干预标记，再结合实际转化结果和预测增量计算 Qini 系数。\n4. `StratifiedShuffleSplit` 按转化结果做三次分层随机划分。`test_score` 中的三个数是三次验证的得分。最终测试集不参与增量模型的训练和调参。\n\n### 用网格搜索选参数，再检查测试集表现\n\n`GridSearchCV` 按各次验证的平均 Qini 系数选择参数。这里为了演示调用方法，网格里只放了一组参数，学习率为 0.2，最大树深为 6。这组参数的平均验证得分为 0.2269。要比较多组参数，可以在对应列表中加入其他候选值。\n\n最后，用选定的参数在全部交叉验证数据上重新训练模型，再对测试集打分。读最后一张图时，从预测增量最高的顾客开始，沿横轴逐步扩大入选人数。纵轴表示入选顾客中，按干预组人数折算的额外转化数。\n\n* “网格搜索选出的模型”展示了所选模型在测试集上的表现。图例中的 AUC 是归一化 Qini 系数。\n* “随机排序”表示按相同人数随机挑选顾客时的预期结果。模型曲线高于这条线的区间，表示在相同的入选人数下，按模型排序预计能多带来转化。\n* “理想排序”是用实际转化结果和干预标记构造的参考曲线。\n\n在测试集上，归一化 Qini 系数约为 0.23。模型曲线先升后降，最后与随机基准线相交。把所有顾客都选进来时，排序就不再影响结果。"
+  },
+  "replace": {
+    "Use 1 for treatment and 0 for control.": "干预组记为 1，对照组记为 0。",
+    "Keep a test set for the final check. Use the rest of the data for cross-validation.": "留出测试集用于最终评估，其余数据用于交叉验证。",
+    "Start with a LightGBM classifier.": "用 LightGBM 作为基础分类器。",
+    "Use the classifier inside an S-learner.": "把分类器放入 S-learner 中。",
+    "Use the Qini score to check each validation split.": "每次划分都用 Qini 系数评估验证集上的表现。",
+    "best qini score on grid search: ": "网格搜索得到的最高平均 Qini 系数：",
+    "best params: ": "相应的超参数：",
+    "Best model": "网格搜索选出的模型",
+    "suptitle(\"Qini curve\")": "suptitle(\"Qini 曲线\")"
+  },
+  "alt": [
+    "MegaFon 测试集上的 Qini 曲线。随着入选人数增加，模型估计的额外转化数先升后降，曲线在大部分区间高于随机基准线，低于理想参考曲线。"
+  ],
+  "plots": {
+    "setup": 4,
+    "cells": [
+      23
+    ],
+    "labels": {
+      "Number targeted": "选中的顾客人数",
+      "Number of incremental outcome": "预计新增转化人数",
+      "Random": "随机排序",
+      "Perfect": "理想排序"
+    }
+  }
+}

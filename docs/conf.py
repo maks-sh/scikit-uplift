@@ -345,6 +345,12 @@ def localize_original_links(app, doctree, docname):
                 continue
         else:
             continue
+        if page.startswith('tutorials/'):
+            lesson = page.partition('#')[0].removesuffix('.html').removesuffix('-ru')
+            if lesson not in app.config.chinese_tutorials:
+                # A partial catalog must not send readers to an unreviewed notebook.
+                link.replace_self(nodes.Text(link.astext()))
+                continue
         link['refuri'] = urljoin(english, page)
         if '英文' not in link.astext() and '俄文' not in link.astext():
             link += nodes.Text('（俄文）' if page.endswith('-ru.html') else '（英文）')

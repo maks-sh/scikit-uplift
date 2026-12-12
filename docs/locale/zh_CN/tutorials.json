@@ -11,6 +11,18 @@
     "title": "用 scikit-learn 流水线训练增量模型",
     "description": "用 Hillstrom 邮件实验的数据，把类别编码和标签变换模型放进同一条 scikit-learn 流水线，再用 uplift@30% 估计发邮件能让排名前 30% 的顾客的网站访问率提高多少。"
   },
+  "uplift-model-cross-validation": {
+    "file": "uplift_model_selection_tutorial_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "用 scikit-learn 对增量模型做交叉验证",
+    "description": "用 MegaFon 数据训练 S-learner，把干预标记传给模型和评分器，在交叉验证中比较 Qini 系数，最后在独立测试集上查看 Qini 曲线。"
+  },
+  "uplift-model-shap-values": {
+    "file": "uplift_shap_ZH.ipynb",
+    "section": "模型解释",
+    "title": "用 SHAP 解释增量模型的预测",
+    "description": "同一位顾客，为什么两个模型预测的增量一正一负？用 Hillstrom 邮件实验数据读懂 SHAP 瀑布图，拆解双模型法的预测，再比较四个模型的特征重要性。"
+  },
   "lazada-vouchers-data-analysis": {
     "file": "EDA_Lazada_dataset_ZH.ipynb",
     "section": "数据探索",

@@ -175,8 +175,8 @@ def check_pages(en, zh, templates, complete=False):
             if target.startswith(base):
                 assert target.removeprefix(base).removesuffix(".html") in lessons, link
             elif "/en/" in target:
-                assert not any(target.endswith("/" + name + ".html") for name in lessons), link
-                assert "英文" in link.text or "俄文" in link.text, link
+                assert target.endswith("-ru.html") and "俄文" in link.text, link
+                assert target.removeprefix(sites["en"][0]).removesuffix("-ru.html") in lessons, link
         check_links(html, filename, sites)
         original = read_html(en / filename)
         assert original.html["lang"] == "en", filename

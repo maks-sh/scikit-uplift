@@ -83,7 +83,7 @@ def clean_outputs(index, cell):
                     raise ValueError(f'Check pip errors in cell {index} before recording.')
                 text = ''.join(line for line in text.splitlines(True) if 'warning' in line.lower())
             # Keep warnings and metrics, dropping progress bars and local Python paths.
-            text = re.sub(r'(?m)^ExactExplainer explainer: +\d+it \[[^\n]*\]\s*$', '', text)
+            text = re.sub(r'(?m)^\r?ExactExplainer explainer: +\d+it \[[^\n]*\]\s*$', '', text)
             if '%' in text and '|' in text:
                 text = ''.join(line for line in text.splitlines(True)
                                if not re.search(r'\d+%\|[^|]*\|.*\[.*\]\s*$', line))
