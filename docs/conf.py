@@ -268,6 +268,8 @@ CHINESE_PAGES = [
     '404',
     'install',
     'quick_start',
+    'contributing',
+    'hall_of_fame',
     'user_guide/index',
     'user_guide/introduction/index',
     'user_guide/introduction/comparison',
@@ -317,18 +319,24 @@ def add_language_switcher(app, pagename, templatename, context, doctree):
     translated = (page in CHINESE_PAGES or page in ("search", "tutorials")
                   or page in app.config.chinese_tutorials)
     current = base + app.builder.get_target_uri(pagename)
-    links = {}
-    for lang in ("en", "zh-cn"):
-        target = page if translated or lang == "en" else "index"
-        if page == "404":
-            target = "index"
+
+    def edition_link(lang, target):
         path = base.replace(f"/{locale}/", f"/{lang}/", 1) + app.builder.get_target_uri(target)
         # Hosted error pages can be served at arbitrary depths. Other links
         # stay relative so paired builds also work in an extracted archive.
         if page == "404" and app.config.html_baseurl:
-            links[lang] = path
-        else:
-            links[lang] = relative_uri(current.lstrip("/"), path.lstrip("/"))
+            return path
+        return relative_uri(current.lstrip("/"), path.lstrip("/"))
+
+    links = {}
+    for lang in ("en", "zh-cn"):
+        target = page if translated or lang == "en" else "index"
+        links[lang] = edition_link(lang, "index" if page == "404" else target)
+    if locale == "zh-cn":
+        context["english_references"] = {
+            "API 参考（英文）": edition_link("en", "api/index"),
+            "版本历史（英文）": edition_link("en", "changelog"),
+        }
     context["language_links"] = links
     context["chinese_home"] = not translated or page == "404"
 
@@ -445,7 +453,8 @@ def configure_chinese_docs(app, config):
         raise ConfigError('Use -D language=zh_CN for the Sphinx translation catalogs.')
     config.chinese_tutorials = load_chinese_tutorials(app)
     if config.language == 'zh_CN':
-        config.include_patterns = [page + '.rst' for page in CHINESE_PAGES]
+        config.include_patterns = [page + ('.md' if page == 'contributing' else '.rst')
+                                   for page in CHINESE_PAGES]
         config.include_patterns.append('tutorials.rst')
         config.include_patterns.extend(name + '.nblink' for name in config.chinese_tutorials)
         config.nbsphinx_epilog = ''

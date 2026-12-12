@@ -30,6 +30,13 @@
       <br>
     </div>
     {{ super() }}
+    {% if english_references is defined %}
+    <ul class="english-references">
+      {% for label, href in english_references.items() %}
+      <li class="toctree-l1"><a class="reference" href="{{ href|e }}">{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
   {% endblock %}
 
 {%- if pagename == "user_guide/datasets/index" %}

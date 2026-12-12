@@ -167,7 +167,7 @@ msgstr "我们一直在维护 sklift。无论经验多少，都欢迎参与。"
 
 #: index.rst:116
 msgid "Please see our `Contributing Guide <https://www.uplift-modeling.com/en/latest/contributing.html>`_ for more details."
-msgstr "详情请参阅 `贡献指南 <https://www.uplift-modeling.com/en/latest/contributing.html>`_。"
+msgstr "详情请参阅 `贡献指南 <contributing.html>`_。"
 
 #: index.rst:117
 msgid "By participating in this project, you agree to abide by its `Code of Conduct <https://github.com/maks-sh/scikit-uplift/blob/master/.github/CODE_OF_CONDUCT.md>`__."

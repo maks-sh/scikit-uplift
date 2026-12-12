@@ -194,7 +194,7 @@ def check_pages(en, zh, templates, complete=False):
     data = (zh / "searchindex.js").read_text(encoding="utf-8").strip()
     index = json.loads(data.removeprefix("Search.setIndex(").removesuffix(")"))
     assert set(index["docnames"]) == pages, index["docnames"]
-    assert {"增量建模", "数据集"} <= index["titleterms"].keys()
+    assert {"增量建模", "数据集", "贡献指南", "项目荣誉榜"} <= index["titleterms"].keys()
 
     canonical = read_html(zh / "index.html").select_one('link[rel="canonical"]')
     base = urljoin(canonical["href"], "./") if canonical else "https://www.uplift-modeling.com/zh-cn/latest/"
@@ -217,9 +217,19 @@ def check_pages(en, zh, templates, complete=False):
             elif "/en/" in target:
                 assert target.endswith("-ru.html") and "俄文" in link.text, link
                 assert target.removeprefix(sites["en"][0]).removesuffix("-ru.html") in lessons, link
+        references = html.select(".wy-menu-vertical .english-references a")
+        assert [(a.text, urljoin(base + filename, a["href"])) for a in references] == [
+            ("API 参考（英文）", sites["en"][0] + "api/index.html"),
+            ("版本历史（英文）", sites["en"][0] + "changelog.html"),
+        ], filename
         check_links(html, filename, sites)
         original = read_html(en / filename)
         assert original.html["lang"] == "en", filename
+        if filename in {"hall_of_fame.html", "contributing.html"}:
+            selector = '[role="main"] a[href^="https://"]'
+            assert [a["href"] for a in html.select(selector)] == [
+                a["href"] for a in original.select(selector)
+            ], filename
         if original.select_one('meta[name="description"]'):
             assert CHINESE.search(html.select_one('meta[name="description"]')["content"]), filename
         for image in html.select('[role="main"] img'):
