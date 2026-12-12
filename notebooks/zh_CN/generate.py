@@ -93,6 +93,10 @@ def clean_outputs(index, cell):
             output.text = text
         elif 'application/vnd.jupyter.widget-view+json' in output.data:
             continue  # Only download progress uses widgets in these tutorials.
+        elif (set(output.data) == {'text/plain'}
+              and re.fullmatch(r'<sklift\.viz\.base\.UpliftCurveDisplay at 0x[\da-f]+>',
+                               output.data['text/plain'])):
+            continue  # The actual curve follows this Python object address.
         else:
             output.metadata = {}
         yield output

@@ -1,0 +1,77 @@
+{
+  "sha256": "62dde6919fc3a6ec6e836a323908182ad6108490f0c8c78b5b1e3f8c015c79a9",
+  "markdown": {
+    "0": "# 用 Python 评估增量模型：uplift@k、Qini 和 AUUC\n\n一家超市只能给 10% 的顾客发消息。在模型排名前 10% 的顾客中，收到消息的人有多少去过门店？同样排在前 10%、但没有收到消息的人，到店率又是多少？\n\n能联系的顾客比例已确定时，用 uplift@k 比较两组的到店率。要衡量整个名单的排序效果，可以看 Qini 系数或归一化增量曲线下面积（AUUC）。\n\n[先看结果](#先看结果) · [英文版](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/uplift_metrics_tutorial.ipynb)",
+    "1": "## 先看结果\n\n将 Lenta 验证集中的所有顾客按预测增量从高到低排序，取前 10%。在这批顾客中，分别计算干预组和对照组至少到店一次的顾客占比。\n\n| 分组 | 顾客人数 | 到店人数 | 到店率 |\n| --- | ---: | ---: | ---: |\n| 收到消息 | 12,709 | 4,677 | 36.80% |\n| 没有收到消息 | 7,901 | 1,722 | 21.79% |\n\n用未经四舍五入的到店率计算，两组相差 **15.01 个百分点**，这就是采用 `overall` 策略计算的 uplift@10%。可以直接查看[计算过程](#按营销预算计算增量)，也可以通过 [Qini 曲线](#解读-Qini-曲线)看看扩大联系范围后结果如何变化。",
+    "3": "## 加载 Lenta 数据\n\nLenta 是俄罗斯的一家连锁超市。2020 年夏天，Lenta 和微软为 BigTarget 黑客松提供了这份数据，其中包含顾客的购物记录。干预组顾客收到了营销消息，对照组顾客没有收到。我们想估计发消息能让顾客的到店概率改变多少。\n\n* `group` 表示顾客所属的组。\n* `response_att` 表示顾客随后是否到店，到店记为 1，否则记为 0。\n* `age` 和 `gender` 分别表示顾客的年龄和性别。\n\n公开资料没有说明顾客如何分组。因此，本例报告的是两组到店率的观测差异。要把差异解释为发消息带来的因果效应，还需确认两组顾客具有可比性。\n\n下面调用 [fetch_lenta()](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_lenta.html) 加载数据，首次运行时会把数据下载到本地的 `data` 目录。",
+    "6": "## 查看数据\n\n特征表共有 687,029 行、193 列，每行对应一位顾客。先查看表头和表尾的几条记录。",
+    "8": "### 各组有多少顾客到过店？\n\n下表的每一行代表一个组，列 `1` 表示该组顾客的到店率。干预组（`test`）约为 11.01%，对照组（`control`）约为 10.26%。\n\n接下来，把干预组编码为 1，对照组编码为 0。性别缺失时沿用数据中已有的类别 `Не определен`（未知）。",
+    "12": "### 划分训练集和验证集\n\n用 70% 的顾客训练模型，其余 30% 留作验证。按分组和是否到店的组合分层抽样。这样一来，像“收到消息且到过店”这样的顾客，在训练集和验证集中的占比大致相同。",
+    "14": "## 训练 ClassTransformation 模型\n\n[标签变换法](https://www.uplift-modeling.com/en/latest/user_guide/models/revert_label.html)把干预标记和到店记录合成一个新标签。干预组中到过店的顾客和对照组中没到过店的顾客，新标签为 1，其余顾客为 0。下面用这个标签训练一个 CatBoost 分类器。\n\nLenta 数据中两组人数相差较大，也没有资料表明顾客以相同概率被分入两组。本例只用模型得分给顾客排序，不能把分值直接当作到店概率的变化量。",
+    "17": "### 为验证集中的顾客打分",
+    "19": "## 检查模型的排序效果",
+    "20": "### 按营销预算计算增量\n\n预算只够联系 10% 的顾客，在 [uplift_at_k](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_at_k.html) 中设置 `k=0.10`。函数使用刚才算出的验证集得分，`strategy` 决定如何筛选顾客。\n\n* `strategy=\"overall\"` 将两组顾客合在一起排序，取排名前 10% 的顾客。\n* `strategy=\"by_group\"` 在干预组和对照组内分别排序，各取前 10%。\n\n两种策略选出的顾客可能不同。选定人群后，都用其中干预组的到店率减去对照组的到店率。下面先按 `overall` 列出人数和到店率，再比较两种策略的计算结果。",
+    "23": "### 比较不同得分区间的顾客\n\n[uplift_by_percentile](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_by_percentile.html) 按预测增量从高到低排列顾客，再将名单分成若干个互不重叠的区间。`bins=10` 表示每个区间约占全部顾客的 10%，第一行是得分最高的一批顾客。\n\n* `n_treatment` 和 `n_control` 分别是干预组和对照组的人数。\n* `response_rate_treatment` 和 `response_rate_control` 分别是两组的到店率。\n* `uplift` 是该区间内干预组到店率减去对照组到店率所得的差值。\n\n同样，`overall` 将两组合并排序，`by_group` 在两组内分别排序。\n\n为什么第一行的增量和刚才算出的 uplift@10% 略有不同？验证集有 206,109 人，`uplift_at_k` 取前 10% 时向下取整，选出 20,610 人。`uplift_by_percentile` 把名单分成十份时，余下的 9 人依次分给前 9 个区间，所以第一个区间有 20,611 人。\n\n多出的这位顾客收到了消息，但没有到店。干预组的到店率从 4,677 ÷ 12,709 变为 4,677 ÷ 12,710，对照组仍为 1,722 ÷ 7,901。先相减再四舍五入，得到第一个区间的增量约为 **15.00 个百分点**，而 uplift@10% 约为 **15.01 个百分点**。\n\n`total` 行汇总验证集全体顾客的两组到店率及其差值。以 `std_` 开头的列给出各区间的标准误。把各区间的标准误相加得不到总体标准误，因此我们在汇总行的这些位置显示破折号。",
+    "25": "### 计算加权平均增量\n\n[weighted_average_uplift](https://www.uplift-modeling.com/en/latest/api/metrics/weighted_average_uplift.html) 以每个区间内收到消息的顾客人数为权重，对十个区间的增量求加权平均。收到消息的人越多，该区间的权重就越大。改变区间数也可能改变计算结果。",
+    "27": "### 画出各区间的增量\n\n折线图和柱状图使用相同的十个区间。横轴从左到右依次是得分最高的 10%、接下来的 10%，直到得分最低的 10%。绿色和橙色分别表示干预组和对照组的到店率，红色表示两者之差。纵轴的 0.10 对到店率而言是 10%，对增量而言是 10 个百分点。\n\n第一档的到店率差距最大，此后两组的到店率总体上趋于接近。柱状图把增量和原始到店率分开显示，更容易看清差距较小的区间。\n\n图标题中的差值与表格的 `total` 行一致，是在整个验证集上直接比较两组的到店率。上面算出的加权平均增量则是先在每个区间内比较，再做加权平均。",
+    "30": "### 解读 Qini 曲线\n\n从得分最高的顾客开始，沿横轴向右逐步增加入选人数。纵轴是按入选顾客中干预组人数折算的额外到店人数。\n\n图中的黑色竖虚线标出 10% 的预算。在排名前 10% 的 20,610 位顾客中，12,709 人收到了消息，其中 4,677 人到过店。按对照组未经四舍五入的到店率（1,722 ÷ 7,901）推算，12,709 人中预计约有 2,770 人到店。两者相减，估计**多了约 1,907 位到店顾客**。前面算出的 uplift@10% 则是**到店率之差**，用百分点表示。\n\n蓝线（Lenta 模型）表示按模型得分选择顾客的结果，橙线（随机排序）表示随机选择顾客的预期结果。模型曲线在预算线处明显高于随机基准线。\n\n[qini_auc_score](https://www.uplift-modeling.com/en/latest/api/metrics/qini_auc_score.html) 计算整个排序的归一化 Qini 系数。分子是模型曲线与随机基准线之间的有向面积，分母是理想曲线与随机基准线之间的面积。设置 `perfect=True` 即可显示理想参考曲线。",
+    "33": "### 解读增量曲线\n\n增量曲线沿用相同的顾客排序，横轴仍是入选人数。两条曲线的区别在于怎样把到店率之差换算成人数。\n\n* 增量曲线把到店率之差乘以干预组和对照组的入选总人数。\n* Qini 曲线把这个差值乘以入选顾客中的干预组人数。\n\n下面的第一张图同时显示模型（蓝线）、随机排序（橙线）和理想排序（绿线）三条曲线。理想曲线很高，第二张图将它隐藏，便于看清模型曲线与随机基准线之间的差距。随着入选人数增加，额外到店人数的估计值先升后降。\n\n在 scikit-uplift 中，[uplift_auc_score](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_auc_score.html) 以随机选择和理想排序为参照，给出**归一化**的增量曲线下面积（AUUC）。和 Qini 系数一样，它反映不同人群规模下的整体排序效果。如果预算只能覆盖 10% 的顾客，还要直接看 uplift@10%。",
+    "37": "## 比较两个模型\n\n如果超市能联系 30% 的顾客，你还会选同一个模型吗？接下来[用同一份数据比较两个增量模型](https://www.uplift-modeling.com/en/latest/tutorials/compare-uplift-models-with-qini.html)，看看 ClassTransformation 和 TwoModels 在不同预算下的表现，再比较它们的整条 Qini 曲线。"
+  },
+  "replace": {
+    "Use 1 for treatment and 0 for control.": "干预组记为 1，对照组记为 0。",
+    "Install the packages for this notebook.": "安装本例所需的包。",
+    "The first run downloads the data to the local data folder.": "首次运行时将数据下载到本地 data 目录。",
+    "Dataset type: ": "数据集类型：",
+    "Dataset features shape: ": "特征表的形状：",
+    "Dataset target shape: ": "目标变量的形状：",
+    "Dataset treatment shape: ": "干预标记的形状：",
+    "Give missing gender values the existing label for “unknown”.": "用数据中已有的“未知”类别填补缺失的性别值。",
+    "Train shape: ": "训练集的形状：",
+    "Validation shape: ": "验证集的形状：",
+    "Uplift at 10% (overall):  ": "前 10% 的增量（整体排序）：",
+    "Uplift at 10% (by group): ": "前 10% 的增量（分组排序）：",
+    " percentage points": " 个百分点",
+    "Weighted average uplift across the ten bands: ": "十个分段的加权平均增量：",
+    "Uplift by score band": "各得分段的到店率增量",
+    "Overall difference in visit rates: ": "总体到店率之差：",
+    "Lenta model": "Lenta 模型",
+    "Normalized Qini coefficient on validation data: ": "验证集上的归一化 Qini 系数：",
+    "Draw the perfect curve as a reference.": "绘制理想排序曲线作为参照。",
+    "Show the model and the random line.": "比较模型排序与随机排序。",
+    "Normalized AUUC on validation data: ": "验证集上的归一化 AUUC：",
+    "10% contact budget": "覆盖 10% 顾客的预算上限",
+    "Customers selected": "选中的顾客人数",
+    "Estimated additional visitors": "预计新增到店人数",
+    "visits.assign(visit_rate=visits[\"visit_rate\"].map(\"{:.2%}\".format))": "(visits.assign(visit_rate=visits[\"visit_rate\"].map(\"{:.2%}\".format))\n       .rename(index={\"Received a message\": \"收到消息\", \"Received no message\": \"没有收到消息\"},\n               columns={\"customers\": \"顾客人数\", \"visits\": \"到店人数\", \"visit_rate\": \"到店率\"})\n       .rename_axis(\"分组\"))"
+  },
+  "alt": [
+    "十个得分区间的到店率和增量折线图。得分最高的 20,611 位顾客中，两组到店率相差约 15 个百分点。此后两组的到店率总体上趋于接近。",
+    "上图的红柱表示各区间的增量，下图的绿柱和橙柱分别表示干预组与对照组的到店率。最左侧的红柱最高，增量约为 15 个百分点。",
+    "Lenta 模型的 Qini 曲线。黑色虚线标出排名前 10% 的 20,610 位顾客，此处估计额外到店约 1,907 人，高于随机选择的结果。",
+    "增量曲线与随机基准线、理想参考曲线。理想曲线明显高于模型曲线，模型曲线在大部分区间高于随机基准线。",
+    "隐藏理想参考曲线后，模型估计的额外到店人数先升后降，直到选中全部顾客时与随机基准线汇合。"
+  ],
+  "plots": {
+    "setup": 4,
+    "cells": [
+      28,
+      29,
+      31,
+      34,
+      35
+    ],
+    "labels": {
+      "Number targeted": "选中的顾客人数",
+      "Number of incremental outcome": "预计新增到店人数",
+      "Random": "随机排序",
+      "Perfect": "理想排序",
+      "treatment\nresponse rate": "干预组到店率",
+      "control\nresponse rate": "对照组到店率",
+      "uplift": "到店率增量",
+      "Uplift = treatment response rate - control response rate": "增量 = 干预组到店率 − 对照组到店率",
+      "Percentile": "按预测增量从高到低分组（百分位）",
+      "Response rate by percentile": "各分组的到店率"
+    }
+  }
+}

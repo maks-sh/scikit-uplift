@@ -1,0 +1,60 @@
+{
+  "sha256": "c28bce68dc1da8c4fabda22318d7fba06209bac8612891b13d0a28c95419b5ac",
+  "markdown": {
+    "0": "# 用 uplift@k 和 Qini 曲线比较两个增量模型\n\n如果一家超市能联系的顾客从 10% 增加到 30%，还应该用同一个模型选人吗？我们在同一批顾客上训练两种增量模型，再用同一份验证集比较它们在不同预算下的表现。关于每项指标的计算方法，可以先看[用 Python 评估增量模型](https://www.uplift-modeling.com/en/latest/tutorials/uplift-metrics.html)。\n\n[GitHub 项目](https://github.com/maks-sh/scikit-uplift/) · [文档首页](https://www.uplift-modeling.com/en/latest/) · [用户指南](https://www.uplift-modeling.com/en/latest/user_guide/index.html) · [英文版](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/uplift_metrics_tutorial_advanced.ipynb)",
+    "2": "## 加载 Lenta 数据\n\nLenta 是俄罗斯的一家连锁超市。2020 年夏天，Lenta 和微软为 BigTarget 黑客松提供了这份记录顾客购物情况的数据。干预组顾客收到了营销消息，对照组顾客没有收到。我们想估计发消息能让顾客的到店概率改变多少。\n\n* `group` 表示顾客所属的组。\n* `response_att` 表示顾客随后是否到店，到店记为 1，否则记为 0。\n* `age` 和 `gender` 分别表示顾客的年龄和性别。\n\n调用 [fetch_lenta()](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_lenta.html) 加载数据。公开资料没有说明顾客如何分组。要把两组到店率之差解释为消息的因果效应，还需确认两组具有可比性。",
+    "5": "## 查看数据\n\n每行记录一位顾客的信息。先查看特征表开头和结尾的几条记录。",
+    "7": "### 有多少顾客到过店？\n\n下表每行代表一个组，列 `1` 表示该组中至少到店一次的顾客占比。干预组（`test`）的到店率约为 11.01%，对照组（`control`）约为 10.26%。\n\n下面将干预组编码为 1，对照组编码为 0。性别缺失时沿用数据中已有的类别 `Не определен`（未知），方便 CatBoost 处理这个类别特征。",
+    "11": "### 划分训练集和验证集\n\n用 70% 的顾客训练模型，其余 30% 留作验证。按分组和是否到店的组合分层抽样，使“收到消息且到过店”等各类顾客在两个集合中的占比大致相同。",
+    "13": "## 训练两个增量模型\n\n两种方法都使用 CatBoost，区别在于如何利用干预组和对照组的数据。\n\n* [ClassTransformation](https://github.com/maks-sh/scikit-uplift/blob/c9dd56aa0277e81ef7c4be62bf2fd33432e46f36/sklift/models/models.py#L181) 采用标签变换法，根据顾客所属的组和是否到店构造新标签，用两组数据训练同一个分类器。\n* [TwoModels](https://github.com/maks-sh/scikit-uplift/blob/c9dd56aa0277e81ef7c4be62bf2fd33432e46f36/sklift/models/models.py#L271) 采用双模型法。这里使用默认的 `vanilla` 方式，在干预组和对照组上各训练一个独立的分类器，再用干预组模型预测的到店概率减去对照组模型的预测值。\n\n本例优先使用 GPU，没有可用的 GPU 时使用 CPU。运行环境不同，训练结果可能会有差异。 本次运行中，CatBoost 检测 GPU 时提示 CUDA 驱动版本过低，随后三个分类器都在 CPU 上完成了训练。",
+    "16": "### 预测增量\n\n两个模型都给顾客打分，我们按得分从高到低排序。由于没有依据认定顾客分入干预组的概率为 1/2，标签变换法的得分不能直接解释为到店概率的变化量。\n\n除了计算两个模型在验证集上的得分，我们还用标签变换模型给训练集中的顾客打分，以便稍后比较训练和验证结果。",
+    "18": "## 比较两个模型",
+    "19": "### uplift@k 衡量什么？\n\n假设只能给 10% 的顾客发消息。设置 `k=0.10`，将顾客按预测增量从高到低排序。参数 `strategy` 决定如何选出前 10% 的顾客。\n\n* `overall` 将两组顾客合并排序，取整个名单的前 10%。\n* `by_group` 在干预组和对照组内分别排序，各取前 10%。\n\n在入选人群中，用干预组到店率减去对照组到店率。例如，干预组有 12% 的顾客到店，对照组有 9%，则 uplift@k 为 0.03，即相差 3 个百分点。如果对照组的到店率更高，增量就为负。",
+    "20": "### 逐步扩大联系范围\n\n从排名前 1% 的顾客开始，每次把入选比例提高 1 个百分点，一直增加到 99%。两个模型都在同一份验证集上使用 `overall` 策略，但由于排序不同，相同预算下选出的顾客可能不同。",
+    "22": "#### 标签变换法的 uplift@k\n\n横轴是入选比例 k，纵轴是入选人群中两组到店率之差。比如，横轴的 0.1 表示排名前 10% 的顾客，纵轴的 0.01 表示干预组到店率比对照组高 1 个百分点。曲线上的每一点都从名单开头累计计算。",
+    "24": "#### 双模型法的 uplift@k\n\n第二张图的横纵轴含义相同，但纵轴刻度可能不同。比较时，先在两张图上找到相同的 k，再读出各自的纵轴数值。只联系少量顾客时，个别顾客是否到店就可能让结果明显波动。",
+    "26": "### 训练集和验证集上的结果有多接近？\n\n用平均平方偏差（ASD）检查两份数据上的增量是否一致。在训练集和验证集内分别按预测增量排序，各分成十个互不重叠的区间（`bins=10`）。将两份数据中得分最高的区间配成一对，第二高的配成一对，依此类推。\n\n对每一对区间，计算训练集增量和验证集增量之差，再将差值平方。十个平方值的平均数就是 ASD。ASD 越小，说明两份数据中对应区间的增量越接近。ASD 较大时，模型可能存在过拟合。\n\n下面只检查标签变换模型。`overall` 在每份数据中将两组顾客合并排序，`by_group` 则在干预组和对照组内分别排序。",
+    "28": "## 比较 Qini 曲线\n\n从预测增量最高的顾客开始，沿横轴向右逐步增加入选人数。纵轴是两组到店率之差乘以入选顾客中的干预组人数，表示按干预组规模估计的额外到店人数。入选人数相同时，曲线越高，估计的额外到店人数越多。",
+    "29": "### 把两个模型画在同一张图上\n\n根据图例找到标签变换法和双模型法的曲线。图例中的 AUC 是归一化 Qini 系数，用来衡量整份名单的排序效果。对于固定预算，还要看对应人数处哪条曲线更高。选中所有顾客时，两条曲线的终点相同。",
+    "31": "### 加入随机排序和理想排序两条参考线\n\n随机基准线表示随机选择顾客时的预期结果。理想曲线根据已观测到的到店记录和干预标记构造，用于计算归一化 Qini 系数。两个模型使用同一批验证顾客，因此两条参考线各画一次就够了。\n\n理想曲线使纵轴范围变大，两个模型的曲线看起来靠得很近。要比较具体预算下的差距，可以回看上一张图，也可以直接比较相同 k 下的 uplift@k。\n\n### 联系范围从 10% 扩大到 30%，该换模型吗？\n\n先在同一份验证集上比较两档预算下的到店率之差。\n\n| 联系范围 | 标签变换法 | 双模型法 |\n| --- | ---: | ---: |\n| 前 10% | 15.01 个百分点 | 1.61 个百分点 |\n| 前 30% | 4.73 个百分点 | 1.38 个百分点 |\n\n如果只看 `uplift@k`，在这两档预算下都应选标签变换法。联系范围扩大后，入选顾客中的平均增量变小了。要决定是否值得再联系两成顾客，还得把预计新增到店带来的收益与多发消息的成本放在一起比较。"
+  },
+  "replace": {
+    "Install the packages for this notebook.": "安装本例所需的包。",
+    "Dataset type: ": "数据集类型：",
+    "Dataset features shape: ": "特征表的形状：",
+    "Dataset target shape: ": "目标变量的形状：",
+    "Dataset treatment shape: ": "干预标记的形状：",
+    "Train shape: ": "训练集的形状：",
+    "Validation shape: ": "验证集的形状：",
+    "Each row in dataset.data describes one customer. dataset.target and dataset.treatment follow the same row order.": "dataset.data 的每一行对应一位顾客，dataset.target 和 dataset.treatment 按相同顺序排列。",
+    "Use 1 for the treatment group and 0 for the control group.": "干预组记为 1，对照组记为 0。",
+    "Use the existing “unknown” label for missing gender values so CatBoost can use them.": "用已有的“未知”类别填补缺失的性别值，供 CatBoost 使用。",
+    "Dependence of uplift@k on k": "不同覆盖比例下的 uplift@k",
+    "The value of k": "顾客覆盖比例 k",
+    "The value of uplift@k": "到店率增量 uplift@k",
+    "average squared deviation by overall strategy for the ClassTransformation model: ": "标签变换法的平均平方偏差（整体排序）：",
+    "average squared deviation by group strategy for the ClassTransformation model: ": "标签变换法的平均平方偏差（分组排序）：",
+    "Transform model": "标签变换法",
+    "Two models": "双模型法",
+    "Both models share the same random and perfect curves.": "两个模型使用同一条随机排序线和同一条理想排序曲线。"
+  },
+  "alt": [
+    "标签变换法的 uplift@k 曲线。横轴表示入选比例，纵轴表示入选顾客中干预组和对照组的到店率之差。",
+    "双模型法的 uplift@k 曲线。入选比例较小时波动较大，接近全体顾客时趋近于验证集整体的到店率之差。",
+    "两个模型在 Lenta 验证集上的 Qini 曲线。相同入选人数下的纵向距离表示额外到店人数估计值之差，两条曲线终点相同。",
+    "在两个模型的 Qini 曲线之外加入随机基准线和理想参考曲线。理想曲线明显高于两个模型的曲线。"
+  ],
+  "plots": {
+    "setup": 21,
+    "cells": [
+      30,
+      32
+    ],
+    "labels": {
+      "Number targeted": "选中的顾客人数",
+      "Number of incremental outcome": "预计新增到店人数",
+      "Random": "随机排序",
+      "Perfect": "理想排序"
+    }
+  }
+}
