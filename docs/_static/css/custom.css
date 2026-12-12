@@ -134,3 +134,52 @@ html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
     outline: 3px solid #ffda70;
     outline-offset: 2px;
 }
+
+.translation-feedback {
+    box-sizing: border-box;
+    max-width: 272px;
+    margin: 1rem 14px 1.5rem;
+    padding: .9rem 1rem;
+    border: 1px solid #585858;
+    border-radius: .6rem;
+    background: #403f40;
+    color: #eee;
+}
+
+.translation-feedback strong {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    color: #fff;
+    font-size: .96rem;
+}
+
+.translation-feedback svg {
+    color: #9bd8ff;
+    flex-shrink: 0;
+}
+
+.translation-feedback p {
+    margin: .5rem 0 0;
+    font-size: .875rem;
+    line-height: 1.65;
+}
+
+.translation-feedback a,
+.translation-feedback a:visited {
+    display: inline-block;
+    padding: .6rem 0 .25rem;
+    color: #9bd8ff;
+    font-weight: bold;
+    font-size: .9rem;
+}
+
+.translation-feedback a:hover,
+.translation-feedback a:focus-visible {
+    text-decoration: underline;
+}
+
+.translation-feedback a:focus-visible {
+    outline: 2px solid #9bd8ff;
+    outline-offset: 2px;
+}

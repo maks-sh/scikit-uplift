@@ -165,6 +165,14 @@ def check_language_switcher(sites, translated):
         for path in folder.rglob("*.html"):
             filename = path.relative_to(folder).as_posix()
             html = read_html(path)
+            cards = html.select(".translation-feedback")
+            if locale == "zh-cn":
+                card, = cards
+                assert card.find_parent(class_="wy-side-scroll") and "LLM" in card.text
+                link, = card.select("a[href]")
+                assert link["href"] == "https://github.com/maks-sh/scikit-uplift/issues/290", filename
+            else:
+                assert not cards, filename
             switch, = html.select(".wy-side-nav-search .doc-languages")
             assert switch.get_text(" ", strip=True) == "English 简体中文", filename
             current = html.html["lang"].lower()
