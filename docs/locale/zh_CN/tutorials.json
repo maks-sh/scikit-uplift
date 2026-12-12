@@ -1,0 +1,14 @@
+{
+  "retailhero-uplift-models": {
+    "file": "RetailHero_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "用 X5 RetailHero 数据比较五种增量模型",
+    "description": "如果预算只够给三成顾客发短信，该选哪些人？用 X5 RetailHero 的短信实验数据训练五种增量模型，比较各自选出的人群中的购买率增量。"
+  },
+  "scikit-learn-uplift-pipeline": {
+    "file": "pipeline_usage_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "用 scikit-learn 流水线训练增量模型",
+    "description": "用 Hillstrom 邮件实验的数据，把类别编码和标签变换模型放进同一条 scikit-learn 流水线，再用 uplift@30% 估计发邮件能让排名前 30% 的顾客的网站访问率提高多少。"
+  }
+}

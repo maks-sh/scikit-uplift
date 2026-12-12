@@ -41,9 +41,44 @@ English originals and the current message templates.
     python docs/tests/check_zh_cn.py docs/_build/html docs/_build/zh_CN/html docs/_build/gettext
 
 Open ``docs/_build/zh_CN/html/index.html``. The Chinese edition covers installation,
-Quick Start, the User Guide and the RetailHero model comparison. Links to the
-API and other notebooks open the original language. Local builds use the
-public English ``latest`` site for these links.
+Quick Start, the User Guide and the tutorials in ``docs/locale/zh_CN/tutorials.json``.
+Local builds use the public English ``latest`` site for API links.
+
+Chinese tutorials
+~~~~~~~~~~~~~~~~~
+
+The registry maps each reviewed tutorial's existing page name to its Chinese
+download, section, title and description. Sphinx selects the pages before it
+reads or indexes them and generates the catalog from this same list. No
+training data or model packages are needed to render the saved results.
+
+For each new translation, start from the corresponding English notebook.
+Use its filename without the extension as the key for the JSON in
+``notebooks/zh_CN/``. Bind Markdown by zero-based cell position and check
+the entire ordered source fingerprint, including original IDs. Limit code
+replacements to comments and presentation. List image descriptions in
+display order. For example, from the repository root with Python 3.11 and
+``nbformat`` installed, run
+
+.. code-block:: bash
+
+    script=notebooks/zh_CN/generate.py
+    name=pipeline_usage_EN
+    python "$script" "$name" --fingerprint
+    python "$script" "$name" --prepare /tmp/pipeline.ipynb
+    # Run All in a fresh Jupyter kernel, then save the executed notebook.
+    python "$script" "$name" --record /tmp/pipeline.ipynb
+    python "$script" "$name" --check
+
+Compare the original and Chinese runs in separate kernels with the same
+dependencies, data and random seeds. Check the splits, scores, graphs,
+Chinese glyphs and numbers in the text before adding the registry entry.
+Commit the translation JSON, registry entry and generated notebook together.
+For a prose-only correction, omit the flag to reuse verified results.
+Review any source changes before updating the fingerprint and execute a new
+draft for changes to code or plot labels. Use a clean HTML build when removing
+pages. Pass ``--complete`` to ``check_zh_cn.py`` above to require coverage of
+every distinct lesson in the original catalog.
 
 RetailHero tutorial
 ~~~~~~~~~~~~~~~~~~~
@@ -51,9 +86,6 @@ RetailHero tutorial
 Edit the Markdown sections in ``notebooks/zh_CN/retailhero.md``. Keep their
 original cell IDs. Run ``python notebooks/zh_CN/retailhero.py`` to refresh
 ``notebooks/RetailHero_ZH.ipynb`` with the saved results. Commit both files.
-Sphinx reads the reviewed catalog and link from ``locale/zh_CN/*.in`` and
-``locale/zh_CN/tutorials/*.in`` at the original docnames in ``CHINESE_TUTORIALS``.
-The build needs neither CatBoost nor the X5 data.
 
 The English notebook supplies the code. The generator checks a digest of the
 ordered cell types, source and Colab IDs, including cells with no ID. If it

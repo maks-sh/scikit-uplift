@@ -8,7 +8,9 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
-    {%- if pagename == 'tutorials/uplift-model-shap-values' %}
+    {%- if tutorial_description is defined %}
+    <meta name="description" content="{{ tutorial_description|e }}" />
+    {%- elif pagename == 'tutorials/uplift-model-shap-values' %}
     <meta name="description" content="Explain a customer's predicted uplift with a SHAP waterfall plot, compare treatment and control contributions in a T-learner, and rank features across four uplift models." />
     {%- elif pagename == 'tutorials/uplift-model-shap-values-ru' %}
     <meta name="description" content="Разберите прогноз аплифт-модели на данных Hillstrom. Посчитайте вклады признаков с SHAP и сравните прогнозы четырёх моделей." />

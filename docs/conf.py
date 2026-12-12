@@ -128,7 +128,7 @@ def record_notebook_dependencies(app, doctree):
     if "nbsphinx-link-target" not in app.env.metadata[app.env.docname]:
         return
     # The tutorial catalog sets the labels in each notebook's sidebar.
-    app.env.note_dependency("locale/zh_CN/tutorials.rst.in" if app.config.language == "zh_CN" else "tutorials.rst")
+    app.env.note_dependency("tutorials.rst")
     for _, asset in notebook_images(doctree):
         app.env.note_dependency(asset)
     # Sphinx 5 reuses docutils settings across .nblink files. Once Sphinx has
@@ -201,6 +201,9 @@ def set_notebook_image_alt(app, doctree):
 def set_tutorial_language(app, pagename, templatename, context, doctree):
     if not pagename.startswith("tutorials/"):
         return
+    if pagename in app.config.chinese_tutorials:
+        context["tutorial_description"] = app.config.chinese_tutorials[pagename]["description"]
+        return
     english = pagename.removesuffix("-ru")
     russian = english + "-ru"
     if not {english, russian} <= app.env.found_docs:
@@ -245,18 +248,40 @@ CHINESE_PAGES = [
     'user_guide/metrics/index',
 ]
 
-# Keep the published docnames. Only reviewed notebooks belong to this tree.
-CHINESE_TUTORIALS = {
-    'tutorials': 'tutorials.rst',
-    'tutorials/retailhero-uplift-models': 'tutorials/retailhero-uplift-models.nblink',
-}
+# Keep the original docnames but expose only reviewed Chinese downloads.
+TUTORIAL_REGISTRY = 'locale/zh_CN/tutorials.json'
+
+
+def load_chinese_tutorials(app):
+    items = json.loads(Path(app.srcdir, TUTORIAL_REGISTRY).read_text(encoding='utf-8'))
+    result = {}
+    for slug, item in items.items():
+        name = 'tutorials/' + slug
+        target = item['file']
+        link = Path(app.srcdir, name + '.nblink')
+        if slug.endswith('-ru') or Path(slug).name != slug or not link.is_file():
+            raise ConfigError(f'Invalid Chinese tutorial: {name}')
+        source = json.loads(link.read_text(encoding='utf-8'))['path']
+        if (target != Path(source).stem.removesuffix('_EN') + '_ZH.ipynb'
+                or not Path(app.srcdir, '..', 'notebooks', target).is_file()):
+            raise ConfigError(f'Invalid Chinese tutorial: {name} -> {target}')
+        result[name] = item
+    return result
 
 
 def read_chinese_tutorial(app, docname, source):
-    if docname in CHINESE_TUTORIALS:
-        path = 'locale/zh_CN/' + CHINESE_TUTORIALS[docname] + '.in'
-        app.env.note_dependency(path)
-        source[0] = Path(app.srcdir, path).read_text(encoding='utf-8')
+    lessons = app.config.chinese_tutorials
+    if docname == 'tutorials':
+        lines = ['实战教程', '========', '',
+                 '每篇教程都附有完整的代码和运行结果。下载中文笔记本后，可以在 Jupyter 中运行。', '']
+        sections = {}
+        for name, item in lessons.items():
+            sections.setdefault(item['section'], []).append(f"   {item['title']} <{name}>")
+        for section, links in sections.items():
+            lines.extend(['.. toctree::', f'   :caption: {section}', '   :maxdepth: 1', '', *links, ''])
+        source[0] = '\n'.join(lines)
+    elif docname in lessons:
+        source[0] = json.dumps({'path': '../../notebooks/' + lessons[docname]['file']})
 
 
 class TranslatedTocTree(TocTree):
@@ -329,6 +354,7 @@ def prepare_chinese_page(app, doctree):
     # Sphinx tracks each page's own catalog but not these shared inputs.
     app.env.note_dependency('locale/zh_CN/LC_MESSAGES/sphinx.po')
     app.env.note_dependency('locale/zh_CN/search.txt')
+    app.env.note_dependency(TUTORIAL_REGISTRY)
     # Sphinx 5 ignores explicit .. title:: directives in gettext catalogs.
     # Set it before the title collector populates both HTML and search results.
     if app.env.docname == 'user_guide/datasets/index':
@@ -349,7 +375,9 @@ def configure_chinese_docs(app, config):
         raise ConfigError('Use -D language=zh_CN for the Sphinx translation catalogs.')
     if config.language == 'zh_CN':
         config.include_patterns = [page + '.rst' for page in CHINESE_PAGES]
-        config.include_patterns.extend(CHINESE_TUTORIALS.values())
+        config.chinese_tutorials = load_chinese_tutorials(app)
+        config.include_patterns.append('tutorials.rst')
+        config.include_patterns.extend(name + '.nblink' for name in config.chinese_tutorials)
         config.nbsphinx_epilog = ''
         config.nbsphinx_prolog = """
 {% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
@@ -373,6 +401,7 @@ def configure_chinese_docs(app, config):
 
 def setup(app):
     app.add_config_value("notebook_revision", "master", "html")
+    app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
