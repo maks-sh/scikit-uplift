@@ -148,6 +148,21 @@ def test_pandas_rows_must_be_aligned(holdout, name):
         evaluate_policy(**holdout)
 
 
+def test_aligned_multiindex_with_missing_level_values(holdout):
+    def index(first, missing=None):
+        return pd.MultiIndex.from_arrays([[first, missing, 3, 4, 5, 6], list("abcdef")])
+
+    # Construct the two indices separately so missing entries need not share an object.
+    holdout["y_true"] = pd.Series(holdout["y_true"], index=index(2**53 + 1))
+    holdout["treatment"] = pd.Series(holdout["treatment"], index=index(2**53 + 1))
+    assert evaluate_policy(**holdout).gain == pytest.approx(1 / 3)
+
+    for wrong in (index(2**53 + 1, 2), index(float(2**53))):
+        holdout["treatment"].index = wrong
+        with pytest.raises(ValueError, match="indices"):
+            evaluate_policy(**holdout)
+
+
 def test_missing_outcomes_and_ambiguous_columns(holdout):
     levels = np.ones((6, 3))
     for labels in (None, ["A", "A", "C"], ["A", "B", "other"]):
@@ -174,3 +189,75 @@ def test_dr_uses_each_customers_predictions_and_assignment_probability():
                              propensity=probabilities, outcome_predictions=predictions)
     assert result.value == pytest.approx((.8 + .2 / .25 + .3 + .1) / 3)
     assert result.control_value == pytest.approx((.5 + .7 - .7 / .5 + .1) / 3)
+
+
+def test_bootstrap_pairs_the_two_rules_on_each_draw():
+    # IPS contributions are [2, 0] for A and [0, 2] for control. Seed 5
+    # samples (1, 0), (1, 1), (0, 0), (0, 1), the four possible pairs.
+    data = dict(y_true=[1, 1], treatment=["A", "C"], policy=["A", "A"],
+                control="C", propensity={"A": .5, "C": .5})
+    plain = evaluate_policy(**data)
+    boot = evaluate_policy(**data, n_bootstrap=4, confidence_level=.5, random_state=5)
+    assert "gain_interval" not in plain
+    assert all(boot[key] == value for key, value in plain.items())
+    assert boot.value_interval == boot.control_value_interval == (.75, 1.25)
+    # The paired gains are [0, -2, 2, 0]. Subtracting the two lower or
+    # the two upper value quantiles would incorrectly give zero.
+    assert boot.gain_interval == (-.5, .5)
+
+
+def test_dr_bootstrap_matches_resampling_complete_holdout_rows():
+    index = [51, 9, 21, 3]
+    treatment = pd.Series(list("ACAC"), index=index)
+    y = pd.Series([1, 0, 0, 1], index=index)
+    policy = pd.Series(list("AAAC"), index=index)
+    p = pd.DataFrame({"A": [.25, .5, .75, .5], "C": [.75, .5, .25, .5]}, index=index)
+    levels = pd.DataFrame({"C": [.3, .2, .1, .6], "A": [.8, .7, .6, .5]}, index=index)
+    args = dict(control="C", propensity=p, outcome_predictions=levels,
+                n_bootstrap=100, random_state=11)
+    result = evaluate_policy(y, treatment, policy, **args)
+    assert result == evaluate_policy(y, treatment, policy, **args)
+    # Recompute both DR scores from the original rows on each draw.
+    def dr(row, action):
+        prediction = levels.loc[row, action]
+        if treatment[row] == action:
+            prediction += (y[row] - prediction) / p.loc[row, action]
+        return prediction
+
+    samples = []
+    for draw in np.random.RandomState(11).choice(index, size=(100, 4)):
+        value = np.mean([dr(i, policy[i]) for i in draw])
+        control = np.mean([dr(i, "C") for i in draw])
+        samples.append([value, control, value - control])
+    expected = np.quantile(samples, [.025, .975], axis=0).T
+    np.testing.assert_allclose(
+        [result.value_interval, result.control_value_interval, result.gain_interval], expected
+    )
+
+
+def test_bootstrap_distinguishes_constant_gain_missing_matches_and_missing_support():
+    options = dict(control="C", propensity={"A": .5, "C": .5}, n_bootstrap=20, random_state=1)
+    same = evaluate_policy([1, 0], list("CA"), list("CC"), **options)
+    assert same.gain_interval == (0., 0.)
+    assert same.value_interval == same.control_value_interval == (0., 2.)
+    zeros = evaluate_policy([0, 0], list("CA"), list("AA"), **options)
+    assert zeros.value_interval == zeros.gain_interval == (0., 0.)
+    with pytest.warns(UserWarning, match="No assignments match"):
+        missing = evaluate_policy([1, 0], list("CC"), list("AA"), **options)
+    assert np.isnan(missing.value_interval).all() and np.isnan(missing.gain_interval).all()
+    assert np.isfinite(missing.control_value_interval).all()
+    with pytest.warns(UserWarning, match="where the policies differ"):
+        partial = evaluate_policy([1, 0], list("CA"), list("CA"), **options)
+    assert np.isnan(partial.gain_interval).all()
+    with pytest.raises(ValueError, match="positive probability"):
+        evaluate_policy([1, 0], list("CC"), list("AA"), control="C",
+                        propensity={"A": 0, "C": 1}, n_bootstrap=20)
+
+
+@pytest.mark.parametrize("changes", [
+    {"n_bootstrap": 0}, {"n_bootstrap": 1}, {"n_bootstrap": 2.5},
+    {"confidence_level": 0}, {"confidence_level": 1}, {"confidence_level": np.nan},
+])
+def test_invalid_bootstrap_parameters(holdout, changes):
+    with pytest.raises(ValueError):
+        evaluate_policy(**holdout, **{"n_bootstrap": 4, **changes})

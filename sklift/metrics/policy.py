@@ -4,7 +4,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.utils import Bunch
+from sklearn.utils import Bunch, check_random_state
 from sklearn.utils.validation import check_consistent_length
 
 from ..utils._validation import _check_indices, _check_labels
@@ -142,14 +142,39 @@ def _policy_scores(y_true, treatment, propensity, outcome_predictions, outcome_l
     return logged, columns, scores
 
 
+def _bootstrap_intervals(scores, baseline, n_bootstrap, confidence_level, random_state):
+    """Draw the same customers for both fixed rules, one replicate at a time."""
+    if not isinstance(n_bootstrap, (int, np.integer)) or n_bootstrap < 2:
+        raise ValueError("n_bootstrap must be an integer of at least two.")
+    level = float(_numeric(confidence_level, 'confidence_level', 0))
+    if not 0 < level < 1:
+        raise ValueError("confidence_level must be between 0 and 1.")
+    rng = check_random_state(random_state)
+    # Each score already includes the row's outcome, assignment, propensity
+    # and, for DR, the prediction for the corresponding action.
+    difference = scores - baseline
+    draws = np.empty((n_bootstrap, 3))
+    for i in range(n_bootstrap):
+        rows = rng.randint(len(scores), size=len(scores))
+        draws[i] = scores[rows].mean(), baseline[rows].mean(), difference[rows].mean()
+    tail = (1 - level) / 2
+    return np.quantile(draws, [tail, 1 - tail], axis=0).T
+
+
 def evaluate_policy(y_true, treatment, policy, *, control, propensity,
-                    outcome_predictions=None, outcome_labels=None):
+                    outcome_predictions=None, outcome_labels=None, n_bootstrap=None,
+                    confidence_level=.95, random_state=None):
     """Estimate a fixed policy's mean outcome and gain over always choosing control.
 
     Use a randomized holdout. Freeze the policy and any outcome model before
     inspecting its outcomes. Inverse propensity scoring (IPS) averages over
     all rows. Supplying outcome predictions gives the doubly robust (DR)
     estimate, which uses IPS to correct the predicted mean.
+
+    Optional percentile intervals resample independent holdout rows with
+    replacement. Each draw uses the same rows for the policy and control.
+    The intervals condition on the fitted models and rule. They exclude
+    uncertainty from training, tuning or choosing a cutoff on this sample.
 
     Args:
         y_true (1D array-like): Observed outcomes, one per sample.
@@ -167,12 +192,23 @@ def evaluate_policy(y_true, treatment, policy, *, control, propensity,
             as ``y_true``, e.g. visit probabilities for a binary visit indicator.
         outcome_labels (1D array-like, optional): Prediction column labels, e.g.
             the learner's ``outcome_labels_``. Defaults to the DataFrame columns.
+        n_bootstrap (int, optional): Number of bootstrap draws, at least two.
+            By default only point estimates and counts are returned.
+        confidence_level (float): Two-sided interval level between 0 and 1.
+            Defaults to 0.95.
+        random_state (int or RandomState, optional): Seed or random state
+            for the bootstrap draws.
 
     Returns:
         sklearn.utils.Bunch: ``value`` and ``control_value`` estimate mean outcomes
         per sample. ``gain`` estimates their difference in the same units.
         ``n_matches`` and ``n_control`` count assignments matching the policy and
         control respectively, including rows with zero outcome.
+        With bootstrapping, ``value_interval``, ``control_value_interval``
+        and ``gain_interval`` are (lower, upper) pairs. A value interval is
+        undefined (NaN) without matches for that rule. The gain interval
+        needs matches for both rules where they differ. Identical rules
+        always have zero gain.
 
     Raises:
         ValueError: If the inputs are inconsistent or assignment probabilities
@@ -202,21 +238,31 @@ def evaluate_policy(y_true, treatment, policy, *, control, propensity,
     def count_matches(action, name):
         match = logged == action
         count = int(match.sum())
+        has_evidence = not changed.any() or match[changed].any()
         if not count:
             warnings.warn(f"No assignments match {name} on this holdout.", UserWarning, stacklevel=3)
-        elif changed.any() and not match[changed].any():
+        elif not has_evidence:
             warnings.warn(f"No assignments match {name} where the policies differ.",
                           UserWarning, stacklevel=3)
-        return count
+        return count, has_evidence
 
     with np.errstate(over='raise', invalid='raise'):
         try:
             scores = score(rows, selected)
             baseline = score(rows, reference)
-            n_matches = count_matches(selected, 'the policy')
-            n_control = count_matches(reference, 'control')
-            return Bunch(value=float(scores.mean()), control_value=float(baseline.mean()),
-                         gain=float((scores - baseline).mean()),
-                         n_matches=n_matches, n_control=n_control)
+            n_matches, policy_evidence = count_matches(selected, 'the policy')
+            n_control, control_evidence = count_matches(reference, 'control')
+            result = Bunch(value=float(scores.mean()), control_value=float(baseline.mean()),
+                           gain=float((scores - baseline).mean()),
+                           n_matches=n_matches, n_control=n_control)
+            if n_bootstrap is not None:
+                value, control_value, gain = _bootstrap_intervals(
+                    scores, baseline, n_bootstrap, confidence_level, random_state
+                )
+                missing = (np.nan, np.nan)
+                result.value_interval = tuple(value) if n_matches else missing
+                result.control_value_interval = tuple(control_value) if n_control else missing
+                result.gain_interval = tuple(gain) if policy_evidence and control_evidence else missing
+            return result
         except FloatingPointError as exc:
             raise ValueError("Non-finite score. Check outcomes and assignment probabilities.") from exc
