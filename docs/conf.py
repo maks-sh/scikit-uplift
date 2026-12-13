@@ -359,6 +359,7 @@ CHINESE_PAGES = [
     'user_guide/models/transformed_outcome',
     'user_guide/models/two_models',
     'user_guide/metrics/index',
+    'user_guide/policies/index',
     'user_guide/metrics/policy',
     'user_guide/metrics/budget',
     'user_guide/metrics/validation',

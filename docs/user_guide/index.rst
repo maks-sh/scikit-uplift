@@ -24,9 +24,7 @@ This guide is going to shed some light on the essentials of causal inference est
    Datasets <./datasets/index>
    ./models/index
    ./metrics/index
-   ./metrics/policy
-   ./metrics/budget
-   ./metrics/validation
+   ./policies/index
 
 Credits
 --------

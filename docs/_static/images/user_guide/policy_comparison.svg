@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="130" viewBox="0 0 680 130"
+     font-family="Arial, Helvetica, sans-serif" font-weight="bold" text-anchor="middle">
+  <rect width="680" height="130" fill="white"/>
+  <g fill="#036c73">
+    <rect x="6" y="9" width="267" height="48" rx="3"/>
+    <rect x="6" y="73" width="480" height="48" rx="3"/>
+  </g>
+  <rect x="273" y="9" width="213" height="48" rx="3" fill="#415b8b"/>
+  <g fill="white" font-size="22">
+    <text x="139" y="41">A · 10,669</text>
+    <text x="380" y="41">B · 8,531</text>
+    <text x="246" y="105">A · 19,200</text>
+  </g>
+  <path d="M505 33h36m-9 -9 9 9-9 9M505 97h36m-9 -9 9 9-9 9"
+        stroke="#647888" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+  <g fill="#233645" font-size="27">
+    <text x="611" y="42">18.36%</text>
+    <text x="611" y="106">18.52%</text>
+  </g>
+</svg>
