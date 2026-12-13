@@ -36,6 +36,23 @@ def _columns(values, labels, name):
     return labels
 
 
+def _check_uplift(uplift, treatment_labels, control, available):
+    _check_indices(uplift, available)
+    effects = _numeric(uplift, 'uplift', 2)
+    labels = _columns(uplift, treatment_labels, 'uplift')
+    actions = _check_labels([control, *labels], 'control and treatment labels')
+    if actions[0] in set(labels):
+        raise ValueError("control must be distinct from treatment labels.")
+    if available is not None:
+        mask = np.asarray(available)
+        if (mask.shape != effects.shape or np.ma.is_masked(available)
+                or pd.api.types.infer_dtype(mask.ravel(), skipna=False) != 'boolean'):
+            raise ValueError("available must be a boolean mask with the same shape as uplift.")
+        _columns(available, labels, 'available')
+        effects = np.where(mask.astype(bool), effects, 0.)
+    return effects, actions
+
+
 def recommend_treatment(uplift, treatment_labels=None, *, control, available=None):
     """Choose the available treatment with the largest positive uplift per row.
 
@@ -58,22 +75,9 @@ def recommend_treatment(uplift, treatment_labels=None, *, control, available=Non
     Raises:
         ValueError: If labels, effects or the availability mask are invalid.
     """
-    _check_indices(uplift, available)
-    effects = _numeric(uplift, 'uplift', 2)
-    labels = _columns(uplift, treatment_labels, 'uplift')
-    actions = _check_labels([control, *labels], 'control and treatment labels')
-    if actions[0] in set(labels):
-        raise ValueError("control must be distinct from treatment labels.")
-    if available is not None:
-        mask = np.asarray(available)
-        if (mask.shape != effects.shape or np.ma.is_masked(available)
-                or pd.api.types.infer_dtype(mask.ravel(), skipna=False) != 'boolean'):
-            raise ValueError("available must be a boolean mask with the same shape as uplift.")
-        _columns(available, labels, 'available')
-        effects = np.where(mask.astype(bool), effects, 0.)
-
+    effects, actions = _check_uplift(uplift, treatment_labels, control, available)
     # Sort before argmax so permuting the columns cannot change a tied choice.
-    order = np.argsort(labels)
+    order = np.argsort(actions[1:])
     best = order[effects[:, order].argmax(axis=1)]
     positive = effects[np.arange(len(best)), best] > 0
     return actions[np.where(positive, best + 1, 0)]
@@ -99,6 +103,43 @@ def _assignment_probabilities(propensity, n):
     if np.any((probabilities == 1).any(axis=1) & ((probabilities > 0).sum(axis=1) > 1)):
         raise ValueError("An action with probability one must be the only possible action.")
     return probabilities, {label: j for j, label in enumerate(labels)}
+
+
+def _policy_scores(y_true, treatment, propensity, outcome_predictions, outcome_labels):
+    """Prepare IPS or DR contributions for any subset of row/action pairs."""
+    y = _numeric(y_true, 'y_true', 1)
+    actual = _check_labels(treatment, 'treatment')
+    check_consistent_length(y, actual)
+    p, columns = _assignment_probabilities(propensity, len(y))
+    try:
+        logged = np.array([columns[a] for a in actual])
+    except KeyError as exc:
+        raise ValueError(f"Missing propensity for action {exc}.") from exc
+    if (p[np.arange(len(y)), logged] == 0).any():
+        raise ValueError("An observed assignment has zero probability.")
+
+    predictions = None
+    if outcome_predictions is not None:
+        predictions = _numeric(outcome_predictions, 'outcome_predictions', 2)
+        labels = _columns(outcome_predictions, outcome_labels, 'outcome_predictions')
+        check_consistent_length(y, predictions)
+        if set(labels) != set(columns):
+            raise ValueError("Prediction labels must match the actions in propensity.")
+        order = {label: j for j, label in enumerate(labels)}
+        predictions = predictions[:, [order[label] for label in columns]]
+    elif outcome_labels is not None:
+        raise ValueError("outcome_labels requires outcome_predictions.")
+
+    def scores(rows, actions):
+        probability = p[rows, actions]
+        if (probability == 0).any():
+            raise ValueError("Both policy and control need positive probability on every row.")
+        match = logged[rows] == actions
+        values = np.zeros(len(rows)) if predictions is None else predictions[rows, actions]
+        values[match] += (y[rows[match]] - values[match]) / probability[match]
+        return values
+
+    return logged, columns, scores
 
 
 def evaluate_policy(y_true, treatment, policy, *, control, propensity,
@@ -143,40 +184,22 @@ def evaluate_policy(y_true, treatment, policy, *, control, propensity,
             is zero and DR relies entirely on predictions for that rule.
     """
     _check_indices(y_true, treatment, policy, propensity, outcome_predictions)
-    y = _numeric(y_true, 'y_true', 1)
-    actual = _check_labels(treatment, 'treatment')
     chosen = _check_labels(policy, 'policy')
     control = _check_labels([control], 'control')[0]
-    check_consistent_length(y, actual, chosen)
-    p, columns = _assignment_probabilities(propensity, len(y))
-    rows = np.arange(len(y))
+    check_consistent_length(y_true, chosen)
+    logged, columns, score = _policy_scores(
+        y_true, treatment, propensity, outcome_predictions, outcome_labels
+    )
+    rows = np.arange(len(logged))
     try:
-        logged = np.array([columns[a] for a in actual])
         selected = np.array([columns[a] for a in chosen])
         reference = columns[control]
     except KeyError as exc:
         raise ValueError(f"Missing propensity for action {exc}.") from exc
 
-    if (p[rows, logged] == 0).any():
-        raise ValueError("An observed assignment has zero probability.")
-    if (p[rows, selected] == 0).any() or (p[:, reference] == 0).any():
-        raise ValueError("Both policy and control need positive probability on every row.")
-
-    predictions = None
-    if outcome_predictions is not None:
-        predictions = _numeric(outcome_predictions, 'outcome_predictions', 2)
-        labels = _columns(outcome_predictions, outcome_labels, 'outcome_predictions')
-        check_consistent_length(y, predictions)
-        if set(labels) != set(columns):
-            raise ValueError("Prediction labels must match the actions in propensity.")
-        order = {label: j for j, label in enumerate(labels)}
-        predictions = predictions[:, [order[label] for label in columns]]
-    elif outcome_labels is not None:
-        raise ValueError("outcome_labels requires outcome_predictions.")
-
     changed = selected != reference
 
-    def contributions(action, name):
+    def count_matches(action, name):
         match = logged == action
         count = int(match.sum())
         if not count:
@@ -184,16 +207,14 @@ def evaluate_policy(y_true, treatment, policy, *, control, propensity,
         elif changed.any() and not match[changed].any():
             warnings.warn(f"No assignments match {name} where the policies differ.",
                           UserWarning, stacklevel=3)
-        # On a match the prediction for the chosen action is also the one
-        # for the observed action. Other rows have no residual correction.
-        scores = np.zeros_like(y) if predictions is None else predictions[rows, action].copy()
-        scores[match] += (y[match] - scores[match]) / p[rows[match], logged[match]]
-        return scores, count
+        return count
 
     with np.errstate(over='raise', invalid='raise'):
         try:
-            scores, n_matches = contributions(selected, 'the policy')
-            baseline, n_control = contributions(reference, 'control')
+            scores = score(rows, selected)
+            baseline = score(rows, reference)
+            n_matches = count_matches(selected, 'the policy')
+            n_control = count_matches(reference, 'control')
             return Bunch(value=float(scores.mean()), control_value=float(baseline.mean()),
                          gain=float((scores - baseline).mean()),
                          n_matches=n_matches, n_control=n_control)
