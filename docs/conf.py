@@ -5,7 +5,7 @@ import json
 from importlib import import_module
 from shutil import copyfile
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin
 
 from docutils import nodes
 from sphinx.directives.other import TocTree
@@ -307,60 +307,7 @@ def load_chinese_tutorials(app):
     return result
 
 
-PUBLIC_DOCS = "https://www.uplift-modeling.com/"
-ENGLISH_DOCS = PUBLIC_DOCS + "en/latest/"
-
-
-def configure_editions(app, config):
-    """Only expose public language pairs explicitly verified by a maintainer."""
-    on_rtd = os.environ.get("READTHEDOCS") == "True" or bool(os.environ.get("READTHEDOCS_PROJECT"))
-    config.paired_preview = not on_rtd and (
-        not config.html_baseurl or os.environ.get("SKLIFT_PAIRED_PREVIEW") == "1"
-    )
-    version = os.environ.get("READTHEDOCS_VERSION", "")
-    verified = os.environ.get("SKLIFT_PAIRED_VERSIONS", "").split()
-    if version in verified and os.environ.get("READTHEDOCS_VERSION_TYPE") != "external":
-        config.paired_version = version
-
-
-def add_language_switcher(app, pagename, templatename, context, doctree):
-    """Link sibling builds at <language>/<version>/, including local previews."""
-    if app.builder.name != "html":
-        return
-    locale = "zh-cn" if app.config.language == "zh_CN" else "en"
-    base = urlsplit(app.config.html_baseurl).path.rstrip("/") + "/"
-    if f"/{locale}/" not in base:
-        base = f"/{locale}/latest/"
-    page = pagename.removesuffix("-ru") if pagename.startswith("tutorials/") else pagename
-    translated = (page in CHINESE_PAGES or page in ("search", "tutorials")
-                  or page in app.config.chinese_tutorials)
-    current = base + app.builder.get_target_uri(pagename)
-
-    def edition_link(lang, target):
-        if not app.config.paired_preview:
-            version = app.config.paired_version or "latest"
-            return f"{PUBLIC_DOCS}{lang}/{version}/" + app.builder.get_target_uri(target)
-        path = base.replace(f"/{locale}/", f"/{lang}/", 1) + app.builder.get_target_uri(target)
-        # Hosted error pages can be served at arbitrary depths. Other links
-        # stay relative so paired builds also work in an extracted archive.
-        if page == "404" and app.config.html_baseurl:
-            return path
-        return relative_uri(current.lstrip("/"), path.lstrip("/"))
-
-    if locale == "zh-cn":
-        context["english_references"] = {
-            "API 参考（英文）": edition_link("en", "api/index"),
-            "版本历史（英文）": edition_link("en", "changelog"),
-        }
-    if not (app.config.paired_preview or app.config.paired_version):
-        return
-
-    links = {}
-    for lang in ("en", "zh-cn"):
-        target = page if translated or lang == "en" else "index"
-        links[lang] = edition_link(lang, "index" if page == "404" else target)
-    context["language_links"] = links
-    context["chinese_home"] = not translated or page == "404"
+ENGLISH_DOCS = "https://www.uplift-modeling.com/en/latest/"
 
 
 def read_chinese_tutorial(app, docname, source):
@@ -422,12 +369,7 @@ def link_to_original(app, env, node, contnode):
 
 
 def localize_original_links(app, doctree, docname):
-    """Keep the requested version, including for existing absolute links."""
-    base = app.config.html_baseurl.rstrip('/') + '/'
-    if app.config.paired_preview and '/zh-cn/' in base:
-        english = base.replace('/zh-cn/', '/en/', 1)
-    else:
-        english = PUBLIC_DOCS + 'en/' + (app.config.paired_version or 'latest') + '/'
+    """Label references to the original English and Russian pages."""
     for link in doctree.findall(nodes.reference):
         uri = link.get('refuri', '')
         if uri.startswith(ENGLISH_DOCS) and link.astext() != uri:
@@ -445,7 +387,7 @@ def localize_original_links(app, doctree, docname):
                 # A partial catalog must not send readers to an unreviewed notebook.
                 link.replace_self(nodes.Text(link.astext()))
                 continue
-        link['refuri'] = urljoin(english, page)
+        link['refuri'] = urljoin(ENGLISH_DOCS, page)
         if '英文' not in link.astext() and '俄文' not in link.astext():
             link += nodes.Text('（俄文）' if page.endswith('-ru.html') else '（英文）')
 
@@ -501,9 +443,6 @@ def configure_chinese_docs(app, config):
 
 
 def setup(app):
-    app.add_config_value("paired_preview", False, "html")
-    app.add_config_value("paired_version", "", "html")
-    app.connect("config-inited", configure_editions)
     app.add_config_value("notebook_revision", "master", "html")
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)
@@ -512,7 +451,6 @@ def setup(app):
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("html-page-context", set_tutorial_language)
-    app.connect("html-page-context", add_language_switcher)
     app.connect("build-finished", copy_notebook_image_aliases)
     if "notfound.extension" in app.extensions:
         app.connect("doctree-resolved", resolve_404_links)

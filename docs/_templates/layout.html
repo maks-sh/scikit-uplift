@@ -46,11 +46,10 @@
       <br>
     </div>
     {{ super() }}
-    {% if english_references is defined %}
+    {% if language == 'zh-CN' %}
     <ul class="english-references">
-      {% for label, href in english_references.items() %}
-      <li class="toctree-l1"><a class="reference" href="{{ href|e }}">{{ label }}</a></li>
-      {% endfor %}
+      <li class="toctree-l1"><a class="reference" href="https://www.uplift-modeling.com/en/latest/api/index.html">API 参考（英文）</a></li>
+      <li class="toctree-l1"><a class="reference" href="https://www.uplift-modeling.com/en/latest/changelog.html">版本历史（英文）</a></li>
     </ul>
     {% endif %}
   {% endblock %}

@@ -44,18 +44,6 @@ Open ``docs/_build/zh_CN/html/index.html``. The Chinese edition covers installat
 Quick Start, the User Guide and the tutorials in ``docs/locale/zh_CN/tutorials.json``.
 Local builds use the public English ``latest`` site for API links.
 
-To try the language switcher, serve both editions under the same version.
-From the repository root, run the following commands and open
-``http://127.0.0.1:8765/zh-cn/latest/``. Pages without a Chinese translation
-link to the Chinese home page. If the preview sets a canonical URL, also
-set ``SKLIFT_PAIRED_PREVIEW=1`` for both builds. Read the Docs ignores this flag.
-
-.. code-block:: bash
-
-    python -m sphinx -W -b html docs docs/_build/site/en/latest
-    python -m sphinx -W -b html -D language=zh_CN docs docs/_build/site/zh-cn/latest
-    python -m http.server 8765 --bind 127.0.0.1 --directory docs/_build/site
-
 Chinese tutorials
 ~~~~~~~~~~~~~~~~~
 
@@ -150,22 +138,15 @@ Shared UI strings live in ``sphinx.po``. Add compound search terms to
 Hosting
 ~~~~~~~
 
-A local build sets the HTML language to ``zh-CN``. To serve
-``/zh-cn/<version>/``, a maintainer must configure a separate
-`Read the Docs translation project <https://docs.readthedocs.com/platform/stable/localization.html>`_
-for the same repository, select Simplified Chinese (``zh-cn``), match the
-parent project's ``docs-release`` branch and active versions, and link it under
-the English project's Translations settings. Enable only versions that include
-these catalogs and build settings. Check both projects' canonical URLs, version
-selector, search and 404 links on the intended domain. No English/Chinese
-``hreflang`` links are advertised before both translations are available.
+Create a separate `Read the Docs translation project <https://docs.readthedocs.com/platform/latest/localization.html>`_
+for this repository. Select Simplified Chinese (``zh-cn``), use the same
+``docs-release`` branch as the English project and link the two under
+**Translations** in the English project. Enable only versions that include
+the Chinese catalogs and build settings.
 
-The language switcher is off by default on Read the Docs. Unpaired Chinese
-builds link to the English API and release history on the main site's
-``/en/latest/``. For each version, verify the home page, a tutorial and its
-download under both ``https://www.uplift-modeling.com/en/<version>/`` and
-``https://www.uplift-modeling.com/zh-cn/<version>/``. Then set
-``SKLIFT_PAIRED_VERSIONS`` in both projects to the space-separated list of
-verified version slugs (for example, ``latest stable``). Rebuild both editions
-and test the switcher in each direction. Remove retired versions and rebuild
-before taking either edition offline.
+After publication, check **Languages** in the
+`Read the Docs flyout <https://docs.readthedocs.com/platform/latest/flyout-menu.html>`_
+on each published version. Try a shared tutorial and an English-only API page.
+Verify the destination and the link back to the Chinese home page if a
+translation is missing. Check canonical URLs, hosted search and a Chinese
+notebook download on the live domain.

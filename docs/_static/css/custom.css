@@ -97,44 +97,6 @@ html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
     margin: .25rem .5rem;
 }
 
-.wy-side-nav-search .doc-languages {
-    display: inline-flex;
-    margin: 0 auto .85rem;
-    border: 1px solid #a1cce6;
-    border-radius: .45rem;
-    font-size: .9rem;
-    line-height: 1.4;
-}
-
-.doc-languages > * {
-    min-width: 6.25rem;
-    padding: .56rem .75rem;
-    border-radius: .38rem;
-    color: #fff;
-}
-
-.doc-languages > a:visited {
-    color: #fff;
-}
-
-.doc-languages [aria-current] {
-    background: #fff;
-    color: #00548c;
-    font-weight: bold;
-}
-
-.doc-languages a:hover,
-.doc-languages a:focus-visible {
-    background: #004675;
-    color: #fff;
-    text-decoration: underline;
-}
-
-.doc-languages a:focus-visible {
-    outline: 3px solid #ffda70;
-    outline-offset: 2px;
-}
-
 .translation-feedback {
     box-sizing: border-box;
     max-width: 272px;
