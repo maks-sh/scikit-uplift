@@ -148,6 +148,21 @@ def test_pandas_rows_must_be_aligned(holdout, name):
         evaluate_policy(**holdout)
 
 
+def test_aligned_multiindex_with_missing_level_values(holdout):
+    def index(first, missing=None):
+        return pd.MultiIndex.from_arrays([[first, missing, 3, 4, 5, 6], list("abcdef")])
+
+    # Construct the two indices separately so missing entries need not share an object.
+    holdout["y_true"] = pd.Series(holdout["y_true"], index=index(2**53 + 1))
+    holdout["treatment"] = pd.Series(holdout["treatment"], index=index(2**53 + 1))
+    assert evaluate_policy(**holdout).gain == pytest.approx(1 / 3)
+
+    for wrong in (index(2**53 + 1, 2), index(float(2**53))):
+        holdout["treatment"].index = wrong
+        with pytest.raises(ValueError, match="indices"):
+            evaluate_policy(**holdout)
+
+
 def test_missing_outcomes_and_ambiguous_columns(holdout):
     levels = np.ones((6, 3))
     for labels in (None, ["A", "A", "C"], ["A", "B", "other"]):

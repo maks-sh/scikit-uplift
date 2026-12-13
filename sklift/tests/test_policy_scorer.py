@@ -151,7 +151,8 @@ def test_reject_invalid_scorer_inputs(sample):
         make_policy_scorer("gain", treatment.to_numpy(), propensity=p)
     with pytest.raises(TypeError):
         make_policy_scorer("gain", treatment, propensity=p, available=X.to_numpy())
-    for ids in ([1, 2, 2, 3], [1, 2, 3, np.nan]):
+    missing_level = pd.MultiIndex.from_arrays([[1, 2, None, 4], list("abcd")])
+    for ids in ([1, 2, 2, 3], [1, 2, 3, np.nan], missing_level):
         with pytest.raises(ValueError):
             make_policy_scorer("gain", treatment.set_axis(ids), propensity=p)
     with pytest.raises(ValueError):

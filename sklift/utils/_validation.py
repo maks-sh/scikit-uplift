@@ -4,16 +4,30 @@ import numpy as np
 import pandas as pd
 
 
+def _same_index(left, right):
+    if not left.equals(right):
+        return False
+    # Pandas can round large integer IDs when comparing them with floats.
+    if isinstance(left, pd.MultiIndex) and isinstance(right, pd.MultiIndex):
+        # equals already checked missing positions. Read nonmissing values
+        # from the levels directly so a missing code cannot promote IDs to float.
+        levels = zip(left.levels, right.levels, left.codes, right.codes)
+        for left_level, right_level, i, j in levels:
+            if left_level.dtype == right_level.dtype:
+                continue
+            left_ids = left_level.take(i[i >= 0]).astype(object)
+            right_ids = right_level.take(j[j >= 0]).astype(object)
+            if not left_ids.equals(right_ids):
+                return False
+        return True
+    return left.dtype == right.dtype or left.astype(object).equals(right.astype(object))
+
+
 def _check_indices(*arrays):
     """Require the same row order for all indexed inputs."""
-    # Compare MultiIndex tuples directly. Level-wise comparison can round IDs.
-    indices = [a.index.to_flat_index() for a in arrays if isinstance(a, (pd.Series, pd.DataFrame))]
-    for index in indices[1:]:
-        first = indices[0]
-        # Pandas can round large integer IDs when comparing with a float index.
-        if not index.equals(first) or (index.dtype != first.dtype and
-                                      not index.astype(object).equals(first.astype(object))):
-            raise ValueError("Pandas indices must match in the same order.")
+    indices = [a.index for a in arrays if isinstance(a, (pd.Series, pd.DataFrame))]
+    if any(not _same_index(indices[0], index) for index in indices[1:]):
+        raise ValueError("Pandas indices must match in the same order.")
 
 
 def _python_scalar(label):
