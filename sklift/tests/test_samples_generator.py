@@ -1,4 +1,6 @@
 """Check the public synthetic generator without requiring empirical ATE matches."""
+from fractions import Fraction
+
 import numpy as np
 import pytest
 from sklearn.linear_model import LogisticRegression
@@ -64,7 +66,7 @@ def test_assignment_is_separate_from_causal_effect():
 @pytest.mark.parametrize('kwargs', [
     {'n_samples': v} for v in (0, -1, 1.5, True)
 ] + [{'n_features': v} for v in (0, -1, 1.5, np.bool_(True))]
-  + [{'baseline': v} for v in (np.nan, np.inf, -0.1, 1.1, '0.3', True)]
+  + [{'baseline': v} for v in (np.nan, np.inf, -0.1, 1.1, '0.3', True, 10**40, 10**400)]
   + [{'effect_range': v} for v in (None, (), (0.,), (0., 0.1, 0.2), (0.2, 0.1),
                                    (-0.4, 0.1), (0., 0.8), (0., np.inf), ('0', 0.1))]
   + [{'treatment_probability': v} for v in (0, 1, np.nan, -0.1, True)]
@@ -82,3 +84,27 @@ def test_single_row_and_public_consumers():
     prediction = model.predict(X_test)
     assert prediction.shape == (2000,)
     assert np.isfinite(qini_auc_score(y_test, prediction, t_test))
+
+
+def test_decimal_endpoint_at_one():
+    X, _, _, cate = make_uplift_classification(
+        baseline=0.8, effect_range=(0, 0.2), random_state=42, return_cate=True)
+    np.testing.assert_array_equal(cate, 0.2 * X[:, 0])
+    with pytest.raises(ValueError):
+        make_uplift_classification(baseline=0.8, effect_range=(0, 0.201))
+
+
+def test_float16_effect_span_uses_full_precision():
+    bounds = (np.float16(-0.1), np.float16(0.9))
+    X, _, _, cate = make_uplift_classification(
+        baseline=0.1, effect_range=bounds, random_state=42, return_cate=True)
+    low, high = map(float, bounds)
+    np.testing.assert_array_equal(cate, low + (high - low) * X[:, 0])
+    assert np.all((0 <= 0.1 + cate) & (0.1 + cate <= 1))
+
+
+def test_fractional_baseline():
+    actual = make_uplift_classification(baseline=Fraction(1, 3), random_state=42)
+    expected = make_uplift_classification(baseline=1 / 3, random_state=42)
+    for a, b in zip(actual, expected):
+        np.testing.assert_array_equal(a, b)

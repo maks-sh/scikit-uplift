@@ -87,13 +87,24 @@ def make_uplift_classification(n_samples=1000, n_features=2, *, baseline=0.3,
     endpoints = np.asarray(effect_range, dtype=object)
     if endpoints.shape != (2,):
         raise ValueError("effect_range must contain two numbers")
-    low, high = endpoints
-    for name, value in (("baseline", baseline), ("effect_range", low),
-                        ("effect_range", high), ("treatment_probability", treatment_probability)):
-        if (isinstance(value, (bool, np.bool_)) or not isinstance(value, Real)
-                or not np.isfinite(value)):
-            raise ValueError(f"{name} must contain finite real numbers")
-    if not 0 <= baseline <= 1 or not -baseline <= low <= high <= 1 - baseline:
+
+    def finite_float(name, value):
+        message = f"{name} must contain finite real numbers"
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
+            raise ValueError(message)
+        try:
+            value = float(value)
+        except OverflowError as exc:
+            raise ValueError(message) from exc
+        if not np.isfinite(value):
+            raise ValueError(message)
+        return value
+
+    baseline = finite_float("baseline", baseline)
+    low, high = (finite_float("effect_range", v) for v in endpoints)
+    treatment_probability = finite_float("treatment_probability", treatment_probability)
+    if not (0 <= baseline <= 1 and low <= high and
+            0 <= baseline + low and baseline + high <= 1):
         raise ValueError("baseline and baseline + effect_range must stay in [0, 1]")
     if not 0 < treatment_probability < 1:
         raise ValueError("treatment_probability must be in (0, 1)")
