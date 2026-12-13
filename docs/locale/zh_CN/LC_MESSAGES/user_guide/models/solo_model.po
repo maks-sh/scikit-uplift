@@ -101,22 +101,26 @@ msgstr "1️⃣ Lo, Victor. (2002). The True Lift Model - A Novel Data Mining Ap
 msgid "Examples"
 msgstr "示例"
 
-#: user_guide/models/solo_model.rst:54
-msgid ":doc:`Explain a SoloModel uplift prediction with SHAP </tutorials/uplift-model-shap-values>`."
-msgstr ":doc:`用 SHAP 解释 SoloModel 的增量预测结果 </tutorials/uplift-model-shap-values>`。"
+#: user_guide/models/solo_model.rst:89
+msgid ":doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`"
+msgstr ":doc:`应该给哪些顾客发送短信？ </tutorials/retailhero-uplift-models>` · :doc:`俄文版 </tutorials/retailhero-uplift-models-ru>`"
 
-#: user_guide/models/solo_model.rst:91
-msgid ":doc:`Estimate uplift for two emails with an S-learner on the Hillstrom dataset </tutorials/multi-treatment-uplift>`."
-msgstr ":doc:`用 S-learner 在 Hillstrom 数据集上估计两种邮件各自的增量 </tutorials/multi-treatment-uplift>`。"
+#: user_guide/models/solo_model.rst:90
+msgid "Compare how SoloModel and four other models rank customers by predicted uplift in the X5 RetailHero campaign."
+msgstr "在 X5 RetailHero 短信营销活动中，比较 SoloModel 和其他四个模型如何根据预测增量对顾客进行排序。"
 
-#: user_guide/models/solo_model.rst:56
-msgid "**Compare uplift models on X5 RetailHero**"
-msgstr "**在 X5 RetailHero 数据集上比较增量模型**"
+#: user_guide/models/solo_model.rst:93
+msgid ":doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`"
+msgstr ":doc:`两种邮件分别对网站访问有什么影响？ </tutorials/multi-treatment-uplift>`"
 
-#: user_guide/models/solo_model.rst:58
-msgid "Train an S-learner and compare it with other uplift approaches in a retail SMS campaign."
-msgstr "用零售商的短信营销数据训练 S-learner，并与其他增量建模方法比较。"
+#: user_guide/models/solo_model.rst:94
+msgid "Fit one model to all three groups in the Hillstrom experiment and compare each email with no email."
+msgstr "用 Hillstrom 实验中三个组的数据训练一个模型，分别将两种邮件与不发邮件的情况进行比较。"
 
-#: user_guide/models/solo_model.rst:60
-msgid ":doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`."
-msgstr ":doc:`阅读中文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"
+#: user_guide/models/solo_model.rst:97
+msgid ":doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`"
+msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplift-model-shap-values>`"
+
+#: user_guide/models/solo_model.rst:98
+msgid "Use SHAP to see how much past spending and other features contribute to the uplift predicted by SoloModel."
+msgstr "用 SHAP 查看历史消费金额等特征对 SoloModel 预测的增量各有多大贡献。"

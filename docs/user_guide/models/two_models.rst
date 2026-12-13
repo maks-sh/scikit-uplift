@@ -107,13 +107,14 @@ References
 Examples
 ========
 
-:doc:`Explain the difference between treatment and control predictions with SHAP </tutorials/uplift-model-shap-values>`.
+:doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`
+    Compare how independent and dependent models rank customers by predicted uplift in the X5
+    RetailHero campaign.
 
-:doc:`Estimate uplift for two emails with a T-learner on the Hillstrom dataset </tutorials/multi-treatment-uplift>`.
+:doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`
+    Fit one model per group in the Hillstrom experiment and compare both emails with the same
+    control group.
 
-**Compare uplift models on X5 RetailHero**
-
-Compare independent and dependent two-model estimators in a retail SMS campaign.
-
-:doc:`Read in English </tutorials/retailhero-uplift-models>` ·
-:doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`.
+:doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
+    Use SHAP to explain the difference between the predicted probabilities of a visit with and
+    without an email.

@@ -86,13 +86,14 @@ References
 Examples
 ========
 
-:doc:`Explain a SoloModel uplift prediction with SHAP </tutorials/uplift-model-shap-values>`.
+:doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`
+    Compare how SoloModel and four other models rank customers by predicted uplift in the X5
+    RetailHero campaign.
 
-:doc:`Estimate uplift for two emails with an S-learner on the Hillstrom dataset </tutorials/multi-treatment-uplift>`.
+:doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`
+    Fit one model to all three groups in the Hillstrom experiment and compare each email with no
+    email.
 
-**Compare uplift models on X5 RetailHero**
-
-Train an S-learner and compare it with other uplift approaches in a retail SMS campaign.
-
-:doc:`Read in English </tutorials/retailhero-uplift-models>` ·
-:doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`.
+:doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
+    Use SHAP to see how much past spending and other features contribute to the uplift predicted by
+    SoloModel.
