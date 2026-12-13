@@ -2,12 +2,20 @@ import os
 import sys
 import datetime
 import json
+from importlib import import_module
 from shutil import copyfile
+from collections import Counter
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from docutils import nodes
+from sphinx.directives.other import TocTree
+from sphinx.errors import ConfigError
+from sphinx.util import docname_join, url_re
+from sphinx.util.nodes import explicit_title_re
 from sphinx.util.osutil import relative_uri
+from sphinx import addnodes, util
+from sphinx.util.nodes import traverse_parent
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from sklift import __version__
@@ -37,6 +45,11 @@ copyright = "{}, {}".format(datetime.datetime.now().year, author)
 
 # The full version, including alpha/beta/rc tags
 release = __version__
+
+locale_dirs = ['locale']
+gettext_compact = False
+if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn':
+    language = 'zh_CN'
 
 
 # -- General configuration ---------------------------------------------------
@@ -145,7 +158,8 @@ def resolve_notebook_links(app, doctree, docname):
         if "nbsphinx-link-target" in metadata
     }
     is_notebook = "nbsphinx-link-target" in app.env.metadata.get(docname, {})
-    if is_notebook:
+    is_archive = app.builder.name == "singlehtml" and app.config.language == "en"
+    if is_notebook or is_archive:
         linked_pages.update({f"{published_docs}{page}.html": page for page in app.env.found_docs})
         linked_pages[published_docs] = app.config.master_doc
 
@@ -162,7 +176,7 @@ def resolve_notebook_links(app, doctree, docname):
         elif uri.startswith(colab + "master/notebooks/"):
             path = uri.removeprefix(colab + "master/")
             link["refuri"] = f"{colab}{app.config.notebook_revision}/{path}"
-        elif is_notebook:
+        elif is_notebook or (is_archive and link.astext() != uri):
             page_url, separator, fragment = uri.partition("#")
             if page_url in linked_pages:
                 page_uri = app.builder.get_relative_uri(docname, linked_pages[page_url])
@@ -171,13 +185,59 @@ def resolve_notebook_links(app, doctree, docname):
 
     if is_notebook:
         for image, asset in notebook_images(doctree):
-            image["uri"] = relative_uri(app.builder.get_target_uri(docname), asset)
+            image["uri"] = relative_uri(app.builder.get_target_uri(docname).partition("#")[0], asset)
 
         aliases = NOTEBOOK_SECTION_ALIASES.get(docname, {})
         for section in doctree.findall(nodes.section):
             for anchor in section["ids"][:]:
                 if anchor in aliases:
                     section["ids"].extend(aliases[anchor])
+
+
+def resolve_archive_links(app, tree, docname):
+    if app.builder.name != "singlehtml" or app.config.language != "en":
+        return
+
+    # Sphinx inserts a document anchor for every inlined file except the root.
+    tree.insert(0, nodes.target(ids=["document-" + docname]))
+    parts = {part["docname"]: part for part in tree.findall(addnodes.start_of_file)}
+    for page, part in parts.items():
+        if "nbsphinx-link-target" in app.env.metadata.get(page, {}):
+            resolve_notebook_links(app, part, page)
+
+    sections = {
+        (section.get("docname", docname), anchor): section
+        for section in tree.findall(nodes.section) for anchor in section["ids"]
+    }
+    occurrences = Counter(anchor for _, anchor in sections)
+    pages = {app.builder.get_target_uri(page): page for page in parts}
+    for link in tree.findall(nodes.reference):
+        uri = link.get("refuri", "")
+        url = urlsplit(uri)
+        if (not link.get("internal") and not url.scheme and not url.netloc
+                and url.path.endswith(("/", ".html"))):
+            source = next((s["docname"] for s in traverse_parent(link, nodes.section)
+                           if "docname" in s), docname)
+            path = url.path + "index" if url.path.endswith("/") else url.path[:-5]
+            target = util.docname_join(source, path)
+            if target in parts or target == docname:
+                uri = app.builder.get_target_uri(target)
+                if url.fragment:
+                    uri += "#" + url.fragment
+                link["refuri"] = uri
+                link["internal"] = True
+
+        page_uri, _, fragment = uri.rpartition("#")
+        key = (pages.get(page_uri), fragment)
+        if occurrences[fragment] > 1 and key in sections:
+            # Sphinx drops the page from page#section URLs. Give repeated
+            # headings a unique destination while keeping their existing IDs.
+            section = sections[key]
+            anchor = "document-" + key[0] + "--" + fragment
+            if anchor not in section["ids"]:
+                section["ids"].append(anchor)
+            link["refuri"] = "#" + anchor
+
 
 
 def copy_notebook_image_aliases(app, exception):
@@ -196,9 +256,8 @@ def set_notebook_image_alt(app, doctree):
     if "nbsphinx-link-target" not in app.env.metadata[app.env.docname]:
         return
 
-    link_path = Path(app.env.doc2path(app.env.docname))
-    link = json.loads(link_path.read_text(encoding="utf-8"))
-    notebook_path = link_path.parent / link["path"]
+    # Use the link actually parsed for this language.
+    notebook_path = Path(app.srcdir).parent / app.env.metadata[app.env.docname]["nbsphinx-link-target"]
     notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
     descriptions = {}
     for cell in notebook["cells"]:
@@ -222,11 +281,17 @@ def set_notebook_image_alt(app, doctree):
 
 
 def set_tutorial_language(app, pagename, templatename, context, doctree):
+    if app.builder.name == "singlehtml" and app.config.language == "en":
+        # This builder does not write search.html or genindex.html.
+        context["hasdoc"] = app.env.found_docs.__contains__
     catalog = json.loads((Path(__file__).parent / "notebook_descriptions.json").read_text(encoding="utf-8"))
     entry = catalog.get(pagename.removeprefix("tutorials/"))
     if entry:
         context["notebook_description"] = entry
     if not pagename.startswith("tutorials/"):
+        return
+    if app.config.language == 'zh_CN' and pagename in app.config.chinese_tutorials:
+        context["notebook_description"] = app.config.chinese_tutorials[pagename]["description"]
         return
     english = pagename.removesuffix("-ru")
     russian = english + "-ru"
@@ -249,12 +314,236 @@ def resolve_404_links(app, doctree, docname):
                 link["refuri"] = urljoin(app.config.notfound_urls_prefix, link["refuri"])
 
 
+# Only list reviewed pages. Sphinx silently falls back to English for missing
+# catalog entries, which would otherwise publish untranslated pages and search hits.
+CHINESE_PAGES = [
+    'index',
+    '404',
+    'install',
+    'quick_start',
+    'contributing',
+    'hall_of_fame',
+    'user_guide/index',
+    'user_guide/introduction/index',
+    'user_guide/introduction/comparison',
+    'user_guide/introduction/cate',
+    'user_guide/introduction/data_collection',
+    'user_guide/introduction/clients',
+    'user_guide/datasets/index',
+    'user_guide/models/index',
+    'user_guide/models/classification',
+    'user_guide/models/solo_model',
+    'user_guide/models/revert_label',
+    'user_guide/models/transformed_outcome',
+    'user_guide/models/two_models',
+    'user_guide/metrics/index',
+]
+
+# Keep the original docnames but expose only reviewed Chinese downloads.
+TUTORIAL_REGISTRY = 'locale/zh_CN/tutorials.json'
+
+
+def load_chinese_tutorials(app):
+    items = json.loads(Path(app.srcdir, TUTORIAL_REGISTRY).read_text(encoding='utf-8'))
+    result = {}
+    for slug, item in items.items():
+        name = 'tutorials/' + slug
+        target = item['file']
+        link = Path(app.srcdir, name + '.nblink')
+        if slug.endswith('-ru') or Path(slug).name != slug or not link.is_file():
+            raise ConfigError(f'Invalid Chinese tutorial: {name}')
+        source = json.loads(link.read_text(encoding='utf-8'))['path']
+        if (target != Path(source).stem.removesuffix('_EN') + '_ZH.ipynb'
+                or not Path(app.srcdir, '..', 'notebooks', target).is_file()):
+            raise ConfigError(f'Invalid Chinese tutorial: {name} -> {target}')
+        result[name] = item
+    return result
+
+
+ENGLISH_DOCS = "https://www.uplift-modeling.com/en/latest/"
+
+
+def read_chinese_tutorial(app, docname, source):
+    lessons = app.config.chinese_tutorials
+    if docname == 'tutorials':
+        lines = ['实战教程', '========', '',
+                 '每篇教程都附有完整的代码和运行结果。下载中文笔记本后，可以在 Jupyter 中运行。', '']
+        sections = {}
+        for name, item in lessons.items():
+            sections.setdefault(item['section'], []).append(f"   {item['title']} <{name}>")
+        for section, links in sections.items():
+            lines.extend(['.. toctree::', f'   :caption: {section}', '   :maxdepth: 1', '', *links, ''])
+        source[0] = '\n'.join(lines)
+    elif docname in lessons:
+        source[0] = json.dumps({'path': '../../notebooks/' + lessons[docname]['file']})
+
+
+class TranslatedTocTree(TocTree):
+    """Omit untranslated entries before Sphinx checks the toctree targets."""
+
+    def parse_content(self, toctree):
+        def included(entry):
+            explicit = explicit_title_re.match(entry)
+            target = explicit.group(2) if explicit else entry
+            if target == 'self' or url_re.match(target):
+                return True
+            target = self.env.path2doc(target) or target
+            doc = docname_join(self.env.docname, target)
+            # Leave broken links to Sphinx's normal warning machinery.
+            return doc in self.env.found_docs or not Path(self.env.doc2path(doc)).is_file()
+
+        self.content = [entry for entry in self.content if included(entry)]
+        return super().parse_content(toctree)
+
+
+def link_to_original(app, env, node, contnode):
+    """Resolve only known targets omitted from the translated tree."""
+    target = node['reftarget']
+    fragment = ''
+    if node['reftype'] == 'doc':
+        page = docname_join(node['refdoc'], target)
+    elif node['refdomain'] == 'py' and node['reftype'] in ('class', 'func'):
+        # Autodoc's anchors include the defining module, unlike public imports.
+        name = target.rsplit('.', 1)[-1]
+        for section in ('models', 'metrics', 'viz'):
+            module = import_module('sklift.' + section)
+            if name in module.__all__:
+                page = f'api/{section}/{name}'
+                fragment = f'#{getattr(module, name).__module__}.{name}'
+                break
+        else:
+            return None
+    else:
+        return None
+    if page in env.found_docs or not Path(env.doc2path(page)).is_file():
+        return None
+    url = urljoin(ENGLISH_DOCS, page + '.html' + fragment)
+    return nodes.reference('', '', contnode, refuri=url)
+
+
+def fix_chinese_archive_years(app, doctree, docname):
+    if app.builder.name != 'singlehtml':
+        return
+    # Numeric headings get page-local IDs such as id2. Other chapters
+    # already use those IDs when Sphinx combines the pages.
+    for hall in doctree.findall(nodes.section):
+        if 'hall-of-fame' not in hall['ids']:
+            continue
+        years = {}
+        for section in hall.findall(nodes.section):
+            title = section[0].astext()
+            if title.isdigit() and len(title) == 4:
+                anchor = 'hall-of-fame-' + title
+                years[section['ids'][0]] = anchor
+                section['ids'][0] = anchor
+        for link in hall.findall(nodes.reference):
+            if link.get('refid') in years:
+                link['refid'] = years[link['refid']]
+
+
+def chinese_archive_context(app, pagename, templatename, context, doctree):
+    if app.builder.name == 'singlehtml':
+        # The archive contains no separate search page.
+        context['hasdoc'] = app.env.found_docs.__contains__
+
+
+def localize_original_links(app, doctree, docname):
+    """Label references to the original English and Russian pages."""
+    for link in doctree.findall(nodes.reference):
+        uri = link.get('refuri', '')
+        if app.builder.name == 'singlehtml' and 'source_doc' in link:
+            target = docname_join(link['source_doc'], uri.removesuffix('.html'))
+            if target in app.env.found_docs:
+                link['refuri'] = app.builder.get_target_uri(target)
+                continue
+        if uri.startswith(ENGLISH_DOCS) and link.astext() != uri:
+            page = uri.removeprefix(ENGLISH_DOCS)
+        elif uri.startswith('../') and uri.endswith('.html'):
+            # The dataset catalog also contains plain relative HTML links.
+            page = docname_join(docname, uri)
+            if page.removesuffix('.html') in app.env.found_docs:
+                continue
+        else:
+            continue
+        if page.startswith('tutorials/'):
+            lesson = page.partition('#')[0].removesuffix('.html').removesuffix('-ru')
+            if lesson not in app.config.chinese_tutorials:
+                # A partial catalog must not send readers to an unreviewed notebook.
+                link.replace_self(nodes.Text(link.astext()))
+                continue
+        link['refuri'] = urljoin(ENGLISH_DOCS, page)
+        if '英文' not in link.astext() and '俄文' not in link.astext():
+            link += nodes.Text('（俄文）' if page.endswith('-ru.html') else '（英文）')
+
+
+def prepare_chinese_page(app, doctree):
+    # RTD reuses HTML doctrees for singlehtml. Remember the source page
+    # before Sphinx joins the documents, but defer URL generation.
+    for link in doctree.findall(nodes.reference):
+        uri = link.get('refuri', '')
+        if uri.endswith('.html') and not url_re.match(uri):
+            link['source_doc'] = app.env.docname
+
+    # Sphinx tracks each page's own catalog but not these shared inputs.
+    app.env.note_dependency('locale/zh_CN/LC_MESSAGES/sphinx.po')
+    app.env.note_dependency('locale/zh_CN/search.txt')
+    app.env.note_dependency(TUTORIAL_REGISTRY)
+    # Sphinx 5 ignores explicit .. title:: directives in gettext catalogs.
+    # Set it before the title collector populates both HTML and search results.
+    if app.env.docname == 'user_guide/datasets/index':
+        doctree['title'] = '用于 Python 增量建模的数据集'
+
+
+def check_chinese_catalogs(app):
+    if app.builder.format == 'html':
+        root = Path(app.srcdir, 'locale', 'zh_CN', 'LC_MESSAGES')
+        for name in ['sphinx', *CHINESE_PAGES]:
+            catalog = root / (name + '.po')
+            if not catalog.is_file():
+                raise ConfigError(f'Missing Chinese translation catalog: {catalog}')
+
+
+def configure_chinese_docs(app, config):
+    if config.language.lower() == 'zh-cn':
+        raise ConfigError('Use -D language=zh_CN for the Sphinx translation catalogs.')
+    config.chinese_tutorials = load_chinese_tutorials(app)
+    if config.language == 'zh_CN':
+        config.include_patterns = [page + ('.md' if page == 'contributing' else '.rst')
+                                   for page in CHINESE_PAGES]
+        config.include_patterns.append('tutorials.rst')
+        config.include_patterns.extend(name + '.nblink' for name in config.chinese_tutorials)
+        config.nbsphinx_epilog = ''
+        config.nbsphinx_prolog = """
+{% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
+.. only:: html
+
+    :download:`下载中文笔记本（.ipynb） <../../{{ notebook }}>`，在 Jupyter 中打开并运行全部单元格。
+"""
+        config.html_copy_source = False  # The .rst sources are in English.
+        config.html_use_index = False  # The API entries are in the English edition.
+        config.html_search_options = {'dict': str(Path(app.srcdir, 'locale/zh_CN/search.txt'))}
+        if 'notfound.extension' in app.extensions and config.notfound_urls_prefix:
+            # The 404 sidebar concatenates the version prefix and page name.
+            config.notfound_urls_prefix = config.notfound_urls_prefix.rstrip('/') + '/'
+        app.add_directive('toctree', TranslatedTocTree, override=True)
+        app.connect('source-read', read_chinese_tutorial)
+        app.connect('builder-inited', check_chinese_catalogs)
+        app.connect('doctree-read', prepare_chinese_page, priority=400)
+        app.connect('missing-reference', link_to_original)
+        app.connect('doctree-resolved', localize_original_links)
+        app.connect('doctree-resolved', fix_chinese_archive_years)
+        app.connect('html-page-context', chinese_archive_context)
+
+
 def setup(app):
     app.add_config_value("notebook_revision", "master", "html")
+    app.add_config_value("chinese_tutorials", {}, "env")
+    app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
+    app.connect("doctree-resolved", resolve_archive_links)
     app.connect("html-page-context", set_tutorial_language)
     app.connect("build-finished", copy_notebook_image_aliases)
     if "notfound.extension" in app.extensions:

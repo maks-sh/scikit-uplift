@@ -1,0 +1,82 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/models/solo_model.rst:5
+msgid "Single model approaches"
+msgstr "单模型法"
+
+#: user_guide/models/solo_model.rst:7
+msgid "An S-learner predicts a customer's outcome with and without treatment. See how SoloModel estimates uplift from the difference between those predictions."
+msgstr "S-learner 分别预测顾客在接受干预和未接受干预时的结果。了解 SoloModel 如何利用两次预测之差估计增量。"
+
+#: user_guide/models/solo_model.rst:12
+msgid ":class:`.SoloModel` implements the S-learner. It trains one model on both groups and uses a feature to record who received treatment."
+msgstr ":class:`.SoloModel` 实现了 S-learner。它用干预组和对照组的数据训练同一个模型，并用一个特征记录顾客是否接受了干预。"
+
+#: user_guide/models/solo_model.rst:16
+msgid "Single model with treatment as feature"
+msgstr "将干预标记作为特征"
+
+#: user_guide/models/solo_model.rst:18
+msgid "The treatment flag is ``1`` for customers in the treatment group and ``0`` for those in the control group. To estimate uplift for a customer, predict their outcome twice, first with the flag set to ``1`` and then with it set to ``0``. Subtract the prediction without treatment from the prediction with treatment."
+msgstr "干预组顾客的干预标记为 ``1``，对照组顾客的标记为 ``0``。要估计某位顾客的增量，需对这位顾客做两次预测，先把标记设为 ``1``，再设为 ``0``。用有干预时的预测值减去无干预时的预测值，即可得到增量估计值。"
+
+#: user_guide/models/solo_model.rst
+msgid "Solo model dummy method"
+msgstr "单模型法的 dummy 方式，将干预标记作为一个特征输入模型"
+
+#: user_guide/models/solo_model.rst:27
+msgid "In sklift this approach corresponds to the  :class:`.SoloModel` class and the **dummy** method."
+msgstr "在 sklift 中，使用 :class:`.SoloModel` 类的 **dummy** 方式即可实现。"
+
+#: user_guide/models/solo_model.rst:30
+msgid "Treatment interaction"
+msgstr "加入干预标记与特征的交互项"
+
+#: user_guide/models/solo_model.rst:32
+msgid "The single model approach has various modifications. For instance, we can update the number of attributes in the training set by adding the product of each attribute and the treatment flag:"
+msgstr "单模型法有多种变体。例如，可以把训练集中的每个特征分别与干预标记相乘，再将这些乘积作为新特征加入训练集。"
+
+#: user_guide/models/solo_model.rst
+msgid "Solo model treatment interaction method"
+msgstr "单模型法的 treatment_interaction 方式，将各特征与干预标记的乘积作为新特征"
+
+#: user_guide/models/solo_model.rst:40
+msgid "In sklift this approach corresponds to the :class:`.SoloModel` class and the **treatment_interaction** method."
+msgstr "在 sklift 中，使用 :class:`.SoloModel` 类的 **treatment_interaction** 方式即可实现。"
+
+#: user_guide/models/solo_model.rst:45
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/models/solo_model.rst:47
+msgid "1️⃣ Lo, Victor. (2002). The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
+msgstr "1️⃣ Lo, Victor. (2002). The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
+
+#: user_guide/models/solo_model.rst:52
+msgid "Examples"
+msgstr "示例"
+
+#: user_guide/models/solo_model.rst:54
+msgid ":doc:`Explain a SoloModel uplift prediction with SHAP </tutorials/uplift-model-shap-values>`."
+msgstr ":doc:`用 SHAP 解释 SoloModel 的增量预测结果 </tutorials/uplift-model-shap-values>`。"
+
+#: user_guide/models/solo_model.rst:56
+msgid "**Compare uplift models on X5 RetailHero**"
+msgstr "**在 X5 RetailHero 数据集上比较增量模型**"
+
+#: user_guide/models/solo_model.rst:58
+msgid "Train an S-learner and compare it with other uplift approaches in a retail SMS campaign."
+msgstr "用零售商的短信营销数据训练 S-learner，并与其他增量建模方法比较。"
+
+#: user_guide/models/solo_model.rst:60
+msgid ":doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`."
+msgstr ":doc:`阅读中文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"

@@ -1,0 +1,22 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/models/index.rst:12
+msgid "Contents"
+msgstr "目录"
+
+#: user_guide/models/index.rst:3
+msgid "Explore single-model and two-model approaches, class transformation and transformed outcomes in scikit-uplift. Follow the links to Python examples."
+msgstr "了解 scikit-uplift 中的单模型法、双模型法、标签变换法和结果变换法，并查看相应的 Python 示例。"
+
+#: user_guide/models/index.rst:10
+msgid "Models"
+msgstr "模型"

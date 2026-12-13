@@ -1,0 +1,62 @@
+{
+  "sha256": "6f7427f1a7ae87ce516421c017c811c0efa2e57b2f8c0dd6ecd589f16691b388",
+  "markdown": {
+    "0": "# Gym 实验中，哪一组学生去健身房最勤？\n\n两项实验考察了不同的金钱激励措施对本科生去健身房次数的影响。我们先比较各组在实验期间的人均到访次数，再看激励结束后学生是否继续到访，以及考虑到学生原先的健身习惯后，组间差距会有多大。",
+    "1": "## 加载数据\n\n本例用 `sklift.datasets.fetch_gym` 加载数据，需要 scikit-uplift 0.7.0 或更高版本。将 `experiment` 设为 `1` 或 `2`，分别读取两项实验的记录。\n\n[实验数据](https://doi.org/10.5281/zenodo.18866086)由 Simon Condliffe、Ebru Isgin 和 Matt Saboe 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可协议发布。",
+    "4": "## 比较各组的到访次数\n\n原始数据用颜色标记组别（`arm`）。实验 1 把个人组（`red`）、双人组（`yellow`）和三人组（`aqua`）分别与绿色参照组（`green`）比较。实验 2 比较的是社群组（`grey`）和绿色参照组。保留原始行索引，就能查出哪些人同时出现在两项实验中。",
+    "6": "## 检查基线情况和到访次数的分布\n\n实验 1 有 196 人，实验 2 有 94 人。两项实验共用同一批 45 名参照组学生，去重后共 245 人。每项实验内每位学生只占一行，但拼接两张表后，不能把所有行都当成相互独立的观测。\n\n比较激励效果之前，先看各组的年龄和激励前到访情况。第一张表按实验和特征分别统计缺失值。第二张表中的第 25 和第 75 百分位数根据每位学生在激励期间的到访总次数计算，每人贡献一个数值。",
+    "8": "两项实验的年龄和激励前到访次数都没有缺失。激励开始前，双人组人均每周到访 0.89 次，参照组为 0.70 次。注意下面的统计口径，`prior_mean` 仍是激励前每人每周的平均到访次数，`visits_mean` 和 `visits_median` 则是激励期**三周合计**到访次数的均值和中位数。`zero_visits_pct` 是三周内一次也没去的学生占比，`visits_vs_green` 是本组与同一实验参照组的人均到访次数之差。\n\n下图左、右两幅分别对应实验 1 和实验 2。横轴是组别，纵轴是三周激励期内的人均到访次数，两图的纵轴刻度相同。灰色柱表示绿色参照组，青绿色柱表示各激励组。",
+    "11": "## 激励结束后，学生还会去健身房吗？\n\n[研究者公布的到访记录](https://zenodo.org/records/18866086)涵盖激励前、激励期间和结束后的随访期，每个阶段各三周。加载数据时已经缓存了这份文件。这里只用随访期的数据衡量结果。\n\n每个阶段内，学生只要去过一次就计入到访人数，去多次也只计一人。分母是最初分到该组的全体学生，包括一次也没去的人。\n\n折线图从左到右依次为激励前、激励期和随访期，纵轴为各组至少到访一次的学生占比。灰色圆点代表参照组。左图中橙色方块、紫色菱形、青绿色三角形分别代表个人组、双人组和三人组。右图中蓝色方块代表社群组。图例中的 `n` 是各组总人数。",
+    "14": "三人组的 49 名学生中，激励前有 **23 人**去过健身房，激励期间增至 **39 人**，随访期又回落到 **22 人**。参照组有 45 人，三个阶段的到访人数依次为 **20 人、22 人和 19 人**。三人组中，激励前没去过、激励期间才开始去的学生，有多少人在随访期又去了？",
+    "16": "三人组中，激励前没有到访记录的 26 人里，有 19 人在激励期间去过健身房，其中 5 人在随后的三周里又去过。\n\n## 调整激励前到访次数的影响\n\n回到实验 1 的双人组和参照组。如果两组学生激励前每周去健身房的次数相同，激励期间还会相差多少次？\n\n选出两组中记录完整的 95 名学生，用线性回归预测三周激励期内的到访总次数。`partner` 在双人组取 1，在参照组取 0，`prior` 表示激励前的每周平均到访次数。模型假定两组中 `prior` 的回归系数相同。在这个假定下，`partner` 的系数就是激励前到访频率相同时，两组预测到访次数之差。",
+    "18": "## 如何解读结果\n\n激励期间，三人组至少到访一次的学生占比最高，人均到访次数也最多，达到 4.08 次。三人组有 19 名学生激励前没去过、激励期间去过，其中 **5 人**在随访期再次到访。随访只持续了三周，更长期的情况还不清楚。\n\n实验 1 中，双人组在三周激励期内人均比参照组多到访 0.94 次。调整激励前的到访频率后，差距缩小到 **0.56 次**。同一团队的学生可能互相影响，估计差异的不确定性时要考虑这种相关性。两项实验又共用同一批 45 名参照组学生，因此各项比较要在各自的实验内进行。"
+  },
+  "alt": [
+    "并排柱状图显示，实验 1 中参照组、个人组、双人组和三人组人均到访健身房 2.04、2.85、2.98 和 4.08 次。实验 2 中参照组和社群组人均到访 2.04 和 3.49 次。",
+    "实验 1 中，激励前、激励期间和随访期至少到访一次的学生占比，三人组依次为 47%、80% 和 45%，参照组始终在 42% 到 49% 之间。实验 2 使用同一参照组，社群组的到访占比依次为 59%、71% 和 45%。"
+  ],
+  "replace": {
+    "Experiment 1: ": "实验 1：",
+    "Experiment 2: ": "实验 2：",
+    "Distinct participants: ": "去重后的参与人数：",
+    "Participants present in both, by arm:": "各组同时参加两项实验的人数：",
+    "Experiment {experiment}": "实验 {experiment}",
+    "Assigned group": "实验分组",
+    "Mean visits per participant": "人均到访次数",
+    "Complete cases: ": "记录完整的参与人数：",
+    "Unadjusted partner minus reference: ": "调整前双人组与参照组之差：",
+    "Adjusted for prior visits: ": "按实验前到访次数调整后的差值：",
+    "+.2f} visits": "+.2f} 次",
+    "Install packages in the current kernel.": "在当前内核中安装所需的包。",
+    "Missing baseline values by experiment:": "各实验的基线数据缺失值数量：",
+    "Before": "激励前",
+    "Incentive": "激励期",
+    "Follow-up": "随访期",
+    "\"Reference\"": "\"参照组\"",
+    "\"Individual\"": "\"个人组\"",
+    "\"Partner\"": "\"双人组\"",
+    "\"Trio\"": "\"三人组\"",
+    "\"Community\"": "\"社群组\"",
+    "Experiment {number}": "实验 {number}",
+    "Participants with at least one visit": "至少到访一次的参与者占比",
+    "Share of each assigned group visiting the gym before, during and after incentives. ": "各组在激励前、激励期和随访期到过健身房的人数占比。",
+    "In experiment 1, trio attendance rose from 47% to 80% and fell to 45%; the reference ": "实验 1 中，三人组的到访率从 47% 升至 80%，又回落至 45%，参照组",
+    "group stayed between 42% and 49%. In experiment 2, community attendance was 59%, ": "始终在 42% 至 49% 之间。实验 2 沿用同一参照组，社群组三个时期的到访率依次为 59%、",
+    "71% and 45% across those windows, with the same reference group.": "71% 和 45%。",
+    "Attended during incentives after no baseline visits: {len(starters)} of {len(previously_absent)}": "基线期未到访的 {len(previously_absent)} 人中，有 {len(starters)} 人在激励期到访",
+    "Also attended in the next three weeks: {starters['Follow-up'].sum()} of {len(starters)}": "其中 {starters['随访期'].sum()} 人在随后的三周内也到访过（共 {len(starters)} 人）"
+  },
+  "plots": {
+    "setup": 3,
+    "cells": [
+      10
+    ],
+    "groups": {
+      "red": "个人组",
+      "yellow": "双人组",
+      "aqua": "三人组",
+      "green": "参照组",
+      "grey": "社群组"
+    }
+  }
+}

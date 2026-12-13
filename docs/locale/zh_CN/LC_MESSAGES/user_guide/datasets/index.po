@@ -1,0 +1,226 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/datasets/index.rst:2
+msgid "Uplift modeling datasets"
+msgstr "增量建模数据集"
+
+#: user_guide/datasets/index.rst:6
+msgid "Compare public uplift modeling datasets by treatment, outcome, experiment design, size, and license. Load them in Python and explore worked examples."
+msgstr "从干预方式、结果变量、实验设计、数据规模和许可协议等方面比较公开的增量建模数据集。学习如何在 Python 中加载数据，并参考完整的分析示例。"
+
+#: user_guide/datasets/index.rst:9
+msgid "Which customers are most likely to change their behavior because of an intervention? Seven datasets support this uplift ranking task with a binary outcome. Choose from :ref:`Hillstrom <#hillstrom>`, :ref:`Lenta BigTarget <#lenta>`, :ref:`X5 RetailHero <#x5-retailhero>`, :ref:`MegaFon <#megafon>`, :ref:`Criteo Uplift Prediction <#criteo-uplift>`, :ref:`Lazada <#lazada>` and :ref:`Orange Belgium <#orange-belgium>`."
+msgstr "哪些顾客最有可能因为干预而改变行为？以下七个数据集都可以用来根据二元结果估计增量，并按预测增量对顾客排序。你可以选择 :ref:`Hillstrom <#hillstrom>`、:ref:`Lenta BigTarget <#lenta>`、:ref:`X5 RetailHero <#x5-retailhero>`、:ref:`MegaFon <#megafon>`、:ref:`Criteo Uplift Prediction <#criteo-uplift>`、:ref:`Lazada <#lazada>` 或 :ref:`Orange Belgium <#orange-belgium>`。"
+
+#: user_guide/datasets/index.rst:16
+msgid "Two datasets in the catalog address related questions. :ref:`Gym <#gym>` measures how attendance varies across incentive groups. :ref:`Criteo UVET <#criteo-uvet>` asks which bid multiplier to use to maximize total advertising value within a budget."
+msgstr "目录中还有两个数据集可以用来研究相关问题。 :ref:`Gym <#gym>` 用于比较不同激励措施下的健身房到访次数。 :ref:`Criteo UVET <#criteo-uvet>` 用于研究在预算有限的情况下，采用哪种出价倍数能让广告总价值最大。"
+
+#: user_guide/datasets/index.rst:20
+msgid ":ref:`Try a first uplift model with Hillstrom <#hillstrom>`. Compare one email campaign with the no-email group and use a visit or purchase as the binary outcome."
+msgstr ":ref:`用 Hillstrom 训练第一个增量模型 <#hillstrom>`。选择一种营销邮件，将收到该邮件的顾客与未收到邮件的顾客进行比较，以是否访问网站或是否购买作为二元结果。"
+
+#: user_guide/datasets/index.rst:22
+msgid ":ref:`Study churn prevention with Orange Belgium <#orange-belgium>`. Customers were already at high risk of leaving. Use retention as the outcome to give a successful call a positive effect."
+msgstr ":ref:`用 Orange Belgium 研究如何防止顾客流失 <#orange-belgium>`。这些顾客原本就有很高的流失风险。将是否留存作为结果变量，这样，成功挽留顾客的电话就会体现为正向效应。"
+
+#: user_guide/datasets/index.rst:25
+msgid ":ref:`Evaluate targeted offers with Lazada <#lazada>`. Train on vouchers issued by the production policy and evaluate on the original randomized test sample."
+msgstr ":ref:`用 Lazada 评估定向发券的效果 <#lazada>`。使用线上策略产生的发券数据训练模型，在原始的随机分组测试样本上评估模型。"
+
+#: user_guide/datasets/index.rst:27
+msgid ":ref:`Compare several incentives with Gym <#gym>`. Compare mean visits per participant within each experiment. The experiments share 45 reference participants, and teammates' attendance may be correlated."
+msgstr ":ref:`用 Gym 比较多种激励措施 <#gym>`。在每个实验内比较各组的人均到访次数。两个实验的参照组有 45 名参与者重合，同一团队成员的到访次数也可能存在相关性。"
+
+#: user_guide/datasets/index.rst:30
+msgid "**Choose the Criteo experiment that matches the decision.** :ref:`Criteo Uplift Prediction <#criteo-uplift>` measures whether advertising changes visits or conversions. :ref:`Criteo UVET <#criteo-uvet>` compares five bid multipliers on value and spend under a budget."
+msgstr "**根据要解决的问题选择 Criteo 实验。** :ref:`Criteo Uplift Prediction <#criteo-uplift>` 用于衡量投放广告是否影响访问或转化。 :ref:`Criteo UVET <#criteo-uvet>` 用于比较预算约束下五种出价倍数对应的广告价值和支出。"
+
+#: user_guide/datasets/index.rst:35
+msgid "To evaluate an uplift ranking with scikit-uplift's :doc:`Qini AUC score </api/metrics/qini_auc_score>`, select one treatment arm and one control arm, and encode both assignment and outcome as 0 or 1. Score the model on held-out data. Random assignment in the evaluation set supports a causal interpretation of the ranking."
+msgstr "要用 scikit-uplift 的 :doc:`Qini AUC 分数 </api/metrics/qini_auc_score>` 评估增量排序，请选取一个干预组和一个对照组，将分组和结果分别编码为 0 或 1。用未参与训练的数据评估模型。评估集中的随机分组为从因果角度解释排序结果提供了依据。"
+
+#: user_guide/datasets/index.rst:42
+msgid "Compare the datasets"
+msgstr "数据集对比"
+
+#: user_guide/datasets/index.rst:44
+msgid "Download sizes are rounded, compressed sizes from the `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__. Rows refer to the unit used for evaluation. Follow the publisher link in the last column for the source and reuse terms."
+msgstr "下载大小为 `各版本发布的数据文件 <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__ 压缩后的近似值。记录数按评估时使用的单位统计。数据来源和再利用条款见最后一列中的发布方链接。"
+
+#: user_guide/datasets/index.rst:57
+msgid "Dataset and Python resources"
+msgstr "数据集与 Python 资源"
+
+#: user_guide/datasets/index.rst:58
+msgid "Assignment, outcome and evaluation"
+msgstr "分组、结果与评估方法"
+
+#: user_guide/datasets/index.rst:59
+msgid "Scale and data terms"
+msgstr "数据规模与使用条款"
+
+#: user_guide/datasets/index.rst:62
+msgid ":ref:`Hillstrom / MineThatData <#hillstrom>`"
+msgstr ":ref:`Hillstrom / MineThatData <#hillstrom>`"
+
+#: user_guide/datasets/index.rst:64
+msgid ":doc:`Hillstrom loader </api/datasets/fetch_hillstrom>` · :doc:`Email campaign analysis </tutorials/hillstrom-email-data-analysis>`"
+msgstr ":doc:`加载 Hillstrom 数据 </api/datasets/fetch_hillstrom>` · :doc:`邮件营销分析 </tutorials/hillstrom-email-data-analysis>`"
+
+#: user_guide/datasets/index.rst:66
+msgid "Customers were randomized to a men's email, a women's email or no email. Compare visits, purchases or spend over the following two weeks."
+msgstr "顾客被随机分为三组，一组收到介绍男士商品的邮件，一组收到介绍女士商品的邮件，另一组不收邮件。比较随后两周内各组的访问、购买情况或消费金额。"
+
+#: user_guide/datasets/index.rst:68
+msgid "64,000 customers · 443 kB. Hillstrom invited readers to analyze the data. The `original challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__ gives no explicit reuse license."
+msgstr "64,000 名顾客 · 443 kB。Hillstrom 邀请读者分析数据，但 `最初的挑战赛说明 <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__ 未明确给出数据再利用许可。"
+
+#: user_guide/datasets/index.rst:74
+msgid ":ref:`Lenta BigTarget <#lenta>`"
+msgstr ":ref:`Lenta BigTarget <#lenta>`"
+
+#: user_guide/datasets/index.rst:76
+msgid ":doc:`Lenta loader </api/datasets/fetch_lenta>` · :doc:`Store visit analysis </tutorials/lenta-uplift-data-analysis>`"
+msgstr ":doc:`加载 Lenta 数据 </api/datasets/fetch_lenta>` · :doc:`到店分析 </tutorials/lenta-uplift-data-analysis>`"
+
+#: user_guide/datasets/index.rst:78
+msgid "Compare the campaign and control groups on a subsequent store visit (``response_att``). The public description identifies the two groups but does not specify how customers were assigned."
+msgstr "比较营销活动组和对照组的顾客后续是否到店（``response_att``）。公开资料区分了这两组，但未说明顾客是如何分组的。"
+
+#: user_guide/datasets/index.rst:81
+msgid "687,029 customers · 145 MB. The `organizers' announcement <https://habr.com/ru/companies/microsoft/articles/506960/>`__ describes participant access without specifying a reuse license."
+msgstr "687,029 名顾客 · 145 MB。 `主办方公告 <https://habr.com/ru/companies/microsoft/articles/506960/>`__ 说明了参赛者如何获取数据，但未明确给出数据再利用许可。"
+
+#: user_guide/datasets/index.rst:86
+msgid ":ref:`X5 RetailHero <#x5-retailhero>`"
+msgstr ":ref:`X5 RetailHero <#x5-retailhero>`"
+
+#: user_guide/datasets/index.rst:88
+msgid ":doc:`RetailHero loader </api/datasets/fetch_x5>` · :doc:`RetailHero purchase analysis </tutorials/x5-retailhero-data-analysis>`"
+msgstr ":doc:`加载 RetailHero 数据 </api/datasets/fetch_x5>` · :doc:`RetailHero 购买行为分析 </tutorials/x5-retailhero-data-analysis>`"
+
+#: user_guide/datasets/index.rst:90
+msgid "Compare customers assigned an SMS with controls on a subsequent purchase. Build features from prior receipts and evaluate on held-out customers."
+msgstr "比较被分配到短信组的顾客与对照组顾客后续是否购买。用以往的购物小票构建特征，在未参与训练的顾客数据上评估模型。"
+
+#: user_guide/datasets/index.rst:92
+msgid "200,039 labeled customers · 620 MB across three files, including purchase history. Consult the `RetailHero competition materials <https://ods.ai/competitions/x5-retailhero-uplift-modeling/data>`__ for reuse terms."
+msgstr "200,039 名有标签的顾客 · 包含购买历史在内的三个文件共 620 MB。数据再利用条款见 `RetailHero 竞赛资料 <https://ods.ai/competitions/x5-retailhero-uplift-modeling/data>`__。"
+
+#: user_guide/datasets/index.rst:98
+msgid ":ref:`MegaFon Uplift Competition <#megafon>`"
+msgstr ":ref:`MegaFon Uplift Competition <#megafon>`"
+
+#: user_guide/datasets/index.rst:100
+msgid ":doc:`MegaFon loader </api/datasets/fetch_megafon>` · :doc:`MegaFon conversion analysis </tutorials/megafon-uplift-data-analysis>`"
+msgstr ":doc:`加载 MegaFon 数据 </api/datasets/fetch_megafon>` · :doc:`MegaFon 转化分析 </tutorials/megafon-uplift-data-analysis>`"
+
+#: user_guide/datasets/index.rst:102
+msgid "Synthetic treated and control groups with a binary purchase outcome. Rank customers by the predicted increase in purchase probability from receiving the communication."
+msgstr "干预组和对照组均为合成数据，二元结果表示是否购买。预测收到消息会让购买概率提高多少，据此对顾客排序。"
+
+#: user_guide/datasets/index.rst:105
+msgid "600,000 records · 276 MB. Consult the `MegaFon competition materials <https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data>`__ for reuse terms."
+msgstr "600,000 条记录 · 276 MB。数据再利用条款见 `MegaFon 竞赛资料 <https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data>`__。"
+
+#: user_guide/datasets/index.rst:110
+msgid ":ref:`Criteo Uplift Prediction <#criteo-uplift>`"
+msgstr ":ref:`Criteo Uplift Prediction <#criteo-uplift>`"
+
+#: user_guide/datasets/index.rst:112
+msgid ":doc:`Criteo Uplift loader </api/datasets/fetch_criteo>` · :doc:`Advertising incrementality analysis </tutorials/criteo-uplift-data-analysis>`"
+msgstr ":doc:`加载 Criteo Uplift 数据 </api/datasets/fetch_criteo>` · :doc:`广告增量效果分析 </tutorials/criteo-uplift-data-analysis>`"
+
+#: user_guide/datasets/index.rst:114
+msgid "Randomized eligibility for advertising, with visits and conversions as outcomes. Use ``treatment`` for assignment. The separate ``exposure`` field records whether an ad was actually shown."
+msgstr "随机决定哪些用户属于广告投放对象，以访问和转化为结果。分组应使用 ``treatment`` 字段。另一个字段 ``exposure`` 记录广告是否实际展示。"
+
+#: user_guide/datasets/index.rst:117
+msgid "13,979,592 users · 311 MB. The 10% sample is 32 MB (``percent10=True``). `Criteo AI Lab (CC BY-NC-SA 4.0) <https://ailab.criteo.com/criteo-uplift-prediction-dataset/>`__."
+msgstr "13,979,592 名用户 · 311 MB。抽取 10% 的样本（``percent10=True``）后为 32 MB。 `Criteo AI Lab（CC BY-NC-SA 4.0） <https://ailab.criteo.com/criteo-uplift-prediction-dataset/>`__。"
+
+#: user_guide/datasets/index.rst:122
+msgid ":ref:`Lazada vouchers <#lazada>`"
+msgstr ":ref:`Lazada 优惠券 <#lazada>`"
+
+#: user_guide/datasets/index.rst:124
+msgid "`Lazada loader <../../api/datasets/fetch_lazada.html>`__ · `Voucher targeting analysis <../../tutorials/lazada-vouchers-data-analysis.html>`__"
+msgstr "`加载 Lazada 数据 <../../api/datasets/fetch_lazada.html>`__ · `定向发券分析 <../../tutorials/lazada-vouchers-data-analysis.html>`__"
+
+#: user_guide/datasets/index.rst:126
+msgid "Binary voucher assignment and response. Use the randomized test split to evaluate a ranking independently of the production targeting rule."
+msgstr "是否发券和是否响应均为二元变量。用随机分组的测试集评估排序效果，避免评估受线上发券规则影响。"
+
+#: user_guide/datasets/index.rst:128
+msgid "926,669 training and 181,669 test records · 102 MB together. `DESCN data and two-clause BSD-style license <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__."
+msgstr "训练集 926,669 条记录，测试集 181,669 条记录 · 共 102 MB。 `DESCN 数据及其许可协议（采用 BSD 两条款格式） <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__。"
+
+#: user_guide/datasets/index.rst:132
+msgid ":ref:`Orange Belgium churn <#orange-belgium>`"
+msgstr ":ref:`Orange Belgium 顾客流失 <#orange-belgium>`"
+
+#: user_guide/datasets/index.rst:134
+msgid "`Orange loader <../../api/datasets/fetch_orange.html>`__ · `Orange Belgium churn uplift analysis <../../tutorials/orange-churn-data-analysis.html>`__"
+msgstr "`加载 Orange 数据 <../../api/datasets/fetch_orange.html>`__ · `Orange Belgium 顾客挽留增量分析 <../../tutorials/orange-churn-data-analysis.html>`__"
+
+#: user_guide/datasets/index.rst:136
+msgid "High-risk customers were randomized to a retention call list or control. The outcome is churn within two months. Use ``1 - target`` for retention."
+msgstr "将流失风险高的顾客随机分到挽留电话名单或对照组。结果变量表示两个月内是否流失。用 ``1 - target`` 表示是否留存。"
+
+#: user_guide/datasets/index.rst:138
+msgid "11,896 customers · 16.5 MB. `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__."
+msgstr "11,896 名顾客 · 16.5 MB。 `OpenML（CC BY-NC-ND，版本未注明） <https://www.openml.org/d/45580>`__。"
+
+#: user_guide/datasets/index.rst:142
+msgid ":ref:`Gym attendance incentives <#gym>`"
+msgstr ":ref:`Gym 健身房到访激励 <#gym>`"
+
+#: user_guide/datasets/index.rst:144
+msgid "`Gym loader <../../api/datasets/fetch_gym.html>`__ · `Gym incentive analysis <../../tutorials/gym-incentives-data-analysis.html>`__"
+msgstr "`加载 Gym 数据 <../../api/datasets/fetch_gym.html>`__ · `健身激励措施分析 <../../tutorials/gym-incentives-data-analysis.html>`__"
+
+#: user_guide/datasets/index.rst:146
+msgid "Compare assigned incentives with the green reference group within each experiment. The outcome is the number of visits per participant."
+msgstr "在每个实验内，将被分配到不同激励方案的各组与绿色参照组进行比较。结果变量是每名参与者到访健身房的次数。"
+
+#: user_guide/datasets/index.rst:148
+msgid "196 and 94 participants across the two experiments, 245 distinct · 9.7 kB. `Authors' data on Zenodo (CC BY 4.0) <https://doi.org/10.5281/zenodo.18866086>`__."
+msgstr "两个实验分别有 196 人和 94 人参加，去重后共 245 人 · 9.7 kB。 `作者在 Zenodo 上发布的数据（CC BY 4.0） <https://doi.org/10.5281/zenodo.18866086>`__。"
+
+#: user_guide/datasets/index.rst:152
+msgid ":ref:`Criteo UVET <#criteo-uvet>`"
+msgstr ":ref:`Criteo UVET <#criteo-uvet>`"
+
+#: user_guide/datasets/index.rst:154
+msgid "`UVET loader <../../api/datasets/fetch_criteo_uvet.html>`__ · `Bid multiplier and budget analysis <../../tutorials/criteo-uvet-data-analysis.html>`__"
+msgstr "`加载 UVET 数据 <../../api/datasets/fetch_criteo_uvet.html>`__ · `出价倍数与预算分析 <../../tutorials/criteo-uvet-data-analysis.html>`__"
+
+#: user_guide/datasets/index.rst:156
+msgid "Five randomized bid multipliers with 1.0 as reference. Compare total value and spend by arm. The release scales the reference arm differently, so per-impression means cannot be compared across arms."
+msgstr "随机分配五种出价倍数，以 1.0 倍为基准。比较各组的总价值和总支出。发布的数据对基准组采用了不同的缩放方式，因此不能跨组比较每次展示的平均值。"
+
+#: user_guide/datasets/index.rst:159
+msgid "86,708,561 won impressions · 5.49 GB across 19 parts. The worked example uses 212 MB across validation and test. `Criteo dataset card (CC BY-NC-SA 4.0) <https://huggingface.co/datasets/criteo/uvet-benchmark>`__."
+msgstr "竞价成功的广告展示共 86,708,561 次 · 19 个分卷共 5.49 GB。示例使用的验证集和测试集合计 212 MB。 `Criteo 数据集说明（CC BY-NC-SA 4.0） <https://huggingface.co/datasets/criteo/uvet-benchmark>`__。"
+
+#: user_guide/datasets/index.rst:164
+msgid "Load a dataset in Python"
+msgstr "在 Python 中加载数据集"
+
+#: user_guide/datasets/index.rst:166
+msgid "For a binary treatment example, compare Hillstrom's men's email with no email. Each arm's mean conversion is the fraction who purchased. Their difference estimates the incremental purchase rate for this email."
+msgstr "以二元干预为例，在 Hillstrom 数据集中比较收到男士商品推广邮件的一组和未收到邮件的一组。各组转化指标的均值就是该组的购买率。用前者减去后者，可以估计这封邮件带来的购买率增量。"
+
+#: user_guide/datasets/index.rst:178
+msgid "In this experiment, 1.25% of customers who received the men's email purchased, compared with 0.57% of controls, a difference of 0.68 percentage points. To evaluate which customers to target next, follow the :doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`. For cache options and return types, see the :doc:`dataset API </api/datasets/index>`."
+msgstr "在这次实验中，收到男士商品推广邮件的顾客中有 1.25% 购买了商品，对照组的购买率为 0.57%，相差 0.68 个百分点。要评估下一次应该给哪些顾客发邮件，请参阅 :doc:`Hillstrom 邮件营销分析 </tutorials/hillstrom-email-data-analysis>`。有关缓存选项和返回类型，请参阅 :doc:`数据集 API </api/datasets/index>`。"
