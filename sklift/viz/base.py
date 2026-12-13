@@ -6,7 +6,7 @@ from ..utils import check_is_binary, check_matplotlib_support
 from ..metrics import (
     uplift_curve, perfect_uplift_curve, uplift_auc_score,
     qini_curve, perfect_qini_curve, qini_auc_score,
-    treatment_balance_curve, uplift_by_percentile
+    treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve
 )
 
 
@@ -472,4 +472,43 @@ def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
     ax.set_xlabel('Percentage targeted')
     ax.set_ylabel('Balance: treatment / (treatment + control)')
 
+    return ax
+
+
+def plot_multi_treatment_qini(y_true, uplift, treatment, *, control, propensity,
+                              treatment_labels=None, costs=None, available=None,
+                              outcome_predictions=None, outcome_labels=None, ax=None, **kwargs):
+    """Plot estimated mean gain over control against total campaign spend.
+
+    Args:
+        y_true (1D array-like): Observed outcomes on held-out rows.
+        uplift (2D array-like): Predicted effects relative to control.
+        treatment (1D array-like): Actions assigned by the experiment.
+        control (str or number): Zero-cost reference action.
+        propensity (dict or DataFrame): Assignment probabilities by label.
+        treatment_labels (1D array-like, optional): Active labels in uplift
+            order. Defaults to the columns of an uplift DataFrame.
+        costs (array-like, optional): Prices per treatment or per customer
+            and treatment. Defaults to unit costs.
+        available (2D array-like, optional): Boolean mask in uplift order.
+        outcome_predictions (2D array-like, optional): Outcome predictions
+            for DR estimation, including control. Defaults to IPS estimation.
+        outcome_labels (1D array-like, optional): Prediction column labels.
+        ax (matplotlib.axes.Axes, optional): Axes to draw on.
+        **kwargs: Additional arguments passed to the line plot.
+
+    Returns:
+        matplotlib.axes.Axes: Axes showing the multi-treatment Qini curve.
+    """
+    spend, gain = multi_treatment_qini_curve(
+        y_true, uplift, treatment, control=control, propensity=propensity,
+        treatment_labels=treatment_labels, costs=costs, available=available,
+        outcome_predictions=outcome_predictions, outcome_labels=outcome_labels,
+    )
+    if ax is None:
+        _, ax = plt.subplots()
+    if len(spend) == 1:
+        kwargs.setdefault('marker', 'o')
+    ax.plot(spend, gain, **kwargs)
+    ax.set(xlabel='Total spend', ylabel='Mean gain vs. control')
     return ax

@@ -21,3 +21,5 @@
    ./make_uplift_scorer
    ./recommend_treatment
    ./evaluate_policy
+   ./treatment_policy_at_budget
+   ./multi_treatment_qini_curve

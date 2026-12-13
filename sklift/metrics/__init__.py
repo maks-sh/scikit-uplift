@@ -5,6 +5,7 @@ from .metrics import (
     weighted_average_uplift, uplift_by_percentile, treatment_balance_curve,
     average_squared_deviation, make_uplift_scorer, max_prof_uplift
 )
+from .budget import multi_treatment_qini_curve, treatment_policy_at_budget
 from .policy import evaluate_policy, recommend_treatment
 
 __all__ = [
@@ -13,5 +14,6 @@ __all__ = [
     'uplift_at_k', 'response_rate_by_percentile',
     'weighted_average_uplift', 'uplift_by_percentile', 'treatment_balance_curve',
     'average_squared_deviation', 'make_uplift_scorer', 'max_prof_uplift',
-    'recommend_treatment', 'evaluate_policy'
+    'recommend_treatment', 'evaluate_policy',
+    'treatment_policy_at_budget', 'multi_treatment_qini_curve'
 ]

@@ -27,7 +27,7 @@
     "file": "multi_treatment_hillstrom_ZH.ipynb",
     "section": "建模与验证",
     "title": "两封邮件分别能带来多少访问增量？",
-    "description": "用 Hillstrom 实验数据训练 S-learner 和 T-learner，估计两种邮件的访问增量，再用 IPS 和 DR 比较个性化选邮件、统一发一种邮件和不发邮件三种策略的访问率。"
+    "description": "用 Hillstrom 实验数据训练 S-learner 和 T-learner，估计两种邮件的访问增量。用 IPS 和 DR 比较不同策略，再看预算有限时应该给谁发邮件。"
   },
   "uplift-model-shap-values": {
     "file": "uplift_shap_ZH.ipynb",
