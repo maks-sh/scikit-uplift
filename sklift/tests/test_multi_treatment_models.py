@@ -37,6 +37,7 @@ def test_hillstrom_control_and_column_order(learner, order):
 @pytest.mark.parametrize("learner", LEARNERS)
 @pytest.mark.parametrize("groups", [
     ["a\0", "a", "b"],
+    ["a", "a\0", "b"],
     [0, np.float64(1.1), np.float32(1.1)],
     [np.int64(-1), np.uint64(2**63), np.uint64(2**63 + 2)],
 ])
@@ -47,6 +48,23 @@ def test_distinct_labels_keep_disjoint_groups(learner, groups):
     model.fit(X, y, groups * 4)
     assert len(set(model.outcome_labels_)) == 3
     np.testing.assert_allclose(model.predict_outcomes(X[:1]), [[.25, .5, .75]])
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+@pytest.mark.parametrize("control_offset", [0, 1])
+def test_integer_labels_beyond_float_precision(learner, control_offset):
+    # The float belongs to the first group only, even if labels fit into int64.
+    n = 2**53
+    groups = np.array([n, n + 1, float(n)] * 4, dtype=object)
+    X = np.zeros((12, 1))
+    y = [0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0]
+    model = learner(DecisionTreeClassifier(random_state=0), control=n + control_offset)
+    model.fit(X, y, groups)
+    expected = [n, n + 1] if control_offset == 0 else [n + 1, n]
+    assert model.outcome_labels_.tolist() == expected
+    rates = [.125, .75] if control_offset == 0 else [.75, .125]
+    np.testing.assert_allclose(model.predict_outcomes(X[:1]), [rates])
+    np.testing.assert_allclose(model.predict(X[:1]), [[rates[1] - rates[0]]])
 
 
 @pytest.fixture

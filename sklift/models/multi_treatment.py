@@ -13,6 +13,11 @@ def _check_indices(*arrays):
         raise ValueError("Pandas indices must match in the same order.")
 
 
+def _python_scalar(label):
+    """Use Python equality so NumPy does not round mixed numeric labels."""
+    return label.item() if isinstance(label, np.generic) else label
+
+
 def _check_labels(values, name):
     """Keep labels as objects so mixed strings and numbers are not coerced."""
     if np.ma.is_masked(values):
@@ -33,7 +38,7 @@ def _check_labels(values, name):
     # float32(1.1) and float64(1.1). Use their exact Python values for masks.
     if kind in ('integer', 'floating', 'mixed-integer-float') and (
             not isinstance(values, np.ndarray) or values.dtype.kind == 'O'):
-        labels = np.array([v.item() if isinstance(v, np.generic) else v for v in labels], dtype=object)
+        labels = np.array([_python_scalar(v) for v in labels], dtype=object)
     return labels
 
 
@@ -56,7 +61,8 @@ def _check_training_data(X, y, treatment, control):
     check_consistent_length(X, y, assignments)
     if not np.isin(y, [0, 1]).all() or np.unique(y).size != 2:
         raise ValueError("y must contain both 0 and 1 and no other values.")
-    groups = pd.unique(assignments)
+    # Some pandas versions merge strings that differ after a null byte.
+    groups = np.asarray(list(dict.fromkeys(assignments)), dtype=object)
     control = _check_labels([control], 'control')[0]
     # Comparing with a bare string scalar can strip trailing nulls in NumPy.
     is_control = groups == np.asarray(control, dtype=object)
@@ -169,7 +175,7 @@ class MultiTreatmentTLearner(BaseEstimator):
         y, treatment, labels, control = _check_training_data(X, y, treatment, self.control)
         estimators = {}
         for group in (control, *labels):
-            mask = treatment == np.asarray(group, dtype=object)
+            mask = treatment == np.asarray(_python_scalar(group), dtype=object)
             outcomes = y[mask]
             if np.unique(outcomes).size != 2:
                 raise ValueError(f"Group {group!r} must contain both 0 and 1 in y.")
