@@ -148,7 +148,8 @@ def resolve_notebook_links(app, doctree, docname):
         if "nbsphinx-link-target" in metadata
     }
     is_notebook = "nbsphinx-link-target" in app.env.metadata.get(docname, {})
-    if is_notebook:
+    is_archive = app.builder.name == "singlehtml" and app.config.language == "en"
+    if is_notebook or is_archive:
         linked_pages.update({f"{published_docs}{page}.html": page for page in app.env.found_docs})
         linked_pages[published_docs] = app.config.master_doc
 
@@ -165,7 +166,7 @@ def resolve_notebook_links(app, doctree, docname):
         elif uri.startswith(colab + "master/notebooks/"):
             path = uri.removeprefix(colab + "master/")
             link["refuri"] = f"{colab}{app.config.notebook_revision}/{path}"
-        elif is_notebook:
+        elif is_notebook or (is_archive and link.astext() != uri):
             page_url, separator, fragment = uri.partition("#")
             if page_url in linked_pages:
                 page_uri = app.builder.get_relative_uri(docname, linked_pages[page_url])

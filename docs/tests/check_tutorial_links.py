@@ -153,6 +153,13 @@ def check_archive(site):
     check_local_links(html, page, selector="a[href], img[src], link[href], script[src]", root=page.parent)
     assert not html.select('img[src^="https://raw.githubusercontent.com/maks-sh/scikit-uplift/"]')
 
+    published = "https://www.uplift-modeling.com/en/latest/"
+    for link in html.select(f'a[href^="{published}"]'):
+        # A printed website address should still open the online documentation.
+        target = urlsplit(link["href"].removeprefix(published)).path.removesuffix(".html") or "index"
+        if "document-" + target in html_anchors(page):
+            assert link.get_text(strip=True) == link["href"], link["href"]
+
     # Several tutorials have a "Results and limits" heading. Both RetailHero
     # translations link to the X5 analysis, not the first heading on the page.
     x5 = html.find(id="document-tutorials/x5-retailhero-data-analysis").find_next("section")
