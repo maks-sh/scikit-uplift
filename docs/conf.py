@@ -3,11 +3,14 @@ import sys
 import datetime
 import json
 from shutil import copyfile
+from collections import Counter
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from docutils import nodes
 from sphinx.util.osutil import relative_uri
+from sphinx import addnodes, util
+from sphinx.util.nodes import traverse_parent
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from sklift import __version__
@@ -171,13 +174,59 @@ def resolve_notebook_links(app, doctree, docname):
 
     if is_notebook:
         for image, asset in notebook_images(doctree):
-            image["uri"] = relative_uri(app.builder.get_target_uri(docname), asset)
+            image["uri"] = relative_uri(app.builder.get_target_uri(docname).partition("#")[0], asset)
 
         aliases = NOTEBOOK_SECTION_ALIASES.get(docname, {})
         for section in doctree.findall(nodes.section):
             for anchor in section["ids"][:]:
                 if anchor in aliases:
                     section["ids"].extend(aliases[anchor])
+
+
+def resolve_archive_links(app, tree, docname):
+    if app.builder.name != "singlehtml" or app.config.language != "en":
+        return
+
+    # Sphinx inserts a document anchor for every inlined file except the root.
+    tree.insert(0, nodes.target(ids=["document-" + docname]))
+    parts = {part["docname"]: part for part in tree.findall(addnodes.start_of_file)}
+    for page, part in parts.items():
+        if "nbsphinx-link-target" in app.env.metadata.get(page, {}):
+            resolve_notebook_links(app, part, page)
+
+    sections = {
+        (section.get("docname", docname), anchor): section
+        for section in tree.findall(nodes.section) for anchor in section["ids"]
+    }
+    occurrences = Counter(anchor for _, anchor in sections)
+    pages = {app.builder.get_target_uri(page): page for page in parts}
+    for link in tree.findall(nodes.reference):
+        uri = link.get("refuri", "")
+        url = urlsplit(uri)
+        if (not link.get("internal") and not url.scheme and not url.netloc
+                and url.path.endswith(("/", ".html"))):
+            source = next((s["docname"] for s in traverse_parent(link, nodes.section)
+                           if "docname" in s), docname)
+            path = url.path + "index" if url.path.endswith("/") else url.path[:-5]
+            target = util.docname_join(source, path)
+            if target in parts or target == docname:
+                uri = app.builder.get_target_uri(target)
+                if url.fragment:
+                    uri += "#" + url.fragment
+                link["refuri"] = uri
+                link["internal"] = True
+
+        page_uri, _, fragment = uri.rpartition("#")
+        key = (pages.get(page_uri), fragment)
+        if occurrences[fragment] > 1 and key in sections:
+            # Sphinx drops the page from page#section URLs. Give repeated
+            # headings a unique destination while keeping their existing IDs.
+            section = sections[key]
+            anchor = "document-" + key[0] + "--" + fragment
+            if anchor not in section["ids"]:
+                section["ids"].append(anchor)
+            link["refuri"] = "#" + anchor
+
 
 
 def copy_notebook_image_aliases(app, exception):
@@ -222,6 +271,9 @@ def set_notebook_image_alt(app, doctree):
 
 
 def set_tutorial_language(app, pagename, templatename, context, doctree):
+    if app.builder.name == "singlehtml" and app.config.language == "en":
+        # This builder does not write search.html or genindex.html.
+        context["hasdoc"] = app.env.found_docs.__contains__
     catalog = json.loads((Path(__file__).parent / "notebook_descriptions.json").read_text(encoding="utf-8"))
     entry = catalog.get(pagename.removeprefix("tutorials/"))
     if entry:
@@ -255,6 +307,7 @@ def setup(app):
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
+    app.connect("doctree-resolved", resolve_archive_links)
     app.connect("html-page-context", set_tutorial_language)
     app.connect("build-finished", copy_notebook_image_aliases)
     if "notfound.extension" in app.extensions:

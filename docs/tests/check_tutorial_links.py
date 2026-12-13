@@ -15,17 +15,22 @@ def read_html(path):
     return BeautifulSoup(path.read_bytes(), "html.parser")
 
 
-def check_local_links(article, page):
-    for element in article.select("a[href], img[src]"):
+@lru_cache(maxsize=None)
+def html_anchors(path):
+    html = read_html(path)
+    return {node["id"] for node in html.select("[id]")} | {a["name"] for a in html.select("a[name]")}
+
+
+def check_local_links(article, page, *, selector="a[href], img[src]", root=None):
+    for element in article.select(selector):
         url = urlsplit(element.get("href", element.get("src")))
         if url.scheme or url.netloc:
             continue
         target = (page.parent / unquote(url.path)).resolve() if url.path else page
-        assert target.is_file(), (page, url.geturl())
+        assert (root is None or target.is_relative_to(root)) and target.is_file(), (page, url.geturl())
         if url.fragment and target.suffix == ".html":
             fragment = unquote(url.fragment)
-            html = read_html(target)
-            assert html.find(id=fragment) or html.find("a", attrs={"name": fragment}), (page, url.geturl())
+            assert fragment in html_anchors(target), (page, url.geturl())
 
 
 def check_shap_sidebar(site):
@@ -142,5 +147,36 @@ def check_tutorials(site, revision, base_url):
             assert image and (page.parent / image["src"]).is_file(), f"{page}: {asset}"
 
 
+def check_archive(site):
+    page = site.resolve() / "index.html"
+    html = read_html(page)
+    check_local_links(html, page, selector="a[href], img[src], link[href], script[src]", root=page.parent)
+    assert not html.select('img[src^="https://raw.githubusercontent.com/maks-sh/scikit-uplift/"]')
+
+    # Several tutorials have a "Results and limits" heading. Both RetailHero
+    # translations link to the X5 analysis, not the first heading on the page.
+    x5 = html.find(id="document-tutorials/x5-retailhero-data-analysis").find_next("section")
+    labels = {"X5 feature timing", "Даты в данных X5"}
+    links = {label: a["href"] for a in html.select("a[href]")
+             if (label := " ".join(a.get_text().split())) in labels}
+    assert links.keys() == labels
+    for href in links.values():
+        url = urlsplit(href)
+        target = html.find(id=unquote(url.fragment))
+        assert not url.netloc and target and x5 in target.parents, href
+
+    notebooks = Path(__file__).resolve().parents[2] / "notebooks"
+    downloads = html.select('a[download][href$=".ipynb"]')
+    sources = (notebooks.parent / "docs/tutorials").glob("*.nblink")
+    expected = {Path(json.loads(source.read_text())["path"]).name for source in sources}
+    assert {Path(unquote(a["href"])).name for a in downloads} == expected, "Missing notebook downloads"
+    for link in downloads:
+        target = site / unquote(link["href"])
+        assert target.read_bytes() == (notebooks / target.name).read_bytes(), target
+
+
 if __name__ == "__main__":
-    check_tutorials(Path(sys.argv[1]), sys.argv[2], os.environ.get("READTHEDOCS_CANONICAL_URL"))
+    if sys.argv[1] == "--archive":
+        check_archive(Path(sys.argv[2]))
+    else:
+        check_tutorials(Path(sys.argv[1]), sys.argv[2], os.environ.get("READTHEDOCS_CANONICAL_URL"))
