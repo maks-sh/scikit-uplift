@@ -193,6 +193,7 @@ def check_pages(en, zh, templates, complete=False):
     canonical = read_html(zh / "index.html").select_one('link[rel="canonical"]')
     base = urljoin(canonical["href"], "./") if canonical else "https://www.uplift-modeling.com/zh-cn/latest/"
     assert "/zh-cn/" in base, base
+    assert read_html(zh / "index.html").select_one('form[action$="search.html"]')
     check_tutorials(zh, index, lessons, base)
     sites = {"zh-cn": (base, zh), "en": ("https://www.uplift-modeling.com/en/latest/", en)}
     check_feedback(sites)
@@ -248,6 +249,14 @@ def check_archive(folder):
     assert html.html["lang"] == "zh-CN"
     assert html.select_one('a[download][href$="RetailHero_ZH.ipynb"]')
     assert html.select_one('[role="main"] img[src]')
+    hall = html.find(id="document-hall_of_fame").find_next("section")
+    years = hall.select("#by-year a[href]")
+    assert {"2023", "2024", "2025", "2026"} <= {a.text for a in years}
+    for link in years:
+        target = html.find(id=urlsplit(link["href"]).fragment)
+        assert target and target.name == "section" and hall in target.parents, link
+        assert target.select_one(".toc-backref").text == link.text, link
+    assert not html.select('[href$="search.html"], form[action$="search.html"]')
     check_local_links(html, page)
 
 

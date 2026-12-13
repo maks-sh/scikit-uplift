@@ -368,6 +368,32 @@ def link_to_original(app, env, node, contnode):
     return nodes.reference('', '', contnode, refuri=url)
 
 
+def fix_chinese_archive_years(app, doctree, docname):
+    if app.builder.name != 'singlehtml':
+        return
+    # Numeric headings get page-local IDs such as id2. Other chapters
+    # already use those IDs when Sphinx combines the pages.
+    for hall in doctree.findall(nodes.section):
+        if 'hall-of-fame' not in hall['ids']:
+            continue
+        years = {}
+        for section in hall.findall(nodes.section):
+            title = section[0].astext()
+            if title.isdigit() and len(title) == 4:
+                anchor = 'hall-of-fame-' + title
+                years[section['ids'][0]] = anchor
+                section['ids'][0] = anchor
+        for link in hall.findall(nodes.reference):
+            if link.get('refid') in years:
+                link['refid'] = years[link['refid']]
+
+
+def chinese_archive_context(app, pagename, templatename, context, doctree):
+    if app.builder.name == 'singlehtml':
+        # The archive contains no separate search page.
+        context['hasdoc'] = app.env.found_docs.__contains__
+
+
 def localize_original_links(app, doctree, docname):
     """Label references to the original English and Russian pages."""
     for link in doctree.findall(nodes.reference):
@@ -452,6 +478,8 @@ def configure_chinese_docs(app, config):
         app.connect('doctree-read', prepare_chinese_page, priority=400)
         app.connect('missing-reference', link_to_original)
         app.connect('doctree-resolved', localize_original_links)
+        app.connect('doctree-resolved', fix_chinese_archive_years)
+        app.connect('html-page-context', chinese_archive_context)
 
 
 def setup(app):
