@@ -1,4 +1,8 @@
 {% extends "!layout.html" %}
+  {% block document %}
+    {% if builder == "singlehtml" and language == "zh-CN" %}<span id="document-{{ root_doc|e }}"></span>{% endif %}
+    {{ super() }}
+  {% endblock %}
   {%- block htmltitle %}
     {%- if pagename == root_doc %}
       <title>{{ title|striptags|e }}</title>

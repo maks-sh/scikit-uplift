@@ -372,6 +372,11 @@ def localize_original_links(app, doctree, docname):
     """Label references to the original English and Russian pages."""
     for link in doctree.findall(nodes.reference):
         uri = link.get('refuri', '')
+        if app.builder.name == 'singlehtml' and 'source_doc' in link:
+            target = docname_join(link['source_doc'], uri.removesuffix('.html'))
+            if target in app.env.found_docs:
+                link['refuri'] = app.builder.get_target_uri(target)
+                continue
         if uri.startswith(ENGLISH_DOCS) and link.astext() != uri:
             page = uri.removeprefix(ENGLISH_DOCS)
         elif uri.startswith('../') and uri.endswith('.html'):
@@ -393,6 +398,13 @@ def localize_original_links(app, doctree, docname):
 
 
 def prepare_chinese_page(app, doctree):
+    # RTD reuses HTML doctrees for singlehtml. Remember the source page
+    # before Sphinx joins the documents, but defer URL generation.
+    for link in doctree.findall(nodes.reference):
+        uri = link.get('refuri', '')
+        if uri.endswith('.html') and not url_re.match(uri):
+            link['source_doc'] = app.env.docname
+
     # Sphinx tracks each page's own catalog but not these shared inputs.
     app.env.note_dependency('locale/zh_CN/LC_MESSAGES/sphinx.po')
     app.env.note_dependency('locale/zh_CN/search.txt')

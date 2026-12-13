@@ -85,15 +85,17 @@ jobs:
         run: python docs/tests/check_tutorial_links.py "$RUNNER_TEMP/docs" "$GITHUB_SHA"
       - name: Extract documentation messages
         run: python -m sphinx -W -b gettext docs "$RUNNER_TEMP/gettext"
-      - name: Build Simplified Chinese HTML with warnings as errors
+      - name: Build Simplified Chinese HTML and archive with warnings as errors
         env:
           READTHEDOCS: 'True'
           READTHEDOCS_VERSION: test-version
           READTHEDOCS_LANGUAGE: zh-cn
           READTHEDOCS_CANONICAL_URL: https://docs.example.org/zh-cn/test-version/
-        run: python -m sphinx -W -b html docs "$RUNNER_TEMP/docs-zh"
+        run: |
+          python -m sphinx -W -b html docs "$RUNNER_TEMP/docs-zh"
+          python -m sphinx -W -b singlehtml -d "$RUNNER_TEMP/docs-zh/.doctrees" docs "$RUNNER_TEMP/docs-zh-archive"
       - name: Check all Chinese pages, tutorials and downloads
-        run: python docs/tests/check_zh_cn.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh" "$RUNNER_TEMP/gettext" --complete
+        run: python docs/tests/check_zh_cn.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh" "$RUNNER_TEMP/gettext" --complete --archive "$RUNNER_TEMP/docs-zh-archive"
       - name: Check that unchanged documentation reuses the build cache
         shell: bash
         run: |

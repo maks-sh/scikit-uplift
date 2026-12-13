@@ -1,16 +1,16 @@
 """Check a Chinese HTML build against the corresponding English HTML and gettext output."""
+import argparse
 import csv
 import json
 import math
 import re
-import sys
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 from babel.messages.pofile import read_po
 import nbformat
 
-from check_tutorial_links import read_html
+from check_tutorial_links import check_local_links, read_html
 
 
 CHINESE = re.compile(r"[\u4e00-\u9fff]")
@@ -242,5 +242,22 @@ def check_pages(en, zh, templates, complete=False):
     print(f"Checked {len(pages)} translated documents, search, navigation, assets and English targets.")
 
 
+def check_archive(folder):
+    page = folder / "index.html"
+    html = read_html(page)
+    assert html.html["lang"] == "zh-CN"
+    assert html.select_one('a[download][href$="RetailHero_ZH.ipynb"]')
+    assert html.select_one('[role="main"] img[src]')
+    check_local_links(html, page)
+
+
 if __name__ == "__main__":
-    check_pages(*(Path(arg).resolve() for arg in sys.argv[1:4]), complete="--complete" in sys.argv[4:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("en", "zh", "gettext"):
+        parser.add_argument(name, type=Path)
+    parser.add_argument("--complete", action="store_true")
+    parser.add_argument("--archive", type=Path)
+    args = parser.parse_args()
+    check_pages(args.en.resolve(), args.zh.resolve(), args.gettext.resolve(), args.complete)
+    if args.archive:
+        check_archive(args.archive.resolve())
