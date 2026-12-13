@@ -88,6 +88,10 @@ jobs:
         run: |
           python -m sphinx -W -b html docs "$RUNNER_TEMP/docs" | tee "$RUNNER_TEMP/docs-rebuild.log"
           grep -F 'no targets are out of date.' "$RUNNER_TEMP/docs-rebuild.log"
+      - name: Check links and downloads in the English HTML archive
+        run: |
+          python -m sphinx -W -b singlehtml -d "$RUNNER_TEMP/docs/.doctrees" docs "$RUNNER_TEMP/en-archive"
+          python docs/tests/check_tutorial_links.py --archive "$RUNNER_TEMP/en-archive"
       - name: Check that an edited notebook illustration is republished
         run: |
           asset=_static/images/SoloModel_RU.png
