@@ -1,3 +1,5 @@
+import itertools
+
 import pytest
 
 import numpy as np
@@ -5,6 +7,7 @@ import pandas as pd
 
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import auc
 from ..models import SoloModel
 
 from sklearn.utils._testing import assert_array_almost_equal
@@ -123,6 +126,71 @@ def test_perfect_uplift_curve_hard():
 
         assert_array_almost_equal(x_actual, np.array([0, 2, 3]))
         assert_array_almost_equal(y_actual, np.array([0.0, 2.0, 0.0]))
+
+
+def test_uplift_auc_reference_regression_93():
+    y_true = [1, 0, 0, 1, 0]
+    treatment = [1, 0, 0, 0, 1]
+
+    # Previously the reference area was 101/12, giving normalized AUUC=21/19.
+    x, y = perfect_uplift_curve(y_true, treatment)
+    np.testing.assert_array_equal(x, [0, 1, 3, 4, 5])
+    np.testing.assert_allclose(y, [0, 1, 3, 8/3, 5/6])
+    assert auc(x, y) == pytest.approx(109/12)
+    assert uplift_auc_score(y_true, [5, 4, 3, 2, 1], treatment) == pytest.approx(1.)
+
+
+def test_perfect_uplift_curve_preserves_historical_order_on_equal_area():
+    # Different vertices but exactly equal areas. A float comparison alone
+    # can report the alternative area as 10.000000000000002 instead of 10.
+    x, y = perfect_uplift_curve([1, 0, 0, 0, 0, 1], [1, 0, 0, 1, 1, 0])
+    np.testing.assert_array_equal(x, [0, 1, 3, 5, 6])
+    np.testing.assert_allclose(y, [0, 1, 3, 5/3, 0])
+
+
+def test_perfect_uplift_curve_matches_exhaustive_tied_rankings():
+    # Independent oracle: every path through FOUR category counts, with an
+    # arbitrary number of observations in each tie group. No class-order or
+    # within-arm sorting assumption from the reference construction is used.
+    labels = [(1, 1), (0, 0), (0, 1), (1, 0)]
+    for counts in itertools.product(range(3), repeat=4):
+        tr, cn, tn, cr = counts
+        if not (tr + tn and cn + cr and tr + cr and cn + tn):
+            continue
+        best = {(0, 0, 0, 0): 0.}
+        heights = {(0, 0, 0, 0): 0.}
+        for state in itertools.product(*(range(count + 1) for count in counts)):
+            if not any(state):
+                continue
+            a, b, c, d = state
+            n = sum(state)
+            heights[state] = n * ((a / (a + c) if a + c else 0.) -
+                                  (d / (b + d) if b + d else 0.))
+            best[state] = max(
+                best[prev] + (n - sum(prev)) * (heights[prev] + heights[state]) / 2
+                for prev in itertools.product(*(range(count + 1) for count in state))
+                if prev != state
+            )
+        observations = [labels[i] for i, count in enumerate(counts) for _ in range(count)]
+        y_true, treatment = zip(*observations)
+        assert auc(*perfect_uplift_curve(y_true, treatment)) == pytest.approx(best[counts])
+
+
+@pytest.mark.parametrize('repeat', [1, 2, 10, 1000])
+def test_uplift_auc_reference_row_replication(repeat):
+    y_true = np.repeat([1, 0, 0, 1, 0], repeat)
+    treatment = np.repeat([1, 0, 0, 0, 1], repeat)
+    scores = np.repeat([5, 4, 3, 2, 1], repeat)
+    assert auc(*perfect_uplift_curve(y_true, treatment)) == pytest.approx(109/12 * repeat**2)
+    assert uplift_auc_score(y_true, scores, treatment) == pytest.approx(1.)
+
+
+@pytest.mark.parametrize('y_true,treatment', [([1, 0], [1, 0]), ([0, 1], [0, 1])])
+def test_perfect_uplift_curve_zero_normalization_area(y_true, treatment):
+    # Keep the degenerate denominator unchanged; its division policy belongs
+    # to uplift_auc_score and can depend on the scalar type returned by auc.
+    x, y = perfect_uplift_curve(y_true, treatment)
+    assert auc(x, y) - auc([0, x[-1]], [0, y[-1]]) == 0.
 
 
 def test_uplift_auc_score():

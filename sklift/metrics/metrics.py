@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import auc
@@ -133,7 +135,8 @@ def uplift_curve(y_true, uplift, treatment):
 def perfect_uplift_curve(y_true, treatment):
     """Compute the perfect (optimum) Uplift curve.
 
-    This is a function, given points on a curve.  For computing the
+    Maximizes trapezoidal area over rankings, including tied scores.
+    For computing the
     area under the Uplift Curve, see :func:`.uplift_auc_score`.
 
     Args:
@@ -156,11 +159,37 @@ def perfect_uplift_curve(y_true, treatment):
     check_is_binary(y_true)
     y_true, treatment = np.array(y_true), np.array(treatment)
 
-    cr_num = np.sum((y_true == 1) & (treatment == 0))  # Control Responders
-    tn_num = np.sum((y_true == 0) & (treatment == 1))  # Treated Non-Responders
+    cr_num = int(np.sum((y_true == 1) & (treatment == 0)))  # Control Responders
+    tn_num = int(np.sum((y_true == 0) & (treatment == 1)))  # Treated Non-Responders
+    tr_num = int(np.sum((y_true == 1) & (treatment == 1)))
+    cn_num = y_true.size - cr_num - tn_num - tr_num
 
-    # express an ideal uplift curve through y_true and treatment
-    summand = y_true if cr_num > tn_num else treatment
+    def reference_area(control_first):
+        # Compare the two trapezoidal areas exactly, so rounding cannot
+        # change the historical ordering when the mathematical areas tie.
+        nt, nc = tr_num, cn_num
+        n = nt + nc
+        gain = n if nt else 0
+        area = Fraction(n * gain, 2)
+        steps = [(0, cr_num), (tn_num, 0)]
+        if not control_first:
+            steps.reverse()
+        for dt, dc in steps:
+            nt, nc = nt + dt, nc + dc
+            next_n = nt + nc
+            next_gain = next_n * (
+                (Fraction(tr_num, nt) if nt else 0) -
+                (Fraction(nc - cn_num, nc) if nc else 0))
+            area += Fraction(next_n - n, 2) * (gain + next_gain)
+            n, gain = next_n, next_gain
+        return area
+
+    # Favorable categories come first. One of the two orders of the remaining
+    # tied categories maximizes area, including rankings with arbitrary ties.
+    control_first = cr_num > tn_num
+    if reference_area(not control_first) > reference_area(control_first):
+        control_first = not control_first
+    summand = y_true if control_first else treatment
     perfect_uplift = 2 * (y_true == treatment) + summand
 
     return uplift_curve(y_true, perfect_uplift, treatment)
