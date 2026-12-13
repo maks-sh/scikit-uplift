@@ -1,0 +1,40 @@
+"""Row and label checks shared by multi-treatment models and metrics."""
+
+import numpy as np
+import pandas as pd
+
+
+def _check_indices(*arrays):
+    """Require the same row order for all indexed inputs."""
+    indices = [a.index for a in arrays if isinstance(a, (pd.Series, pd.DataFrame))]
+    if any(not index.equals(indices[0]) for index in indices[1:]):
+        raise ValueError("Pandas indices must match in the same order.")
+
+
+def _python_scalar(label):
+    """Use Python equality so NumPy does not round mixed numeric labels."""
+    return label.item() if isinstance(label, np.generic) else label
+
+
+def _check_labels(values, name):
+    """Keep labels as objects so mixed strings and numbers are not coerced."""
+    if np.ma.is_masked(values):
+        raise ValueError(f"{name} cannot contain masked labels.")
+    if isinstance(values, np.ndarray) and values.dtype.kind in 'mM':
+        raise ValueError(f"{name} must contain only strings or numbers.")
+    labels = np.asarray(values, dtype=object)
+    if labels.ndim != 1 or not labels.size:
+        raise ValueError(f"{name} must be a non-empty one-dimensional array.")
+    if pd.isna(labels).any():
+        raise ValueError(f"{name} cannot contain missing labels.")
+    kind = pd.api.types.infer_dtype(labels, skipna=False)
+    if kind not in ('string', 'boolean', 'integer', 'floating', 'mixed-integer-float'):
+        raise ValueError(f"{name} must contain only strings or numbers.")
+    if kind in ('floating', 'mixed-integer-float') and not np.isfinite(labels.astype(float)).all():
+        raise ValueError(f"{name} must contain finite labels.")
+    # Mixed NumPy scalars can compare equal after implicit rounding, e.g.
+    # float32(1.1) and float64(1.1). Use their exact Python values for masks.
+    if kind in ('integer', 'floating', 'mixed-integer-float') and (
+            not isinstance(values, np.ndarray) or values.dtype.kind == 'O'):
+        labels = np.array([_python_scalar(v) for v in labels], dtype=object)
+    return labels

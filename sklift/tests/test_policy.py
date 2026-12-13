@@ -1,0 +1,176 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from sklift.metrics import evaluate_policy, recommend_treatment
+
+
+@pytest.mark.parametrize("columns", [["B", "A"], ["A", "B"]])
+def test_recommendation_is_independent_of_candidate_order(columns):
+    uplift = pd.DataFrame({"B": [.2, .6, .4, 0, -.1, .3],
+                           "A": [.2, .3, .3, -.1, -.2, .4]})[columns]
+    available = pd.DataFrame({"B": [True, True, False, True, True, False],
+                              "A": [True, True, True, True, True, False]})[columns]
+    # Positive tie, strict winner, second choice, zero, negative, no available action.
+    expected = ["A", "B", "A", "none", "none", "none"]
+    named = recommend_treatment(uplift, control="none", available=available)
+    positional = recommend_treatment(uplift.to_numpy(), columns, control="none",
+                                      available=available.to_numpy())
+    np.testing.assert_array_equal(named, expected)
+    np.testing.assert_array_equal(positional, expected)
+
+
+@pytest.mark.parametrize("active, control", [("a", "a\0"), (2**53 + 1, float(2**53))])
+def test_distinct_labels_survive_selection_and_evaluation(active, control):
+    policy = recommend_treatment([[.2], [0]], [active], control=control)
+    assert policy.tolist() == [active, control]
+    with pytest.warns(UserWarning, match="control where the policies differ"):
+        result = evaluate_policy([1, 0], [active, control], policy, control=control,
+                                 propensity={active: .5, control: .5})
+    assert (result.n_matches, result.n_control) == (2, 1)
+    assert result.gain == 1
+
+
+def test_reject_misaligned_uplift_labels_and_masks():
+    effects = pd.DataFrame({"A": [.4, .1], "B": [.2, .3]}, index=[5, 9])
+    mask = effects > .2
+    for bad in (mask.iloc[::-1], mask[["B", "A"]], mask[["A"]], mask.astype(int)):
+        with pytest.raises(ValueError):
+            recommend_treatment(effects, control="C", available=bad)
+    with pytest.raises(ValueError):
+        recommend_treatment(effects, ["B", "A"], control="C")
+    for labels in (None, ["A"], ["A", "A"], ["A", "C"]):
+        with pytest.raises(ValueError):
+            recommend_treatment(effects.to_numpy(), labels, control="C")
+
+
+@pytest.fixture
+def holdout():
+    return dict(y_true=[1, 1, 1, 1, 0, 1], treatment=list("ACCBBA"), policy=list("ABCABC"),
+                control="C", propensity={"B": .25, "C": .5, "A": .25})
+
+
+def test_ips_averages_over_every_customer(holdout):
+    result = evaluate_policy(**holdout)
+    # The B match has weight four but reward zero. Self-normalizing would give
+    # 6 / 10 vs 4 / 4, reversing the sign of the gain in this small sample.
+    assert (result.n_matches, result.n_control) == (3, 2)
+    assert result.value == pytest.approx((4 + 2 + 0) / 6)
+    assert result.control_value == pytest.approx((2 + 2) / 6)
+    assert result.gain == pytest.approx(1 / 3)
+
+
+def test_dr_corrects_both_rules_and_uses_outcome_labels(holdout):
+    levels = pd.DataFrame({"C": [.5] * 6, "A": [.75] * 6, "B": [.25] * 6})
+    named = evaluate_policy(**holdout, outcome_predictions=levels)
+    permuted = levels[["B", "C", "A"]]
+    positional = evaluate_policy(**holdout, outcome_predictions=permuted.to_numpy(),
+                                  outcome_labels=permuted.columns)
+    for result in (named, positional):
+        # Both prediction means are .5. The matched residuals have different signs.
+        assert result.value == pytest.approx(.5 + (1 + 1 - 1) / 6)
+        assert result.control_value == pytest.approx(.5 + (1 + 1) / 6)
+        assert result.gain == pytest.approx(-1 / 6)
+        assert (result.n_matches, result.n_control) == (3, 2)
+
+
+def test_row_specific_propensities_allow_an_unavailable_alternative():
+    p = pd.DataFrame({"C": [.5, .75, .25], "B": [0, .25, .5], "A": [.5, 0, .25]})
+    result = evaluate_policy([1, 0, 1], list("ABC"), list("ABB"), control="C", propensity=p)
+    assert result.value == pytest.approx(2 / 3)
+    assert result.control_value == pytest.approx(4 / 3)
+    assert result.gain == pytest.approx(-2 / 3)
+
+
+def test_always_choosing_control_has_zero_gain(holdout):
+    holdout["policy"] = ["C"] * 6
+    levels = pd.DataFrame({"C": [0, .2, .7, .1, .4, .1], "A": .3, "B": .6})
+    result = evaluate_policy(**holdout, outcome_predictions=levels)
+    assert result.n_matches == result.n_control == 2
+    assert result.value == pytest.approx((1.5 + 2 * (.8 + .3)) / 6)
+    assert result.value == result.control_value
+    assert result.gain == 0
+
+
+@pytest.mark.parametrize("unsupported", ["logged", "chosen", "control"])
+def test_zero_probability_on_a_required_action(unsupported):
+    # The last row has positive probability for all three actions.
+    zero = {"logged": "A", "chosen": "B", "control": "C"}[unsupported]
+    p = pd.DataFrame({a: [0 if a == zero else .5, 1 / 3] for a in "ABC"})
+    with pytest.raises(ValueError):
+        evaluate_policy([0, 1], ["A", "C"], ["B", "C"], control="C", propensity=p)
+
+
+@pytest.mark.parametrize("propensity", [
+    {"A": .5, "C": .5},
+    {"A": .5, "B": .25, "C": .5},
+    {"A": -.25, "B": .75, "C": .5},
+    {"A": .5, "B": np.nan, "C": .5},
+    {"A": 1., "B": 1e-9, "C": 1e-9},
+    pd.DataFrame(np.full((6, 3), 1 / 3), columns=["A", "A", "C"]),
+])
+def test_invalid_assignment_design(holdout, propensity):
+    holdout["propensity"] = propensity
+    with pytest.raises(ValueError):
+        evaluate_policy(**holdout)
+
+
+def test_positive_support_but_no_matching_assignment():
+    # B was possible for both customers. Neither happened to receive it.
+    data = dict(y_true=[1, 1], treatment=["C", "A"], policy=["B", "B"],
+                control="C", propensity={"A": .25, "B": .25, "C": .5})
+    with pytest.warns(UserWarning):
+        ips = evaluate_policy(**data)
+    with pytest.warns(UserWarning):
+        dr = evaluate_policy(**data, outcome_predictions=pd.DataFrame(
+            {"A": [.5, .5], "B": [.2, .6], "C": [.5, .5]}))
+    assert ips.n_matches == dr.n_matches == 0
+    assert ips.value == 0
+    assert dr.value == pytest.approx(.4)
+
+
+def test_no_control_assignment_is_not_a_zero_reward():
+    with pytest.warns(UserWarning):
+        result = evaluate_policy([0, 0], [1, 1], [1, 1], control=0, propensity={0: .5, 1: .5})
+    assert result.value == result.control_value == 0
+    assert (result.n_matches, result.n_control) == (2, 0)
+
+
+@pytest.mark.parametrize("name", ["treatment", "policy", "propensity", "outcome_predictions"])
+def test_pandas_rows_must_be_aligned(holdout, name):
+    rows = [10, 2, 8, 5, 1, 3]
+    for key in ("y_true", "treatment", "policy"):
+        holdout[key] = pd.Series(holdout[key], index=rows)
+    holdout["propensity"] = pd.DataFrame(holdout["propensity"], index=rows)
+    holdout["outcome_predictions"] = pd.DataFrame(.5, index=rows, columns=list("ABC"))
+    holdout[name] = holdout[name].iloc[::-1]
+    with pytest.raises(ValueError):
+        evaluate_policy(**holdout)
+
+
+def test_missing_outcomes_and_ambiguous_columns(holdout):
+    levels = np.ones((6, 3))
+    for labels in (None, ["A", "A", "C"], ["A", "B", "other"]):
+        with pytest.raises(ValueError):
+            evaluate_policy(**holdout, outcome_predictions=levels, outcome_labels=labels)
+    holdout["y_true"][1] = np.nan  # Missing even though the recommendation does not match.
+    with pytest.raises(ValueError):
+        evaluate_policy(**holdout)
+
+
+def test_matches_only_where_the_rules_agree():
+    with pytest.warns(UserWarning, match="where the policies differ") as messages:
+        result = evaluate_policy([1, 1], ["C", "B"], ["C", "A"], control="C",
+                                 propensity={"C": .5, "A": .3, "B": .2})
+    assert len(messages) == 2
+    assert result.n_matches == result.n_control == 1
+    assert result.gain == 0
+
+
+def test_dr_uses_each_customers_predictions_and_assignment_probability():
+    probabilities = pd.DataFrame({"A": [.25, .5, .75], "C": [.75, .5, .25]})
+    predictions = pd.DataFrame({"C": [.5, .7, .1], "A": [.8, .3, .6]})
+    result = evaluate_policy([1, 0, 0], list("ACA"), list("AAC"), control="C",
+                             propensity=probabilities, outcome_predictions=predictions)
+    assert result.value == pytest.approx((.8 + .2 / .25 + .3 + .1) / 3)
+    assert result.control_value == pytest.approx((.5 + .7 - .7 / .5 + .1) / 3)
