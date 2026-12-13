@@ -26,11 +26,16 @@ and then with it set to ``0``. Subtract the prediction without treatment from th
 .. hint::
     In sklift this approach corresponds to the  :class:`.SoloModel` class and the **dummy** method.
 
-Treatment interaction
-=========================
+.. _treatment-interaction:
 
-The single model approach has various modifications. For instance, we can update the number of attributes in the training set by adding
-the product of each attribute and the treatment flag:
+Single model with treatment interactions
+========================================
+
+If we add only the treatment flag, a linear model uses the same coefficient for a given feature
+in both groups. To let the coefficients differ, multiply each feature by the treatment flag
+and add the products as new features.
+
+Each product is zero in the control group and equals the original feature value in the treatment group.
 
 .. image:: ../../_static/images/SoloModel_treatment_intercation.png
     :align: center
@@ -39,12 +44,17 @@ the product of each attribute and the treatment flag:
 .. hint::
     In sklift this approach corresponds to the :class:`.SoloModel` class and the **treatment_interaction** method.
 
-Multiple treatments
-===================
+.. _multiple-treatments:
 
-Train one model on all groups, with one row per observation and one flag per treatment.
-Set only the flag for the treatment the customer received to ``1``.
-For customers in the control group, set all flags to ``0``.
+Single model with multiple treatments
+=====================================
+
+You may want to compare different discount levels or communication channels such as email and SMS.
+If each customer receives one treatment or none, you can train a single model on all groups.
+
+Each row in the training set represents one observation. The model uses **one-hot encoding**
+for the treatment labels, with one flag per treatment and no separate flag for the control group.
+Only the flag for the treatment the customer received is ``1``. For the control group, all flags are ``0``.
 
 To make predictions for a customer, keep the customer's features fixed.
 First set all flags to ``0``, then switch on one flag at a time.
@@ -58,9 +68,9 @@ Subtract the same control prediction from each treatment prediction.
     In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
     class and the **dummy** method.
 
-The product of a feature and a treatment flag equals the feature in that treatment group
-and zero in all other groups. Adding these products allows a linear model to learn
-a different coefficient for the same feature in each group.
+As with a binary treatment, you can add interaction terms. Multiply each feature by each treatment
+flag and add the products as new features. A linear model can then learn a different coefficient
+for the same feature in each group.
 
 .. hint::
     In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
