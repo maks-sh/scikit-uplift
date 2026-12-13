@@ -26,8 +26,8 @@ msgid "From predictions to a decision"
 msgstr "从预测到决策"
 
 #: user_guide/metrics/policy.rst:20
-msgid "Consider two customers in the Hillstrom email experiment. The :doc:`T-learner </user_guide/models/two_models>` predicts a visit probability under each email (A or B) and under no email (C). A is the men's email and B is the women's email. The distance from C to each prediction shows how much the email is expected to change that customer's chance of visiting."
-msgstr "以 Hillstrom 邮件实验中的两位顾客为例。:doc:`T-learner </user_guide/models/two_models>` 分别预测发邮件 A（男装）、发邮件 B（女装）和不发邮件（C）时的访问概率。每个预测值与 C 的差，表示这封邮件预计能让这位顾客的访问概率改变多少。"
+msgid "Consider two customers in the :ref:`Hillstrom email experiment <#hillstrom>`. The :doc:`T-learner </user_guide/models/two_models>` predicts a visit probability under each email (A or B) and under no email (C). A is the men's email and B is the women's email. The distance from C to each prediction shows how much the email is expected to change that customer's chance of visiting."
+msgstr "以 :ref:`Hillstrom 邮件实验 <#hillstrom>` 中的两位顾客为例。:doc:`T-learner </user_guide/models/two_models>` 分别预测发邮件 A（男装）、发邮件 B（女装）和不发邮件（C）时的访问概率。每个预测值与 C 的差，表示这封邮件预计能让这位顾客的访问概率改变多少。"
 
 #: user_guide/metrics/policy.rst:32
 msgid "Customer 33042 has predicted visit rates of 4.7% without email, 11.0% with A and 7.3% with B. For customer 30038 the rates are 29.8%, 33.7% and 22.7%."

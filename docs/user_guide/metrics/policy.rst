@@ -17,7 +17,7 @@ is a policy too.
 From predictions to a decision
 ==============================
 
-Consider two customers in the Hillstrom email experiment.
+Consider two customers in the :ref:`Hillstrom email experiment <#hillstrom>`.
 The :doc:`T-learner </user_guide/models/two_models>` predicts a visit
 probability under each email (A or B) and under no email (C).
 A is the men's email and B is the women's email. The distance from C
