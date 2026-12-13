@@ -33,6 +33,7 @@ Basic
    :maxdepth: 1
 
    tutorials/synthetic-uplift-classification
+   tutorials/multi-treatment-uplift
 
 Model interpretation
 --------------------

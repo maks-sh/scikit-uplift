@@ -1,0 +1,110 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/models/multi_treatment.rst:2
+msgid "Multiple treatments and one control"
+msgstr "多个干预组共用一个对照组"
+
+#: user_guide/models/multi_treatment.rst:4
+msgid "Estimate how two emails change the chance of a visit compared with no email. Read the response probabilities and uplift columns of the S- and T-learners."
+msgstr "与不发邮件相比，两封邮件分别能让顾客访问网站的概率改变多少？了解如何读懂 S-learner 和 T-learner 输出的访问概率和增量。"
+
+#: user_guide/models/multi_treatment.rst:9
+msgid "A shop tests two emails. Each customer receives one email or no email. How much does each email change the chance of a visit?"
+msgstr "一家商店想比较两封邮件的效果。一组顾客收到邮件 A，另一组收到邮件 B，还有一组不收邮件。两封邮件分别会让顾客访问网站的概率改变多少？"
+
+#: user_guide/models/multi_treatment.rst:12
+msgid "Suppose a model gives these estimates for one customer."
+msgstr "假设模型对某位顾客给出了以下估计。"
+
+#: user_guide/models/multi_treatment.rst:17
+msgid "Group"
+msgstr "分组"
+
+#: user_guide/models/multi_treatment.rst:18
+msgid "Chance of a visit"
+msgstr "访问网站的概率"
+
+#: user_guide/models/multi_treatment.rst:19
+msgid "Uplift"
+msgstr "增量"
+
+#: user_guide/models/multi_treatment.rst:20
+msgid "No email"
+msgstr "不发邮件"
+
+#: user_guide/models/multi_treatment.rst:21
+msgid "10%"
+msgstr "10%"
+
+#: user_guide/models/multi_treatment.rst:22
+msgid "Reference"
+msgstr "基准"
+
+#: user_guide/models/multi_treatment.rst:23
+msgid "Email A"
+msgstr "邮件 A"
+
+#: user_guide/models/multi_treatment.rst:24
+msgid "18%"
+msgstr "18%"
+
+#: user_guide/models/multi_treatment.rst:25
+msgid "+8 percentage points"
+msgstr "+8 个百分点"
+
+#: user_guide/models/multi_treatment.rst:26
+msgid "Email B"
+msgstr "邮件 B"
+
+#: user_guide/models/multi_treatment.rst:27
+msgid "7%"
+msgstr "7%"
+
+#: user_guide/models/multi_treatment.rst:28
+msgid "−3 percentage points"
+msgstr "−3 个百分点"
+
+#: user_guide/models/multi_treatment.rst:30
+msgid "**Subtract the same 10% twice.** For A, the estimated chance of a visit rises from 10% to 18%. For B, it falls from 10% to 7%. We only observe one outcome per customer. The other outcomes are unknown."
+msgstr "**两次比较都减去同一个基准值 10%。** 模型估计，发邮件 A 会让这位顾客访问网站的概率从 10% 提高到 18%，发邮件 B 则会让访问概率从 10% 降到 7%。每位顾客只会被分到一个组。我们只能观察到顾客在这一组的实际结果，无法知道分到另外两组时会怎样。"
+
+#: user_guide/models/multi_treatment.rst:35
+msgid "Two ways to fit the model"
+msgstr "两种建模方法"
+
+#: user_guide/models/multi_treatment.rst:37
+msgid ":class:`~sklift.models.multi_treatment.MultiTreatmentTLearner` fits a separate classifier for each group. Both comparisons share the same control classifier. Each group needs examples of both visits and non-visits."
+msgstr ":class:`~sklift.models.multi_treatment.MultiTreatmentTLearner` 为每个组分别训练一个分类器。两次比较共用同一个对照组分类器。每个组都要有访问过网站和未访问过网站的顾客。"
+
+#: user_guide/models/multi_treatment.rst:40
+msgid ":class:`~sklift.models.multi_treatment.MultiTreatmentSLearner` fits one classifier on all groups. It adds one flag per email. Both flags are zero for control. By default it also multiplies the features by each flag so a feature can have a different effect in each group. Use ``method=\"dummy\"`` to add only the flags."
+msgstr ":class:`~sklift.models.multi_treatment.MultiTreatmentSLearner` 用所有组的数据训练一个分类器。每封邮件对应一个标记，对照组的两个标记都为 0。默认情况下，模型还会将每个特征分别与两个标记相乘。加入这些交互项后，同一特征在各组中可以有不同的作用。若只想添加标记，可以设置 ``method=\"dummy\"``。"
+
+#: user_guide/models/multi_treatment.rst:46
+msgid "Use features measured before assignment. For a causal interpretation, the example relies on random assignment and a positive chance of each action for each customer."
+msgstr "请使用分组前测量的特征。要把本例中的增量解释为邮件带来的因果效应，需要随机分组，并且每位顾客都有机会被分到三个组中的任意一组。"
+
+#: user_guide/models/multi_treatment.rst:51
+msgid "Which column is which?"
+msgstr "每一列代表什么？"
+
+#: user_guide/models/multi_treatment.rst:53
+msgid "Pass the control label explicitly. In the Hillstrom experiment, ``\"No E-Mail\"`` comes second alphabetically. It is always the first column of ``predict_outcomes`` when used as the control."
+msgstr "请明确指定对照组标签。在 Hillstrom 实验中，三个组的标签按字母顺序排列时，``\"No E-Mail\"`` 排在第二位。只要把它指定为对照组，``predict_outcomes`` 返回的第一列就一定对应它。"
+
+#: user_guide/models/multi_treatment.rst:68
+msgid "``visits`` has a column for control followed by the two emails in sorted order. ``uplift`` has just the two email columns in that same order. Multiply uplift by 100 to read it in percentage points."
+msgstr "``visits`` 的第一列是对照组的访问概率，后两列按邮件标签排序。``uplift`` 只包含两封邮件的增量，顺序与 ``visits`` 的后两列一致。将增量乘以 100，就能看出访问概率变化了多少个百分点。"
+
+#: user_guide/models/multi_treatment.rst:72
+msgid "Explore the :doc:`Hillstrom experiment </tutorials/hillstrom-email-data-analysis>` or :doc:`fit both learners on the same customers </tutorials/multi-treatment-uplift>`."
+msgstr "可以先了解 :doc:`Hillstrom 邮件实验 </tutorials/hillstrom-email-data-analysis>`，也可以直接 :doc:`用同一批顾客的数据训练两种模型 </tutorials/multi-treatment-uplift>`。"

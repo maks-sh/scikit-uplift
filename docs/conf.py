@@ -11,6 +11,7 @@ from urllib.parse import urljoin, urlsplit
 from docutils import nodes
 from sphinx.directives.other import TocTree
 from sphinx.errors import ConfigError
+from sphinx.transforms import SphinxTransform
 from sphinx.util import docname_join, url_re
 from sphinx.util.nodes import explicit_title_re
 from sphinx.util.osutil import relative_uri
@@ -123,6 +124,26 @@ def configure_linked_notebook_reader(app, config):
     config.nbsphinx_custom_formats.setdefault(".nblink", ["nbformat.reads", {"as_version": 4}])
 
 
+class NotebookSourceLinks(SphinxTransform):
+    """Resolve sibling notebooks before nbsphinx looks for files under docs/."""
+
+    default_priority = 490
+
+    def apply(self):
+        source = self.env.metadata[self.env.docname].get("nbsphinx-link-target")
+        if not source:
+            return
+        for link in self.document.findall(nodes.reference):
+            uri = link.get("refuri", "")
+            if uri.endswith(".ipynb") and Path(uri).name == uri:
+                sibling = source.with_name(uri)
+                if (Path(self.env.srcdir).parent / sibling).is_file():
+                    link["refuri"] = f"https://github.com/maks-sh/scikit-uplift/blob/master/{sibling.as_posix()}"
+                    link["notebook_source"] = True
+            elif uri == "https://colab.research.google.com/" and link.astext() == "Colab":
+                link["refuri"] = f"{uri}github/maks-sh/scikit-uplift/blob/master/{source.as_posix()}"
+
+
 def notebook_images(doctree):
     prefix = "https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/"
     for image in doctree.findall(nodes.image):
@@ -165,14 +186,8 @@ def resolve_notebook_links(app, doctree, docname):
 
     for link in doctree.findall(nodes.reference):
         uri = link.get("refuri", "")
-        source_links = (
-            ("https://github.com/maks-sh/scikit-uplift/blob/", "GitHub"),
-        )
-        source_link = next((prefix for prefix, label in source_links
-                            if link.astext() == label and uri.startswith(prefix + "master/notebooks/")), None)
-        if source_link:
-            path = uri.removeprefix(source_link + "master/")
-            link["refuri"] = f"{source_link}{app.config.notebook_revision}/{path}"
+        if uri.startswith(github + "notebooks/") and (link.astext() == "GitHub" or link.get("notebook_source")):
+            link["refuri"] = uri.replace("/blob/master/", f"/blob/{app.config.notebook_revision}/", 1)
         elif uri.startswith(colab + "master/notebooks/"):
             path = uri.removeprefix(colab + "master/")
             link["refuri"] = f"{colab}{app.config.notebook_revision}/{path}"
@@ -336,6 +351,7 @@ CHINESE_PAGES = [
     'user_guide/models/revert_label',
     'user_guide/models/transformed_outcome',
     'user_guide/models/two_models',
+    'user_guide/models/multi_treatment',
     'user_guide/metrics/index',
 ]
 
@@ -538,6 +554,7 @@ def configure_chinese_docs(app, config):
 def setup(app):
     app.add_config_value("notebook_revision", "master", "html")
     app.add_config_value("chinese_tutorials", {}, "env")
+    app.add_transform(NotebookSourceLinks)
     app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
