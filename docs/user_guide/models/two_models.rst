@@ -77,6 +77,30 @@ There is an important remark about the data nature.
 It is important to calibrate the model's scores into probabilities if treatment and control data have a different nature.
 Model calibration techniques are well described `in the scikit-learn documentation`_.
 
+.. Keep this heading distinct from the one in solo_model in the single-page archive.
+.. |multiple-treatments-independent| replace:: Multiple treatments
+
+|multiple-treatments-independent|
+=================================
+
+We can extend the independent two-model approach by fitting one model for each distinct
+treatment label, including the control. With two treatments (A and B) and a control group (C),
+we train three models and get two uplift estimates for each customer.
+
+1. Train each model on the observations in its own group.
+2. For each customer, use the same features in all three models to predict the probability of a response.
+3. Subtract the prediction for C from each of the predictions for A and B.
+
+.. image:: ../../_static/images/TwoModels_multiple_treatments.png
+    :align: center
+    :alt: Train separate models for A, B and control C. For each customer, subtract the same control prediction from the predictions for A and B.
+
+The control model is trained once and used in every comparison.
+A small group may have too few observations to train its own model reliably.
+
+.. hint::
+    In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class.
+
 References
 ==========
 
@@ -89,11 +113,14 @@ References
 Examples
 ========
 
-:doc:`Explain the difference between treatment and control predictions with SHAP </tutorials/uplift-model-shap-values>`.
+:doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`
+    Compare how independent and dependent models rank customers by predicted uplift in the X5
+    RetailHero campaign.
 
-**Compare uplift models on X5 RetailHero**
+:doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`
+    Fit one model per group in the Hillstrom experiment and compare both emails with the same
+    control group.
 
-Compare independent and dependent two-model estimators in a retail SMS campaign.
-
-:doc:`Read in English </tutorials/retailhero-uplift-models>` ·
-:doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`.
+:doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
+    Use SHAP to explain the difference between the predicted probabilities of a visit with and
+    without an email.

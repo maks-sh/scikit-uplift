@@ -109,6 +109,38 @@ msgstr "在 sklift 中，使用 :class:`.TwoModels` 类的 **ddr_treatment** 方
 msgid "There is an important remark about the data nature. It is important to calibrate the model's scores into probabilities if treatment and control data have a different nature. Model calibration techniques are well described `in the scikit-learn documentation`_."
 msgstr "如果干预组和对照组的数据性质不同，尤其要注意将模型得分校准为概率。具体的校准方法参见 `scikit-learn 文档 <in the scikit-learn documentation_>`_。"
 
+#: user_guide/models/two_models.rst:84
+msgid "|multiple-treatments-independent|"
+msgstr "多种干预"
+
+#: user_guide/models/two_models.rst:86
+msgid "We can extend the independent two-model approach by fitting one model for each distinct treatment label, including the control. With two treatments (A and B) and a control group (C), we train three models and get two uplift estimates for each customer."
+msgstr "独立双模型法可以推广到多种干预。每个干预标签对应一个模型，对照组也有自己的模型。对于两种干预（A 和 B）和一个对照组（C），我们训练三个模型，为每位顾客估计两种干预各自的增量。"
+
+#: user_guide/models/two_models.rst:90
+msgid "Train each model on the observations in its own group."
+msgstr "每个模型只用本组的观测数据训练。"
+
+#: user_guide/models/two_models.rst:91
+msgid "For each customer, use the same features in all three models to predict the probability of a response."
+msgstr "为每位顾客预测响应概率时，向三个模型输入相同的顾客特征。"
+
+#: user_guide/models/two_models.rst:92
+msgid "Subtract the prediction for C from each of the predictions for A and B."
+msgstr "用 A 组和 B 组的预测值分别减去 C 组的预测值。"
+
+#: user_guide/models/two_models.rst
+msgid "Train separate models for A, B and control C. For each customer, subtract the same control prediction from the predictions for A and B."
+msgstr "分别为干预 A 组、干预 B 组和对照组 C 训练模型。对同一位顾客，用 A 组和 B 组的预测值分别减去同一个对照组预测值。"
+
+#: user_guide/models/two_models.rst:98
+msgid "The control model is trained once and used in every comparison. A small group may have too few observations to train its own model reliably."
+msgstr "对照组模型只需训练一次，每次比较都使用这个模型。如果某个组的样本太少，就可能无法为该组训练出可靠的模型。"
+
+#: user_guide/models/two_models.rst:102
+msgid "In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class."
+msgstr "在 sklift 中，使用 :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` 类即可实现。"
+
 #: user_guide/models/two_models.rst:81
 msgid "References"
 msgstr "参考文献"
@@ -125,18 +157,26 @@ msgstr "2️⃣ Zhao, Yan & Fang, Xiao & Simchi-Levi, David. (2017). Uplift Mode
 msgid "Examples"
 msgstr "示例"
 
-#: user_guide/models/two_models.rst:92
-msgid ":doc:`Explain the difference between treatment and control predictions with SHAP </tutorials/uplift-model-shap-values>`."
-msgstr ":doc:`用 SHAP 解释干预组与对照组预测值的差异 </tutorials/uplift-model-shap-values>`。"
+#: user_guide/models/two_models.rst:110
+msgid ":doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`"
+msgstr ":doc:`应该给哪些顾客发送短信？ </tutorials/retailhero-uplift-models>` · :doc:`俄文版 </tutorials/retailhero-uplift-models-ru>`"
 
-#: user_guide/models/two_models.rst:94
-msgid "**Compare uplift models on X5 RetailHero**"
-msgstr "**在 X5 RetailHero 数据集上比较增量模型**"
+#: user_guide/models/two_models.rst:111
+msgid "Compare how independent and dependent models rank customers by predicted uplift in the X5 RetailHero campaign."
+msgstr "在 X5 RetailHero 短信营销活动中，比较独立双模型和有依赖关系的双模型如何根据预测增量对顾客进行排序。"
 
-#: user_guide/models/two_models.rst:96
-msgid "Compare independent and dependent two-model estimators in a retail SMS campaign."
-msgstr "用零售商的短信营销数据比较两种双模型法，一种独立训练两个模型，另一种让一个模型使用另一个模型的预测结果。"
+#: user_guide/models/two_models.rst:114
+msgid ":doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`"
+msgstr ":doc:`两种邮件分别对网站访问有什么影响？ </tutorials/multi-treatment-uplift>`"
 
-#: user_guide/models/two_models.rst:98
-msgid ":doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`."
-msgstr ":doc:`阅读中文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"
+#: user_guide/models/two_models.rst:115
+msgid "Fit one model per group in the Hillstrom experiment and compare both emails with the same control group."
+msgstr "在 Hillstrom 实验中，为每组单独训练一个模型，将两个邮件组分别与同一个对照组进行比较。"
+
+#: user_guide/models/two_models.rst:118
+msgid ":doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`"
+msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplift-model-shap-values>`"
+
+#: user_guide/models/two_models.rst:119
+msgid "Use SHAP to explain the difference between the predicted probabilities of a visit with and without an email."
+msgstr "用 SHAP 解释发送邮件和不发送邮件时，模型预测的网站访问概率为什么不同。"

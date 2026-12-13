@@ -195,6 +195,24 @@ def check_pages(en, zh, templates, complete=False):
     assert "/zh-cn/" in base, base
     assert read_html(zh / "index.html").select_one('form[action$="search.html"]')
     check_tutorials(zh, index, lessons, base)
+    lesson = "tutorials/multi-treatment-uplift"
+    if lesson in lessons:
+        # A single download has no local copy of the other notebook.
+        for site in (en, zh):
+            source = site / (lesson + ".ipynb")
+            intro = nbformat.read(source, as_version=4).cells[0].source
+            assert not re.search(r"\]\((?:\./)?[\w-]+\.ipynb\)", intro), source
+
+        # Both HTML editions link to the notebooks at the build revision.
+        page = lesson + ".html"
+        article = read_html(en / page).select_one('[role="main"]')
+        other = read_html(zh / page).select_one('[role="main"]')
+        url = article.find("a", string="Open in Colab")["href"]
+        github = url.replace("colab.research.google.com/github/", "github.com/")
+        assert other.find("a", string="English", href=github)
+        target = urljoin(github, lessons[lesson]["file"])
+        assert article.find("a", string="简体中文", href=target)
+        assert other.find("a", string="GitHub", href=target)
     sites = {"zh-cn": (base, zh), "en": ("https://www.uplift-modeling.com/en/latest/", en)}
     check_feedback(sites)
     for filename in sorted(files):

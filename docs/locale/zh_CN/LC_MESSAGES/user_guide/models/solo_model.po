@@ -37,21 +37,57 @@ msgstr "单模型法的 dummy 方式，将干预标记作为一个特征输入�
 msgid "In sklift this approach corresponds to the  :class:`.SoloModel` class and the **dummy** method."
 msgstr "在 sklift 中，使用 :class:`.SoloModel` 类的 **dummy** 方式即可实现。"
 
-#: user_guide/models/solo_model.rst:30
-msgid "Treatment interaction"
-msgstr "加入干预标记与特征的交互项"
-
 #: user_guide/models/solo_model.rst:32
-msgid "The single model approach has various modifications. For instance, we can update the number of attributes in the training set by adding the product of each attribute and the treatment flag:"
-msgstr "单模型法有多种变体。例如，可以把训练集中的每个特征分别与干预标记相乘，再将这些乘积作为新特征加入训练集。"
+msgid "Single model with treatment interactions"
+msgstr "单模型法中的干预交互项"
+
+#: user_guide/models/solo_model.rst:34
+msgid "If we add only the treatment flag, a linear model uses the same coefficient for a given feature in both groups. To let the coefficients differ, multiply each feature by the treatment flag and add the products as new features."
+msgstr "如果只在原有特征的基础上加入干预标记，线性模型会在两组中对同一特征使用相同的系数。要让系数随组别变化，可以将每个特征与干预标记相乘，再把这些乘积作为新特征加入模型。"
+
+#: user_guide/models/solo_model.rst:38
+msgid "Each product is zero in the control group and equals the original feature value in the treatment group."
+msgstr "在对照组中，每个乘积都为零。在干预组中，乘积等于原来的特征值。"
 
 #: user_guide/models/solo_model.rst
 msgid "Solo model treatment interaction method"
 msgstr "单模型法的 treatment_interaction 方式，将各特征与干预标记的乘积作为新特征"
 
-#: user_guide/models/solo_model.rst:40
+#: user_guide/models/solo_model.rst:45
 msgid "In sklift this approach corresponds to the :class:`.SoloModel` class and the **treatment_interaction** method."
 msgstr "在 sklift 中，使用 :class:`.SoloModel` 类的 **treatment_interaction** 方式即可实现。"
+
+#: user_guide/models/solo_model.rst:50
+msgid "Single model with multiple treatments"
+msgstr "用单个模型比较多种干预"
+
+#: user_guide/models/solo_model.rst:52
+msgid "You may want to compare different discount levels or communication channels such as email and SMS. If each customer receives one treatment or none, you can train a single model on all groups."
+msgstr "有时我们想比较不同的折扣力度，或比较电子邮件和短信等不同的沟通渠道。如果每位顾客只接受一种干预或不接受任何干预，就可以用所有组的数据训练同一个模型。"
+
+#: user_guide/models/solo_model.rst:55
+msgid "Each row in the training set represents one observation. The model uses **one-hot encoding** for the treatment labels, with one flag per treatment and no separate flag for the control group. Only the flag for the treatment the customer received is ``1``. For the control group, all flags are ``0``."
+msgstr "训练集中的每一行对应一次观测。模型对干预标签进行 **独热编码** （one-hot encoding），为每种干预设置一个标记，不为对照组单独设置标记。只有顾客实际接受的那种干预的标记为 ``1``。对照组顾客的所有标记都为 ``0``。"
+
+#: user_guide/models/solo_model.rst:59
+msgid "To make predictions for a customer, keep the customer's features fixed. First set all flags to ``0``, then switch on one flag at a time. Subtract the same control prediction from each treatment prediction."
+msgstr "为同一位顾客做预测时，保持顾客的特征不变。先将所有标记设为 ``0``，然后依次把每个标记单独设为 ``1``。用每种干预下的预测值减去同一个对照组预测值。"
+
+#: user_guide/models/solo_model.rst
+msgid "One model uses flags (0, 0) for control, (1, 0) for A and (0, 1) for B. Both uplift estimates use the same control prediction."
+msgstr "同一个模型用 (0, 0) 表示对照组，用 (1, 0) 表示干预 A 组，用 (0, 1) 表示干预 B 组。两种干预的增量估计都使用同一个对照组预测值。"
+
+#: user_guide/models/solo_model.rst:68
+msgid "In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` class and the **dummy** method."
+msgstr "在 sklift 中，使用 :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` 类的 **dummy** 方式即可实现。"
+
+#: user_guide/models/solo_model.rst:71
+msgid "As with a binary treatment, you can add interaction terms. Multiply each feature by each treatment flag and add the products as new features. A linear model can then learn a different coefficient for the same feature in each group."
+msgstr "和只有一种干预时一样，这里也可以加入交互项。将每个特征分别与每种干预的标记相乘，再把这些乘积作为新特征加入模型。这样，线性模型就能为同一特征在不同组中学习不同的系数。"
+
+#: user_guide/models/solo_model.rst:76
+msgid "In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` class and the **treatment_interaction** method, which is used by default."
+msgstr "在 sklift 中，使用 :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` 类的 **treatment_interaction** 方式即可实现。这是该类的默认方式。"
 
 #: user_guide/models/solo_model.rst:45
 msgid "References"
@@ -65,18 +101,26 @@ msgstr "1️⃣ Lo, Victor. (2002). The True Lift Model - A Novel Data Mining Ap
 msgid "Examples"
 msgstr "示例"
 
-#: user_guide/models/solo_model.rst:54
-msgid ":doc:`Explain a SoloModel uplift prediction with SHAP </tutorials/uplift-model-shap-values>`."
-msgstr ":doc:`用 SHAP 解释 SoloModel 的增量预测结果 </tutorials/uplift-model-shap-values>`。"
+#: user_guide/models/solo_model.rst:89
+msgid ":doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`"
+msgstr ":doc:`应该给哪些顾客发送短信？ </tutorials/retailhero-uplift-models>` · :doc:`俄文版 </tutorials/retailhero-uplift-models-ru>`"
 
-#: user_guide/models/solo_model.rst:56
-msgid "**Compare uplift models on X5 RetailHero**"
-msgstr "**在 X5 RetailHero 数据集上比较增量模型**"
+#: user_guide/models/solo_model.rst:90
+msgid "Compare how SoloModel and four other models rank customers by predicted uplift in the X5 RetailHero campaign."
+msgstr "在 X5 RetailHero 短信营销活动中，比较 SoloModel 和其他四个模型如何根据预测增量对顾客进行排序。"
 
-#: user_guide/models/solo_model.rst:58
-msgid "Train an S-learner and compare it with other uplift approaches in a retail SMS campaign."
-msgstr "用零售商的短信营销数据训练 S-learner，并与其他增量建模方法比较。"
+#: user_guide/models/solo_model.rst:93
+msgid ":doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`"
+msgstr ":doc:`两种邮件分别对网站访问有什么影响？ </tutorials/multi-treatment-uplift>`"
 
-#: user_guide/models/solo_model.rst:60
-msgid ":doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`."
-msgstr ":doc:`阅读中文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"
+#: user_guide/models/solo_model.rst:94
+msgid "Fit one model to all three groups in the Hillstrom experiment and compare each email with no email."
+msgstr "用 Hillstrom 实验中三个组的数据训练一个模型，分别将两种邮件与不发邮件的情况进行比较。"
+
+#: user_guide/models/solo_model.rst:97
+msgid ":doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`"
+msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplift-model-shap-values>`"
+
+#: user_guide/models/solo_model.rst:98
+msgid "Use SHAP to see how much past spending and other features contribute to the uplift predicted by SoloModel."
+msgstr "用 SHAP 查看历史消费金额等特征对 SoloModel 预测的增量各有多大贡献。"

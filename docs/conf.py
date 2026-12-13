@@ -75,6 +75,19 @@ bibtex_reference_style = 'author_year'
 nbsphinx_execute = "never"
 nbsphinx_widgets_path = ""
 nbsphinx_requirejs_path = ""
+# A downloaded notebook cannot link to its own revision or assume its translation is beside it.
+nbsphinx_prolog = """
+{% if env.docname == 'tutorials/multi-treatment-uplift' %}
+{% set root = 'https://github.com/maks-sh/scikit-uplift/blob/' ~ env.config.notebook_revision ~ '/notebooks/' %}
+{% set zh = env.config.language == 'zh_CN' %}
+{% set en_file = 'multi_treatment_hillstrom.ipynb' %}
+{% set zh_file = 'multi_treatment_hillstrom_ZH.ipynb' %}
+.. only:: html
+
+    `GitHub <{{ root }}{{ zh_file if zh else en_file }}>`__ ·
+    `{{ 'English' if zh else '简体中文' }} <{{ root }}{{ en_file if zh else zh_file }}>`__
+{% endif %}
+"""
 nbsphinx_epilog = """
 {% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
 .. only:: html
@@ -513,7 +526,7 @@ def configure_chinese_docs(app, config):
         config.include_patterns.append('tutorials.rst')
         config.include_patterns.extend(name + '.nblink' for name in config.chinese_tutorials)
         config.nbsphinx_epilog = ''
-        config.nbsphinx_prolog = """
+        config.nbsphinx_prolog += """
 {% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
 .. only:: html
 
@@ -536,7 +549,7 @@ def configure_chinese_docs(app, config):
 
 
 def setup(app):
-    app.add_config_value("notebook_revision", "master", "html")
+    app.add_config_value("notebook_revision", "master", "env")
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
