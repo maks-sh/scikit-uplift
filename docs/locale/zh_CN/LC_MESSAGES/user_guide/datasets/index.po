@@ -224,3 +224,7 @@ msgstr "以二元干预为例，在 Hillstrom 数据集中比较收到男士商�
 #: user_guide/datasets/index.rst:178
 msgid "In this experiment, 1.25% of customers who received the men's email purchased, compared with 0.57% of controls, a difference of 0.68 percentage points. To evaluate which customers to target next, follow the :doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`. For cache options and return types, see the :doc:`dataset API </api/datasets/index>`."
 msgstr "在这次实验中，收到男士商品推广邮件的顾客中有 1.25% 购买了商品，对照组的购买率为 0.57%，相差 0.68 个百分点。要评估下一次应该给哪些顾客发邮件，请参阅 :doc:`Hillstrom 邮件营销分析 </tutorials/hillstrom-email-data-analysis>`。有关缓存选项和返回类型，请参阅 :doc:`数据集 API </api/datasets/index>`。"
+
+#: user_guide/datasets/index.rst:9
+msgid "To check predictions against a known effect without downloading data, try :doc:`make_uplift_classification </api/datasets/make_uplift_classification>`. It assumes a constant control response rate and a linear effect of one feature. See how to :doc:`compare model predictions with the true effect </tutorials/synthetic-uplift-classification>`."
+msgstr "无需下载数据，就能用 :doc:`make_uplift_classification </api/datasets/make_uplift_classification>` 生成已知增量的样本，检验模型的预测。这个示例假设对照组的响应率固定，干预效果只随一个特征线性变化。具体步骤见 :doc:`用模拟实验检验增量模型的预测 </tutorials/synthetic-uplift-classification>`。"
