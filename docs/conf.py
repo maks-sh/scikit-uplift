@@ -349,7 +349,6 @@ CHINESE_PAGES = [
     'user_guide/models/revert_label',
     'user_guide/models/transformed_outcome',
     'user_guide/models/two_models',
-    'user_guide/models/multi_treatment',
     'user_guide/metrics/index',
 ]
 

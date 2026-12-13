@@ -53,6 +53,58 @@ msgstr "单模型法的 treatment_interaction 方式，将各特征与干预标�
 msgid "In sklift this approach corresponds to the :class:`.SoloModel` class and the **treatment_interaction** method."
 msgstr "在 sklift 中，使用 :class:`.SoloModel` 类的 **treatment_interaction** 方式即可实现。"
 
+#: user_guide/models/solo_model.rst:43
+msgid "Multiple treatments"
+msgstr "多种干预"
+
+#: user_guide/models/solo_model.rst:45
+msgid "Train one model on all groups, with one row per observation and one flag per treatment. Set only the flag for the treatment the customer received to ``1``. For customers in the control group, set all flags to ``0``."
+msgstr "用所有组的数据训练一个模型。每行对应一次观测，每种干预各有一个标记。只将顾客实际接受的那种干预的标记设为 ``1``。对照组顾客的所有标记都设为 ``0``。"
+
+#: user_guide/models/solo_model.rst:50
+msgid "Group"
+msgstr "组别"
+
+#: user_guide/models/solo_model.rst:50
+msgid "Flag A"
+msgstr "干预 A 的标记"
+
+#: user_guide/models/solo_model.rst:50
+msgid "Flag B"
+msgstr "干预 B 的标记"
+
+#: user_guide/models/solo_model.rst:52
+msgid "Control"
+msgstr "对照组"
+
+#: user_guide/models/solo_model.rst:52 user_guide/models/solo_model.rst:53 user_guide/models/solo_model.rst:54
+msgid "0"
+msgstr "0"
+
+#: user_guide/models/solo_model.rst:53
+msgid "Treatment A"
+msgstr "干预 A 组"
+
+#: user_guide/models/solo_model.rst:53 user_guide/models/solo_model.rst:54
+msgid "1"
+msgstr "1"
+
+#: user_guide/models/solo_model.rst:54
+msgid "Treatment B"
+msgstr "干预 B 组"
+
+#: user_guide/models/solo_model.rst:57
+msgid "To make predictions for a customer, keep the customer's features fixed. First set all flags to ``0``, then switch on one flag at a time. Subtract the same control prediction from each treatment prediction."
+msgstr "为同一位顾客做预测时，保持顾客的特征不变。先将所有标记设为 ``0``，然后依次把每个标记单独设为 ``1``。用每种干预下的预测值减去同一个对照组预测值。"
+
+#: user_guide/models/solo_model.rst:61
+msgid "The product of a feature and a treatment flag equals the feature in that treatment group and zero in all other groups. Adding these products allows a linear model to learn a different coefficient for the same feature in each group."
+msgstr "特征与干预标记的乘积在对应的干预组中等于特征值，在其他组中则为零。加入这些乘积后，线性模型就能为同一特征在不同组中学习不同的系数。"
+
+#: user_guide/models/solo_model.rst:66
+msgid "See how :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` uses these flags in the :doc:`Hillstrom experiment </tutorials/multi-treatment-uplift>`."
+msgstr "参看 :doc:`Hillstrom 实验 </tutorials/multi-treatment-uplift>`，了解 :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` 如何使用这些标记。"
+
 #: user_guide/models/solo_model.rst:45
 msgid "References"
 msgstr "参考文献"

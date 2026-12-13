@@ -32,6 +32,22 @@ The main idea is to estimate the conditional probabilities of the treatment and 
 
 The main disadvantage of this method is that if the uplift signal is weak, it can be lost since both models focus on predicting an original response, not the uplift.
 
+Multiple treatments
+-------------------
+
+With several treatments, the independent approach uses one model per group, including the control group.
+
+1. Train each model on the observations in its own group.
+2. For a given customer, use the same features to make a prediction with each model.
+3. Subtract the control prediction from each treatment prediction.
+
+The control model is trained once and used in every comparison.
+A small group may have too few observations to train its own model reliably.
+
+.. hint::
+    See how :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` compares each email
+    with no email in the :doc:`Hillstrom experiment </tutorials/multi-treatment-uplift>`.
+
 Two dependent models
 ========================
 
