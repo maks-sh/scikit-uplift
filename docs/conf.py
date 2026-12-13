@@ -361,6 +361,7 @@ CHINESE_PAGES = [
     'user_guide/metrics/index',
     'user_guide/metrics/policy',
     'user_guide/metrics/budget',
+    'user_guide/metrics/validation',
 ]
 
 # Keep the original docnames but expose only reviewed Chinese downloads.

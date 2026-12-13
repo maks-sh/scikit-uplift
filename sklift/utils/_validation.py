@@ -7,8 +7,12 @@ import pandas as pd
 def _check_indices(*arrays):
     """Require the same row order for all indexed inputs."""
     indices = [a.index for a in arrays if isinstance(a, (pd.Series, pd.DataFrame))]
-    if any(not index.equals(indices[0]) for index in indices[1:]):
-        raise ValueError("Pandas indices must match in the same order.")
+    for index in indices[1:]:
+        first = indices[0]
+        # Pandas can round large integer IDs when comparing with a float index.
+        if not index.equals(first) or (index.dtype != first.dtype and
+                                      not index.astype(object).equals(first.astype(object))):
+            raise ValueError("Pandas indices must match in the same order.")
 
 
 def _python_scalar(label):

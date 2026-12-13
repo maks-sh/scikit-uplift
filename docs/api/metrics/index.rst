@@ -23,3 +23,5 @@
    ./evaluate_policy
    ./treatment_policy_at_budget
    ./multi_treatment_qini_curve
+   ./policy_calibration_table
+   ./make_policy_scorer
