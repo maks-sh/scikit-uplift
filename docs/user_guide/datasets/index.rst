@@ -6,6 +6,11 @@ Uplift modeling datasets
 .. meta::
    :description: Compare public uplift modeling datasets by treatment, outcome, experiment design, size, and license. Load them in Python and explore worked examples.
 
+To check predictions against a known effect without downloading data, try
+:doc:`make_uplift_classification </api/datasets/make_uplift_classification>`.
+It assumes a constant control response rate and a linear effect of one feature.
+See how to :doc:`compare model predictions with the true effect </tutorials/synthetic-uplift-classification>`.
+
 Which customers are most likely to change their behavior because of an intervention?
 Seven datasets support this uplift ranking task with a binary outcome. Choose from
 :ref:`Hillstrom <#hillstrom>`, :ref:`Lenta BigTarget <#lenta>`,
