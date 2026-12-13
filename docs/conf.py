@@ -11,7 +11,6 @@ from urllib.parse import urljoin, urlsplit
 from docutils import nodes
 from sphinx.directives.other import TocTree
 from sphinx.errors import ConfigError
-from sphinx.transforms import SphinxTransform
 from sphinx.util import docname_join, url_re
 from sphinx.util.nodes import explicit_title_re
 from sphinx.util.osutil import relative_uri
@@ -76,6 +75,19 @@ bibtex_reference_style = 'author_year'
 nbsphinx_execute = "never"
 nbsphinx_widgets_path = ""
 nbsphinx_requirejs_path = ""
+# A downloaded notebook cannot link to its own revision or assume its translation is beside it.
+nbsphinx_prolog = """
+{% if env.docname == 'tutorials/multi-treatment-uplift' %}
+{% set root = 'https://github.com/maks-sh/scikit-uplift/blob/' ~ env.config.notebook_revision ~ '/notebooks/' %}
+{% set zh = env.config.language == 'zh_CN' %}
+{% set en_file = 'multi_treatment_hillstrom.ipynb' %}
+{% set zh_file = 'multi_treatment_hillstrom_ZH.ipynb' %}
+.. only:: html
+
+    `GitHub <{{ root }}{{ zh_file if zh else en_file }}>`__ ·
+    `{{ 'English' if zh else '简体中文' }} <{{ root }}{{ en_file if zh else zh_file }}>`__
+{% endif %}
+"""
 nbsphinx_epilog = """
 {% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
 .. only:: html
@@ -124,24 +136,6 @@ def configure_linked_notebook_reader(app, config):
     config.nbsphinx_custom_formats.setdefault(".nblink", ["nbformat.reads", {"as_version": 4}])
 
 
-class NotebookSourceLinks(SphinxTransform):
-    """Resolve sibling notebooks before nbsphinx looks for files under docs/."""
-
-    default_priority = 490
-
-    def apply(self):
-        source = self.env.metadata[self.env.docname].get("nbsphinx-link-target")
-        if not source:
-            return
-        for link in self.document.findall(nodes.reference):
-            uri = link.get("refuri", "")
-            if uri.endswith(".ipynb") and Path(uri).name == uri:
-                sibling = source.with_name(uri)
-                if (Path(self.env.srcdir).parent / sibling).is_file():
-                    link["refuri"] = f"https://github.com/maks-sh/scikit-uplift/blob/master/{sibling.as_posix()}"
-                    link["notebook_source"] = True
-
-
 def notebook_images(doctree):
     prefix = "https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/"
     for image in doctree.findall(nodes.image):
@@ -184,8 +178,14 @@ def resolve_notebook_links(app, doctree, docname):
 
     for link in doctree.findall(nodes.reference):
         uri = link.get("refuri", "")
-        if uri.startswith(github + "notebooks/") and (link.astext() == "GitHub" or link.get("notebook_source")):
-            link["refuri"] = uri.replace("/blob/master/", f"/blob/{app.config.notebook_revision}/", 1)
+        source_links = (
+            ("https://github.com/maks-sh/scikit-uplift/blob/", "GitHub"),
+        )
+        source_link = next((prefix for prefix, label in source_links
+                            if link.astext() == label and uri.startswith(prefix + "master/notebooks/")), None)
+        if source_link:
+            path = uri.removeprefix(source_link + "master/")
+            link["refuri"] = f"{source_link}{app.config.notebook_revision}/{path}"
         elif uri.startswith(colab + "master/notebooks/"):
             path = uri.removeprefix(colab + "master/")
             link["refuri"] = f"{colab}{app.config.notebook_revision}/{path}"
@@ -526,7 +526,7 @@ def configure_chinese_docs(app, config):
         config.include_patterns.append('tutorials.rst')
         config.include_patterns.extend(name + '.nblink' for name in config.chinese_tutorials)
         config.nbsphinx_epilog = ''
-        config.nbsphinx_prolog = """
+        config.nbsphinx_prolog += """
 {% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
 .. only:: html
 
@@ -549,9 +549,8 @@ def configure_chinese_docs(app, config):
 
 
 def setup(app):
-    app.add_config_value("notebook_revision", "master", "html")
+    app.add_config_value("notebook_revision", "master", "env")
     app.add_config_value("chinese_tutorials", {}, "env")
-    app.add_transform(NotebookSourceLinks)
     app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
