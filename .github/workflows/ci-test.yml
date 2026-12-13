@@ -113,3 +113,14 @@ jobs:
           cp docs/_static/images/SoloModel.png "docs/$asset"
           python -m sphinx -W -b html docs "$RUNNER_TEMP/docs"
           cmp "docs/$asset" "$RUNNER_TEMP/docs/$asset"
+      - name: Check notebook translations without a published revision
+        run: |
+          unset READTHEDOCS_GIT_COMMIT_HASH READTHEDOCS_CANONICAL_URL
+          for lang in en zh_CN; do
+            out="$RUNNER_TEMP/local-$lang"
+            python -m sphinx -W -D language="$lang" -b html docs "$out"
+            python -m sphinx -W -D language="$lang" -b singlehtml -d "$out/.doctrees" docs "$out-archive"
+          done
+          python docs/tests/check_tutorial_links.py --archive "$RUNNER_TEMP/local-en-archive"
+          python docs/tests/check_zh_cn.py "$RUNNER_TEMP/local-en" "$RUNNER_TEMP/local-zh_CN" \
+            "$RUNNER_TEMP/gettext" --complete --archive "$RUNNER_TEMP/local-zh_CN-archive"

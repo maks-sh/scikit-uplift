@@ -19,3 +19,5 @@
    ./average_squared_deviation
    ./max_prof_uplift
    ./make_uplift_scorer
+   ./recommend_treatment
+   ./evaluate_policy

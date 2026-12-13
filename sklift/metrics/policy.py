@@ -1,0 +1,201 @@
+"""Choose among mutually exclusive treatments and evaluate a fixed rule."""
+
+import warnings
+
+import numpy as np
+import pandas as pd
+from sklearn.utils import Bunch
+from sklearn.utils.validation import check_consistent_length
+
+from ..utils._validation import _check_indices, _check_labels
+
+
+def _numeric(values, name, ndim):
+    array = np.asarray(values)
+    if array.ndim != ndim or not array.size:
+        raise ValueError(f"{name} must be a non-empty {ndim}D array.")
+    if np.ma.is_masked(values) or pd.api.types.infer_dtype(array.ravel(), skipna=False) not in (
+            'integer', 'floating', 'mixed-integer-float', 'boolean'):
+        raise ValueError(f"{name} must contain real numbers without missing values.")
+    array = array.astype(float, copy=False)
+    if not np.isfinite(array).all():
+        raise ValueError(f"{name} must contain finite values.")
+    return array
+
+
+def _columns(values, labels, name):
+    if labels is None:
+        if not isinstance(values, pd.DataFrame):
+            raise ValueError(f"Supply column labels for {name} or use a DataFrame.")
+        labels = values.columns
+    labels = _check_labels(labels, f"{name} labels")
+    if len(set(labels)) != len(labels) or len(labels) != np.shape(values)[1]:
+        raise ValueError(f"Expected one distinct label per {name} column.")
+    if isinstance(values, pd.DataFrame) and not np.array_equal(values.columns, labels):
+        raise ValueError(f"{name} columns must match the labels in order.")
+    return labels
+
+
+def recommend_treatment(uplift, treatment_labels=None, *, control, available=None):
+    """Choose the available treatment with the largest positive uplift per row.
+
+    Control is always available and wins ties at zero. For equal positive
+    effects, choose the smallest label in sorted order.
+
+    Args:
+        uplift (2D array-like): Predicted effects relative to control, with one
+            column per active treatment and one row per sample.
+        treatment_labels (1D array-like, optional): Labels in column order, e.g.
+            the learner's ``treatment_labels_``. Defaults to the DataFrame columns.
+        control (str or number): Label to return when no available treatment
+            has positive uplift. Exclude control from the uplift columns.
+        available (2D array-like, optional): Boolean mask with the same shape
+            and order as uplift. False excludes a treatment for that sample.
+
+    Returns:
+        ndarray: One action label per sample, in input row order.
+
+    Raises:
+        ValueError: If labels, effects or the availability mask are invalid.
+    """
+    _check_indices(uplift, available)
+    effects = _numeric(uplift, 'uplift', 2)
+    labels = _columns(uplift, treatment_labels, 'uplift')
+    actions = _check_labels([control, *labels], 'control and treatment labels')
+    if actions[0] in set(labels):
+        raise ValueError("control must be distinct from treatment labels.")
+    if available is not None:
+        mask = np.asarray(available)
+        if (mask.shape != effects.shape or np.ma.is_masked(available)
+                or pd.api.types.infer_dtype(mask.ravel(), skipna=False) != 'boolean'):
+            raise ValueError("available must be a boolean mask with the same shape as uplift.")
+        _columns(available, labels, 'available')
+        effects = np.where(mask.astype(bool), effects, 0.)
+
+    # Sort before argmax so permuting the columns cannot change a tied choice.
+    order = np.argsort(labels)
+    best = order[effects[:, order].argmax(axis=1)]
+    positive = effects[np.arange(len(best)), best] > 0
+    return actions[np.where(positive, best + 1, 0)]
+
+
+def _assignment_probabilities(propensity, n):
+    if isinstance(propensity, dict):
+        labels = _check_labels(list(propensity), 'propensity labels')
+        probabilities = _numeric(list(propensity.values()), 'propensity', 1)
+        probabilities = np.broadcast_to(probabilities, (n, len(labels)))
+    elif isinstance(propensity, pd.DataFrame):
+        probabilities = _numeric(propensity, 'propensity', 2)
+        labels = _columns(propensity, None, 'propensity')
+        if len(probabilities) != n:
+            raise ValueError("propensity must have one row per sample.")
+    else:
+        raise ValueError("Use a dict or a DataFrame of assignment probabilities by action.")
+    if (np.any((probabilities < 0) | (probabilities > 1))
+            or not np.allclose(probabilities.sum(axis=1), 1, rtol=1e-7)):
+        raise ValueError("Each row of propensity must be in [0, 1] and sum to one.")
+    # An assignment with probability one excludes every other action, even
+    # when a tiny positive probability fits inside the sum tolerance.
+    if np.any((probabilities == 1).any(axis=1) & ((probabilities > 0).sum(axis=1) > 1)):
+        raise ValueError("An action with probability one must be the only possible action.")
+    return probabilities, {label: j for j, label in enumerate(labels)}
+
+
+def evaluate_policy(y_true, treatment, policy, *, control, propensity,
+                    outcome_predictions=None, outcome_labels=None):
+    """Estimate a fixed policy's mean outcome and gain over always choosing control.
+
+    Use a randomized holdout. Freeze the policy and any outcome model before
+    inspecting its outcomes. Inverse propensity scoring (IPS) averages over
+    all rows. Supplying outcome predictions gives the doubly robust (DR)
+    estimate, which uses IPS to correct the predicted mean.
+
+    Args:
+        y_true (1D array-like): Observed outcomes, one per sample.
+        treatment (1D array-like): Actions assigned in the experiment.
+        policy (1D array-like): Action labels chosen for the same samples.
+            All pandas inputs must have the same row index in the same order.
+        control (str or number): Action used for every row of the reference policy.
+        propensity (dict or DataFrame): Assignment probabilities for all actions,
+            including control. Use a label-to-probability dict for a common
+            allocation or one DataFrame row per sample with actions as columns.
+            Each row must sum to one. The assigned action, the chosen action
+            and control must each have positive probability for that row.
+        outcome_predictions (2D array-like, optional): Predicted mean outcomes
+            under every action, including control, for DR. Use the same units
+            as ``y_true``, e.g. visit probabilities for a binary visit indicator.
+        outcome_labels (1D array-like, optional): Prediction column labels, e.g.
+            the learner's ``outcome_labels_``. Defaults to the DataFrame columns.
+
+    Returns:
+        sklearn.utils.Bunch: ``value`` and ``control_value`` estimate mean outcomes
+        per sample. ``gain`` estimates their difference in the same units.
+        ``n_matches`` and ``n_control`` count assignments matching the policy and
+        control respectively, including rows with zero outcome.
+
+    Raises:
+        ValueError: If the inputs are inconsistent or assignment probabilities
+            do not support the comparison.
+
+    Warns:
+        UserWarning: If a rule has no matches, overall or among the samples
+            where the two rules disagree. Without matches the IPS contribution
+            is zero and DR relies entirely on predictions for that rule.
+    """
+    _check_indices(y_true, treatment, policy, propensity, outcome_predictions)
+    y = _numeric(y_true, 'y_true', 1)
+    actual = _check_labels(treatment, 'treatment')
+    chosen = _check_labels(policy, 'policy')
+    control = _check_labels([control], 'control')[0]
+    check_consistent_length(y, actual, chosen)
+    p, columns = _assignment_probabilities(propensity, len(y))
+    rows = np.arange(len(y))
+    try:
+        logged = np.array([columns[a] for a in actual])
+        selected = np.array([columns[a] for a in chosen])
+        reference = columns[control]
+    except KeyError as exc:
+        raise ValueError(f"Missing propensity for action {exc}.") from exc
+
+    if (p[rows, logged] == 0).any():
+        raise ValueError("An observed assignment has zero probability.")
+    if (p[rows, selected] == 0).any() or (p[:, reference] == 0).any():
+        raise ValueError("Both policy and control need positive probability on every row.")
+
+    predictions = None
+    if outcome_predictions is not None:
+        predictions = _numeric(outcome_predictions, 'outcome_predictions', 2)
+        labels = _columns(outcome_predictions, outcome_labels, 'outcome_predictions')
+        check_consistent_length(y, predictions)
+        if set(labels) != set(columns):
+            raise ValueError("Prediction labels must match the actions in propensity.")
+        order = {label: j for j, label in enumerate(labels)}
+        predictions = predictions[:, [order[label] for label in columns]]
+    elif outcome_labels is not None:
+        raise ValueError("outcome_labels requires outcome_predictions.")
+
+    changed = selected != reference
+
+    def contributions(action, name):
+        match = logged == action
+        count = int(match.sum())
+        if not count:
+            warnings.warn(f"No assignments match {name} on this holdout.", UserWarning, stacklevel=3)
+        elif changed.any() and not match[changed].any():
+            warnings.warn(f"No assignments match {name} where the policies differ.",
+                          UserWarning, stacklevel=3)
+        # On a match the prediction for the chosen action is also the one
+        # for the observed action. Other rows have no residual correction.
+        scores = np.zeros_like(y) if predictions is None else predictions[rows, action].copy()
+        scores[match] += (y[match] - scores[match]) / p[rows[match], logged[match]]
+        return scores, count
+
+    with np.errstate(over='raise', invalid='raise'):
+        try:
+            scores, n_matches = contributions(selected, 'the policy')
+            baseline, n_control = contributions(reference, 'control')
+            return Bunch(value=float(scores.mean()), control_value=float(baseline.mean()),
+                         gain=float((scores - baseline).mean()),
+                         n_matches=n_matches, n_control=n_control)
+        except FloatingPointError as exc:
+            raise ValueError("Non-finite score. Check outcomes and assignment probabilities.") from exc

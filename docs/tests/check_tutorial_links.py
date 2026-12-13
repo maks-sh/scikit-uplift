@@ -10,6 +10,11 @@ from urllib.parse import unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 
+HILLSTROM = "tutorials/multi-treatment-uplift"
+HILLSTROM_EN = "multi_treatment_hillstrom.ipynb"
+HILLSTROM_ZH = "multi_treatment_hillstrom_ZH.ipynb"
+
+
 @lru_cache(maxsize=None)
 def read_html(path):
     return BeautifulSoup(path.read_bytes(), "html.parser")
@@ -31,6 +36,38 @@ def check_local_links(article, page, *, selector="a[href], img[src]", root=None)
         if url.fragment and target.suffix == ".html":
             fragment = unquote(url.fragment)
             assert fragment in html_anchors(target), (page, url.geturl())
+
+
+def check_hillstrom_links(page, *, chinese=False, archive=False):
+    """Check the language switch and return any extra download required by the build."""
+    html = read_html(page)
+    # In singlehtml the prolog follows the document anchor, before the section heading.
+    selector = f'[id="document-{HILLSTROM}"] + p' if archive else '[role="main"]'
+    intro = html.select_one(selector)
+    assert intro, page
+    own, other = (HILLSTROM_ZH, HILLSTROM_EN) if chinese else (HILLSTROM_EN, HILLSTROM_ZH)
+    revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH")
+    if not revision:
+        assert intro.select_one(f'a[download][href$="/{other}"]'), page
+        return {other}
+
+    root = f"https://github.com/maks-sh/scikit-uplift/blob/{revision}/notebooks/"
+    assert intro.find("a", string="GitHub", href=root + own), page
+    assert intro.find("a", string="English" if chinese else "简体中文", href=root + other), page
+    if not chinese and not archive:
+        colab = root.replace("github.com/", "colab.research.google.com/github/")
+        assert intro.find("a", string="Open in Colab", href=colab + own), page
+    return set()
+
+
+def check_downloads(site, page, links, expected):
+    files = [(page.parent / unquote(a["href"])).resolve() for a in links]
+    assert sorted(f.name for f in files) == sorted(expected), page
+    notebooks = Path(__file__).resolve().parents[2] / "notebooks"
+    for file in files:
+        assert file.is_relative_to(site.resolve() / "_downloads"), file
+        assert file.read_bytes() == (notebooks / file.name).read_bytes(), file
+    return {file.name: file for file in files}
 
 
 def check_shap_sidebar(site):
@@ -179,10 +216,8 @@ def check_archive(site):
     downloads = html.select('a[download][href$=".ipynb"]')
     sources = (notebooks.parent / "docs/tutorials").glob("*.nblink")
     expected = {Path(json.loads(source.read_text())["path"]).name for source in sources}
-    assert {Path(unquote(a["href"])).name for a in downloads} == expected, "Missing notebook downloads"
-    for link in downloads:
-        target = site / unquote(link["href"])
-        assert target.read_bytes() == (notebooks / target.name).read_bytes(), target
+    expected.update(check_hillstrom_links(page, archive=True))
+    check_downloads(site, page, downloads, expected)
 
 
 if __name__ == "__main__":
