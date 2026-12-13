@@ -8,6 +8,7 @@ outcome, size and reuse terms, then choose a loader below.
 .. toctree::
    :maxdepth: 3
 
+   ./make_uplift_classification
    ./clear_data_dir
    ./get_data_dir
    ./fetch_lenta

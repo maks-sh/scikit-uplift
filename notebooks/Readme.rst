@@ -21,6 +21,9 @@ Basic
 * `Compare uplift models with cross-validation <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html>`__.
   Use uplift scorers for model selection in scikit-learn.
 
+* `Generate a binary uplift experiment <https://www.uplift-modeling.com/en/latest/tutorials/synthetic-uplift-classification.html>`__.
+  Fit a model on synthetic data and compare its ranking with a known causal effect.
+
 Model interpretation
 --------------------
 

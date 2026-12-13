@@ -1,0 +1,90 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/models/classification.rst:5
+msgid "Uplift modeling approaches"
+msgstr "增量建模方法"
+
+#: user_guide/models/classification.rst:7
+msgid "Uplift modeling techniques can be grouped into :guilabel:`data preprocessing` and :guilabel:`data processing` approaches."
+msgstr "增量建模方法可以分为两类，一类侧重于 :guilabel:`数据预处理`，另一类侧重于 :guilabel:`数据处理`。"
+
+#: user_guide/models/classification.rst:9
+msgid "Compare uplift modeling techniques that change the training data with methods that change how a model learns. See where single models, two models and uplift trees fit."
+msgstr "有些增量建模方法调整训练数据，有些则改变模型的学习方式。比较这两类方法，了解单模型法、双模型法和增量树分别属于哪一类。"
+
+#: user_guide/models/classification.rst
+msgid "Classification of uplift modeling techniques: data preprocessing and data processing"
+msgstr "增量建模方法的分类图，分为数据预处理和数据处理两类"
+
+#: user_guide/models/classification.rst:19
+msgid "How does an S-learner differ from a T-learner?"
+msgstr "S-learner 和 T-learner 有什么区别？"
+
+#: user_guide/models/classification.rst:21
+msgid "A shop randomly chooses which customers receive a coupon. The other customers receive no coupon. For each customer, we want to estimate the chance of a purchase in both cases."
+msgstr "一家商店随机选出一部分顾客发放优惠券，其余顾客不发券。对于每位顾客，我们都想估计发券和不发券两种情况下的购买概率。"
+
+#: user_guide/models/classification.rst:25
+msgid "An **S-learner** (:ref:`SoloModel <SoloModel>`) trains one model on both groups. It uses a treatment flag to record who received a coupon. For the same customer, it makes one prediction with the flag set to 1 (coupon sent) and another with the flag set to 0 (no coupon sent)."
+msgstr "**S-learner** （:ref:`SoloModel <SoloModel>`）用两组顾客的数据训练同一个模型，用干预标记记录顾客是否收到优惠券。对同一位顾客，先把标记设为 1（发券）做一次预测，再设为 0（不发券）做一次预测。"
+
+#: user_guide/models/classification.rst:29
+msgid "A **T-learner** (:ref:`TwoModels <TwoModels>` with ``method=\"vanilla\"``) trains two independent models. One learns from customers who received the coupon and the other learns from customers who did not. Both models predict the chance of a purchase for the same customer."
+msgstr "**T-learner** （:ref:`TwoModels <TwoModels>`，设置 ``method=\"vanilla\"``）训练两个相互独立的模型。一个用收到优惠券的顾客的数据训练，另一个用没收到优惠券的顾客的数据训练。再用这两个模型分别预测同一位顾客的购买概率。"
+
+#: user_guide/models/classification.rst:34
+msgid "Both approaches subtract the predicted chance without a coupon from the predicted chance with one. For example, 20% with a coupon and 15% without one give an estimated uplift of 5 percentage points."
+msgstr "两种方法都用发券时的预测购买概率减去不发券时的预测购买概率。例如，发券时为 20%，不发券时为 15%，则估计的增量为 5 个百分点。"
+
+#: user_guide/models/classification.rst:39
+msgid "Data preprocessing"
+msgstr "数据预处理"
+
+#: user_guide/models/classification.rst:41
+msgid "In the :guilabel:`preprocessing` approaches, existing out-of-the-box learning methods are used, after pre- or post-processing of the data and outcomes."
+msgstr ":guilabel:`预处理` 类方法沿用现有的学习算法，在训练前对数据进行预处理，或在预测后对结果进行后处理。"
+
+#: user_guide/models/classification.rst:43
+msgid "A popular and generic data preprocessing approach is :ref:`the flipped label approach <ClassTransformation>`, also called class transformation approach."
+msgstr ":ref:`标签翻转法 <ClassTransformation>` 也称标签变换法，是一种常用且适用范围较广的数据预处理方法。"
+
+#: user_guide/models/classification.rst:45
+msgid "Other data preprocessing approaches extend the set of predictor variables to allow for the estimation of uplift. An example is :ref:`the single model with treatment as feature <SoloModel>`."
+msgstr "有些方法通过增加特征来估计增量，例如 :ref:`将干预标记作为特征的单模型法 <SoloModel>`。"
+
+#: user_guide/models/classification.rst:48
+msgid "Data processing"
+msgstr "数据处理"
+
+#: user_guide/models/classification.rst:50
+msgid "In the :guilabel:`data processing` approaches, new learning methods and methodologies are developed that aim to optimize expected uplift more directly."
+msgstr ":guilabel:`数据处理` 类方法通过设计新的学习算法或训练方式，更直接地优化预期增量。"
+
+#: user_guide/models/classification.rst:52
+msgid "Data processing techniques include two categories: :guilabel:`indirect` and :guilabel:`direct` estimation approaches."
+msgstr "这类方法又可分为 :guilabel:`间接` 估计和 :guilabel:`直接` 估计。"
+
+#: user_guide/models/classification.rst:54
+msgid ":guilabel:`Indirect` estimation approaches include :ref:`the two-model model approach <TwoModels>`."
+msgstr ":guilabel:`间接` 估计的一个例子是 :ref:`双模型法 <TwoModels>`。"
+
+#: user_guide/models/classification.rst:56
+msgid ":guilabel:`Direct` estimation approaches are typically adaptations from decision tree algorithms. The adoptions include modified the splitting criteria and dedicated pruning techniques."
+msgstr ":guilabel:`直接` 估计通常以决策树算法为基础，例如调整节点的分裂准则，或设计专门的剪枝方法。"
+
+#: user_guide/models/classification.rst:59
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/models/classification.rst:61
+msgid "1️⃣ Devriendt, Floris, Tias Guns and Wouter Verbeke. “Learning to rank for uplift modeling.” ArXiv abs/2002.05897 (2020): n. pag."
+msgstr "1️⃣ Devriendt, Floris, Tias Guns and Wouter Verbeke. “Learning to rank for uplift modeling.” ArXiv abs/2002.05897 (2020): n. pag."

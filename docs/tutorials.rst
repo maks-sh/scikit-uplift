@@ -29,6 +29,11 @@ Basic
 
    tutorials/uplift-model-cross-validation
 
+.. toctree::
+   :maxdepth: 1
+
+   tutorials/synthetic-uplift-classification
+
 Model interpretation
 --------------------
 

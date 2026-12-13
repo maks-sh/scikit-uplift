@@ -1,0 +1,38 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: contributing.md:1
+msgid "Contributing to scikit-uplift"
+msgstr "scikit-uplift 贡献指南"
+
+#: contributing.md:3
+msgid "The [contributor guide on GitHub](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md) tracks the current development branch."
+msgstr "GitHub 上的[贡献指南（英文）](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md)随开发分支同步更新。"
+
+#: contributing.md:6
+msgid "<span id=\"submitting-a-bug-report-or-a-feature-request\"></span>[Report a bug or request a feature](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#submitting-a-bug-report-or-a-feature-request)"
+msgstr "<span id=\"submitting-a-bug-report-or-a-feature-request\"></span>[报告问题或提出功能建议](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#submitting-a-bug-report-or-a-feature-request)"
+
+#: contributing.md:7
+msgid "<span id=\"contributing-code\"></span><span id=\"how-to-contribute\"></span>[Set up a fork, test a change and open a pull request](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#how-to-contribute)"
+msgstr "<span id=\"contributing-code\"></span><span id=\"how-to-contribute\"></span>[如何 Fork 仓库、测试改动并提交 Pull Request](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#how-to-contribute)"
+
+#: contributing.md:8
+msgid "<span id=\"styleguides\"></span><span id=\"python\"></span><span id=\"git-commit-messages\"></span>[Follow the Python and commit message conventions](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#styleguides)"
+msgstr "<span id=\"styleguides\"></span><span id=\"python\"></span><span id=\"git-commit-messages\"></span>[查看 Python 编码规范和 Git 提交说明的写法](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#styleguides)"
+
+#: contributing.md:9
+msgid "[Write a changelog entry](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#writing-a-changelog-entry)"
+msgstr "[撰写更新日志条目](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#writing-a-changelog-entry)"
+
+#: contributing.md:10
+msgid "[Prepare a release as a maintainer](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#publishing-a-release)"
+msgstr "[维护者如何准备和发布新版本](https://github.com/maks-sh/scikit-uplift/blob/dev/.github/CONTRIBUTING.md#publishing-a-release)"
