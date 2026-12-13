@@ -32,24 +32,6 @@ The main idea is to estimate the conditional probabilities of the treatment and 
 
 The main disadvantage of this method is that if the uplift signal is weak, it can be lost since both models focus on predicting an original response, not the uplift.
 
-.. Keep this heading distinct from the one in solo_model in the single-page archive.
-.. |multiple-treatments-independent| replace:: Multiple treatments
-
-|multiple-treatments-independent|
-=================================
-
-With several treatments, the independent approach uses one model per group, including the control group.
-
-1. Train each model on the observations in its own group.
-2. For a given customer, use the same features to make a prediction with each model.
-3. Subtract the control prediction from each treatment prediction.
-
-The control model is trained once and used in every comparison.
-A small group may have too few observations to train its own model reliably.
-
-.. hint::
-    In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class.
-
 Two dependent models
 ========================
 
@@ -94,6 +76,30 @@ the :math:`P_C` classifier.
 There is an important remark about the data nature.
 It is important to calibrate the model's scores into probabilities if treatment and control data have a different nature.
 Model calibration techniques are well described `in the scikit-learn documentation`_.
+
+.. Keep this heading distinct from the one in solo_model in the single-page archive.
+.. |multiple-treatments-independent| replace:: Multiple treatments
+
+|multiple-treatments-independent|
+=================================
+
+We can extend the independent two-model approach by fitting one model for each distinct
+treatment label, including the control. With two treatments (A and B) and a control group (C),
+we train three models and get two uplift estimates for each customer.
+
+1. Train each model on the observations in its own group.
+2. For each customer, use the same features in all three models to predict the probability of a response.
+3. Subtract the prediction for C from each of the predictions for A and B.
+
+.. image:: ../../_static/images/TwoModels_multiple_treatments.png
+    :align: center
+    :alt: Train separate models for A, B and control C. For each customer, subtract the same control prediction from the predictions for A and B.
+
+The control model is trained once and used in every comparison.
+A small group may have too few observations to train its own model reliably.
+
+.. hint::
+    In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class.
 
 References
 ==========

@@ -53,34 +53,6 @@ msgstr "双模型法的 vanilla 方式，分别训练两个相互独立的模型
 msgid "The main disadvantage of this method is that if the uplift signal is weak, it can be lost since both models focus on predicting an original response, not the uplift."
 msgstr "这种方法的主要局限在于，两个模型的训练目标都是预测各自组内的响应。因此，增量信号较弱时，模型可能捕捉不到两组之间的差异。"
 
-#: user_guide/models/two_models.rst:39
-msgid "|multiple-treatments-independent|"
-msgstr "多种干预"
-
-#: user_guide/models/two_models.rst:41
-msgid "With several treatments, the independent approach uses one model per group, including the control group."
-msgstr "有多种干预时，可为每个组单独训练一个模型，对照组也不例外。"
-
-#: user_guide/models/two_models.rst:43
-msgid "Train each model on the observations in its own group."
-msgstr "每个模型只用本组的观测数据训练。"
-
-#: user_guide/models/two_models.rst:44
-msgid "For a given customer, use the same features to make a prediction with each model."
-msgstr "为同一位顾客做预测时，向每个模型输入相同的顾客特征。"
-
-#: user_guide/models/two_models.rst:45
-msgid "Subtract the control prediction from each treatment prediction."
-msgstr "用各干预组模型的预测值减去对照组模型的预测值。"
-
-#: user_guide/models/two_models.rst:47
-msgid "The control model is trained once and used in every comparison. A small group may have too few observations to train its own model reliably."
-msgstr "对照组模型只需训练一次，每次比较都使用这个模型。如果某个组的样本太少，就可能无法为该组训练出可靠的模型。"
-
-#: user_guide/models/two_models.rst:51
-msgid "In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class."
-msgstr "在 sklift 中，使用 :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` 类即可实现。"
-
 #: user_guide/models/two_models.rst:36
 msgid "Two dependent models"
 msgstr "两个有依赖关系的模型"
@@ -136,6 +108,38 @@ msgstr "在 sklift 中，使用 :class:`.TwoModels` 类的 **ddr_treatment** 方
 #: user_guide/models/two_models.rst:76
 msgid "There is an important remark about the data nature. It is important to calibrate the model's scores into probabilities if treatment and control data have a different nature. Model calibration techniques are well described `in the scikit-learn documentation`_."
 msgstr "如果干预组和对照组的数据性质不同，尤其要注意将模型得分校准为概率。具体的校准方法参见 `scikit-learn 文档 <in the scikit-learn documentation_>`_。"
+
+#: user_guide/models/two_models.rst:84
+msgid "|multiple-treatments-independent|"
+msgstr "多种干预"
+
+#: user_guide/models/two_models.rst:86
+msgid "We can extend the independent two-model approach by fitting one model for each distinct treatment label, including the control. With two treatments (A and B) and a control group (C), we train three models and get two uplift estimates for each customer."
+msgstr "独立双模型法可以推广到多种干预。每个干预标签对应一个模型，对照组也有自己的模型。对于两种干预（A 和 B）和一个对照组（C），我们训练三个模型，为每位顾客估计两种干预各自的增量。"
+
+#: user_guide/models/two_models.rst:90
+msgid "Train each model on the observations in its own group."
+msgstr "每个模型只用本组的观测数据训练。"
+
+#: user_guide/models/two_models.rst:91
+msgid "For each customer, use the same features in all three models to predict the probability of a response."
+msgstr "为每位顾客预测响应概率时，向三个模型输入相同的顾客特征。"
+
+#: user_guide/models/two_models.rst:92
+msgid "Subtract the prediction for C from each of the predictions for A and B."
+msgstr "用 A 组和 B 组的预测值分别减去 C 组的预测值。"
+
+#: user_guide/models/two_models.rst
+msgid "Train separate models for A, B and control C. For each customer, subtract the same control prediction from the predictions for A and B."
+msgstr "分别为干预 A 组、干预 B 组和对照组 C 训练模型。对同一位顾客，用 A 组和 B 组的预测值分别减去同一个对照组预测值。"
+
+#: user_guide/models/two_models.rst:98
+msgid "The control model is trained once and used in every comparison. A small group may have too few observations to train its own model reliably."
+msgstr "对照组模型只需训练一次，每次比较都使用这个模型。如果某个组的样本太少，就可能无法为该组训练出可靠的模型。"
+
+#: user_guide/models/two_models.rst:102
+msgid "In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class."
+msgstr "在 sklift 中，使用 :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` 类即可实现。"
 
 #: user_guide/models/two_models.rst:81
 msgid "References"
