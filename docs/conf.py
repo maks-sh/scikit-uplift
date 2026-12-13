@@ -307,6 +307,22 @@ def load_chinese_tutorials(app):
     return result
 
 
+PUBLIC_DOCS = "https://www.uplift-modeling.com/"
+ENGLISH_DOCS = PUBLIC_DOCS + "en/latest/"
+
+
+def configure_editions(app, config):
+    """Only expose public language pairs explicitly verified by a maintainer."""
+    on_rtd = os.environ.get("READTHEDOCS") == "True" or bool(os.environ.get("READTHEDOCS_PROJECT"))
+    config.paired_preview = not on_rtd and (
+        not config.html_baseurl or os.environ.get("SKLIFT_PAIRED_PREVIEW") == "1"
+    )
+    version = os.environ.get("READTHEDOCS_VERSION", "")
+    verified = os.environ.get("SKLIFT_PAIRED_VERSIONS", "").split()
+    if version in verified and os.environ.get("READTHEDOCS_VERSION_TYPE") != "external":
+        config.paired_version = version
+
+
 def add_language_switcher(app, pagename, templatename, context, doctree):
     """Link sibling builds at <language>/<version>/, including local previews."""
     if app.builder.name != "html":
@@ -321,6 +337,9 @@ def add_language_switcher(app, pagename, templatename, context, doctree):
     current = base + app.builder.get_target_uri(pagename)
 
     def edition_link(lang, target):
+        if not app.config.paired_preview:
+            version = app.config.paired_version or "latest"
+            return f"{PUBLIC_DOCS}{lang}/{version}/" + app.builder.get_target_uri(target)
         path = base.replace(f"/{locale}/", f"/{lang}/", 1) + app.builder.get_target_uri(target)
         # Hosted error pages can be served at arbitrary depths. Other links
         # stay relative so paired builds also work in an extracted archive.
@@ -328,15 +347,18 @@ def add_language_switcher(app, pagename, templatename, context, doctree):
             return path
         return relative_uri(current.lstrip("/"), path.lstrip("/"))
 
-    links = {}
-    for lang in ("en", "zh-cn"):
-        target = page if translated or lang == "en" else "index"
-        links[lang] = edition_link(lang, "index" if page == "404" else target)
     if locale == "zh-cn":
         context["english_references"] = {
             "API 参考（英文）": edition_link("en", "api/index"),
             "版本历史（英文）": edition_link("en", "changelog"),
         }
+    if not (app.config.paired_preview or app.config.paired_version):
+        return
+
+    links = {}
+    for lang in ("en", "zh-cn"):
+        target = page if translated or lang == "en" else "index"
+        links[lang] = edition_link(lang, "index" if page == "404" else target)
     context["language_links"] = links
     context["chinese_home"] = not translated or page == "404"
 
@@ -374,9 +396,6 @@ class TranslatedTocTree(TocTree):
         return super().parse_content(toctree)
 
 
-ENGLISH_DOCS = 'https://www.uplift-modeling.com/en/latest/'
-
-
 def link_to_original(app, env, node, contnode):
     """Resolve only known targets omitted from the translated tree."""
     target = node['reftarget']
@@ -405,7 +424,10 @@ def link_to_original(app, env, node, contnode):
 def localize_original_links(app, doctree, docname):
     """Keep the requested version, including for existing absolute links."""
     base = app.config.html_baseurl.rstrip('/') + '/'
-    english = base.replace('/zh-cn/', '/en/', 1) if '/zh-cn/' in base else ENGLISH_DOCS
+    if app.config.paired_preview and '/zh-cn/' in base:
+        english = base.replace('/zh-cn/', '/en/', 1)
+    else:
+        english = PUBLIC_DOCS + 'en/' + (app.config.paired_version or 'latest') + '/'
     for link in doctree.findall(nodes.reference):
         uri = link.get('refuri', '')
         if uri.startswith(ENGLISH_DOCS) and link.astext() != uri:
@@ -479,6 +501,9 @@ def configure_chinese_docs(app, config):
 
 
 def setup(app):
+    app.add_config_value("paired_preview", False, "html")
+    app.add_config_value("paired_version", "", "html")
+    app.connect("config-inited", configure_editions)
     app.add_config_value("notebook_revision", "master", "html")
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)

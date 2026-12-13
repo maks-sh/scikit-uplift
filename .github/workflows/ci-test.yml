@@ -68,6 +68,7 @@ jobs:
     env:
       READTHEDOCS_GIT_COMMIT_HASH: ${{ github.sha }}
       READTHEDOCS_CANONICAL_URL: https://docs.example.org/en/test-version/
+      SKLIFT_PAIRED_PREVIEW: '1'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -83,6 +84,17 @@ jobs:
         run: python -m sphinx -W -b html docs "$RUNNER_TEMP/docs"
       - name: Check tutorial links in HTML and notebook downloads
         run: python docs/tests/check_tutorial_links.py "$RUNNER_TEMP/docs" "$GITHUB_SHA"
+      - name: Extract documentation messages
+        run: python -m sphinx -W -b gettext docs "$RUNNER_TEMP/gettext"
+      - name: Build Simplified Chinese HTML with warnings as errors
+        env:
+          READTHEDOCS_LANGUAGE: zh-cn
+          READTHEDOCS_CANONICAL_URL: https://docs.example.org/zh-cn/test-version/
+        run: python -m sphinx -W -b html docs "$RUNNER_TEMP/docs-zh"
+      - name: Check all Chinese pages, tutorials and downloads
+        run: python docs/tests/check_zh_cn.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh" "$RUNNER_TEMP/gettext" --complete
+      - name: Check hosted language links
+        run: python docs/tests/check_hosted_editions.py
       - name: Check that unchanged documentation reuses the build cache
         shell: bash
         run: |

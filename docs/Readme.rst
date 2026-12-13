@@ -47,7 +47,8 @@ Local builds use the public English ``latest`` site for API links.
 To try the language switcher, serve both editions under the same version.
 From the repository root, run the following commands and open
 ``http://127.0.0.1:8765/zh-cn/latest/``. Pages without a Chinese translation
-link to the Chinese home page.
+link to the Chinese home page. If the preview sets a canonical URL, also
+set ``SKLIFT_PAIRED_PREVIEW=1`` for both builds. Read the Docs ignores this flag.
 
 .. code-block:: bash
 
@@ -62,6 +63,8 @@ The registry maps each reviewed tutorial's existing page name to its Chinese
 download, section, title and description. Sphinx selects the pages before it
 reads or indexes them and generates the catalog from this same list. No
 training data or model packages are needed to render the saved results.
+To rerun plots locally, install a Chinese font such as Noto Sans CJK SC
+before starting Jupyter and check that the labels render correctly.
 
 For each new translation, start from the corresponding English notebook.
 Use its filename without the extension as the key for the JSON in
@@ -156,3 +159,13 @@ the English project's Translations settings. Enable only versions that include
 these catalogs and build settings. Check both projects' canonical URLs, version
 selector, search and 404 links on the intended domain. No English/Chinese
 ``hreflang`` links are advertised before both translations are available.
+
+The language switcher is off by default on Read the Docs. Unpaired Chinese
+builds link to the English API and release history on the main site's
+``/en/latest/``. For each version, verify the home page, a tutorial and its
+download under both ``https://www.uplift-modeling.com/en/<version>/`` and
+``https://www.uplift-modeling.com/zh-cn/<version>/``. Then set
+``SKLIFT_PAIRED_VERSIONS`` in both projects to the space-separated list of
+verified version slugs (for example, ``latest stable``). Rebuild both editions
+and test the switcher in each direction. Remove retired versions and rebuild
+before taking either edition offline.
