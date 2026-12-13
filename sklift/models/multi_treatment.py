@@ -51,6 +51,10 @@ def _set_fit_attributes(model, X, control, labels):
     model.treatment_labels_ = labels
     model.outcome_labels_ = np.empty(len(labels) + 1, dtype=labels.dtype)
     model.outcome_labels_[0], model.outcome_labels_[1:] = control, labels
+    _set_feature_info(model, X)
+
+
+def _set_feature_info(model, X):
     model.n_features_in_ = X.shape[1]
     model._columns = X.columns.copy() if isinstance(X, pd.DataFrame) else None
     if model._columns is not None and all(isinstance(name, str) for name in model._columns):

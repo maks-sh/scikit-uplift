@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="496" viewBox="0 0 500 496"
+     font-family="Georgia, 'Times New Roman', 'Liberation Serif', 'Songti SC', 'Noto Serif CJK SC', serif" font-size="22"
+     fill="#1b1b1b" text-anchor="middle">
+  <defs>
+    <path id="arrow" d="M0 0h58m-9-7 9 7-9 7" fill="none" stroke="#424b55"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="500" height="496" fill="white"/>
+  <text x="8" y="25" text-anchor="start" font-size="25" font-weight="bold">训练</text>
+  <text x="250" y="55">一个训练集（1,000 行）</text>
+  <path d="M250 64v9H120v13m130-13h130v13" fill="none" stroke="#798591" stroke-width="1.6"/>
+  <g fill="#1e61bb" font-weight="bold">
+    <text x="120" y="110">第 1 折（500 行）</text>
+    <text x="380" y="110">第 2 折（500 行）</text>
+  </g>
+  <g fill="#aa520e">
+    <text x="120" y="137">A、B、对照组 C</text>
+    <text x="380" y="137">A、B、对照组 C</text>
+  </g>
+
+  <g font-weight="bold">
+    <text x="120" y="178">训练访问概率模型</text>
+    <text x="380" y="178">计算 DR 目标值</text>
+  </g>
+  <text x="120" y="211">第 1 折</text>
+  <use href="#arrow" x="221" y="204"/>
+  <text x="380" y="211">第 2 折</text>
+  <text x="120" y="244">第 2 折</text>
+  <use href="#arrow" x="221" y="237"/>
+  <text x="380" y="244">第 1 折</text>
+  <path d="M433 204h17v33h-17m17-17h22v43H250v10m-6-6 6 6 6-6"
+        stroke="#798591" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+  <text x="250" y="297">合并两折的结果（1,000 对目标值）</text>
+  <text x="250" y="327" font-weight="bold">用全部 1,000 行训练两个增量回归模型</text>
+  <g font-size="22">
+    <text x="120" y="358"><tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">A</tspan> = <tspan font-style="italic">fit</tspan>(<tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">train</tspan></tspan>, <tspan fill="#aa520e">DR<tspan baseline-shift="-5" font-size="16">A−C</tspan></tspan>)</text>
+    <text x="380" y="358"><tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">B</tspan> = <tspan font-style="italic">fit</tspan>(<tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">train</tspan></tspan>, <tspan fill="#aa520e">DR<tspan baseline-shift="-5" font-size="16">B−C</tspan></tspan>)</text>
+  </g>
+
+  <path d="M8 380h484" stroke="#c2c9cf"/>
+  <text x="8" y="410" text-anchor="start" font-size="25" font-weight="bold">预测</text>
+  <g transform="translate(0 436)">
+    <text x="62"><tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">new</tspan></tspan></text>
+    <use href="#arrow" transform="translate(96 -7) scale(.84 1)"/>
+    <text x="212">已训练的 <tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">A</tspan></text>
+    <use href="#arrow" transform="translate(278 -7) scale(.84 1)"/>
+    <text x="406" fill="#317526">增量 A − C</text>
+  </g>
+  <g transform="translate(0 478)">
+    <text x="62"><tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">new</tspan></tspan></text>
+    <use href="#arrow" transform="translate(96 -7) scale(.84 1)"/>
+    <text x="212">已训练的 <tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">B</tspan></text>
+    <use href="#arrow" transform="translate(278 -7) scale(.84 1)"/>
+    <text x="406" fill="#317526">增量 B − C</text>
+  </g>
+</svg>

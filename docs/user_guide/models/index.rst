@@ -18,3 +18,4 @@ Models
    ./revert_label
    ./transformed_outcome
    ./two_models
+   ./dr_learner

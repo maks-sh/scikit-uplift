@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="496" viewBox="0 0 500 496"
+     font-family="Georgia, 'Times New Roman', 'Liberation Serif', serif" font-size="22"
+     fill="#1b1b1b" text-anchor="middle">
+  <defs>
+    <path id="arrow" d="M0 0h58m-9-7 9 7-9 7" fill="none" stroke="#424b55"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="500" height="496" fill="white"/>
+  <text x="8" y="25" text-anchor="start" font-size="25" font-weight="bold">Training</text>
+  <text x="250" y="55">One training set (1,000 rows)</text>
+  <path d="M250 64v9H120v13m130-13h130v13" fill="none" stroke="#798591" stroke-width="1.6"/>
+  <g fill="#1e61bb" font-weight="bold">
+    <text x="120" y="110">Fold 1 (500 rows)</text>
+    <text x="380" y="110">Fold 2 (500 rows)</text>
+  </g>
+  <g fill="#aa520e">
+    <text x="120" y="137">A, B, control C</text>
+    <text x="380" y="137">A, B, control C</text>
+  </g>
+
+  <g font-weight="bold">
+    <text x="120" y="178">Fit visit models</text>
+    <text x="380" y="178">Build DR targets</text>
+  </g>
+  <text x="120" y="211">Fold 1</text>
+  <use href="#arrow" x="221" y="204"/>
+  <text x="380" y="211">Fold 2</text>
+  <text x="120" y="244">Fold 2</text>
+  <use href="#arrow" x="221" y="237"/>
+  <text x="380" y="244">Fold 1</text>
+  <path d="M433 204h17v33h-17m17-17h22v43H250v10m-6-6 6 6 6-6"
+        stroke="#798591" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+  <text x="250" y="297">Combine both folds (1,000 pairs of targets)</text>
+  <text x="250" y="327" font-weight="bold">Fit both regressors on all 1,000 rows</text>
+  <g font-size="22">
+    <text x="120" y="358"><tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">A</tspan> = <tspan font-style="italic">fit</tspan>(<tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">train</tspan></tspan>, <tspan fill="#aa520e">DR<tspan baseline-shift="-5" font-size="16">A−C</tspan></tspan>)</text>
+    <text x="380" y="358"><tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">B</tspan> = <tspan font-style="italic">fit</tspan>(<tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">train</tspan></tspan>, <tspan fill="#aa520e">DR<tspan baseline-shift="-5" font-size="16">B−C</tspan></tspan>)</text>
+  </g>
+
+  <path d="M8 380h484" stroke="#c2c9cf"/>
+  <text x="8" y="410" text-anchor="start" font-size="25" font-weight="bold">Prediction</text>
+  <g transform="translate(0 436)">
+    <text x="62"><tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">new</tspan></tspan></text>
+    <use href="#arrow" transform="translate(96 -7) scale(.84 1)"/>
+    <text x="212">fitted <tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">A</tspan></text>
+    <use href="#arrow" transform="translate(278 -7) scale(.84 1)"/>
+    <text x="406" fill="#317526">uplift A − C</text>
+  </g>
+  <g transform="translate(0 478)">
+    <text x="62"><tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">new</tspan></tspan></text>
+    <use href="#arrow" transform="translate(96 -7) scale(.84 1)"/>
+    <text x="212">fitted <tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">B</tspan></text>
+    <use href="#arrow" transform="translate(278 -7) scale(.84 1)"/>
+    <text x="406" fill="#317526">uplift B − C</text>
+  </g>
+</svg>
