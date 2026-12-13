@@ -1,0 +1,118 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/metrics/policy.rst:5
+msgid "Choosing and evaluating a policy"
+msgstr "如何选择和评估干预策略"
+
+#: user_guide/metrics/policy.rst:7
+msgid "Choose an email or no contact using uplift. Estimate policy value and gain on a randomized holdout with inverse propensity scoring and doubly robust estimation."
+msgstr "根据增量决定给顾客发哪封邮件或是否发邮件。在随机实验的测试集上，用逆倾向评分法和双重稳健估计法评估策略价值和相对对照组的增益。"
+
+#: user_guide/metrics/policy.rst:12
+msgid "Which email should a customer receive? Would they visit the website anyway? A **policy** is a rule that chooses one action for each customer using information available before the campaign. Sending everyone the same email is a policy too."
+msgstr "应该给顾客发哪封邮件？即使不发，顾客也会访问网站吗？**策略** 是一条规则，只用活动开始前已知的信息，为每位顾客选择一种行动。给所有人发同一封邮件也是一种策略。"
+
+#: user_guide/metrics/policy.rst:18
+msgid "From predictions to a decision"
+msgstr "从预测到决策"
+
+#: user_guide/metrics/policy.rst:20
+msgid "Consider two customers in the Hillstrom email experiment. The :doc:`T-learner </user_guide/models/two_models>` predicts a visit probability under each email (A or B) and under no email (C). A is the men's email and B is the women's email. The distance from C to each prediction shows how much the email is expected to change that customer's chance of visiting."
+msgstr "以 Hillstrom 邮件实验中的两位顾客为例。:doc:`T-learner </user_guide/models/two_models>` 分别预测发邮件 A（男装）、发邮件 B（女装）和不发邮件（C）时的访问概率。每个预测值与 C 的差，表示这封邮件预计能让这位顾客的访问概率改变多少。"
+
+#: user_guide/metrics/policy.rst:32
+msgid "Customer 33042 has predicted visit rates of 4.7% without email, 11.0% with A and 7.3% with B. For customer 30038 the rates are 29.8%, 33.7% and 22.7%."
+msgstr "顾客 33042 不收邮件、收到 A、收到 B 时的预测访问概率依次为 4.7%、11.0% 和 7.3%。顾客 30038 的对应概率为 29.8%、33.7% 和 22.7%。"
+
+#: user_guide/metrics/policy.rst:32
+msgid "Predicted visit rates for two test rows. The dotted line marks the no-email prediction for each customer. Moving left means negative uplift."
+msgstr "测试集中两位顾客的预测访问概率。虚线表示不发邮件时的预测值。预测值落在虚线左边，表示增量为负。"
+
+#: user_guide/metrics/policy.rst:35
+msgid "With email A, customer 30038 is more likely to visit. But customer 33042 stands to gain more from A, **6.3 percentage points** compared with **3.9**. For a single customer the two emails share the same baseline, so the email with the higher predicted response also has the higher uplift."
+msgstr "收到邮件 A 后，顾客 30038 更有可能访问网站。但邮件 A 对顾客 33042 的影响更大，预计能让访问概率提高 **6.3 个百分点**，而对顾客 30038 只能提高 **3.9 个百分点**。对同一位顾客，两封邮件都与同一个基准值比较，所以预测访问概率更高的邮件，增量也更大。"
+
+#: user_guide/metrics/policy.rst:40
+msgid "To maximize expected visits, choose the available email with the largest positive uplift. If A is unavailable, that leaves B for customer 33042 and **no email** for customer 30038. Keep control whenever no available email improves on it."
+msgstr "如果目标是让尽可能多的顾客访问网站，就从可发送的邮件中选择正增量最大的那一封。如果不能发 A，顾客 33042 应该收到 B，顾客 30038 则应该 **不收邮件**。只要可选邮件的增量都不大于零，就选择对照组的做法。"
+
+#: user_guide/metrics/policy.rst:46
+msgid "What would happen if we followed the rule?"
+msgstr "如果按这条规则行动，结果会怎样？"
+
+#: user_guide/metrics/policy.rst:48
+msgid "**Policy value** is the mean outcome we expect if everyone follows the rule. For a visit indicator, it is the fraction of customers who would visit. **Policy gain** subtracts the value of always choosing control. Multiply the difference by 100 to report it in percentage points."
+msgstr "**策略价值** 是对所有人执行同一条规则时的预期平均结果。对于是否访问网站这个指标，它就是预计会访问网站的顾客比例。**策略增益** 等于策略价值减去对所有人都不发邮件时的策略价值。把这个差乘以 100，就得到访问率变化的百分点数。"
+
+#: user_guide/metrics/policy.rst:53
+msgid "Set aside a randomized test sample before training. Choose the rule and fit any outcome model without using test outcomes. Picking the best email on the test sample and then reporting its performance would favor whichever email happened to do well there."
+msgstr "训练前，先从随机实验数据中留出测试集。选择规则和训练结果模型时，都不要使用测试集中的实际结果。如果先在测试集上选出表现最好的邮件，再用同一批数据报告它的效果，就会偏向恰巧在这批顾客中表现好的邮件。"
+
+#: user_guide/metrics/policy.rst:58
+msgid "For each test customer, compare the chosen action with the one assigned in the experiment. A **match** means the actions agree, even if the customer never visited. The assignment probability, or **propensity**, comes from the experiment design. In `Hillstrom's experiment <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`_, each action had probability one third. The realized group sizes can differ."
+msgstr "对测试集中的每位顾客，比较策略选择的行动和实验实际分配的行动。两者相同就算一次 **匹配**，即使顾客没有访问网站也算。分配概率（倾向得分）由实验设计决定。 `Hillstrom 实验 <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`_ 中，每种行动的分配概率都是三分之一，实际分组人数可能略有不同。"
+
+#: user_guide/metrics/policy.rst:65
+msgid "Two ways to estimate value"
+msgstr "两种估计策略价值的方法"
+
+#: user_guide/metrics/policy.rst:67
+msgid "**Inverse propensity scoring (IPS)** gives each match a weight of one divided by its assignment probability. A visit on a match counts three times in Hillstrom. A non-visit or a mismatch contributes zero. Divide by the size of the **whole test sample**, including mismatches."
+msgstr "**逆倾向评分法（IPS）** 给每次匹配赋予一个权重，等于分配概率的倒数。在 Hillstrom 实验中，每位匹配且访问了网站的顾客计为 3。没有访问或没有匹配的顾客计为 0。最后除以 **整个测试集的人数**，其中包括没有匹配的顾客。"
+
+#: user_guide/metrics/policy.rst:72
+msgid "\\widehat V_{\\rm IPS} = \\frac{1}{n} \\sum_{i=1}^n \\frac{M_i Y_i}{p_i}."
+msgstr "\\widehat V_{\\rm IPS} = \\frac{1}{n} \\sum_{i=1}^n \\frac{M_i Y_i}{p_i}."
+
+#: user_guide/metrics/policy.rst:76
+msgid "Here :math:`M_i` is 1 for a match and 0 otherwise, :math:`Y_i` is the observed outcome and :math:`p_i` is the probability of the assigned action. Dividing by the sum of matching weights instead gives a different, self-normalized estimate."
+msgstr "其中，匹配时 :math:`M_i` 为 1，否则为 0。:math:`Y_i` 是实际观测到的结果，:math:`p_i` 是实验实际分配该行动的概率。若改用匹配样本的权重之和作分母，得到的是另一种估计，即自归一化估计。"
+
+#: user_guide/metrics/policy.rst:81
+msgid "**Doubly robust estimation (DR)** starts with the predicted outcome :math:`q_i` under the chosen action for every customer. On matches we can also measure the prediction error. Weight that error just as in IPS and add it to the prediction."
+msgstr "**双重稳健估计法（DR）** 先对每位顾客取策略所选行动下的预测结果 :math:`q_i`。如果行动匹配，我们还能算出预测误差。按 IPS 的方式对误差加权，再加到预测值上。"
+
+#: user_guide/metrics/policy.rst:86
+msgid "\\widehat V_{\\rm DR} = \\frac{1}{n} \\sum_{i=1}^n\n    \\left(q_i + \\frac{M_i (Y_i - q_i)}{p_i}\\right)."
+msgstr "\\widehat V_{\\rm DR} = \\frac{1}{n} \\sum_{i=1}^n\n    \\left(q_i + \\frac{M_i (Y_i - q_i)}{p_i}\\right)."
+
+#: user_guide/metrics/policy.rst:91
+msgid "A matched non-visitor now corrects an overly optimistic prediction downwards. For either estimator, repeat the calculation for no email on the same rows and subtract its value to get the gain."
+msgstr "例如，一位匹配的顾客没有访问网站，就会把偏高的预测值往下修正。不论采用哪种方法，都要在同一批顾客上再算一次全部不发邮件的策略价值，然后用两者之差得到策略增益。"
+
+#: user_guide/metrics/policy.rst:96
+msgid "Can we trust the comparison?"
+msgstr "怎样判断比较是否可靠？"
+
+#: user_guide/metrics/policy.rst:98
+msgid "Both the chosen action and control must have a positive chance of assignment for every customer. If the experiment never allowed one of them for that customer, the comparison lacks **overlap**. An unavailable email that the policy never selects for that customer can have probability zero."
+msgstr "对每位顾客，实验都必须有可能分配策略选择的行动，也必须有可能将其分到对照组。如果其中一种行动的分配概率为零，就不满足 **重叠性** 条件。对某位顾客不可用且策略也不会为其选择的邮件，分配概率可以为零。"
+
+#: user_guide/metrics/policy.rst:103
+msgid "Even with overlap, a small test sample may have few matches. Check both match counts, especially where the rule differs from control. With no matches, IPS gives zero and DR uses predictions alone. Neither tells us that nobody would visit. Very small assignment probabilities can give a few observations enough weight to push an estimate outside the usual range of a visit rate."
+msgstr "即使满足重叠性，测试集较小时也可能很少匹配。要查看两种策略各自的匹配人数，尤其要关注两者选择不同的顾客。如果没有匹配，IPS 的估计值为零，DR 则完全依赖预测。这两种情况都不能说明没有人会访问网站。分配概率很小时，少数样本的权重可能很大，甚至会使估计的访问率超出 0 到 1 的范围。"
+
+#: user_guide/metrics/policy.rst:111
+msgid "The Hillstrom experiment"
+msgstr "Hillstrom 邮件实验"
+
+#: user_guide/metrics/policy.rst:113
+msgid ":doc:`Would choosing a different email for each customer bring in more visitors? </tutorials/multi-treatment-uplift>` Compare the rule with no email and with the best fixed email chosen on the training sample. See :func:`.recommend_treatment` and :func:`.evaluate_policy` for the inputs and results."
+msgstr ":doc:`为每位顾客单独挑选邮件，能吸引更多访客吗？ </tutorials/multi-treatment-uplift>` 将个性化策略与两种做法比较，一种是所有人都不发邮件，另一种是统一发送训练集中表现最好的邮件。输入和返回结果见 :func:`.recommend_treatment` 和 :func:`.evaluate_policy`。"
+
+#: user_guide/metrics/policy.rst:119
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/metrics/policy.rst:121
+msgid "Miroslav Dudík, John Langford and Lihong Li (2011). `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`_."
+msgstr "Miroslav Dudík, John Langford and Lihong Li (2011). `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`_."

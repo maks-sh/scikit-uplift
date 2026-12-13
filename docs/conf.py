@@ -77,7 +77,7 @@ nbsphinx_widgets_path = ""
 nbsphinx_requirejs_path = ""
 # A downloaded notebook cannot link to its own revision or assume its translation is beside it.
 nbsphinx_prolog = """
-{% if env.docname == 'tutorials/multi-treatment-uplift' %}
+{% if env.docname == 'tutorials/multi-treatment-uplift' and env.config.notebook_revision %}
 {% set root = 'https://github.com/maks-sh/scikit-uplift/blob/' ~ env.config.notebook_revision ~ '/notebooks/' %}
 {% set zh = env.config.language == 'zh_CN' %}
 {% set en_file = 'multi_treatment_hillstrom.ipynb' %}
@@ -92,10 +92,11 @@ nbsphinx_epilog = """
 {% set notebook = env.metadata[env.docname]['nbsphinx-link-target'].as_posix() %}
 .. only:: html
 
-    :download:`Download notebook <../../{{ notebook }}>` ·
-    `Open in Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/master/{{ notebook }}>`__
+    :download:`Download notebook <../../{{ notebook }}>`{% if env.config.notebook_revision %} ·
+    `Open in Colab <https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/{{ env.config.notebook_revision }}/{{ notebook }}>`__{% endif %}
 """
-notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or "master"
+# A local build may contain notebooks that have never been pushed to GitHub.
+notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or ""
 
 # Keep links to sections published under earlier notebook headings.
 NOTEBOOK_SECTION_ALIASES = {
@@ -176,6 +177,8 @@ def resolve_notebook_links(app, doctree, docname):
         linked_pages.update({f"{published_docs}{page}.html": page for page in app.env.found_docs})
         linked_pages[published_docs] = app.config.master_doc
 
+    # Preserve links embedded in existing notebooks on an unversioned build.
+    revision = app.config.notebook_revision or "master"
     for link in doctree.findall(nodes.reference):
         uri = link.get("refuri", "")
         source_links = (
@@ -185,10 +188,10 @@ def resolve_notebook_links(app, doctree, docname):
                             if link.astext() == label and uri.startswith(prefix + "master/notebooks/")), None)
         if source_link:
             path = uri.removeprefix(source_link + "master/")
-            link["refuri"] = f"{source_link}{app.config.notebook_revision}/{path}"
+            link["refuri"] = f"{source_link}{revision}/{path}"
         elif uri.startswith(colab + "master/notebooks/"):
             path = uri.removeprefix(colab + "master/")
-            link["refuri"] = f"{colab}{app.config.notebook_revision}/{path}"
+            link["refuri"] = f"{colab}{revision}/{path}"
         elif is_notebook or (is_archive and link.astext() != uri):
             page_url, separator, fragment = uri.partition("#")
             if page_url in linked_pages:
@@ -350,6 +353,7 @@ CHINESE_PAGES = [
     'user_guide/models/transformed_outcome',
     'user_guide/models/two_models',
     'user_guide/metrics/index',
+    'user_guide/metrics/policy',
 ]
 
 # Keep the original docnames but expose only reviewed Chinese downloads.
@@ -549,7 +553,7 @@ def configure_chinese_docs(app, config):
 
 
 def setup(app):
-    app.add_config_value("notebook_revision", "master", "env")
+    app.add_config_value("notebook_revision", "", "env")
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)

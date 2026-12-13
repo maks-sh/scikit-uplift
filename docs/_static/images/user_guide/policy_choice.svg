@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="268" viewBox="0 0 680 268" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#233645">
+  <rect width="680" height="268" fill="white"/>
+  <g stroke="#dfe6eb" stroke-width="1">
+    <path d="M140 29V256 M280 29V256 M420 29V256 M560 29V256"/>
+    <path d="M14 143H666"/>
+  </g>
+  <g text-anchor="middle" fill="#516775" font-size="14">
+    <text x="140" y="18">0%</text><text x="280" y="18">10%</text>
+    <text x="420" y="18">20%</text><text x="560" y="18">30%</text>
+  </g>
+  <g font-weight="bold">
+    <text x="10" y="96">#33042</text><text x="10" y="213">#30038</text>
+    <text x="101" y="78">A</text><text x="101" y="116">B</text>
+    <text x="101" y="195">A</text><text x="101" y="233">B</text>
+  </g>
+  <g text-anchor="middle" fill="#435563">
+    <text x="205.8" y="47">C · 4.7%</text>
+    <text x="556.8" y="164">C · 29.8%</text>
+  </g>
+  <path d="M205.8 55V123 M556.8 172V240" stroke="#647888" stroke-dasharray="4 3" stroke-width="2"/>
+  <g fill="#435563">
+    <circle cx="205.8" cy="72" r="5"/><circle cx="205.8" cy="110" r="5"/>
+    <circle cx="556.8" cy="189" r="5"/><circle cx="556.8" cy="227" r="5"/>
+  </g>
+  <g fill="#036c73" font-weight="bold">
+    <path stroke="#036c73" stroke-width="4" d="M211 72H294 M211 110H242.2 M562 189H611.8"/>
+    <circle cx="294" cy="72" r="6"/><circle cx="242.2" cy="110" r="6"/><circle cx="611.8" cy="189" r="6"/>
+    <text x="306" y="78">11.0%</text><text x="254" y="116">7.3%</text><text x="624" y="195">33.7%</text>
+  </g>
+  <g fill="#ad432d" font-weight="bold">
+    <path stroke="#ad432d" stroke-width="4" d="M552 227H457.8"/>
+    <circle cx="457.8" cy="227" r="6"/>
+    <text x="445" y="233" text-anchor="end">22.7%</text>
+  </g>
+</svg>
