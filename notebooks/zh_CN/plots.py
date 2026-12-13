@@ -4,7 +4,7 @@ FONT = """from matplotlib import font_manager
 
 fonts = ('Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei',
          'PingFang SC', 'SimHei', 'WenQuanYi Zen Hei', 'Noto Sans CJK JP')
-available = font_manager.get_font_names()
+available = {font.name for font in font_manager.fontManager.ttflist}
 plt.rcParams['font.family'] = [f for f in fonts if f in available][:1] + ['DejaVu Sans']"""
 
 LABELS = """def label_chart():
