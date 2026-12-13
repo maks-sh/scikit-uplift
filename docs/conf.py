@@ -77,15 +77,21 @@ nbsphinx_widgets_path = ""
 nbsphinx_requirejs_path = ""
 # A downloaded notebook cannot link to its own revision or assume its translation is beside it.
 nbsphinx_prolog = """
-{% if env.docname == 'tutorials/multi-treatment-uplift' and env.config.notebook_revision %}
-{% set root = 'https://github.com/maks-sh/scikit-uplift/blob/' ~ env.config.notebook_revision ~ '/notebooks/' %}
+{% if env.docname == 'tutorials/multi-treatment-uplift' %}
 {% set zh = env.config.language == 'zh_CN' %}
 {% set en_file = 'multi_treatment_hillstrom.ipynb' %}
 {% set zh_file = 'multi_treatment_hillstrom_ZH.ipynb' %}
+{% set translation = en_file if zh else zh_file %}
+{% set label = 'English' if zh else '简体中文' %}
 .. only:: html
 
+{% if env.config.notebook_revision %}
+{% set root = 'https://github.com/maks-sh/scikit-uplift/blob/' ~ env.config.notebook_revision ~ '/notebooks/' %}
     `GitHub <{{ root }}{{ zh_file if zh else en_file }}>`__ ·
-    `{{ 'English' if zh else '简体中文' }} <{{ root }}{{ en_file if zh else zh_file }}>`__
+    `{{ label }} <{{ root }}{{ translation }}>`__
+{% else %}
+    :download:`{{ label }} (.ipynb) <../../notebooks/{{ translation }}>`
+{% endif %}
 {% endif %}
 """
 nbsphinx_epilog = """

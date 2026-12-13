@@ -179,6 +179,10 @@ def check_archive(site):
     downloads = html.select('a[download][href$=".ipynb"]')
     sources = (notebooks.parent / "docs/tutorials").glob("*.nblink")
     expected = {Path(json.loads(source.read_text())["path"]).name for source in sources}
+    # Unversioned archives bundle the Hillstrom translation instead of linking to GitHub.
+    translation = "multi_treatment_hillstrom_ZH.ipynb"
+    if not html.select_one(f'a[href^="https://github.com/"][href$="/{translation}"]'):
+        expected.add(translation)
     assert {Path(unquote(a["href"])).name for a in downloads} == expected, "Missing notebook downloads"
     for link in downloads:
         target = site / unquote(link["href"])
