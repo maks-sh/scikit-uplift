@@ -113,6 +113,9 @@ def check_tutorials(site, revision, base_url):
 
         url = f"{colab}{revision}/notebooks/{source.name}"
         assert doc.find("a", string="Open in Colab", href=url), page
+        for raw in re.findall(r"\[Colab\]\(([^)]*)\)", markdown):
+            assert raw.startswith(colab) and raw.endswith(f"/notebooks/{source.name}"), download
+            assert doc.find("a", string="Colab", href=url), page
         if "colab-badge.svg" in markdown:
             badge = doc.select_one('a > img[src$="/colab-badge.svg"]')
             assert badge and badge.parent["href"] == url, page

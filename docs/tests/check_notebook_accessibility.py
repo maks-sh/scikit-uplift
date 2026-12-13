@@ -79,7 +79,7 @@ def check(site, revision, baseline=None):
         assert not html.select('meta[name="robots"][content*="noindex"]'), page
         check_local_links(article, page)
         for label, prefix in (
-            ("Colab", "https://colab.research.google.com/github/"),
+            ("Colab" if "[Colab](" in markdown else "Open in Colab", "https://colab.research.google.com/github/"),
             ("GitHub", "https://github.com/"),
         ):
             url = f'{prefix}maks-sh/scikit-uplift/blob/{revision}/notebooks/{source.name}'

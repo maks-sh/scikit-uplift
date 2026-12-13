@@ -1,5 +1,5 @@
 {
-  "sha256": "d837f3c37e03db7b09e9c04f810d32ba26e897a1cbe1da949cd0d53be92cd833",
+  "sha256": "47ff384d4cbfd11972e2b4a316791c511ba2a452d9dfc9d7897752a00abe3aa4",
   "markdown": {
     "0": "# 两封邮件分别能带来多少访问增量？\n\n[GitHub](multi_treatment_hillstrom_ZH.ipynb) · [English](multi_treatment_hillstrom.ipynb)\n\n在 Hillstrom 实验中，顾客被随机分为三组，分别收到男装邮件、收到女装邮件或不收邮件。我们将训练两种模型，看看如何用三个访问概率算出两种邮件各自带来的增量。\n\n## 准备运行环境\n\n这两个模型是当前源码版本新增的功能。正式发布前，下面的常规 PyPI 安装命令还无法安装它们。请在同一版本的源码目录中运行 `python -m build`，然后将第一条命令中的 `scikit-uplift` 替换为生成的 wheel 文件路径。",
     "2": "## 保留全部三组顾客\n\n每行代表一位顾客。活动开始后的两周内，顾客访问过网站，结果就记为 1，否则记为 0。邮件标签表示邮件的**内容**。模型只使用活动前已经记录的信息作为特征。",

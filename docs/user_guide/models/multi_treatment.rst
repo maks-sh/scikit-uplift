@@ -34,10 +34,10 @@ one outcome per customer. The other outcomes are unknown.
 Two ways to fit the model
 -------------------------
 
-* :class:`~sklift.models.multi_treatment.MultiTreatmentTLearner` fits a separate classifier
+* :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` fits a separate classifier
   for each group. Both comparisons share the same control classifier.
   Each group needs examples of both visits and non-visits.
-* :class:`~sklift.models.multi_treatment.MultiTreatmentSLearner` fits one classifier on
+* :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` fits one classifier on
   all groups. It adds one flag per email. Both flags are zero for control.
   By default it also multiplies the features by each flag so a feature
   can have a different effect in each group. Use ``method="dummy"`` to

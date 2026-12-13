@@ -82,12 +82,12 @@ msgid "Two ways to fit the model"
 msgstr "两种建模方法"
 
 #: user_guide/models/multi_treatment.rst:37
-msgid ":class:`~sklift.models.multi_treatment.MultiTreatmentTLearner` fits a separate classifier for each group. Both comparisons share the same control classifier. Each group needs examples of both visits and non-visits."
-msgstr ":class:`~sklift.models.multi_treatment.MultiTreatmentTLearner` 为每个组分别训练一个分类器。两次比较共用同一个对照组分类器。每个组都要有访问过网站和未访问过网站的顾客。"
+msgid ":doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` fits a separate classifier for each group. Both comparisons share the same control classifier. Each group needs examples of both visits and non-visits."
+msgstr ":doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` 为每个组分别训练一个分类器。两次比较共用同一个对照组分类器。每个组都要有访问过网站和未访问过网站的顾客。"
 
 #: user_guide/models/multi_treatment.rst:40
-msgid ":class:`~sklift.models.multi_treatment.MultiTreatmentSLearner` fits one classifier on all groups. It adds one flag per email. Both flags are zero for control. By default it also multiplies the features by each flag so a feature can have a different effect in each group. Use ``method=\"dummy\"`` to add only the flags."
-msgstr ":class:`~sklift.models.multi_treatment.MultiTreatmentSLearner` 用所有组的数据训练一个分类器。每封邮件对应一个标记，对照组的两个标记都为 0。默认情况下，模型还会将每个特征分别与两个标记相乘。加入这些交互项后，同一特征在各组中可以有不同的作用。若只想添加标记，可以设置 ``method=\"dummy\"``。"
+msgid ":doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` fits one classifier on all groups. It adds one flag per email. Both flags are zero for control. By default it also multiplies the features by each flag so a feature can have a different effect in each group. Use ``method=\"dummy\"`` to add only the flags."
+msgstr ":doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` 用所有组的数据训练一个分类器。每封邮件对应一个标记，对照组的两个标记都为 0。默认情况下，模型还会将每个特征分别与两个标记相乘。加入这些交互项后，同一特征在各组中可以有不同的作用。若只想添加标记，可以设置 ``method=\"dummy\"``。"
 
 #: user_guide/models/multi_treatment.rst:46
 msgid "Use features measured before assignment. For a causal interpretation, the example relies on random assignment and a positive chance of each action for each customer."

@@ -140,8 +140,6 @@ class NotebookSourceLinks(SphinxTransform):
                 if (Path(self.env.srcdir).parent / sibling).is_file():
                     link["refuri"] = f"https://github.com/maks-sh/scikit-uplift/blob/master/{sibling.as_posix()}"
                     link["notebook_source"] = True
-            elif uri == "https://colab.research.google.com/" and link.astext() == "Colab":
-                link["refuri"] = f"{uri}github/maks-sh/scikit-uplift/blob/master/{source.as_posix()}"
 
 
 def notebook_images(doctree):
