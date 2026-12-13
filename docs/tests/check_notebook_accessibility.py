@@ -106,7 +106,11 @@ def check(site, revision, baseline=None):
         totals["html_pages"] += 1
         totals["eda" if source.name.startswith("EDA_") else "tutorial"] += 1
     assert set(descriptions_by_page) == {p.stem for p in (docs / "tutorials").glob("*.nblink")}
-    assert sources == linked_sources, sources ^ linked_sources
+    registry = json.loads((docs / "locale/zh_CN/tutorials.json").read_text(encoding="utf-8"))
+    chinese_sources = {docs.parent / "notebooks" / item["file"] for item in registry.values()}
+    assert not linked_sources & chinese_sources
+    expected_sources = linked_sources | chinese_sources
+    assert sources == expected_sources, sources ^ expected_sources
     print(json.dumps(dict(totals), indent=2))
 
 

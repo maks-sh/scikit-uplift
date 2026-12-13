@@ -1,0 +1,66 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/introduction/clients.rst:3
+msgid "Types of customers"
+msgstr "顾客类型"
+
+#: user_guide/introduction/clients.rst:5
+msgid "Compare four customer types in uplift modeling. See how persuadables, sure things, lost causes and sleeping dogs would respond with and without a message."
+msgstr "比较增量建模中的四类顾客，了解可说服型、必买型、不购买型和勿扰型顾客在收到消息与没收到消息时各有什么反应。"
+
+#: user_guide/introduction/clients.rst:10
+msgid "We can determine 4 types of customers based on a response to treatment:"
+msgstr "根据顾客在有干预和无干预两种情况下的反应，可以将顾客分为四类。"
+
+#: user_guide/introduction/clients.rst
+msgid "Classification of customers based on their response to a treatment"
+msgstr "按干预对购买行为的影响将顾客分为四类。左上为勿扰型，右上为不购买型，左下为必买型，右下为可说服型。"
+
+#: user_guide/introduction/clients.rst:18
+msgid ":guilabel:`Do-Not-Disturbs` *(a.k.a. Sleeping-dogs)* have a strong negative response to marketing communication. They are going to purchase if *NOT* treated and will *NOT* purchase *IF* treated. It is not only a wasted marketing budget but also a negative impact. For instance, customers targeted could result in rejecting current products or services. In terms of math: :math:`W_i = 1, Y_i = 0` or :math:`W_i = 0, Y_i = 1`."
+msgstr ":guilabel:`勿扰型（Do-Not-Disturbs）` *（也称 Sleeping Dogs）* 顾客对营销消息非常反感。 *不发消息* 时他们会购买， *一旦* 收到消息，反而 *不会购买*。向这类顾客营销既浪费预算，还可能让他们放弃正在使用的产品或服务。根据是否干预，可能观测到 :math:`W_i = 1, Y_i = 0` 或 :math:`W_i = 0, Y_i = 1`。"
+
+#: user_guide/introduction/clients.rst:19
+msgid ":guilabel:`Lost Causes` will *NOT* purchase the product *NO MATTER* they are contacted or not. The marketing budget in this case is also wasted because it has no effect. In terms of math: :math:`W_i = 1, Y_i = 0` or :math:`W_i = 0, Y_i = 0`."
+msgstr ":guilabel:`不购买型（Lost Causes）` 顾客 *无论是否收到消息*，都 *不会购买* 该产品。发消息没有效果，只会浪费营销预算。根据是否干预，可能观测到 :math:`W_i = 1, Y_i = 0` 或 :math:`W_i = 0, Y_i = 0`。"
+
+#: user_guide/introduction/clients.rst:20
+msgid ":guilabel:`Sure Things` will purchase *ANYWAY* no matter they are contacted or not. There is no motivation to spend the budget because it also has no effect. In terms of math: :math:`W_i = 1, Y_i = 1` or :math:`W_i = 0, Y_i = 1`."
+msgstr ":guilabel:`必买型（Sure Things）` 顾客无论是否收到消息， *都会购买*。既然发消息不改变结果，就没必要为此花费预算。根据是否干预，可能观测到 :math:`W_i = 1, Y_i = 1` 或 :math:`W_i = 0, Y_i = 1`。"
+
+#: user_guide/introduction/clients.rst:21
+msgid ":guilabel:`Persuadables` will always respond *POSITIVE* to marketing communication. They are going to purchase *ONLY* if contacted (or sometimes they purchase *MORE* or *EARLIER* only if contacted). This customer's type should be the only target for the marketing campaign. In terms of math: :math:`W_i = 0, Y_i = 0` or :math:`W_i = 1, Y_i = 1`."
+msgstr ":guilabel:`可说服型（Persuadables）` 顾客会对营销消息作出 *正向响应*。他们 *只有收到消息才会购买*，有时也表现为收到消息后买得 *更多* 或 *更早*。营销活动应当只面向这类顾客。以是否购买为例，根据是否干预，可能观测到 :math:`W_i = 0, Y_i = 0` 或 :math:`W_i = 1, Y_i = 1`。"
+
+#: user_guide/introduction/clients.rst:23
+msgid "Because we can't communicate and not communicate with the customer at the same time, we will never be able to observe exactly which type a particular customer belongs to."
+msgstr "我们无法同时给同一位顾客发消息又不发消息，因此无法直接观测到某位顾客究竟属于哪一类。"
+
+#: user_guide/introduction/clients.rst:25
+msgid "Depends on the product characteristics and the customer base structure some types may be absent. In addition, a customer response depends heavily on various characteristics of the campaign, such as a communication channel or a type and a size of the marketing offer. To maximize profit, these parameters should be selected."
+msgstr "产品特点和顾客群体的构成不同，有些类型的顾客可能根本不存在。顾客的反应还很大程度上取决于营销活动的具体安排，例如通过什么渠道联系、提供哪种优惠、优惠力度有多大。要使利润最大化，就需要选择合适的渠道和优惠方案。"
+
+#: user_guide/introduction/clients.rst:27
+msgid "Thus, when predicting uplift score and selecting a segment by the highest score, we are trying to find the only one type: **persuadables**."
+msgstr "因此，在预测增量并选出得分最高的一批顾客时，我们希望找到的只有一类人，即 **可说服型顾客**。"
+
+#: user_guide/introduction/clients.rst:30
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/introduction/clients.rst:32
+msgid "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238. 2014."
+msgstr "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238. 2014."
+
+#: user_guide/introduction/clients.rst:34
+msgid "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
+msgstr "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
