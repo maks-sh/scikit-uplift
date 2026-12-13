@@ -38,6 +38,8 @@ def _score_policy(estimator, X, y, *, metric_name, treatment, arms, propensity, 
 
     p = propensity.iloc[rows] if isinstance(propensity, pd.DataFrame) else propensity
     allowed = available.iloc[rows] if available is not None else None
+    # Check the selected IDs even if the learner returns an unindexed array.
+    _check_indices(y, actual, p, allowed)
     uplift = estimator.predict(X)
     _check_indices(y, uplift)
     policy = recommend_treatment(uplift, labels, control=control, available=allowed)

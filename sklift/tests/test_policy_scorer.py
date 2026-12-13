@@ -117,6 +117,18 @@ def test_availability_and_learner_order_follow_validation_ids(sample):
     assert score(_Predictor(), X, y) == pytest.approx((4 - 2) / 3)
 
 
+def test_scorer_rechecks_availability_ids_for_numpy_predictions(sample):
+    X, y, treatment, p = sample
+    available = pd.DataFrame(True, index=treatment.index, columns=X.columns)
+    available.loc[6, "B"] = False
+    score = make_policy_scorer("gain", treatment, propensity=p, available=available)
+    assert score(_Predictor(), X.to_numpy(), y) == pytest.approx(2 / 3)
+
+    available.index = available.index[::-1]
+    with pytest.raises(ValueError, match="indices"):
+        score(_Predictor(), X.to_numpy(), y)
+
+
 def test_require_every_group_in_model_validation_and_experiment(sample):
     X, y, treatment, p = sample
     score = make_policy_scorer("value", treatment, propensity=p)
@@ -164,13 +176,22 @@ def test_reject_invalid_validation_rows_and_predictions(sample):
         score(_Predictor(), X[["A", "B"]], y)
 
 
-def test_rounded_validation_id_cannot_select_a_different_customer(sample):
+@pytest.mark.parametrize("multi", [False, True])
+def test_rounded_validation_id_cannot_select_a_different_customer(sample, multi):
+    def ids(values):
+        if multi:
+            return pd.MultiIndex.from_product([values, ["a"]])
+        return pd.Index(values)
+
     X, y, treatment, p = sample
-    treatment.index = [72, 40, 51, 2**53 + 1]
-    y.index = [float(2**53), 51., 40.]
+    treatment.index = ids([72, 40, 51, 2**53 + 1])
+    y.index = ids([2**53 + 1, 51, 40])
     scorer = make_policy_scorer("value", treatment, propensity=p)
+    assert scorer(_Predictor(), X.to_numpy(), y) == pytest.approx(8 / 3)
+
+    y.index = ids([float(2**53), 51., 40.])
     with pytest.raises(ValueError):
         scorer(_Predictor(), X.to_numpy(), y)
-    rounded = pd.DataFrame(p, index=treatment.index.astype(float))
+    rounded = pd.DataFrame(p, index=ids([72., 40., 51., float(2**53)]))
     with pytest.raises(ValueError, match="indices"):
         make_policy_scorer("value", treatment, propensity=rounded)

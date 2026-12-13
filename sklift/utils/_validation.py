@@ -6,7 +6,8 @@ import pandas as pd
 
 def _check_indices(*arrays):
     """Require the same row order for all indexed inputs."""
-    indices = [a.index for a in arrays if isinstance(a, (pd.Series, pd.DataFrame))]
+    # Compare MultiIndex tuples directly. Level-wise comparison can round IDs.
+    indices = [a.index.to_flat_index() for a in arrays if isinstance(a, (pd.Series, pd.DataFrame))]
     for index in indices[1:]:
         first = indices[0]
         # Pandas can round large integer IDs when comparing with a float index.
