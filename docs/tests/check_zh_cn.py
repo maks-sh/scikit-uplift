@@ -10,7 +10,9 @@ from urllib.parse import unquote, urljoin, urlsplit
 from babel.messages.pofile import read_po
 import nbformat
 
-from check_tutorial_links import check_local_links, read_html
+from check_tutorial_links import (
+    HILLSTROM, HILLSTROM_EN, check_downloads, check_hillstrom_links, check_local_links, read_html,
+)
 
 
 CHINESE = re.compile(r"[\u4e00-\u9fff]")
@@ -75,12 +77,13 @@ def check_tutorials(zh, index, lessons, base):
         # bare /en/latest/ URL that Sphinx cannot rebase on a tagged build.
         for link in doc.select('a[href*="uplift-modeling.com/"]'):
             assert link.get_text(strip=True) != link["href"], (filename, link)
-        download, = doc.select("a[download]")
-        file = (page.parent / download["href"]).resolve()
-        assert file.is_relative_to(zh / "_downloads") and file.name == item["file"]
-        assert file.read_bytes() == (DOCS.parent / "notebooks" / item["file"]).read_bytes()
+        expected_files = {item["file"]}
+        if name == HILLSTROM:
+            expected_files.update(check_hillstrom_links(page, chinese=True))
+        files = check_downloads(zh, page, doc.select("a[download]"), expected_files)
+        downloads.update(files.values())
+        file = files[item["file"]]
         assert page.with_suffix(".ipynb").read_bytes() == file.read_bytes()
-        downloads.add(file)
         notebook = nbformat.read(file, as_version=4)
         nbformat.validate(notebook)
         code = [cell for cell in notebook.cells if cell.cell_type == "code" and cell.source.strip()]
@@ -195,24 +198,16 @@ def check_pages(en, zh, templates, complete=False):
     assert "/zh-cn/" in base, base
     assert read_html(zh / "index.html").select_one('form[action$="search.html"]')
     check_tutorials(zh, index, lessons, base)
-    lesson = "tutorials/multi-treatment-uplift"
-    if lesson in lessons:
+    if HILLSTROM in lessons:
         # A single download has no local copy of the other notebook.
         for site in (en, zh):
-            source = site / (lesson + ".ipynb")
+            source = site / (HILLSTROM + ".ipynb")
             intro = nbformat.read(source, as_version=4).cells[0].source
             assert not re.search(r"\]\((?:\./)?[\w-]+\.ipynb\)", intro), source
 
-        # Both HTML editions link to the notebooks at the build revision.
-        page = lesson + ".html"
-        article = read_html(en / page).select_one('[role="main"]')
-        other = read_html(zh / page).select_one('[role="main"]')
-        url = article.find("a", string="Open in Colab")["href"]
-        github = url.replace("colab.research.google.com/github/", "github.com/")
-        assert other.find("a", string="English", href=github)
-        target = urljoin(github, lessons[lesson]["file"])
-        assert article.find("a", string="简体中文", href=target)
-        assert other.find("a", string="GitHub", href=target)
+        page = en / (HILLSTROM + ".html")
+        expected = {HILLSTROM_EN} | check_hillstrom_links(page)
+        check_downloads(en, page, read_html(page).select('[role="main"] a[download]'), expected)
     sites = {"zh-cn": (base, zh), "en": ("https://www.uplift-modeling.com/en/latest/", en)}
     check_feedback(sites)
     for filename in sorted(files):
@@ -259,13 +254,17 @@ def check_pages(en, zh, templates, complete=False):
         for node in original.select('[role="main"] [id]'):
             assert html.find(id=node["id"]), (filename, node["id"])
     print(f"Checked {len(pages)} translated documents, search, navigation, assets and English targets.")
+    return lessons
 
 
-def check_archive(folder):
+def check_archive(folder, lessons):
     page = folder / "index.html"
     html = read_html(page)
     assert html.html["lang"] == "zh-CN"
-    assert html.select_one('a[download][href$="RetailHero_ZH.ipynb"]')
+    expected = {item["file"] for item in lessons.values()}
+    if HILLSTROM in lessons:
+        expected.update(check_hillstrom_links(page, chinese=True, archive=True))
+    check_downloads(folder, page, html.select('a[download][href$=".ipynb"]'), expected)
     assert html.select_one('[role="main"] img[src]')
     hall = html.find(id="document-hall_of_fame").find_next("section")
     years = hall.select("#by-year a[href]")
@@ -285,6 +284,6 @@ if __name__ == "__main__":
     parser.add_argument("--complete", action="store_true")
     parser.add_argument("--archive", type=Path)
     args = parser.parse_args()
-    check_pages(args.en.resolve(), args.zh.resolve(), args.gettext.resolve(), args.complete)
+    lessons = check_pages(args.en.resolve(), args.zh.resolve(), args.gettext.resolve(), args.complete)
     if args.archive:
-        check_archive(args.archive.resolve())
+        check_archive(args.archive.resolve(), lessons)
