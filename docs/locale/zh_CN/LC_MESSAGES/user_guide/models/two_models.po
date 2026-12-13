@@ -78,8 +78,8 @@ msgid "The control model is trained once and used in every comparison. A small g
 msgstr "对照组模型只需训练一次，每次比较都使用这个模型。如果某个组的样本太少，就可能无法为该组训练出可靠的模型。"
 
 #: user_guide/models/two_models.rst:51
-msgid "See how :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` compares each email with no email in the :doc:`Hillstrom experiment </tutorials/multi-treatment-uplift>`."
-msgstr "参看 :doc:`Hillstrom 实验 </tutorials/multi-treatment-uplift>`，了解 :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` 如何将各个邮件组分别与未收到邮件的对照组进行比较。"
+msgid "In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class."
+msgstr "在 sklift 中，使用 :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` 类即可实现。"
 
 #: user_guide/models/two_models.rst:36
 msgid "Two dependent models"
@@ -156,6 +156,10 @@ msgstr "示例"
 #: user_guide/models/two_models.rst:92
 msgid ":doc:`Explain the difference between treatment and control predictions with SHAP </tutorials/uplift-model-shap-values>`."
 msgstr ":doc:`用 SHAP 解释干预组与对照组预测值的差异 </tutorials/uplift-model-shap-values>`。"
+
+#: user_guide/models/two_models.rst:112
+msgid ":doc:`Estimate uplift for two emails with a T-learner on the Hillstrom dataset </tutorials/multi-treatment-uplift>`."
+msgstr ":doc:`用 T-learner 在 Hillstrom 数据集上估计两种邮件各自的增量 </tutorials/multi-treatment-uplift>`。"
 
 #: user_guide/models/two_models.rst:94
 msgid "**Compare uplift models on X5 RetailHero**"

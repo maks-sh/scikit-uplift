@@ -48,8 +48,7 @@ The control model is trained once and used in every comparison.
 A small group may have too few observations to train its own model reliably.
 
 .. hint::
-    See how :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` compares each email
-    with no email in the :doc:`Hillstrom experiment </tutorials/multi-treatment-uplift>`.
+    In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class.
 
 Two dependent models
 ========================
@@ -109,6 +108,8 @@ Examples
 ========
 
 :doc:`Explain the difference between treatment and control predictions with SHAP </tutorials/uplift-model-shap-values>`.
+
+:doc:`Estimate uplift for two emails with a T-learner on the Hillstrom dataset </tutorials/multi-treatment-uplift>`.
 
 **Compare uplift models on X5 RetailHero**
 

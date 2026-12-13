@@ -46,25 +46,25 @@ Train one model on all groups, with one row per observation and one flag per tre
 Set only the flag for the treatment the customer received to ``1``.
 For customers in the control group, set all flags to ``0``.
 
-===========  ======  ======
-Group        Flag A  Flag B
-===========  ======  ======
-Control      0       0
-Treatment A  1       0
-Treatment B  0       1
-===========  ======  ======
-
 To make predictions for a customer, keep the customer's features fixed.
 First set all flags to ``0``, then switch on one flag at a time.
 Subtract the same control prediction from each treatment prediction.
+
+.. image:: ../../_static/images/SoloModel_multiple_treatments.png
+    :align: center
+    :alt: One model uses flags (0, 0) for control, (1, 0) for A and (0, 1) for B. Both uplift estimates use the same control prediction.
+
+.. hint::
+    In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
+    class and the **dummy** method.
 
 The product of a feature and a treatment flag equals the feature in that treatment group
 and zero in all other groups. Adding these products allows a linear model to learn
 a different coefficient for the same feature in each group.
 
 .. hint::
-    See how :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>` uses these flags
-    in the :doc:`Hillstrom experiment </tutorials/multi-treatment-uplift>`.
+    In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
+    class and the **treatment_interaction** method, which is used by default.
 
 References
 ==========
@@ -77,6 +77,8 @@ Examples
 ========
 
 :doc:`Explain a SoloModel uplift prediction with SHAP </tutorials/uplift-model-shap-values>`.
+
+:doc:`Estimate uplift for two emails with an S-learner on the Hillstrom dataset </tutorials/multi-treatment-uplift>`.
 
 **Compare uplift models on X5 RetailHero**
 
