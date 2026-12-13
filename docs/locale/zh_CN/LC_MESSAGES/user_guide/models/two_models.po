@@ -53,31 +53,31 @@ msgstr "双模型法的 vanilla 方式，分别训练两个相互独立的模型
 msgid "The main disadvantage of this method is that if the uplift signal is weak, it can be lost since both models focus on predicting an original response, not the uplift."
 msgstr "这种方法的主要局限在于，两个模型的训练目标都是预测各自组内的响应。因此，增量信号较弱时，模型可能捕捉不到两组之间的差异。"
 
-#: user_guide/models/two_models.rst:36
-msgid "Multiple treatments"
+#: user_guide/models/two_models.rst:39
+msgid "|multiple-treatments-independent|"
 msgstr "多种干预"
 
-#: user_guide/models/two_models.rst:38
+#: user_guide/models/two_models.rst:41
 msgid "With several treatments, the independent approach uses one model per group, including the control group."
 msgstr "有多种干预时，可为每个组单独训练一个模型，对照组也不例外。"
 
-#: user_guide/models/two_models.rst:40
+#: user_guide/models/two_models.rst:43
 msgid "Train each model on the observations in its own group."
 msgstr "每个模型只用本组的观测数据训练。"
 
-#: user_guide/models/two_models.rst:41
+#: user_guide/models/two_models.rst:44
 msgid "For a given customer, use the same features to make a prediction with each model."
 msgstr "为同一位顾客做预测时，向每个模型输入相同的顾客特征。"
 
-#: user_guide/models/two_models.rst:42
+#: user_guide/models/two_models.rst:45
 msgid "Subtract the control prediction from each treatment prediction."
 msgstr "用各干预组模型的预测值减去对照组模型的预测值。"
 
-#: user_guide/models/two_models.rst:44
+#: user_guide/models/two_models.rst:47
 msgid "The control model is trained once and used in every comparison. A small group may have too few observations to train its own model reliably."
 msgstr "对照组模型只需训练一次，每次比较都使用这个模型。如果某个组的样本太少，就可能无法为该组训练出可靠的模型。"
 
-#: user_guide/models/two_models.rst:48
+#: user_guide/models/two_models.rst:51
 msgid "See how :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` compares each email with no email in the :doc:`Hillstrom experiment </tutorials/multi-treatment-uplift>`."
 msgstr "参看 :doc:`Hillstrom 实验 </tutorials/multi-treatment-uplift>`，了解 :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` 如何将各个邮件组分别与未收到邮件的对照组进行比较。"
 

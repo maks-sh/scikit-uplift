@@ -32,8 +32,11 @@ The main idea is to estimate the conditional probabilities of the treatment and 
 
 The main disadvantage of this method is that if the uplift signal is weak, it can be lost since both models focus on predicting an original response, not the uplift.
 
-Multiple treatments
--------------------
+.. Keep this heading distinct from the one in solo_model in the single-page archive.
+.. |multiple-treatments-independent| replace:: Multiple treatments
+
+|multiple-treatments-independent|
+=================================
 
 With several treatments, the independent approach uses one model per group, including the control group.
 
