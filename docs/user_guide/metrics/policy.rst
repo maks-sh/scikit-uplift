@@ -118,5 +118,4 @@ for the inputs and results.
 References
 ==========
 
-Miroslav Dudík, John Langford and Lihong Li (2011).
-`Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`_.
+1️⃣ Dudík, Miroslav & Langford, John & Li, Lihong. (2011). `Doubly Robust Policy Evaluation and Learning <https://icml.cc/2011/papers/554_icmlpaper.pdf>`_. Proceedings of the 28th International Conference on Machine Learning.

@@ -128,6 +128,10 @@ NOTEBOOK_SECTION_ALIASES = {
         "Train-a-first-uplift-model": ("Evaluate-a-two-model-ranking",),
         "Results": ("Reading-the-result",),
     },
+    "tutorials/multi-treatment-uplift": {
+        "How-precise-are-the-gains?": ("How-precise-is-the-gain-over-no-email?",),
+        "增益估计有多精确？": ("与不发邮件相比，增益估计有多精确？",),
+    },
     "tutorials/orange-churn-data-analysis": {
         "Explore-the-Orange-Belgium-retention-campaign": ("EDA-of-the-Orange-Belgium-retention-campaign",),
         "Compare-retention-by-group": ("Measure-retention-in-the-randomized-groups",),
