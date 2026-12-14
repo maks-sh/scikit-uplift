@@ -9,7 +9,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
-from sklift.models import MultiTreatmentSLearner, MultiTreatmentTLearner, TwoModels
+from sklift.models import MultiTreatmentSLearner, MultiTreatmentTLearner, SoloModel, TwoModels
 
 
 LEARNERS = [MultiTreatmentTLearner, MultiTreatmentSLearner]
@@ -115,9 +115,10 @@ def test_s_learner_matches_explicit_design(sample, method):
         a, b = group == "A", group == "B"
         if method == "dummy":
             return np.column_stack((features, a, b))
-        return np.column_stack((features, a, b, features * a[:, None], features * b[:, None]))
+        return np.column_stack((features, features * a[:, None], features * b[:, None], a, b))
 
     reference = LogisticRegression().fit(design(X, treatment), y)
+    np.testing.assert_allclose(model.estimator_.coef_, reference.coef_)
     test = X[:3] + .1
     expected = np.column_stack([
         reference.predict_proba(design(test, np.repeat(label, len(test))))[:, 1]
@@ -125,6 +126,23 @@ def test_s_learner_matches_explicit_design(sample, method):
     ])
     np.testing.assert_allclose(model.predict_outcomes(test), expected)
     np.testing.assert_allclose(model.predict(test), expected[:, 1:] - expected[:, :1])
+
+
+@pytest.mark.parametrize("options", [{}, {"method": "dummy"}, {"method": "treatment_interaction"}])
+def test_binary_s_learner_matches_solo_model(options):
+    rng = np.random.RandomState(27)
+    X, test = rng.normal(size=(80, 3)), rng.normal(size=(20, 3))
+    treatment = rng.randint(2, size=len(X))
+    y = (X[:, 0] + treatment * X[:, 1] > 0).astype(int)
+    tree = DecisionTreeClassifier(max_features=1, max_depth=4, random_state=42)
+    solo = SoloModel(clone(tree), **options).fit(X, y, treatment)
+    model = MultiTreatmentSLearner(tree, control="none", **options)
+    model.fit(X, y, np.where(treatment, "A", "none"))
+    assert model.method_ == options.get("method", "dummy")
+
+    np.testing.assert_array_equal(model.predict(test), solo.predict(test)[:, None])
+    levels = np.column_stack((solo.ctrl_preds_, solo.trmnt_preds_))
+    np.testing.assert_array_equal(model.predict_outcomes(test), levels)
 
 
 @pytest.mark.parametrize("learner, depth", [(MultiTreatmentTLearner, 2), (MultiTreatmentSLearner, 4)])
