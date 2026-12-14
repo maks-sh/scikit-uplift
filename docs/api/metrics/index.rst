@@ -14,6 +14,7 @@
    ./qini_auc_score
    ./weighted_average_uplift
    ./uplift_by_percentile
+   ./uplift_calibration_by_percentile
    ./response_rate_by_percentile
    ./treatment_balance_curve
    ./average_squared_deviation
