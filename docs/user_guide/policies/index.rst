@@ -29,8 +29,9 @@ customers held out of training.
     The percentages are doubly robust estimates of the visit rate.
 
 The personalized rule recommended B for 8,531 customers. Its estimated
-visit rate was **0.16 percentage points lower**. The difference could be
-due to sampling variation.
+visit rate was **0.16 percentage points lower**. The paired 95% interval for
+the difference was −1.03 to +0.68 percentage points, so this test does
+not show that personalization improves on sending everyone A.
 
 .. toctree::
    :maxdepth: 1

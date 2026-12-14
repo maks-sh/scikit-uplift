@@ -81,6 +81,12 @@ estimate how much the rule helps.
   including everyone who received nothing. Use the same
   :doc:`IPS or DR estimates <policy>` as for a fixed policy.
 
+The :ref:`binary Qini coefficient <qini-auc>` summarizes a ranking.
+Here, compare the heights of the :doc:`curves </api/viz/plot_multi_treatment_qini>`
+at the same expected spend. In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`,
+a budget of 1,920 emails gives both rules the same estimated increase
+of **1.50 percentage points** in the visit rate across **all 19,200 test customers**.
+
 At zero spend, each customer gets the best available free action.
 If everyone gets control, the curve starts at zero. Otherwise the
 estimated gain can already be positive or negative. Spending stops
@@ -90,14 +96,10 @@ Between points the line represents randomized choices. Estimated gain
 can fall even when predicted uplift rises. For a hard budget, evaluate
 the actual assignments separately.
 
-In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`,
-:doc:`plot the curve </api/viz/plot_multi_treatment_qini>` to see how
-the estimated gain in visit rate changes as the shop sends more emails.
-
 References
 ==========
 
-Erik Sverdrup, Han Wu, Susan Athey and Stefan Wager.
-`Qini Curves for Multi-Armed Treatment Rules <https://arxiv.org/abs/2306.11979>`_.
+1️⃣ Sverdrup, Erik & Wu, Han & Athey, Susan & Wager, Stefan. (2025). Qini Curves for Multi-Armed Treatment Rules. Journal of Computational and Graphical Statistics, 34(3), 948–960. `10.1080/10618600.2024.2418820 <https://doi.org/10.1080/10618600.2024.2418820>`_.
+
 The paper uses a budget per customer. Divide the total by the sample
 size to use that scale.

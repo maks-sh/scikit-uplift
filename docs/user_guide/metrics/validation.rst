@@ -28,6 +28,10 @@ validation customers before looking at their outcomes. Then use the
 visit rate under the rule (**value**) or its change compared with no
 email (**gain**). Both use :doc:`inverse propensity scoring <policy>` (IPS).
 
+The scorer does not apply a campaign budget, so compare budgeted policies
+by giving each the same budget within each validation fold and evaluating
+the resulting choices separately.
+
 Each customer should receive one **out-of-fold** decision per model,
 from the split where that customer was held out. To give everyone equal
 weight, average fold gains in proportion to the number of validation

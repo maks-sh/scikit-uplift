@@ -42,5 +42,5 @@ msgid "The bars show how many customers would receive A or B under each rule. Th
 msgstr "横条显示按每种策略分别会有多少人收到邮件 A 和 B。右侧的百分比是用双重稳健估计法算出的访问率。"
 
 #: user_guide/policies/index.rst:31
-msgid "The personalized rule recommended B for 8,531 customers. Its estimated visit rate was **0.16 percentage points lower**. The difference could be due to sampling variation."
-msgstr "个性化策略为 8,531 位顾客选择了邮件 B。与统一发邮件 A 相比，个性化策略的估计访问率 **低了 0.16 个百分点**。这一差距可能来自抽样波动。"
+msgid "The personalized rule recommended B for 8,531 customers. Its estimated visit rate was **0.16 percentage points lower**. The paired 95% interval for the difference was −1.03 to +0.68 percentage points, so this test does not show that personalization improves on sending everyone A."
+msgstr "个性化策略为 8,531 位顾客选择了邮件 B。与统一发邮件 A 相比，个性化策略的估计访问率 **低了 0.16 个百分点**。差值的配对 95% 区间是 −1.03 至 +0.68 个百分点，因此这次测试没有显示个性化策略优于统一发送邮件 A。"
