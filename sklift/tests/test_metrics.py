@@ -8,7 +8,7 @@ import pandas as pd
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import auc
-from ..models import SoloModel
+from ..models import MultiTreatmentSLearner, MultiTreatmentTLearner, SoloModel
 
 from sklearn.utils._testing import assert_array_almost_equal
 
@@ -17,6 +17,69 @@ from ..metrics import uplift_curve, uplift_auc_score, perfect_uplift_curve
 from ..metrics import qini_curve, qini_auc_score, perfect_qini_curve
 from ..metrics import (uplift_at_k, response_rate_by_percentile,
                        weighted_average_uplift, uplift_by_percentile, treatment_balance_curve, average_squared_deviation)
+
+
+@pytest.mark.parametrize(
+    "metric, kwargs",
+    [
+        (uplift_curve, {}),
+        (uplift_auc_score, {}),
+        (qini_curve, {}),
+        (qini_auc_score, {}),
+        (uplift_at_k, {"strategy": "overall", "k": 4}),
+        (response_rate_by_percentile, {"group": "control", "strategy": "by_group", "bins": 2}),
+        (weighted_average_uplift, {"strategy": "by_group", "bins": 2}),
+        (uplift_by_percentile, {"strategy": "by_group", "bins": 2}),
+    ],
+)
+def test_binary_ranking_metrics_accept_one_column_only(metric, kwargs):
+    y = np.array([0, 1, 1, 0, 1, 0])
+    treatment = np.array([0, 1, 0, 1, 1, 0])
+    scores = np.array([.1, .7, .2, .5, .6, .3])
+
+    expected = metric(y, scores, treatment, **kwargs)
+    actual = metric(y, scores[:, None], treatment, **kwargs)
+    if isinstance(expected, pd.DataFrame):
+        pd.testing.assert_frame_equal(actual, expected)
+    else:
+        np.testing.assert_array_equal(actual, expected)
+
+    multiple_scores = np.column_stack((scores, -scores))
+    for labels in (treatment, ["C", "A", "B", "A", "B", "C"]):
+        with pytest.raises(ValueError, match="one uplift score per row.*multi_treatment_qini_curve"):
+            metric(y, multiple_scores, labels, **kwargs)
+
+
+def test_treatment_balance_curve_accepts_one_column_only():
+    treatment = [0, 1, 0, 1, 1, 0]
+    scores = np.array([.1, .7, .2, .5, .6, .3])
+    expected = treatment_balance_curve(scores, treatment, winsize=3)
+    actual = treatment_balance_curve(scores[:, None], treatment, winsize=3)
+    np.testing.assert_array_equal(actual, expected)
+    with pytest.raises(ValueError, match="one uplift score per row"):
+        treatment_balance_curve(np.column_stack((scores, -scores)), treatment, winsize=3)
+
+
+def test_binary_auc_known_values_with_column_scores():
+    y = [0, 1, 1, 0, 1, 0]
+    treatment = [0, 1, 0, 1, 1, 0]
+    scores = np.array([.1, .7, .2, .5, .6, .3])[:, None]
+
+    assert qini_auc_score(y, scores, treatment) == pytest.approx(10 / 13)
+    assert uplift_auc_score(y, scores, treatment) == pytest.approx(.42)
+
+
+@pytest.mark.parametrize("learner", [MultiTreatmentSLearner, MultiTreatmentTLearner])
+def test_binary_ranking_metrics_accept_multi_treatment_learner_predictions(learner):
+    X = np.tile(np.arange(3), 8).reshape(-1, 1)
+    treatment = np.tile(np.repeat([0, 1], 3), 4)
+    y = np.tile([0, 0, 1, 1, 0, 1], 4)
+    model = learner(DecisionTreeClassifier(random_state=0), control=0).fit(X, y, treatment)
+    scores = model.predict(X)
+    assert scores.shape == (len(X), 1)
+
+    assert uplift_auc_score(y, scores, treatment) == uplift_auc_score(y, scores[:, 0], treatment)
+    assert qini_auc_score(y, scores, treatment) == qini_auc_score(y, scores[:, 0], treatment)
 
 
 def make_predictions(binary):
