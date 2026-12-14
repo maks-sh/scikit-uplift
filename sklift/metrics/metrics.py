@@ -46,20 +46,22 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
         from sklearn.model_selection import cross_validate
         from sklift.metrics import make_uplift_scorer
 
-        # define X_cv, y_cv, trmnt_cv and estimator
-
-        # Use make_uplift_scorer to initialize new `sklearn.metrics.make_scorer` object
+        # X_cv, y_cv and trmnt_cv share the same unique pandas index.
+        # estimator is an uplift learner that accepts treatment in fit.
         qini_scorer = make_uplift_scorer("qini_auc_score", trmnt_cv)
-        # or pass additional parameters if necessary
         uplift50_scorer = make_uplift_scorer("uplift_at_k", trmnt_cv, strategy='overall', k=0.5)
 
-        # Use this object in model selection functions
-        cross_validate(estimator,
-           X=X_cv,
-           y=y_cv,
-           fit_params={'treatment': trmnt_cv}
-           scoring=qini_scorer,
+        cross_validate(
+            estimator,
+            X=X_cv,
+            y=y_cv,
+            params={"treatment": trmnt_cv},
+            scoring=qini_scorer,
+            error_score="raise",
         )
+
+    This example uses the default, with metadata routing disabled. With
+    scikit-learn versions before 1.4, use ``fit_params`` instead of ``params``.
     """
     metrics_dict = {
         'uplift_auc_score': uplift_auc_score,
