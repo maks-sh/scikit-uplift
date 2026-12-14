@@ -66,7 +66,7 @@ Subtract the same control prediction from each treatment prediction.
 
 .. hint::
     In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
-    class and the **dummy** method.
+    class and the **dummy** method, which is used by default.
 
 As with a binary treatment, you can add interaction terms. Multiply each feature by each treatment
 flag and add the products as new features. A linear model can then learn a different coefficient
@@ -74,7 +74,7 @@ for the same feature in each group.
 
 .. hint::
     In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
-    class and the **treatment_interaction** method, which is used by default.
+    class and the **treatment_interaction** method.
 
 References
 ==========

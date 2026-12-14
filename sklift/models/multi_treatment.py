@@ -198,17 +198,17 @@ def _numeric_features(X):
 
 
 def _design_matrix(X, indicators, method):
-    """Append indicators and optionally one block of interactions per active arm."""
+    """Append optional interaction blocks in treatment order, then the indicators."""
     if method == 'dummy':
         return np.column_stack((X, indicators))
 
     n, p = X.shape
     k = indicators.shape[1]
-    design = np.empty((n, p + k + k * p))
+    design = np.empty((n, p + k * p + k))
     design[:, :p] = X
-    design[:, p:p + k] = indicators
-    blocks = design[:, p + k:].reshape(n, k, p)
+    blocks = design[:, p:-k].reshape(n, k, p)
     np.multiply(indicators[:, :, None], X[:, None, :], out=blocks)
+    design[:, -k:] = indicators
     return design
 
 
@@ -224,10 +224,12 @@ class MultiTreatmentSLearner(BaseEstimator):
         estimator (classifier): A cloneable classifier implementing
             ``predict_proba``. It receives a dense numeric array.
         control (number or str): Label of the control group in ``treatment``.
-        method (str): ``'dummy'`` appends one indicator per active treatment.
-            ``'treatment_interaction'`` (default) also appends the products
-            of each indicator with each original feature. With p features
-            and k active treatments this produces p + k + p*k columns.
+        method (str): ``'dummy'`` (default) appends one indicator per active
+            treatment. ``'treatment_interaction'`` inserts the products of
+            each indicator and the original features before the indicators.
+            Both the interaction blocks and the indicators follow
+            ``treatment_labels_`` order. With p features and k active
+            treatments, the interaction design has p + p*k + k columns.
 
     Attributes:
         treatment_labels_ (ndarray): Sorted active labels in prediction order.
@@ -249,7 +251,7 @@ class MultiTreatmentSLearner(BaseEstimator):
         effects = model.predict(X_test)
     """
 
-    def __init__(self, estimator, *, control, method='treatment_interaction'):
+    def __init__(self, estimator, *, control, method='dummy'):
         self.estimator = estimator
         self.control = control
         self.method = method
