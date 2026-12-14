@@ -222,8 +222,13 @@ def multi_treatment_qini_curve(y_true, uplift, treatment, *, control, propensity
         uplift, treatment_labels, control, costs, available
     )
     _, columns, score = _policy_scores(y_true, treatment, propensity, outcome_predictions, outcome_labels)
+    # The budget rule may never choose a candidate, for example when it is
+    # unavailable to every customer. Only the actions on the path need support.
+    required = np.zeros(len(actions), dtype=bool)
+    required[0] = required[start] = required[old] = required[new] = True
+    codes = np.full(len(actions), -1, dtype=np.intp)
     try:
-        codes = np.array([columns[action] for action in actions])
+        codes[required] = [columns[action] for action in actions[required]]
     except KeyError as exc:
         raise ValueError(f"Missing propensity for action {exc}.") from exc
 
