@@ -726,6 +726,7 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         total (bool): If True, add the last row with the total values. Default is False.
             The total uplift computes as a total response rate treatment - a total response rate control.
             The total response rate is a response rate on the full data amount.
+            With ``std=True``, the total standard deviations are computed on the full data amount too.
         bins (int): Determines the number of bins (and the relative percentile) in the data. Default is 10.
         string_percentiles (bool): type of percentiles in the index: float or string. Default is True (string).
 
@@ -792,10 +793,10 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     }, index=pd.Index(percentiles, name='percentile'))
 
     if total:
-        response_rate_trmnt_total, _, n_trmnt_total = response_rate_by_percentile(
+        response_rate_trmnt_total, variance_trmnt_total, n_trmnt_total = response_rate_by_percentile(
             y_true, uplift, treatment, strategy=strategy, group='treatment', bins=1)
 
-        response_rate_ctrl_total, _, n_ctrl_total = response_rate_by_percentile(
+        response_rate_ctrl_total, variance_ctrl_total, n_ctrl_total = response_rate_by_percentile(
             y_true, uplift, treatment, strategy=strategy, group='control', bins=1)
 
         df.loc['total'] = [
@@ -810,9 +811,9 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         std_uplift = np.sqrt(uplift_variance)
 
         if total:
-            std_treatment = np.append(std_treatment, np.sum(std_treatment))
-            std_control = np.append(std_control, np.sum(std_control))
-            std_uplift = np.append(std_uplift, np.sum(std_uplift))
+            std_treatment = np.append(std_treatment, np.sqrt(variance_trmnt_total))
+            std_control = np.append(std_control, np.sqrt(variance_ctrl_total))
+            std_uplift = np.append(std_uplift, np.sqrt(variance_trmnt_total + variance_ctrl_total))
 
         df.loc[:, 'std_treatment'] = std_treatment
         df.loc[:, 'std_control'] = std_control
