@@ -251,7 +251,24 @@
 
 @media screen {
     .ab-reader {
+        --inset: clamp(.625rem, 2vw, 1.25rem);
         container-type: inline-size;
+        margin-bottom: 2rem;
+        padding-inline: var(--inset);
+        background: #fff;
+        border: 1px solid #b9cfdf;
+        border-radius: .75rem;
+    }
+
+    .ab-reader .ab-total {
+        background: #fff;
+    }
+
+    /* On phones, use the page gutters for the frame, keeping the diagram full width. */
+    @media (max-width: 768px) {
+        .ab-reader {
+            margin-inline: calc(-1 * var(--inset));
+        }
     }
 
     .ab-controls {
@@ -261,10 +278,11 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: .6rem 0;
-        margin: 0 0 1.25rem;
-        border-block: 1px solid #dce4eb;
-        background: #fcfcfc;
+        padding: .7rem var(--inset);
+        margin: 0 calc(-1 * var(--inset)) 1.25rem;
+        border-bottom: 1px solid #d0e0eb;
+        border-radius: .7rem .7rem 0 0;
+        background: #f0f6fb;
     }
 
     .ab-controls :is(button, a) {
@@ -283,7 +301,7 @@
 
     .ab-controls :is(button:enabled, a):hover,
     .ab-controls a[aria-current] {
-        background: #e4f2fd;
+        background: #d5eafa;
         color: #005c96;
     }
 
@@ -300,6 +318,7 @@
 
     .ab-controls .ab-back {
         border: 1px solid #c9d6e1;
+        background: #fff;
     }
 
     .ab-controls .ab-back:disabled {
@@ -388,7 +407,7 @@
         visibility: hidden;
     }
 
-    .ab-reader:not(.ab-all) > section:not(.ab-current) > .ab-flow ~ * {
+    .ab-reader:not(.ab-all) > section:not(.ab-current) > :is(.ab-flow, .ab-flow ~ *) {
         display: none;
     }
 
@@ -402,6 +421,10 @@
     }
 
     @container (max-width: 455px) {
+        .ab-arm > p:first-child {
+            text-wrap: balance;
+        }
+
         .ab-controls {
             flex-wrap: wrap;
             row-gap: .3rem;
