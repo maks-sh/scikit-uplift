@@ -32,22 +32,18 @@ purchases in **both the treatment and control groups**.
 
             * **Selected** 2,000 customers
 
-              **In the experiment** Assign to a group
+              **In the experiment**
 
             * **Remaining** 8,000 customers
 
-              **Outside the experiment** Skip this round
-
-        .. container:: campaign-total
-
-            Both groups will come from the 2,000 selected customers.
+              **Outside the experiment**
 
     2. Decide who gets the text
     ===========================
 
-    Randomly split the sample into two equal groups. Send a text about
-    the discount only to the treatment group. Everyone can buy coffee
-    at the same price.
+    Of the 2,000 selected customers, randomly pick 1,000 to get a text
+    about the discount (treatment). The other 1,000 get no text (control).
+    All 2,000 get the same coffee discount.
 
     .. container:: campaign-flow
 
@@ -67,14 +63,15 @@ purchases in **both the treatment and control groups**.
 
         .. container:: campaign-total
 
-            Did each customer buy coffee within seven days?
+            Track coffee purchases in both groups over the same seven days.
 
     3. Train the uplift model
     =========================
 
-    Record one row per customer. Include their shopping history **before
-    the experiment**, their assigned group and whether they bought
-    coffee that week. Keep the rows for customers who bought nothing.
+    Create one row for each of the 2,000 customers, including those who
+    did not buy coffee. Record their shopping history **before the
+    experiment**, their assigned group and whether they bought coffee
+    that week.
 
     .. container:: campaign-flow
 
@@ -105,9 +102,9 @@ purchases in **both the treatment and control groups**.
     4. Run the next campaign
     ========================
 
-    Start with 10,000 eligible customers again. First set aside 2,000 at
-    random. Score the remaining 8,000 with the uplift model and select
-    the 2,000 with the highest predicted uplift.
+    Draw a new random sample of 2,000 from 10,000 eligible customers.
+    Score the remaining 8,000 with the uplift model and select the
+    2,000 with the highest predicted uplift.
 
     .. container:: campaign-flow collection-next
 
@@ -135,14 +132,16 @@ purchases in **both the treatment and control groups**.
 
             **Random sample** Effect across eligible customers
 
-            **Top scores** Effect on selected customers
+            **Top scores** Effect on customers selected by the model
 
-    Randomly decide who gets a text **within each sample**. Compare the
-    treatment and control purchase rates separately for each sample.
+    Randomly decide who gets a text **within each sample**. Calculate
+    uplift separately for each row of the diagram by subtracting the
+    control group's purchase rate from the treatment group's rate.
 
-In each new campaign, collect data from both samples for retraining.
-Record how each customer was selected. The random sample helps you
-learn about customers the model might otherwise skip. If the offer or
+    Keep records from both samples for retraining. The random sample
+    helps you learn about customers the model might otherwise skip.
+
+In every campaign, record how each customer was selected. If the offer or
 audience changes, check that the model still works before using it again.
 
 References
