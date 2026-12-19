@@ -29,7 +29,7 @@ second pass. Each customer's predictions now come from models trained
 on other customers.
 
 .. figure:: ../../_static/images/user_guide/dr_cross_fitting.svg
-    :name: id1
+    :name: dr-cross-fitting
     :align: center
     :width: 520px
     :alt: The folds swap roles to build two target columns, one for each uplift regressor.
