@@ -304,9 +304,9 @@ def set_notebook_image_alt(app, doctree):
 
 
 def set_release_canonical(app, pagename, templatename, context, doctree):
-    # Only change page metadata. Navigation, downloads and the 404 page must
-    # still resolve within the version the reader opened.
-    if app.builder.name != "html" or not context["pageurl"] or pagename == "404" or doctree is None:
+    # Sphinx generates indexes without a doctree. Include them on stable,
+    # but keep error and search pages tied to the version the reader opened.
+    if app.builder.name != "html" or not context["pageurl"] or pagename in {"404", "search", "opensearch"}:
         return
     base = urlsplit(app.config.html_baseurl)
     if base.scheme != "https" or base.netloc != "www.uplift-modeling.com":
