@@ -45,57 +45,47 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
         .. container:: campaign-total
 
-            400 eligible customers
+            **400 customers** in the test
+
+            **200 messages** 100 per model
 
     2. Split the audience before scoring
     ====================================
 
-    Of the 400 customers, 200 buy coffee regularly and 200 buy it occasionally.
-    Randomly assign half of each set to A and the other half to B. Record
-    each customer's group **before either model scores anyone**.
+    Start with the **400 customers from step 1**. Of these, 200 buy coffee
+    regularly and 200 buy it occasionally. Randomly split the regular buyers
+    evenly between A and B. Do the same for the occasional buyers.
 
     .. container:: campaign-flow ab-split
 
-        **Model** **Random assignment**
+        **From step 1** **Random assignment before scoring**
 
-        .. container:: campaign-row
+        .. container:: campaign-row collection-split
 
-            Response model
+            **400 customers** in the test
 
-            **Group A** 200 customers
+            * **Group A** 200 customers
 
-            100 regular buyers and 100 occasional buyers
+              **Response model** 100 regular buyers and 100 occasional buyers
 
-        .. container:: campaign-row
+            * **Group B** 200 customers
 
-            Uplift model
+              **Uplift model** 100 regular buyers and 100 occasional buyers
 
-            **Group B** 200 customers
-
-            100 regular buyers and 100 occasional buyers
-
-        .. container:: campaign-total
-
-            **A · Response** 200 customers
-
-            **B · Uplift** 200 customers
-
-    To check the split, try predicting A or B from past purchases. If a
-    classifier can reliably tell the groups apart on held-out customers,
-    check the assignment code. An ROC AUC near 0.5 is consistent with a
-    random split but cannot prove it.
+    **What does the random split decide?** It determines which model
+    ranks each customer. Record each customer's group now. Each model
+    will then choose who gets a message within its own group.
 
     3. What if we count only recipients?
     ====================================
 
-    Each model ranks its own group and selects the top 100 customers. The
-    store sends all 200 messages at once, with the same offer. It tracks coffee
-    purchases for a week. Let's first compare only the customers who received
-    a message.
+    Each model ranks its 200 customers. The store sends the same message
+    to the top 100 in each group. We track purchases by all 400 customers
+    for a week. First, look only at the **100 recipients per group**.
 
     .. container:: campaign-flow ab-recipients
 
-        **Model** **Campaign**
+        **Model** **Recipients only**
 
         .. container:: campaign-row
 
@@ -103,7 +93,7 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
             **Group A** 200 customers
 
-            * **No message** 100 customers
+            * **No message** 100 left out of this count
             * **Received a message** 80 of 100 bought
 
         .. container:: campaign-row
@@ -112,7 +102,7 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
             **Group B** 200 customers
 
-            * **No message** 100 customers
+            * **No message** 100 left out of this count
             * **Received a message** 20 of 100 bought
 
         .. container:: campaign-total
@@ -121,20 +111,19 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
             **B · Recipients** 20/100 = 20%
 
-    The purchase rate among recipients was four times as high in A as in B.
-    Did the response model bring in more buyers, or did it find people who
-    were already planning to buy?
+    Among recipients, A looks better than B (80% vs. 20%). But the models
+    chose different kinds of customers. **Who did we leave out?**
 
     4. Where did the regular buyers go?
     ===================================
 
-    In this example, the response model chose all 100 regular buyers in A.
-    Many already had coffee on their shopping list. The uplift model chose
-    the 100 occasional buyers in B, so the regular buyers received no message.
+    Look at the **same 400 customers**. In this example, the response model
+    chose all 100 regular buyers in A. The uplift model chose all 100
+    occasional buyers in B. Now look at who bought coffee without a message.
 
     .. container:: campaign-flow ab-regulars
 
-        **Model** **Campaign**
+        **Model** **Who bought coffee?**
 
         .. container:: campaign-row
 
@@ -142,8 +131,8 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
             **Group A** 200 customers
 
-            * **No message** Occasional buyers
-            * **Received a message** *Regular buyers*
+            * **No message** Occasional buyers **10 of 100 bought**
+            * **Received a message** *Regular buyers* **80 of 100 bought**
 
         .. container:: campaign-row
 
@@ -151,31 +140,24 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
             **Group B** 200 customers
 
-            * **No message** *Regular buyers*
-            * **Received a message** Occasional buyers
+            * **No message** *Regular buyers* **79 of 100 bought**
+            * **Received a message** Occasional buyers **20 of 100 bought**
 
-        .. container:: campaign-total
-
-            **A · Regular buyers** 80 bought after receiving a message
-
-            **B · Regular buyers** 79 bought without a message
-
-    In A, 80 regular buyers bought coffee after receiving a message. In B,
-    **79 regular buyers bought coffee without a message**. Counting only
-    recipients drops all 79 buyers from B's result. Random assignment makes
-    A and B comparable on average. The two lists of recipients can look
-    very different.
+    Step 3 compared regular buyers in A with occasional buyers in B.
+    It missed **10 buyers in A** and **79 buyers in B** who bought coffee
+    without a message. They had the same discount as the recipients.
 
     5. Compare the full groups
     ==========================
 
-    Include **everyone originally assigned to each model**. Add the buyers
-    who received a message and those who did not. Count each buyer once,
-    then divide by all 200 customers in that group.
+    **Why compare all customers in an A/B test?** The random split in
+    step 2 gave A and B the same mix of regular and occasional buyers.
+    In each group, count each buyer once, including those who received
+    no message. Divide by 200 to get the purchase rate.
 
     .. container:: campaign-flow ab-everyone
 
-        **Model** **Campaign**
+        **Model** **All 200 in each group**
 
         .. container:: campaign-row
 
@@ -197,30 +179,31 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
         .. container:: campaign-total
 
-            **A · All customers** 90/200 = 45%
+            **A · 90 buyers** (80 + 10) / 200 = 45%
 
-            **B · All customers** 99/200 = 49.5%
+            **B · 99 buyers** (20 + 79) / 200 = 49.5%
 
-    The response group had 80 + 10 = 90 buyers. The uplift group had
-    20 + 79 = 99. With 100 messages per group, **B had 9 more buyers**.
-    Its purchase rate was **4.5 percentage points higher** (49.5% − 45%).
+    A had the higher purchase rate among recipients. Across the full
+    groups, **B had 9 more buyers** (99 − 90) with the same budget of
+    100 messages per group. B's purchase rate was **4.5 percentage points
+    higher** (49.5% − 45%).
 
-    These numbers illustrate the comparison. In a real test, choose the
-    outcome, measurement period and contact budget in advance. Report a
-    confidence interval for the difference in purchase rates.
+    This difference could be due to chance. In a real test, choose
+    the outcome, measurement period and message budget in advance. Report
+    a confidence interval for the difference in purchase rates.
 
     .. _other-targeting-rules:
 
     6. Uplift vs. random targeting
     ==============================
 
-    In a separate test, randomly split 400 customers into two groups of 200.
-    In A, choose 100 people at random. In B, let the uplift model choose
-    100. Compare purchase rates for all 200 customers in each group.
+    **Does the uplift model beat random targeting?** In a separate A/B
+    test, randomly split 400 customers into two groups of 200. This time,
+    choose 100 recipients in A at random. In B, use the uplift model.
 
     .. container:: campaign-flow ab-random
 
-        **Selection rule** **Campaign**
+        **Selection rule** **Who gets a message?**
 
         .. container:: campaign-row
 
@@ -229,7 +212,7 @@ store can send a message to 200 of its 400 customers. Each model chooses
             **Group A** 200 customers
 
             * **No message** 100 customers
-            * **Received a message** 100 customers
+            * **Get a message** 100 chosen at random
 
         .. container:: campaign-row
 
@@ -238,18 +221,22 @@ store can send a message to 200 of its 400 customers. Each model chooses
             **Group B** 200 customers
 
             * **No message** 100 customers
-            * **Received a message** 100 customers
+            * **Get a message** Top 100 by uplift
+
+    **Why use random targeting as a baseline?** It shows how many people
+    buy when the store sends 100 messages without using a model. Compare
+    the purchase rates for all 200 customers in each group over the same week.
 
     7. Two uplift models
     ====================
 
-    To test two uplift models, randomly assign 200 customers to each model.
-    Let each model choose 100 people to receive the same offer. Compare the
-    share of customers who bought coffee in each full group of 200.
+    **How do you A/B test two uplift models?** In another test, randomly
+    split 400 customers into two groups of 200. Each model ranks only its
+    own group. Send the same message to the top 100 customers in each group.
 
     .. container:: campaign-flow ab-two-models
 
-        **Model** **Campaign**
+        **Model** **Who gets a message?**
 
         .. container:: campaign-row
 
@@ -258,7 +245,7 @@ store can send a message to 200 of its 400 customers. Each model chooses
             **Group A** 200 customers
 
             * **No message** 100 customers
-            * **Received a message** 100 customers
+            * **Get a message** Model 1's top 100
 
         .. container:: campaign-row
 
@@ -267,7 +254,11 @@ store can send a message to 200 of its 400 customers. Each model chooses
             **Group B** 200 customers
 
             * **No message** 100 customers
-            * **Received a message** 100 customers
+            * **Get a message** Model 2's top 100
+
+    **Which model brings in more buyers?** Use the same calculation as
+    in step 5. For each model, divide the number of customers who bought
+    coffee that week by 200, even though only 100 received a message.
 
 What does this A/B test measure?
 ================================
@@ -282,6 +273,11 @@ To measure the effect of sending a message, set aside a separate
 that receives no message.
 A model skips customers based on their scores. Those customers cannot
 serve as a randomized control group.
+
+**How can you check the random split?** Try predicting A or B from past
+purchases. If a classifier can reliably tell the groups apart on held-out
+customers, check the assignment code. An ROC AUC near 0.5 is consistent
+with a random split but cannot prove it.
 
 In the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`,
 the experiment randomly assigned customers to two groups. One group

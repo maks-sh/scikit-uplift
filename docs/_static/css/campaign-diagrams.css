@@ -2,6 +2,7 @@
 .campaign-flow {
     --blue: #076fa7;
     --purple: #6937bb;
+    --eligible: #006b67;
     --arrow: #526679;
     container-type: inline-size;
     width: 100%;
@@ -188,8 +189,29 @@
     font-weight: bold;
 }
 
-.ab-split .campaign-row > p:last-child {
-    text-wrap: balance;
+/* The same 400 customers appear before and after the random split. */
+.ab-start .campaign-total p:first-child {
+    flex: 0 0 29.5%;
+    background: var(--eligible);
+}
+
+.ab-start .campaign-total p + p {
+    background: #edf1f6;
+    color: #192d45;
+}
+
+.ab-split .collection-split li > p + p {
+    gap: .25rem;
+}
+
+.ab-split .collection-split li > p + p strong {
+    color: var(--ink);
+}
+
+/* Keep the four purchase counts in the same positions on steps 3–5. */
+:is(.ab-recipients, .ab-regulars, .ab-everyone) .campaign-row li {
+    min-height: 4.375rem;
+    padding-block: .35rem;
 }
 
 .ab-recipients .campaign-row li:first-child {
@@ -310,11 +332,6 @@
 }
 
 /* The two groups that received no message merge into the next audience. */
-.collection-eligibility,
-.collection-next {
-    --eligible: #006b67;
-}
-
 .collection-eligibility ul,
 .collection-status {
     display: grid;
@@ -346,6 +363,7 @@
 }
 
 .collection-status p:first-child,
+.ab-split .campaign-row > p:first-child,
 .collection-next .campaign-row > p:first-child {
     background: var(--eligible);
     color: white;
@@ -367,6 +385,7 @@
     box-shadow: inset 3px 0 #546370;
 }
 
+.ab-split,
 .collection-next {
     --source-panel: #dbf3ee;
 }
@@ -405,6 +424,17 @@
     }
 }
 
+@container (max-width: 480px) {
+    :is(.ab-recipients, .ab-regulars, .ab-everyone) .campaign-row li {
+        min-height: 6rem;
+    }
+
+    :is(.ab-recipients, .ab-regulars, .ab-everyone) .campaign-row li > p {
+        font-size: .82rem;
+        line-height: 1.25;
+    }
+}
+
 @container (max-width: 435px) {
     .campaign-row {
         min-height: 10.5rem;
@@ -412,6 +442,12 @@
 
     .campaign-row li {
         min-height: 4.375rem;
+    }
+}
+
+@container (max-width: 350px) {
+    :is(.ab-recipients, .ab-regulars, .ab-everyone) .campaign-row li {
+        min-height: 6.875rem;
     }
 }
 
