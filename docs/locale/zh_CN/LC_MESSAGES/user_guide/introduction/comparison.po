@@ -142,8 +142,8 @@ msgid "**The uplift model** asks how many extra buyers the texts bring in. Among
 msgstr "**增量模型** 关注的是短信能带来多少新增买家。经常买咖啡的顾客中，收到短信的 100 人里有 80 人购买，没收到短信的 100 人里也有 79 人购买。由此估计，每发 100 条短信只能多带来 1 位买家（80 − 79）。同样算下来，给偶尔买咖啡的顾客发 100 条短信能多带来 10 位买家（20 − 10）。因此，增量模型会把接下来的 100 条短信发给偶尔买咖啡的顾客。"
 
 #: user_guide/introduction/comparison.rst:119
-msgid "Which choice brings the store more buyers? See how to :doc:`compare the two models in an A/B test <../policies/ab_test>` in the next coffee promotion."
-msgstr "哪种选择能让更多顾客买咖啡？看看商店如何在下一次促销中 :doc:`用 A/B 测试比较这两个模型 <../policies/ab_test>`。"
+msgid "Which choice brings the store more buyers? See how to :doc:`compare the two models in an A/B test <../policies/ab_test>` with 100 messages per model."
+msgstr "哪种选择能让更多顾客买咖啡？看看商店如何给每个模型分配 100 条短信，:doc:`用 A/B 测试比较这两个模型 <../policies/ab_test>`。"
 
 #: user_guide/introduction/comparison.rst:124
 msgid "When should we use uplift modeling?"

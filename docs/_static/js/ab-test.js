@@ -2,8 +2,8 @@
 // keep the complete article and its original section links.
 (() => {
     const labels = document.currentScript.dataset;
-    const steps = Array.from(document.querySelectorAll('.ab-flow'), chart => chart.closest('section'));
-    if (!steps.length || !steps.every(step => step?.parentElement === steps[0].parentElement)) return;
+    const steps = Array.from(document.querySelectorAll('section > .ab-flow'), chart => chart.parentElement);
+    if (steps.length < 2 || !steps.every(step => step.parentElement === steps[0].parentElement)) return;
 
     const reader = document.createElement('div');
     reader.className = 'ab-reader';
@@ -42,7 +42,10 @@
     });
     const next = button('ab-next', labels.next);
     const mode = button('ab-mode', labels.all);
+    back.setAttribute('aria-keyshortcuts', 'ArrowLeft');
+    next.setAttribute('aria-keyshortcuts', 'ArrowRight');
     let current = 0;
+    let expandedAt;
 
     function show(index) {
         current = index;
@@ -52,13 +55,16 @@
             else pages[i].removeAttribute('aria-current');
         });
         back.disabled = index === 0;
-        next.textContent = index === steps.length - 1 ? labels.restart : labels.next;
+        const last = index === steps.length - 1;
+        next.textContent = last ? labels.restart : labels.next;
+        next.classList.toggle('ab-restart', last);
         status.textContent = pages[index].title;
     }
 
     function goTo(index) {
         if (index < 0 || index >= steps.length) return;
         show(index);
+        if (reader.getBoundingClientRect().top < 0) reader.scrollIntoView();
         // Keep a shareable link without adding seven entries to the Back button.
         history.replaceState(history.state, '', pages[index].hash);
     }
@@ -80,8 +86,20 @@
     back.addEventListener('click', () => goTo(current - 1));
     next.addEventListener('click', () => goTo((current + 1) % steps.length));
     mode.addEventListener('click', () => {
-        setExpanded(!reader.classList.contains('ab-all'));
-        if (reader.getBoundingClientRect().top < 0) reader.scrollIntoView();
+        // Stay on the section the reader was viewing when they changed modes.
+        if (reader.classList.contains('ab-all')) {
+            let index = current;
+            if (window.scrollY !== expandedAt) {
+                const line = nav.getBoundingClientRect().bottom + nav.offsetHeight;
+                index = steps.findIndex(step => step.getBoundingClientRect().bottom > line);
+            }
+            setExpanded(false);
+            goTo(index < 0 ? steps.length - 1 : index);
+        } else {
+            setExpanded(true);
+            steps[current].scrollIntoView();
+            expandedAt = window.scrollY;
+        }
     });
     window.addEventListener('hashchange', followLink);
     document.addEventListener('keydown', event => {
@@ -91,7 +109,7 @@
         const {top, bottom} = nav.getBoundingClientRect();
         if (bottom < 0 || top > innerHeight) return;
         if (event.key === 'ArrowLeft') goTo(current - 1);
-        else if (event.key === 'ArrowRight') goTo(current + 1);
+        else if (event.key === 'ArrowRight') goTo((current + 1) % steps.length);
         else if (nav.contains(event.target) && event.key === 'Home') goTo(0);
         else if (nav.contains(event.target) && event.key === 'End') goTo(steps.length - 1);
         else return;

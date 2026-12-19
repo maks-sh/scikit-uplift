@@ -1,21 +1,22 @@
 .. _ab-test-targeting-models:
+.. _a-b-testing-response-and-uplift-models:
 
-**************************************
-A/B testing response and uplift models
-**************************************
+*****************************************
+Response vs. uplift models in an A/B test
+*****************************************
 
 .. meta::
     :description:
-        Follow a response model and an uplift model through an online A/B test.
-        See which customers to count when comparing the two targeting rules.
-
-A store can text only 200 of the 400 customers eligible for its next
-:doc:`coffee promotion <../introduction/comparison>`. Everyone can buy
-coffee at the same sale price, even without a text.
+        Compare a response model with an uplift model in a 400-customer A/B test.
+        See why counting only text recipients can reverse the result.
 
 Would switching from a response model to an uplift model bring in more
-buyers? To answer that question, we need to decide **whose purchases
-to count**.
+buyers? Randomly split the audience before scoring. Compare purchase
+rates for **everyone in each group**, including people who got no text.
+
+For its next :doc:`coffee promotion <../introduction/comparison>`, the
+store can text 200 of its 400 customers. Each model chooses **100
+recipients**. Everyone can buy coffee at the same sale price.
 
 1. Start with two trained models
 ================================
@@ -208,9 +209,9 @@ confidence interval for the difference in purchase rates.
 6. Uplift vs. random targeting
 ==============================
 
-What if the store picked recipients at random? Use the same random split
-into A and B. Within A, draw 100 names at random. In B, let the uplift
-model pick 100. Compare purchase rates for all 200 customers in each group.
+In a separate test, randomly split 400 customers into two groups of 200.
+In A, choose 100 people at random. In B, let the uplift model choose
+100. Compare purchase rates for all 200 customers in each group.
 
 .. container:: ab-flow ab-random
 
@@ -237,9 +238,9 @@ model pick 100. Compare purchase rates for all 200 customers in each group.
 7. Two uplift models
 ====================
 
-Give each model its own randomly assigned group. Keep the offer and
-budget fixed. Compare the full groups even if the models select very
-different customers.
+To test two uplift models, randomly assign 200 customers to each model.
+Let each model choose 100 people to receive the same offer. Compare the
+share of customers who bought coffee in each full group of 200.
 
 .. container:: ab-flow ab-two-models
 
@@ -266,14 +267,17 @@ different customers.
 What does this A/B test measure?
 ================================
 
-In the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`,
-:func:`.uplift_at_k` estimates the effect of a text among top-ranked
-customers. That experiment randomized who got a text. In this A/B
-test, the store randomizes **which model makes the decision**. The
-difference in purchase rates estimates the effect of switching
-models across the whole audience.
+In each test, the store randomly assigns customers to a **targeting
+rule**. Each rule selects 100 people to text. To estimate the effect of
+switching rules, compare purchase rates for **all 200 customers in
+each group**, including those who got no text.
 
 To measure the effect of sending texts compared with sending none,
 set aside a separate :doc:`randomized control group <../introduction/data_collection>`.
-The customers a model skips depend on its ranking, so they cannot
-serve as a randomized control.
+A model skips customers based on their scores. Those customers cannot
+serve as a randomized control group.
+
+In the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`,
+the experiment randomly assigned customers to receive a text or no text.
+There, :func:`.uplift_at_k` estimates the effect of a text among the
+customers the model ranked highest.

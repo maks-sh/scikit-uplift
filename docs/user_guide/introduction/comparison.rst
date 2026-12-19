@@ -118,7 +118,7 @@ some of them back to the store.
 
 Which choice brings the store more buyers? See how to
 :doc:`compare the two models in an A/B test <../policies/ab_test>`
-in the next coffee promotion.
+with 100 messages per model.
 
 When should we use uplift modeling?
 ===================================

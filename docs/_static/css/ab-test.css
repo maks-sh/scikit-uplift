@@ -331,9 +331,26 @@
         transform: rotate(-135deg);
     }
 
+    .ab-restart::after {
+        content: "↺" / "";
+        width: auto;
+        height: auto;
+        border: none;
+        transform: none;
+        font: 1.25rem/1 sans-serif;
+    }
+
     .ab-controls .ab-mode {
         padding-inline: .65rem;
         color: #0062a2;
+    }
+
+    .ab-all .ab-controls {
+        justify-content: flex-end;
+    }
+
+    .ab-all > section {
+        scroll-margin-top: 5rem;
     }
 
     .ab-all .ab-controls > :not(.ab-mode) {
