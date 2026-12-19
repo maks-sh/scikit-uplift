@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="330" viewBox="0 0 420 330"
+     lang="zh-CN" role="img" aria-labelledby="title desc"
+     font-family="'Times New Roman', 'Liberation Serif', 'Songti SC', 'Noto Serif CJK SC', serif"
+     font-size="20" text-anchor="middle" fill="#181818">
+  <title id="title">交叉拟合与两个增量模型的训练</title>
+  <desc id="desc">用一折数据分别训练 A、B 和 C 三个访问概率模型，在另一折上预测，然后交换两折。只修正每位顾客实际所在组的得分，计算两种干预相对于对照组的目标值。用同一批 1,000 位顾客的数据拟合两个回归模型。</desc>
+  <rect width="420" height="330" fill="white"/>
+  <text x="210" y="23" font-weight="bold">1,000 位顾客，分成两折，每折 500 人</text>
+  <text x="210" y="48">每折都含 A 组、B 组和对照组 C。</text>
+
+  <rect x="6" y="62" width="408" height="50" fill="#f1f4f8"/>
+  <path d="M6 112H414 M6 141H414 M6 171H414" fill="none" stroke="#d8dce2"/>
+  <g font-weight="bold">
+    <text x="37" y="94">轮次</text>
+    <text x="151" y="83">拟合访问模型</text>
+    <text x="151" y="105">A、B、C 各一个</text>
+    <text x="325" y="83">预测访问概率</text>
+    <text x="325" y="105">A、B、C 各一个</text>
+  </g>
+  <text x="37" y="133">1</text>
+  <text x="37" y="162">2</text>
+  <g fill="#3464bd">
+    <text x="151" y="133">第 1 折</text>
+    <text x="151" y="162">第 2 折</text>
+  </g>
+  <g fill="#965d00">
+    <text x="325" y="133">第 2 折</text>
+    <text x="325" y="162">第 1 折</text>
+  </g>
+
+  <text x="210" y="197">只修正顾客实际所在组的得分。</text>
+  <text x="210" y="222">每位顾客有两个 DR 目标：<tspan fill="#965d00">A − C</tspan> 和 <tspan fill="#965d00">B − C</tspan>。</text>
+  <text x="210" y="257" font-weight="bold">用全部 1,000 行数据拟合两个回归模型</text>
+  <g font-size="25">
+    <text x="210" y="286"><tspan>模型</tspan><tspan dy="-8" font-size="17">A</tspan><tspan dy="8"> = </tspan><tspan font-style="italic">fit</tspan>(<tspan fill="#3464bd" font-style="italic">X</tspan><tspan dy="5" font-size="17" fill="#3464bd">train</tspan><tspan dy="-5">, </tspan><tspan fill="#965d00" font-style="italic">y</tspan><tspan dy="5" font-size="17" fill="#965d00">A−C</tspan><tspan dy="-5">)</tspan></text>
+    <text x="210" y="319"><tspan>模型</tspan><tspan dy="-8" font-size="17">B</tspan><tspan dy="8"> = </tspan><tspan font-style="italic">fit</tspan>(<tspan fill="#3464bd" font-style="italic">X</tspan><tspan dy="5" font-size="17" fill="#3464bd">train</tspan><tspan dy="-5">, </tspan><tspan fill="#965d00" font-style="italic">y</tspan><tspan dy="5" font-size="17" fill="#965d00">B−C</tspan><tspan dy="-5">)</tspan></text>
+  </g>
+</svg>
