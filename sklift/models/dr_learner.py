@@ -2,14 +2,14 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.base import BaseEstimator, clone, is_regressor
+from sklearn.base import BaseEstimator, clone
 from sklearn.model_selection import StratifiedKFold
 
-from ..metrics.policy import _assignment_probabilities
-from ..utils._validation import _check_indices, _python_scalar
+from ..utils._validation import _check_indices
 from .multi_treatment import (
-    MultiTreatmentTLearner, _check_prediction_data, _check_training_data,
-    _fit_classifier, _set_feature_info,
+    MultiTreatmentTLearner, _check_effect_estimator, _check_group_propensity,
+    _check_prediction_data, _check_training_data, _encode_treatment,
+    _fit_classifier, _predict_propensity, _set_feature_info,
 )
 
 
@@ -19,11 +19,7 @@ def _rows(X, indices):
 
 def _observed_propensity(propensity, assignments, groups):
     """Check support for every contrast, then select the logged probabilities."""
-    probabilities, columns = _assignment_probabilities(propensity, len(assignments))
-    if columns.keys() != set(groups):
-        raise ValueError("The propensity labels must match all treatment groups, including control.")
-    if (probabilities <= 0).any():
-        raise ValueError("Each group needs positive propensity on every row.")
+    probabilities, columns = _check_group_propensity(propensity, len(assignments), groups)
     observed = [columns[label] for label in assignments]
     return probabilities[np.arange(len(assignments)), observed]
 
@@ -95,14 +91,9 @@ class MultiTreatmentDRLearner(BaseEstimator):
             raise ValueError("Supply exactly one of propensity and propensity_estimator.")
         if not isinstance(self.cv, (int, np.integer)) or self.cv < 2:
             raise ValueError("cv must be an integer of at least 2.")
-        if (not is_regressor(self.effect_estimator)
-                or not callable(getattr(self.effect_estimator, 'predict', None))):
-            raise TypeError("effect_estimator must be a regressor with predict.")
+        _check_effect_estimator(self.effect_estimator)
 
-        # Encode even fractional labels as classes, with control at column zero.
-        groups = [_python_scalar(label) for label in (control, *labels)]
-        positions = {label: j for j, label in enumerate(groups)}
-        codes = np.array([positions[label] for label in treatment])
+        groups, codes = _encode_treatment(treatment, control, labels)
         strata = 2 * codes + y
         if np.bincount(strata, minlength=2 * len(groups)).min() < self.cv:
             raise ValueError("Each group needs at least cv examples of both 0 and 1.")
@@ -121,12 +112,7 @@ class MultiTreatmentDRLearner(BaseEstimator):
 
             if propensity is None:
                 classifier = _fit_classifier(self.propensity_estimator, X_train, codes[train])
-                probabilities = classifier.predict_proba(X_valid)
-                _check_indices(X_valid, probabilities)
-                if np.shape(probabilities) != (len(valid), len(classifier.classes_)):
-                    raise ValueError("Expected one propensity per row and classifier class.")
-                predicted = pd.DataFrame(probabilities)
-                predicted.columns = classifier.classes_
+                predicted = _predict_propensity(classifier, X_valid)
                 p = _observed_propensity(predicted, codes[valid], range(len(groups)))
             else:
                 p = known[valid]

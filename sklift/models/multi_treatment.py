@@ -2,9 +2,10 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.base import BaseEstimator, clone
+from sklearn.base import BaseEstimator, clone, is_regressor
 from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
+from ..metrics.policy import _assignment_probabilities
 from ..utils._validation import _check_indices, _check_labels, _python_scalar
 
 
@@ -45,6 +46,39 @@ def _check_training_data(X, y, treatment, control):
     return y.astype(int), assignments, np.sort(groups[~is_control]), groups[is_control][0]
 
 
+def _encode_treatment(treatment, control, labels):
+    """Encode even fractional labels as classes, with control at column zero."""
+    groups = [_python_scalar(label) for label in (control, *labels)]
+    positions = {label: j for j, label in enumerate(groups)}
+    return groups, np.array([positions[label] for label in treatment])
+
+
+def _check_group_propensity(propensity, n, groups):
+    """Require support for every contrast on every row."""
+    probabilities, columns = _assignment_probabilities(propensity, n)
+    if columns.keys() != set(groups):
+        raise ValueError("The propensity labels must match all treatment groups, including control.")
+    if (probabilities <= 0).any():
+        raise ValueError("Each group needs positive propensity on every row.")
+    return probabilities, columns
+
+
+def _predict_propensity(classifier, X):
+    """Label assignment probabilities in the classifier's own class order."""
+    probabilities = classifier.predict_proba(X)
+    _check_indices(X, probabilities)
+    if np.shape(probabilities) != (len(X), len(classifier.classes_)):
+        raise ValueError("Expected one propensity per row and classifier class.")
+    predicted = pd.DataFrame(probabilities)
+    predicted.columns = classifier.classes_
+    return predicted
+
+
+def _check_effect_estimator(estimator):
+    if not callable(getattr(estimator, 'predict', None)) or not is_regressor(estimator):
+        raise TypeError("effect_estimator must be a regressor with predict.")
+
+
 def _set_fit_attributes(model, X, control, labels):
     """Record the feature order and the two prediction column orders."""
     model.control_ = control
@@ -79,12 +113,20 @@ def _fit_classifier(estimator, X, y):
     return clone(estimator).fit(X, y)
 
 
+def _fit_group_classifier(estimator, X, y, group):
+    if np.unique(y).size != 2:
+        raise ValueError(f"Group {group!r} must contain both 0 and 1 in y.")
+    return _fit_classifier(estimator, X, y)
+
+
 def _positive_probability(estimator, X):
     classes = np.asarray(estimator.classes_)
     positive = np.flatnonzero(classes == 1)
     if classes.shape != (2,) or positive.size != 1:
         raise ValueError("The fitted classifier must expose the positive class 1 in classes_.")
-    probabilities = np.asarray(estimator.predict_proba(X), dtype=float)
+    probabilities = estimator.predict_proba(X)
+    _check_indices(X, probabilities)
+    probabilities = np.asarray(probabilities, dtype=float)
     if probabilities.shape != (len(X), 2):
         raise ValueError("predict_proba must return two columns and one row per sample.")
     return probabilities[:, positive[0]]
@@ -146,10 +188,7 @@ class MultiTreatmentTLearner(BaseEstimator):
         estimators = {}
         for group in (control, *labels):
             mask = treatment == np.asarray(_python_scalar(group), dtype=object)
-            outcomes = y[mask]
-            if np.unique(outcomes).size != 2:
-                raise ValueError(f"Group {group!r} must contain both 0 and 1 in y.")
-            estimators[group] = _fit_classifier(self.estimator, X[mask], outcomes)
+            estimators[group] = _fit_group_classifier(self.estimator, X[mask], y[mask], group)
 
         self.estimators_ = estimators
         _set_fit_attributes(self, X, control, labels)
