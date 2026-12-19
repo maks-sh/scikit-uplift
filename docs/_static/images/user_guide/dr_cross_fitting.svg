@@ -1,56 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="500" height="496" viewBox="0 0 500 496"
-     font-family="Georgia, 'Times New Roman', 'Liberation Serif', serif" font-size="22"
-     fill="#1b1b1b" text-anchor="middle">
-  <defs>
-    <path id="arrow" d="M0 0h58m-9-7 9 7-9 7" fill="none" stroke="#424b55"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  </defs>
-  <rect width="500" height="496" fill="white"/>
-  <text x="8" y="25" text-anchor="start" font-size="25" font-weight="bold">Training</text>
-  <text x="250" y="55">One training set (1,000 rows)</text>
-  <path d="M250 64v9H120v13m130-13h130v13" fill="none" stroke="#798591" stroke-width="1.6"/>
-  <g fill="#1e61bb" font-weight="bold">
-    <text x="120" y="110">Fold 1 (500 rows)</text>
-    <text x="380" y="110">Fold 2 (500 rows)</text>
-  </g>
-  <g fill="#aa520e">
-    <text x="120" y="137">A, B, control C</text>
-    <text x="380" y="137">A, B, control C</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="330" viewBox="0 0 420 330"
+     lang="en" role="img" aria-labelledby="title desc"
+     font-family="'Times New Roman', 'Liberation Serif', serif"
+     font-size="20" text-anchor="middle" fill="#181818">
+  <title id="title">Cross-fitting and fitting the two uplift models</title>
+  <desc id="desc">Fit separate visit models for A, B and C on one fold and predict on the other. Swap folds, correct the score for each customer’s assigned group and form both treatment-minus-control targets. Fit both regressors on the same 1,000 customers.</desc>
+  <rect width="420" height="330" fill="white"/>
+  <text x="210" y="23" font-weight="bold">1,000 customers, two folds of 500</text>
+  <text x="210" y="48">Each fold contains A, B and control C.</text>
 
+  <rect x="6" y="62" width="408" height="50" fill="#f1f4f8"/>
+  <path d="M6 112H414 M6 141H414 M6 171H414" fill="none" stroke="#d8dce2"/>
   <g font-weight="bold">
-    <text x="120" y="178">Fit visit models</text>
-    <text x="380" y="178">Build DR targets</text>
+    <text x="37" y="94">Pass</text>
+    <text x="151" y="83">Fit visit models</text>
+    <text x="151" y="105">for A, B and C</text>
+    <text x="325" y="83">Predict A, B, C</text>
+    <text x="325" y="105">visit probabilities</text>
   </g>
-  <text x="120" y="211">Fold 1</text>
-  <use href="#arrow" x="221" y="204"/>
-  <text x="380" y="211">Fold 2</text>
-  <text x="120" y="244">Fold 2</text>
-  <use href="#arrow" x="221" y="237"/>
-  <text x="380" y="244">Fold 1</text>
-  <path d="M433 204h17v33h-17m17-17h22v43H250v10m-6-6 6 6 6-6"
-        stroke="#798591" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
-  <text x="250" y="297">Combine both folds (1,000 pairs of targets)</text>
-  <text x="250" y="327" font-weight="bold">Fit both regressors on all 1,000 rows</text>
-  <g font-size="22">
-    <text x="120" y="358"><tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">A</tspan> = <tspan font-style="italic">fit</tspan>(<tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">train</tspan></tspan>, <tspan fill="#aa520e">DR<tspan baseline-shift="-5" font-size="16">A−C</tspan></tspan>)</text>
-    <text x="380" y="358"><tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">B</tspan> = <tspan font-style="italic">fit</tspan>(<tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">train</tspan></tspan>, <tspan fill="#aa520e">DR<tspan baseline-shift="-5" font-size="16">B−C</tspan></tspan>)</text>
+  <text x="37" y="133">1</text>
+  <text x="37" y="162">2</text>
+  <g fill="#3464bd">
+    <text x="151" y="133">Fold 1</text>
+    <text x="151" y="162">Fold 2</text>
+  </g>
+  <g fill="#965d00">
+    <text x="325" y="133">Fold 2</text>
+    <text x="325" y="162">Fold 1</text>
   </g>
 
-  <path d="M8 380h484" stroke="#c2c9cf"/>
-  <text x="8" y="410" text-anchor="start" font-size="25" font-weight="bold">Prediction</text>
-  <g transform="translate(0 436)">
-    <text x="62"><tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">new</tspan></tspan></text>
-    <use href="#arrow" transform="translate(96 -7) scale(.84 1)"/>
-    <text x="212">fitted <tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">A</tspan></text>
-    <use href="#arrow" transform="translate(278 -7) scale(.84 1)"/>
-    <text x="406" fill="#317526">uplift A − C</text>
-  </g>
-  <g transform="translate(0 478)">
-    <text x="62"><tspan fill="#1e61bb" font-style="italic">X<tspan baseline-shift="-5" font-size="16">new</tspan></tspan></text>
-    <use href="#arrow" transform="translate(96 -7) scale(.84 1)"/>
-    <text x="212">fitted <tspan font-style="italic">f</tspan><tspan baseline-shift="-5" font-size="16">B</tspan></text>
-    <use href="#arrow" transform="translate(278 -7) scale(.84 1)"/>
-    <text x="406" fill="#317526">uplift B − C</text>
+  <text x="210" y="197">Correct only the assigned group’s score.</text>
+  <text x="210" y="222">Two DR targets per customer: <tspan fill="#965d00">A − C</tspan> and <tspan fill="#965d00">B − C</tspan>.</text>
+  <text x="210" y="257" font-weight="bold">Fit both regressors on all 1,000 rows</text>
+  <g font-size="25">
+    <text x="210" y="286"><tspan font-style="italic">model</tspan><tspan dy="-8" font-size="17">A</tspan><tspan dy="8"> = </tspan><tspan font-style="italic">fit</tspan>(<tspan fill="#3464bd" font-style="italic">X</tspan><tspan dy="5" font-size="17" fill="#3464bd">train</tspan><tspan dy="-5">, </tspan><tspan fill="#965d00" font-style="italic">y</tspan><tspan dy="5" font-size="17" fill="#965d00">A−C</tspan><tspan dy="-5">)</tspan></text>
+    <text x="210" y="319"><tspan font-style="italic">model</tspan><tspan dy="-8" font-size="17">B</tspan><tspan dy="8"> = </tspan><tspan font-style="italic">fit</tspan>(<tspan fill="#3464bd" font-style="italic">X</tspan><tspan dy="5" font-size="17" fill="#3464bd">train</tspan><tspan dy="-5">, </tspan><tspan fill="#965d00" font-style="italic">y</tspan><tspan dy="5" font-size="17" fill="#965d00">B−C</tspan><tspan dy="-5">)</tspan></text>
   </g>
 </svg>
