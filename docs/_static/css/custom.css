@@ -6,6 +6,47 @@
     font-size: 12px;
 }
 
+.wy-breadcrumbs li.github-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+@media (min-width: 1000px) {
+    .wy-breadcrumbs {
+        letter-spacing: -0.012em;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .wy-breadcrumbs::before, .wy-breadcrumbs::after {
+        content: none;
+    }
+
+    .wy-breadcrumbs li {
+        white-space: nowrap;
+    }
+
+    .wy-breadcrumbs li a {
+        padding-right: 0;
+    }
+
+    .wy-breadcrumbs li:nth-last-child(2) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .wy-breadcrumbs li.github-actions {
+        flex-shrink: 0;
+        margin: 0 0 0 auto;
+        padding-left: 4px;
+        letter-spacing: normal;
+    }
+}
+
 .rst-content .wy-table-responsive table.uplift-dataset-comparison :is(th, td) {
     white-space: normal;
     vertical-align: top;
