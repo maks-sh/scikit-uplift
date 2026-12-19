@@ -8,15 +8,15 @@ Response vs. uplift models in an A/B test
 .. meta::
     :description:
         Compare a response model with an uplift model in a 400-customer A/B test.
-        See why counting only text recipients can reverse the result.
+        See why counting only message recipients can reverse the result.
 
 Would switching from a response model to an uplift model bring in more
 buyers? Randomly split the audience before scoring. Compare purchase
-rates for **everyone in each group**, including people who got no text.
+rates for **everyone in each group**, including people who received no message.
 
 For its next :doc:`coffee promotion <../introduction/comparison>`, the
-store can text 200 of its 400 customers. Each model chooses **100
-recipients**. Everyone can buy coffee at the same sale price.
+store can send a message to 200 of its 400 customers. Each model chooses
+**100 recipients**. Everyone can buy coffee at the same sale price.
 
 .. carousel::
 
@@ -34,13 +34,13 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             Response model
 
-            Who is most likely to buy after a text?
+            Who is most likely to buy after receiving the message?
 
         .. container:: campaign-row
 
             Uplift model
 
-            Whose chance of buying will increase most because of the text?
+            Whose chance of buying will increase most because of the message?
 
         .. container:: campaign-total
 
@@ -88,8 +88,9 @@ recipients**. Everyone can buy coffee at the same sale price.
     ====================================
 
     Each model ranks its own group and selects the top 100 customers. The
-    store sends all 200 texts at once, with the same offer. It tracks coffee
-    purchases for a week. Let's first compare only the customers who got a text.
+    store sends all 200 messages at once, with the same offer. It tracks coffee
+    purchases for a week. Let's first compare only the customers who received
+    a message.
 
     .. container:: campaign-flow ab-recipients
 
@@ -101,8 +102,8 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group A** 200 customers
 
-            * **No text** 100 customers
-            * **Got a text** 80 of 100 bought
+            * **No message** 100 customers
+            * **Received a message** 80 of 100 bought
 
         .. container:: campaign-row
 
@@ -110,8 +111,8 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group B** 200 customers
 
-            * **No text** 100 customers
-            * **Got a text** 20 of 100 bought
+            * **No message** 100 customers
+            * **Received a message** 20 of 100 bought
 
         .. container:: campaign-total
 
@@ -128,7 +129,7 @@ recipients**. Everyone can buy coffee at the same sale price.
 
     In this example, the response model chose all 100 regular buyers in A.
     Many already had coffee on their shopping list. The uplift model chose
-    the 100 occasional buyers in B, leaving the regular buyers without a text.
+    the 100 occasional buyers in B, so the regular buyers received no message.
 
     .. container:: campaign-flow ab-regulars
 
@@ -140,8 +141,8 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group A** 200 customers
 
-            * **No text** Occasional buyers
-            * **Got a text** *Regular buyers*
+            * **No message** Occasional buyers
+            * **Received a message** *Regular buyers*
 
         .. container:: campaign-row
 
@@ -149,25 +150,26 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group B** 200 customers
 
-            * **No text** *Regular buyers*
-            * **Got a text** Occasional buyers
+            * **No message** *Regular buyers*
+            * **Received a message** Occasional buyers
 
         .. container:: campaign-total
 
-            **A · Regular buyers** 80 bought after a text
+            **A · Regular buyers** 80 bought after receiving a message
 
-            **B · Regular buyers** 79 bought without a text
+            **B · Regular buyers** 79 bought without a message
 
-    In A, 80 regular buyers bought coffee after a text. In B, **79 regular
-    buyers bought coffee without a text**. Counting only recipients drops
-    all 79 buyers from B's result. Random assignment makes A and B comparable
-    on average. The two lists of recipients can look very different.
+    In A, 80 regular buyers bought coffee after receiving a message. In B,
+    **79 regular buyers bought coffee without a message**. Counting only
+    recipients drops all 79 buyers from B's result. Random assignment makes
+    A and B comparable on average. The two lists of recipients can look
+    very different.
 
     5. Compare the full groups
     ==========================
 
     Include **everyone originally assigned to each model**. Add the buyers
-    who got a text and the buyers who got no text. Count each buyer once,
+    who received a message and those who did not. Count each buyer once,
     then divide by all 200 customers in that group.
 
     .. container:: campaign-flow ab-everyone
@@ -180,8 +182,8 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group A** 200 customers
 
-            * **No text** 10 of 100 bought
-            * **Got a text** 80 of 100 bought
+            * **No message** 10 of 100 bought
+            * **Received a message** 80 of 100 bought
 
         .. container:: campaign-row
 
@@ -189,8 +191,8 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group B** 200 customers
 
-            * **No text** 79 of 100 bought
-            * **Got a text** 20 of 100 bought
+            * **No message** 79 of 100 bought
+            * **Received a message** 20 of 100 bought
 
         .. container:: campaign-total
 
@@ -199,7 +201,7 @@ recipients**. Everyone can buy coffee at the same sale price.
             **B · All customers** 99/200 = 49.5%
 
     The response group had 80 + 10 = 90 buyers. The uplift group had
-    20 + 79 = 99. With 100 texts per group, **B had 9 more buyers**.
+    20 + 79 = 99. With 100 messages per group, **B had 9 more buyers**.
     Its purchase rate was **4.5 percentage points higher** (49.5% − 45%).
 
     These numbers illustrate the comparison. In a real test, choose the
@@ -225,8 +227,8 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group A** 200 customers
 
-            * **No text** 100 customers
-            * **Got a text** 100 customers
+            * **No message** 100 customers
+            * **Received a message** 100 customers
 
         .. container:: campaign-row
 
@@ -234,8 +236,8 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group B** 200 customers
 
-            * **No text** 100 customers
-            * **Got a text** 100 customers
+            * **No message** 100 customers
+            * **Received a message** 100 customers
 
     7. Two uplift models
     ====================
@@ -254,8 +256,8 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group A** 200 customers
 
-            * **No text** 100 customers
-            * **Got a text** 100 customers
+            * **No message** 100 customers
+            * **Received a message** 100 customers
 
         .. container:: campaign-row
 
@@ -263,23 +265,25 @@ recipients**. Everyone can buy coffee at the same sale price.
 
             **Group B** 200 customers
 
-            * **No text** 100 customers
-            * **Got a text** 100 customers
+            * **No message** 100 customers
+            * **Received a message** 100 customers
 
 What does this A/B test measure?
 ================================
 
 In each test, the store randomly assigns customers to a **targeting
-rule**. Each rule selects 100 people to text. To estimate the effect of
-switching rules, compare purchase rates for **all 200 customers in
-each group**, including those who got no text.
+rule**. Each rule selects 100 people to receive a message. To estimate
+the effect of switching rules, compare purchase rates for **all 200
+customers in each group**, including those who received no message.
 
-To measure the effect of sending texts compared with sending none,
-set aside a separate :doc:`randomized control group <../introduction/data_collection>`.
+To measure the effect of sending a message, set aside a separate
+:doc:`randomized control group <../introduction/data_collection>`
+that receives no message.
 A model skips customers based on their scores. Those customers cannot
 serve as a randomized control group.
 
 In the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`,
-the experiment randomly assigned customers to receive a text or no text.
-There, :func:`.uplift_at_k` estimates the effect of a text among the
-customers the model ranked highest.
+the experiment randomly assigned customers to two groups. One group
+received a message and the other did not. There, :func:`.uplift_at_k`
+estimates the effect of the message among the customers the model
+ranked highest.

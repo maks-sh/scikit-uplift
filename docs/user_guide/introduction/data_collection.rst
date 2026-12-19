@@ -7,10 +7,10 @@ Data collection
         Collect training data for uplift modeling by randomly assigning customers to
         treatment and control groups and recording outcomes for both groups.
 
-A customer buys coffee after getting a text message. Would they have
-bought it anyway? We can observe only one outcome per customer. To
-estimate the effect of the text, run a randomized experiment and record
-purchases in **both the treatment and control groups**.
+A customer buys coffee after receiving a message about a discount.
+Would they have bought it anyway? We can observe only one outcome per
+customer. To estimate the effect of the message, run a randomized
+experiment and record purchases in **both the treatment and control groups**.
 
 .. carousel::
     :local:
@@ -38,12 +38,14 @@ purchases in **both the treatment and control groups**.
 
               **Outside the experiment**
 
-    2. Decide who gets the text
-    ===========================
+    .. _decide-who-gets-the-text:
+
+    2. Decide who gets the message
+    ==============================
 
     Now focus only on the **2,000 customers selected for the experiment in step 1**.
-    Randomly pick 1,000 to get a text about the discount (treatment).
-    The other 1,000 get no text (control). All 2,000 get the same discount.
+    Randomly choose 1,000 to receive a message about the discount (treatment).
+    The other 1,000 receive no message (control). All 2,000 get the same discount.
 
     .. container:: campaign-flow collection-sample
 
@@ -55,11 +57,11 @@ purchases in **both the treatment and control groups**.
 
             * **Control** 1,000 customers
 
-              **No text** Same discount
+              **No message** Same discount
 
             * **Treatment** 1,000 customers
 
-              **Send a text** Same discount
+              **Send a message** Same discount
 
         .. container:: campaign-total
 
@@ -81,11 +83,11 @@ purchases in **both the treatment and control groups**.
 
             **Selected** 2,000 customers
 
-            * **Control** No text
+            * **Control** No message
 
               **100 buyers** 100/1,000 = 10%
 
-            * **Treatment** Got a text
+            * **Treatment** Received a message
 
               **130 buyers** 130/1,000 = 13%
 
@@ -93,7 +95,7 @@ purchases in **both the treatment and control groups**.
 
             **2,000 training rows** History, group, purchase
 
-            **Uplift model** Estimated effect of a text
+            **Uplift model** Estimated effect of a message
 
     The average uplift is **13% − 10% = 3 percentage points**. Train the
     model on individual customer records to estimate how the effect
@@ -116,8 +118,8 @@ purchases in **both the treatment and control groups**.
 
             **Random sample** 2,000 customers
 
-            * **Control** 1,000 get no text
-            * **Treatment** 1,000 get a text
+            * **Control** 1,000 get no message
+            * **Treatment** 1,000 get a message
 
         .. container:: campaign-row
 
@@ -125,8 +127,8 @@ purchases in **both the treatment and control groups**.
 
             **Top scores** 2,000 customers
 
-            * **Control** 1,000 get no text
-            * **Treatment** 1,000 get a text
+            * **Control** 1,000 get no message
+            * **Treatment** 1,000 get a message
 
         .. container:: campaign-total
 
@@ -134,7 +136,7 @@ purchases in **both the treatment and control groups**.
 
             **Top scores** Effect on customers selected by the model
 
-    Randomly decide who gets a text **within each sample**. Calculate
+    Randomly decide who gets a message **within each sample**. Calculate
     uplift separately for each row of the diagram by subtracting the
     control group's purchase rate from the treatment group's rate.
 
