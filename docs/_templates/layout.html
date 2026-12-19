@@ -12,6 +12,15 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
+    {%- if pagename == 'user_guide/policies/ab_test' or builder == 'singlehtml' %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/ab-test.css', 1) }}" />
+    <script defer src="{{ pathto('_static/js/ab-test.js', 1) }}"
+            data-label="{{ _('A/B test steps')|e }}"
+            data-back="{{ _('Back')|e }}" data-next="{{ _('Next')|e }}"
+            data-restart="{{ _('Start over')|e }}"
+            data-all="{{ _('Show all steps')|e }}"
+            data-single="{{ _('Step by step')|e }}"></script>
+    {%- endif %}
     {%- if notebook_description is defined %}
     <meta name="description" content="{{ notebook_description|e }}" />
     {%- endif %}

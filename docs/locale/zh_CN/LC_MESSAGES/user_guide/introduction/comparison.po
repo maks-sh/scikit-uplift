@@ -117,7 +117,7 @@ msgstr "1"
 msgid "Occasional buyers"
 msgstr "偶尔购买"
 
-#: user_guide/introduction/comparison.rst:100 user_guide/introduction/comparison.rst:149
+#: user_guide/introduction/comparison.rst:100 user_guide/introduction/comparison.rst:153
 msgid "20%"
 msgstr "20%"
 
@@ -141,15 +141,19 @@ msgstr "**响应模型** 关注的是收到短信后有多少人会买。在收�
 msgid "**The uplift model** asks how many extra buyers the texts bring in. Among regular buyers, 80 out of 100 bought coffee after a text and 79 out of 100 bought it without a text. That gives an estimate of 1 extra buyer per 100 texts (80 − 79). For occasional buyers, the same calculation gives 10 extra buyers (20 − 10). The model chooses occasional buyers for the next 100 texts."
 msgstr "**增量模型** 关注的是短信能带来多少新增买家。经常买咖啡的顾客中，收到短信的 100 人里有 80 人购买，没收到短信的 100 人里也有 79 人购买。由此估计，每发 100 条短信只能多带来 1 位买家（80 − 79）。同样算下来，给偶尔买咖啡的顾客发 100 条短信能多带来 10 位买家（20 − 10）。因此，增量模型会把接下来的 100 条短信发给偶尔买咖啡的顾客。"
 
-#: user_guide/introduction/comparison.rst:120
+#: user_guide/introduction/comparison.rst:119
+msgid "Which choice brings the store more buyers? See how to :doc:`compare the two models in an A/B test <../policies/ab_test>` in the next coffee promotion."
+msgstr "哪种选择能让更多顾客买咖啡？看看商店如何在下一次促销中 :doc:`用 A/B 测试比较这两个模型 <../policies/ab_test>`。"
+
+#: user_guide/introduction/comparison.rst:124
 msgid "When should we use uplift modeling?"
 msgstr "什么时候该用增量建模？"
 
-#: user_guide/introduction/comparison.rst:122
+#: user_guide/introduction/comparison.rst:126
 msgid "Use uplift modeling when the goal is to generate additional purchases. Some customers would buy anyway, so focus on those whose chance of buying increases the most when they get a message."
 msgstr "如果目标是让更多人购买，就适合用增量建模。有些顾客本来就会买，因此应该重点关注那些收到消息后购买概率提高最多的顾客。"
 
-#: user_guide/introduction/comparison.rst:126
+#: user_guide/introduction/comparison.rst:130
 msgid "Now consider a second campaign. The store sends a personal discount code by text and tracks **how many customers use their code**."
 msgstr "再看另一次活动。商店通过短信发送专属优惠码，统计 **有多少顾客使用了自己的优惠码**。"
 
@@ -157,78 +161,78 @@ msgstr "再看另一次活动。商店通过短信发送专属优惠码，统计
 msgid "A dashed arrow points from a shopper viewing a phone coupon to a shopper picking up coffee from a shelf."
 msgstr "虚线箭头从一位正在手机上查看优惠券的顾客指向一位正在从货架上拿咖啡的顾客。"
 
-#: user_guide/introduction/comparison.rst:134
+#: user_guide/introduction/comparison.rst:138
 msgid "The store counts each customer who uses the code, even if they already planned to buy the coffee. A purchase without the code adds nothing to that count."
 msgstr "只要顾客使用了优惠码，哪怕原本就打算买咖啡，商店也会把这位顾客计入用码人数。买了咖啡但没用优惠码的人则不计入。"
 
-#: user_guide/introduction/comparison.rst:137
+#: user_guide/introduction/comparison.rst:141
 msgid "The only way to get the code is by text. Suppose Alice has a 20% chance of using her code if she gets a text. For Bob, the chance is 5%. Without a text, neither customer has a code to use, so the chance is 0% for both."
 msgstr "顾客只能通过短信获得优惠码。假设收到短信后，Alice 使用优惠码的概率为 20%，Bob 为 5%。如果没收到短信，两人都没有优惠码可用，使用概率都是 0%。"
 
-#: user_guide/introduction/comparison.rst:141
+#: user_guide/introduction/comparison.rst:145
 msgid "Chance of using the personal code"
 msgstr "使用专属优惠码的概率"
 
-#: user_guide/introduction/comparison.rst:144
+#: user_guide/introduction/comparison.rst:148
 msgid "Customer"
 msgstr "顾客"
 
-#: user_guide/introduction/comparison.rst:145
+#: user_guide/introduction/comparison.rst:149
 msgid "With a text"
 msgstr "收到短信"
 
-#: user_guide/introduction/comparison.rst:146
+#: user_guide/introduction/comparison.rst:150
 msgid "Without a text"
 msgstr "未收到短信"
 
-#: user_guide/introduction/comparison.rst:147
+#: user_guide/introduction/comparison.rst:151
 msgid "Uplift"
 msgstr "增量"
 
-#: user_guide/introduction/comparison.rst:148
+#: user_guide/introduction/comparison.rst:152
 msgid "Alice"
 msgstr "Alice"
 
-#: user_guide/introduction/comparison.rst:150 user_guide/introduction/comparison.rst:154
+#: user_guide/introduction/comparison.rst:154 user_guide/introduction/comparison.rst:158
 msgid "0%"
 msgstr "0%"
 
-#: user_guide/introduction/comparison.rst:151
+#: user_guide/introduction/comparison.rst:155
 msgid "+20 percentage points"
 msgstr "+20 个百分点"
 
-#: user_guide/introduction/comparison.rst:152
+#: user_guide/introduction/comparison.rst:156
 msgid "Bob"
 msgstr "Bob"
 
-#: user_guide/introduction/comparison.rst:153
+#: user_guide/introduction/comparison.rst:157
 msgid "5%"
 msgstr "5%"
 
-#: user_guide/introduction/comparison.rst:155
+#: user_guide/introduction/comparison.rst:159
 msgid "+5 percentage points"
 msgstr "+5 个百分点"
 
-#: user_guide/introduction/comparison.rst:157
+#: user_guide/introduction/comparison.rst:161
 msgid "If the store can send only one text, the response model chooses Alice because 20% is higher than 5%. The uplift model also chooses Alice. The text raises her chance of using the code by 20 percentage points. For Bob, the increase is 5 percentage points. When the chance without a text is zero for everyone, subtracting it leaves the customers in the same order."
 msgstr "如果只能发一条短信，响应模型会选择 Alice，因为 20% 高于 5%。增量模型也会选择 Alice。短信让 Alice 使用优惠码的概率提高了 20 个百分点，而 Bob 只提高了 5 个百分点。当所有人没收到短信时使用优惠码的概率都为零，减去零不会改变顾客的排序。"
 
-#: user_guide/introduction/comparison.rst:163
+#: user_guide/introduction/comparison.rst:167
 msgid "Now let's get back to real life. The store wants to **sell more coffee**. Will a text lead to an extra sale? Alice might use her code to save money on coffee she already planned to buy. In that case, the store counts one customer who used the code, but the text brings in no extra sales. Bob might buy the coffee only if the text reminds him of the offer. In his case, the text leads to one extra sale. To choose who gets a text, the store needs to estimate how much the message changes each customer's chance of buying coffee."
 msgstr "回到商店的实际目标，它想 **卖出更多咖啡**。一条短信能多带来一笔生意吗？Alice 可能本来就打算买咖啡，只是顺手用了优惠码省钱。这样一来，用码人数多了一人，短信却没有带来额外的销量。Bob 则可能只有收到短信、想起这次优惠才会买咖啡。给他发短信就能多卖出一份咖啡。要决定给谁发短信，商店需要估计短信会让每位顾客购买咖啡的概率改变多少。"
 
-#: user_guide/introduction/comparison.rst:171
+#: user_guide/introduction/comparison.rst:175
 msgid "The average effect of the message for customers with similar shopping habits is called the :doc:`conditional average treatment effect (CATE) <cate>`. The next chapter also explains the *propensity score*. In this example, it is the chance that the store chooses a customer with those habits to receive a text."
 msgstr "短信对购物习惯相似的一组顾客产生的平均影响，称为 :doc:`条件平均处理效应（CATE） <cate>`。下一节还会介绍 *倾向得分*。在这个例子中，它指的是具有这些购物习惯的顾客被商店选中接收短信的概率。"
 
-#: user_guide/introduction/comparison.rst:176
+#: user_guide/introduction/comparison.rst:180
 msgid "Want to try this on real campaign data? Open the :doc:`RetailHero notebook </tutorials/retailhero-uplift-models>`. You'll train uplift models on X5 retail data and compare them using *uplift at 30%*. For each model, take the 30% of customers with the highest predicted uplift in each group. For those customers, subtract the control group's purchase rate from the treatment group's purchase rate."
 msgstr "想用真实的营销数据试一试吗？打开 :doc:`RetailHero 中文笔记本 </tutorials/retailhero-uplift-models>`，用 X5 的零售数据训练增量模型，并用 *uplift@30%* 比较模型表现。对每个模型，分别在干预组和对照组内选出预测增量最高的 30% 的顾客。然后只看这些顾客，用干预组的购买率减去对照组的购买率。"
 
-#: user_guide/introduction/comparison.rst:184
+#: user_guide/introduction/comparison.rst:188
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/introduction/comparison.rst:186
+#: user_guide/introduction/comparison.rst:190
 msgid "1️⃣ Radcliffe, N.J. (2007). Using control groups to target on predicted lift: Building and assessing uplift model. Direct Market J Direct Market Assoc Anal Council, 1:14–21, 2007."
 msgstr "1️⃣ Radcliffe, N.J. (2007). Using control groups to target on predicted lift: Building and assessing uplift model. Direct Market J Direct Market Assoc Anal Council, 1:14–21, 2007."

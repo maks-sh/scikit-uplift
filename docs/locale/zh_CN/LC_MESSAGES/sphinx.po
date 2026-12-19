@@ -14,18 +14,42 @@ msgstr ""
 msgid "If you find a mistake in the docs, please create an <a href=\"%(url)s\">issue on github</a>."
 msgstr "如果发现文档有误，请<a href=\"%(url)s\">在 GitHub 上提交 Issue</a>。"
 
+#: _templates/layout.html:18
+msgid "A/B test steps"
+msgstr "A/B 测试步骤"
+
 #: _templates/layout.html:19
+msgid "Back"
+msgstr "上一步"
+
+#: _templates/layout.html:19
+msgid "Next"
+msgstr "下一步"
+
+#: _templates/layout.html:20
+msgid "Start over"
+msgstr "回到开头"
+
+#: _templates/layout.html:21
+msgid "Show all steps"
+msgstr "显示全部步骤"
+
+#: _templates/layout.html:22
+msgid "Step by step"
+msgstr "逐步查看"
+
+#: _templates/layout.html:30
 msgid "Copy"
 msgstr "复制"
 
-#: _templates/layout.html:19
+#: _templates/layout.html:30
 msgid "Copy install command"
 msgstr "复制安装命令"
 
-#: _templates/layout.html:20
+#: _templates/layout.html:31
 msgid "Copied."
 msgstr "已复制。"
 
-#: _templates/layout.html:20
+#: _templates/layout.html:31
 msgid "Select the command and copy it manually."
 msgstr "请选中命令并手动复制。"

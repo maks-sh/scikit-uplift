@@ -1,0 +1,402 @@
+/* The same two rows carry the reader through the experiment. */
+.ab-flow {
+    --blue: #076fa7;
+    --purple: #6937bb;
+    --arrow: #526679;
+    container-type: inline-size;
+    width: 100%;
+    margin: 0 auto 1.75rem;
+    color: #192d45;
+    text-align: center;
+    break-inside: avoid;
+    background: linear-gradient(to right, #fff0ea 29.5%, transparent 29.5% 30.5%, #eef7f1 30.5%);
+}
+
+.rst-content .ab-flow :is(p, ul, li) {
+    margin: 0;
+    list-style: none;
+    line-height: 1.35;
+    font-size: .95rem;
+}
+
+.ab-flow > p:first-child,
+.ab-arm {
+    --connector: 6.25cqw;
+    display: grid;
+    grid-template-columns: 26fr 28fr 33fr;
+    column-gap: var(--connector);
+    align-items: center;
+    padding: .6rem 2%;
+}
+
+.ab-flow > p:first-child {
+    padding: .8rem 2% .25rem;
+    font-size: .875rem;
+    color: #475767;
+}
+
+.ab-flow > p:first-child strong + strong,
+.ab-start .ab-arm > p:last-child {
+    grid-column: 2 / -1;
+}
+
+.ab-arm {
+    --ink: var(--blue);
+    --tint: #ddf1ff;
+    min-height: 9.25rem;
+}
+
+.ab-arm + .ab-arm {
+    --ink: var(--purple);
+    --tint: #ece5fe;
+}
+
+.ab-arm > p,
+.ab-arm li {
+    display: grid;
+    align-content: center;
+    position: relative;
+    padding: .6rem .35rem;
+    border-radius: .35rem;
+}
+
+.ab-arm > p:first-child {
+    align-self: center;
+    min-height: 3.4rem;
+    font-weight: bold;
+    background: var(--ink);
+    color: white;
+}
+
+.ab-arm > p:nth-child(2) {
+    min-height: 3.9rem;
+    color: var(--ink);
+    background: white;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* Keep the arrows the same weight when the columns narrow. */
+.ab-arm > p:nth-child(2)::before,
+.ab-arm ul::before,
+.ab-arm ul::after,
+.ab-arm > p:nth-child(2)::after,
+.ab-arm li::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.ab-arm > p:nth-child(2)::before,
+.ab-arm ul::before {
+    width: var(--connector);
+    height: 2px;
+    background: var(--arrow);
+}
+
+.ab-arm > p:nth-child(2)::after,
+.ab-arm li::before {
+    border-block: .3rem solid transparent;
+    border-left: .4rem solid var(--arrow);
+}
+
+.ab-arm ul {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: .5rem;
+    padding: 0;
+}
+
+.ab-arm ul::before {
+    width: calc(var(--connector) / 2);
+    right: calc(100% + var(--connector) / 2);
+}
+
+/* The centres of the two boxes are half the list height plus half the gap apart. */
+.ab-arm ul::after {
+    box-sizing: border-box;
+    width: calc(var(--connector) / 2);
+    height: calc(50% + .25rem + 2px);
+    border: 2px solid var(--arrow);
+    border-right: none;
+    border-radius: .4rem 0 0 .4rem;
+}
+
+.ab-arm li {
+    min-height: 3.75rem;
+    background: var(--tint);
+    box-shadow: inset 3px 0 var(--ink);
+}
+
+.ab-flow .ab-arm li > p {
+    display: grid;
+    font-size: .9rem;
+}
+
+.ab-flow .ab-total {
+    display: flex;
+    gap: 2px;
+    padding-top: .85rem;
+    background: #fcfcfc;
+}
+
+.ab-total p {
+    display: grid;
+    align-content: center;
+    gap: .2rem;
+    flex: 1;
+    background: var(--blue);
+    color: white;
+    padding: .65rem .3rem;
+    border-radius: .35rem 0 0 .35rem;
+}
+
+.ab-total p + p {
+    background: var(--purple);
+    border-radius: 0 .35rem .35rem 0;
+}
+
+.ab-start .ab-total p {
+    border-radius: .35rem;
+    background: #edf1f6;
+    color: #192d45;
+    font-weight: bold;
+}
+
+.ab-split .ab-arm > p:last-child {
+    text-wrap: balance;
+}
+
+.ab-recipients .ab-arm li:first-child {
+    background: #fefefe;
+    color: #546370;
+    box-shadow: none;
+    outline: 1px dashed #8a98a5;
+}
+
+.ab-recipients .ab-arm li:last-child {
+    color: white;
+    background: var(--ink);
+}
+
+.ab-regulars .ab-arm li:has(em) {
+    background: #fff1be;
+    box-shadow: inset 0 0 0 2px #cb8700;
+}
+
+.ab-regulars .ab-arm em {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .3rem;
+    font-style: normal;
+    font-weight: bold;
+}
+
+.ab-regulars .ab-arm em::before {
+    content: "";
+    flex: 0 0 min(2rem, 8cqw);
+    height: 1rem;
+    background: url(../images/user_guide/ab-regulars.svg) center / contain no-repeat;
+}
+
+.ab-random .ab-arm:first-of-type {
+    --ink: #227246;
+    --tint: #d9f3e1;
+}
+
+.ab-two-models .ab-arm:first-of-type {
+    --ink: #a52760;
+    --tint: #fbe4ee;
+}
+
+@container (max-width: 530px) {
+    .ab-arm > p,
+    .ab-arm li {
+        padding: .35rem .18rem;
+    }
+
+    .ab-flow .ab-arm p {
+        font-size: .82rem;
+    }
+
+    .ab-flow .ab-total p {
+        font-size: .85rem;
+        text-wrap: balance;
+    }
+}
+
+@container (max-width: 435px) {
+    .ab-arm {
+        min-height: 10.5rem;
+    }
+
+    .ab-arm li {
+        min-height: 4.375rem;
+    }
+}
+
+@media print {
+    .ab-flow {
+        print-color-adjust: exact;
+    }
+}
+
+.ab-controls,
+.ab-status {
+    display: none;
+}
+
+@media screen {
+    .ab-reader {
+        container-type: inline-size;
+    }
+
+    .ab-controls {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: .6rem 0;
+        margin: 0 0 1.25rem;
+        border-block: 1px solid #dce4eb;
+        background: #fcfcfc;
+    }
+
+    .ab-controls :is(button, a) {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border: none;
+        border-radius: .35rem;
+        min-width: 2.25rem;
+        min-height: 2.5rem;
+        background: transparent;
+        color: #385976;
+        font: bold .9rem/1.2 Lato, sans-serif;
+        cursor: pointer;
+    }
+
+    .ab-controls :is(button:enabled, a):hover,
+    .ab-controls a[aria-current] {
+        background: #e4f2fd;
+        color: #005c96;
+    }
+
+    .ab-controls :focus-visible {
+        outline: 2px solid #0062a2;
+        outline-offset: 2px;
+    }
+
+    .ab-controls .ab-back,
+    .ab-controls .ab-next {
+        min-width: 6.75rem;
+        gap: .5rem;
+    }
+
+    .ab-controls .ab-back {
+        border: 1px solid #c9d6e1;
+    }
+
+    .ab-controls .ab-back:disabled {
+        opacity: .55;
+        cursor: default;
+    }
+
+    .ab-controls .ab-next {
+        background: #076fa7;
+        color: #fff;
+    }
+
+    .ab-controls .ab-next:enabled:hover {
+        background: #005989;
+        color: white;
+    }
+
+    .ab-back::before,
+    .ab-next::after {
+        content: "";
+        width: .5rem;
+        height: .5rem;
+        border-top: 2px solid;
+        border-right: 2px solid;
+        transform: rotate(45deg);
+    }
+
+    .ab-back::before {
+        transform: rotate(-135deg);
+    }
+
+    .ab-controls .ab-mode {
+        padding-inline: .65rem;
+        color: #0062a2;
+    }
+
+    .ab-all .ab-controls > :not(.ab-mode) {
+        display: none;
+    }
+
+    .ab-status {
+        display: block;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    /* Share the heading, lead and diagram rows so the models stay in place. */
+    .ab-reader:not(.ab-all) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ab-reader:not(.ab-all) > section {
+        display: grid;
+        grid-column: 1;
+        grid-row: 2 / span 5;
+        grid-template-rows: subgrid;
+        align-items: start;
+    }
+
+    .ab-reader:not(.ab-all) > section > span[id] {
+        position: absolute;
+    }
+
+    .ab-reader:not(.ab-all) > section:not(.ab-current) {
+        visibility: hidden;
+    }
+
+    .ab-reader:not(.ab-all) > section:not(.ab-current) > .ab-flow ~ * {
+        display: none;
+    }
+
+    @container (max-width: 600px) {
+        .ab-controls .ab-back,
+        .ab-controls .ab-next {
+            font-size: 0;
+            gap: 0;
+            min-width: 2.25rem;
+        }
+    }
+
+    @container (max-width: 455px) {
+        .ab-controls {
+            flex-wrap: wrap;
+            row-gap: .3rem;
+        }
+
+        .ab-controls :is(.ab-next, .ab-back, a) {
+            min-width: 10.5%;
+        }
+
+        .ab-controls .ab-mode {
+            flex-basis: 100%;
+            min-height: 1.9rem;
+        }
+    }
+}

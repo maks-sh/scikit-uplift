@@ -1,0 +1,279 @@
+.. _ab-test-targeting-models:
+
+**************************************
+A/B testing response and uplift models
+**************************************
+
+.. meta::
+    :description:
+        Follow a response model and an uplift model through an online A/B test.
+        See which customers to count when comparing the two targeting rules.
+
+A store can text only 200 of the 400 customers eligible for its next
+:doc:`coffee promotion <../introduction/comparison>`. Everyone can buy
+coffee at the same sale price, even without a text.
+
+Would switching from a response model to an uplift model bring in more
+buyers? To answer that question, we need to decide **whose purchases
+to count**.
+
+1. Start with two trained models
+================================
+
+The store has already trained and evaluated both models on past campaigns.
+Each model ranks customers by a different prediction.
+
+.. container:: ab-flow ab-start
+
+    **Model** **Ranking question**
+
+    .. container:: ab-arm
+
+        Response model
+
+        Who is most likely to buy after a text?
+
+    .. container:: ab-arm
+
+        Uplift model
+
+        Whose chance of buying will increase most because of the text?
+
+    .. container:: ab-total
+
+        400 eligible customers
+
+2. Split the audience before scoring
+====================================
+
+Of the 400 customers, 200 buy coffee regularly and 200 buy it occasionally.
+Randomly assign half of each set to A and the other half to B. Record
+each customer's group **before either model scores anyone**.
+
+.. container:: ab-flow ab-split
+
+    **Model** **Random assignment**
+
+    .. container:: ab-arm
+
+        Response model
+
+        **Group A** 200 customers
+
+        100 regular buyers and 100 occasional buyers
+
+    .. container:: ab-arm
+
+        Uplift model
+
+        **Group B** 200 customers
+
+        100 regular buyers and 100 occasional buyers
+
+    .. container:: ab-total
+
+        **A · Response** 200 customers
+
+        **B · Uplift** 200 customers
+
+To check the split, try predicting A or B from past purchases. If a
+classifier can reliably tell the groups apart on held-out customers,
+check the assignment code. An ROC AUC near 0.5 is consistent with a
+random split but cannot prove it.
+
+3. What if we count only recipients?
+====================================
+
+Each model ranks its own group and selects the top 100 customers. The
+store sends all 200 texts at once, with the same offer. It tracks coffee
+purchases for a week. Let's first compare only the customers who got a text.
+
+.. container:: ab-flow ab-recipients
+
+    **Model** **Campaign**
+
+    .. container:: ab-arm
+
+        Response model
+
+        **Group A** 200 customers
+
+        * **No text** 100 customers
+        * **Got a text** 80 of 100 bought
+
+    .. container:: ab-arm
+
+        Uplift model
+
+        **Group B** 200 customers
+
+        * **No text** 100 customers
+        * **Got a text** 20 of 100 bought
+
+    .. container:: ab-total
+
+        **A · Recipients** 80/100 = 80%
+
+        **B · Recipients** 20/100 = 20%
+
+The purchase rate among recipients was four times as high in A as in B.
+Did the response model bring in more buyers, or did it find people who
+were already planning to buy?
+
+4. Where did the regular buyers go?
+===================================
+
+In this example, the response model chose all 100 regular buyers in A.
+Many already had coffee on their shopping list. The uplift model chose
+the 100 occasional buyers in B, leaving the regular buyers without a text.
+
+.. container:: ab-flow ab-regulars
+
+    **Model** **Campaign**
+
+    .. container:: ab-arm
+
+        Response model
+
+        **Group A** 200 customers
+
+        * **No text** Occasional buyers
+        * **Got a text** *Regular buyers*
+
+    .. container:: ab-arm
+
+        Uplift model
+
+        **Group B** 200 customers
+
+        * **No text** *Regular buyers*
+        * **Got a text** Occasional buyers
+
+    .. container:: ab-total
+
+        **A · Regular buyers** 80 bought after a text
+
+        **B · Regular buyers** 79 bought without a text
+
+In A, 80 regular buyers bought coffee after a text. In B, **79 regular
+buyers bought coffee without a text**. Counting only recipients drops
+all 79 buyers from B's result. Random assignment makes A and B comparable
+on average. The two lists of recipients can look very different.
+
+5. Compare the full groups
+==========================
+
+Include **everyone originally assigned to each model**. Add the buyers
+who got a text and the buyers who got no text. Count each buyer once,
+then divide by all 200 customers in that group.
+
+.. container:: ab-flow ab-everyone
+
+    **Model** **Campaign**
+
+    .. container:: ab-arm
+
+        Response model
+
+        **Group A** 200 customers
+
+        * **No text** 10 of 100 bought
+        * **Got a text** 80 of 100 bought
+
+    .. container:: ab-arm
+
+        Uplift model
+
+        **Group B** 200 customers
+
+        * **No text** 79 of 100 bought
+        * **Got a text** 20 of 100 bought
+
+    .. container:: ab-total
+
+        **A · All customers** 90/200 = 45%
+
+        **B · All customers** 99/200 = 49.5%
+
+The response group had 80 + 10 = 90 buyers. The uplift group had
+20 + 79 = 99. With 100 texts per group, **B had 9 more buyers**.
+Its purchase rate was **4.5 percentage points higher** (49.5% − 45%).
+
+These numbers illustrate the comparison. In a real test, choose the
+outcome, measurement period and contact budget in advance. Report a
+confidence interval for the difference in purchase rates.
+
+.. _other-targeting-rules:
+
+6. Uplift vs. random targeting
+==============================
+
+What if the store picked recipients at random? Use the same random split
+into A and B. Within A, draw 100 names at random. In B, let the uplift
+model pick 100. Compare purchase rates for all 200 customers in each group.
+
+.. container:: ab-flow ab-random
+
+    **Selection rule** **Campaign**
+
+    .. container:: ab-arm
+
+        Random draw
+
+        **Group A** 200 customers
+
+        * **No text** 100 customers
+        * **Got a text** 100 customers
+
+    .. container:: ab-arm
+
+        Uplift model
+
+        **Group B** 200 customers
+
+        * **No text** 100 customers
+        * **Got a text** 100 customers
+
+7. Two uplift models
+====================
+
+Give each model its own randomly assigned group. Keep the offer and
+budget fixed. Compare the full groups even if the models select very
+different customers.
+
+.. container:: ab-flow ab-two-models
+
+    **Model** **Campaign**
+
+    .. container:: ab-arm
+
+        Uplift model 1
+
+        **Group A** 200 customers
+
+        * **No text** 100 customers
+        * **Got a text** 100 customers
+
+    .. container:: ab-arm
+
+        Uplift model 2
+
+        **Group B** 200 customers
+
+        * **No text** 100 customers
+        * **Got a text** 100 customers
+
+What does this A/B test measure?
+================================
+
+In the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`,
+:func:`.uplift_at_k` estimates the effect of a text among top-ranked
+customers. That experiment randomized who got a text. In this A/B
+test, the store randomizes **which model makes the decision**. The
+difference in purchase rates estimates the effect of switching
+models across the whole audience.
+
+To measure the effect of sending texts compared with sending none,
+set aside a separate :doc:`randomized control group <../introduction/data_collection>`.
+The customers a model skips depend on its ranking, so they cannot
+serve as a randomized control.
