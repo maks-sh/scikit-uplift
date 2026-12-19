@@ -124,3 +124,10 @@ jobs:
           python docs/tests/check_tutorial_links.py --archive "$RUNNER_TEMP/local-en-archive"
           python docs/tests/check_zh_cn.py "$RUNNER_TEMP/local-en" "$RUNNER_TEMP/local-zh_CN" \
             "$RUNNER_TEMP/gettext" --complete --archive "$RUNNER_TEMP/local-zh_CN-archive"
+      - name: Check release canonicals and versioned navigation
+        run: |
+          export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/en/v1.2.3/
+          python -m sphinx -W -b html -d "$RUNNER_TEMP/docs/.doctrees" docs "$RUNNER_TEMP/tag"
+          export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/zh-cn/stable/
+          READTHEDOCS_LANGUAGE=zh-cn python -m sphinx -W -b html -d "$RUNNER_TEMP/docs-zh/.doctrees" docs "$RUNNER_TEMP/stable"
+          python docs/tests/check_release_canonicals.py "$RUNNER_TEMP"

@@ -2,6 +2,7 @@ import os
 import sys
 import datetime
 import json
+import re
 from importlib import import_module
 from shutil import copyfile
 from collections import Counter
@@ -302,6 +303,26 @@ def set_notebook_image_alt(app, doctree):
             image["alt"] = descriptions[filename]
 
 
+def set_release_canonical(app, pagename, templatename, context, doctree):
+    # Only change page metadata. Navigation, downloads and the 404 page must
+    # still resolve within the version the reader opened.
+    if app.builder.name != "html" or not context["pageurl"] or pagename == "404" or doctree is None:
+        return
+    base = urlsplit(app.config.html_baseurl)
+    if base.scheme != "https" or base.netloc != "www.uplift-modeling.com":
+        return
+    release = re.fullmatch(r"/(en|zh-cn)/(stable|v\d+\.\d+\.\d+)/?", base.path)
+    if not release:
+        return
+
+    # stable follows the current release. On frozen tags, keep version-specific
+    # references (API, installation and release notes) independently addressable.
+    language, version = release.groups()
+    shared = pagename in {"index", "quick_start", "tutorials"} or pagename.startswith(("user_guide/", "tutorials/"))
+    if version == "stable" or shared:
+        context["pageurl"] = urljoin(context["pageurl"], f"/{language}/latest/{app.builder.get_target_uri(pagename)}")
+
+
 def set_tutorial_language(app, pagename, templatename, context, doctree):
     if app.builder.name == "singlehtml" and app.config.language == "en":
         # This builder does not write search.html or genindex.html.
@@ -570,6 +591,8 @@ def setup(app):
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("doctree-resolved", resolve_archive_links)
+    # Build hreflang links from the canonical page URL.
+    app.connect("html-page-context", set_release_canonical, priority=400)
     app.connect("html-page-context", set_tutorial_language)
     app.connect("build-finished", copy_notebook_image_aliases)
     if "notfound.extension" in app.extensions:
