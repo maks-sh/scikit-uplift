@@ -1,20 +1,15 @@
 """Cross-fitted doubly robust learning for multiple treatments."""
 
 import numpy as np
-import pandas as pd
 from sklearn.base import BaseEstimator, clone
 from sklearn.model_selection import StratifiedKFold
 
 from ..utils._validation import _check_indices
 from .multi_treatment import (
     MultiTreatmentTLearner, _check_effect_estimator, _check_group_propensity,
-    _check_prediction_data, _check_training_data, _encode_treatment,
-    _fit_classifier, _predict_propensity, _set_feature_info,
+    _check_prediction_data, _check_training_data, _cross_fit_strata, _encode_treatment,
+    _fit_classifier, _predict_propensity, _rows, _set_feature_info,
 )
-
-
-def _rows(X, indices):
-    return X.iloc[indices] if isinstance(X, pd.DataFrame) else X[indices]
 
 
 def _observed_propensity(propensity, assignments, groups):
@@ -89,14 +84,10 @@ class MultiTreatmentDRLearner(BaseEstimator):
         y, treatment, labels, control = _check_training_data(X, y, treatment, self.control)
         if (propensity is None) == (self.propensity_estimator is None):
             raise ValueError("Supply exactly one of propensity and propensity_estimator.")
-        if not isinstance(self.cv, (int, np.integer)) or self.cv < 2:
-            raise ValueError("cv must be an integer of at least 2.")
         _check_effect_estimator(self.effect_estimator)
 
         groups, codes = _encode_treatment(treatment, control, labels)
-        strata = 2 * codes + y
-        if np.bincount(strata, minlength=2 * len(groups)).min() < self.cv:
-            raise ValueError("Each group needs at least cv examples of both 0 and 1.")
+        strata = _cross_fit_strata(y, codes, len(groups), self.cv)
         if propensity is not None:
             known = _observed_propensity(propensity, treatment, groups)
 

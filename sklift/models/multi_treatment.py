@@ -53,6 +53,20 @@ def _encode_treatment(treatment, control, labels):
     return groups, np.array([positions[label] for label in treatment])
 
 
+def _cross_fit_strata(y, codes, n_groups, cv):
+    """Keep both outcomes from each group represented in every fold."""
+    if not isinstance(cv, (int, np.integer)) or cv < 2:
+        raise ValueError("cv must be an integer of at least 2.")
+    strata = 2 * codes + y
+    if np.bincount(strata, minlength=2 * n_groups).min() < cv:
+        raise ValueError("Each group needs at least cv examples of both 0 and 1.")
+    return strata
+
+
+def _rows(X, indices):
+    return X.iloc[indices] if isinstance(X, pd.DataFrame) else X[indices]
+
+
 def _check_group_propensity(propensity, n, groups):
     """Require support for every contrast on every row."""
     probabilities, columns = _assignment_probabilities(propensity, n)
@@ -61,6 +75,14 @@ def _check_group_propensity(propensity, n, groups):
     if (probabilities <= 0).any():
         raise ValueError("Each group needs positive propensity on every row.")
     return probabilities, columns
+
+
+def _ordered_propensity(propensity, n, groups):
+    # Reorder a common allocation just once, before broadcasting to all rows.
+    rows = 1 if isinstance(propensity, dict) else n
+    probabilities, columns = _check_group_propensity(propensity, rows, groups)
+    ordered = probabilities[:, [columns[group] for group in groups]]
+    return ordered if rows == n else np.broadcast_to(ordered, (n, len(groups)))
 
 
 def _predict_propensity(classifier, X):
@@ -130,6 +152,22 @@ def _positive_probability(estimator, X):
     if probabilities.shape != (len(X), 2):
         raise ValueError("predict_proba must return two columns and one row per sample.")
     return probabilities[:, positive[0]]
+
+
+def _predict_outcome(classifier, X):
+    probabilities = _positive_probability(classifier, X)
+    if not np.all((0 <= probabilities) & (probabilities <= 1)):
+        raise ValueError("Outcome predictions must be probabilities in [0, 1].")
+    return probabilities
+
+
+def _predict_effect(regressor, X):
+    values = regressor.predict(X)
+    _check_indices(X, values)
+    values = np.asarray(values, dtype=float)
+    if values.shape not in ((len(X),), (len(X), 1)) or not np.isfinite(values).all():
+        raise ValueError("Each effect regressor must predict one finite value per row.")
+    return values.ravel()
 
 
 class MultiTreatmentTLearner(BaseEstimator):

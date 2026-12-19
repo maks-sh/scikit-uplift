@@ -5,31 +5,10 @@ from sklearn.base import BaseEstimator, clone
 
 from ..utils._validation import _check_indices, _python_scalar
 from .multi_treatment import (
-    _check_effect_estimator, _check_group_propensity, _check_prediction_data,
-    _check_training_data, _encode_treatment, _fit_classifier, _fit_group_classifier,
-    _positive_probability, _predict_propensity, _set_feature_info,
+    _check_effect_estimator, _check_prediction_data, _check_training_data,
+    _encode_treatment, _fit_classifier, _fit_group_classifier, _ordered_propensity,
+    _predict_effect, _predict_outcome, _predict_propensity, _set_feature_info,
 )
-
-
-def _impute(classifier, X):
-    probabilities = _positive_probability(classifier, X)
-    if not np.all((0 <= probabilities) & (probabilities <= 1)):
-        raise ValueError("Outcome predictions must be probabilities in [0, 1].")
-    return probabilities
-
-
-def _predict_effect(regressor, X):
-    values = regressor.predict(X)
-    _check_indices(X, values)
-    values = np.asarray(values, dtype=float)
-    if values.shape not in ((len(X),), (len(X), 1)) or not np.isfinite(values).all():
-        raise ValueError("Each effect regressor must predict one finite value per row.")
-    return values.ravel()
-
-
-def _ordered_propensity(propensity, n, groups):
-    probabilities, columns = _check_group_propensity(propensity, n, groups)
-    return probabilities[:, [columns[group] for group in groups]]
 
 
 class MultiTreatmentXLearner(BaseEstimator):
@@ -115,8 +94,8 @@ class MultiTreatmentXLearner(BaseEstimator):
             active = _fit_group_classifier(self.outcome_estimator, X_treated, y_treated, label)
 
             # Both targets point from control to treatment. Only the observed side changes.
-            on_control = _impute(active, X_control) - y_control
-            on_treated = y_treated - _impute(baseline, X_treated)
+            on_control = _predict_outcome(active, X_control) - y_control
+            on_treated = y_treated - _predict_outcome(baseline, X_treated)
             estimators[label] = (
                 clone(self.effect_estimator).fit(X_control, on_control),
                 clone(self.effect_estimator).fit(X_treated, on_treated),
