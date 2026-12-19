@@ -51,9 +51,9 @@ rates for **everyone in each group**, including customers who received no offer.
     2. Split the audience before scoring
     ====================================
 
-    Start with the **400 customers from step 1**. Of these, 200 buy coffee
-    regularly and 200 buy it occasionally. Randomly split the regular buyers
-    evenly between A and B. Do the same for the occasional buyers.
+    Randomly split the **400 customers from step 1** into two groups of 200.
+    With large samples, the groups tend to have a similar mix of customers.
+    In this example, each group has 100 regular and 100 occasional coffee buyers.
 
     .. container:: campaign-flow ab-split
 
@@ -149,8 +149,8 @@ rates for **everyone in each group**, including customers who received no offer.
     5. Compare the full groups
     ==========================
 
-    **Why compare all customers in an A/B test?** The random split in
-    step 2 gave A and B the same mix of regular and occasional buyers.
+    **Why compare all customers in an A/B test?** We randomly assigned all
+    400 customers to A or B. Each model then chose its own recipients.
     Count each buyer once, whether or not they used a discount code.
     Divide the number of buyers in each group by 200 to get its purchase rate.
 
