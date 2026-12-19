@@ -29,6 +29,11 @@ After merge, take the full **resulting commit SHA** from the merged PR. Wait for
 the candidate's tree, repeat the wheel and HTML checks on the resulting tree before tagging.
 A merge into `master` leaves publication pending until a version tag is pushed.
 
+For a backport that will not advance `docs-release`, check the candidate's shared pages
+against the current `latest` site in each language before pushing the tag. Read the Docs
+can build the tag independently of package CI. If a canonical target is missing, keep
+that page's versioned canonical or publish the target on `latest` first.
+
 Only with explicit authorization, set `merged_sha` to that verified full SHA and `release_tag` to
 the approved `vMAJOR.MINOR.PATCH`. Run this block in the same shell. The first line selects
 HTTPS for the fetch and push. To use SSH, replace that line with
