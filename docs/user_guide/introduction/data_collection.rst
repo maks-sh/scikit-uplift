@@ -67,6 +67,10 @@ experiment and record purchases in **both the treatment and control groups**.
 
             Track coffee purchases in both groups over the same seven days.
 
+    To collect training data for its first uplift model, the store needs to
+    decide at random who gets the message. Getting stakeholders to fund
+    this experiment can be the hardest part of uplift modeling.
+
     3. Train the uplift model
     =========================
 
