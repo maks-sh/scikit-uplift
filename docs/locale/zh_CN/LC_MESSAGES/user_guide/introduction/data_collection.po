@@ -37,7 +37,7 @@ msgstr "**顾客** **随机抽样**"
 msgid "**10,000** eligible customers"
 msgstr "**10,000 人** 符合条件"
 
-#: user_guide/introduction/data_collection.rst:33
+#: user_guide/introduction/data_collection.rst:33 user_guide/introduction/data_collection.rst:54 user_guide/introduction/data_collection.rst:82
 msgid "**Selected** 2,000 customers"
 msgstr "**抽中** 2,000 人"
 
@@ -58,16 +58,12 @@ msgid "2. Decide who gets the text"
 msgstr "2. 决定给谁发短信"
 
 #: user_guide/introduction/data_collection.rst:44
-msgid "Of the 2,000 selected customers, randomly pick 1,000 to get a text about the discount (treatment). The other 1,000 get no text (control). All 2,000 get the same coffee discount."
-msgstr "从入选的 2,000 位顾客中随机选出 1,000 人，给他们发咖啡打折的短信（干预组）。另外 1,000 人不收短信（对照组）。这 2,000 人都能享受相同的咖啡折扣。"
+msgid "Now focus only on the **2,000 customers selected for the experiment in step 1**. Randomly pick 1,000 to get a text about the discount (treatment). The other 1,000 get no text (control). All 2,000 get the same discount."
+msgstr "现在只看 **第 1 步抽中参加实验的 2,000 位顾客**。从中随机选出 1,000 人，给他们发咖啡打折的短信（干预组）。另外 1,000 人不收短信（对照组）。这 2,000 人都能享受相同的折扣。"
 
 #: user_guide/introduction/data_collection.rst:50
-msgid "**Sample** **Random assignment**"
-msgstr "**样本** **随机分组**"
-
-#: user_guide/introduction/data_collection.rst:54 user_guide/introduction/data_collection.rst:82
-msgid "**2,000** customers"
-msgstr "**2,000 人** 参加实验"
+msgid "**From step 1** **Random assignment**"
+msgstr "**来自第 1 步** **随机分组**"
 
 #: user_guide/introduction/data_collection.rst:56
 msgid "**Control** 1,000 customers"
@@ -98,8 +94,8 @@ msgid "Create one row for each of the 2,000 customers, including those who did n
 msgstr "每位顾客对应一行数据，共 2,000 行，包括没有买咖啡的顾客。每行列出顾客在 **实验开始前** 的购物记录、所属组别，以及这一周内是否购买了咖啡。"
 
 #: user_guide/introduction/data_collection.rst:78
-msgid "**Sample** **Purchases within seven days**"
-msgstr "**样本** **七天内的购买情况**"
+msgid "**From step 1** **Purchases within seven days**"
+msgstr "**来自第 1 步** **七天内的购买情况**"
 
 #: user_guide/introduction/data_collection.rst:84
 msgid "**Control** No text"

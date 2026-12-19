@@ -41,17 +41,17 @@ purchases in **both the treatment and control groups**.
     2. Decide who gets the text
     ===========================
 
-    Of the 2,000 selected customers, randomly pick 1,000 to get a text
-    about the discount (treatment). The other 1,000 get no text (control).
-    All 2,000 get the same coffee discount.
+    Now focus only on the **2,000 customers selected for the experiment in step 1**.
+    Randomly pick 1,000 to get a text about the discount (treatment).
+    The other 1,000 get no text (control). All 2,000 get the same discount.
 
-    .. container:: campaign-flow
+    .. container:: campaign-flow collection-sample
 
-        **Sample** **Random assignment**
+        **From step 1** **Random assignment**
 
         .. container:: campaign-row collection-split
 
-            **2,000** customers
+            **Selected** 2,000 customers
 
             * **Control** 1,000 customers
 
@@ -73,13 +73,13 @@ purchases in **both the treatment and control groups**.
     experiment**, their assigned group and whether they bought coffee
     that week.
 
-    .. container:: campaign-flow
+    .. container:: campaign-flow collection-sample
 
-        **Sample** **Purchases within seven days**
+        **From step 1** **Purchases within seven days**
 
         .. container:: campaign-row collection-split
 
-            **2,000** customers
+            **Selected** 2,000 customers
 
             * **Control** No text
 

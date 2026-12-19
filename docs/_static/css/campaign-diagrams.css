@@ -9,7 +9,7 @@
     color: #192d45;
     text-align: center;
     break-inside: avoid;
-    background: linear-gradient(to right, #fff0ea 29.5%, transparent 29.5% 30.5%, #eef7f1 30.5%);
+    background: linear-gradient(to right, var(--source-panel, #fff0ea) 29.5%, transparent 29.5% 30.5%, #eef7f1 30.5%);
 }
 
 .rst-content .campaign-flow :is(p, ul, li) {
@@ -142,7 +142,8 @@
     box-shadow: inset 3px 0 var(--ink);
 }
 
-.campaign-flow .campaign-row li > p {
+.campaign-flow .campaign-row li > p,
+.collection-sample .collection-split > p {
     display: grid;
     font-size: .9rem;
 }
@@ -242,6 +243,38 @@
 
 .rst-content .campaign-flow .collection-split li > p {
     margin: 0;
+    text-wrap: balance;
+}
+
+/* The selected sample moves from the top branch to the left column. */
+.collection-draw,
+.collection-sample {
+    --sample-ink: #227246;
+    --sample-tint: #d9f3e1;
+}
+
+.collection-draw .collection-split li {
+    grid-template-columns: 26fr 35fr;
+}
+
+.collection-draw .collection-split li:first-child {
+    --ink: var(--sample-ink);
+    --tint: var(--sample-tint);
+}
+
+.collection-draw .collection-split li:first-child > p:first-child,
+.collection-sample .collection-split > p:first-child {
+    min-height: 3.9rem;
+    background: var(--sample-ink);
+    color: white;
+    font-weight: normal;
+}
+
+.collection-sample {
+    --source-panel: var(--sample-tint);
+}
+
+.collection-sample > p:first-child strong {
     text-wrap: balance;
 }
 
