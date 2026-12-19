@@ -18,5 +18,5 @@
   "uplift-model-shap-values": "Explain a customer’s predicted uplift with SHAP, compare treatment and control contributions, and inspect feature importance across four models.",
   "uplift-model-shap-values-ru": "Объясните прогноз uplift с SHAP: вклады признаков для одного клиента, прогнозы treatment и control и важность признаков четырёх моделей.",
   "synthetic-uplift-classification": "Generate a randomized binary experiment with known treatment effects, compare observed response rates, and evaluate a two-model uplift ranking.",
-  "multi-treatment-uplift": "Estimate uplift for two Hillstrom emails with S- and T-learners. Compare policies with IPS and DR, then choose whom to email with a limited budget."
+  "multi-treatment-uplift": "Estimate uplift for two Hillstrom emails with S-, T-, DR- and X-learners. Compare policies with IPS and DR, then choose whom to email on a budget."
 }
