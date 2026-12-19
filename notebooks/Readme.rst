@@ -26,7 +26,7 @@ Basic
 
 * `Estimate uplift for two emails with one control <multi_treatment_hillstrom.ipynb>`__ ·
   `简体中文 <multi_treatment_hillstrom_ZH.ipynb>`__.
-  Estimate uplift with S-, T-, DR- and X-learners and compare email policies on Hillstrom.
+  Estimate uplift with S-, T-, DR-, X- and R-learners and compare email policies on Hillstrom.
 
 Model interpretation
 --------------------

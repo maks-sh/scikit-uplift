@@ -15,3 +15,4 @@ See :ref:`Models <models>` section of the User Guide for further details.
    ./MultiTreatmentSLearner
    ./MultiTreatmentDRLearner
    ./MultiTreatmentXLearner
+   ./MultiTreatmentRLearner

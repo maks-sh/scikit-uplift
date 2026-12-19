@@ -20,3 +20,4 @@ Models
    ./two_models
    ./dr_learner
    ./x_learner
+   ./r_learner
