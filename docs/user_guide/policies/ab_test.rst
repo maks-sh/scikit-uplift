@@ -18,251 +18,253 @@ For its next :doc:`coffee promotion <../introduction/comparison>`, the
 store can text 200 of its 400 customers. Each model chooses **100
 recipients**. Everyone can buy coffee at the same sale price.
 
-1. Start with two trained models
-================================
+.. carousel::
 
-The store has already trained and evaluated both models on past campaigns.
-Each model ranks customers by a different prediction.
+    1. Start with two trained models
+    ================================
 
-.. container:: ab-flow ab-start
+    The store has already trained and evaluated both models on past campaigns.
+    Each model ranks customers by a different prediction.
 
-    **Model** **Ranking question**
+    .. container:: campaign-flow ab-start
 
-    .. container:: ab-arm
+        **Model** **Ranking question**
 
-        Response model
+        .. container:: campaign-row
 
-        Who is most likely to buy after a text?
+            Response model
 
-    .. container:: ab-arm
+            Who is most likely to buy after a text?
 
-        Uplift model
+        .. container:: campaign-row
 
-        Whose chance of buying will increase most because of the text?
+            Uplift model
 
-    .. container:: ab-total
+            Whose chance of buying will increase most because of the text?
 
-        400 eligible customers
+        .. container:: campaign-total
 
-2. Split the audience before scoring
-====================================
+            400 eligible customers
 
-Of the 400 customers, 200 buy coffee regularly and 200 buy it occasionally.
-Randomly assign half of each set to A and the other half to B. Record
-each customer's group **before either model scores anyone**.
+    2. Split the audience before scoring
+    ====================================
 
-.. container:: ab-flow ab-split
+    Of the 400 customers, 200 buy coffee regularly and 200 buy it occasionally.
+    Randomly assign half of each set to A and the other half to B. Record
+    each customer's group **before either model scores anyone**.
 
-    **Model** **Random assignment**
+    .. container:: campaign-flow ab-split
 
-    .. container:: ab-arm
+        **Model** **Random assignment**
 
-        Response model
+        .. container:: campaign-row
 
-        **Group A** 200 customers
+            Response model
 
-        100 regular buyers and 100 occasional buyers
+            **Group A** 200 customers
 
-    .. container:: ab-arm
+            100 regular buyers and 100 occasional buyers
 
-        Uplift model
+        .. container:: campaign-row
 
-        **Group B** 200 customers
+            Uplift model
 
-        100 regular buyers and 100 occasional buyers
+            **Group B** 200 customers
 
-    .. container:: ab-total
+            100 regular buyers and 100 occasional buyers
 
-        **A · Response** 200 customers
+        .. container:: campaign-total
 
-        **B · Uplift** 200 customers
+            **A · Response** 200 customers
 
-To check the split, try predicting A or B from past purchases. If a
-classifier can reliably tell the groups apart on held-out customers,
-check the assignment code. An ROC AUC near 0.5 is consistent with a
-random split but cannot prove it.
+            **B · Uplift** 200 customers
 
-3. What if we count only recipients?
-====================================
+    To check the split, try predicting A or B from past purchases. If a
+    classifier can reliably tell the groups apart on held-out customers,
+    check the assignment code. An ROC AUC near 0.5 is consistent with a
+    random split but cannot prove it.
 
-Each model ranks its own group and selects the top 100 customers. The
-store sends all 200 texts at once, with the same offer. It tracks coffee
-purchases for a week. Let's first compare only the customers who got a text.
+    3. What if we count only recipients?
+    ====================================
 
-.. container:: ab-flow ab-recipients
+    Each model ranks its own group and selects the top 100 customers. The
+    store sends all 200 texts at once, with the same offer. It tracks coffee
+    purchases for a week. Let's first compare only the customers who got a text.
 
-    **Model** **Campaign**
+    .. container:: campaign-flow ab-recipients
 
-    .. container:: ab-arm
+        **Model** **Campaign**
 
-        Response model
+        .. container:: campaign-row
 
-        **Group A** 200 customers
+            Response model
 
-        * **No text** 100 customers
-        * **Got a text** 80 of 100 bought
+            **Group A** 200 customers
 
-    .. container:: ab-arm
+            * **No text** 100 customers
+            * **Got a text** 80 of 100 bought
 
-        Uplift model
+        .. container:: campaign-row
 
-        **Group B** 200 customers
+            Uplift model
 
-        * **No text** 100 customers
-        * **Got a text** 20 of 100 bought
+            **Group B** 200 customers
 
-    .. container:: ab-total
+            * **No text** 100 customers
+            * **Got a text** 20 of 100 bought
 
-        **A · Recipients** 80/100 = 80%
+        .. container:: campaign-total
 
-        **B · Recipients** 20/100 = 20%
+            **A · Recipients** 80/100 = 80%
 
-The purchase rate among recipients was four times as high in A as in B.
-Did the response model bring in more buyers, or did it find people who
-were already planning to buy?
+            **B · Recipients** 20/100 = 20%
 
-4. Where did the regular buyers go?
-===================================
+    The purchase rate among recipients was four times as high in A as in B.
+    Did the response model bring in more buyers, or did it find people who
+    were already planning to buy?
 
-In this example, the response model chose all 100 regular buyers in A.
-Many already had coffee on their shopping list. The uplift model chose
-the 100 occasional buyers in B, leaving the regular buyers without a text.
+    4. Where did the regular buyers go?
+    ===================================
 
-.. container:: ab-flow ab-regulars
+    In this example, the response model chose all 100 regular buyers in A.
+    Many already had coffee on their shopping list. The uplift model chose
+    the 100 occasional buyers in B, leaving the regular buyers without a text.
 
-    **Model** **Campaign**
+    .. container:: campaign-flow ab-regulars
 
-    .. container:: ab-arm
+        **Model** **Campaign**
 
-        Response model
+        .. container:: campaign-row
 
-        **Group A** 200 customers
+            Response model
 
-        * **No text** Occasional buyers
-        * **Got a text** *Regular buyers*
+            **Group A** 200 customers
 
-    .. container:: ab-arm
+            * **No text** Occasional buyers
+            * **Got a text** *Regular buyers*
 
-        Uplift model
+        .. container:: campaign-row
 
-        **Group B** 200 customers
+            Uplift model
 
-        * **No text** *Regular buyers*
-        * **Got a text** Occasional buyers
+            **Group B** 200 customers
 
-    .. container:: ab-total
+            * **No text** *Regular buyers*
+            * **Got a text** Occasional buyers
 
-        **A · Regular buyers** 80 bought after a text
+        .. container:: campaign-total
 
-        **B · Regular buyers** 79 bought without a text
+            **A · Regular buyers** 80 bought after a text
 
-In A, 80 regular buyers bought coffee after a text. In B, **79 regular
-buyers bought coffee without a text**. Counting only recipients drops
-all 79 buyers from B's result. Random assignment makes A and B comparable
-on average. The two lists of recipients can look very different.
+            **B · Regular buyers** 79 bought without a text
 
-5. Compare the full groups
-==========================
+    In A, 80 regular buyers bought coffee after a text. In B, **79 regular
+    buyers bought coffee without a text**. Counting only recipients drops
+    all 79 buyers from B's result. Random assignment makes A and B comparable
+    on average. The two lists of recipients can look very different.
 
-Include **everyone originally assigned to each model**. Add the buyers
-who got a text and the buyers who got no text. Count each buyer once,
-then divide by all 200 customers in that group.
+    5. Compare the full groups
+    ==========================
 
-.. container:: ab-flow ab-everyone
+    Include **everyone originally assigned to each model**. Add the buyers
+    who got a text and the buyers who got no text. Count each buyer once,
+    then divide by all 200 customers in that group.
 
-    **Model** **Campaign**
+    .. container:: campaign-flow ab-everyone
 
-    .. container:: ab-arm
+        **Model** **Campaign**
 
-        Response model
+        .. container:: campaign-row
 
-        **Group A** 200 customers
+            Response model
 
-        * **No text** 10 of 100 bought
-        * **Got a text** 80 of 100 bought
+            **Group A** 200 customers
 
-    .. container:: ab-arm
+            * **No text** 10 of 100 bought
+            * **Got a text** 80 of 100 bought
 
-        Uplift model
+        .. container:: campaign-row
 
-        **Group B** 200 customers
+            Uplift model
 
-        * **No text** 79 of 100 bought
-        * **Got a text** 20 of 100 bought
+            **Group B** 200 customers
 
-    .. container:: ab-total
+            * **No text** 79 of 100 bought
+            * **Got a text** 20 of 100 bought
 
-        **A · All customers** 90/200 = 45%
+        .. container:: campaign-total
 
-        **B · All customers** 99/200 = 49.5%
+            **A · All customers** 90/200 = 45%
 
-The response group had 80 + 10 = 90 buyers. The uplift group had
-20 + 79 = 99. With 100 texts per group, **B had 9 more buyers**.
-Its purchase rate was **4.5 percentage points higher** (49.5% − 45%).
+            **B · All customers** 99/200 = 49.5%
 
-These numbers illustrate the comparison. In a real test, choose the
-outcome, measurement period and contact budget in advance. Report a
-confidence interval for the difference in purchase rates.
+    The response group had 80 + 10 = 90 buyers. The uplift group had
+    20 + 79 = 99. With 100 texts per group, **B had 9 more buyers**.
+    Its purchase rate was **4.5 percentage points higher** (49.5% − 45%).
 
-.. _other-targeting-rules:
+    These numbers illustrate the comparison. In a real test, choose the
+    outcome, measurement period and contact budget in advance. Report a
+    confidence interval for the difference in purchase rates.
 
-6. Uplift vs. random targeting
-==============================
+    .. _other-targeting-rules:
 
-In a separate test, randomly split 400 customers into two groups of 200.
-In A, choose 100 people at random. In B, let the uplift model choose
-100. Compare purchase rates for all 200 customers in each group.
+    6. Uplift vs. random targeting
+    ==============================
 
-.. container:: ab-flow ab-random
+    In a separate test, randomly split 400 customers into two groups of 200.
+    In A, choose 100 people at random. In B, let the uplift model choose
+    100. Compare purchase rates for all 200 customers in each group.
 
-    **Selection rule** **Campaign**
+    .. container:: campaign-flow ab-random
 
-    .. container:: ab-arm
+        **Selection rule** **Campaign**
 
-        Random draw
+        .. container:: campaign-row
 
-        **Group A** 200 customers
+            Random draw
 
-        * **No text** 100 customers
-        * **Got a text** 100 customers
+            **Group A** 200 customers
 
-    .. container:: ab-arm
+            * **No text** 100 customers
+            * **Got a text** 100 customers
 
-        Uplift model
+        .. container:: campaign-row
 
-        **Group B** 200 customers
+            Uplift model
 
-        * **No text** 100 customers
-        * **Got a text** 100 customers
+            **Group B** 200 customers
 
-7. Two uplift models
-====================
+            * **No text** 100 customers
+            * **Got a text** 100 customers
 
-To test two uplift models, randomly assign 200 customers to each model.
-Let each model choose 100 people to receive the same offer. Compare the
-share of customers who bought coffee in each full group of 200.
+    7. Two uplift models
+    ====================
 
-.. container:: ab-flow ab-two-models
+    To test two uplift models, randomly assign 200 customers to each model.
+    Let each model choose 100 people to receive the same offer. Compare the
+    share of customers who bought coffee in each full group of 200.
 
-    **Model** **Campaign**
+    .. container:: campaign-flow ab-two-models
 
-    .. container:: ab-arm
+        **Model** **Campaign**
 
-        Uplift model 1
+        .. container:: campaign-row
 
-        **Group A** 200 customers
+            Uplift model 1
 
-        * **No text** 100 customers
-        * **Got a text** 100 customers
+            **Group A** 200 customers
 
-    .. container:: ab-arm
+            * **No text** 100 customers
+            * **Got a text** 100 customers
 
-        Uplift model 2
+        .. container:: campaign-row
 
-        **Group B** 200 customers
+            Uplift model 2
 
-        * **No text** 100 customers
-        * **Got a text** 100 customers
+            **Group B** 200 customers
+
+            * **No text** 100 customers
+            * **Got a text** 100 customers
 
 What does this A/B test measure?
 ================================

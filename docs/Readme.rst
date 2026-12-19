@@ -25,6 +25,40 @@ For an English/Russian pair, give the Russian page the same filename with
 ``-ru`` before the extension. Sphinx sets each page's language and uses the
 configured public base URL to link both versions with ``hreflang``.
 
+Step-by-step examples
+---------------------
+
+Use ``carousel`` with at least two indented sections. Each heading starts a
+step. Sphinx keeps the heading links, text and translations. The browser
+generates the controls from the headings. For example, a short walkthrough
+can use ordinary reStructuredText.
+
+.. code-block:: rst
+
+    .. carousel::
+        :local:
+
+        Draw a sample
+        =============
+
+        Pick 2,000 customers at random.
+
+        Assign the groups
+        =================
+
+        Randomly assign 1,000 customers to each group.
+
+        * Send a text to the treatment group.
+        * Send no text to the control group.
+
+Use ``:local:`` for an example inside a page, as in
+`Data collection <user_guide/introduction/data_collection.rst>`_. Omit it
+to list each step in the chapter's table of contents, as in
+`the A/B test <user_guide/policies/ab_test.rst>`_. Each carousel is independent.
+You can include images, tables and equations in a step. A short opening
+paragraph helps keep diagrams aligned as the reader moves between steps.
+Check the numbered links and **Show all steps** in the HTML preview.
+
 Simplified Chinese
 ------------------
 
