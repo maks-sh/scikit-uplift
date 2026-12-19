@@ -40,21 +40,27 @@
     grid-column: 2 / -1;
 }
 
-.campaign-row {
+.campaign-row,
+.collection-next li li:first-child {
     --ink: var(--blue);
     --tint: #ddf1ff;
+}
+
+.campaign-row {
     min-height: 9.25rem;
 }
 
 .campaign-row + .campaign-row,
-.collection-split li + li {
+.collection-split li + li,
+.collection-eligibility li:last-child {
     --ink: var(--purple);
     --tint: #ece5fe;
 }
 
 .campaign-row > p,
 .campaign-row li,
-.collection-split li > p {
+.collection-split > ul > li > p,
+.collection-status p {
     display: grid;
     align-content: center;
     position: relative;
@@ -71,7 +77,7 @@
 }
 
 .campaign-row > p:nth-child(2),
-.collection-split li > p:first-child {
+.collection-split > ul > li > p:first-child {
     min-height: 3.9rem;
     color: var(--ink);
     background: white;
@@ -86,6 +92,8 @@
 .campaign-row li::before,
 .collection-split li > p + p::before,
 .collection-split li > p + p::after,
+.collection-status p::before,
+.collection-status p::after,
 .collection-training p + p::before,
 .collection-training p + p::after {
     content: "";
@@ -97,6 +105,7 @@
 
 .campaign-row > p:nth-child(2)::before,
 .collection-split li > p + p::before,
+.collection-status p::before,
 .collection-training p + p::before,
 .campaign-row ul::before {
     width: var(--connector);
@@ -106,6 +115,7 @@
 
 .campaign-row > p:nth-child(2)::after,
 .collection-split li > p + p::after,
+.collection-status p::after,
 .collection-training p + p::after,
 .campaign-row li::before {
     border-block: .3rem solid transparent;
@@ -227,12 +237,12 @@
 
 /* One pool branches into two groups. Keep the groups in the same positions
    when their assignments give way to observed outcomes. */
-.collection-split ul {
+.collection-split > ul {
     grid-column: 2 / -1;
     min-height: 13rem;
 }
 
-.collection-split li {
+.collection-split > ul > li {
     grid-template-columns: 28fr 33fr;
     column-gap: var(--connector);
     align-items: center;
@@ -278,7 +288,8 @@
     text-wrap: balance;
 }
 
-.collection-draw .collection-split li + li {
+.collection-draw .collection-split li + li,
+.collection-eligibility li:first-child {
     --ink: #546370;
     --tint: #edf1f6;
 }
@@ -298,10 +309,88 @@
     border-radius: .35rem;
 }
 
+/* The two groups that received no message merge into the next audience. */
+.collection-eligibility,
+.collection-next {
+    --eligible: #006b67;
+}
+
+.collection-eligibility ul,
+.collection-status {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    gap: .5rem;
+    align-self: stretch;
+}
+
+.collection-eligibility ul::before {
+    width: var(--connector);
+    right: 100%;
+}
+
+.collection-eligibility ul::after {
+    height: calc((100% + .5rem) * 2 / 3 + 2px);
+}
+
+.collection-eligibility li:first-child::after {
+    content: "";
+    position: absolute;
+    left: 100%;
+    top: calc(50% - 1px);
+    box-sizing: border-box;
+    width: calc(var(--connector) / 2);
+    height: calc(100% + .5rem + 2px);
+    border: 2px solid var(--arrow);
+    border-left: none;
+    border-radius: 0 .4rem .4rem 0;
+}
+
+.collection-status p:first-child,
+.collection-next .campaign-row > p:first-child {
+    background: var(--eligible);
+    color: white;
+    font-weight: normal;
+    min-height: 3.9rem;
+}
+
+.collection-status p:first-child {
+    grid-row: span 2;
+    align-self: center;
+}
+
+.collection-status p:first-child::before {
+    width: calc(var(--connector) / 2);
+}
+
+.collection-status p:last-child {
+    background: #edf1f6;
+    box-shadow: inset 3px 0 #546370;
+}
+
+.collection-next {
+    --source-panel: #dbf3ee;
+}
+
+/* Keep blue and purple for the control and treatment groups in both samples. */
+.collection-next .collection-split > ul > li > p {
+    --ink: var(--eligible);
+}
+
+.collection-next .campaign-total p:nth-child(2) {
+    border-radius: 0;
+}
+
+.collection-next .campaign-total p:last-child {
+    background: #edf1f6;
+    color: #192d45;
+}
+
 @container (max-width: 530px) {
     .campaign-row > p,
     .campaign-row:not(.collection-split) li,
-    .collection-split li > p {
+    .collection-split > ul > li > p,
+    .collection-split li li,
+    .collection-status p {
         padding: .35rem .18rem;
     }
 

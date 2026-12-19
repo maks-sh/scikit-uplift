@@ -105,47 +105,79 @@ experiment and record purchases in **both the treatment and control groups**.
     model on individual customer records to estimate how the effect
     varies with shopping history.
 
-    4. Run the next campaign
-    ========================
+    .. _run-the-next-campaign:
 
-    Draw a new random sample of 2,000 from 10,000 eligible customers.
-    Score the remaining 8,000 with the uplift model and select the
-    2,000 with the highest predicted uplift.
+    4. Prepare the next campaign
+    ============================
+
+    After the seven-day experiment, the store reviews its original list of
+    10,000 customers. Under the store's **cooldown** rule, anyone who
+    received the last message skips the next campaign.
+
+    .. container:: campaign-flow collection-eligibility
+
+        **From step 1** **Who can receive the next message?**
+
+        .. container:: campaign-row
+
+            **10,000** customers
+
+            * **8,000** Outside the experiment
+            * **1,000** Control
+            * **1,000** Treatment
+
+            .. container:: collection-status
+
+                **9,000 eligible** 8,000 + 1,000
+
+                **1,000 on cooldown** Skip this campaign
+
+    The 1,000 customers in the control group had the same discount but
+    received no message. They can join the 8,000 who were outside the
+    experiment. That leaves **9,000 eligible customers**.
+
+    5. Apply the uplift model
+    =========================
+
+    Draw a new random sample of 1,000 from the **9,000 eligible customers
+    in step 4**. Score the other 8,000 and select the 2,000 with the highest
+    predicted uplift. In each sample, randomly choose half to get a message.
 
     .. container:: campaign-flow collection-next
 
-        **Selection** **Random assignment within each sample**
+        **From step 4** **Random assignment within each sample**
 
-        .. container:: campaign-row
+        .. container:: campaign-row collection-split
 
-            Random draw
+            **9,000 eligible** customers
 
-            **Random sample** 2,000 customers
+            * **1,000** Chosen at random
 
-            * **Control** 1,000 get no message
-            * **Treatment** 1,000 get a message
+              * **Control** 500 get no message
+              * **Treatment** 500 get a message
 
-        .. container:: campaign-row
+            * **Top 2,000** of 8,000 scored
 
-            Uplift model
-
-            **Top scores** 2,000 customers
-
-            * **Control** 1,000 get no message
-            * **Treatment** 1,000 get a message
+              * **Control** 1,000 get no message
+              * **Treatment** 1,000 get a message
 
         .. container:: campaign-total
 
-            **Random sample** Effect across eligible customers
+            **1,500** in control
 
-            **Top scores** Effect on customers selected by the model
+            **1,500** get a message
 
-    Randomly decide who gets a message **within each sample**. Calculate
-    uplift separately for each row of the diagram by subtracting the
-    control group's purchase rate from the treatment group's rate.
+            **6,000** scored but not selected
 
-    Keep records from both samples for retraining. The random sample
-    helps you learn about customers the model might otherwise skip.
+    **Why keep a random sample?** Suppose the model gives occasional
+    coffee buyers low scores. If they never get a message, how will we
+    know whether it makes them more likely to buy? A random sample gives
+    them a chance to take part. Use data from both samples to retrain the model.
+
+    **Why still assign treatment at random?** Some customers would buy
+    coffee anyway. Random assignment makes the two groups comparable.
+    To estimate the effect of the message, subtract the control group's
+    purchase rate from the treatment group's rate **in each sample**.
 
 In every campaign, record how each customer was selected. If the offer or
 audience changes, check that the model still works before using it again.
