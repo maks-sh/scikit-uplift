@@ -492,6 +492,51 @@ def test_percentile_standard_errors_without_total():
     np.testing.assert_allclose(table["std_control"], [0, 0])
     np.testing.assert_allclose(table["std_uplift"], np.sqrt([1 / 8, 1 / 8]))
 
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("bins", [1, 2, 5, 10, 20])
+def test_percentile_total_standard_errors_do_not_depend_on_bins(strategy, bins):
+    # 10,000 treated customers respond at 12% and 10,000 control customers at 10%.
+    position = np.arange(10_000)
+    y_true = np.concatenate([position % 25 < 3, position % 10 < 1]).astype(int)
+    treatment = np.repeat([1, 0], 10_000)
+    total = uplift_by_percentile(
+        y_true, np.tile(position, 2), treatment, strategy=strategy, bins=bins, std=True, total=True,
+    ).loc["total"]
+
+    assert total["uplift"] == pytest.approx(0.02)
+    # sqrt(.12 * .88 / 10,000), sqrt(.1 * .9 / 10,000) and sqrt((.1056 + .09) / 10,000).
+    assert total["std_treatment"] == pytest.approx(0.00324962, abs=1e-8)
+    assert total["std_control"] == pytest.approx(0.003, abs=1e-8)
+    assert total["std_uplift"] == pytest.approx(0.00442267, abs=1e-8)
+
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+def test_percentile_total_standard_errors_with_unequal_groups(strategy):
+    # Each of five bands ranks 20 treated and 5 control customers. Ten treated customers
+    # respond, all in the first band, and one control customer responds in every band.
+    treatment = np.tile([1, 1, 1, 1, 0], 25)
+    y_true = np.zeros(125, dtype=int)
+    y_true[np.flatnonzero(treatment == 1)[:10]] = 1
+    y_true[np.flatnonzero(treatment == 0)[::5]] = 1
+    args = (y_true, np.arange(125, 0, -1), treatment, strategy, 5)
+    table = uplift_by_percentile(*args, std=True, total=True)
+
+    # Overall, 10 of 100 treated and 5 of 25 control customers respond.
+    total = table.loc["total"]
+    assert (total["n_treatment"], total["n_control"]) == (100, 25)
+    assert total["uplift"] == pytest.approx(-0.1)
+    assert total["std_treatment"] == pytest.approx(0.03)  # sqrt(.1 * .9 / 100)
+    assert total["std_control"] == pytest.approx(0.08)  # sqrt(.2 * .8 / 25)
+    assert total["std_uplift"] == pytest.approx(np.sqrt(0.0073))  # sqrt(.0009 + .0064)
+
+    bands = table.iloc[:-1]
+    np.testing.assert_allclose(bands["std_treatment"], np.sqrt([0.0125, 0, 0, 0, 0]))
+    np.testing.assert_allclose(bands["std_control"], np.sqrt([0.032] * 5))
+    np.testing.assert_allclose(bands["std_uplift"], np.sqrt([0.0445] + [0.032] * 4))
+    pd.testing.assert_frame_equal(uplift_by_percentile(*args, std=True, total=False), bands)
+    pd.testing.assert_frame_equal(uplift_by_percentile(*args, std=False, total=True), table.iloc[:, :5])
+
 @pytest.mark.parametrize(
     "strategy, k",
     [
