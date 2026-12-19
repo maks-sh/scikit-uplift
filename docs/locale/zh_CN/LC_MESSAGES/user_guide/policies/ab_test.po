@@ -14,269 +14,269 @@ msgid "Response vs. uplift models in an A/B test"
 msgstr "用 A/B 测试比较响应模型和增量模型"
 
 #: user_guide/policies/ab_test.rst:8
-msgid "Compare a response model with an uplift model in a 400-customer A/B test. See why counting only message recipients can reverse the result."
-msgstr "通过一次有 400 位顾客参加的 A/B 测试比较响应模型和增量模型，看看为什么只统计收到消息的顾客可能得出相反的结论。"
+msgid "Compare an uplift model with a response model in an A/B test with 400 customers and 200 discount offers. See why counting only recipients can reverse the result."
+msgstr "通过一场有 400 位顾客参加、提供 200 份折扣的 A/B 测试，比较增量模型和响应模型，看看为什么只统计收到优惠的顾客可能得出相反的结论。"
 
 #: user_guide/policies/ab_test.rst:13
-msgid "Would switching from a response model to an uplift model bring in more buyers? Randomly split the audience before scoring. Compare purchase rates for **everyone in each group**, including people who received no message."
-msgstr "从响应模型换成增量模型，能让更多顾客购买吗？先随机分组，再用模型打分。比较购买率时，要计入 **每组的所有顾客**，包括没收到消息的人。"
+msgid "Would switching from a response model to an uplift model bring in more coffee buyers? Randomly split the audience before scoring. Compare purchase rates for **everyone in each group**, including customers who received no offer."
+msgstr "从响应模型换成增量模型，能让更多顾客买咖啡吗？先随机分组，再用模型打分。比较购买率时，要计入 **每组的所有顾客**，包括没收到优惠的人。"
 
-#: user_guide/policies/ab_test.rst:17
-msgid "For its next :doc:`coffee promotion <../introduction/comparison>`, the store can send a message to 200 of its 400 customers. Each model chooses **100 recipients**. Everyone can buy coffee at the same sale price."
-msgstr "在下一次 :doc:`咖啡促销活动 <../introduction/comparison>` 中，商店只能给 400 位顾客中的 200 人发消息。两个模型 **各选出 100 人** 接收消息。所有顾客都能以相同的促销价购买咖啡。"
-
-#: user_guide/policies/ab_test.rst:24
+#: user_guide/policies/ab_test.rst:20
 msgid "1. Start with two trained models"
 msgstr "1. 从两个训练好的模型开始"
 
-#: user_guide/policies/ab_test.rst:26
-msgid "**How do you compare an uplift model with a response model in an A/B test?** Imagine we've trained both models and want to see which one gets more customers to buy coffee. Each model ranks customers by answering a different question."
-msgstr "**如何通过 A/B 测试比较增量模型和响应模型？** 假设我们已经训练好了这两个模型，想看看哪个模型能让更多顾客买咖啡。两个模型给顾客排序时，回答的问题不同。"
+#: user_guide/policies/ab_test.rst:22
+msgid "**How do you compare an uplift model with a response model in an A/B test?** Imagine we've trained both models. The store has **400 eligible customers** but can offer a coffee discount to only **200**. Each model selects **100 customers** to receive a message with a personal discount code."
+msgstr "**如何通过 A/B 测试比较增量模型和响应模型？** 假设我们已经训练好了这两个模型。商店有 **400 位符合条件的顾客**，但只能给其中 **200 人** 提供咖啡折扣。每个模型各选出 **100 人**，商店给他们发送含有个人折扣码的消息。"
 
-#: user_guide/policies/ab_test.rst:32
+#: user_guide/policies/ab_test.rst:29
 msgid "**Model** **Ranking question**"
 msgstr "**模型** **排序依据**"
 
-#: user_guide/policies/ab_test.rst:36 user_guide/policies/ab_test.rst:92 user_guide/policies/ab_test.rst:130 user_guide/policies/ab_test.rst:164
+#: user_guide/policies/ab_test.rst:33 user_guide/policies/ab_test.rst:91 user_guide/policies/ab_test.rst:129 user_guide/policies/ab_test.rst:163
 msgid "Response model"
 msgstr "响应模型"
 
-#: user_guide/policies/ab_test.rst:38
-msgid "Who is most likely to buy after receiving the message?"
-msgstr "谁收到消息后最有可能买咖啡？"
+#: user_guide/policies/ab_test.rst:35
+msgid "Who is most likely to buy coffee after receiving the offer?"
+msgstr "谁收到优惠后最有可能买咖啡？"
 
-#: user_guide/policies/ab_test.rst:42 user_guide/policies/ab_test.rst:101 user_guide/policies/ab_test.rst:139 user_guide/policies/ab_test.rst:173 user_guide/policies/ab_test.rst:219
+#: user_guide/policies/ab_test.rst:39 user_guide/policies/ab_test.rst:100 user_guide/policies/ab_test.rst:138 user_guide/policies/ab_test.rst:172 user_guide/policies/ab_test.rst:218
 msgid "Uplift model"
 msgstr "增量模型"
 
-#: user_guide/policies/ab_test.rst:44
-msgid "Whose chance of buying will increase most because of the message?"
-msgstr "发消息最能提高哪些顾客购买咖啡的概率？"
+#: user_guide/policies/ab_test.rst:41
+msgid "Whose chance of buying coffee increases most because of the offer?"
+msgstr "这份优惠最能提高哪些顾客购买咖啡的概率？"
 
-#: user_guide/policies/ab_test.rst:48 user_guide/policies/ab_test.rst:65
-msgid "**400 customers** in the test"
-msgstr "**400 位顾客** 参加测试"
+#: user_guide/policies/ab_test.rst:45 user_guide/policies/ab_test.rst:64
+msgid "**400** eligible customers"
+msgstr "**400 人** 符合条件"
 
-#: user_guide/policies/ab_test.rst:50
-msgid "**200 messages** 100 per model"
-msgstr "**200 条消息** 每个模型各 100 条"
+#: user_guide/policies/ab_test.rst:47
+msgid "**200 discount codes** 100 per model"
+msgstr "**200 个折扣码** 每个模型各 100 个"
 
-#: user_guide/policies/ab_test.rst:53
+#: user_guide/policies/ab_test.rst:49
+msgid "See :doc:`how uplift and response models rank customers <../introduction/comparison>`."
+msgstr "了解 :doc:`增量模型和响应模型如何给顾客排序 <../introduction/comparison>`。"
+
+#: user_guide/policies/ab_test.rst:52
 msgid "2. Split the audience before scoring"
 msgstr "2. 先随机分组，再打分"
 
-#: user_guide/policies/ab_test.rst:55
+#: user_guide/policies/ab_test.rst:54
 msgid "Start with the **400 customers from step 1**. Of these, 200 buy coffee regularly and 200 buy it occasionally. Randomly split the regular buyers evenly between A and B. Do the same for the occasional buyers."
 msgstr "先看 **第 1 步中的 400 位顾客**。其中 200 人是常客，另有 200 人偶尔买咖啡。先把常客随机平分到 A、B 两组，再把偶尔买咖啡的顾客也随机平分到这两组。"
 
-#: user_guide/policies/ab_test.rst:61
+#: user_guide/policies/ab_test.rst:60
 msgid "**From step 1** **Random assignment before scoring**"
 msgstr "**来自第 1 步** **打分前随机分组**"
 
-#: user_guide/policies/ab_test.rst:67 user_guide/policies/ab_test.rst:94 user_guide/policies/ab_test.rst:132 user_guide/policies/ab_test.rst:166 user_guide/policies/ab_test.rst:212 user_guide/policies/ab_test.rst:245
+#: user_guide/policies/ab_test.rst:66 user_guide/policies/ab_test.rst:93 user_guide/policies/ab_test.rst:131 user_guide/policies/ab_test.rst:165 user_guide/policies/ab_test.rst:211 user_guide/policies/ab_test.rst:244
 msgid "**Group A** 200 customers"
 msgstr "**A 组** 200 人"
 
-#: user_guide/policies/ab_test.rst:69
+#: user_guide/policies/ab_test.rst:68
 msgid "**Response model** 100 regular buyers and 100 occasional buyers"
 msgstr "**响应模型** 100 位常客和 100 位偶尔买咖啡的顾客"
 
-#: user_guide/policies/ab_test.rst:71 user_guide/policies/ab_test.rst:103 user_guide/policies/ab_test.rst:141 user_guide/policies/ab_test.rst:175 user_guide/policies/ab_test.rst:221 user_guide/policies/ab_test.rst:254
+#: user_guide/policies/ab_test.rst:70 user_guide/policies/ab_test.rst:102 user_guide/policies/ab_test.rst:140 user_guide/policies/ab_test.rst:174 user_guide/policies/ab_test.rst:220 user_guide/policies/ab_test.rst:253
 msgid "**Group B** 200 customers"
 msgstr "**B 组** 200 人"
 
-#: user_guide/policies/ab_test.rst:73
+#: user_guide/policies/ab_test.rst:72
 msgid "**Uplift model** 100 regular buyers and 100 occasional buyers"
 msgstr "**增量模型** 100 位常客和 100 位偶尔买咖啡的顾客"
 
-#: user_guide/policies/ab_test.rst:75
+#: user_guide/policies/ab_test.rst:74
 msgid "**What does the random split decide?** It determines which model ranks each customer. Record each customer's group now. Each model will then choose who gets a message within its own group."
 msgstr "**随机分组决定了什么？** 它决定用哪个模型给每位顾客排序。先记录每位顾客的分组，再由两个模型分别从各自的组里选出接收消息的人。"
 
-#: user_guide/policies/ab_test.rst:80
+#: user_guide/policies/ab_test.rst:79
 msgid "3. What if we count only recipients?"
 msgstr "3. 只看收到消息的人会怎样？"
 
-#: user_guide/policies/ab_test.rst:82
-msgid "Each model ranks its 200 customers. The store sends the same message to the top 100 in each group. We track purchases by all 400 customers for a week. First, look only at the **100 recipients per group**."
-msgstr "每个模型给自己组内的 200 位顾客排序。商店给每组排名前 100 的顾客发送相同的消息，并记录全部 400 位顾客一周内购买咖啡的情况。先只看 **每组收到消息的 100 人**。"
+#: user_guide/policies/ab_test.rst:81
+msgid "Each model ranks its 200 customers. The store offers the same discount to the top 100 in each group. We track coffee purchases by all 400 customers for a week. First, look only at the **100 recipients per group**."
+msgstr "每个模型给自己组内的 200 位顾客排序。商店向每组排名前 100 的顾客提供相同的折扣。我们记录全部 400 位顾客一周内购买咖啡的情况。先只看 **每组收到消息的 100 人**。"
 
-#: user_guide/policies/ab_test.rst:88
+#: user_guide/policies/ab_test.rst:87
 msgid "**Model** **Recipients only**"
 msgstr "**模型** **仅统计收到消息的顾客**"
 
-#: user_guide/policies/ab_test.rst:96 user_guide/policies/ab_test.rst:105
+#: user_guide/policies/ab_test.rst:95 user_guide/policies/ab_test.rst:104
 msgid "**No message** 100 left out of this count"
 msgstr "**没收到消息** 这 100 人暂不计入"
 
-#: user_guide/policies/ab_test.rst:97 user_guide/policies/ab_test.rst:169
+#: user_guide/policies/ab_test.rst:96 user_guide/policies/ab_test.rst:168
 msgid "**Received a message** 80 of 100 bought"
 msgstr "**收到消息** 100 人中有 80 人购买"
 
-#: user_guide/policies/ab_test.rst:106 user_guide/policies/ab_test.rst:178
+#: user_guide/policies/ab_test.rst:105 user_guide/policies/ab_test.rst:177
 msgid "**Received a message** 20 of 100 bought"
 msgstr "**收到消息** 100 人中有 20 人购买"
 
-#: user_guide/policies/ab_test.rst:110
+#: user_guide/policies/ab_test.rst:109
 msgid "**A · Recipients** 80/100 = 80%"
 msgstr "**A 组 · 收到消息** 80/100 = 80%"
 
-#: user_guide/policies/ab_test.rst:112
+#: user_guide/policies/ab_test.rst:111
 msgid "**B · Recipients** 20/100 = 20%"
 msgstr "**B 组 · 收到消息** 20/100 = 20%"
 
-#: user_guide/policies/ab_test.rst:114
+#: user_guide/policies/ab_test.rst:113
 msgid "Among recipients, A looks better than B (80% vs. 20%). But the models chose different kinds of customers. **Who did we leave out?**"
 msgstr "只看收到消息的顾客，A 组的购买率是 80%，B 组是 20%，看起来 A 组表现更好。但两个模型选中的是不同类型的顾客。**我们漏掉了谁？**"
 
-#: user_guide/policies/ab_test.rst:118
+#: user_guide/policies/ab_test.rst:117
 msgid "4. Where did the regular buyers go?"
 msgstr "4. 两组的常客分别在哪里？"
 
-#: user_guide/policies/ab_test.rst:120
+#: user_guide/policies/ab_test.rst:119
 msgid "Look at the **same 400 customers**. In this example, the response model chose all 100 regular buyers in A. The uplift model chose all 100 occasional buyers in B. Now look at who bought coffee without a message."
 msgstr "再看 **同一批 400 位顾客**。在这个例子中，响应模型选中了 A 组全部 100 位常客，增量模型选中了 B 组全部 100 位偶尔买咖啡的顾客。现在看看哪些顾客没收到消息也买了咖啡。"
 
-#: user_guide/policies/ab_test.rst:126
+#: user_guide/policies/ab_test.rst:125
 msgid "**Model** **Who bought coffee?**"
 msgstr "**模型** **谁买了咖啡？**"
 
-#: user_guide/policies/ab_test.rst:134
+#: user_guide/policies/ab_test.rst:133
 msgid "**No message** Occasional buyers **10 of 100 bought**"
 msgstr "**没收到消息** 偶尔买咖啡的顾客 **100 人中有 10 人购买**"
 
-#: user_guide/policies/ab_test.rst:135
+#: user_guide/policies/ab_test.rst:134
 msgid "**Received a message** *Regular buyers* **80 of 100 bought**"
 msgstr "**收到消息** *常客* **100 人中有 80 人购买**"
 
-#: user_guide/policies/ab_test.rst:143
+#: user_guide/policies/ab_test.rst:142
 msgid "**No message** *Regular buyers* **79 of 100 bought**"
 msgstr "**没收到消息** *常客* **100 人中有 79 人购买**"
 
-#: user_guide/policies/ab_test.rst:144
+#: user_guide/policies/ab_test.rst:143
 msgid "**Received a message** Occasional buyers **20 of 100 bought**"
 msgstr "**收到消息** 偶尔买咖啡的顾客 **100 人中有 20 人购买**"
 
-#: user_guide/policies/ab_test.rst:146
-msgid "Step 3 compared regular buyers in A with occasional buyers in B. It missed **10 buyers in A** and **79 buyers in B** who bought coffee without a message. They had the same discount as the recipients."
-msgstr "第 3 步比较的是 A 组的常客和 B 组偶尔买咖啡的顾客。这样就漏掉了 **A 组的 10 位买家** 和 **B 组的 79 位买家**。他们没收到消息也买了咖啡，享受的折扣和收到消息的人一样。"
+#: user_guide/policies/ab_test.rst:145
+msgid "Step 3 compared regular buyers in A with occasional buyers in B. It missed **10 buyers in A** and **79 buyers in B** who bought coffee at the regular price without a discount code."
+msgstr "第 3 步比较的是 A 组的常客和 B 组偶尔买咖啡的顾客。这样就漏掉了 **A 组的 10 位买家** 和 **B 组的 79 位买家**。他们没收到折扣码，也按原价买了咖啡。"
 
-#: user_guide/policies/ab_test.rst:151
+#: user_guide/policies/ab_test.rst:150
 msgid "5. Compare the full groups"
 msgstr "5. 比较两组的全体顾客"
 
-#: user_guide/policies/ab_test.rst:153
-msgid "**Why compare all customers in an A/B test?** The random split in step 2 gave A and B the same mix of regular and occasional buyers. In each group, count each buyer once, including those who received no message. Divide by 200 to get the purchase rate."
-msgstr "**为什么在 A/B 测试中要计入所有顾客？** 第 2 步随机分组后，A、B 两组中常客和偶尔买咖啡的顾客所占的比例相同。统计每组的买家人数时，也要算上没收到消息的买家，每人只计一次。用买家人数除以 200，就得到该组的购买率。"
+#: user_guide/policies/ab_test.rst:152
+msgid "**Why compare all customers in an A/B test?** The random split in step 2 gave A and B the same mix of regular and occasional buyers. Count each buyer once, whether or not they used a discount code. Divide the number of buyers in each group by 200 to get its purchase rate."
+msgstr "**为什么在 A/B 测试中要计入所有顾客？** 第 2 步随机分组后，A、B 两组中常客和偶尔买咖啡的顾客所占的比例相同。无论是否使用折扣码，每位买家只计一次。用每组的买家人数除以 200，就得到该组的购买率。"
 
-#: user_guide/policies/ab_test.rst:160
+#: user_guide/policies/ab_test.rst:159
 msgid "**Model** **All 200 in each group**"
 msgstr "**模型** **每组全部 200 位顾客**"
 
-#: user_guide/policies/ab_test.rst:168
+#: user_guide/policies/ab_test.rst:167
 msgid "**No message** 10 of 100 bought"
 msgstr "**没收到消息** 100 人中有 10 人购买"
 
-#: user_guide/policies/ab_test.rst:177
+#: user_guide/policies/ab_test.rst:176
 msgid "**No message** 79 of 100 bought"
 msgstr "**没收到消息** 100 人中有 79 人购买"
 
-#: user_guide/policies/ab_test.rst:182
+#: user_guide/policies/ab_test.rst:181
 msgid "**A · 90 buyers** (80 + 10) / 200 = 45%"
 msgstr "**A 组 · 90 位买家** (80 + 10) / 200 = 45%"
 
-#: user_guide/policies/ab_test.rst:184
+#: user_guide/policies/ab_test.rst:183
 msgid "**B · 99 buyers** (20 + 79) / 200 = 49.5%"
 msgstr "**B 组 · 99 位买家** (20 + 79) / 200 = 49.5%"
 
-#: user_guide/policies/ab_test.rst:186
-msgid "A had the higher purchase rate among recipients. Across the full groups, **B had 9 more buyers** (99 − 90) with the same budget of 100 messages per group. B's purchase rate was **4.5 percentage points higher** (49.5% − 45%)."
-msgstr "只看收到消息的顾客，A 组的购买率更高。两组各发了 100 条消息，计入所有顾客后，**B 组多了 9 位买家** （99 − 90），购买率 **高出 4.5 个百分点** （49.5% − 45%）。"
+#: user_guide/policies/ab_test.rst:185
+msgid "A had the higher purchase rate among recipients. With 100 discount offers per group, **B had 9 more buyers overall** (99 − 90). B's purchase rate was **4.5 percentage points higher** (49.5% − 45%)."
+msgstr "只看收到消息的顾客，A 组的购买率更高。两组各发了 100 个折扣码，计入所有顾客后，**B 组多了 9 位买家** （99 − 90）。B 组的购买率 **高出 4.5 个百分点** （49.5% − 45%）。"
 
-#: user_guide/policies/ab_test.rst:191
-msgid "This difference could be due to chance. In a real test, choose the outcome, measurement period and message budget in advance. Report a confidence interval for the difference in purchase rates."
-msgstr "这一差异可能源于随机波动。在实际测试中，要事先确定衡量指标、观察期和消息发送预算，并报告两组购买率之差的置信区间。"
+#: user_guide/policies/ab_test.rst:189
+msgid "This difference could be due to chance. In a real test, choose the outcome, measurement period and number of offers in advance. Report a confidence interval for the difference in purchase rates between the two groups."
+msgstr "这一差异可能源于随机波动。在实际测试中，要事先确定衡量指标、观察期和发放优惠的数量，并报告两组购买率之差的置信区间。"
 
-#: user_guide/policies/ab_test.rst:198
+#: user_guide/policies/ab_test.rst:197
 msgid "6. Uplift vs. random targeting"
 msgstr "6. 增量模型与随机选择"
 
-#: user_guide/policies/ab_test.rst:200
+#: user_guide/policies/ab_test.rst:199
 msgid "**Does the uplift model beat random targeting?** In a separate A/B test, randomly split 400 customers into two groups of 200. This time, choose 100 recipients in A at random. In B, use the uplift model."
 msgstr "**增量模型比随机选择效果好吗？** 在另一次 A/B 测试中，把 400 位顾客随机分成两组，每组 200 人。这次在 A 组随机选出 100 人接收消息，在 B 组用增量模型选择接收消息的人。"
 
-#: user_guide/policies/ab_test.rst:206
+#: user_guide/policies/ab_test.rst:205
 msgid "**Selection rule** **Who gets a message?**"
 msgstr "**选择方式** **谁会收到消息？**"
 
-#: user_guide/policies/ab_test.rst:210
+#: user_guide/policies/ab_test.rst:209
 msgid "Random draw"
 msgstr "随机抽取"
 
-#: user_guide/policies/ab_test.rst:214 user_guide/policies/ab_test.rst:223 user_guide/policies/ab_test.rst:247 user_guide/policies/ab_test.rst:256
+#: user_guide/policies/ab_test.rst:213 user_guide/policies/ab_test.rst:222 user_guide/policies/ab_test.rst:246 user_guide/policies/ab_test.rst:255
 msgid "**No message** 100 customers"
 msgstr "**没收到消息** 100 人"
 
-#: user_guide/policies/ab_test.rst:215
+#: user_guide/policies/ab_test.rst:214
 msgid "**Get a message** 100 chosen at random"
 msgstr "**收到消息** 随机选出的 100 人"
 
-#: user_guide/policies/ab_test.rst:224
+#: user_guide/policies/ab_test.rst:223
 msgid "**Get a message** Top 100 by uplift"
 msgstr "**收到消息** 预测增量最高的 100 人"
 
-#: user_guide/policies/ab_test.rst:226
-msgid "**Why use random targeting as a baseline?** It shows how many people buy when the store sends 100 messages without using a model. Compare the purchase rates for all 200 customers in each group over the same week."
-msgstr "**为什么用随机选择作为比较基准？** 这样就能知道商店不用模型、随机发送 100 条消息时会有多少人买咖啡。比较同一周内两组的购买率时，每组都要计入全部 200 位顾客。"
+#: user_guide/policies/ab_test.rst:225
+msgid "**Why use random targeting as a baseline?** It shows how many people buy when the store sends 100 discount codes without using a model. Compare the purchase rates for all 200 customers in each group over the same week."
+msgstr "**为什么用随机选择作为比较基准？** 这样就能知道商店不用模型、随机发送 100 个折扣码时会有多少人买咖啡。比较同一周内两组的购买率时，每组都要计入全部 200 位顾客。"
 
-#: user_guide/policies/ab_test.rst:231
+#: user_guide/policies/ab_test.rst:230
 msgid "7. Two uplift models"
 msgstr "7. 比较两个增量模型"
 
-#: user_guide/policies/ab_test.rst:233
-msgid "**How do you A/B test two uplift models?** In another test, randomly split 400 customers into two groups of 200. Each model ranks only its own group. Send the same message to the top 100 customers in each group."
-msgstr "**如何通过 A/B 测试比较两个增量模型？** 在另一次测试中，把 400 位顾客随机分成两组，每组 200 人。每个模型只给自己组内的顾客排序。给每组排名前 100 的顾客发送相同的消息。"
+#: user_guide/policies/ab_test.rst:232
+msgid "**How do you A/B test two uplift models?** In another test, randomly split 400 customers into two groups of 200. Each model ranks only its own group. Offer the same discount to the top 100 customers in each group."
+msgstr "**如何通过 A/B 测试比较两个增量模型？** 在另一次测试中，把 400 位顾客随机分成两组，每组 200 人。每个模型只给自己组内的顾客排序。给每组排名前 100 的顾客提供相同的折扣。"
 
-#: user_guide/policies/ab_test.rst:239
+#: user_guide/policies/ab_test.rst:238
 msgid "**Model** **Who gets a message?**"
 msgstr "**模型** **谁会收到消息？**"
 
-#: user_guide/policies/ab_test.rst:243
+#: user_guide/policies/ab_test.rst:242
 msgid "Uplift model 1"
 msgstr "增量模型 1"
 
-#: user_guide/policies/ab_test.rst:248
+#: user_guide/policies/ab_test.rst:247
 msgid "**Get a message** Model 1's top 100"
 msgstr "**收到消息** 模型 1 排名前 100 的顾客"
 
-#: user_guide/policies/ab_test.rst:252
+#: user_guide/policies/ab_test.rst:251
 msgid "Uplift model 2"
 msgstr "增量模型 2"
 
-#: user_guide/policies/ab_test.rst:257
+#: user_guide/policies/ab_test.rst:256
 msgid "**Get a message** Model 2's top 100"
 msgstr "**收到消息** 模型 2 排名前 100 的顾客"
 
-#: user_guide/policies/ab_test.rst:259
+#: user_guide/policies/ab_test.rst:258
 msgid "**Which model brings in more buyers?** Use the same calculation as in step 5. For each model, divide the number of customers who bought coffee that week by 200, even though only 100 received a message."
 msgstr "**哪个模型能带来更多买家？** 按第 5 步的方法计算购买率。每组虽然只有 100 人收到消息，仍要用该组这一周购买咖啡的人数除以 200。"
 
-#: user_guide/policies/ab_test.rst:264
+#: user_guide/policies/ab_test.rst:263
 msgid "What does this A/B test measure?"
 msgstr "这次 A/B 测试衡量的是什么？"
 
-#: user_guide/policies/ab_test.rst:266
-msgid "In each test, the store randomly assigns customers to a **targeting rule**. Each rule selects 100 people to receive a message. To estimate the effect of switching rules, compare purchase rates for **all 200 customers in each group**, including those who received no message."
-msgstr "在每次测试中，商店先随机决定每位顾客适用哪一种 **顾客选择规则**。每种规则选出 100 人接收消息。要估计更换规则的效果，就要比较 **每组全部 200 位顾客** 的购买率，包括没收到消息的人。"
+#: user_guide/policies/ab_test.rst:265
+msgid "In each test, the store randomly assigns customers to a **targeting rule**. Each rule selects 100 people to receive a discount code. To estimate the effect of switching rules, compare purchase rates for **all 200 customers in each group**, including those who received no message."
+msgstr "在每次测试中，商店先随机决定每位顾客适用哪一种 **顾客选择规则**。每种规则选出 100 人接收折扣码。要估计更换规则的效果，就要比较 **每组全部 200 位顾客** 的购买率，包括没收到消息的人。"
 
-#: user_guide/policies/ab_test.rst:271
-msgid "To measure the effect of sending a message, set aside a separate :doc:`randomized control group <../introduction/data_collection>` that receives no message. A model skips customers based on their scores. Those customers cannot serve as a randomized control group."
-msgstr "要衡量发消息的效果，需要另外留出一个不接收消息的 :doc:`随机对照组 <../introduction/data_collection>`。模型根据得分决定跳过哪些顾客，因此不能把这些顾客当作随机对照组。"
+#: user_guide/policies/ab_test.rst:270
+msgid "To measure the effect of sending a discount offer, set aside a separate :doc:`randomized control group <../introduction/data_collection>` that receives no offer. A model skips customers based on their scores. Those customers cannot serve as a randomized control group."
+msgstr "要衡量发送优惠的效果，需要另外留出一个不接收优惠的 :doc:`随机对照组 <../introduction/data_collection>`。模型根据得分决定跳过哪些顾客，因此不能把这些顾客当作随机对照组。"
 
-#: user_guide/policies/ab_test.rst:277
+#: user_guide/policies/ab_test.rst:276
 msgid "**How can you check the random split?** Try predicting A or B from past purchases. If a classifier can reliably tell the groups apart on held-out customers, check the assignment code. An ROC AUC near 0.5 is consistent with a random split but cannot prove it."
 msgstr "**如何检查随机分组是否有问题？** 试着用过去的购买记录预测顾客属于 A 组还是 B 组。如果分类器在未参与训练的顾客上也能稳定地区分两组，就要检查分组代码。ROC AUC 接近 0.5 符合随机分组的预期，但不能证明分组确实是随机的。"
 
-#: user_guide/policies/ab_test.rst:282
+#: user_guide/policies/ab_test.rst:281
 msgid "In the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`, the experiment randomly assigned customers to two groups. One group received a message and the other did not. There, :func:`.uplift_at_k` estimates the effect of the message among the customers the model ranked highest."
 msgstr "在 :doc:`RetailHero 教程 </tutorials/retailhero-uplift-models>` 的实验中，顾客被随机分成两组。一组收到消息，另一组没有收到。教程用 :func:`.uplift_at_k` 估计这条消息对模型排名靠前的顾客的影响。"

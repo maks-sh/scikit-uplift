@@ -7,16 +7,12 @@ Response vs. uplift models in an A/B test
 
 .. meta::
     :description:
-        Compare a response model with an uplift model in a 400-customer A/B test.
-        See why counting only message recipients can reverse the result.
+        Compare an uplift model with a response model in an A/B test with 400 customers
+        and 200 discount offers. See why counting only recipients can reverse the result.
 
 Would switching from a response model to an uplift model bring in more
-buyers? Randomly split the audience before scoring. Compare purchase
-rates for **everyone in each group**, including people who received no message.
-
-For its next :doc:`coffee promotion <../introduction/comparison>`, the
-store can send a message to 200 of its 400 customers. Each model chooses
-**100 recipients**. Everyone can buy coffee at the same sale price.
+coffee buyers? Randomly split the audience before scoring. Compare purchase
+rates for **everyone in each group**, including customers who received no offer.
 
 .. carousel::
 
@@ -24,8 +20,9 @@ store can send a message to 200 of its 400 customers. Each model chooses
     ================================
 
     **How do you compare an uplift model with a response model in an A/B test?**
-    Imagine we've trained both models and want to see which one gets more customers
-    to buy coffee. Each model ranks customers by answering a different question.
+    Imagine we've trained both models. The store has **400 eligible customers**
+    but can offer a coffee discount to only **200**. Each model selects
+    **100 customers** to receive a message with a personal discount code.
 
     .. container:: campaign-flow ab-start
 
@@ -35,19 +32,21 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
             Response model
 
-            Who is most likely to buy after receiving the message?
+            Who is most likely to buy coffee after receiving the offer?
 
         .. container:: campaign-row
 
             Uplift model
 
-            Whose chance of buying will increase most because of the message?
+            Whose chance of buying coffee increases most because of the offer?
 
         .. container:: campaign-total
 
-            **400 customers** in the test
+            **400** eligible customers
 
-            **200 messages** 100 per model
+            **200 discount codes** 100 per model
+
+    See :doc:`how uplift and response models rank customers <../introduction/comparison>`.
 
     2. Split the audience before scoring
     ====================================
@@ -62,7 +61,7 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
         .. container:: campaign-row collection-split
 
-            **400 customers** in the test
+            **400** eligible customers
 
             * **Group A** 200 customers
 
@@ -79,9 +78,9 @@ store can send a message to 200 of its 400 customers. Each model chooses
     3. What if we count only recipients?
     ====================================
 
-    Each model ranks its 200 customers. The store sends the same message
-    to the top 100 in each group. We track purchases by all 400 customers
-    for a week. First, look only at the **100 recipients per group**.
+    Each model ranks its 200 customers. The store offers the same discount
+    to the top 100 in each group. We track coffee purchases by all 400
+    customers for a week. First, look only at the **100 recipients per group**.
 
     .. container:: campaign-flow ab-recipients
 
@@ -145,15 +144,15 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
     Step 3 compared regular buyers in A with occasional buyers in B.
     It missed **10 buyers in A** and **79 buyers in B** who bought coffee
-    without a message. They had the same discount as the recipients.
+    at the regular price without a discount code.
 
     5. Compare the full groups
     ==========================
 
     **Why compare all customers in an A/B test?** The random split in
     step 2 gave A and B the same mix of regular and occasional buyers.
-    In each group, count each buyer once, including those who received
-    no message. Divide by 200 to get the purchase rate.
+    Count each buyer once, whether or not they used a discount code.
+    Divide the number of buyers in each group by 200 to get its purchase rate.
 
     .. container:: campaign-flow ab-everyone
 
@@ -183,14 +182,14 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
             **B · 99 buyers** (20 + 79) / 200 = 49.5%
 
-    A had the higher purchase rate among recipients. Across the full
-    groups, **B had 9 more buyers** (99 − 90) with the same budget of
-    100 messages per group. B's purchase rate was **4.5 percentage points
-    higher** (49.5% − 45%).
+    A had the higher purchase rate among recipients. With 100 discount
+    offers per group, **B had 9 more buyers overall** (99 − 90).
+    B's purchase rate was **4.5 percentage points higher** (49.5% − 45%).
 
     This difference could be due to chance. In a real test, choose
-    the outcome, measurement period and message budget in advance. Report
-    a confidence interval for the difference in purchase rates.
+    the outcome, measurement period and number of offers in advance.
+    Report a confidence interval for the difference in purchase rates
+    between the two groups.
 
     .. _other-targeting-rules:
 
@@ -224,7 +223,7 @@ store can send a message to 200 of its 400 customers. Each model chooses
             * **Get a message** Top 100 by uplift
 
     **Why use random targeting as a baseline?** It shows how many people
-    buy when the store sends 100 messages without using a model. Compare
+    buy when the store sends 100 discount codes without using a model. Compare
     the purchase rates for all 200 customers in each group over the same week.
 
     7. Two uplift models
@@ -232,7 +231,7 @@ store can send a message to 200 of its 400 customers. Each model chooses
 
     **How do you A/B test two uplift models?** In another test, randomly
     split 400 customers into two groups of 200. Each model ranks only its
-    own group. Send the same message to the top 100 customers in each group.
+    own group. Offer the same discount to the top 100 customers in each group.
 
     .. container:: campaign-flow ab-two-models
 
@@ -264,13 +263,13 @@ What does this A/B test measure?
 ================================
 
 In each test, the store randomly assigns customers to a **targeting
-rule**. Each rule selects 100 people to receive a message. To estimate
+rule**. Each rule selects 100 people to receive a discount code. To estimate
 the effect of switching rules, compare purchase rates for **all 200
 customers in each group**, including those who received no message.
 
-To measure the effect of sending a message, set aside a separate
+To measure the effect of sending a discount offer, set aside a separate
 :doc:`randomized control group <../introduction/data_collection>`
-that receives no message.
+that receives no offer.
 A model skips customers based on their scores. Those customers cannot
 serve as a randomized control group.
 
