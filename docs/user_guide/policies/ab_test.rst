@@ -23,9 +23,9 @@ store can send a message to 200 of its 400 customers. Each model chooses
     1. Start with two trained models
     ================================
 
-    Imagine we've already trained a response model and an uplift model.
-    Let's compare them in an A/B test to see which one gets more customers
-    to buy coffee. Each model ranks customers by a different prediction.
+    **How do you compare an uplift model with a response model in an A/B test?**
+    Imagine we've trained both models and want to see which one gets more customers
+    to buy coffee. Each model ranks customers by answering a different question.
 
     .. container:: campaign-flow ab-start
 
