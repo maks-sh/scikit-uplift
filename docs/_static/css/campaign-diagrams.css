@@ -36,7 +36,7 @@
     color: #475767;
 }
 
-.campaign-flow > p:first-child strong + strong,
+.campaign-flow > p:first-child strong:nth-child(2):last-child,
 .ab-start .campaign-row > p:last-child {
     grid-column: 2 / -1;
 }
@@ -52,6 +52,7 @@
 }
 
 .campaign-row + .campaign-row,
+.ab-split li + li,
 .collection-split li + li,
 .collection-eligibility li:last-child {
     --ink: var(--purple);
@@ -200,12 +201,43 @@
     color: #192d45;
 }
 
-.ab-split .collection-split li > p + p {
-    gap: .25rem;
+/* Before scoring, the only branches are the two randomly assigned groups. */
+.ab-split {
+    background: linear-gradient(to right, #dbf3ee 49.5%, transparent 49.5% 50.5%, #eef7f1 50.5%);
 }
 
-.ab-split .collection-split li > p + p strong {
-    color: var(--ink);
+.ab-split > p:first-child,
+.ab-split .campaign-row {
+    grid-template-columns: 1fr 1fr;
+}
+
+.ab-audience {
+    --ink: var(--eligible);
+}
+
+.ab-split .campaign-row :is(.ab-audience, li) {
+    padding: 0 0 .6rem;
+    background: white;
+    border-radius: .35rem;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.rst-content .ab-split .campaign-row li > p {
+    margin: 0;
+    font-size: .95rem;
+}
+
+.ab-split .campaign-row :is(.ab-audience, li) > p:first-child {
+    padding: .5rem .25rem;
+    margin-bottom: .45rem;
+    border-radius: .35rem .35rem 0 0;
+    background: var(--ink);
+    color: white;
+}
+
+.ab-split .campaign-row p + p {
+    padding: .1rem .25rem;
+    text-wrap: balance;
 }
 
 /* Keep the four purchase counts in the same positions on steps 3–5. */
@@ -363,7 +395,6 @@
 }
 
 .collection-status p:first-child,
-.ab-split .campaign-row > p:first-child,
 .collection-next .campaign-row > p:first-child {
     background: var(--eligible);
     color: white;
@@ -385,7 +416,6 @@
     box-shadow: inset 3px 0 #546370;
 }
 
-.ab-split,
 .collection-next {
     --source-panel: #dbf3ee;
 }
@@ -414,6 +444,7 @@
     }
 
     .campaign-flow .campaign-row p,
+    .rst-content .ab-split .campaign-row li > p,
     .campaign-flow .collection-split li > p {
         font-size: .82rem;
     }
@@ -425,6 +456,11 @@
 }
 
 @container (max-width: 480px) {
+    /* Keep the rows aligned across steps when a column heading wraps. */
+    :is(.ab-recipients, .ab-regulars, .ab-everyone) > p:first-child {
+        grid-auto-rows: minmax(2lh, auto);
+    }
+
     :is(.ab-recipients, .ab-regulars, .ab-everyone) .campaign-row li {
         min-height: 6rem;
     }

@@ -53,57 +53,68 @@ rates for **everyone in each group**, including customers who received no offer.
 
     Of the **400 customers from step 1**, 200 buy coffee regularly and 200
     buy it occasionally. Randomly split all 400 into two groups of 200.
-    With large samples, the groups tend to have a similar mix of customers.
-    In this example, each group has 100 regular and 100 occasional buyers.
+    In large samples, the groups tend to have a similar mix of customers.
+    Here, each group happens to have 100 buyers of each type.
 
     .. container:: campaign-flow ab-split
 
-        **From step 1** **Random assignment before scoring**
+        **From step 1** **After the random split**
 
-        .. container:: campaign-row collection-split
+        .. container:: campaign-row
 
-            **400 customers** 200 regular buyers and 200 occasional buyers
+            .. container:: ab-audience
+
+                **400 customers**
+
+                200 regular buyers
+
+                200 occasional buyers
 
             * **Group A** 200 customers
 
-              **Response model** 100 regular buyers and 100 occasional buyers
+              100 regular buyers
+
+              100 occasional buyers
 
             * **Group B** 200 customers
 
-              **Uplift model** 100 regular buyers and 100 occasional buyers
+              100 regular buyers
 
-    **What does the random split decide?** It determines which model
-    ranks each customer. Record each customer's group now. Each model
-    will then choose who gets a message within its own group.
+              100 occasional buyers
+
+    **When do we apply the models?** Only after the groups are fixed.
+    No one has been selected for a discount yet. In step 3, the response
+    model ranks everyone in A and the uplift model ranks everyone in B.
 
     3. What if we count only recipients?
     ====================================
 
-    Each model ranks its 200 customers. The store sends the same offer to
-    the top **100 of 200 customers (50%)** in each group. We track coffee
-    purchases by all 400 customers for a week. First, look only at recipients.
+    Use the **response model for group A** and the **uplift model for
+    group B**. Each model ranks all 200 customers in its group. Send the
+    same offer to the **top 100 in each group (50%)**. Track coffee purchases
+    by all 400 customers for a week. First, look only at recipients.
 
     .. container:: campaign-flow ab-recipients
 
-        **Model** **Recipients only**
+        **Random split** **Scoring** **Recipients only**
 
         .. container:: campaign-row
-
-            Response model
 
             **Group A** 200 customers
 
+            **Response model** Ranks all 200
+
             * **No message** 100 left out of this count
-            * **Received a message** 80 of 100 bought
+            * **Received a message** 80 of the top 100 bought
 
         .. container:: campaign-row
 
-            Uplift model
-
             **Group B** 200 customers
 
+            **Uplift model** Ranks all 200
+
             * **No message** 100 left out of this count
-            * **Received a message** 20 of 100 bought
+            * **Received a message** 20 of the top 100 bought
 
         .. container:: campaign-total
 
@@ -130,22 +141,22 @@ rates for **everyone in each group**, including customers who received no offer.
 
     .. container:: campaign-flow ab-regulars
 
-        **Model** **Who bought coffee?**
+        **Random split** **Scoring** **Who bought coffee?**
 
         .. container:: campaign-row
 
-            Response model
-
             **Group A** 200 customers
+
+            **Response model** Ranks all 200
 
             * **No message** Occasional buyers **10 of 100 bought**
             * **Received a message** *Regular buyers* **80 of 100 bought**
 
         .. container:: campaign-row
 
-            Uplift model
-
             **Group B** 200 customers
+
+            **Uplift model** Ranks all 200
 
             * **No message** *Regular buyers* **79 of 100 bought**
             * **Received a message** Occasional buyers **20 of 100 bought**
@@ -164,22 +175,22 @@ rates for **everyone in each group**, including customers who received no offer.
 
     .. container:: campaign-flow ab-everyone
 
-        **Model** **All 200 in each group**
+        **Random split** **Scoring** **All 200 in each group**
 
         .. container:: campaign-row
 
-            Response model
-
             **Group A** 200 customers
+
+            **Response model** Ranks all 200
 
             * **No message** 10 of 100 bought
             * **Received a message** 80 of 100 bought
 
         .. container:: campaign-row
 
-            Uplift model
-
             **Group B** 200 customers
+
+            **Uplift model** Ranks all 200
 
             * **No message** 79 of 100 bought
             * **Received a message** 20 of 100 bought
@@ -210,22 +221,22 @@ rates for **everyone in each group**, including customers who received no offer.
 
     .. container:: campaign-flow ab-random
 
-        **Selection rule** **Who gets a message?**
+        **Random split** **Selection rule** **Who gets a message?**
 
         .. container:: campaign-row
 
-            Random draw
-
             **Group A** 200 customers
+
+            Random draw
 
             * **No message** 100 customers
             * **Get a message** 100 chosen at random
 
         .. container:: campaign-row
 
-            Uplift model
-
             **Group B** 200 customers
+
+            Uplift model
 
             * **No message** 100 customers
             * **Get a message** Top 100 by uplift
@@ -243,22 +254,22 @@ rates for **everyone in each group**, including customers who received no offer.
 
     .. container:: campaign-flow ab-two-models
 
-        **Model** **Who gets a message?**
+        **Random split** **Scoring** **Who gets a message?**
 
         .. container:: campaign-row
 
-            Uplift model 1
-
             **Group A** 200 customers
+
+            Uplift model 1
 
             * **No message** 100 customers
             * **Get a message** Model 1's top 100
 
         .. container:: campaign-row
 
-            Uplift model 2
-
             **Group B** 200 customers
+
+            Uplift model 2
 
             * **No message** 100 customers
             * **Get a message** Model 2's top 100
