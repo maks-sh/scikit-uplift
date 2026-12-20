@@ -1,18 +1,23 @@
 .. _ab-test-targeting-models:
 .. _a-b-testing-response-and-uplift-models:
+.. _response-vs-uplift-models-in-an-a-b-test:
 
-*****************************************
-Response vs. uplift models in an A/B test
-*****************************************
+***************************************
+How to run A/B tests with uplift models
+***************************************
 
 .. meta::
     :description:
-        Compare an uplift model with a response model in an A/B test with 400 customers
-        and 200 discount offers. See why counting only recipients can reverse the result.
+        Learn how to A/B test an uplift model against a response model, random targeting
+        or another uplift model. See why counting only recipients can reverse the result.
 
-Would switching from a response model to an uplift model bring in more
-coffee buyers? Randomly split the audience before scoring. Compare purchase
-rates for **everyone in each group**, including customers who received no offer.
+Does an uplift model bring in more buyers? Randomly split customers into
+groups before scoring. Offer the same discount to the same share of each
+group. Compare purchase rates for **everyone in each group**, including
+customers who received no offer.
+
+Response vs. uplift models
+==========================
 
 .. carousel::
 
