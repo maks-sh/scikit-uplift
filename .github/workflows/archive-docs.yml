@@ -6,6 +6,7 @@ on:
       - docs/maintenance/**
       - docs/tests/test_maintenance_*.py
       - docs/tests/test_preserved_downloads.py
+      - docs/tests/test_archive_checker.py
       - docs/tests/check_archived_releases.py
       - .github/workflows/archive-docs.yml
 

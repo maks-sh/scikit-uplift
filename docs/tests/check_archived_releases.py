@@ -84,8 +84,15 @@ def check_html(root, version, release, processor):
                     continue
                 target = urlsplit(urljoin(base, value))
                 prefix = f"/en/{version}/"
+                if target.hostname in {urlsplit(ORIGIN).hostname, "scikit-uplift.readthedocs.io"}:
+                    parts = target.path.split("/")
+                    if len(parts) > 3 and parts[1] in {"en", "zh-cn"}:
+                        assert parts[2] == version, (filename, "404 URL changed version", value)
                 if target.hostname == urlsplit(ORIGIN).hostname and target.path.startswith(prefix):
-                    assert (root / unquote(target.path.removeprefix(prefix))).is_file(), (filename, value)
+                    local = root / unquote(target.path.removeprefix(prefix))
+                    if target.path.endswith("/"):
+                        local /= "index.html"
+                    assert local.is_file(), (filename, value)
     first = {path.relative_to(root): sha256(path) for path in root.rglob("*.html")}
     processor.repair_tree(root, version, ORIGIN)
     assert first == {path.relative_to(root): sha256(path) for path in root.rglob("*.html")}
