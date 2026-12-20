@@ -47,8 +47,9 @@ What would happen if we followed the rule?
 
 **Policy value** is the mean outcome we expect if everyone follows the rule.
 For a visit indicator, it is the fraction of customers who would visit.
-**Policy gain** subtracts the value of always choosing control. Multiply
-the difference by 100 to report it in percentage points.
+**Policy gain** subtracts the value of the reference rule, which is often
+always choosing control. Multiply the difference by 100 to report it in
+percentage points.
 
 Set aside a randomized test sample before training. Choose the rule and
 fit any outcome model without using test outcomes. Picking the best email
@@ -106,6 +107,25 @@ matches, IPS gives zero and DR uses predictions alone. Neither tells us
 that nobody would visit. Very small assignment probabilities can give
 a few observations enough weight to push an estimate outside the usual
 range of a visit rate.
+
+Comparing two targeting rules
+=============================
+
+When the current campaign already personalizes who gets contacted, use
+``reference_policy`` in :func:`~sklift.metrics.evaluate_policy` to compare a
+candidate with that rule. Supply the two action lists on the same randomized
+holdout rows. Freeze both rules before examining the outcomes. The reported
+gain is the candidate's mean outcome minus the reference's mean outcome over
+the whole holdout. Customers who receive the same recommendation from both
+rules contribute zero to that difference.
+
+With bootstrapping, both rules use the same resampled customers. Check
+``n_disagreements`` alongside the assignment match counts. The gain interval
+is undefined if either rule has no assignment matches where they disagree.
+Use ``control`` for a single reference action such as no email.
+
+See the :doc:`worked comparison </tutorials/compare-targeting-policies>`
+for a small example with independently calculated outcomes.
 
 The Hillstrom experiment
 ========================

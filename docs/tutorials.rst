@@ -54,6 +54,7 @@ Uplift metrics
 
    tutorials/uplift-metrics
    tutorials/compare-uplift-models-with-qini
+   tutorials/compare-targeting-policies
 
 Exploratory data analysis
 -------------------------

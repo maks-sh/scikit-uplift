@@ -261,3 +261,61 @@ def test_bootstrap_distinguishes_constant_gain_missing_matches_and_missing_suppo
 def test_invalid_bootstrap_parameters(holdout, changes):
     with pytest.raises(ValueError):
         evaluate_policy(**holdout, **{"n_bootstrap": 4, **changes})
+
+
+def test_paired_policy_value_and_interval():
+    # The two rules agree on the last two rows, which contribute equally.
+    inputs = dict(y_true=[1, 0, 1, 1, 1, 0], treatment=list("ABBACC"),
+                  policy=list("ABABCC"), reference_policy=list("BABACC"),
+                  propensity={"A": .5, "B": .25, "C": .25})
+    result = evaluate_policy(**inputs, n_bootstrap=100, random_state=7)
+    reverse = evaluate_policy(**(inputs | {"policy": inputs["reference_policy"],
+                                          "reference_policy": inputs["policy"]}),
+                              n_bootstrap=100, random_state=7)
+    assert result.value == pytest.approx(6 / 6)
+    assert result.reference_value == pytest.approx(10 / 6)
+    assert result.gain == pytest.approx(-4 / 6)
+    assert (result.n_matches, result.n_reference, result.n_disagreements) == (4, 4, 4)
+    assert result.gain_interval == pytest.approx(tuple(-x for x in reverse.gain_interval[::-1]))
+
+
+def test_paired_policy_needs_holdout_evidence_where_it_differs(holdout):
+    holdout.pop("control")
+    # This reference matches after the first row but never on the disagreement.
+    reference = list("CBCABC")
+    with pytest.warns(UserWarning, match="reference policy where the policies differ"):
+        result = evaluate_policy(**holdout, reference_policy=reference,
+                                 n_bootstrap=20, random_state=7)
+    assert result.n_reference == 2
+    assert result.n_disagreements == 1
+    assert np.isfinite(result.reference_value_interval).all()
+    assert np.isnan(result.gain_interval).all()
+
+
+def test_paired_policy_checks_probability_alignment_and_reference_choice(holdout):
+    reference = pd.Series(list("ABCABC"), index=[6, 5, 4, 3, 2, 1])
+    with pytest.raises(ValueError, match="exactly one"):
+        evaluate_policy(**holdout, reference_policy=reference)
+    holdout.pop("control")
+    with pytest.raises(ValueError, match="exactly one"):
+        evaluate_policy(**holdout)
+    holdout["y_true"] = pd.Series(holdout["y_true"], index=[1, 2, 3, 4, 5, 6])
+    with pytest.raises(ValueError, match="indices must match"):
+        evaluate_policy(**holdout, reference_policy=reference)
+    with pytest.raises(ValueError, match="positive probability"):
+        evaluate_policy([1, 0], list("AB"), list("AB"), reference_policy=list("BB"),
+                        propensity=pd.DataFrame({"A": [1, .5], "B": [0, .5]}))
+
+
+def test_constant_reference_policy_matches_control_with_dr(holdout):
+    predictions = pd.DataFrame({"A": [.8] * 6, "B": [.4] * 6, "C": [.6] * 6})
+    options = dict(outcome_predictions=predictions, n_bootstrap=40, random_state=22)
+    reference = holdout.pop("control")
+    legacy = evaluate_policy(**holdout, control=reference, **options)
+    paired = evaluate_policy(**holdout, reference_policy=[reference] * 6, **options)
+    assert legacy.value == paired.value
+    assert legacy.control_value == paired.reference_value
+    assert legacy.control_value_interval == paired.reference_value_interval
+    assert legacy.gain_interval == paired.gain_interval
+    assert legacy.n_control == paired.n_reference
+    assert {"reference_value", "n_reference", "n_disagreements"}.isdisjoint(legacy)

@@ -133,7 +133,7 @@ def _policy_scores(y_true, treatment, propensity, outcome_predictions, outcome_l
     def scores(rows, actions):
         probability = p[rows, actions]
         if (probability == 0).any():
-            raise ValueError("Both policy and control need positive probability on every row.")
+            raise ValueError("Each rule needs positive probability on every row.")
         match = logged[rows] == actions
         values = np.zeros(len(rows)) if predictions is None else predictions[rows, actions]
         values[match] += (y[rows[match]] - values[match]) / probability[match]
@@ -161,10 +161,10 @@ def _bootstrap_intervals(scores, baseline, n_bootstrap, confidence_level, random
     return np.quantile(draws, [tail, 1 - tail], axis=0).T
 
 
-def evaluate_policy(y_true, treatment, policy, *, control, propensity,
+def evaluate_policy(y_true, treatment, policy, *, control=None, propensity, reference_policy=None,
                     outcome_predictions=None, outcome_labels=None, n_bootstrap=None,
                     confidence_level=.95, random_state=None):
-    """Estimate a fixed policy's mean outcome and gain over always choosing control.
+    """Estimate a fixed policy's mean outcome and gain over a reference rule.
 
     Use a randomized holdout. Freeze the policy and any outcome model before
     inspecting its outcomes. Inverse propensity scoring (IPS) averages over
@@ -172,7 +172,7 @@ def evaluate_policy(y_true, treatment, policy, *, control, propensity,
     estimate, which uses IPS to correct the predicted mean.
 
     Optional percentile intervals resample independent holdout rows with
-    replacement. Each draw uses the same rows for the policy and control.
+    replacement. Each draw uses the same rows for both rules.
     The intervals condition on the fitted models and rule. They exclude
     uncertainty from training, tuning or choosing a cutoff on this sample.
 
@@ -181,14 +181,18 @@ def evaluate_policy(y_true, treatment, policy, *, control, propensity,
         treatment (1D array-like): Actions assigned in the experiment.
         policy (1D array-like): Action labels chosen for the same samples.
             All pandas inputs must have the same row index in the same order.
-        control (str or number): Action used for every row of the reference policy.
-        propensity (dict or DataFrame): Assignment probabilities for all actions,
-            including control. Use a label-to-probability dict for a common
-            allocation or one DataFrame row per sample with actions as columns.
-            Each row must sum to one. The assigned action, the chosen action
-            and control must each have positive probability for that row.
+        control (str or number, optional): A constant reference action.
+            Specify exactly one of ``control`` and ``reference_policy``.
+        propensity (dict or DataFrame): Assignment probabilities for all actions.
+            Use a label-to-probability dict for a common allocation or one
+            DataFrame row per sample with actions as columns. Each row must sum
+            to one. The assigned action and each rule's chosen action must have
+            positive probability for that row.
+        reference_policy (1D array-like, optional): Reference action labels for
+            the same rows, such as the current targeting policy. All pandas
+            inputs must have the same row index in the same order.
         outcome_predictions (2D array-like, optional): Predicted mean outcomes
-            under every action, including control, for DR. Use the same units
+            under every action for DR. Use the same units
             as ``y_true``, e.g. visit probabilities for a binary visit indicator.
         outcome_labels (1D array-like, optional): Prediction column labels, e.g.
             the learner's ``outcome_labels_``. Defaults to the DataFrame columns.
@@ -208,7 +212,10 @@ def evaluate_policy(y_true, treatment, policy, *, control, propensity,
         and ``gain_interval`` are (lower, upper) pairs. A value interval is
         undefined (NaN) without matches for that rule. The gain interval
         needs matches for both rules where they differ. Identical rules
-        always have zero gain.
+        always have zero gain. When ``reference_policy`` is supplied,
+        ``reference_value``, ``n_reference`` and ``reference_value_interval``
+        replace the corresponding control fields. ``n_disagreements`` counts
+        rows on which the two rules chose different actions.
 
     Raises:
         ValueError: If the inputs are inconsistent or assignment probabilities
@@ -219,17 +226,28 @@ def evaluate_policy(y_true, treatment, policy, *, control, propensity,
             where the two rules disagree. Without matches the IPS contribution
             is zero and DR relies entirely on predictions for that rule.
     """
-    _check_indices(y_true, treatment, policy, propensity, outcome_predictions)
+    if (control is None) == (reference_policy is None):
+        raise ValueError("Specify exactly one of control and reference_policy.")
+    _check_indices(y_true, treatment, policy, propensity, outcome_predictions, reference_policy)
     chosen = _check_labels(policy, 'policy')
-    control = _check_labels([control], 'control')[0]
     check_consistent_length(y_true, chosen)
+    if reference_policy is None:
+        constant_action = _check_labels([control], 'control')[0]
+        reference_name, reference_label = 'control', 'control'
+    else:
+        reference_labels = _check_labels(reference_policy, 'reference_policy')
+        check_consistent_length(y_true, reference_labels)
+        reference_name, reference_label = 'reference', 'the reference policy'
     logged, columns, score = _policy_scores(
         y_true, treatment, propensity, outcome_predictions, outcome_labels
     )
     rows = np.arange(len(logged))
     try:
         selected = np.array([columns[a] for a in chosen])
-        reference = columns[control]
+        if reference_policy is None:
+            reference = columns[constant_action]
+        else:
+            reference = np.array([columns[a] for a in reference_labels])
     except KeyError as exc:
         raise ValueError(f"Missing propensity for action {exc}.") from exc
 
@@ -251,18 +269,21 @@ def evaluate_policy(y_true, treatment, policy, *, control, propensity,
             scores = score(rows, selected)
             baseline = score(rows, reference)
             n_matches, policy_evidence = count_matches(selected, 'the policy')
-            n_control, control_evidence = count_matches(reference, 'control')
-            result = Bunch(value=float(scores.mean()), control_value=float(baseline.mean()),
-                           gain=float((scores - baseline).mean()),
-                           n_matches=n_matches, n_control=n_control)
+            n_reference, reference_evidence = count_matches(reference, reference_label)
+            result = Bunch(value=float(scores.mean()),
+                           gain=float((scores - baseline).mean()), n_matches=n_matches)
+            result[f'{reference_name}_value'] = float(baseline.mean())
+            result[f'n_{reference_name}'] = n_reference
+            if reference_policy is not None:
+                result.n_disagreements = int(changed.sum())
             if n_bootstrap is not None:
-                value, control_value, gain = _bootstrap_intervals(
+                value, reference_value, gain = _bootstrap_intervals(
                     scores, baseline, n_bootstrap, confidence_level, random_state
                 )
                 missing = (np.nan, np.nan)
                 result.value_interval = tuple(value) if n_matches else missing
-                result.control_value_interval = tuple(control_value) if n_control else missing
-                result.gain_interval = tuple(gain) if policy_evidence and control_evidence else missing
+                result[f'{reference_name}_value_interval'] = tuple(reference_value) if n_reference else missing
+                result.gain_interval = tuple(gain) if policy_evidence and reference_evidence else missing
             return result
         except FloatingPointError as exc:
             raise ValueError("Non-finite score. Check outcomes and assignment probabilities.") from exc
