@@ -30,7 +30,12 @@ the candidate's tree, repeat the wheel and HTML checks on the resulting tree bef
 A merge into `master` leaves publication pending until a version tag is pushed.
 
 For a backport that will not advance `docs-release`, check the candidate's shared pages
-against the current `latest` site in each language before pushing the tag. Read the Docs
+against the current `latest` site in each language before pushing the tag.
+Run the [internal link check](../../docs/AGENTS.md#check-internal-links-in-both-languages)
+with `GITHUB_REF_TYPE=tag` and `GITHUB_REF_NAME` set to the proposed tag. Open the
+`latest` and `stable` links listed by the internal link check on the public site.
+Confirm each fragment scrolls to the intended section. The backport build cannot
+verify anchors on those deployed versions. Read the Docs
 can build the tag independently of package CI. If a canonical target is missing, keep
 that page's versioned canonical or publish the target on `latest` first.
 
