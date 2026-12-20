@@ -34,6 +34,7 @@ def sha256(path):
 
 
 def check_html(root, version, release, processor):
+    assert not list(root.rglob(".doctrees")), "Sphinx caches must stay outside published HTML"
     pages = {path.relative_to(root).as_posix(): BeautifulSoup(path.read_bytes(), "html.parser")
              for path in root.rglob("*.html") if "_static" not in path.relative_to(root).parts}
     assets = {path.relative_to(root): sha256(path) for path in root.rglob("*")
@@ -90,6 +91,7 @@ def check_html(root, version, release, processor):
     assert first == {path.relative_to(root): sha256(path) for path in root.rglob("*.html")}
     archive = Path(shutil.make_archive(str(root.parent / "htmlzip"), "zip", root_dir=root))
     with zipfile.ZipFile(archive) as saved:
+        assert not any(".doctrees" in Path(name).parts for name in saved.namelist())
         for filename in first:
             assert saved.read(filename.as_posix()) == (root / filename).read_bytes(), filename
     return counts
@@ -108,7 +110,7 @@ def main(output):
         source.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", str(PROJECT), str(source)], check=True)
         subprocess.run(["git", "checkout", "--quiet", "--detach", commit], cwd=source, check=True)
-        shutil.copytree(PROJECT / "docs/maintenance", source / "docs/maintenance")
+        shutil.copytree(PROJECT / "docs/maintenance", source / ".rtd-maintenance")
         versions = [tag, "latest", "stable"] if tag == "v0.7.1" else [tag]
         for version in versions:
             destination = output / version
@@ -118,7 +120,7 @@ def main(output):
                        READTHEDOCS_VERSION=version, READTHEDOCS_LANGUAGE="en",
                        READTHEDOCS_GIT_COMMIT_HASH=commit,
                        READTHEDOCS_CANONICAL_URL=f"{ORIGIN}/en/{version}/")
-            tool = source / "docs/maintenance/install_overlay.py"
+            tool = source / ".rtd-maintenance/install_overlay.py"
             with (destination / "build.log").open("w") as log:
                 for command in ([sys.executable, str(tool)],
                                 [sys.executable, str(tool), "--build-html", str(html)]):
@@ -128,7 +130,7 @@ def main(output):
             formats = downloads.preserved_formats_for_commit(commit)
             for format_ in formats:
                 receipt = json.loads(subprocess.check_output(
-                    [sys.executable, str(source / "docs/maintenance/preserve_downloads.py"),
+                    [sys.executable, str(source / ".rtd-maintenance/preserve_downloads.py"),
                      str(destination), "--format", format_], cwd=source, env=env, text=True))
                 expected = manifest["releases"][commit]["formats"][format_]
                 file = destination / format_ / f"scikit-uplift.{format_}"
