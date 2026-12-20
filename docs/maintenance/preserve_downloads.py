@@ -134,7 +134,7 @@ def copy_preserved_download(output, format_, commit, manifest_path=MANIFEST):
 def publish_current_download(output, format_, repository_root=None, manifest_path=MANIFEST):
     if os.environ.get("READTHEDOCS_PROJECT") != "scikit-uplift":
         raise RuntimeError("Archived downloads are only for scikit-uplift")
-    root = Path(repository_root) if repository_root else Path(__file__).resolve().parents[2]
+    root = Path(repository_root) if repository_root else Path.cwd()
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     return copy_preserved_download(output, format_, commit, manifest_path)
 

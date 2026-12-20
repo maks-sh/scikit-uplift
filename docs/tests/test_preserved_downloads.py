@@ -87,6 +87,16 @@ class PreservedDownloadTests(unittest.TestCase):
                                  "4f299be257bd36bfa8d55011fad44dd0e681385efa8a7d45620b238d87f3fbd4")
                 self.assertIn("/v0.1.2/pdf/", result["source_url"])
 
+    def test_isolated_tools_select_the_checkout_from_the_current_directory(self):
+        with mock.patch.dict(os.environ, {"READTHEDOCS_PROJECT": "scikit-uplift"}), \
+                mock.patch.object(DOWNLOADS.Path, "cwd", return_value=self.root), \
+                mock.patch.object(DOWNLOADS.subprocess, "check_output",
+                                  return_value=EARLY_COMMIT + "\n") as command:
+            result = DOWNLOADS.publish_current_download(self.output, "pdf")
+        command.assert_called_once_with(["git", "rev-parse", "HEAD"], cwd=self.root, text=True)
+        self.assertEqual(result["sha256"],
+                         "4f299be257bd36bfa8d55011fad44dd0e681385efa8a7d45620b238d87f3fbd4")
+
     def test_missing_package_fails_before_output_is_created(self):
         path, _ = self.fixture_manifest(include_package=False)
         with self.assertRaises(OSError):

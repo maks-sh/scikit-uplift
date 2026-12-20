@@ -44,6 +44,13 @@ the original revision, page content, notebook downloads and available offline
 formats. Verify raw canonical and hreflang links after rebuilding; do not use
 browser scripts or redirects as a substitute for rewriting the published HTML.
 The backport fallback above still applies when a shared `latest` target is absent.
+Before activating archive maintenance, capture the existing RTD settings,
+version/download inventory and published artifacts. Tools must be exported to
+the isolated `.rtd-maintenance` directory, leaving future releases' tracked files
+clean for native version detection. Removing the hook only affects future
+builds; it does not restore published artifacts. Follow the overlay's rollback
+procedure using a verified maintenance pin and all retained formats, rather than
+assuming that rebuilding an old tag with native dependencies reproduces them.
 
 Only with explicit authorization, set `merged_sha` to that verified full SHA and `release_tag` to
 the approved `vMAJOR.MINOR.PATCH`. Run this block in the same shell. The first line selects

@@ -56,13 +56,6 @@ UNUSED_BIBLIOGRAPHY = {
     "412b4904397628d1e1101b7c6c4a561cc2ef38f5",
     "e9de7abbb327fd461c1fe8bea5c4a1f25d0a823e",
 }
-EXCLUDE_MARKER = "# scikit-uplift publication maintenance: exclude build tools"
-EXCLUDE_CONFIG = """
-# scikit-uplift publication maintenance: exclude build tools
-exclude_patterns = list(globals().get("exclude_patterns", []))
-if "maintenance/**" not in exclude_patterns:
-    exclude_patterns.append("maintenance/**")
-"""
 BIBLIOGRAPHY_MARKER = "# scikit-uplift publication maintenance: unused historical bibliography"
 DOWNLOAD_JOBS_MARKER = "      # Insert verified original download jobs here.\n"
 DOWNLOAD_FORMATS_MARKER = "  # Insert verified original download formats here.\n"
@@ -84,7 +77,7 @@ def publication_config(template, revision):
         raise ValueError("Publication template is missing download insertion markers")
     jobs = "".join(
         f"      {format_}:\n"
-        f'        - python docs/maintenance/preserve_downloads.py "$READTHEDOCS_OUTPUT" --format {format_}\n'
+        f'        - python .rtd-maintenance/preserve_downloads.py "$READTHEDOCS_OUTPUT" --format {format_}\n'
         for format_ in formats
     )
     return template.replace(DOWNLOAD_JOBS_MARKER, jobs).replace(
@@ -96,36 +89,32 @@ def install_overlay(repository_root=None):
     if os.environ.get("READTHEDOCS_PROJECT") != "scikit-uplift":
         raise RuntimeError("This publication overlay is only for scikit-uplift")
 
-    root = Path(repository_root) if repository_root else Path(__file__).resolve().parents[2]
+    root = Path(repository_root) if repository_root else Path.cwd()
     original_commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True
     ).strip()
-    eligible = original_commit in PUBLISHED_RELEASES
-    if eligible:
-        source = root / "docs" / "maintenance" / "readthedocs.yml"
-        destination = root / ".readthedocs.yml"
-        if (root / ".readthedocs.yaml").exists():
-            raise RuntimeError("Resolve the additional .readthedocs.yaml before applying this overlay")
-        # Verify originals before selecting formats: dropping a format in RTD
-        # would remove the previously published download.
-        configured = publication_config(source.read_text(encoding="utf-8"), original_commit)
-        destination.write_text(configured, encoding="utf-8")
+    if original_commit not in PUBLISHED_RELEASES:
+        # Future releases must retain a clean checkout: setuptools-scm derives
+        # their package version from Git, including tracked working-tree changes.
+        print("Kept native build configuration for revision:", original_commit)
+        return False
+    source = Path(__file__).with_name("readthedocs.yml")
+    destination = root / ".readthedocs.yml"
+    if (root / ".readthedocs.yaml").exists():
+        raise RuntimeError("Resolve the additional .readthedocs.yaml before applying this overlay")
+    # Verify originals before selecting formats: dropping a format in RTD
+    # would remove the previously published download.
+    configured = publication_config(source.read_text(encoding="utf-8"), original_commit)
+    destination.write_text(configured, encoding="utf-8")
 
-    # The exported tools must stay out of Sphinx even on newer revisions that
-    # use their own build configuration and dependencies.
     sphinx_config = root / "docs" / "conf.py"
-    if sphinx_config.is_file():
+    if sphinx_config.is_file() and original_commit in UNUSED_BIBLIOGRAPHY:
         original_config = sphinx_config.read_text(encoding="utf-8")
-        if EXCLUDE_MARKER not in original_config:
-            sphinx_config.write_text(original_config.rstrip() + "\n" + EXCLUDE_CONFIG, encoding="utf-8")
-        if original_commit in UNUSED_BIBLIOGRAPHY and BIBLIOGRAPHY_MARKER not in original_config:
+        if BIBLIOGRAPHY_MARKER not in original_config:
             # These exact sources declare refs.bib but contain neither the
             # file nor any citation/bibliography directive that needs it.
             with sphinx_config.open("a", encoding="utf-8") as stream:
                 stream.write("\n" + BIBLIOGRAPHY_MARKER + "\nbibtex_bibfiles = []\n")
-    if not eligible:
-        print("Kept native build configuration for revision:", original_commit)
-        return False
     print("Installed documentation publication overlay; original HEAD:", original_commit)
     return True
 
@@ -144,7 +133,7 @@ def build_html(output, repository_root=None):
     """Build a reviewed release with version metadata from its original commit."""
     if os.environ.get("READTHEDOCS_PROJECT") != "scikit-uplift":
         raise RuntimeError("This publication overlay is only for scikit-uplift")
-    root = Path(repository_root) if repository_root else Path(__file__).resolve().parents[2]
+    root = Path(repository_root) if repository_root else Path.cwd()
     original_commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True
     ).strip()
@@ -154,6 +143,7 @@ def build_html(output, repository_root=None):
     release = tag.removeprefix("v")
     command = [sys.executable, "-m", "sphinx", "-W", "--keep-going",
                "-D", "release=" + release, "-D", "version=" + release,
+               "-d", str(Path(output).parent / ".doctrees"),
                "-b", "html", "docs", str(output)]
     if original_commit not in HISTORICAL_WARNINGS:
         subprocess.run(command, cwd=root, check=True)

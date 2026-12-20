@@ -26,9 +26,19 @@ Read the Docs supports [custom Git checkout commands](https://docs.readthedocs.c
 It executes these commands before reading the configuration from the working
 tree. When custom checkout commands are configured, its normal checkout is
 skipped. The overlay therefore leaves `HEAD` at the original requested commit
-and copies only the publication tools from a reviewed maintenance commit.
+and exports only the publication tools from a reviewed maintenance commit into
+`.rtd-maintenance` beside the documentation source. It never overwrites the
+tracked `docs/maintenance` files of a newer release. Unknown commits return
+without changing their YAML or Sphinx configuration, leaving the tracked tree
+clean for native version detection by setuptools-scm.
 
 ## Publishing
+
+Before activation, record the current checkout commands, configuration-file
+setting, active version revisions and available download formats. Retain copies
+of the current published HTML/HTMLZIP and PDF/EPUB downloads with their hashes.
+Keep that inventory and settings record with the maintenance review so rollback
+does not depend on recreating historical build dependencies.
 
 Commit and push these tools before configuring Read the Docs. Replace
 `MAINTENANCE_COMMIT_SHA` below with the full commit SHA containing the reviewed
@@ -40,8 +50,9 @@ git clone --no-checkout --filter=blob:none --depth 1 "$READTHEDOCS_GIT_CLONE_URL
 git fetch --depth 1 origin "$READTHEDOCS_GIT_IDENTIFIER"
 git checkout --detach FETCH_HEAD
 git fetch --depth 1 origin MAINTENANCE_COMMIT_SHA
-git archive FETCH_HEAD docs/maintenance | tar -x
-python3 docs/maintenance/install_overlay.py
+mkdir .rtd-maintenance
+git archive FETCH_HEAD docs/maintenance | tar -x --strip-components=2 -C .rtd-maintenance
+python3 .rtd-maintenance/install_overlay.py
 ```
 
 Keep the project's **Build configuration file** empty (automatic discovery) or
@@ -55,14 +66,14 @@ dependencies and imports `sklift` from the original checkout through its
 original Sphinx configuration. It does not install the current scikit-uplift
 package over an old release. It builds HTML, applies `fix_html.py`, and packages
 the corrected HTML as the downloadable ZIP. Both formats use the same output;
-the ZIP step must not run a second, uncorrected Sphinx build.
+the ZIP step must not run a second, uncorrected Sphinx build. Sphinx's doctree
+cache is stored outside the HTML directory and is excluded from the ZIP.
 
-The installer also appends an idempotent build-only exclusion for
-`maintenance/**` to the checked-out `docs/conf.py`, so old Sphinx configurations
-do not publish this README or the other maintenance files as documentation.
-This working-tree change does not alter the original commit or its tag. The
-exclusion is also applied to newer Sphinx revisions after exporting the tools,
-without replacing their native build configuration.
+Exported tools stay outside `docs`, so old Sphinx configurations do not need an
+extra exclusion or any modification for these files. The current source tree's
+existing `maintenance/**` exclusion still keeps its own tracked tools out of
+published pages. Only the reviewed v0.3 bibliography override below appends to
+an archived Sphinx configuration.
 
 Warnings fail the build, including failed autodoc imports that would otherwise
 silently publish empty API pages. Two immutable v0.1 releases retain their
@@ -88,10 +99,11 @@ original build. No browser JavaScript is needed to repair this metadata.
 Early releases with no 404 page receive a small version-specific error page
 linking only to pages present in that release, instead of using latest's menu.
 
-Rebuild an isolated preview first. Verify a normal page, nested 404, raw canonical,
-tutorial hreflang and ZIP contents. Then rebuild each affected published
-version. Changing the checkout configuration alone does not modify already
-published HTML.
+Build an isolated preview first, before rebuilding any public version. Verify a
+normal page, nested 404, raw canonical, tutorial hreflang, ZIP contents and every
+format in the saved inventory. Then rebuild each affected published version.
+Changing the checkout configuration alone does not modify already published
+HTML.
 
 Before publication, verify that shared `latest` targets exist in each language,
 as required by #305. If a target is absent, publish it first or review a narrow
@@ -110,7 +122,8 @@ For each rebuilt version, check:
   and search pages remain tied to the requested version.
 - Menu, search and asset URLs on an arbitrarily nested 404 resolve from the
   version root instead of accumulating path segments.
-- The downloadable ZIP contains the corrected pages and original assets.
+- The downloadable ZIP contains the corrected pages and original assets,
+  without doctree caches, pickles or local build paths.
 
 Do not add redirects for every missing document introduced after an old release.
 Those addresses can correctly return 404.
@@ -144,7 +157,18 @@ and EPUB files remain byte-identical to their recorded originals.
 
 ## Rollback
 
-Restore the previous **Git checkout command** setting (empty before this
-maintenance change), then rebuild any version that needs its original published
-output restored. The original tags and commits remain available. Restoring the
-setting does not by itself undo files that have already been uploaded.
+Removing the checkout hook only stops the overlay on future builds. It does not
+restore uploaded files, and rebuilding an old tag with its native configuration
+may fail with unavailable legacy dependencies or remove PDF/EPUB formats.
+
+If the first isolated preview fails, cancel pending public-version builds and
+restore the captured settings before activation proceeds. Existing public
+artifacts have not been replaced and need no rebuild.
+
+After a successful publication, roll back to the last verified maintenance
+commit SHA, retaining every format from the saved inventory. Validate that pin
+in an isolated preview, then rebuild only affected versions and verify the
+retained artifact hashes and links. Keep the backups until this check passes.
+If no verified prior pin exists, stop publication and review a restoration from
+the retained artifacts instead of assuming a native rebuild will reproduce
+them. The original release tags and commits remain unchanged throughout.
