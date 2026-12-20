@@ -46,14 +46,28 @@ files; do not use a moving branch name. In the project's **Settings → Git
 checkout command**, enter one command per line:
 
 ```sh
-git clone --no-checkout --filter=blob:none --depth 1 "$READTHEDOCS_GIT_CLONE_URL" .
-git fetch --depth 1 origin "$READTHEDOCS_GIT_IDENTIFIER"
+git clone --no-checkout --filter=blob:none "$READTHEDOCS_GIT_CLONE_URL" .
+git fetch origin "$READTHEDOCS_GIT_IDENTIFIER"
 git checkout --detach FETCH_HEAD
-git fetch --depth 1 origin MAINTENANCE_COMMIT_SHA
+git fetch --tags origin
+git fetch origin MAINTENANCE_COMMIT_SHA
 mkdir .rtd-maintenance
 git archive FETCH_HEAD docs/maintenance | tar -x --strip-components=2 -C .rtd-maintenance
 python3 .rtd-maintenance/install_overlay.py
 ```
+
+Keep the full commit history and tag refs: native setuptools-scm versioning needs
+both the release tag and the distance from that tag for later commits. Blob
+filtering reduces content transfer without making the history shallow.
+
+The checkout hook is global. Every build must fetch the pinned tools before the
+installer can check whether its source revision is eligible; availability of the
+maintenance pin therefore affects native builds too. After the archive campaign,
+once `latest` and `stable` point to updated sources that build correctly with
+their native configuration, the captured default checkout settings can be
+restored for future native builds. Already published archive output stays in
+place. Rebuilding an archived release later requires restoring and previewing a
+verified maintenance pin with its complete format inventory first.
 
 Keep the project's **Build configuration file** empty (automatic discovery) or
 set it to `.readthedocs.yml`. For eligible release commits the installer writes

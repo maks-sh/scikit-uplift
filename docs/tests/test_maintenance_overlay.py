@@ -1,6 +1,7 @@
 """Keep publication maintenance scoped to the reviewed archive revisions."""
 
 import importlib.util
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -45,18 +46,19 @@ def test_new_revision_keeps_native_build_unchanged(tmp_path, monkeypatch):
     assert (root / "docs" / "conf.py").read_text() == "exclude_patterns = ['_build']\n"
 
 
-def test_isolated_checkout_hook_preserves_future_tag_and_tracked_tools(tmp_path, monkeypatch):
+@pytest.mark.parametrize("requested_revision", ["tag", "post-tag"])
+def test_documented_checkout_hook_preserves_native_version_and_tracked_tools(tmp_path, requested_revision):
     from setuptools_scm import get_version
 
-    root = tmp_path / "future-release"
-    tools = root / "docs" / "maintenance"
+    source = tmp_path / "future-release"
+    tools = source / "docs" / "maintenance"
     tools.mkdir(parents=True)
     for name in ("install_overlay.py", "readthedocs.yml"):
         shutil.copy2(MODULE_PATH.with_name(name), tools / name)
-    (root / "docs" / "conf.py").write_text("# Native future configuration\n")
-    (root / ".readthedocs.yml").write_text("native: true\n")
+    (source / "docs" / "conf.py").write_text("# Native future configuration\n")
+    (source / ".readthedocs.yml").write_text("native: true\n")
 
-    def git(*arguments):
+    def git(*arguments, root=source):
         return subprocess.check_output(["git", *arguments], cwd=root, text=True).strip()
 
     def commit(message):
@@ -71,28 +73,43 @@ def test_isolated_checkout_hook_preserves_future_tag_and_tracked_tools(tmp_path,
     (tools / "install_overlay.py").write_bytes(future_tool)
     commit("Prepare a future release")
     git("tag", "v9.0.0")
-    original_revision = git("rev-parse", "HEAD")
-    originals = {path: path.read_bytes() for path in (
-        root / ".readthedocs.yml", root / "docs" / "conf.py", tools / "install_overlay.py",
-        tools / "readthedocs.yml",
-    )}
-    assert get_version(root=root) == "9.0.0"
+    tagged_revision = git("rev-parse", "HEAD")
+    assert get_version(root=source) == "9.0.0"
+    (source / "after-release.txt").write_text("One native commit after the release tag.\n")
+    commit("Continue native development")
+    post_tag_revision = git("rev-parse", "HEAD")
+    post_tag_version = get_version(root=source)
+    assert post_tag_version.startswith("9.0.1.dev1+")
+    original_revision = tagged_revision if requested_revision == "tag" else post_tag_revision
+    expected_version = "9.0.0" if requested_revision == "tag" else post_tag_version
+    tracked_paths = (".readthedocs.yml", "docs/conf.py", "docs/maintenance/install_overlay.py",
+                     "docs/maintenance/readthedocs.yml")
+    originals = {path: (source / path).read_bytes() for path in tracked_paths}
 
-    # Reproduce the documented hook: export beside docs, never over tracked tools.
+    remote = tmp_path / "origin.git"
+    subprocess.run(["git", "clone", "--bare", str(source), str(remote)], check=True)
+    root = tmp_path / "checkout"
+    root.mkdir()
+    # Execute the actual runbook rather than duplicating its checkout commands.
+    # A shallow clone must fail the tag/distance assertions below.
+    commands = MODULE_PATH.with_name("README.md").read_text().split("```sh\n", 1)[1].split("```", 1)[0]
+    commands = commands.replace("MAINTENANCE_COMMIT_SHA", maintenance_revision)
+    environment = {**os.environ, "READTHEDOCS_PROJECT": "scikit-uplift",
+                   "READTHEDOCS_GIT_CLONE_URL": remote.as_uri(),
+                   "READTHEDOCS_GIT_IDENTIFIER": "refs/tags/v9.0.0" if requested_revision == "tag"
+                   else post_tag_revision}
+    subprocess.run(["sh", "-eu", "-c", commands], cwd=root, env=environment, check=True)
+
     isolated = root / ".rtd-maintenance"
-    isolated.mkdir()
-    archive = subprocess.check_output(
-        ["git", "archive", maintenance_revision, "docs/maintenance"], cwd=root)
-    subprocess.run(["tar", "-x", "--strip-components=2", "-C", str(isolated)],
-                   input=archive, check=True)
-    monkeypatch.setenv("READTHEDOCS_PROJECT", "scikit-uplift")
-    subprocess.run([sys.executable, str(isolated / "install_overlay.py")], cwd=root, check=True)
-
     assert (isolated / "install_overlay.py").read_bytes() != future_tool
-    assert {path: path.read_bytes() for path in originals} == originals
-    assert git("rev-parse", "HEAD") == original_revision
-    assert git("status", "--porcelain", "--untracked-files=no") == ""
-    assert get_version(root=root) == "9.0.0"
+    assert {path: (root / path).read_bytes() for path in originals} == originals
+    assert git("rev-parse", "HEAD", root=root) == original_revision
+    assert git("rev-parse", "refs/tags/v9.0.0", root=root) == tagged_revision
+    assert git("rev-parse", "--is-shallow-repository", root=root) == "false"
+    assert git("rev-list", "--count", "v9.0.0..HEAD", root=root) == (
+        "0" if requested_revision == "tag" else "1")
+    assert git("status", "--porcelain", "--untracked-files=no", root=root) == ""
+    assert get_version(root=root) == expected_version
 
 
 def test_other_project_is_not_modified(tmp_path, monkeypatch):
