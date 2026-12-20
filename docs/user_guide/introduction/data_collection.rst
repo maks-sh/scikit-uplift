@@ -55,13 +55,13 @@ experiment and record purchases in **both the treatment and control groups**.
 
             **Selected** 2,000 customers
 
-            * **Control** 1,000 customers
-
-              **No message** Same discount
-
             * **Treatment** 1,000 customers
 
               **Send a message** Same discount
+
+            * **Control** 1,000 customers
+
+              **No message** Same discount
 
         .. container:: campaign-total
 
@@ -88,13 +88,13 @@ experiment and record purchases in **both the treatment and control groups**.
 
             **Selected** 2,000 customers
 
-            * **Control** No message
-
-              **100 buyers** 100/1,000 = 10%
-
             * **Treatment** Received a message
 
               **130 buyers** 130/1,000 = 13%
+
+            * **Control** No message
+
+              **100 buyers** 100/1,000 = 10%
 
         .. container:: campaign-total collection-training
 
@@ -123,15 +123,15 @@ experiment and record purchases in **both the treatment and control groups**.
 
             **10,000** customers
 
-            * **8,000** Outside the experiment
-            * **1,000** Control
             * **1,000** Treatment
+            * **1,000** Control
+            * **8,000** Outside the experiment
 
             .. container:: collection-status
 
-                **9,000 eligible** 8,000 + 1,000
-
                 **1,000 on cooldown** Skip this campaign
+
+                **9,000 eligible** 1,000 + 8,000
 
     The 1,000 customers in the control group had the same discount but
     received no message. They can join the 8,000 who were outside the
@@ -154,19 +154,19 @@ experiment and record purchases in **both the treatment and control groups**.
 
             * **1,000** Chosen at random
 
-              * **Control** 500 get no message
               * **Treatment** 500 get a message
+              * **Control** 500 get no message
 
             * **Top 2,000** of 8,000 scored
 
-              * **Control** 1,000 get no message
               * **Treatment** 1,000 get a message
+              * **Control** 1,000 get no message
 
         .. container:: campaign-total
 
-            **1,500** in control
-
             **1,500** get a message
+
+            **1,500** in control
 
             **6,000** scored but not selected
 

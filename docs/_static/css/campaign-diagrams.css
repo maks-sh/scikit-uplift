@@ -41,20 +41,17 @@
     grid-column: 2 / -1;
 }
 
-.campaign-row,
-.collection-next li li:first-child {
+.campaign-row {
     --ink: var(--blue);
     --tint: #ddf1ff;
-}
-
-.campaign-row {
     min-height: 9.25rem;
 }
 
 .campaign-row + .campaign-row,
 .ab-split li + li,
-.collection-split li + li,
-.collection-eligibility li:last-child {
+.collection-sample li:first-child,
+.collection-eligibility li:first-child,
+.collection-next li li:first-child {
     --ink: var(--purple);
     --tint: #ece5fe;
 }
@@ -350,7 +347,7 @@
 }
 
 .collection-draw .collection-split li + li,
-.collection-eligibility li:first-child {
+.collection-eligibility li:last-child {
     --ink: #546370;
     --tint: #edf1f6;
 }
@@ -388,7 +385,7 @@
     height: calc((100% + .5rem) * 2 / 3 + 2px);
 }
 
-.collection-eligibility li:first-child::after {
+.collection-eligibility li:nth-child(2)::after {
     content: "";
     position: absolute;
     left: 100%;
@@ -401,7 +398,7 @@
     border-radius: 0 .4rem .4rem 0;
 }
 
-.collection-status p:first-child,
+.collection-status p:last-child,
 .collection-next .campaign-row > p:first-child {
     background: var(--eligible);
     color: white;
@@ -409,16 +406,16 @@
     min-height: 3.9rem;
 }
 
-.collection-status p:first-child {
+.collection-status p:last-child {
     grid-row: span 2;
     align-self: center;
 }
 
-.collection-status p:first-child::before {
+.collection-status p:last-child::before {
     width: calc(var(--connector) / 2);
 }
 
-.collection-status p:last-child {
+.collection-status p:first-child {
     background: #edf1f6;
     box-shadow: inset 3px 0 #546370;
 }
@@ -427,12 +424,17 @@
     --source-panel: #dbf3ee;
 }
 
-/* Keep blue and purple for the control and treatment groups in both samples. */
 .collection-next .collection-split > ul > li > p {
     --ink: var(--eligible);
 }
 
+/* Match the totals to the treatment and control branches in both samples. */
+.collection-next .campaign-total p:first-child {
+    background: var(--purple);
+}
+
 .collection-next .campaign-total p:nth-child(2) {
+    background: var(--blue);
     border-radius: 0;
 }
 
