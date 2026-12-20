@@ -240,22 +240,29 @@
     text-wrap: balance;
 }
 
-/* Keep the four purchase counts in the same positions on steps 3–5. */
-:is(.ab-recipients, .ab-regulars, .ab-everyone) .campaign-row li {
+/* Keep ranks 1–100 above ranks 101–200 from scoring through the final count. */
+.ab-groups .campaign-row li {
     min-height: 4.375rem;
     padding-block: .35rem;
 }
 
-.ab-recipients .campaign-row li:first-child {
-    background: #fefefe;
-    color: #546370;
-    box-shadow: none;
-    outline: 1px dashed #8a98a5;
-}
-
-.ab-recipients .campaign-row li:last-child {
+:is(.ab-cutoff, .ab-messages) .campaign-row li:first-child {
     color: white;
     background: var(--ink);
+}
+
+:is(.ab-cutoff, .ab-messages) .campaign-row li:last-child {
+    background: #fefefe;
+    color: #546370;
+    box-shadow: inset 0 0 0 1px #8a98a5;
+}
+
+.ab-cutoff .campaign-row li:first-child::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + .25rem - 1px);
+    border-top: 2px dashed var(--arrow);
 }
 
 .ab-regulars .campaign-row li:has(em) {
@@ -457,15 +464,15 @@
 
 @container (max-width: 480px) {
     /* Keep the rows aligned across steps when a column heading wraps. */
-    :is(.ab-recipients, .ab-regulars, .ab-everyone) > p:first-child {
+    .ab-groups > p:first-child {
         grid-auto-rows: minmax(2lh, auto);
     }
 
-    :is(.ab-recipients, .ab-regulars, .ab-everyone) .campaign-row li {
+    .ab-groups .campaign-row li {
         min-height: 6rem;
     }
 
-    :is(.ab-recipients, .ab-regulars, .ab-everyone) .campaign-row li > p {
+    .ab-groups .campaign-row li > p {
         font-size: .82rem;
         line-height: 1.25;
     }
@@ -482,7 +489,7 @@
 }
 
 @container (max-width: 350px) {
-    :is(.ab-recipients, .ab-regulars, .ab-everyone) .campaign-row li {
+    .ab-groups .campaign-row li {
         min-height: 6.875rem;
     }
 }

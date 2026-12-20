@@ -86,17 +86,17 @@ rates for **everyone in each group**, including customers who received no offer.
     No one has been selected for a discount yet. In step 3, the response
     model ranks everyone in A and the uplift model ranks everyone in B.
 
-    3. What if we count only recipients?
-    ====================================
+    3. Score customers and select the top 100
+    =========================================
 
-    Use the **response model for group A** and the **uplift model for
-    group B**. Each model ranks all 200 customers in its group. Send the
-    same offer to the **top 100 in each group (50%)**. Track coffee purchases
-    by all 400 customers for a week. First, look only at recipients.
+    The response model scores all 200 customers in A. The uplift model
+    scores all 200 in B. Sort each group from highest to lowest score.
+    We have 100 discount codes per group, so **set the cutoff after
+    rank 100** in each list.
 
-    .. container:: campaign-flow ab-recipients
+    .. container:: campaign-flow ab-groups ab-cutoff
 
-        **Random split** **Scoring** **Recipients only**
+        **Group** **Scoring** **Rank cutoff**
 
         .. container:: campaign-row
 
@@ -104,8 +104,8 @@ rates for **everyone in each group**, including customers who received no offer.
 
             **Response model** Ranks all 200
 
-            * **No message** 100 left out of this count
-            * **Received a message** 80 of the top 100 bought
+            * **Ranks 1–100** Selected
+            * **Ranks 101–200** Not selected
 
         .. container:: campaign-row
 
@@ -113,14 +113,45 @@ rates for **everyone in each group**, including customers who received no offer.
 
             **Uplift model** Ranks all 200
 
-            * **No message** 100 left out of this count
-            * **Received a message** 20 of the top 100 bought
+            * **Ranks 1–100** Selected
+            * **Ranks 101–200** Not selected
 
-        .. container:: campaign-total
+    **Why rank each group separately?** The response model predicts the
+    chance of buying coffee with the offer. The uplift model predicts
+    how much the offer changes that chance. The score at rank 100 can
+    be different in each group.
 
-            **A · Recipients** 80/100 = 80%
+    .. _where-did-the-regular-buyers-go:
 
-            **B · Recipients** 20/100 = 20%
+    4. Send the offer to the selected customers
+    ===========================================
+
+    Send the same discount offer to the **top 100 customers in each
+    group (50%)**. Everyone below the cutoff gets no message. In this
+    example, the top 100 in A are regular buyers. The top 100 in B are
+    occasional buyers.
+
+    .. container:: campaign-flow ab-groups ab-messages
+
+        **Group** **Scoring** **Who gets a message?**
+
+        .. container:: campaign-row
+
+            **Group A** 200 customers
+
+            **Response model** Ranks all 200
+
+            * **Send a message** 100 regular buyers
+            * **No message** 100 occasional buyers
+
+        .. container:: campaign-row
+
+            **Group B** 200 customers
+
+            **Uplift model** Ranks all 200
+
+            * **Send a message** 100 occasional buyers
+            * **No message** 100 regular buyers
 
     **Why keep the contact rate the same in an A/B test?** Suppose we sent
     messages to fewer customers in A (40%) than in B (60%). We'd change
@@ -128,20 +159,19 @@ rates for **everyone in each group**, including customers who received no offer.
     buyers, we couldn't tell how much of the difference came from the
     model and how much came from sending more messages.
 
-    In our test, each group received 100 messages. Among recipients, A
-    looks better than B (80% vs. 20%). But the models chose different
-    kinds of customers. **Who did we leave out?**
+    .. _what-if-we-count-only-recipients:
 
-    4. Where did the regular buyers go?
-    ===================================
+    5. Check purchase rates after one week
+    =======================================
 
-    Look at the **same 400 customers**. In this example, the response model
-    chose all 100 regular buyers in A. The uplift model chose all 100
-    occasional buyers in B. Now look at who bought coffee without a message.
+    Seven days after sending the messages, check which of the 400 customers
+    bought coffee that week. Count each buyer once. To find the **purchase
+    rate among recipients**, divide the number of recipients who bought
+    coffee in each group by 100.
 
-    .. container:: campaign-flow ab-regulars
+    .. container:: campaign-flow ab-groups ab-regulars
 
-        **Random split** **Scoring** **Who bought coffee?**
+        **Group** **Scoring** **Purchases in 7 days**
 
         .. container:: campaign-row
 
@@ -149,8 +179,8 @@ rates for **everyone in each group**, including customers who received no offer.
 
             **Response model** Ranks all 200
 
-            * **No message** Occasional buyers **10 of 100 bought**
             * **Received a message** *Regular buyers* **80 of 100 bought**
+            * **No message** Occasional buyers **10 of 100 bought**
 
         .. container:: campaign-row
 
@@ -158,26 +188,33 @@ rates for **everyone in each group**, including customers who received no offer.
 
             **Uplift model** Ranks all 200
 
-            * **No message** *Regular buyers* **79 of 100 bought**
             * **Received a message** Occasional buyers **20 of 100 bought**
+            * **No message** *Regular buyers* **79 of 100 bought**
 
-    Step 3 compared regular buyers in A with occasional buyers in B.
-    It missed **10 buyers in A** and **79 buyers in B** who bought coffee
-    at the regular price without a discount code.
+        .. container:: campaign-total
+
+            **A · Recipients only** 80/100 = 80%
+
+            **B · Recipients only** 20/100 = 20%
+
+    **What if we count only recipients?** A looks better (80% vs. 20%).
+    But we're comparing regular buyers in A with occasional buyers in B.
+    Look at the regular buyers in B. **79 of them bought coffee without
+    a message.** We left them out, along with **10 buyers in A**.
 
     .. _ab-test-full-groups:
 
-    5. Compare the full groups
+    6. Compare the full groups
     ==========================
 
-    **Why compare all customers in an A/B test?** We randomly assigned all
-    400 customers to A or B. Each model then chose its own recipients.
-    Count each buyer once, whether or not they used a discount code.
-    Divide the number of buyers in each group by 200 to get its purchase rate.
+    **Why compare all customers in an A/B test?** The random split gave
+    A and B a similar mix of customers. The models then chose different
+    types of recipients. Count everyone in each group who bought coffee
+    that same week. Divide each total by **200**, the original group size.
 
-    .. container:: campaign-flow ab-everyone
+    .. container:: campaign-flow ab-groups ab-everyone
 
-        **Random split** **Scoring** **All 200 in each group**
+        **Group** **Scoring** **All 200 in each group**
 
         .. container:: campaign-row
 
@@ -185,8 +222,8 @@ rates for **everyone in each group**, including customers who received no offer.
 
             **Response model** Ranks all 200
 
-            * **No message** 10 of 100 bought
             * **Received a message** 80 of 100 bought
+            * **No message** 10 of 100 bought
 
         .. container:: campaign-row
 
@@ -194,8 +231,8 @@ rates for **everyone in each group**, including customers who received no offer.
 
             **Uplift model** Ranks all 200
 
-            * **No message** 79 of 100 bought
             * **Received a message** 20 of 100 bought
+            * **No message** 79 of 100 bought
 
         .. container:: campaign-total
 
@@ -302,6 +339,6 @@ own group. Offer the same discount to the top 100 customers in each group.
         * **Get a message** Model 2's top 100
 
 **Which model brings in more buyers?** Use the same calculation as
-in :ref:`step 5 <ab-test-full-groups>`. For each model, divide the number
+in :ref:`step 6 <ab-test-full-groups>`. For each model, divide the number
 of customers who bought coffee that week by 200, even though only 100
 received a message.
