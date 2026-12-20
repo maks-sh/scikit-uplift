@@ -109,16 +109,31 @@ def check_html(root, version, release, processor):
     return counts
 
 
-def check_fragments(output, inventory=Path(__file__).with_name("archive_fragments.txt")):
-    """Validate the offline list of historical deep links against rendered IDs."""
-    for entry in inventory.read_text().splitlines():
-        path, fragment = entry.split("#")
+def archive_targets(inventory=Path(__file__).with_name("archive_targets.txt")):
+    """Expand common generated files only for the releases built by this workflow."""
+    versions = load("install_overlay").PUBLISHED_RELEASES.values()
+    targets = set()
+    for entry in inventory.read_text(encoding="utf-8").splitlines():
+        if "{version}" in entry:
+            targets.update(entry.replace("{version}", tag) for tag in versions)
+        else:
+            targets.add(entry)
+    return targets
+
+
+def check_archive_targets(output, targets):
+    """Check generated files and historical deep links against the rebuilt archives."""
+    for entry in sorted(targets):
+        path, _, fragment = entry.partition("#")
         _, language, version, name = path.split("/", 3)
         assert language == "en" and version.startswith("v"), entry
-        assert not Path(name).is_absolute() and ".." not in path and name.endswith(".html"), entry
+        assert not Path(name).is_absolute() and ".." not in path.split("/"), entry
         page = output / version / "html" / name
-        html = BeautifulSoup(page.read_bytes(), "html.parser")
-        assert html.find(id=fragment) or html.find("a", attrs={"name": fragment}), entry
+        assert page.is_file(), entry
+        if fragment:
+            assert name.endswith(".html"), entry
+            html = BeautifulSoup(page.read_bytes(), "html.parser")
+            assert html.find(id=fragment) or html.find("a", attrs={"name": fragment}), entry
 
 
 def main(output):
@@ -164,7 +179,7 @@ def main(output):
             results.append(dict(version=version, release=tag, commit=commit, **counts))
             (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
             print(json.dumps(results[-1]), flush=True)
-    check_fragments(output)
+    check_archive_targets(output, archive_targets())
     print(f"Checked {len(installer.PUBLISHED_RELEASES)} original releases and latest/stable aliases.")
 
 

@@ -57,10 +57,18 @@ In a fork, fetch the upstream release branch and tags and pass
 `--published upstream/docs-release`. The check protects source-backed page paths
 from the common ancestor with the published branch. Keep the old page when moving content.
 
-The checker resolves relative links and links on the documentation domain against
-the two builds. It checks numbered release pages against Git tags, without network
-requests. Link to the final page even when Read the Docs redirects an old URL.
-For a section in a frozen release, add the exact path and fragment to
-`docs/tests/archive_fragments.txt`. The archive workflow verifies these entries
-against the IDs in the rebuilt HTML of the [reviewed releases](maintenance/README.md).
-Prefer a direct page link when the release has a dedicated API page.
+For older or equal tags and branches that do not contain the deployed revision,
+the check lists links to `latest` and `stable` for [manual verification](../.github/guides/release.md#tag-the-verified-master-commit).
+The candidate build still validates its own links and anchors.
+
+The checker reads URLs in the rendered HTML, including links to stylesheets.
+It does not parse URLs inside CSS or JavaScript. Use root-relative or absolute
+paths for 404 navigation so it works at any depth. Link directly to the final page
+even when Read the Docs redirects an old URL.
+
+The offline check looks up numbered release pages in Git tags. For a generated file
+or section in a frozen release, add the exact path (including any fragment) to
+`docs/tests/archive_targets.txt`. Use `{version}` only for files present in every
+[reviewed release](maintenance/README.md). The archive workflow verifies each
+file and fragment against the rebuilt HTML. Prefer a direct page link when the
+release has a dedicated API page.

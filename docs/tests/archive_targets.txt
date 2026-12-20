@@ -1,3 +1,9 @@
+/en/{version}/search.html
+/en/{version}/genindex.html
+/en/{version}/404.html
+/en/{version}/_static/sklift-logo.png
+/en/v0.1.0/Readme.html
+/en/v0.1.1/Readme.html
 /en/v0.1.0/api/metrics.html#sklift.metrics.metrics.qini_auc_score
 /en/v0.1.0/api/metrics.html#sklift.metrics.metrics.treatment_balance_curve
 /en/v0.1.0/api/metrics.html#sklift.metrics.metrics.uplift_at_k

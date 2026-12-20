@@ -1,11 +1,12 @@
 """Regression tests for the offline HTML link check."""
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import check_internal_links as links
-from check_archived_releases import check_fragments
+from check_archived_releases import archive_targets, check_archive_targets
 
 
 class InternalLinksTest(unittest.TestCase):
@@ -23,8 +24,8 @@ class InternalLinksTest(unittest.TestCase):
         page.write_text(text, encoding="utf-8")
 
     def check(self, **kwargs):
-        return links.check_site(self.sites, {"v0.5.0"}, kwargs.get("fragments", set()),
-                                kwargs.get("published", set()))
+        return links.check_site(self.sites, {"v0.5.0"}, kwargs.get("archived", set()),
+                                kwargs.get("published", set()), backport=kwargs.get("backport", False))
 
     def test_nested_page_and_cross_language_links(self):
         self.write("guide/demo.html", """
@@ -48,6 +49,30 @@ class InternalLinksTest(unittest.TestCase):
         self.assertTrue(all(error.startswith("en/api/demo.html: ") for error in errors))
         self.assertIn("../index.html#missing (missing anchor)", "\n".join(errors))
 
+    @patch("check_release_canonicals.release_tags", return_value=["v0.7.1"])
+    @patch.object(links, "source_pages", return_value=set())
+    @patch.object(links.subprocess, "check_output", return_value="deployed")
+    def test_backport_detection(self, git, _pages, _tags):
+        for tag, expected in (("v0.6.1", True), ("v0.7.1", True), ("v0.8.0", False)):
+            with patch.dict(os.environ, GITHUB_REF_TYPE="tag", GITHUB_REF_NAME=tag):
+                self.assertEqual(links.published_baseline("docs-release")[1], expected)
+        with patch.dict(os.environ, GITHUB_REF_TYPE="branch"):
+            self.assertFalse(links.published_baseline("docs-release")[1])
+            git.side_effect = ["older", "deployed"]
+            self.assertTrue(links.published_baseline("docs-release")[1])
+
+    @patch("builtins.print")
+    def test_backport_reports_both_aliases_but_still_checks_local_links(self, output):
+        self.write("guide.html", """
+            <a href="/en/latest/index.html#new-on-site"></a>
+            <a href="/en/stable/index.html#legacy"></a>
+            <a href="index.html#missing"></a>
+        """)
+        self.assertEqual(len(self.check()), 2)
+        self.assertEqual(self.check(backport=True), ["en/guide.html: index.html#missing (missing anchor)"])
+        output.assert_any_call("  /en/latest/index.html#new-on-site")
+        output.assert_any_call("  /en/stable/index.html#legacy")
+
     def test_resources_and_downloads(self):
         self.write("index.html", """
             <link rel="stylesheet" href="_static/custom.css?v=2"><script src="bad.js"></script>
@@ -63,6 +88,30 @@ class InternalLinksTest(unittest.TestCase):
     def test_404_must_work_below_the_version_root(self):
         self.write("404.html", '<a href="index.html"></a><a href="/en/test-version/index.html"></a>')
         self.assertEqual(self.check(), ["en/404.html: index.html (relative link breaks on a nested 404)"])
+
+    def test_404_cannot_climb_out_of_arbitrarily_deep_urls(self):
+        self.write("404.html", """
+            <a href="../../../en/latest/index.html"></a>
+            <a href="https://www.uplift-modeling.com/en/latest/"></a>
+            <a id="help" href="#help"></a>
+        """)
+        self.assertEqual(self.check(), [
+            "en/404.html: ../../../en/latest/index.html (relative link breaks on a nested 404)"
+        ])
+
+    def test_ci_only_targets_are_not_public(self):
+        self.write(".doctrees/cached.html", '<a href="unrelated.html"></a>')
+        self.write(".doctrees/nbsphinx/demo.ipynb", "")
+        self.write("index.html", """
+            <a href=".doctrees/cached.html"></a>
+            <a href=".doctrees/nbsphinx/demo.ipynb"></a>
+            <a href="https://www.uplift-modeling.com/en/test-version/index.html"></a>
+            <a href="https://docs.example.org/en/test-version/index.html"></a>
+        """)
+        errors = self.check()
+        self.assertEqual(len(errors), 3)
+        self.assertEqual(sum("private Sphinx cache" in error for error in errors), 2)
+        self.assertIn("test version on public host", "\n".join(errors))
 
     @patch.object(links.subprocess, "check_output")
     def test_tracked_pages_in_both_languages(self, git):
@@ -87,16 +136,33 @@ class InternalLinksTest(unittest.TestCase):
         target = prefix + "models/index.html#TwoModels"
         self.write("changelog.html", f'<a href="{prefix}models.html"></a><a href="{target}"></a>')
         self.assertEqual(len(self.check()), 2)
-        self.assertEqual(self.check(fragments={target}),
+        self.assertEqual(self.check(archived={target}),
                          [f"en/changelog.html: {prefix}models.html (page missing from release tag)"])
         source_pages.assert_called_with("refs/tags/v0.5.0")
+
+    @patch.object(links, "source_pages", return_value=set())
+    def test_generated_archive_files_and_missing_assets(self, _sources):
+        self.write("index.html", """
+            <a href="/en/v0.5.0/search.html"></a><a href="/en/v0.5.0/genindex.html"></a>
+            <img src="/en/v0.5.0/_static/sklift-logo.png">
+            <img src="/en/v0.5.0/_static/missing.png">
+            <a href="/en/v0.5.0/missing.html"></a>
+        """)
+        errors = self.check(archived=archive_targets())
+        self.assertEqual(len(errors), 2)
+        self.assertIn("missing.png", "\n".join(errors))
+        self.assertIn("missing.html", "\n".join(errors))
+
+    def test_missing_file_cannot_be_added_to_archive_inventory(self):
+        with self.assertRaisesRegex(AssertionError, "absent.png"):
+            check_archive_targets(self.sites["en"], {"/en/v0.5.0/_static/absent.png"})
 
     def test_archived_ids_are_checked_against_rendered_html(self):
         root = self.sites["en"]
         self.write("v0.5.0/html/api.html", '<h1 id="good"></h1>')
         inventory = root / "inventory.txt"
         inventory.write_text("/en/v0.5.0/api.html#good\n")
-        check_fragments(root, inventory)
+        check_archive_targets(root, archive_targets(inventory))
         inventory.write_text("/en/v0.5.0/api.html#missing\n")
         with self.assertRaisesRegex(AssertionError, "missing"):
-            check_fragments(root, inventory)
+            check_archive_targets(root, archive_targets(inventory))

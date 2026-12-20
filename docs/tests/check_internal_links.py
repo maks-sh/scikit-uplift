@@ -8,12 +8,12 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
-from check_release_canonicals import release_tags
+from check_archived_releases import archive_targets
+from check_release_canonicals import is_backport_tag, release_tags
 
 
 HOSTS = {"www.uplift-modeling.com", "uplift-modeling.com", "scikit-uplift.readthedocs.io",
          "docs.example.org"}
-FRAGMENTS = Path(__file__).with_name("archive_fragments.txt")
 
 
 class Page(HTMLParser):
@@ -64,11 +64,14 @@ def source_pages(ref):
     return pages
 
 
-def check_target(source, href, sites, pages, tags, fragments):
+def check_target(source, href, sites, pages, tags, archived, deferred):
     lang, filename = source
+    href = href.strip()
     url = urlsplit(urljoin(f"https://docs.example.org/{lang}/test-version/{filename}", href))
     if url.scheme not in {"http", "https"} or url.hostname not in HOSTS:
         return
+    if filename == "404.html" and not (href.startswith(("/", "#")) or urlsplit(href).scheme):
+        return "relative link breaks on a nested 404"
     path = unquote(url.path) if url.path else "/"
     if path == "/":
         path = "/en/latest/index.html"
@@ -76,23 +79,29 @@ def check_target(source, href, sites, pages, tags, fragments):
     if not match or ".." in path.split("/") or "//" in path:
         return "invalid documentation path"
     language, version, name = match.groups()
+    if version == "test-version" and url.hostname != "docs.example.org":
+        return "test version on public host"
     name = name or ""
+    if ".doctrees" in name.split("/"):
+        return "link to private Sphinx cache"
     if not name or name.endswith("/"):
         name += "index.html"
     fragment = unquote(url.fragment)
     key = (language, name)
-    if filename == "404.html" and not href.startswith("#"):
-        nested = urljoin(f"https://docs.example.org/{lang}/test-version/deep/missing.html", href)
-        if urlsplit(nested).path != url.path:
-            return "relative link breaks on a nested 404"
     if version in tags:
-        if key not in source_pages("refs/tags/" + version):
+        target = f"/{language}/{version}/{name}"
+        if fragment:
+            if f"{target}#{fragment}" not in archived:
+                return "unverified archive anchor (see docs/AGENTS.md)"
+        elif target not in archived and key not in source_pages("refs/tags/" + version):
             return "page missing from release tag"
-        if fragment and f"{path}#{fragment}" not in fragments:
-            return "unverified archive anchor (see docs/AGENTS.md)"
         return
     if version not in {"test-version", "latest", "stable"}:
         return "unknown documentation version"
+    if version in {"latest", "stable"} and deferred is not None:
+        # A backport cannot tell us which anchors exist on the deployed site.
+        deferred.add(url.path + ("#" + url.fragment if url.fragment else ""))
+        return
     if name.endswith(".html"):
         if key not in pages:
             return "missing HTML page"
@@ -102,9 +111,11 @@ def check_target(source, href, sites, pages, tags, fragments):
         return "missing resource"
 
 
-def check_site(sites, tags, fragments, published):
+def check_site(sites, tags, archived, published, *, backport=False):
+    deferred = set() if backport else None
     pages = {(lang, path.relative_to(root).as_posix()): Page(path)
-             for lang, root in sites.items() for path in root.rglob("*.html")}
+             for lang, root in sites.items() for path in root.rglob("*.html")
+             if ".doctrees" not in path.relative_to(root).parts}
     errors = [f"{lang}/{name}: published page removed"
               for lang, name in sorted(published - pages.keys())]
     for lang in sites:
@@ -113,20 +124,26 @@ def check_site(sites, tags, fragments, published):
     for source, page in sorted(pages.items()):
         for href in sorted(page.links):
             try:
-                problem = check_target(source, href, sites, pages, tags, fragments)
+                problem = check_target(source, href, sites, pages, tags, archived, deferred)
             except ValueError:
                 problem = "malformed URL"
             if problem:
                 errors.append(f"{'/'.join(source)}: {href} ({problem})")
+    if deferred:
+        print(f"::warning::Verify {len(deferred)} links and anchors manually on the deployed site for this backport.")
+        for target in sorted(deferred):
+            print(f"  {target}")
     if not errors:
-        print(f"Checked {len(pages)} pages and {sum(len(p.links) for p in pages.values())} links")
+        print(f"Scanned {len(pages)} pages and {sum(len(p.links) for p in pages.values())} links")
     return errors
 
 
-def published_pages(ref):
+def published_baseline(ref):
     # A backport should preserve its own starting pages, not later additions.
     base = subprocess.check_output(["git", "merge-base", "HEAD", ref], text=True).strip()
-    return source_pages(base)
+    # Before tagging, a branch that does not contain docs-release cannot advance it.
+    deployed = subprocess.check_output(["git", "rev-parse", ref], text=True).strip()
+    return source_pages(base), base != deployed or is_backport_tag(ref)
 
 
 if __name__ == "__main__":
@@ -135,7 +152,8 @@ if __name__ == "__main__":
     parser.add_argument("chinese", type=Path)
     parser.add_argument("--published", default="refs/remotes/origin/docs-release")
     args = parser.parse_args()
+    published, backport = published_baseline(args.published)
     problems = check_site({"en": args.english, "zh-cn": args.chinese}, set(release_tags()),
-                          set(FRAGMENTS.read_text().splitlines()), published_pages(args.published))
+                          archive_targets(), published, backport=backport)
     if problems:
         raise SystemExit("\n".join(problems))
