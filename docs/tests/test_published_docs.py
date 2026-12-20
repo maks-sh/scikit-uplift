@@ -111,6 +111,34 @@ class PublishedDocsTest(unittest.TestCase):
         with self.assertRaisesRegex(checks.CheckError, "1 of 2"):
             checks.verify([good, Mock(side_effect=checks.CheckError("404"))], 0)
 
+    @patch("builtins.print")
+    @patch.object(checks.time, "sleep")
+    @patch.object(checks.time, "monotonic")
+    def test_retry_cannot_start_at_or_after_deadline(self, clock, sleep, _print):
+        for wake_time in (60, 61):
+            with self.subTest(wake_time=wake_time):
+                clock.return_value = 0
+                sleep.side_effect = lambda seconds: setattr(clock, "return_value", wake_time)
+                check = Mock(side_effect=[checks.CheckError("stale"), None])
+                with self.assertRaisesRegex(checks.CheckError, "1 of 1"):
+                    checks.verify([check], 60)
+                check.assert_called_once()
+
+    @patch("builtins.print")
+    @patch.object(checks.time, "sleep")
+    @patch.object(checks.time, "monotonic", return_value=0)
+    def test_deadline_can_expire_between_retries(self, clock, _sleep, _print):
+        def slow_check():
+            if clock.return_value == 0:
+                clock.return_value = 1
+                raise checks.CheckError("stale")
+            clock.return_value = 120
+
+        other = Mock(side_effect=[checks.CheckError("unavailable"), None])
+        with self.assertRaisesRegex(checks.CheckError, "1 of 2"):
+            checks.verify([slow_check, other], 120)
+        other.assert_called_once()
+
     @patch.object(checks, "deployed_release", return_value=("commit", "v0.8.0"))
     @patch.object(checks, "git", return_value="translation registry")
     @patch.object(checks, "check_notebook", side_effect=checks.CheckError("stale notebook"))

@@ -14,6 +14,7 @@ permissions:
 concurrency:
   group: published-docs
   cancel-in-progress: false
+  queue: max
 
 jobs:
   check:

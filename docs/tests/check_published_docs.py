@@ -144,9 +144,14 @@ def verify(checks, deadline):
     """Retry only unsuccessful checks while Read the Docs builds and caches settle."""
     pending = list(checks)
     total = len(pending)
+    retrying = False
     while True:
         failed = []
-        for check in pending:
+        for index, check in enumerate(pending):
+            # Always run the first pass, even with --wait-seconds=0.
+            if retrying and time.monotonic() >= deadline:
+                failed.extend(pending[index:])
+                break
             try:
                 check()
             except (CheckError, requests.RequestException) as error:
@@ -160,6 +165,7 @@ def verify(checks, deadline):
         print(f"Retrying {len(failed)} failed checks...", flush=True)
         time.sleep(min(60, remaining))
         pending = failed
+        retrying = True
 
 
 def main():
