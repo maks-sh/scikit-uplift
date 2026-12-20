@@ -109,6 +109,11 @@ the deployed commit includes the Chinese tutorial registry. Each entry in the
 [redirect list](../../docs/tests/published_redirects.txt) must send one HTTP 301 to the
 exact destination, including any fragment, followed by HTTP 200.
 
+Before reporting success, the checker verifies the public notebook again and reads
+the current `docs-release` commit from the remote. If either check cannot confirm
+the original revision, the job fails with an inconclusive result. Rerun the full
+check after the new deployment finishes.
+
 After a release the checker retries failed checks for up to 15 minutes. Scheduled and
 manual runs use a two-minute retry window. If the job fails, compare the reported
 commit with the Read the Docs build, check the failing URLs, then rerun this check.

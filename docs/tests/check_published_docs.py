@@ -29,7 +29,7 @@ def require(condition, detail):
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], text=True).strip()
+    return subprocess.check_output(["git", *args], text=True, timeout=30).strip()
 
 
 def deployed_release():
@@ -168,6 +168,22 @@ def verify(checks, deadline):
         retrying = True
 
 
+def confirm_revision(session, commit):
+    """Reject mixed results if another publication overlapped the checks."""
+    try:
+        # A cached notebook can still match after the release branch has advanced.
+        session.headers["Cache-Control"] = "no-cache"
+        check_notebook(session, commit)
+        ref = "refs/heads/docs-release"
+        tip = git("ls-remote", "--exit-code", "origin", ref)
+        require(tip == f"{commit}\t{ref}", f"docs-release no longer points to {commit}")
+    except (CheckError, requests.RequestException, subprocess.SubprocessError) as error:
+        raise CheckError(
+            f"Result inconclusive. Could not confirm the same release after the checks ({error}). "
+            "Rerun the full check once publication finishes."
+        ) from error
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wait-seconds", type=int, default=0)
@@ -181,6 +197,7 @@ def main():
         # Wait for the exact revision before testing URLs that can also pass on the old site.
         total = verify([partial(check_notebook, session, commit)], deadline)
         total += verify(site_checks(session, tag, chinese), deadline)
+        confirm_revision(session, commit)
         print(f"All {total} published documentation checks passed.")
 
 

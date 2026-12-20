@@ -149,10 +149,35 @@ class PublishedDocsTest(unittest.TestCase):
         with self.assertRaisesRegex(checks.CheckError, "1 of 1"):
             checks.main()
         site.assert_not_called()
-        notebook.side_effect = None
+        notebook.reset_mock(side_effect=True)
+        git.side_effect = ["translation registry", "commit\trefs/heads/docs-release"]
         checks.main()
-        git.assert_called_with("ls-tree", "commit", "docs/locale/zh_CN/tutorials.json")
+        self.assertEqual([call.args[1] for call in notebook.call_args_list], ["commit", "commit"])
+        git.assert_any_call("ls-tree", "commit", "docs/locale/zh_CN/tutorials.json")
+        git.assert_called_with("ls-remote", "--exit-code", "origin", "refs/heads/docs-release")
         self.assertEqual(site.call_args.args[1:], ("v0.8.0", True))
+
+    @patch.object(checks, "deployed_release", return_value=("original", "v0.8.0"))
+    @patch.object(checks, "git")
+    @patch.object(checks, "check_notebook")
+    @patch.object(checks, "site_checks")
+    @patch.object(checks.time, "sleep")
+    @patch("sys.argv", ["check_published_docs.py", "--wait-seconds", "900"])
+    @patch("builtins.print")
+    def test_release_change_during_retry_is_inconclusive(self, output, _sleep, site, notebook, git, _release):
+        for source in ("site", "branch"):
+            with self.subTest(source=source):
+                output.reset_mock()
+                tip = "successor" if source == "branch" else "original"
+                git.side_effect = ["", f"{tip}\trefs/heads/docs-release"]
+                changed = checks.CheckError("wrong Colab revision") if source == "site" else None
+                notebook.side_effect = [None, changed]
+                navigation = Mock(side_effect=[checks.CheckError("broken 404 navigation"), None])
+                site.return_value = [navigation]
+                with self.assertRaisesRegex(checks.CheckError, "inconclusive"):
+                    checks.main()
+                self.assertEqual(navigation.call_count, 2)
+                self.assertFalse(any("checks passed" in str(call) for call in output.call_args_list))
 
     def test_new_release_checks_stable_and_chinese_pages(self):
         probes = list(checks.site_checks(self.session, "v0.8.0", True))
