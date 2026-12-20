@@ -288,27 +288,27 @@ Uplift vs. random targeting
 test, randomly split 400 customers into two groups of 200. This time,
 choose 100 recipients in A at random. In B, use the uplift model.
 
-.. container:: campaign-flow ab-random
+.. container:: campaign-flow ab-groups ab-messages ab-random
 
-    **Random split** **Selection rule** **Who gets a message?**
+    **Group** **Selection rule** **Who gets a message?**
 
     .. container:: campaign-row
 
         **Group A** 200 customers
 
-        Random draw
+        **Random draw** No scoring
 
-        * **No message** 100 customers
-        * **Get a message** 100 chosen at random
+        * **Send a message** 100 chosen at random
+        * **No message** Remaining 100
 
     .. container:: campaign-row
 
         **Group B** 200 customers
 
-        Uplift model
+        **Uplift model** Ranks all 200
 
-        * **No message** 100 customers
-        * **Get a message** Top 100 by uplift
+        * **Send a message** Top 100 by uplift
+        * **No message** Ranks 101–200
 
 **Why use random targeting as a baseline?** It shows how many people
 buy when the store sends 100 discount codes without using a model. Compare
@@ -321,27 +321,27 @@ Two uplift models
 split 400 customers into two groups of 200. Each model ranks only its
 own group. Offer the same discount to the top 100 customers in each group.
 
-.. container:: campaign-flow ab-two-models
+.. container:: campaign-flow ab-groups ab-messages ab-two-models
 
-    **Random split** **Scoring** **Who gets a message?**
+    **Group** **Scoring** **Who gets a message?**
 
     .. container:: campaign-row
 
         **Group A** 200 customers
 
-        Uplift model 1
+        **Uplift model 1** Ranks all 200
 
-        * **No message** 100 customers
-        * **Get a message** Model 1's top 100
+        * **Send a message** Model 1's top 100
+        * **No message** Ranks 101–200
 
     .. container:: campaign-row
 
         **Group B** 200 customers
 
-        Uplift model 2
+        **Uplift model 2** Ranks all 200
 
-        * **No message** 100 customers
-        * **Get a message** Model 2's top 100
+        * **Send a message** Model 2's top 100
+        * **No message** Ranks 101–200
 
 **Which model brings in more buyers?** Use the same calculation as
 in :ref:`step 6 <ab-test-full-groups>`. For each model, divide the number

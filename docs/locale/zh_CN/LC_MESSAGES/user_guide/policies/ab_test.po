@@ -45,7 +45,7 @@ msgstr "响应模型"
 msgid "Who is most likely to buy coffee after receiving the offer?"
 msgstr "谁收到优惠后最有可能买咖啡？"
 
-#: user_guide/policies/ab_test.rst:44 user_guide/policies/ab_test.rst:308
+#: user_guide/policies/ab_test.rst:44
 msgid "Uplift model"
 msgstr "增量模型"
 
@@ -133,7 +133,7 @@ msgstr "**第 1–100 名** 入选"
 msgid "**Ranks 101–200** Not selected"
 msgstr "**第 101–200 名** 未入选"
 
-#: user_guide/policies/ab_test.rst:119 user_guide/policies/ab_test.rst:156 user_guide/policies/ab_test.rst:194 user_guide/policies/ab_test.rst:237
+#: user_guide/policies/ab_test.rst:119 user_guide/policies/ab_test.rst:156 user_guide/policies/ab_test.rst:194 user_guide/policies/ab_test.rst:237 user_guide/policies/ab_test.rst:308
 msgid "**Uplift model** Ranks all 200"
 msgstr "**增量模型** 为全部 200 人排序"
 
@@ -149,7 +149,7 @@ msgstr "4. 给选中的顾客发送优惠消息"
 msgid "Send the same discount offer to the **top 100 customers in each group (50%)**. Everyone below the cutoff gets no message. In this example, the top 100 in A are regular buyers. The top 100 in B are occasional buyers."
 msgstr "给 **每组排名前 100 的顾客（50%）** 发送相同的优惠。排在分界线之后的顾客不会收到消息。在这个例子中，A 组的前 100 名都是常客，B 组的前 100 名都是偶尔买咖啡的顾客。"
 
-#: user_guide/policies/ab_test.rst:141
+#: user_guide/policies/ab_test.rst:141 user_guide/policies/ab_test.rst:326
 msgid "**Group** **Scoring** **Who gets a message?**"
 msgstr "**分组** **模型打分** **谁会收到消息？**"
 
@@ -286,24 +286,28 @@ msgid "**Does the uplift model beat random targeting?** In a separate A/B test, 
 msgstr "**增量模型比随机选择效果好吗？** 在另一次 A/B 测试中，把 400 位顾客随机分成两组，每组 200 人。这次在 A 组随机选出 100 人接收消息，在 B 组用增量模型选择接收消息的人。"
 
 #: user_guide/policies/ab_test.rst:293
-msgid "**Random split** **Selection rule** **Who gets a message?**"
-msgstr "**随机分组** **选择方式** **谁会收到消息？**"
+msgid "**Group** **Selection rule** **Who gets a message?**"
+msgstr "**分组** **选择方式** **谁会收到消息？**"
 
 #: user_guide/policies/ab_test.rst:299
-msgid "Random draw"
-msgstr "随机抽取"
+msgid "**Random draw** No scoring"
+msgstr "**随机抽取** 无需打分"
 
-#: user_guide/policies/ab_test.rst:301 user_guide/policies/ab_test.rst:310 user_guide/policies/ab_test.rst:334 user_guide/policies/ab_test.rst:343
-msgid "**No message** 100 customers"
-msgstr "**没收到消息** 100 人"
+#: user_guide/policies/ab_test.rst:301
+msgid "**Send a message** 100 chosen at random"
+msgstr "**发送消息** 随机选出的 100 人"
 
 #: user_guide/policies/ab_test.rst:302
-msgid "**Get a message** 100 chosen at random"
-msgstr "**收到消息** 随机选出的 100 人"
+msgid "**No message** Remaining 100"
+msgstr "**不发消息** 其余 100 人"
 
-#: user_guide/policies/ab_test.rst:311
-msgid "**Get a message** Top 100 by uplift"
-msgstr "**收到消息** 预测增量最高的 100 人"
+#: user_guide/policies/ab_test.rst:310
+msgid "**Send a message** Top 100 by uplift"
+msgstr "**发送消息** 预测增量最高的 100 人"
+
+#: user_guide/policies/ab_test.rst:311 user_guide/policies/ab_test.rst:335 user_guide/policies/ab_test.rst:344
+msgid "**No message** Ranks 101–200"
+msgstr "**不发消息** 第 101–200 名"
 
 #: user_guide/policies/ab_test.rst:313
 msgid "**Why use random targeting as a baseline?** It shows how many people buy when the store sends 100 discount codes without using a model. Compare the purchase rates for all 200 customers in each group over the same week."
@@ -317,25 +321,21 @@ msgstr "比较两个增量模型"
 msgid "**How do you A/B test two uplift models?** In another test, randomly split 400 customers into two groups of 200. Each model ranks only its own group. Offer the same discount to the top 100 customers in each group."
 msgstr "**如何通过 A/B 测试比较两个增量模型？** 在另一次测试中，把 400 位顾客随机分成两组，每组 200 人。每个模型只给自己组内的顾客排序。给每组排名前 100 的顾客提供相同的折扣。"
 
-#: user_guide/policies/ab_test.rst:326
-msgid "**Random split** **Scoring** **Who gets a message?**"
-msgstr "**随机分组** **模型打分** **谁会收到消息？**"
-
 #: user_guide/policies/ab_test.rst:332
-msgid "Uplift model 1"
-msgstr "增量模型 1"
+msgid "**Uplift model 1** Ranks all 200"
+msgstr "**增量模型 1** 为全部 200 人排序"
 
-#: user_guide/policies/ab_test.rst:335
-msgid "**Get a message** Model 1's top 100"
-msgstr "**收到消息** 模型 1 排名前 100 的顾客"
+#: user_guide/policies/ab_test.rst:334
+msgid "**Send a message** Model 1's top 100"
+msgstr "**发送消息** 模型 1 排名前 100 的顾客"
 
 #: user_guide/policies/ab_test.rst:341
-msgid "Uplift model 2"
-msgstr "增量模型 2"
+msgid "**Uplift model 2** Ranks all 200"
+msgstr "**增量模型 2** 为全部 200 人排序"
 
-#: user_guide/policies/ab_test.rst:344
-msgid "**Get a message** Model 2's top 100"
-msgstr "**收到消息** 模型 2 排名前 100 的顾客"
+#: user_guide/policies/ab_test.rst:343
+msgid "**Send a message** Model 2's top 100"
+msgstr "**发送消息** 模型 2 排名前 100 的顾客"
 
 #: user_guide/policies/ab_test.rst:346
 msgid "**Which model brings in more buyers?** Use the same calculation as in :ref:`step 6 <ab-test-full-groups>`. For each model, divide the number of customers who bought coffee that week by 200, even though only 100 received a message."
