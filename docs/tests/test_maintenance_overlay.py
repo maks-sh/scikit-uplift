@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import zipfile
 
 import pytest
 
@@ -35,6 +36,47 @@ def test_reviewed_release_gets_overlay_once(tmp_path, monkeypatch):
     assert overlay.install_overlay(root) is True
     assert (root / "docs" / "conf.py").read_text() == first_config
     assert first_config == "exclude_patterns = ['_build']\n"
+
+
+def test_htmlzip_job_packages_repaired_html_without_shell_quoting(tmp_path, monkeypatch):
+    root = checkout(tmp_path, monkeypatch, "e549140c45eadc6afd5401a1c133edd8a5770037")
+    overlay.install_overlay(root)
+    config = (root / ".readthedocs.yml").read_text()
+    command = config.split("htmlzip:", 1)[1].strip().splitlines()[0].split()
+    assert command == ["-", "python", ".rtd-maintenance/package_html.py"]
+
+    tools = root / ".rtd-maintenance"
+    tools.mkdir()
+    shutil.copy2(MODULE_PATH.with_name("package_html.py"), tools)
+    output = root / "build output"
+    files = {
+        "index.html": b"Home",
+        "guide/page.html": b'<link rel="canonical" href="https://example.org/en/latest/guide/page.html">',
+        "_static/logo.png": b"\x89PNG",
+    }
+    for name, data in files.items():
+        path = output / "html" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    (output / ".doctrees").mkdir()
+    (output / ".doctrees" / "index.doctree").write_bytes(b"cache")
+
+    monkeypatch.setenv("READTHEDOCS_OUTPUT", str(output))
+    subprocess.run([sys.executable, command[2]], cwd=root, check=True)
+    with zipfile.ZipFile(output / "htmlzip" / "scikit-uplift.zip") as archive:
+        assert {f.filename: archive.read(f) for f in archive.infolist() if not f.is_dir()} == files
+
+
+def test_htmlzip_refuses_incomplete_build(tmp_path, monkeypatch):
+    (tmp_path / "html").mkdir()
+    monkeypatch.setenv("READTHEDOCS_OUTPUT", str(tmp_path))
+    result = subprocess.run(
+        [sys.executable, str(MODULE_PATH.with_name("package_html.py"))],
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "Missing documentation homepage" in result.stderr
+    assert not (tmp_path / "htmlzip" / "scikit-uplift.zip").exists()
 
 
 def test_new_revision_keeps_native_build_unchanged(tmp_path, monkeypatch):

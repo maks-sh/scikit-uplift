@@ -96,7 +96,12 @@ def check_html(root, version, release, processor):
     first = {path.relative_to(root): sha256(path) for path in root.rglob("*.html")}
     processor.repair_tree(root, version, ORIGIN)
     assert first == {path.relative_to(root): sha256(path) for path in root.rglob("*.html")}
-    archive = Path(shutil.make_archive(str(root.parent / "htmlzip"), "zip", root_dir=root))
+    subprocess.run(
+        [sys.executable, str(PROJECT / "docs/maintenance/package_html.py")],
+        env=dict(os.environ, READTHEDOCS_OUTPUT=str(root.parent)),
+        check=True,
+    )
+    archive = root.parent / "htmlzip" / "scikit-uplift.zip"
     with zipfile.ZipFile(archive) as saved:
         assert not any(".doctrees" in Path(name).parts for name in saved.namelist())
         for filename in first:
