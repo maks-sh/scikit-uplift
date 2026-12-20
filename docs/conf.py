@@ -608,7 +608,7 @@ templates_path = ['_templates']
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'Readme.rst', 'AGENTS.md']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'Readme.rst', 'AGENTS.md', 'maintenance/**']
 
 
 # -- Options for HTML output -------------------------------------------------
@@ -632,6 +632,7 @@ html_css_files = [
 html_js_files = [
     'https://buttons.github.io/buttons.js',
     ('js/external-links.js', {'defer': 'defer'}),
+    ('js/version-menu.js', {'defer': 'defer'}),
 ]
 html_logo = "./_static/sklift-logo.png"
 
