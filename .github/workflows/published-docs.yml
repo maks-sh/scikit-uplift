@@ -5,7 +5,7 @@ on:
     workflows: [Publish to PyPI]
     types: [completed]
   schedule:
-    - cron: '17 7 * * 1'
+    - cron: '17 7 * * 5'
   workflow_dispatch:
 
 permissions:

@@ -97,7 +97,7 @@ reconcile them on `master` and publish a new release from that history.
 ### Check the published site
 
 The [Published documentation workflow](../workflows/published-docs.yml) runs after a
-successful tag workflow and every Monday at 07:17 UTC. For a manual check, select
+successful tag workflow and every Friday at 07:17 UTC. For a manual check, select
 **Actions → Published documentation → Run workflow** on `master`. The check runs
 separately from package publication. A failure here does not undo an upload to PyPI.
 
