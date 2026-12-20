@@ -12,6 +12,18 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
+    {%- if has_campaign_diagrams %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/campaign-diagrams.css', 1) }}" />
+    {%- endif %}
+    {%- if has_carousel %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/carousel.css', 1) }}" />
+    <script defer src="{{ pathto('_static/js/carousel.js', 1) }}"
+            data-label="{{ _('Steps')|e }}"
+            data-back="{{ _('Back')|e }}" data-next="{{ _('Next')|e }}"
+            data-restart="{{ _('Start over')|e }}"
+            data-all="{{ _('Show all steps')|e }}"
+            data-single="{{ _('Step by step')|e }}"></script>
+    {%- endif %}
     {%- if notebook_description is defined %}
     <meta name="description" content="{{ notebook_description|e }}" />
     {%- endif %}

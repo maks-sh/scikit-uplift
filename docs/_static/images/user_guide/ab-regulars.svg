@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 18" fill="#724300">
+  <g id="buyer">
+    <circle cx="6" cy="5" r="3.5"/>
+    <path d="M1 17v-3a5 5 0 0 1 10 0v3z"/>
+  </g>
+  <use href="#buyer" x="12"/>
+  <use href="#buyer" x="24"/>
+</svg>
