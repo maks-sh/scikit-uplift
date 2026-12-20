@@ -43,17 +43,17 @@ can use ordinary reStructuredText.
 
         Pick 2,000 customers at random.
 
-        Assign the groups
-        =================
+        Assign customers to groups
+        ==========================
 
         Randomly assign 1,000 customers to each group.
 
-        * Send a text to the treatment group.
-        * Send no text to the control group.
+        * Send a message to the treatment group.
+        * Send no message to the control group.
 
 Use ``:local:`` for an example inside a page, as in
-`Data collection <user_guide/introduction/data_collection.rst>`_. Omit it
-to list each step in the chapter's table of contents, as in
+`Data collection for uplift modeling <user_guide/introduction/data_collection.rst>`_.
+Omit it to list each step in the chapter's table of contents, as in
 `the A/B test <user_guide/policies/ab_test.rst>`_. Each carousel is independent.
 You can include images, tables and equations in a step. A short opening
 paragraph helps keep diagrams aligned as the reader moves between steps.

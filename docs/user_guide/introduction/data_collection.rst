@@ -146,8 +146,9 @@ next campaign.
     5. Apply the uplift model
     =========================
 
-    Draw a new random sample of 1,000 from the **9,000 eligible customers
-    in step 4**. Score the other 8,000 and select the 2,000 with the highest
+    Draw a new random sample of 1,000 from **all 9,000 eligible customers
+    in step 4**. The remaining 8,000 may include customers from the original
+    control group. Score these 8,000 and select the 2,000 with the highest
     predicted uplift. In each sample, randomly choose half to get a message.
 
     .. container:: campaign-flow collection-next
@@ -172,7 +173,7 @@ next campaign.
 
             **1,500** get a message
 
-            **1,500** in control
+            **1,500** in the control groups
 
             **6,000** scored but not selected
 
@@ -188,6 +189,9 @@ next campaign.
 
 In every campaign, record how each customer was selected. If the offer or
 audience changes, check that the model still works before using it again.
+
+To see whether your uplift model brings in more buyers than random
+targeting, :doc:`run an A/B test <../policies/ab_test>`.
 
 References
 ==========

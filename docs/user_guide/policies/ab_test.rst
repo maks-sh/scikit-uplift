@@ -28,6 +28,7 @@ Response vs. uplift models
     Imagine we've trained both models. The store has **400 eligible customers**
     but can offer a coffee discount to only **200**. Each model selects
     **100 customers** to receive a message with a personal discount code.
+    We count buyers whether they pay full price or use a code.
 
     .. container:: campaign-flow ab-start
 
@@ -262,11 +263,14 @@ rule**. Each rule selects 100 people to receive a discount code. To estimate
 the effect of switching rules, compare purchase rates for **all 200
 customers in each group**, including those who received no message.
 
-To measure the effect of sending a discount offer, set aside a separate
-:doc:`randomized control group <../introduction/data_collection>`
-that receives no offer.
-A model skips customers based on their scores. Those customers cannot
-serve as a randomized control group.
+The models use scores to decide who gets an offer, so customers below
+the cutoff cannot serve as a randomized control group. To measure the
+effect of sending the offer, run a separate experiment. Among customers
+above the cutoff, randomly choose who gets a code and who gets no code.
+
+In the :doc:`data collection example <../introduction/data_collection>`,
+everyone gets the same discount. The store randomly chooses who gets
+a reminder, so that experiment measures the effect of the message alone.
 
 **How can you check the random split?** Try predicting A or B from past
 purchases. If a classifier can reliably tell the groups apart on held-out
