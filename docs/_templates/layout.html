@@ -12,6 +12,7 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
+    <meta name="readthedocs-addons-api-version" content="1" />
     {%- if has_campaign_diagrams %}
     <link rel="stylesheet" href="{{ pathto('_static/css/campaign-diagrams.css', 1) }}" />
     {%- endif %}

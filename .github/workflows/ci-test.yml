@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Check CI workflow guards
-        run: node --test .github/tests/*.test.cjs
+        run: node --test .github/tests/*.test.cjs docs/tests/*.test.cjs
       - name: Install package and test dependencies
         run: python -m pip install . -r test_requirements.txt
       - name: Check archive publication guard
