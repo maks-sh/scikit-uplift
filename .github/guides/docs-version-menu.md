@@ -60,6 +60,10 @@ creates one menu and one data listener.
 
 ## Rollback
 
+If Flyout is disabled and the Custom Script or Addons data fails to load, no
+replacement menu appears on that page. Restore Flyout first to make the standard
+navigation available while investigating the failure.
+
 Restore the recorded Flyout setting first, then restore the recorded Custom
 Script URL. This removes the serve-time installation from frozen versions.
 It does not remove a script already included in a newly built page: revert its
@@ -72,7 +76,7 @@ No RTD setting, public build, release or merge is required to review this change
 A runtime HEAD probe still requests a possibly nonexistent URL, so it would
 create the wrong requests we are trying to avoid. A 200 response alone is also
 insufficient: redirects can change the selected version and an error page can
-use200. An async click interceptor would leave a different URL available to
+use 200. An async click interceptor would leave a different URL available to
 copy-link and middle-click actions.
 
 Preserving a page across versions would require a verified list of published

@@ -58,7 +58,10 @@ for (const href of ['https://example.com/en/v0.6.0/', 'javascript:alert(1)',
     test(`rejects a version URL outside its safe same-origin homepage: ${href}`, () => {
         const data = config();
         data.versions.active = [version('v0.6.0', {urls: {documentation: href}})];
-        assert.equal(menuData(data, origin), null);
+        const menu = menuData(data, origin);
+        assert.deepEqual(menu.versions, []);
+        assert.deepEqual(menu.downloads,
+            [{label: 'HTML archive', href: `${origin}/_/downloads/en/latest/htmlzip/`}]);
     });
 }
 
@@ -207,6 +210,54 @@ test('keeps downloads for the hidden current version without exposing its versio
             assert(links.some(link => link.href === href), href);
         }
     }
+});
+
+test('renders current downloads when no versions are eligible for the switcher', () => {
+    for (const active of [undefined, [], [version('preview-42', {hidden: true})], [
+        version('unbuilt', {built: false}), version('inactive', {active: false}),
+        version('invalid-url', {urls: {documentation: 'https://example.org/en/invalid-url/'}}),
+    ]]) {
+        const data = config();
+        data.versions.active = active;
+        data.versions.current = {slug: 'preview-42', hidden: true, downloads: {
+            htmlzip: `${origin}/_/downloads/en/preview-42/htmlzip/`,
+            pdf: `${origin}/_/downloads/en/preview-42/pdf/`,
+        }};
+        const menu = menuData(data, origin);
+        assert.deepEqual(menu.versions, []);
+        const fixture = browserFixture({data: () => data});
+        install(fixture.window);
+        const navigation = fixture.window.document.getElementById('sklift-version-menu');
+        assert.equal(navigation.querySelector('summary').textContent, 'Documentation: preview-42');
+        assert.deepEqual(navigation.all('a').map(link => link.href), Object.values(data.versions.current.downloads));
+        assert.deepEqual(navigation.all('p').map(paragraph => paragraph.textContent), ['Downloads for preview-42']);
+        assert.equal(navigation.all('ul').length, 1);
+        assert(navigation.all('ul').every(list => list.children.length > 0));
+    }
+});
+
+test('renders language homepages without requiring eligible versions or downloads', () => {
+    const data = config();
+    data.versions = {active: [], current: {slug: 'preview-42'}};
+    data.projects.translations = [{language: {code: 'zh-cn', name: '简体中文'},
+        urls: {documentation: `${origin}/zh-cn/latest/`}}];
+    const fixture = browserFixture({data: () => data});
+    install(fixture.window);
+    const navigation = fixture.window.document.getElementById('sklift-version-menu');
+    assert.equal(navigation.querySelector('summary').textContent, 'Documentation: preview-42');
+    assert.deepEqual(navigation.all('a').map(link => link.href),
+        [`${origin}/en/latest/`, `${origin}/zh-cn/latest/`]);
+    assert.deepEqual(navigation.all('p').map(paragraph => paragraph.textContent), ['Open language homepage']);
+    assert.equal(navigation.all('ul').length, 1);
+});
+
+test('does not render an empty menu without versions, downloads or another language', () => {
+    const data = config();
+    data.versions = {current: {slug: 'preview-42'}};
+    assert.equal(menuData(data, origin), null);
+    const fixture = browserFixture({data: () => data});
+    install(fixture.window);
+    assert.equal(fixture.root.all('nav').length, 0);
 });
 
 test('duplicate script loading and repeated data events keep one menu and its open state', () => {

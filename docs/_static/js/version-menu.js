@@ -44,7 +44,6 @@
                 seen.add(version.slug);
             }
         }
-        if (!versions.length) return null;
         const current = config.versions?.current;
         const currentSlug = slugIsSafe(current?.slug) ? current.slug : null;
         const downloads = [];
@@ -74,6 +73,7 @@
                 // A missing translation URL must not suppress the version menu.
             }
         }
+        if (!versions.length && !downloads.length && languages.length < 2) return null;
         return {versions, currentSlug, downloads, languages, currentLanguage: language};
     }
 
@@ -88,19 +88,23 @@
         menu.setAttribute('aria-label', 'Documentation versions, languages and downloads');
         const details = element('details');
         details.open = document.getElementById(menuId)?.querySelector('details')?.open || false;
-        details.append(element('summary', data.currentSlug ? `Versions: ${data.currentSlug}` : 'Documentation versions'));
-        details.append(element('p', 'Open version homepage'));
-        const list = element('ul');
-        for (const version of data.versions) {
-            const item = element('li');
-            const link = element('a', version.slug);
-            link.href = version.href;
-            link.setAttribute('aria-label', `${version.slug}: open version homepage`);
-            if (version.slug === data.currentSlug) link.setAttribute('aria-current', 'true');
-            item.append(link);
-            list.append(item);
+        let summary = data.versions.length ? 'Documentation versions' : 'Documentation';
+        if (data.currentSlug) summary = `${data.versions.length ? 'Versions' : 'Documentation'}: ${data.currentSlug}`;
+        details.append(element('summary', summary));
+        if (data.versions.length) {
+            details.append(element('p', 'Open version homepage'));
+            const list = element('ul');
+            for (const version of data.versions) {
+                const item = element('li');
+                const link = element('a', version.slug);
+                link.href = version.href;
+                link.setAttribute('aria-label', `${version.slug}: open version homepage`);
+                if (version.slug === data.currentSlug) link.setAttribute('aria-current', 'true');
+                item.append(link);
+                list.append(item);
+            }
+            details.append(list);
         }
-        details.append(list);
         if (data.languages.length > 1) {
             details.append(element('p', 'Open language homepage'));
             const languages = element('ul');
