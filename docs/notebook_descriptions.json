@@ -1,4 +1,5 @@
 {
+  "compare-targeting-policies": "Measure the gain of a candidate email targeting rule over an existing rule on the same randomized holdout, with a paired bootstrap and a synthetic example.",
   "criteo-uvet-data-analysis": "Compare auction value and spend for five fixed bid multipliers, then test whether varying bids across two groups stays within the reference budget.",
   "criteo-uplift-data-analysis": "Compare visits and conversions by bid eligibility and ad delivery in the Criteo benchmark, then evaluate a two-model ranking on held-out customers.",
   "gym-incentives-data-analysis": "Track gym attendance before, during and after team incentives. Compare prior attendance and count how many previously inactive participants returned.",
