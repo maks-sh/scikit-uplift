@@ -70,7 +70,12 @@ The offline check looks up numbered release pages in Git tags. For a generated f
 or section in a frozen release, add the exact path (including any fragment) to
 `docs/tests/archive_targets.txt`. Use `{version}` only for files present in every
 [reviewed release](maintenance/README.md). The archive workflow verifies each
-file and fragment against the rebuilt HTML. For newer releases, use the exact
-tag and language in the path. CI builds that tag with Sphinx without installing
-the maintenance overlay. Prefer a direct page link when the
+file and fragment against the rebuilt HTML. Prefer a direct page link when the
 release has a dedicated API page.
+
+For newer releases, use the exact tag and language in the path. CI reconstructs
+the HTML from that tag using the [archive dependencies](maintenance/requirements.txt)
+without applying the maintenance overlay. Read the Docs installs the tagged package
+and its own documentation requirements, so generated pages and anchors can differ.
+Open the versioned URL on the published site and confirm the file or section before
+adding it to the inventory.
