@@ -40,3 +40,27 @@ For each changed notebook, compare the downloaded file with the blob at the buil
 available on GitHub, follow **Open in Colab** from the rendered page and check that it opens the
 tested notebook. For a local-only commit, report the live Colab check as pending. The tutorial
 checker verifies the URL and compares the download to the working copy.
+
+## Check internal links in both languages
+
+Use a full checkout with release tags. After building the English HTML above, run:
+
+```sh
+zh_dir="$(mktemp -d)"
+READTHEDOCS=True READTHEDOCS_LANGUAGE=zh-cn READTHEDOCS_VERSION=test-version \
+  READTHEDOCS_CANONICAL_URL=https://docs.example.org/zh-cn/test-version/ \
+  python -m sphinx -W -b html docs "$zh_dir"
+python docs/tests/check_internal_links.py "$html_dir" "$zh_dir"
+```
+
+In a fork, fetch the upstream release branch and tags and pass
+`--published upstream/docs-release`. The check protects source-backed page paths
+from the common ancestor with the published branch. Keep the old page when moving content.
+
+The checker resolves relative links and links on the documentation domain against
+the two builds. It checks numbered release pages against Git tags, without network
+requests. Link to the final page even when Read the Docs redirects an old URL.
+For a section in a frozen release, add the exact path and fragment to
+`docs/tests/archive_fragments.txt`. The archive workflow verifies these entries
+against the IDs in the rebuilt HTML of the [reviewed releases](maintenance/README.md).
+Prefer a direct page link when the release has a dedicated API page.
