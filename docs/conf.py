@@ -19,6 +19,7 @@ from sphinx import addnodes, util
 from sphinx.util.nodes import traverse_parent
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
 
 # Configuration file for the Sphinx documentation builder.
@@ -59,6 +60,7 @@ if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn':
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
+    "carousel",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinx.ext.mathjax",
@@ -303,6 +305,13 @@ def set_notebook_image_alt(app, doctree):
             image["alt"] = descriptions[filename]
 
 
+def set_campaign_diagrams(app, pagename, templatename, context, doctree):
+    if doctree is not None:
+        context['has_campaign_diagrams'] = any(
+            'campaign-flow' in node['classes'] for node in doctree.findall(nodes.container)
+        )
+
+
 def set_release_canonical(app, pagename, templatename, context, doctree):
     # Sphinx generates indexes without a doctree. Include them on stable,
     # but keep error and search pages tied to the version the reader opened.
@@ -385,6 +394,7 @@ CHINESE_PAGES = [
     'user_guide/metrics/policy',
     'user_guide/metrics/budget',
     'user_guide/metrics/validation',
+    'user_guide/policies/ab_test',
 ]
 
 # Keep the original docnames but expose only reviewed Chinese downloads.
@@ -592,6 +602,7 @@ def setup(app):
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("doctree-resolved", resolve_archive_links)
+    app.connect("html-page-context", set_campaign_diagrams)
     # Build hreflang links from the canonical page URL.
     app.connect("html-page-context", set_release_canonical, priority=400)
     app.connect("html-page-context", set_tutorial_language)
