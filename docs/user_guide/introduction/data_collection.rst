@@ -1,6 +1,8 @@
-**********************
-Data collection
-**********************
+.. _data-collection:
+
+***********************************
+Data collection for uplift modeling
+***********************************
 
 .. meta::
     :description:
@@ -11,6 +13,10 @@ A customer buys coffee after receiving a message about a discount.
 Would they have bought it anyway? We can observe only one outcome per
 customer. To estimate the effect of the message, run a randomized
 experiment and record purchases in **both the treatment and control groups**.
+
+The following five steps show how to collect training data for uplift
+modeling, run a randomized experiment, and use the trained model in your
+next campaign.
 
 .. carousel::
     :local:
