@@ -51,9 +51,10 @@ rates for **everyone in each group**, including customers who received no offer.
     2. Split the audience before scoring
     ====================================
 
-    Randomly split the **400 customers from step 1** into two groups of 200.
+    Of the **400 customers from step 1**, 200 buy coffee regularly and 200
+    buy it occasionally. Randomly split all 400 into two groups of 200.
     With large samples, the groups tend to have a similar mix of customers.
-    In this example, each group has 100 regular and 100 occasional coffee buyers.
+    In this example, each group has 100 regular and 100 occasional buyers.
 
     .. container:: campaign-flow ab-split
 
@@ -61,7 +62,7 @@ rates for **everyone in each group**, including customers who received no offer.
 
         .. container:: campaign-row collection-split
 
-            **400** eligible customers
+            **400 customers** 200 regular buyers and 200 occasional buyers
 
             * **Group A** 200 customers
 
@@ -78,9 +79,9 @@ rates for **everyone in each group**, including customers who received no offer.
     3. What if we count only recipients?
     ====================================
 
-    Each model ranks its 200 customers. The store offers the same discount
-    to the top 100 in each group. We track coffee purchases by all 400
-    customers for a week. First, look only at the **100 recipients per group**.
+    Each model ranks its 200 customers. The store sends the same offer to
+    the top **100 of 200 customers (50%)** in each group. We track coffee
+    purchases by all 400 customers for a week. First, look only at recipients.
 
     .. container:: campaign-flow ab-recipients
 
@@ -110,8 +111,15 @@ rates for **everyone in each group**, including customers who received no offer.
 
             **B · Recipients** 20/100 = 20%
 
-    Among recipients, A looks better than B (80% vs. 20%). But the models
-    chose different kinds of customers. **Who did we leave out?**
+    **Why keep the contact rate the same in an A/B test?** Suppose we sent
+    messages to fewer customers in A (40%) than in B (60%). We'd change
+    both the model and the share of customers we contact. If B had more
+    buyers, we couldn't tell how much of the difference came from the
+    model and how much came from sending more messages.
+
+    In our test, each group received 100 messages. Among recipients, A
+    looks better than B (80% vs. 20%). But the models chose different
+    kinds of customers. **Who did we leave out?**
 
     4. Where did the regular buyers go?
     ===================================
