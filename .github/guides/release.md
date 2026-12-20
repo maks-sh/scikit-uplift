@@ -94,6 +94,34 @@ from that tip. Older or equal versions leave the site on its current release. If
 moves the branch during the push, rerun the failed documentation job. If the histories diverge,
 reconcile them on `master` and publish a new release from that history.
 
+### Check the published site
+
+The [Published documentation workflow](../workflows/published-docs.yml) runs after a
+successful tag workflow and every Monday at 07:17 UTC. For a manual check, select
+**Actions → Published documentation → Run workflow** on `master`. The check runs
+separately from package publication. A failure here does not undo an upload to PyPI.
+
+The checker reads the release tag at `origin/docs-release`, including after a backport.
+It first checks the commit in the metrics tutorial's Colab link and compares the public
+notebook download to the file at that commit. It then samples the guide, API, translated
+tutorials, archive canonicals and nested 404 navigation. It expects Chinese pages when
+the deployed commit includes the Chinese tutorial registry. Each entry in the
+[redirect list](../../docs/tests/published_redirects.txt) must send one HTTP 301 to the
+exact destination, including any fragment, followed by HTTP 200.
+
+After a release the checker retries failed checks for up to 15 minutes. Scheduled and
+manual runs use a two-minute retry window. If the job fails, compare the reported
+commit with the Read the Docs build, check the failing URLs, then rerun this check.
+Update the redirect list when changing permanent rules in Read the Docs.
+
+To run the same checks locally, use a full checkout with release tags, the project as
+`origin` and the [documentation dependencies](../../docs/requirements.txt) installed.
+
+```sh
+git fetch origin docs-release --tags
+python docs/tests/check_published_docs.py
+```
+
 ## Publish the GitHub Release
 
 The tag workflow uploads to PyPI and advances `docs-release`; it does not create a GitHub Release.

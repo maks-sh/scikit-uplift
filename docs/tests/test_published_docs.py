@@ -1,0 +1,144 @@
+"""Exercise the live checker without contacting the documentation host."""
+import unittest
+from unittest.mock import Mock, patch
+
+import requests
+
+import check_published_docs as checks
+
+
+def response(status=200, body="", **headers):
+    return Mock(status_code=status, content=body.encode(), headers=headers)
+
+
+def document(path, content="", version="0.8.0"):
+    return (f'<head><title>Guide — scikit-uplift {version} documentation</title>'
+            f'<link rel="canonical" href="{checks.ORIGIN}{path}"></head>{content}')
+
+
+class PublishedDocsTest(unittest.TestCase):
+    def setUp(self):
+        self.session = Mock()
+
+    @patch.object(checks, "git", side_effect=["commit", "v0.9.0\nv0.10.0\nv0.11.0rc1"])
+    def test_release_uses_highest_stable_tag_on_published_commit(self, git):
+        self.assertEqual(checks.deployed_release(), ("commit", "v0.10.0"))
+        git.assert_called_with("tag", "--points-at", "commit")
+
+    @patch.object(checks, "git", side_effect=["commit", "dev"])
+    def test_untagged_branch_fails(self, _git):
+        with self.assertRaisesRegex(checks.CheckError, "release tag"):
+            checks.deployed_release()
+
+    def test_archive_requires_one_canonical_and_its_own_title(self):
+        path = "/en/v0.4.1/guide.html"
+        latest = "/en/latest/guide.html"
+        self.session.get.return_value = response(body=document(latest, version="0.4.1"))
+        checks.page(self.session, path, latest, version="0.4.1")
+        for html in (document(path), document(latest), document(latest) * 2, document(latest, version="1.dev377")):
+            self.session.get.return_value = response(body=html)
+            with self.assertRaises(checks.CheckError):
+                checks.page(self.session, path, latest, version="0.4.1")
+
+    def test_robots_and_alternate_links(self):
+        path = "/en/latest/demo.html"
+        for bad in (response(body=document(path), **{"X-Robots-Tag": "noindex,follow"}),
+                    response(body=document(path, '<meta name="robots" content="noindex">'))):
+            self.session.get.return_value = bad
+            with self.assertRaisesRegex(checks.CheckError, "robots"):
+                checks.page(self.session, path, path)
+        self.session.get.return_value = response(body=document(path))
+        with self.assertRaisesRegex(checks.CheckError, "alternate"):
+            checks.page(self.session, path, path, alternates={"ru": "/en/latest/demo-ru.html"})
+
+    def test_nested_error_page_needs_a_real_404_and_rooted_navigation(self):
+        root = "/en/latest/"
+        html = '<a href="/en/latest/quick_start.html"></a><form action="/en/latest/search.html"></form>'
+        self.session.get.return_value = response(404, html)
+        checks.check_404(self.session, root)
+        for bad in (response(200, html), response(404, html.replace(root, ""))):
+            self.session.get.return_value = bad
+            with self.assertRaises(checks.CheckError):
+                checks.check_404(self.session, root)
+
+    def test_redirect_must_be_permanent_exact_and_direct(self):
+        for first in (response(302, Location="/new"), response(301, Location="https://example.org/new")):
+            self.session.get.return_value = first
+            with self.assertRaises(checks.CheckError):
+                checks.check_redirect(self.session, "/old", "/new")
+            self.session.get.assert_called_once_with(checks.ORIGIN + "/old", allow_redirects=False, timeout=(5, 15))
+            self.session.reset_mock()
+        self.session.get.side_effect = [response(301, Location="/new"), response(301, Location="/other")]
+        with self.assertRaisesRegex(checks.CheckError, "expected HTTP 200"):
+            checks.check_redirect(self.session, "/old", "/new")
+
+    def test_redirect_fragment_must_exist(self):
+        for body in ('<a name="here"></a>', '<p id="here">', ""):
+            self.session.get.side_effect = [response(301, Location="/new#here"), response(body=body)]
+            if body:
+                checks.check_redirect(self.session, "/old", "/new#here")
+            else:
+                with self.assertRaisesRegex(checks.CheckError, "missing"):
+                    checks.check_redirect(self.session, "/old", "/new#here")
+
+    @patch.object(checks.subprocess, "check_output", return_value=b"expected")
+    def test_notebook_checks_revision_and_downloaded_bytes(self, _git):
+        name = "uplift_metrics_tutorial.ipynb"
+        body = document("/en/latest/" + checks.METRICS, f"""
+            <section id="Read-the-Qini-curve"></section>
+            <a href="https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/sha/notebooks/{name}"></a>
+            <a download href="../_downloads/abc/{name}"></a>
+        """)
+        self.session.get.side_effect = [response(body=body), response(body="expected"),
+                                        response(body=body), response(body="stale"),
+                                        response(body=body), response(body=body.replace("../", "https://example.org/"))]
+        checks.check_notebook(self.session, "sha")
+        for revision, error in (("sha", "differs"), ("new", "Colab"), ("sha", "unexpected download")):
+            with self.assertRaisesRegex(checks.CheckError, error):
+                checks.check_notebook(self.session, revision)
+        self.assertEqual(self.session.get.call_count, 6)
+
+    @patch.object(checks.time, "monotonic", return_value=0)
+    @patch("builtins.print")
+    @patch.object(checks.time, "sleep")
+    def test_only_failed_checks_retry(self, sleep, _print, _time):
+        good = Mock()
+        stale = Mock(side_effect=[checks.CheckError("old version"), None])
+        timeout = Mock(side_effect=[requests.Timeout(), None])
+        checks.verify([good, stale, timeout], 900)
+        good.assert_called_once()
+        sleep.assert_called_once_with(60)
+        with self.assertRaisesRegex(checks.CheckError, "1 of 2"):
+            checks.verify([good, Mock(side_effect=checks.CheckError("404"))], 0)
+
+    @patch.object(checks, "deployed_release", return_value=("commit", "v0.8.0"))
+    @patch.object(checks, "git", return_value="translation registry")
+    @patch.object(checks, "check_notebook", side_effect=checks.CheckError("stale notebook"))
+    @patch.object(checks, "site_checks")
+    @patch("sys.argv", ["check_published_docs.py"])
+    @patch("builtins.print")
+    def test_wait_for_revision_before_checking_the_rest(self, _print, site, notebook, git, _release):
+        with self.assertRaisesRegex(checks.CheckError, "1 of 1"):
+            checks.main()
+        site.assert_not_called()
+        notebook.side_effect = None
+        checks.main()
+        git.assert_called_with("ls-tree", "commit", "docs/locale/zh_CN/tutorials.json")
+        self.assertEqual(site.call_args.args[1:], ("v0.8.0", True))
+
+    def test_new_release_checks_stable_and_chinese_pages(self):
+        probes = list(checks.site_checks(self.session, "v0.8.0", True))
+        pages = {probe.args[1]: probe.args[2] for probe in probes if probe.func == checks.page}
+        latest = "/en/latest/" + checks.COMPARISON
+        self.assertEqual(pages["/en/stable/" + checks.COMPARISON], latest)
+        self.assertEqual(pages["/en/v0.8.0/" + checks.COMPARISON], latest)
+        self.assertIn("/zh-cn/latest/" + checks.METRICS, pages)
+
+    def test_redirect_list_is_unique_and_local(self):
+        pairs = [line.split() for line in checks.REDIRECTS.read_text().splitlines()]
+        self.assertTrue(pairs)
+        self.assertEqual(len(pairs), len({source for source, _ in pairs}))
+        for source, target in pairs:
+            self.assertRegex(source, "^/[^/]")
+            self.assertTrue(target.startswith("/en/"))
+            self.assertNotEqual(source, target)
