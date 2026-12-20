@@ -632,6 +632,7 @@ html_css_files = [
 html_js_files = [
     'https://buttons.github.io/buttons.js',
     ('js/external-links.js', {'defer': 'defer'}),
+    ('js/version-menu.js', {'defer': 'defer'}),
 ]
 html_logo = "./_static/sklift-logo.png"
 
