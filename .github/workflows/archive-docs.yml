@@ -1,0 +1,40 @@
+name: Archived documentation
+
+on:
+  pull_request:
+    paths:
+      - docs/maintenance/**
+      - docs/tests/test_maintenance_*.py
+      - docs/tests/test_preserved_downloads.py
+      - docs/tests/test_archive_checker.py
+      - docs/tests/check_archived_releases.py
+      - .github/workflows/archive-docs.yml
+
+permissions:
+  contents: read
+
+jobs:
+  archives:
+    name: Build archived documentation
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install Pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+      - name: Install independent archive dependencies
+        run: python -m pip install -r docs/maintenance/requirements.txt
+      - name: Build and verify every reviewed release
+        run: python docs/tests/check_archived_releases.py "$RUNNER_TEMP/archive-docs"
+      - name: Upload archive checks and build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: archived-documentation-checks
+          path: |
+            ${{ runner.temp }}/archive-docs/results.json
+            ${{ runner.temp }}/archive-docs/*/build.log
