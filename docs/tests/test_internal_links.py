@@ -65,8 +65,20 @@ class InternalLinksTest(unittest.TestCase):
         """)
         self.assertEqual(len(self.check()), 2)
         self.assertEqual(self.check(backport=True), ["en/guide.html: index.html#missing (missing anchor)"])
-        output.assert_any_call("  /en/latest/index.html#new-on-site")
-        output.assert_any_call("  /en/stable/index.html#legacy")
+        output.assert_any_call("  en/guide.html -> https://www.uplift-modeling.com/en/latest/index.html#new-on-site")
+        output.assert_any_call("  en/guide.html -> https://www.uplift-modeling.com/en/stable/index.html#legacy")
+
+    @patch("builtins.print")
+    def test_backport_checklist_preserves_source_host_query_and_fragment(self, output):
+        urls = ["https://uplift-modeling.com/en/latest/?from=guide#part",
+                "https://scikit-uplift.readthedocs.io/en/latest/?from=guide#part",
+                "https://uplift-modeling.com/en/latest/?from=api#part"]
+        for source in ("guide.html", "api/index.html"):
+            self.write(source, "".join(f'<a href="{url}"></a>' for url in urls))
+        self.assertEqual(self.check(backport=True), [])
+        for source in ("guide.html", "api/index.html"):
+            for url in urls:
+                output.assert_any_call(f"  en/{source} -> {url}")
 
     def test_resources_and_downloads(self):
         self.write("index.html", """
@@ -161,6 +173,7 @@ class InternalLinksTest(unittest.TestCase):
         self.assertIn("refs/tags/v0.8.0^{commit}", git.call_args.args[0])
         for call, language in zip(build.call_args_list, ("en", "zh-cn")):
             self.assertIn("sphinx", call.args[0])
+            self.assertIn("-W", call.args[0])
             self.assertEqual(call.kwargs["env"]["READTHEDOCS_LANGUAGE"], language)
         self.write("v0.8.0/html/index.html", '<h1 id="example"></h1>')
         self.write("v0.8.0/html-zh-cn/index.html", '<h1 id="示例"></h1>')

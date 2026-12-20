@@ -156,7 +156,7 @@ def build_native_targets(output, targets, legacy):
         html.parent.mkdir(parents=True, exist_ok=True)
         env = build_environment(commit, tag, language)
         with (html.parent / f"build-{language}.log").open("w") as log:
-            subprocess.run([sys.executable, "-m", "sphinx", "-E", "-b", "html", "docs", str(html)],
+            subprocess.run([sys.executable, "-m", "sphinx", "-W", "-E", "-b", "html", "docs", str(html)],
                            cwd=source, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
 
 

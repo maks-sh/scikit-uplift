@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
-from check_archived_releases import archive_targets
+from check_archived_releases import ORIGIN, archive_targets
 from check_release_canonicals import is_backport_tag, release_tags
 
 
@@ -100,7 +100,8 @@ def check_target(source, href, sites, pages, tags, archived, deferred):
         return "unknown documentation version"
     if version in {"latest", "stable"} and deferred is not None:
         # A backport cannot tell us which anchors exist on the deployed site.
-        deferred.add(url.path + ("#" + url.fragment if url.fragment else ""))
+        destination = urljoin(f"{ORIGIN}/{lang}/test-version/{filename}", href)
+        deferred.add((f"{lang}/{filename}", destination))
         return
     if name.endswith(".html"):
         if key not in pages:
@@ -131,8 +132,8 @@ def check_site(sites, tags, archived, published, *, backport=False):
                 errors.append(f"{'/'.join(source)}: {href} ({problem})")
     if deferred:
         print(f"::warning::Verify {len(deferred)} links and anchors manually on the deployed site for this backport.")
-        for target in sorted(deferred):
-            print(f"  {target}")
+        for source_page, target in sorted(deferred):
+            print(f"  {source_page} -> {target}")
     if not errors:
         print(f"Scanned {len(pages)} pages and {sum(len(p.links) for p in pages.values())} links")
     return errors
