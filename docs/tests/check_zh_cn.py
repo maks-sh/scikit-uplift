@@ -148,6 +148,22 @@ def check_catalog(name, templates):
             assert entry and entry.string.strip() and not entry.fuzzy, (name, message.id)
 
 
+def check_carousels(html, filename):
+    steps = html.select('section.carousel-step')
+    scripts = html.select('script[src$="/js/carousel.js"]')
+    styles = html.select('link[href$="/css/carousel.css"]')
+    assert len(scripts) == len(styles) == int(bool(steps)), filename
+    if not steps:
+        return
+    for label in ("label", "back", "next", "restart", "all", "single"):
+        assert CHINESE.search(scripts[0]["data-" + label]), (filename, label)
+    # Titles without source locations can disappear from gettext entirely.
+    # Check the rendered headings as well as the message catalogs.
+    for step in steps:
+        heading = step.find(re.compile(r"^h[1-6]$"), recursive=False)
+        assert heading and CHINESE.search(heading.text), (filename, step["id"])
+
+
 def check_links(html, filename, sites):
     for tag in html.select("a[href], img[src], script[src], link[href], form[action]"):
         href = tag.get("href") or tag.get("src") or tag.get("action") or ""
@@ -212,6 +228,7 @@ def check_pages(en, zh, templates, complete=False):
     check_feedback(sites)
     for filename in sorted(files):
         html = read_html(zh / filename)
+        check_carousels(html, filename)
         assert html.html["lang"] == "zh-CN" and CHINESE.search(html.title.text), filename
         links = html.select('link[rel="canonical"]')
         assert [link["href"] for link in links] == ([base + filename] if canonical else []), filename
@@ -260,6 +277,7 @@ def check_pages(en, zh, templates, complete=False):
 def check_archive(folder, lessons):
     page = folder / "index.html"
     html = read_html(page)
+    check_carousels(html, page)
     assert html.html["lang"] == "zh-CN"
     expected = {item["file"] for item in lessons.values()}
     if HILLSTROM in lessons:
