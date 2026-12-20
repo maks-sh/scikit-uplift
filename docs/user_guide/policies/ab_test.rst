@@ -165,6 +165,8 @@ rates for **everyone in each group**, including customers who received no offer.
     It missed **10 buyers in A** and **79 buyers in B** who bought coffee
     at the regular price without a discount code.
 
+    .. _ab-test-full-groups:
+
     5. Compare the full groups
     ==========================
 
@@ -210,73 +212,74 @@ rates for **everyone in each group**, including customers who received no offer.
     Report a confidence interval for the difference in purchase rates
     between the two groups.
 
-    .. _other-targeting-rules:
+.. _other-targeting-rules:
 
-    6. Uplift vs. random targeting
-    ==============================
+Uplift vs. random targeting
+===========================
 
-    **Does the uplift model beat random targeting?** In a separate A/B
-    test, randomly split 400 customers into two groups of 200. This time,
-    choose 100 recipients in A at random. In B, use the uplift model.
+**Does the uplift model beat random targeting?** In a separate A/B
+test, randomly split 400 customers into two groups of 200. This time,
+choose 100 recipients in A at random. In B, use the uplift model.
 
-    .. container:: campaign-flow ab-random
+.. container:: campaign-flow ab-random
 
-        **Random split** **Selection rule** **Who gets a message?**
+    **Random split** **Selection rule** **Who gets a message?**
 
-        .. container:: campaign-row
+    .. container:: campaign-row
 
-            **Group A** 200 customers
+        **Group A** 200 customers
 
-            Random draw
+        Random draw
 
-            * **No message** 100 customers
-            * **Get a message** 100 chosen at random
+        * **No message** 100 customers
+        * **Get a message** 100 chosen at random
 
-        .. container:: campaign-row
+    .. container:: campaign-row
 
-            **Group B** 200 customers
+        **Group B** 200 customers
 
-            Uplift model
+        Uplift model
 
-            * **No message** 100 customers
-            * **Get a message** Top 100 by uplift
+        * **No message** 100 customers
+        * **Get a message** Top 100 by uplift
 
-    **Why use random targeting as a baseline?** It shows how many people
-    buy when the store sends 100 discount codes without using a model. Compare
-    the purchase rates for all 200 customers in each group over the same week.
+**Why use random targeting as a baseline?** It shows how many people
+buy when the store sends 100 discount codes without using a model. Compare
+the purchase rates for all 200 customers in each group over the same week.
 
-    7. Two uplift models
-    ====================
+Two uplift models
+=================
 
-    **How do you A/B test two uplift models?** In another test, randomly
-    split 400 customers into two groups of 200. Each model ranks only its
-    own group. Offer the same discount to the top 100 customers in each group.
+**How do you A/B test two uplift models?** In another test, randomly
+split 400 customers into two groups of 200. Each model ranks only its
+own group. Offer the same discount to the top 100 customers in each group.
 
-    .. container:: campaign-flow ab-two-models
+.. container:: campaign-flow ab-two-models
 
-        **Random split** **Scoring** **Who gets a message?**
+    **Random split** **Scoring** **Who gets a message?**
 
-        .. container:: campaign-row
+    .. container:: campaign-row
 
-            **Group A** 200 customers
+        **Group A** 200 customers
 
-            Uplift model 1
+        Uplift model 1
 
-            * **No message** 100 customers
-            * **Get a message** Model 1's top 100
+        * **No message** 100 customers
+        * **Get a message** Model 1's top 100
 
-        .. container:: campaign-row
+    .. container:: campaign-row
 
-            **Group B** 200 customers
+        **Group B** 200 customers
 
-            Uplift model 2
+        Uplift model 2
 
-            * **No message** 100 customers
-            * **Get a message** Model 2's top 100
+        * **No message** 100 customers
+        * **Get a message** Model 2's top 100
 
-    **Which model brings in more buyers?** Use the same calculation as
-    in step 5. For each model, divide the number of customers who bought
-    coffee that week by 200, even though only 100 received a message.
+**Which model brings in more buyers?** Use the same calculation as
+in :ref:`step 5 <ab-test-full-groups>`. For each model, divide the number
+of customers who bought coffee that week by 200, even though only 100
+received a message.
 
 What does this A/B test measure?
 ================================
