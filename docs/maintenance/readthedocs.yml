@@ -13,7 +13,7 @@ build:
         - python .rtd-maintenance/install_overlay.py --build-html "$READTHEDOCS_OUTPUT/html"
         - python .rtd-maintenance/fix_html.py "$READTHEDOCS_OUTPUT/html" --version "$READTHEDOCS_VERSION" --origin https://www.uplift-modeling.com
       htmlzip:
-        - python -c 'import os, pathlib, shutil; output = pathlib.Path(os.environ["READTHEDOCS_OUTPUT"]); (output / "htmlzip").mkdir(parents=True, exist_ok=True); shutil.make_archive(str(output / "htmlzip" / "scikit-uplift"), "zip", root_dir=output / "html")'
+        - python .rtd-maintenance/package_html.py
 
 sphinx:
   configuration: docs/conf.py
