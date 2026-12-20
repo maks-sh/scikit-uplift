@@ -87,8 +87,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
         self.directory = Path(self.temporary.name)
         self.site = self.directory / "published-html"
         self.site.mkdir()
-        self.script = self.directory / "version-menu.js"
-        self.script.write_text("// version menu fixture\n", encoding="utf-8")
 
     def write(self, name, content):
         path = self.site / name
@@ -102,7 +100,7 @@ class MaintenanceHtmlTests(unittest.TestCase):
     def process(self, version="v0.6.0", origin=ORIGIN):
         result = subprocess.run(
             [sys.executable, str(PROCESSOR), str(self.site), "--version", version,
-             "--origin", origin, "--script", str(self.script)],
+             "--origin", origin],
             capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -115,32 +113,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
         for name in ("_static/css/theme.css", "_static/documentation_options.js",
                      "_images/sklift_404.png", "_images/sklift_404_2x.png"):
             self.write(name, b"unchanged archived asset\n")
-
-    def assert_version_script(self, page, version):
-        scripts = page.select('script[src$="/version-menu.js"]')
-        self.assertEqual(len(scripts), 1)
-        source = scripts[0]["src"]
-        canonical = page.select_one('link[rel~="canonical"]')["href"]
-        filename = urlsplit(canonical).path.split("/", 3)[3]
-        if filename in {"404.html", "404/index.html"}:
-            # An error document can be served under an arbitrary request path.
-            self.assertEqual(source, f"/en/{version}/_static/js/version-menu.js")
-        else:
-            # Normal documentation also ships as an HTMLZIP archive. The
-            # actual source path (not the canonical's shared/latest version)
-            # must resolve to the same existing asset online and via file://.
-            self.assertFalse(source.startswith("/"), (filename, source))
-            self.assertEqual(urljoin(f"{ORIGIN}/en/{version}/{filename}", source),
-                             f"{ORIGIN}/en/{version}/_static/js/version-menu.js")
-            local_asset = urlsplit(urljoin((self.site / filename).as_uri(), source))
-            self.assertEqual(local_asset.scheme, "file")
-            self.assertEqual(Path(unquote(local_asset.path)),
-                             self.site / "_static/js/version-menu.js")
-            self.assertTrue(Path(unquote(local_asset.path)).is_file())
-        self.assertEqual([meta["content"] for meta in page.select(
-            'meta[name="readthedocs-addons-api-version"]')], ["1"])
-        self.assertEqual((self.site / "_static/js/version-menu.js").read_bytes(),
-                         self.script.read_bytes())
 
     def assert_404_navigation(self, page, version):
         prefix = f"/en/{version}/"
@@ -205,7 +177,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
         self.assertEqual(len(robots), 1)
         self.assertIn("noindex", robots[0]["content"].lower().split(","))
         self.assert_404_navigation(page, "v0.6.0")
-        self.assert_version_script(page, "v0.6.0")
 
     def test_directory_404_resolves_resources_from_the_version_root(self):
         self.add_404_targets()
@@ -223,7 +194,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
         self.assertEqual([link["href"] for link in page.select('link[rel~="canonical"]')],
                          [f"{ORIGIN}/en/v0.6.0/404/index.html"])
         self.assert_404_navigation(page, "v0.6.0")
-        self.assert_version_script(page, "v0.6.0")
 
     def test_old_api_canonical_is_self_referential_without_replacing_content(self):
         source = self.write("api/metrics.html", ARCHIVE_API)
@@ -241,7 +211,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
                          "../_modules/sklift/metrics/metrics.html#auqc")
         self.assertEqual(page.find(id="documentation_options")["data-url_root"], "../")
         self.assertFalse(page.select('meta[name="robots"]'))
-        self.assert_version_script(page, "v0.1.2")
 
     def test_missing_and_duplicate_canonicals_have_one_existing_target(self):
         self.write("index.html", "<html><head><title>Archive home</title></head>"
@@ -255,7 +224,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
             target = "latest" if name == "index.html" else "v0.1.2"
             self.assertEqual([link["href"] for link in page.select('link[rel~="canonical"]')],
                              [f"{ORIGIN}/en/{target}/{name}"])
-            self.assert_version_script(page, "v0.1.2")
 
     def test_tag_preserves_the_shared_documentation_canonical_policy(self):
         shared = ("index.html", "quick_start.html", "tutorials.html",
@@ -278,7 +246,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
             self.assertEqual(page.select_one('[role="main"]').get_text(" ", strip=True),
                              BeautifulSoup(ARCHIVE_API, "html.parser").select_one(
                                  '[role="main"]').get_text(" ", strip=True))
-            self.assert_version_script(page, "v0.6.0")
         self.process(version="v0.6.0")
         self.assertEqual(first, {path.relative_to(self.site): path.read_bytes()
                                  for path in self.site.rglob("*.html")})
@@ -297,7 +264,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
             expected_version = "stable" if name in {"404.html", "search.html"} else "latest"
             self.assertEqual([link["href"] for link in page.select('link[rel~="canonical"]')],
                              [f"{ORIGIN}/en/{expected_version}/{name}"], name)
-            self.assert_version_script(page, "stable")
         self.assert_404_navigation(html(self.site / "404.html"), "stable")
         self.assertIn("noindex", html(self.site / "404.html").select_one(
             'meta[name="robots"]')["content"].lower())
@@ -312,6 +278,55 @@ class MaintenanceHtmlTests(unittest.TestCase):
         self.assertEqual([link["href"] for link in html(self.site / "api/metrics.html").select(
             'link[rel~="canonical"]')], [origin + "/en/v0.1.2/api/metrics.html"])
 
+    def test_bilingual_tutorial_metadata_preserves_downloads_and_colab(self):
+        pairs = ("retailhero-uplift-models", "scikit-learn-uplift-pipeline",
+                 "uplift-model-shap-values")
+        downloaded = self.write("_downloads/original.ipynb", b'{"cells": [], "metadata": {"original": true}}\n')
+        original_download = downloaded.read_bytes()
+        for version in ("v0.7.1", "stable", "latest"):
+            for address_kind in ("relative", "absolute", "legacy-host"):
+                originals = {}
+                for stem in pairs:
+                    filenames = {"en": stem + ".html", "ru": stem + "-ru.html"}
+                    for language, filename in filenames.items():
+                        alternate = []
+                        for code, target in filenames.items():
+                            if address_kind == "relative":
+                                href = "./" + target
+                            else:
+                                host = ORIGIN if address_kind == "absolute" else "https://scikit-uplift.readthedocs.io"
+                                href = f"{host}/en/{version}/tutorials/{target}"
+                            alternate.append(f'<link rel="alternate" hreflang="{code}" href="{href}">')
+                        content = (f'<!DOCTYPE html><html lang="{language}"><head>'
+                                   f'<title>Original {language} tutorial</title>'
+                                   f'<link rel="canonical" href="{ORIGIN}/en/{version}/tutorials/{filename}">'
+                                   + "".join(alternate) + '</head><body><main role="main">'
+                                   '<h1 id="original-heading">Original tutorial / Исходный пример</h1>'
+                                   '<p>Keep this explanation, code, figures and humour unchanged.</p>'
+                                   '<a href="../_downloads/original.ipynb" download>Download notebook</a>'
+                                   '<a href="https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/7c1b2b6af75724e103fc75bf2e8b070d80fb1d05/notebooks/Original.ipynb">Open in Colab</a>'
+                                   f'<a class="translation" href="{filenames["ru" if language == "en" else "en"]}">Other language</a>'
+                                   '</main></body></html>')
+                        path = self.write("tutorials/" + filename, content)
+                        originals[filename] = (language, str(html(path).select_one('[role="main"]')))
+                self.process(version)
+                for filename, (language, article) in originals.items():
+                    with self.subTest(version=version, address_kind=address_kind, filename=filename):
+                        page = html(self.site / "tutorials" / filename)
+                        self.assertEqual(page.html["lang"], language)
+                        self.assertEqual(page.select_one('link[rel~="canonical"]')["href"],
+                                         f"{ORIGIN}/en/latest/tutorials/{filename}")
+                        stem = filename.removesuffix(".html").removesuffix("-ru")
+                        self.assertEqual(sorted((link["hreflang"], link["href"]) for link in page.select(
+                            'link[rel~="alternate"][hreflang]')), [
+                                ("en", f"{ORIGIN}/en/latest/tutorials/{stem}.html"),
+                                ("ru", f"{ORIGIN}/en/latest/tutorials/{stem}-ru.html"),
+                            ])
+                        self.assertEqual(str(page.select_one('[role="main"]')), article)
+                        self.assertEqual(page.select_one("a[download]")["href"],
+                                         "../_downloads/original.ipynb")
+                        self.assertEqual(downloaded.read_bytes(), original_download)
+
     def test_early_release_gets_its_own_404_without_inventing_missing_sections(self):
         self.write("index.html", "<!DOCTYPE html><html><head><title>Release0.1.2</title>"
                    "</head><body><h1>Archived release0.1.2</h1></body></html>")
@@ -325,7 +340,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
         self.assertEqual([link["href"] for link in page.select('link[rel~="canonical"]')],
                          [f"{ORIGIN}/en/v0.1.2/404.html"])
         self.assertIn("noindex", page.select_one('meta[name="robots"]')["content"].lower())
-        self.assert_version_script(page, "v0.1.2")
         targets = []
         for link in page.select("a[href]"):
             address = link["href"]
@@ -365,9 +379,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
         self.assertEqual(second, first)
         self.assertEqual(binary.read_bytes(), original_binary)
         self.assertEqual((self.site / "_static/css/theme.css").read_bytes(), original_css)
-        for name in ("404.html", "api/metrics.html", "index.html"):
-            self.assert_version_script(html(self.site / name), "v0.6.0")
-
 
 if __name__ == "__main__":
     unittest.main()

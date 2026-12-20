@@ -34,6 +34,17 @@ against the current `latest` site in each language before pushing the tag. Read 
 can build the tag independently of package CI. If a canonical target is missing, keep
 that page's versioned canonical or publish the target on `latest` first.
 
+PR [#305](https://github.com/maks-sh/scikit-uplift/pull/305) applies canonical and
+translated-tutorial metadata when documentation is built.
+[#306](https://github.com/maks-sh/scikit-uplift/pull/306) supplies a scoped browser
+fallback for missing archive canonicals; it preserves existing links. Neither
+change replaces previously published raw HTML for frozen tags. For those archives, use the reviewed
+[publication maintenance overlay](../../docs/maintenance/README.md), preserving
+the original revision, page content, notebook downloads and available offline
+formats. Verify raw canonical and hreflang links after rebuilding; do not use
+browser scripts or redirects as a substitute for rewriting the published HTML.
+The backport fallback above still applies when a shared `latest` target is absent.
+
 Only with explicit authorization, set `merged_sha` to that verified full SHA and `release_tag` to
 the approved `vMAJOR.MINOR.PATCH`. Run this block in the same shell. The first line selects
 HTTPS for the fetch and push. To use SSH, replace that line with

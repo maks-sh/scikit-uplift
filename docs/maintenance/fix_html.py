@@ -3,9 +3,7 @@
 import argparse
 import html
 import json
-import posixpath
 import re
-import shutil
 from pathlib import Path
 from urllib.parse import quote, urljoin, urlsplit
 
@@ -50,6 +48,25 @@ def canonical_version(filename, version):
     if version == "stable" or (re.fullmatch(r"v\d+\.\d+\.\d+", version) and shared):
         return "latest"
     return version
+
+
+def repair_alternates(page, page_url, origin, version):
+    """Keep translated tutorial metadata on the same version as its canonical."""
+    hosts = PROJECT_HOSTS | {urlsplit(origin).hostname}
+    for link in page.head.select('link[rel~="alternate"][hreflang][href]'):
+        target = urlsplit(urljoin(page_url, link["href"]))
+        if target.hostname not in hosts:
+            continue
+        match = re.fullmatch(r"/([a-z][a-z0-9-]*)/([^/]+)/(.*)", target.path)
+        if not match:
+            continue
+        language, original_version, filename = match.groups()
+        if original_version not in {version, "latest", "stable"}:
+            continue
+        metadata_version = canonical_version(filename, version)
+        link["href"] = f"{origin}/{language}/{metadata_version}/{filename}" + (
+            "?" + target.query if target.query else ""
+        ) + ("#" + target.fragment if target.fragment else "")
 
 
 def absolute_404_url(value, page_url, version_root):
@@ -103,7 +120,7 @@ def repair_404(page, page_url, version_root):
     return count
 
 
-def repair_tree(root, version, origin, script, language="en"):
+def repair_tree(root, version, origin, language="en"):
     if not SLUG.fullmatch(version) or version in {".", ".."}:
         raise ValueError("Invalid documentation version")
     if not re.fullmatch(r"[a-z][a-z0-9-]*", language):
@@ -115,11 +132,6 @@ def repair_tree(root, version, origin, script, language="en"):
         raise ValueError("Origin must be an HTTPS origin without a path")
     origin = origin.rstrip("/")
     version_root = f"/{language}/{version}/"
-    output_script = root / "_static/js/version-menu.js"
-    output_script.parent.mkdir(parents=True, exist_ok=True)
-    if script.resolve() != output_script.resolve():
-        shutil.copyfile(script, output_script)
-
     summary = {"version": version, "pages": 0, "not_found_pages": 0, "repaired_404_attributes": 0,
                "added_404": add_missing_404(root, version_root, version)}
     for path in sorted(root.rglob("*.html")):
@@ -137,6 +149,7 @@ def repair_tree(root, version, origin, script, language="en"):
         link["href"] = f"{origin}/{language}/{target_version}/{quote(filename, safe='/-._~')}"
         if not canonical:
             page.head.append(link)
+        repair_alternates(page, origin + version_root + filename, origin, version)
 
         is_404 = filename in {"404.html", "404/index.html"}
         if is_404:
@@ -145,24 +158,6 @@ def repair_tree(root, version, origin, script, language="en"):
                 page, origin + version_root + filename, version_root
             )
 
-        menu = [script for script in page.find_all("script") if (
-            script.has_attr("data-sklift-version-menu") or
-            urlsplit(script.get("src", "")).path.endswith("/version-menu.js")
-        )]
-        for old in menu:
-            old.decompose()
-        menu_url = version_root + "_static/js/version-menu.js" if is_404 else posixpath.relpath(
-            "_static/js/version-menu.js", posixpath.dirname(filename) or "."
-        )
-        menu_script = page.new_tag("script", src=menu_url)
-        menu_script["defer"] = "defer"
-        menu_script["data-sklift-version-menu"] = ""
-        page.head.append(menu_script)
-        api_version = page.head.find("meta", attrs={"name": "readthedocs-addons-api-version"})
-        if api_version is None:
-            api_version = page.new_tag("meta", attrs={"name": "readthedocs-addons-api-version"})
-            page.head.insert(0, api_version)
-        api_version["content"] = "1"
         # html.parser adds a newline after a doctype. Do not accumulate it on rebuilds.
         rendered = re.sub(r"(<!DOCTYPE[^>]*>)\s*", r"\1\n", str(page), count=1, flags=re.I)
         path.write_text(rendered, encoding="utf-8")
@@ -176,8 +171,7 @@ if __name__ == "__main__":
     parser.add_argument("--version", required=True)
     parser.add_argument("--origin", default="https://www.uplift-modeling.com")
     parser.add_argument("--language", default="en")
-    parser.add_argument("--script", type=Path, required=True)
     args = parser.parse_args()
-    if not args.root.is_dir() or not args.script.is_file():
-        parser.error("HTML root and version menu script must exist")
-    print(json.dumps(repair_tree(args.root, args.version, args.origin, args.script, args.language)))
+    if not args.root.is_dir():
+        parser.error("HTML root must exist")
+    print(json.dumps(repair_tree(args.root, args.version, args.origin, args.language)))

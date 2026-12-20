@@ -8,9 +8,10 @@ build:
     - pandoc
   jobs:
     build:
+      # Insert verified original download jobs here.
       html:
-        - python -m sphinx -W --keep-going -b html docs "$READTHEDOCS_OUTPUT/html"
-        - python docs/maintenance/fix_html.py "$READTHEDOCS_OUTPUT/html" --version "$READTHEDOCS_VERSION" --origin https://www.uplift-modeling.com --script docs/_static/js/version-menu.js
+        - python docs/maintenance/install_overlay.py --build-html "$READTHEDOCS_OUTPUT/html"
+        - python docs/maintenance/fix_html.py "$READTHEDOCS_OUTPUT/html" --version "$READTHEDOCS_VERSION" --origin https://www.uplift-modeling.com
       htmlzip:
         - python -c 'import os, pathlib, shutil; output = pathlib.Path(os.environ["READTHEDOCS_OUTPUT"]); (output / "htmlzip").mkdir(parents=True, exist_ok=True); shutil.make_archive(str(output / "htmlzip" / "scikit-uplift"), "zip", root_dir=output / "html")'
 
@@ -21,6 +22,7 @@ sphinx:
 
 formats:
   - htmlzip
+  # Insert verified original download formats here.
 
 python:
   install:

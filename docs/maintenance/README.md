@@ -4,13 +4,15 @@ This overlay fixes publication behaviour while building the documentation and
 Python code from the requested Git revision. It does not move release tags,
 replace archived documentation with `latest`, or change version URL identifiers.
 
-The development branch already contains the canonical policy from
-[PR #305](https://github.com/maks-sh/scikit-uplift/pull/305) and the missing
-canonical fix from [PR #306](https://github.com/maks-sh/scikit-uplift/pull/306).
-The current 404 extension also fixes links when that configuration is built.
-Those source changes do not update previously published frozen release HTML.
-This overlay applies the same policy during publication of the original tags;
-it does not introduce a second canonical policy in Sphinx's current `conf.py`.
+The development branch contains the build-time canonical and tutorial hreflang
+policy from [PR #305](https://github.com/maks-sh/scikit-uplift/pull/305).
+[PR #306](https://github.com/maks-sh/scikit-uplift/pull/306) supplies a separate,
+scoped browser fallback for missing canonical links on 55 published guide pages.
+That fallback preserves existing links and does not change the raw archived HTML
+or dashboard settings. The current 404 extension also fixes links when that
+configuration is built. None of those source changes replaces already published
+frozen files. This overlay applies the accepted policy to raw HTML when the
+original tags are rebuilt; the fallback then leaves the existing canonical alone.
 
 The legacy build environment is restricted to the exact 14 published release
 commit SHAs listed in `install_overlay.py`, corresponding to v0.1.0–v0.7.1.
@@ -38,7 +40,7 @@ git clone --no-checkout --filter=blob:none --depth 1 "$READTHEDOCS_GIT_CLONE_URL
 git fetch --depth 1 origin "$READTHEDOCS_GIT_IDENTIFIER"
 git checkout --detach FETCH_HEAD
 git fetch --depth 1 origin MAINTENANCE_COMMIT_SHA
-git archive FETCH_HEAD docs/maintenance docs/_static/js/version-menu.js | tar -x
+git archive FETCH_HEAD docs/maintenance | tar -x
 python3 docs/maintenance/install_overlay.py
 ```
 
@@ -63,20 +65,38 @@ exclusion is also applied to newer Sphinx revisions after exporting the tools,
 without replacing their native build configuration.
 
 Warnings fail the build, including failed autodoc imports that would otherwise
-silently publish empty API pages. Scikit-learn is pinned before metadata routing
+silently publish empty API pages. Two immutable v0.1 releases retain their
+reviewed markup diagnostics: only the exact recorded paths, lines and messages
+are accepted, once each, and remain visible in the build log. Readme pages are
+still rendered. For v0.3.0–v0.3.2 the declared but absent, unused bibliography
+is disabled; those sources contain no citation or bibliography directives. Scikit-learn is pinned before metadata routing
 was introduced so it does not inject new request methods into archived classes.
 
+The `--build-html` helper sets Sphinx's `release` and `version` from the verified
+release commit, following the version-metadata principle of
+[PR #273](https://github.com/maks-sh/scikit-uplift/pull/273). The uninstalled archive
+can otherwise report `0+unknown` through package metadata. An RTD alias such as
+`latest` is not a package release number: when it points at the v0.6.0 commit,
+the page title must still say `0.6.0`. Unknown commits cannot use this legacy
+helper and retain their native build and versioning configuration. No package
+code is installed from a newer release to supply the metadata.
+
 The postprocessor fixes nested 404 links and canonical URLs in the actual HTML
-before upload, and publishes the version-menu script. It does not depend on
-browser JavaScript to repair the canonical element. RTD's serve-time Addons
-metadata remains the authority for the currently requested version.
+before upload. Tutorial hreflang URLs follow the canonical destination while
+notebook downloads, Colab revisions and in-page language links retain the
+original build. No browser JavaScript is needed to repair this metadata.
 Early releases with no 404 page receive a small version-specific error page
 linking only to pages present in that release, instead of using latest's menu.
 
-Rebuild an isolated preview first. Verify a normal page, nested 404, version
-menu, raw canonical, and ZIP contents. Then rebuild each affected published
+Rebuild an isolated preview first. Verify a normal page, nested 404, raw canonical,
+tutorial hreflang and ZIP contents. Then rebuild each affected published
 version. Changing the checkout configuration alone does not modify already
 published HTML.
+
+Before publication, verify that shared `latest` targets exist in each language,
+as required by #305. If a target is absent, publish it first or review a narrow
+versioned-canonical exception for that archive; do not substitute a homepage or
+apply a redirect to unrelated content.
 
 ## Validation
 
@@ -90,12 +110,37 @@ For each rebuilt version, check:
   and search pages remain tied to the requested version.
 - Menu, search and asset URLs on an arbitrarily nested 404 resolve from the
   version root instead of accumulating path segments.
-- Version-menu destinations exist, or are explicitly labelled links to the
-  selected version's homepage when the current document is unavailable.
-- The downloadable ZIP contains the corrected pages and version-menu asset.
+- The downloadable ZIP contains the corrected pages and original assets.
 
 Do not add redirects for every missing document introduced after an old release.
 Those addresses can correctly return 404.
+
+## Existing PDF and EPUB downloads
+
+Read the Docs removes a published offline format when it is omitted from the
+new build configuration. The installer therefore selects verified originals by
+the original commit and adds only those formats and copy jobs. It does not
+regenerate PDF or EPUB, invent missing formats, or fetch mutable downloads at
+build time. The same commit selection covers numbered tags, latest and stable.
+
+The versioned package contains **11 original files (56,165,544 bytes)** in a
+**12,232,600-byte** solid archive. The manifest records each public source URL,
+size and digest. The package and selected members are verified before changing
+the build configuration or copying output; missing or corrupt inputs fail the
+build instead of dropping a previously available download.
+
+| Original release | PDF bytes | EPUB bytes |
+|---|---:|---:|
+| v0.1.0 | 587,534 | 1,985,779 |
+| v0.1.1 | 592,378 | 1,987,310 |
+| v0.1.2 | 593,220 | 1,986,893 |
+| v0.2.0 | 5,438,214 | 10,653,376 |
+| v0.3.0 | — | 10,889,072 |
+| v0.3.1 | — | 10,863,767 |
+| v0.3.2 | — | 10,588,001 |
+
+The corrected HTMLZIP is rebuilt from the corrected HTML. The preserved PDF
+and EPUB files remain byte-identical to their recorded originals.
 
 ## Rollback
 

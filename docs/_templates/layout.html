@@ -12,7 +12,6 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
-    <meta name="readthedocs-addons-api-version" content="1" />
     {%- if notebook_description is defined %}
     <meta name="description" content="{{ notebook_description|e }}" />
     {%- endif %}
