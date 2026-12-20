@@ -187,6 +187,28 @@ test('renders language links and every available safe download as native anchors
     assert.equal(links[8].textContent, 'EPUB');
 });
 
+test('keeps downloads for the hidden current version without exposing its version link', () => {
+    for (const listed of [false, true]) {
+        const data = config();
+        const current = version('preview-42', {hidden: true, downloads: {
+            htmlzip: `${origin}/_/downloads/en/preview-42/htmlzip/`,
+            pdf: `${origin}/_/downloads/en/preview-42/pdf/`,
+        }});
+        data.versions.current = current;
+        if (listed) data.versions.active.push(current);
+        const menu = menuData(data, origin);
+        assert(!menu.versions.some(version => version.slug === current.slug));
+        assert.deepEqual(menu.downloads.map(download => download.href), Object.values(current.downloads));
+        const fixture = browserFixture({data: () => data});
+        install(fixture.window);
+        const links = fixture.root.all('a');
+        assert(!links.some(link => link.href === current.urls.documentation));
+        for (const href of Object.values(current.downloads)) {
+            assert(links.some(link => link.href === href), href);
+        }
+    }
+});
+
 test('duplicate script loading and repeated data events keep one menu and its open state', () => {
     const fixture = browserFixture({data: config});
     install(fixture.window); install(fixture.window);

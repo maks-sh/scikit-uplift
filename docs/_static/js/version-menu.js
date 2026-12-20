@@ -48,7 +48,7 @@
         const current = config.versions?.current;
         const currentSlug = slugIsSafe(current?.slug) ? current.slug : null;
         const downloads = [];
-        if (currentSlug && versions.some(version => version.slug === currentSlug)) {
+        if (currentSlug) {
             for (const [format, label] of Object.entries(downloadLabels)) {
                 const href = safeURL(current.downloads?.[format], origin,
                     `/_/downloads/${language}/${currentSlug}/${format}/`);
