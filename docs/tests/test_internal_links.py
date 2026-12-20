@@ -1,12 +1,11 @@
 """Regression tests for the offline HTML link check."""
-import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import check_internal_links as links
-from check_archived_releases import archive_targets, check_archive_targets
+from check_archived_releases import archive_targets, build_native_targets, check_archive_targets
 
 
 class InternalLinksTest(unittest.TestCase):
@@ -50,16 +49,12 @@ class InternalLinksTest(unittest.TestCase):
         self.assertIn("../index.html#missing (missing anchor)", "\n".join(errors))
 
     @patch("check_release_canonicals.release_tags", return_value=["v0.7.1"])
-    @patch.object(links, "source_pages", return_value=set())
-    @patch.object(links.subprocess, "check_output", return_value="deployed")
-    def test_backport_detection(self, git, _pages, _tags):
-        for tag, expected in (("v0.6.1", True), ("v0.7.1", True), ("v0.8.0", False)):
-            with patch.dict(os.environ, GITHUB_REF_TYPE="tag", GITHUB_REF_NAME=tag):
-                self.assertEqual(links.published_baseline("docs-release")[1], expected)
-        with patch.dict(os.environ, GITHUB_REF_TYPE="branch"):
-            self.assertFalse(links.published_baseline("docs-release")[1])
-            git.side_effect = ["older", "deployed"]
-            self.assertTrue(links.published_baseline("docs-release")[1])
+    def test_only_backport_tags_defer_public_aliases(self, _tags):
+        for kind, name, expected in (("tag", "v0.6.1", True), ("tag", "v0.7.1", True),
+                                     ("tag", "v0.8.0", False), ("branch", "master", False),
+                                     ("branch", "v0.6.1", False)):
+            with patch.dict("os.environ", GITHUB_REF_TYPE=kind, GITHUB_REF_NAME=name):
+                self.assertEqual(links.is_backport_tag("docs-release"), expected)
 
     @patch("builtins.print")
     def test_backport_reports_both_aliases_but_still_checks_local_links(self, output):
@@ -152,6 +147,24 @@ class InternalLinksTest(unittest.TestCase):
         self.assertEqual(len(errors), 2)
         self.assertIn("missing.png", "\n".join(errors))
         self.assertIn("missing.html", "\n".join(errors))
+
+    @patch("check_archived_releases.subprocess.run")
+    @patch("check_archived_releases.subprocess.check_output", return_value="commit")
+    @patch("check_archived_releases.checkout_release")
+    def test_native_targets_build_once_per_tag_and_language(self, checkout, git, build):
+        output = self.sites["en"]
+        targets = {"/en/v0.7.1/search.html", "/en/v0.8.0/search.html",
+                   "/en/v0.8.0/index.html#example", "/zh-cn/v0.8.0/index.html#示例"}
+        build_native_targets(output, targets, {"v0.7.1"})
+        self.assertEqual(checkout.call_count, 2)
+        self.assertEqual(build.call_count, 2)
+        self.assertIn("refs/tags/v0.8.0^{commit}", git.call_args.args[0])
+        for call, language in zip(build.call_args_list, ("en", "zh-cn")):
+            self.assertIn("sphinx", call.args[0])
+            self.assertEqual(call.kwargs["env"]["READTHEDOCS_LANGUAGE"], language)
+        self.write("v0.8.0/html/index.html", '<h1 id="example"></h1>')
+        self.write("v0.8.0/html-zh-cn/index.html", '<h1 id="示例"></h1>')
+        check_archive_targets(output, {target for target in targets if "#" in target})
 
     def test_missing_file_cannot_be_added_to_archive_inventory(self):
         with self.assertRaisesRegex(AssertionError, "absent.png"):

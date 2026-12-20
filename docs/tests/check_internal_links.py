@@ -138,12 +138,10 @@ def check_site(sites, tags, archived, published, *, backport=False):
     return errors
 
 
-def published_baseline(ref):
+def published_pages(ref):
     # A backport should preserve its own starting pages, not later additions.
     base = subprocess.check_output(["git", "merge-base", "HEAD", ref], text=True).strip()
-    # Before tagging, a branch that does not contain docs-release cannot advance it.
-    deployed = subprocess.check_output(["git", "rev-parse", ref], text=True).strip()
-    return source_pages(base), base != deployed or is_backport_tag(ref)
+    return source_pages(base)
 
 
 if __name__ == "__main__":
@@ -152,8 +150,8 @@ if __name__ == "__main__":
     parser.add_argument("chinese", type=Path)
     parser.add_argument("--published", default="refs/remotes/origin/docs-release")
     args = parser.parse_args()
-    published, backport = published_baseline(args.published)
     problems = check_site({"en": args.english, "zh-cn": args.chinese}, set(release_tags()),
-                          archive_targets(), published, backport=backport)
+                          archive_targets(), published_pages(args.published),
+                          backport=is_backport_tag(args.published))
     if problems:
         raise SystemExit("\n".join(problems))

@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -121,14 +122,52 @@ def archive_targets(inventory=Path(__file__).with_name("archive_targets.txt")):
     return targets
 
 
+def checkout_release(source, commit):
+    source.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", str(PROJECT), str(source)], check=True)
+    subprocess.run(["git", "checkout", "--quiet", "--detach", commit], cwd=source, check=True)
+
+
+def archive_root(output, version, language):
+    return output / version / ("html" if language == "en" else "html-zh-cn")
+
+
+def build_environment(commit, version, language):
+    return dict(os.environ, READTHEDOCS="True", READTHEDOCS_PROJECT="scikit-uplift",
+                READTHEDOCS_VERSION=version, READTHEDOCS_LANGUAGE=language,
+                READTHEDOCS_GIT_COMMIT_HASH=commit, READTHEDOCS_CANONICAL_URL=f"{ORIGIN}/{language}/{version}/")
+
+
+def build_native_targets(output, targets, legacy):
+    """Render only the languages and tags referenced outside the maintenance overlay."""
+    releases = set()
+    for entry in targets:
+        _, language, tag, _ = entry.split("/", 3)
+        assert language in {"en", "zh-cn"} and re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag), entry
+        if tag not in legacy:
+            releases.add((tag, language))
+    for tag, language in sorted(releases):
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}"], cwd=PROJECT, text=True
+        ).strip()
+        source = output / "sources" / f"{tag}-{language}"
+        checkout_release(source, commit)
+        html = archive_root(output, tag, language)
+        html.parent.mkdir(parents=True, exist_ok=True)
+        env = build_environment(commit, tag, language)
+        with (html.parent / f"build-{language}.log").open("w") as log:
+            subprocess.run([sys.executable, "-m", "sphinx", "-E", "-b", "html", "docs", str(html)],
+                           cwd=source, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+
+
 def check_archive_targets(output, targets):
     """Check generated files and historical deep links against the rebuilt archives."""
     for entry in sorted(targets):
         path, _, fragment = entry.partition("#")
         _, language, version, name = path.split("/", 3)
-        assert language == "en" and version.startswith("v"), entry
-        assert not Path(name).is_absolute() and ".." not in path.split("/"), entry
-        page = output / version / "html" / name
+        assert language in {"en", "zh-cn"} and version.startswith("v"), entry
+        assert not Path(name).is_absolute() and not {"..", ".doctrees"}.intersection(path.split("/")), entry
+        page = archive_root(output, version, language) / name
         assert page.is_file(), entry
         if fragment:
             assert name.endswith(".html"), entry
@@ -146,19 +185,14 @@ def main(output):
     results = []
     for commit, tag in installer.PUBLISHED_RELEASES.items():
         source = output / "sources" / tag
-        source.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", str(PROJECT), str(source)], check=True)
-        subprocess.run(["git", "checkout", "--quiet", "--detach", commit], cwd=source, check=True)
+        checkout_release(source, commit)
         shutil.copytree(PROJECT / "docs/maintenance", source / ".rtd-maintenance")
         versions = [tag, "latest", "stable"] if tag == "v0.7.1" else [tag]
         for version in versions:
             destination = output / version
             html = destination / "html"
             destination.mkdir(parents=True, exist_ok=True)
-            env = dict(os.environ, READTHEDOCS="True", READTHEDOCS_PROJECT="scikit-uplift",
-                       READTHEDOCS_VERSION=version, READTHEDOCS_LANGUAGE="en",
-                       READTHEDOCS_GIT_COMMIT_HASH=commit,
-                       READTHEDOCS_CANONICAL_URL=f"{ORIGIN}/en/{version}/")
+            env = build_environment(commit, version, "en")
             tool = source / ".rtd-maintenance/install_overlay.py"
             with (destination / "build.log").open("w") as log:
                 for command in ([sys.executable, str(tool)],
@@ -179,7 +213,9 @@ def main(output):
             results.append(dict(version=version, release=tag, commit=commit, **counts))
             (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
             print(json.dumps(results[-1]), flush=True)
-    check_archive_targets(output, archive_targets())
+    targets = archive_targets()
+    build_native_targets(output, targets, installer.PUBLISHED_RELEASES.values())
+    check_archive_targets(output, targets)
     print(f"Checked {len(installer.PUBLISHED_RELEASES)} original releases and latest/stable aliases.")
 
 

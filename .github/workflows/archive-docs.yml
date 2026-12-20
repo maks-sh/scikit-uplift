@@ -38,4 +38,4 @@ jobs:
           name: archived-documentation-checks
           path: |
             ${{ runner.temp }}/archive-docs/results.json
-            ${{ runner.temp }}/archive-docs/*/build.log
+            ${{ runner.temp }}/archive-docs/*/build*.log

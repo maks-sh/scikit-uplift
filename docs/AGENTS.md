@@ -57,9 +57,9 @@ In a fork, fetch the upstream release branch and tags and pass
 `--published upstream/docs-release`. The check protects source-backed page paths
 from the common ancestor with the published branch. Keep the old page when moving content.
 
-For older or equal tags and branches that do not contain the deployed revision,
+For tags older than or equal to the deployed release,
 the check lists links to `latest` and `stable` for [manual verification](../.github/guides/release.md#tag-the-verified-master-commit).
-The candidate build still validates its own links and anchors.
+All branch and PR builds check these links against the candidate site.
 
 The checker reads URLs in the rendered HTML, including links to stylesheets.
 It does not parse URLs inside CSS or JavaScript. Use root-relative or absolute
@@ -70,5 +70,7 @@ The offline check looks up numbered release pages in Git tags. For a generated f
 or section in a frozen release, add the exact path (including any fragment) to
 `docs/tests/archive_targets.txt`. Use `{version}` only for files present in every
 [reviewed release](maintenance/README.md). The archive workflow verifies each
-file and fragment against the rebuilt HTML. Prefer a direct page link when the
+file and fragment against the rebuilt HTML. For newer releases, use the exact
+tag and language in the path. CI builds that tag with Sphinx without installing
+the maintenance overlay. Prefer a direct page link when the
 release has a dedicated API page.
