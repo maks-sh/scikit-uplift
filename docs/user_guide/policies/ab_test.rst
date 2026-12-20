@@ -212,6 +212,31 @@ rates for **everyone in each group**, including customers who received no offer.
     Report a confidence interval for the difference in purchase rates
     between the two groups.
 
+What does this A/B test measure?
+================================
+
+In this test, the store randomly assigns customers to a **targeting
+rule**. Each rule selects 100 people to receive a discount code. To estimate
+the effect of switching rules, compare purchase rates for **all 200
+customers in each group**, including those who received no message.
+
+To measure the effect of sending a discount offer, set aside a separate
+:doc:`randomized control group <../introduction/data_collection>`
+that receives no offer.
+A model skips customers based on their scores. Those customers cannot
+serve as a randomized control group.
+
+**How can you check the random split?** Try predicting A or B from past
+purchases. If a classifier can reliably tell the groups apart on held-out
+customers, check the assignment code. An ROC AUC near 0.5 is consistent
+with a random split but cannot prove it.
+
+In the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`,
+the experiment randomly assigned customers to two groups. One group
+received a message and the other did not. There, :func:`.uplift_at_k`
+estimates the effect of the message among the customers the model
+ranked highest.
+
 .. _other-targeting-rules:
 
 Uplift vs. random targeting
@@ -280,28 +305,3 @@ own group. Offer the same discount to the top 100 customers in each group.
 in :ref:`step 5 <ab-test-full-groups>`. For each model, divide the number
 of customers who bought coffee that week by 200, even though only 100
 received a message.
-
-What does this A/B test measure?
-================================
-
-In each test, the store randomly assigns customers to a **targeting
-rule**. Each rule selects 100 people to receive a discount code. To estimate
-the effect of switching rules, compare purchase rates for **all 200
-customers in each group**, including those who received no message.
-
-To measure the effect of sending a discount offer, set aside a separate
-:doc:`randomized control group <../introduction/data_collection>`
-that receives no offer.
-A model skips customers based on their scores. Those customers cannot
-serve as a randomized control group.
-
-**How can you check the random split?** Try predicting A or B from past
-purchases. If a classifier can reliably tell the groups apart on held-out
-customers, check the assignment code. An ROC AUC near 0.5 is consistent
-with a random split but cannot prove it.
-
-In the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`,
-the experiment randomly assigned customers to two groups. One group
-received a message and the other did not. There, :func:`.uplift_at_k`
-estimates the effect of the message among the customers the model
-ranked highest.
