@@ -327,6 +327,19 @@ def test_nested_pipeline_weights(routing, learner):
 
 
 @pytest.mark.parametrize("learner", LEARNERS)
+def test_validation_weight_alias_cannot_replace_training_weights(learner):
+    pytest.importorskip("sklearn", minversion="1.7")
+    from sklearn.ensemble import HistGradientBoostingRegressor
+
+    with config_context(enable_metadata_routing=True):
+        reg = HistGradientBoostingRegressor(early_stopping=False, max_iter=1)
+        reg.set_fit_request(sample_weight=False, sample_weight_val="sample_weight")
+        model = learner(Pipeline([("reg", reg)]))
+        with pytest.raises(ValueError, match="sample_weight"):
+            model.fit(np.zeros((8, 1)), [0, 0, 2, 4] * 2, [0, 1] * 4, sample_weight=[1, 3, 3, 1] * 2)
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
 def test_weighted_predictor_behind_a_router(learner):
     pytest.importorskip("sklearn", minversion="1.6")
     X = np.zeros((16, 1))

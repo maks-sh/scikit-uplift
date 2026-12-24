@@ -132,7 +132,8 @@ def _weight_parameter(estimator):
         raise ValueError("Cannot verify sample_weight routing to the final predictor. "
                          "Use a direct estimator, Pipeline or TransformedTargetRegressor. "
                          "Run parameter search around the learner.")
-    if predictor is not estimator and not request.consumes('fit', ['sample_weight']):
+    # An alias can send sample_weight to validation instead of training.
+    if predictor is not estimator and request.fit.requests.get('sample_weight') is not True:
         raise ValueError("The final pipeline step must request sample_weight with "
                          "set_fit_request(sample_weight=True).")
     return 'sample_weight'
