@@ -5,6 +5,7 @@ import pandas as pd
 from sklearn import get_config
 from sklearn.base import BaseEstimator, clone, is_regressor
 from sklearn.compose import TransformedTargetRegressor
+from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_consistent_length, check_is_fitted, has_fit_parameter
 
@@ -108,6 +109,11 @@ def _check_sample_weight(sample_weight, X, y, treatment):
     return weights
 
 
+def _require_sample_weight(predictor):
+    if not has_fit_parameter(predictor, 'sample_weight'):
+        raise TypeError("The predictor's fit method must explicitly accept sample_weight.")
+
+
 def _weight_parameter(estimator):
     """Route weights to the predictor, not just a preprocessing step."""
     predictor = estimator
@@ -117,8 +123,10 @@ def _weight_parameter(estimator):
             name, predictor = predictor.steps[-1]
             path.append(name)
         else:
-            predictor = predictor.regressor
+            # TransformedTargetRegressor uses LinearRegression by default.
+            predictor = predictor.regressor if predictor.regressor is not None else LinearRegression()
     if not get_config().get('enable_metadata_routing'):
+        _require_sample_weight(predictor)
         return '__'.join([*path, 'sample_weight'])
 
     from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
@@ -133,8 +141,7 @@ def _weight_parameter(estimator):
                          "Use a direct predictor, Pipeline or TransformedTargetRegressor. "
                          "Run parameter search around the learner.")
     if predictor is estimator:
-        if not has_fit_parameter(predictor, 'sample_weight'):
-            raise TypeError("The predictor's fit method must explicitly accept sample_weight.")
+        _require_sample_weight(predictor)
     # An alias can send sample_weight to validation instead of training.
     elif request.fit.requests.get('sample_weight') is not True:
         raise ValueError("The final pipeline step must request sample_weight with "

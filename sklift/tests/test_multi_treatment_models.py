@@ -326,9 +326,11 @@ def test_nested_pipeline_weights(routing, learner):
             model.fit(X, y, treatment, sample_weight=weights)
 
 
+@pytest.mark.parametrize("routing", [False, True])
 @pytest.mark.parametrize("learner", LEARNERS)
-def test_direct_weighted_fit_requires_an_explicit_parameter(learner):
-    pytest.importorskip("sklearn", minversion="1.4")
+def test_weighted_fit_requires_an_explicit_parameter(learner, routing):
+    if routing:
+        pytest.importorskip("sklearn", minversion="1.4")
 
     class IgnoresWeights(Ridge):
         def fit(self, X, y, **kwargs):
@@ -338,9 +340,17 @@ def test_direct_weighted_fit_requires_an_explicit_parameter(learner):
     y = [0, 0, 2, 4] * 2
     treatment = [0, 1] * 4
     weights = [1, 3, 3, 1] * 2
-    with config_context(enable_metadata_routing=True):
+    with config_context(**({"enable_metadata_routing": True} if routing else {})):
         with pytest.raises(TypeError, match="sample_weight"):
             learner(IgnoresWeights()).fit(X, y, treatment, sample_weight=weights)
+        if not routing:
+            pipe = Pipeline([("reg", IgnoresWeights())])
+            with pytest.raises(TypeError, match="sample_weight"):
+                learner(TransformedTargetRegressor(regressor=pipe)).fit(
+                    X, y, treatment, sample_weight=weights)
+            model = learner(TransformedTargetRegressor())
+            model.fit(X, y, treatment, sample_weight=weights)
+            np.testing.assert_allclose(model.predict_outcomes(X[:1]), [[1.5, 1.]])
         model = learner(DecisionTreeRegressor(random_state=0))
         model.fit(X, y, treatment, sample_weight=weights)
         np.testing.assert_allclose(model.predict_outcomes(X[:1]), [[1.5, 1.]])
