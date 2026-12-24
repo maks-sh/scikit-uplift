@@ -88,6 +88,20 @@ for the same feature in each group.
     In sklift this approach corresponds to the :doc:`SLearner </api/models/SLearner>`
     class and the **treatment_interaction** method.
 
+Choose the estimator to match the outcome. A classifier predicts the probability of class 1.
+For spending, use a regressor such as ``SLearner(Ridge())``. The two predictions and their
+difference are then in units of money, even if the training sample contains only 0 and 1.
+
+Pass row weights to ``fit`` as ``sample_weight``. Use ``estimator_fit_params`` for fixed options.
+Cross-validation splits the weights by row and passes these options unchanged.
+With metadata routing enabled, request ``sample_weight=True`` on the final estimator of a
+pipeline and configure any transformers that accept weights.
+
+When migrating from ``SoloModel``, encode both classes explicitly, for example
+``y.map({"no": 0, "yes": 1})`` for a pandas Series. For weighted fits with metadata routing,
+put parameter search around the learner. A nested search may send weights only to a
+transformer, so the learner rejects it.
+
 References
 ==========
 

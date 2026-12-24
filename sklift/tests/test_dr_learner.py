@@ -182,6 +182,9 @@ def test_estimators_must_support_their_roles(sample):
             model.fit(*sample, propensity=dict.fromkeys("ABC", 1/3))
     with pytest.raises(TypeError, match="predict_proba"):
         learner(propensity_estimator=DummyRegressor()).fit(*sample)
+    with pytest.raises(TypeError, match="predict_proba"):
+        learner().set_params(outcome_estimator=DummyRegressor()).fit(
+            *sample, propensity=dict.fromkeys("ABC", 1/3))
 
 
 def test_invalid_model_predictions(sample):

@@ -101,11 +101,11 @@ A small group may have too few observations to train its own model reliably.
 .. hint::
     :doc:`TLearner </api/models/TLearner>` uses ``control=0`` by default.
     For a different control label, pass it explicitly, for example ``control="No E-Mail"``.
-    It fits a separate copy of the classifier for each group, including control.
+    It fits a separate model for each group, including control.
 
-For groups A, B and control C, ``predict_outcomes(X)`` returns the probabilities
-in ``outcome_labels_`` order (C, A, B). The two columns of ``predict(X)``
-follow ``treatment_labels_`` (A, B) and give the differences A − C and B − C.
+With classifiers, ``predict_outcomes(X)`` returns the probability of class 1 for each group.
+For treatments A and B and control C, the columns follow ``outcome_labels_`` (C, A, B).
+The two columns of ``predict(X)`` follow ``treatment_labels_`` (A, B) and give the differences A − C and B − C.
 With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get
 a one-dimensional array like the one returned by ``TwoModels.predict(X)``.
 
@@ -113,6 +113,18 @@ With one active treatment, binary uplift metrics expect 0 for control and 1 for 
 Store the assignments in a pandas Series with the same index as the outcomes and use
 ``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels
 for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`.
+
+For spending, fit a regressor such as ``TLearner(Ridge(), control="C")``. Each column of
+``predict`` then estimates the change in spending relative to C.
+
+Pass one ``sample_weight`` vector in training row order. The learner selects each group's
+weights along with its rows. With metadata routing enabled, the final estimator of each
+weighted pipeline must request ``sample_weight=True``.
+
+For classification, convert string outcomes to 0 and 1 before fitting, for example
+``y.map({"no": 0, "yes": 1})`` for a pandas Series. With metadata routing enabled,
+run a weighted parameter search around the learner. A search inside an arm could send
+weights only to a transformer and is rejected.
 
 References
 ==========

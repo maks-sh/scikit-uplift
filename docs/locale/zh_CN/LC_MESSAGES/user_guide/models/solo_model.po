@@ -132,3 +132,15 @@ msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplif
 #: user_guide/models/solo_model.rst:98
 msgid "Use SHAP to see how much past spending and other features contribute to the uplift predicted by SoloModel."
 msgstr "用 SHAP 查看历史消费金额等特征对 SoloModel 预测的增量各有多大贡献。"
+
+#: user_guide/models/solo_model.rst
+msgid "Choose the estimator to match the outcome. A classifier predicts the probability of class 1. For spending, use a regressor such as ``SLearner(Ridge())``. The two predictions and their difference are then in units of money, even if the training sample contains only 0 and 1."
+msgstr "根据结果变量选择估计器。分类器预测类别 1 的概率。要预测消费金额，可使用回归器，例如 ``SLearner(Ridge())``。即使训练样本中只出现 0 和 1，两次预测及其差值仍以货币为单位。"
+
+#: user_guide/models/solo_model.rst
+msgid "Pass row weights to ``fit`` as ``sample_weight``. Use ``estimator_fit_params`` for fixed options. Cross-validation splits the weights by row and passes these options unchanged. With metadata routing enabled, request ``sample_weight=True`` on the final estimator of a pipeline and configure any transformers that accept weights."
+msgstr "调用 ``fit`` 时用 ``sample_weight`` 传入每行的权重，用 ``estimator_fit_params`` 传入固定选项。交叉验证按行切分权重，固定选项保持不变。启用元数据路由时，应在流水线的最终估计器上请求 ``sample_weight=True``，并配置所有能接收权重的转换器。"
+
+#: user_guide/models/solo_model.rst
+msgid "When migrating from ``SoloModel``, encode both classes explicitly, for example ``y.map({\"no\": 0, \"yes\": 1})`` for a pandas Series. For weighted fits with metadata routing, put parameter search around the learner. A nested search may send weights only to a transformer, so the learner rejects it."
+msgstr "从 ``SoloModel`` 迁移时，请显式编码两个类别。例如，对于 pandas Series，可使用 ``y.map({\"no\": 0, \"yes\": 1})``。启用元数据路由并使用权重时，请在学习器外层搜索参数。内层搜索可能只把权重传给转换器，因此学习器会拒绝这种用法。"
