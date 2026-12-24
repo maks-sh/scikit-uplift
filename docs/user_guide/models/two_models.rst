@@ -109,9 +109,10 @@ follow ``treatment_labels_`` (A, B) and give the differences A − C and B − C
 With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get
 a one-dimensional array like the one returned by ``TwoModels.predict(X)``.
 
-For one active treatment, pass ``(treatment != model.control_).astype(int)`` to binary uplift
-metrics so control is 0 and treatment is 1. Keep the original labels for ``fit`` and
-:doc:`make_policy_scorer </api/metrics/make_policy_scorer>`.
+With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment.
+Store the assignments in a pandas Series with the same index as the outcomes and use
+``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels
+for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`.
 
 References
 ==========

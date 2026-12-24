@@ -86,8 +86,8 @@ msgid "For a binary outcome, ``predict_outcomes(X)`` returns the control probabi
 msgstr "对于二元结果，``predict_outcomes(X)`` 的第一列是对照组的响应概率，后面各列按 ``treatment_labels_`` 的顺序给出各干预组的响应概率。``predict(X)`` 按同一顺序返回每种干预的增量，每种干预占一列。如果只有一种干预和一个对照组，可用 ``model.predict(X)[:, 0]`` 取得与 ``SoloModel.predict(X)`` 返回值形状相同的一维数组。"
 
 #: user_guide/models/solo_model.rst
-msgid "For one active treatment, pass ``(treatment != model.control_).astype(int)`` to binary uplift metrics so control is 0 and treatment is 1. Keep the original labels for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`."
-msgstr "只有一种干预时，计算二元增量指标应传入 ``(treatment != model.control_).astype(int)``，使对照组为 0、干预组为 1。调用 ``fit`` 和 :doc:`make_policy_scorer </api/metrics/make_policy_scorer>` 时仍使用原始标签。"
+msgid "With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment. Store the assignments in a pandas Series with the same index as the outcomes and use ``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`."
+msgstr "只有一种干预时，二元增量指标要求对照组编码为 0、干预组编码为 1。用与结果变量索引相同的 pandas Series 保存分组标签，计算这些指标时使用 ``(treatment != model.control_).astype(int)``。调用 ``fit`` 和 :doc:`make_policy_scorer </api/metrics/make_policy_scorer>` 时仍使用原始标签。"
 
 #: user_guide/models/solo_model.rst:71
 msgid "As with a binary treatment, you can add interaction terms. Multiply each feature by each treatment flag and add the products as new features. A linear model can then learn a different coefficient for the same feature in each group."

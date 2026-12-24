@@ -146,8 +146,8 @@ msgid "For groups A, B and control C, ``predict_outcomes(X)`` returns the probab
 msgstr "设干预组为 A、B，对照组为 C。``predict_outcomes(X)`` 按 ``outcome_labels_`` 的顺序（C、A、B）返回响应概率。``predict(X)`` 的两列按 ``treatment_labels_`` 的顺序（A、B）分别给出 A − C 和 B − C。如果只有一种干预和一个对照组，可用 ``model.predict(X)[:, 0]`` 取得与 ``TwoModels.predict(X)`` 返回值形状相同的一维数组。"
 
 #: user_guide/models/two_models.rst
-msgid "For one active treatment, pass ``(treatment != model.control_).astype(int)`` to binary uplift metrics so control is 0 and treatment is 1. Keep the original labels for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`."
-msgstr "只有一种干预时，计算二元增量指标应传入 ``(treatment != model.control_).astype(int)``，使对照组为 0、干预组为 1。调用 ``fit`` 和 :doc:`make_policy_scorer </api/metrics/make_policy_scorer>` 时仍使用原始标签。"
+msgid "With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment. Store the assignments in a pandas Series with the same index as the outcomes and use ``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`."
+msgstr "只有一种干预时，二元增量指标要求对照组编码为 0、干预组编码为 1。用与结果变量索引相同的 pandas Series 保存分组标签，计算这些指标时使用 ``(treatment != model.control_).astype(int)``。调用 ``fit`` 和 :doc:`make_policy_scorer </api/metrics/make_policy_scorer>` 时仍使用原始标签。"
 
 #: user_guide/models/two_models.rst:81
 msgid "References"
