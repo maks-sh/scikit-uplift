@@ -88,7 +88,8 @@ def check_dataset_examples(site):
     descriptions = set()
     for page in (site / "api/datasets").glob("fetch_*.html"):
         html = read_html(page)
-        assert page.stem in html.title.get_text(), page
+        title = html.title.get_text(strip=True)
+        assert page.stem in title and title.endswith(" — scikit-uplift"), (page, title)
         description, = html.select('meta[name="description"]')
         text = description["content"].strip()
         assert text and text not in descriptions, page
@@ -109,6 +110,7 @@ def check_tutorials(site, revision, base_url):
         "tutorials.html": ("id1", "id2", "id3", "uplift-modeling-metrics"),
         "tutorials/criteo-uplift-data-analysis.html": (
             "Explore-the-Criteo-advertising-data",
+            "Criteo-Uplift-Prediction-Dataset-in-Python",
             "Load-the-data",
             "What-changes-when-customers-are-grouped-by-ad-exposure?",
             "Train-a-first-uplift-model",

@@ -7,7 +7,7 @@
 .. title:: X5 RetailHero Uplift Dataset in Python — fetch_x5
 
 .. meta::
-   :description: Load X5 RetailHero customer records, purchase history and SMS campaign data in Python. Join the tables to study purchases after the campaign.
+   :description: Load X5 RetailHero data in Python. Link past purchases by client_id and use the target labels to compare purchases after the SMS campaign.
 
 .. autofunction:: sklift.datasets.datasets.fetch_x5
 

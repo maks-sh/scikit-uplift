@@ -234,13 +234,17 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
 def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
     """Load and return the X5 RetailHero dataset (classification).
 
-    Join the customer and purchase tables to study purchases after an SMS campaign.
+    Each row of ``data.train`` represents one customer in the SMS experiment.
+    The corresponding entries in ``treatment`` and ``target`` give the campaign
+    group and the purchase outcome. To add purchase history, summarize
+    ``data.purchases`` by ``client_id`` and join the summary to ``data.train``
+    on the same key.
 
     Major columns:
 
-    - ``treatment_flg`` (binary): treatment/control group flag
-    - ``target`` (binary): target
-    - ``customer_id`` (str): customer id - primary key for joining
+    - ``treatment_flg`` (binary): 1 for the SMS group, 0 for the control group
+    - ``target`` (binary): 1 if the customer made a purchase after the campaign
+    - ``client_id`` (str): customer ID shared by the three tables
 
     Args:
         data_home (str, unicode): The path to the folder where datasets are stored.
@@ -282,7 +286,7 @@ def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
         # data contains a subset of clients for training:
         train = data.train
 
-        # data contains a clients’ purchase history prior to communication.
+        # Each customer can have multiple purchase records before the campaign.
         purchases = data.purchases
 
     See Also:
@@ -337,13 +341,13 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
     """Load and return the Criteo Uplift Prediction Dataset (classification).
 
     Each row describes one customer in an advertising experiment. Use
-    ``treatment`` to compare the randomly assigned groups. Some customers
-    in the treatment group never saw an ad.
+    ``treatment`` to compare the randomly assigned groups. Only some customers
+    in the treatment group were shown an ad.
 
     Major columns:
 
     * ``treatment`` (binary): whether the advertiser could bid to show an ad
-    * ``exposure`` (binary): whether the customer saw an ad
+    * ``exposure`` (binary): whether an ad was shown to the customer
     * ``visit`` (binary): target
     * ``conversion`` (binary): target
     * ``f0, ... , f11`` (float): feature values

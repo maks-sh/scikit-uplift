@@ -113,7 +113,10 @@ NOTEBOOK_SECTION_ALIASES = {
         "Try-different-values-of-k": ("Uplift@k-for-ClassTransformation", "Uplift@k-for-TwoModels"),
     },
     "tutorials/criteo-uplift-data-analysis": {
-        "Criteo-Uplift-Prediction-Dataset-in-Python": ("Explore-the-Criteo-advertising-data",),
+        "Criteo-uplift-modeling-with-LightGBM-and-a-Qini-curve": (
+            "Explore-the-Criteo-advertising-data",
+            "Criteo-Uplift-Prediction-Dataset-in-Python",
+        ),
         "How-to-load-the-Criteo-dataset-in-Python": ("Load-the-data",),
         "What-is-the-difference-between-treatment-and-exposure?": (
             "What-changes-when-customers-are-grouped-by-ad-exposure?",

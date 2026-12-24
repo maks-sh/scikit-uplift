@@ -72,6 +72,6 @@
     {% endif %}
   {% endblock %}
 
-{%- if pagename == "user_guide/datasets/index" %}
+{%- if pagename in ("user_guide/datasets/index", "api/datasets/index") or pagename.startswith("api/datasets/fetch_") %}
   {%- set docstitle = project %}
 {%- endif %}
