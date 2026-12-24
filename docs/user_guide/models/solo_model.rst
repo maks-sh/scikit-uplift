@@ -88,6 +88,22 @@ for the same feature in each group.
     In sklift this approach corresponds to the :doc:`SLearner </api/models/SLearner>`
     class and the **treatment_interaction** method.
 
+Choose the estimator to match the outcome. A classifier predicts the probability of class 1.
+For spending, use a regressor such as ``SLearner(Ridge())``. The two predictions and their
+difference are then in units of money, even if the training sample contains only 0 and 1.
+
+With ``dummy``, a DataFrame keeps its named and categorical columns. A single flag is named
+``treatment``. For several treatments the flags are ``treatment_0``, ``treatment_1``, and so on,
+in ``treatment_labels_`` order. Interactions require numeric features. For each flag, the model
+inserts a block of products such as ``age_treatment_interaction`` or ``age_treatment_0_interaction``
+between the original features and the flags. Reserve these names for the model.
+
+Pass row weights to ``fit`` as ``sample_weight``. Use ``estimator_fit_params`` for fixed options
+such as a list of categorical feature names. Cross-validation splits the weights by row
+and passes these options unchanged. For a scikit-learn pipeline, weights go to the final
+estimator. With metadata routing enabled, request ``sample_weight=True`` on that estimator
+and configure any transformers that accept weights.
+
 References
 ==========
 

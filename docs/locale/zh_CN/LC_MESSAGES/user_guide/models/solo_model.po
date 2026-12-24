@@ -132,3 +132,15 @@ msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplif
 #: user_guide/models/solo_model.rst:98
 msgid "Use SHAP to see how much past spending and other features contribute to the uplift predicted by SoloModel."
 msgstr "用 SHAP 查看历史消费金额等特征对 SoloModel 预测的增量各有多大贡献。"
+
+#: user_guide/models/solo_model.rst
+msgid "Choose the estimator to match the outcome. A classifier predicts the probability of class 1. For spending, use a regressor such as ``SLearner(Ridge())``. The two predictions and their difference are then in units of money, even if the training sample contains only 0 and 1."
+msgstr "根据结果变量选择估计器。分类器预测类别 1 的概率。要预测消费金额，可使用回归器，例如 ``SLearner(Ridge())``。即使训练样本中只出现 0 和 1，两次预测及其差值仍以货币为单位。"
+
+#: user_guide/models/solo_model.rst
+msgid "With ``dummy``, a DataFrame keeps its named and categorical columns. A single flag is named ``treatment``. For several treatments the flags are ``treatment_0``, ``treatment_1``, and so on, in ``treatment_labels_`` order. Interactions require numeric features. For each flag, the model inserts a block of products such as ``age_treatment_interaction`` or ``age_treatment_0_interaction`` between the original features and the flags. Reserve these names for the model."
+msgstr "使用 ``dummy`` 时，DataFrame 保留列名和分类列。单个标记称为 ``treatment``。有多种干预时，按 ``treatment_labels_`` 的顺序将标记命名为 ``treatment_0``、``treatment_1`` 等。交互项要求特征为数值型。模型在原始特征和标记之间为每个标记依次插入一组乘积列，例如 ``age_treatment_interaction`` 或 ``age_treatment_0_interaction``。原始特征应避开这些列名。"
+
+#: user_guide/models/solo_model.rst
+msgid "Pass row weights to ``fit`` as ``sample_weight``. Use ``estimator_fit_params`` for fixed options such as a list of categorical feature names. Cross-validation splits the weights by row and passes these options unchanged. For a scikit-learn pipeline, weights go to the final estimator. With metadata routing enabled, request ``sample_weight=True`` on that estimator and configure any transformers that accept weights."
+msgstr "调用 ``fit`` 时用 ``sample_weight`` 传入每行的权重，用 ``estimator_fit_params`` 传入固定选项，例如分类特征名列表。交叉验证按行切分权重，固定选项保持不变。对于 scikit-learn 流水线，权重传给最终估计器。启用元数据路由时，应在该估计器上请求 ``sample_weight=True``，并配置所有能接收权重的转换器。"

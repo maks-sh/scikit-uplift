@@ -1,13 +1,17 @@
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn import config_context
 from sklearn.base import BaseEstimator, clone
+from sklearn.compose import ColumnTransformer
 from sklearn.exceptions import NotFittedError
-from sklearn.linear_model import LinearRegression, LogisticRegression
-from sklearn.model_selection import GridSearchCV
+from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
+from sklearn.model_selection import GridSearchCV, cross_validate
+from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.svm import LinearSVC
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from sklift.models import SLearner, TLearner, SoloModel, TwoModels
 
@@ -257,3 +261,130 @@ def test_s_learner_requires_encoded_features_and_valid_method(sample):
         model.fit(np.full_like(X, np.nan), y, treatment)
     with pytest.raises(ValueError, match="method"):
         model.set_params(method="unknown").fit(X, y, treatment)
+
+
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
+def test_s_regression_matches_weighted_solo(sample, method):
+    X, _, treatment = sample
+    X = pd.DataFrame(X[:8], columns=["x", "z"], index=np.arange(8)[::-1])
+    y = 3 * X["x"] + X["z"] ** 2
+    assigned = pd.Series(treatment[:8] == "B", index=X.index).astype(int)
+    weights = pd.Series(np.arange(1, 9), index=X.index)
+    legacy = SoloModel(Ridge(), method=method).fit(
+        X, y, assigned, estimator_fit_params={"sample_weight": weights})
+    model = SLearner(Ridge(), method=method).fit(X, y, assigned, sample_weight=weights)
+    test = X.iloc[:3] + .1
+    np.testing.assert_allclose(model.predict(test)[:, 0], legacy.predict(test))
+    expected = np.column_stack((legacy.ctrl_preds_, legacy.trmnt_preds_))
+    np.testing.assert_allclose(model.predict_outcomes(test), expected)
+    np.testing.assert_array_equal(model.estimator_.feature_names_in_, legacy.estimator.feature_names_in_)
+
+
+def test_s_preserves_categorical_frame_and_fit_options():
+    class NamedRidge(Ridge):
+        def fit(self, X, y, *, sample_weight=None, feature_names=None):
+            self.names_ = feature_names
+            return super().fit(X, y, sample_weight=sample_weight)
+
+    X = pd.DataFrame({"city": pd.Categorical(["A", "B"] * 4)}, index=np.arange(8)[::-1])
+    original = X.copy()
+    encoder = ColumnTransformer([("city", OneHotEncoder(), ["city"])], remainder="passthrough")
+    pipeline = Pipeline([("encode", encoder), ("reg", NamedRidge())])
+    params = {"reg__feature_names": ["city"]}
+    model = SLearner(pipeline, control="0").fit(
+        X, [0] * 4 + [1] * 4, ["0"] * 4 + ["1"] * 4,
+        sample_weight=np.ones(8), estimator_fit_params=params)
+    assert model.estimator_["reg"].names_ == ["city"]
+    assert params == {"reg__feature_names": ["city"]}
+    np.testing.assert_allclose(model.predict(X), 2 / 3)
+    pd.testing.assert_frame_equal(X, original)
+
+
+def test_s_named_interaction_order_and_collisions(sample):
+    X, y, treatment = sample
+    frame = pd.DataFrame(X, columns=["x", "z"])
+    model = SLearner(Ridge(), method="treatment_interaction", control="none")
+    model.fit(frame, y, treatment)
+    assert model.estimator_.feature_names_in_.tolist() == [
+        "x", "z", "x_treatment_0_interaction", "z_treatment_0_interaction",
+        "x_treatment_1_interaction", "z_treatment_1_interaction", "treatment_0", "treatment_1"]
+    reference = clone(model).fit(X, y, treatment)
+    np.testing.assert_allclose(model.predict(frame), reference.predict(X))
+    for column in ("treatment_0", "x_treatment_1_interaction"):
+        with pytest.raises(ValueError, match="overlap"):
+            model.fit(frame.assign(**{column: 0}), y, treatment)
+    with pytest.raises(ValueError, match="numeric"):
+        model.fit(frame.astype("category"), y, treatment)
+
+
+def test_s_fit_options_and_weights(sample):
+    X, y, t = sample
+    model = SLearner(LogisticRegression(), control="none")
+    with pytest.raises(TypeError, match="dict"):
+        model.fit(X, y, t, estimator_fit_params=[1])
+    for name in ("sample_weight", "step__sample_weight"):
+        with pytest.raises(ValueError, match="sample_weight"):
+            model.fit(X, y, t, estimator_fit_params={name: np.ones(12)})
+    with pytest.raises(ValueError, match="0 and 1"):
+        model.fit(X, y, t, sample_weight=y)
+    with pytest.raises(TypeError, match="sample_weight"):
+        model.set_params(estimator=KNeighborsRegressor()).fit(X, y, t, sample_weight=np.ones(12))
+
+
+def test_outcome_validation(sample):
+    X, y, t = sample
+    model = SLearner(Ridge(), control="none")
+    with pytest.raises(ValueError, match="indices"):
+        model.fit(X, pd.Series(y), t, sample_weight=pd.Series(y)[::-1])
+    for weights in (y[:-1], y[:, None], -y, y * np.nan, (t != "A").astype(int)):
+        with pytest.raises(ValueError, match="sample_weight|inconsistent"):
+            model.fit(X, y, t, sample_weight=weights)
+    for outcome in (y.astype(str), y[:, None], y * np.nan):
+        with pytest.raises(ValueError, match="y must"):
+            model.fit(X, outcome, t)
+    with pytest.raises(TypeError, match="predict_proba"):
+        model.set_params(estimator=LinearSVC()).fit(X, y, t)
+
+
+@pytest.mark.parametrize("routing", [False, True])
+def test_nested_pipeline_weights(routing):
+    # Each fold has the same unweighted effect (+1) but a different weighted one.
+    if routing:
+        pytest.importorskip("sklearn", minversion="1.4")
+    X = np.zeros((16, 1))
+    y = np.tile([0, 0, 2, 4], 4)
+    treatment = np.tile([0, 1, 0, 1], 4)
+    weights = np.array([1, 3, 3, 1] * 2 + [3, 1, 1, 3] * 2)
+    with config_context(**({"enable_metadata_routing": True} if routing else {})):
+        reg = DecisionTreeRegressor(random_state=0)
+        scale = StandardScaler()
+        if routing:
+            reg.set_fit_request(sample_weight=True)
+            scale.set_fit_request(sample_weight=False)
+        pipe = Pipeline([("scale", scale), ("inner", Pipeline([("reg", reg)]))])
+        model = SLearner(pipe)
+        if not routing:
+            model.fit(X[:8], y[:8], treatment[:8], sample_weight=weights[:8])
+            np.testing.assert_allclose(model.predict(X[:1]), [[-.5]])
+            return
+        model.set_fit_request(treatment=True, sample_weight=True)
+        results = cross_validate(Pipeline([("model", model)]), X, y, cv=2,
+                                 params={"treatment": treatment, "sample_weight": weights},
+                                 scoring=lambda m, x, y: m.predict(x)[0, 0], error_score="raise")
+        np.testing.assert_allclose(results["test_score"], [2.5, -.5])
+        scale.set_fit_request(sample_weight=True)
+        reg.set_fit_request(sample_weight=False)
+        with pytest.raises(ValueError, match="final pipeline step"):
+            model.fit(X, y, treatment, sample_weight=weights)
+
+
+@pytest.mark.parametrize("columns", [[0., 1.], ["first", 2], pd.MultiIndex.from_tuples([("a", 1), ("b", 2)])])
+def test_s_non_string_feature_names(sample, columns):
+    X, y, t = sample
+    frame = pd.DataFrame(X, columns=columns)
+    model = SLearner(LogisticRegression(), control="none").fit(frame, y, t)
+    assert model.estimator_.feature_names_in_.tolist() == [*map(str, columns), "treatment_0", "treatment_1"]
+    assert model.predict(frame.iloc[:1]).shape == (1, 2)
+    assert frame.columns.equals(pd.Index(columns))
+    with pytest.raises(ValueError, match="overlap"):
+        model.fit(pd.DataFrame(X, columns=[1, "1"]), y, t)

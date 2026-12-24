@@ -57,3 +57,16 @@ def _check_labels(values, name):
             not isinstance(values, np.ndarray) or values.dtype.kind == 'O'):
         labels = np.array([_python_scalar(v) for v in labels], dtype=object)
     return labels
+
+
+def _numeric(values, name, ndim):
+    array = np.asarray(values)
+    if array.ndim != ndim or not array.size:
+        raise ValueError(f"{name} must be a non-empty {ndim}D array.")
+    if np.ma.is_masked(values) or pd.api.types.infer_dtype(array.ravel(), skipna=False) not in (
+            'integer', 'floating', 'mixed-integer-float', 'boolean'):
+        raise ValueError(f"{name} must contain real numbers without missing values.")
+    array = array.astype(float, copy=False)
+    if not np.isfinite(array).all():
+        raise ValueError(f"{name} must contain finite values.")
+    return array

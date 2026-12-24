@@ -2,10 +2,12 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.base import BaseEstimator, clone
+from sklearn import get_config
+from sklearn.base import BaseEstimator, clone, is_regressor
+from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
-from ..utils._validation import _check_indices, _check_labels, _python_scalar
+from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar
 
 
 def _check_features(X):
@@ -19,14 +21,16 @@ def _check_features(X):
         raise ValueError("X must have unique columns.")
 
 
-def _check_training_data(X, y, treatment, control):
+def _check_training_data(X, y, treatment, control, *, regression=False):
     _check_features(X)
     _check_indices(X, y, treatment)
-    y = _check_labels(y, 'y')
+    y = _numeric(y, 'y', 1) if regression else _check_labels(y, 'y')
     assignments = _check_labels(treatment, 'treatment')
     check_consistent_length(X, y, assignments)
-    if not np.isin(y, [0, 1]).all() or np.unique(y).size != 2:
-        raise ValueError("y must contain both 0 and 1 and no other values.")
+    if not regression:
+        if not np.isin(y, [0, 1]).all() or np.unique(y).size != 2:
+            raise ValueError("y must contain both 0 and 1 and no other values.")
+        y = y.astype(int)
     # Some pandas versions merge strings that differ after a null byte.
     groups = np.asarray(list(dict.fromkeys(assignments)), dtype=object)
     control = _check_labels([control], 'control')[0]
@@ -42,7 +46,7 @@ def _check_training_data(X, y, treatment, control):
     typed = np.asarray(groups.tolist()) if dtype.kind == 'O' else groups.astype(dtype)
     if np.array_equal(typed.astype(object), groups):
         groups = typed
-    return y.astype(int), assignments, np.sort(groups[~is_control]), groups[is_control][0]
+    return y, assignments, np.sort(groups[~is_control]), groups[is_control][0]
 
 
 def _set_fit_attributes(model, X, control, labels):
@@ -79,14 +83,81 @@ def _fit_classifier(estimator, X, y):
     return clone(estimator).fit(X, y)
 
 
+def _uses_regression(estimator):
+    # Older third-party regressors may only expose the pre-1.6 sklearn tag.
+    if hasattr(estimator, '__sklearn_tags__'):
+        regression = is_regressor(estimator)
+    else:
+        regression = getattr(estimator, '_estimator_type', None) == 'regressor'
+    if regression and callable(getattr(estimator, 'predict', None)):
+        return True
+    if not regression and callable(getattr(estimator, 'predict_proba', None)):
+        return False
+    raise TypeError("Expected a classifier with predict_proba or a regressor with predict.")
+
+
+def _check_sample_weight(sample_weight, X, y, treatment):
+    if sample_weight is None:
+        return None
+    _check_indices(X, y, treatment, sample_weight)
+    weights = _numeric(sample_weight, 'sample_weight', 1)
+    check_consistent_length(X, weights)
+    if (weights < 0).any():
+        raise ValueError("sample_weight must be non-negative.")
+    return weights
+
+
+def _weight_parameter(estimator):
+    """Send weights to the final predictor, even in nested pipelines."""
+    path = []
+    while isinstance(estimator, Pipeline):
+        name, estimator = estimator.steps[-1]
+        path.append(name)
+    if path and get_config().get('enable_metadata_routing'):
+        # An earlier transformer alone can consume the weights successfully.
+        if (not hasattr(estimator, 'get_metadata_routing')
+                or not estimator.get_metadata_routing().consumes('fit', ['sample_weight'])):
+            raise ValueError("The final pipeline step must request sample_weight with "
+                             "set_fit_request(sample_weight=True).")
+        return 'sample_weight'
+    return '__'.join([*path, 'sample_weight'])
+
+
+def _fit_outcome(estimator, X, y, sample_weight, fit_params):
+    if fit_params is not None and not isinstance(fit_params, dict):
+        raise TypeError("Estimator fit parameters must be a dict.")
+    options = dict(fit_params or {})
+    if any(not isinstance(key, str) for key in options):
+        raise TypeError("Estimator fit parameter names must be strings.")
+    if any(key.split('__')[-1] == 'sample_weight' for key in options):
+        raise ValueError("Pass sample_weight directly to the learner's fit method.")
+    if sample_weight is not None:
+        options[_weight_parameter(estimator)] = sample_weight
+    return clone(estimator).fit(X, y, **options)
+
+
+def _predict_outcome(estimator, X):
+    if _uses_regression(estimator):
+        predictions = estimator.predict(X)
+        _check_indices(X, predictions)
+        values = _numeric(predictions, 'predictions', 1)
+        check_consistent_length(X, values)
+        return values
+    return _positive_probability(estimator, X)
+
+
 def _positive_probability(estimator, X):
     classes = np.asarray(estimator.classes_)
     positive = np.flatnonzero(classes == 1)
     if classes.shape != (2,) or positive.size != 1:
         raise ValueError("The fitted classifier must expose the positive class 1 in classes_.")
-    probabilities = np.asarray(estimator.predict_proba(X), dtype=float)
+    probabilities = estimator.predict_proba(X)
+    _check_indices(X, probabilities)
+    probabilities = np.asarray(probabilities, dtype=float)
     if probabilities.shape != (len(X), 2):
         raise ValueError("predict_proba must return two columns and one row per sample.")
+    if not np.isfinite(probabilities).all() or np.any((probabilities < 0) | (probabilities > 1)):
+        raise ValueError("Outcome predictions must be probabilities in [0, 1].")
     return probabilities[:, positive[0]]
 
 
@@ -186,8 +257,15 @@ class TLearner(BaseEstimator):
         ])
 
 
-def _numeric_features(X):
-    """Convert real, already encoded features to a dense array."""
+def _prepare_features(X, method):
+    """Keep DataFrame columns and let the dummy estimator handle categoricals."""
+    if isinstance(X, pd.DataFrame):
+        # sklearn rejects mixed column name types after adding named flags.
+        if not all(isinstance(name, str) for name in X.columns):
+            X = X.copy(deep=False)
+            X.columns = X.columns.map(str)
+        if method == 'dummy':
+            return X
     dtypes = X.dtypes if isinstance(X, pd.DataFrame) else [X.dtype]
     if any(dtype.kind not in 'biuf' for dtype in dtypes):
         raise ValueError("X must contain real numeric features. Encode categorical columns first.")
@@ -195,16 +273,26 @@ def _numeric_features(X):
               else np.asarray(X, dtype=float))
     if not np.isfinite(values).all():
         raise ValueError("X must contain finite features.")
-    return values
+    return X if isinstance(X, pd.DataFrame) else values
 
 
 def _design_matrix(X, indicators, method):
     """Append optional interaction blocks in treatment order, then the indicators."""
+    n, p = X.shape
+    k = indicators.shape[1]
+    if isinstance(X, pd.DataFrame):
+        names = ['treatment'] if k == 1 else [f'treatment_{i}' for i in range(k)]
+        flags = pd.DataFrame(indicators.astype(int), columns=names, index=X.index)
+        blocks = [X]
+        if method == 'treatment_interaction':
+            for name in names:
+                block = X.mul(flags[name], axis=0)
+                block.columns = [f'{col}_{name}_interaction' for col in X.columns]
+                blocks.append(block)
+        return pd.concat([*blocks, flags], axis=1, verify_integrity=True)
     if method == 'dummy':
         return np.column_stack((X, indicators))
 
-    n, p = X.shape
-    k = indicators.shape[1]
     design = np.empty((n, p + k * p + k))
     design[:, :p] = X
     blocks = design[:, p:-k].reshape(n, k, p)
@@ -214,16 +302,17 @@ def _design_matrix(X, indicators, method):
 
 
 class SLearner(BaseEstimator):
-    """Estimate uplift for one or more treatments with a shared classifier.
+    """Estimate uplift for one or more treatments with a shared outcome model.
 
     Represent each active treatment by a separate indicator. The control has
-    all indicators set to zero. With interactions, the classifier can learn
+    all indicators set to zero. With interactions, the model can learn
     a different feature coefficient for each treatment even with a linear
     decision function.
 
     Args:
-        estimator (classifier): A cloneable classifier implementing
-            ``predict_proba``. It receives a dense numeric array.
+        estimator (estimator): A cloneable classifier with ``predict_proba`` or
+            a regressor with ``predict``. The estimator determines the outcome
+            type even when the training values happen to be binary.
         control (number or str): Control label in ``treatment``. Defaults to ``0``.
         method (str): ``'dummy'`` (default) appends one indicator per active
             treatment. ``'treatment_interaction'`` inserts the products of
@@ -234,7 +323,7 @@ class SLearner(BaseEstimator):
 
     Attributes:
         treatment_labels_ (ndarray): Sorted active labels in prediction order.
-        estimator_ (classifier): Classifier fitted on the augmented features.
+        estimator_ (estimator): Model fitted on the augmented features.
         outcome_labels_ (ndarray): Control followed by active labels in
             the order returned by ``predict_outcomes``.
         control_ (number or str): Control label used during fit.
@@ -257,15 +346,23 @@ class SLearner(BaseEstimator):
         self.control = control
         self.method = method
 
-    def fit(self, X, y, treatment):
-        """Fit a single classifier using all treatment and control rows.
+    def fit(self, X, y, treatment, *, sample_weight=None, estimator_fit_params=None):
+        """Fit a single outcome model using all treatment and control rows.
 
         Args:
-            X (ndarray or DataFrame): Finite numeric features measured before
-                treatment, of shape (n_samples, n_features).
-            y (array-like): Binary outcomes, with both 0 and 1 in the full sample.
+            X (ndarray or DataFrame): Pre-treatment features. Arrays and interactions
+                require finite numeric features. With ``dummy``, DataFrames may
+                include categorical features supported by the estimator. Column names
+                are converted to strings and must remain unique after adding flags
+                and interaction terms.
+            y (array-like): Finite numeric outcomes for regression. Classification
+                requires both 0 and 1 with positive weight in the full sample.
             treatment (array-like): Assignment labels, all strings or all
                 numbers. Pandas inputs must share the same index.
+            sample_weight (array-like, optional): One finite, non-negative weight
+                per row, with positive total weight in each group.
+            estimator_fit_params (dict, optional): Additional keyword arguments for
+                the estimator's ``fit``, passed unchanged. Supply weights separately.
 
         Returns:
             object: self.
@@ -273,23 +370,31 @@ class SLearner(BaseEstimator):
         Raises:
             ValueError: If the method is unknown, the control is missing,
                 or the features or labels are invalid or misaligned.
-            TypeError: If the estimator does not implement ``predict_proba``.
+            TypeError: If the estimator cannot predict probabilities or numeric outcomes.
         """
         if self.method not in ('dummy', 'treatment_interaction'):
             raise ValueError("method must be 'dummy' or 'treatment_interaction'.")
-        y, treatment, labels, control = _check_training_data(X, y, treatment, self.control)
+        regression = _uses_regression(self.estimator)
+        weights = _check_sample_weight(sample_weight, X, y, treatment)
+        y, treatment, labels, control = _check_training_data(
+            X, y, treatment, self.control, regression=regression)
+        if weights is not None:
+            if len(set(treatment[weights > 0])) != len(labels) + 1:
+                raise ValueError("Each group needs positive total sample_weight.")
+            if not regression and np.unique(y[weights > 0]).size != 2:
+                raise ValueError("Both 0 and 1 need positive sample_weight.")
         indicators = treatment[:, None] == labels
-        design = _design_matrix(_numeric_features(X), indicators, self.method)
-        self.estimator_ = _fit_classifier(self.estimator, design, y)
+        design = _design_matrix(_prepare_features(X, self.method), indicators, self.method)
+        self.estimator_ = _fit_outcome(self.estimator, design, y, weights, estimator_fit_params)
         self.method_ = self.method
         _set_fit_attributes(self, X, control, labels)
         return self
 
     def predict(self, X):
-        """Subtract the control probability from each active treatment probability.
+        """Subtract the control prediction from each active treatment prediction.
 
         Args:
-            X (ndarray or DataFrame): Numeric features in the training order.
+            X (ndarray or DataFrame): Features in the training order.
 
         Returns:
             ndarray: Effects of shape (n_samples, n_active_treatments) in
@@ -300,7 +405,7 @@ class SLearner(BaseEstimator):
         return levels[:, 1:] - levels[:, :1]
 
     def predict_outcomes(self, X):
-        """Predict the probability of outcome 1 under each action.
+        """Predict the probability of class 1 or the numeric outcome under each action.
 
         Args:
             X (ndarray or DataFrame): Features in training order.
@@ -310,17 +415,17 @@ class SLearner(BaseEstimator):
             per active treatment. See ``outcome_labels_`` for the exact order.
         """
         _check_prediction_data(self, X)
-        features = _numeric_features(X)
+        features = _prepare_features(X, self.method_)
         indicators = np.zeros((len(X), len(self.treatment_labels_)), dtype=bool)
 
-        def probability():
+        def outcome():
             design = _design_matrix(features, indicators, self.method_)
-            return _positive_probability(self.estimator_, design)
+            return _predict_outcome(self.estimator_, design)
 
         levels = np.empty((len(X), len(self.outcome_labels_)))
-        levels[:, 0] = probability()
+        levels[:, 0] = outcome()
         for i in range(indicators.shape[1]):
             indicators[:, i] = True
-            levels[:, i + 1] = probability()
+            levels[:, i + 1] = outcome()
             indicators[:, i] = False
         return levels
