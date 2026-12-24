@@ -82,25 +82,25 @@ msgid "The default control label is ``0``. With one active treatment, ``predict(
 msgstr "默认的对照组标签为 ``0``。如果只有一个干预组，``predict(X)`` 返回形状为 ``(n_samples, 1)`` 的矩阵。使用 ``model.predict(X)[:, 0]`` 可以得到一维数组。"
 
 #: user_guide/models/x_learner.rst:93
-msgid "If probabilities vary by customer, leave them out of ``fit`` and call ``model.predict(X_test, propensity=p_test)``. Use a DataFrame with one column per group and one row per **test customer**, in the same order as the features. If the probabilities are unknown, set ``propensity_estimator`` to a classifier with ``predict_proba``. It learns the assignment from the training features and predicts it for new rows."
-msgstr "如果分配概率因顾客而异，调用 ``fit`` 时省略概率，预测时调用 ``model.predict(X_test, propensity=p_test)``。传入的 DataFrame 每列对应一个分组，每行对应一位 **测试集顾客**，行顺序与特征一致。如果不知道分配概率，将 ``propensity_estimator`` 设为支持 ``predict_proba`` 的分类器。它用训练集的特征学习分组规律，再为新顾客预测分配概率。"
+msgid "If probabilities vary by customer, leave them out of ``fit`` and call ``model.predict(X_test, propensity=p_test)``. Use a DataFrame with one column per group and one row per **test customer**, in the same order as the features. If ``X_test`` is a DataFrame, ``p_test`` must also have the same index. If the probabilities are unknown, set ``propensity_estimator`` to a classifier with ``predict_proba``. It learns the assignment from the training features and predicts it for new rows."
+msgstr "如果分配概率因顾客而异，调用 ``fit`` 时省略概率，预测时调用 ``model.predict(X_test, propensity=p_test)``。传入的 DataFrame 每列对应一个分组，每行对应一位 **测试集顾客**，行顺序与特征一致。如果 ``X_test`` 是 DataFrame，``p_test`` 还必须与它的索引相同。如果不知道分配概率，将 ``propensity_estimator`` 设为支持 ``predict_proba`` 的分类器。它用训练集的特征学习分组规律，再为新顾客预测分配概率。"
 
-#: user_guide/models/x_learner.rst:100
-msgid "For :doc:`cross-validation <../metrics/validation>` with ``make_policy_scorer``, pass a common allocation to ``fit`` or use a propensity classifier. The scorer calls ``predict(X)`` and uses its own assignment probabilities to evaluate the choices. If you supply external probabilities per customer, split the data manually. On each fold, call ``model.predict(X_valid, propensity=p_valid)`` with the probabilities for that fold's validation rows."
-msgstr "使用 ``make_policy_scorer`` 做 :doc:`交叉验证 <../metrics/validation>` 时，调用 ``fit`` 时传入统一的分配概率，或用分类器估计分配概率。评分器调用 ``predict(X)`` 得到预测值，再用传给评分器的分配概率评估策略的选择。如果要为每位顾客单独提供分配概率，请手动划分数据。在每一折中，调用 ``model.predict(X_valid, propensity=p_valid)``，传入该折验证集各行对应的分配概率。"
+#: user_guide/models/x_learner.rst:101
+msgid "For :doc:`cross-validation <../metrics/validation>` with ``make_policy_scorer``, pass a common allocation to ``fit`` or use a propensity classifier. The scorer calls ``predict(X)`` and uses its own assignment probabilities to evaluate the choices. If you supply external probabilities per customer, split the data manually. On each fold, call ``model.predict(X_valid, propensity=p_valid)`` with the probabilities for that fold's validation rows. For pandas inputs, preserve the same index and row order in ``X_valid`` and ``p_valid``."
+msgstr "使用 ``make_policy_scorer`` 做 :doc:`交叉验证 <../metrics/validation>` 时，调用 ``fit`` 时传入统一的分配概率，或用分类器估计分配概率。评分器调用 ``predict(X)`` 得到预测值，再用传给评分器的分配概率评估策略的选择。如果要为每位顾客单独提供分配概率，请手动划分数据。在每一折中，调用 ``model.predict(X_valid, propensity=p_valid)``，传入该折验证集各行对应的分配概率。如果使用 pandas 对象，请保持 ``X_valid`` 和 ``p_valid`` 的索引及行顺序一致。"
 
-#: user_guide/models/x_learner.rst:108
+#: user_guide/models/x_learner.rst:110
 msgid "Use features measured before assignment. Each training group needs both visitors and non-visitors. A causal interpretation requires that assignment be random given those features and that each action be possible for every customer. A model for assignment cannot account for unmeasured factors that affect both assignment and visits."
 msgstr "只使用分组前测得的特征。训练集的每一组都需要有访问过网站和没有访问过网站的顾客。要做因果解释，须假设给定这些特征后分组是随机的，而且每位顾客都有机会被分到任意一组。估计分配概率的模型无法消除那些既影响分组又影响访问行为、却未被记录的因素带来的偏差。"
 
-#: user_guide/models/x_learner.rst:121
+#: user_guide/models/x_learner.rst:116
 msgid "The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares the X-learner, T-learner and :doc:`DR-learner <dr_learner>` on the same test customers. The X-learner returns uplift. For doubly robust :doc:`policy evaluation <../metrics/policy>`, the tutorial uses separate visit probabilities from the T-learner."
 msgstr ":doc:`Hillstrom 教程 </tutorials/x-learner-hillstrom>` 在同一批测试集顾客上比较 X-learner、T-learner 和 :doc:`DR-learner <dr_learner>`。X-learner 返回增量。用双重稳健估计法 :doc:`评估策略 <../metrics/policy>` 时，教程另外使用了 T-learner 预测的访问概率。"
 
-#: user_guide/models/x_learner.rst:121
+#: user_guide/models/x_learner.rst:123
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/x_learner.rst:123
+#: user_guide/models/x_learner.rst:125
 msgid "Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`_. We apply Algorithm 3 separately to each treatment and the shared control."
 msgstr "Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`_。我们把每种干预分别与同一对照组配对，对每一对应用论文中的算法 3。"

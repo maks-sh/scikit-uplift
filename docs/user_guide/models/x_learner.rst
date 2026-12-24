@@ -93,7 +93,8 @@ for a one-dimensional array.
 If probabilities vary by customer, leave them out of ``fit`` and call
 ``model.predict(X_test, propensity=p_test)``. Use a DataFrame with one
 column per group and one row per **test customer**, in the same order
-as the features. If the probabilities are unknown, set
+as the features. If ``X_test`` is a DataFrame, ``p_test`` must also have
+the same index. If the probabilities are unknown, set
 ``propensity_estimator`` to a classifier with ``predict_proba``. It learns
 the assignment from the training features and predicts it for new rows.
 
@@ -103,7 +104,8 @@ propensity classifier. The scorer calls ``predict(X)`` and uses its own
 assignment probabilities to evaluate the choices. If you supply external
 probabilities per customer, split the data manually. On each fold, call
 ``model.predict(X_valid, propensity=p_valid)`` with the probabilities for
-that fold's validation rows.
+that fold's validation rows. For pandas inputs, preserve the same index
+and row order in ``X_valid`` and ``p_valid``.
 
 Use features measured before assignment. Each training group needs
 both visitors and non-visitors. A causal interpretation requires that
