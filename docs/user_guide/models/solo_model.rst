@@ -9,8 +9,8 @@ Single model approaches
         An S-learner predicts a customer's outcome with and without treatment. See how
         SoloModel estimates uplift from the difference between those predictions.
 
-:class:`.SoloModel` implements the S-learner. It trains one model on both groups
-and uses a feature to record who received treatment.
+An S-learner fits one model on both groups and uses a feature to record who received
+treatment. If you use :class:`.SoloModel`, see :ref:`how to migrate to SLearner <solo-model-migration>`.
 
 Single model with treatment as feature
 ========================================
@@ -112,11 +112,62 @@ inside either wrapper. In this mode the learner rejects other routers, including
 ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router
 can send weights to ``score`` alone.
 
-When migrating from ``SoloModel``, encode both classes explicitly, for example
-``y.map({"no": 0, "yes": 1})`` for a pandas Series. For categorical inputs, replace an
-object array with a named DataFrame and pass column names in ``cat_features``.
 For weighted fits with metadata routing, put parameter search around the learner.
 A nested search may send weights only to a transformer, so the learner rejects it.
+
+.. _solo-model-migration:
+
+Migrating from SoloModel
+========================
+
+.. deprecated:: 0.8.0
+    SoloModel will be removed in 1.0.0. Use SLearner for new models.
+
+For control 0 and treatment 1, replace ``SoloModel(estimator)`` with
+:doc:`SLearner </api/models/SLearner>` using the same estimator. Both default to
+``method="dummy"``. If you used interactions, pass ``method="treatment_interaction"``
+by name. Move any row weights out of ``estimator_fit_params`` and into ``sample_weight``.
+Keep the same row index and order across pandas inputs.
+
+If your binary labels differ from 0 and 1, as in ``{-1, 1}`` or ``{1, 2}``, map
+``old_model.estimator.classes_[1]`` to 1 and the other label to 0 to preserve
+the sign of uplift. Use the same mapping for the keys of any ``class_weight``
+dictionary. Here the second class was ``"yes"``.
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import SLearner
+
+    X = pd.DataFrame({"visits": [0, 1, 2, 0, 1, 2]})
+    treatment = [0, 0, 0, 1, 1, 1]
+    labels = {"no": 0, "yes": 1}
+    y = pd.Series(["no", "no", "yes", "no", "yes", "yes"]).map(labels)
+    X_test = pd.DataFrame({"visits": [1, 3]})
+
+    old_weights = {"no": 2, "yes": 1}
+    class_weight = {labels[k]: w for k, w in old_weights.items()}
+    model = SLearner(LogisticRegression(class_weight=class_weight), method="treatment_interaction")
+    model.fit(X, y, treatment, sample_weight=[1, 2, 1, 1, 2, 1])
+    uplift = model.predict(X_test)[:, 0]
+    control, treated = model.predict_outcomes(X_test).T
+
+The single uplift column has shape ``(n_samples, 1)``. Selecting ``[:, 0]`` gives
+the old one-dimensional result, ``treated - control``. The two outcome columns
+replace ``ctrl_preds_`` and ``trmnt_preds_``. Inspect the fitted clone in
+``model.estimator_``. The estimator passed to the constructor stays unchanged.
+
+For a continuous outcome such as spending, fit ``SLearner(Ridge())`` on the original amounts.
+The binary Qini and AUUC metrics, :func:`.qini_auc_score` and :func:`.uplift_auc_score`,
+require outcomes coded 0 and 1.
+
+For CatBoost with ``dummy``, convert an object array to a DataFrame with the same
+column names and order at training and prediction time. Pass fixed options to
+``fit``, for example ``estimator_fit_params={"cat_features": ["region"]}``.
+For interactions, encode categorical features as numbers first.
+
+Keep using :ref:`TwoModels <TwoModels>` for ``ddr_control`` and ``ddr_treatment``.
 
 References
 ==========
