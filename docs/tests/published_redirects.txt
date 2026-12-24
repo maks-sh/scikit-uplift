@@ -1,5 +1,12 @@
+/api/index.html /en/latest/api/index.html
+/api/models/index.html /en/latest/api/models/index.html
+/contributing.html /en/latest/contributing.html
 /en/install.html /en/latest/install.html
+/en/latest/api/metrics.html /en/latest/api/metrics/index.html
+/en/latest/api/models.html /en/latest/api/models/index.html
 /en/latest/api/user_guide/index.html /en/latest/user_guide/index.html
+/en/latest/api/viz.html /en/latest/api/viz/index.html
+/en/latest/datasets/clear_data_dir.html /en/latest/api/datasets/clear_data_dir.html
 /en/latest/introduction/user_guide/contributing.html /en/latest/contributing.html
 /en/latest/user_guide/api/api/api/quick_start.html /en/latest/quick_start.html
 /en/latest/user_guide/api/api/api/tutorials.html /en/latest/tutorials.html
@@ -11,8 +18,11 @@
 /en/latest/user_guide/datasets/lenta.html /en/latest/user_guide/datasets/index.html#lenta
 /en/latest/user_guide/evaluation/metrics.html /en/latest/user_guide/metrics/index.html
 /en/latest/user_guide/metrics/index.htm /en/latest/user_guide/metrics/index.html
+/en/stable/api/metrics.html /en/stable/api/metrics/index.html
+/en/stable/api/models.html /en/stable/api/models/index.html
 /en/stable/api/user_guide/api/index.html /en/stable/api/index.html
 /en/stable/api/user_guide/contributing.html /en/stable/contributing.html
+/en/stable/api/viz.html /en/stable/api/viz/index.html
 /en/v0.1.0/_static/custom.css /en/v0.1.0/_static/css/custom.css
 /en/v0.1.0/user_guide/api/api/user_guide/contributing.html /en/latest/contributing.html
 /en/v0.1.0/user_guide/api/api/user_guide/tutorials.html /en/v0.1.0/tutorials.html
@@ -38,4 +48,5 @@
 /en/v0.4.0/api/index/metrics.html /en/v0.4.0/api/metrics/index.html
 /en/v0.5.0/api/index/metrics.html /en/v0.5.0/api/metrics/index.html
 /en/v0.5.0/api/models.html /en/v0.5.0/api/models/index.html
+/quick_start.html /en/latest/quick_start.html
 /user_guide/index.html /en/latest/user_guide/index.html
