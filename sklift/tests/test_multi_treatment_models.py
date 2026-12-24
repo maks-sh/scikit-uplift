@@ -441,23 +441,78 @@ def test_weighted_predictor_behind_a_router(learner):
             learner(search).fit(X, y, treatment, sample_weight=weights)
 
 
-def test_t_weighted_regression_matches_vanilla_with_different_models(sample):
+@pytest.mark.parametrize("method", ["vanilla", "ddr_control", "ddr_treatment"])
+def test_t_weighted_regression_matches_two_models(sample, method):
     X, _, _ = sample
     X = pd.DataFrame(X, index=np.random.RandomState(3).permutation(12))
     t = pd.Series(np.arange(12) % 2, index=X.index)
     y = X[0] ** 2 - 3 * X[1]
     weights = pd.Series(np.arange(1, 13), index=X.index)
     spec = {"mail": Ridge(alpha=.2), "none": LinearRegression()}
-    legacy = TwoModels(clone(spec["mail"]), clone(spec["none"]), method="vanilla")
+    legacy = TwoModels(clone(spec["mail"]), clone(spec["none"]), method=method)
     legacy.fit(X, y, t, estimator_ctrl_fit_params={"sample_weight": weights[t == 0]},
                estimator_trmnt_fit_params={"sample_weight": weights[t == 1]})
-    model = TLearner(spec, control="none").fit(
+    model = clone(TLearner(spec, control="none", method=method)).fit(
         X, y, t.map({0: "none", 1: "mail"}), sample_weight=weights)
     test = X.iloc[:3] + .1
     np.testing.assert_allclose(model.predict(test)[:, 0], legacy.predict(test))
     np.testing.assert_allclose(model.predict_outcomes(test),
                                np.column_stack((legacy.ctrl_preds_, legacy.trmnt_preds_)))
+    if method != "vanilla":
+        second = "mail" if method == "ddr_control" else "none"
+        assert model.estimators_[second].feature_names_in_.tolist() == ["0", "1", method]
     assert all(not hasattr(est, "coef_") for est in spec.values())
+
+
+@pytest.mark.parametrize("method", ["ddr_control", "ddr_treatment"])
+def test_t_ddr_classifier_matches_two_models(sample, method):
+    X, y, t = sample
+    X = X.astype(np.float32)
+    t = (t == "A").astype(int)
+    legacy = TwoModels(LogisticRegression(), LogisticRegression(), method=method).fit(X, y, t)
+    model = TLearner(LogisticRegression(), control=7, method=method).fit(X, y, 7 - 10 * t)
+    test = X[:3] + np.float32(.1)
+    np.testing.assert_allclose(model.predict(test), legacy.predict(test)[:, None], rtol=1e-12)
+    np.testing.assert_allclose(model.predict_outcomes(test),
+                               np.column_stack((legacy.ctrl_preds_, legacy.trmnt_preds_)), rtol=1e-12)
+    assert model.outcome_labels_.tolist() == [7, -3]
+    assert model.n_features_in_ == 2
+
+
+@pytest.mark.parametrize("method, first", [("ddr_control", 0), ("ddr_treatment", 1)])
+def test_t_ddr_design_and_fit_options(sample, method, first):
+    class CaptureRidge(Ridge):
+        def fit(self, X, y, *, capture=False):
+            if capture:
+                self.design_ = X.copy()
+            return super().fit(X, y)
+
+    X, y, t = sample
+    columns = pd.MultiIndex.from_tuples([("customer", "x"), ("customer", "z")])
+    X = pd.DataFrame(X, columns=columns)
+    treatment = (t == "A").astype(int)
+    second = 1 - first
+    model = TLearner(CaptureRidge(), method=method).fit(
+        X, y, treatment, fit_params_by_arm={second: {"capture": True}})
+    expected = X[treatment == second].copy()
+    expected[(method, "")] = model.estimators_[first].predict(expected)
+    pd.testing.assert_frame_equal(model.estimators_[second].design_, expected)
+    pd.testing.assert_index_equal(X.columns, columns)
+
+
+@pytest.mark.parametrize("method", ["ddr_control", "ddr_treatment"])
+def test_t_ddr_requires_binary_treatment_and_a_new_feature(sample, method):
+    X, y, t = sample
+    model = TLearner(LogisticRegression(), control="none", method=method)
+    with pytest.raises(ValueError) as error:
+        model.fit(X, y, t)
+    assert str(error.value) == (f"method='{method}' requires one treatment and one control group. "
+                                "Use method='vanilla' for multiple treatments.")
+    X = pd.DataFrame(X, columns=["feature", method])
+    with pytest.raises(ValueError, match=method):
+        model.fit(X, y, np.where(t == "B", "A", t))
+    with pytest.raises(ValueError, match="method"):
+        model.set_params(method="unknown").fit(X, y, t)
 
 
 def test_t_arm_options_follow_labels(sample):
@@ -478,7 +533,8 @@ def test_t_arm_options_follow_labels(sample):
     assert model.predict(X).shape == (12, 2)
 
 
-def test_t_dict_grid_search():
+@pytest.mark.parametrize("method", ["vanilla", "ddr_control", "ddr_treatment"])
+def test_t_dict_grid_search(method):
     X = np.tile(np.arange(3), 4)[:, None]
     treatment = np.repeat([0, 1, 0, 1], 3)
     y = np.tile([0, 1, 0, 1, 1, 0], 2)
@@ -489,7 +545,7 @@ def test_t_dict_grid_search():
 
     specs = [{1: DecisionTreeClassifier(random_state=0),
               0: DecisionTreeClassifier(max_depth=d, random_state=0)} for d in (1, 2)]
-    model = Pipeline([("model", TLearner(specs[0]))])
+    model = Pipeline([("scale", StandardScaler()), ("model", TLearner(specs[0], method=method))])
     search = GridSearchCV(model, {"model__estimator": specs}, cv=2, scoring=score, error_score="raise")
     search.fit(X, y, model__treatment=treatment)
     assert search.best_score_ == 0
