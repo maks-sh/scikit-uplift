@@ -6,7 +6,7 @@ from sklearn.base import BaseEstimator, clone, is_regressor
 from sklearn.model_selection import StratifiedKFold
 
 from ..metrics.policy import _assignment_probabilities
-from ..utils._validation import _check_indices, _python_scalar
+from ..utils._validation import _check_indices, _numeric, _python_scalar
 from .multi_treatment import (
     TLearner, _check_prediction_data, _check_training_data,
     _fit_classifier, _set_feature_info,
@@ -28,7 +28,7 @@ def _observed_propensity(propensity, assignments, groups):
     return probabilities[np.arange(len(assignments)), observed]
 
 
-class MultiTreatmentDRLearner(BaseEstimator):
+class DRLearner(BaseEstimator):
     """Learn each treatment's effect against a shared control with cross-fitting.
 
     Predict outcomes on held-out folds and correct the prediction for each
@@ -42,7 +42,7 @@ class MultiTreatmentDRLearner(BaseEstimator):
         outcome_estimator (classifier): Cloneable binary classifier with
             ``predict_proba``. One clone is trained per group and fold.
         effect_estimator (regressor): Cloneable regressor for each treatment effect.
-        control (number or str): Label of the control group.
+        control (number or str): Control label in ``treatment``. Defaults to ``0``.
         propensity_estimator (classifier, optional): Classifier with
             ``predict_proba`` to estimate assignment probabilities in each fold.
             Leave unset when supplying known probabilities to ``fit``.
@@ -58,7 +58,7 @@ class MultiTreatmentDRLearner(BaseEstimator):
         feature_names_in_ (ndarray): Feature names if all training columns are strings.
     """
 
-    def __init__(self, outcome_estimator, effect_estimator, *, control,
+    def __init__(self, outcome_estimator, effect_estimator, *, control=0,
                  propensity_estimator=None, cv=2, random_state=None):
         self.outcome_estimator = outcome_estimator
         self.effect_estimator = effect_estimator
@@ -116,8 +116,6 @@ class MultiTreatmentDRLearner(BaseEstimator):
             model = TLearner(self.outcome_estimator, control=0)
             model.fit(X_train, y[train], codes[train])
             scores = model.predict_outcomes(X_valid)
-            if not np.isfinite(scores).all() or np.any((scores < 0) | (scores > 1)):
-                raise ValueError("Outcome predictions must be probabilities in [0, 1].")
 
             if propensity is None:
                 classifier = _fit_classifier(self.propensity_estimator, X_train, codes[train])
@@ -153,14 +151,21 @@ class MultiTreatmentDRLearner(BaseEstimator):
             X (ndarray or DataFrame): Features in training order.
 
         Returns:
-            ndarray: Effects of shape (n_samples, n_treatments) in
-            ``treatment_labels_`` order. Regression predictions can fall
-            outside the interval [-1, 1].
+            ndarray: Effects of shape (n_samples, n_active_treatments) in
+            ``treatment_labels_`` order. With one active treatment the shape is
+            (n_samples, 1). Use ``model.predict(X)[:, 0]`` for a 1D array.
+            Regression predictions can fall outside the interval [-1, 1].
+
+        Raises:
+            ValueError: If an effect regressor fails to return one finite
+                value per row in the same order as X.
         """
         _check_prediction_data(self, X)
-        effects = np.column_stack([
-            self.estimators_[label].predict(X) for label in self.treatment_labels_
-        ])
-        if effects.shape != (len(X), len(self.treatment_labels_)):
-            raise ValueError("Each effect regressor must predict one value per row.")
-        return effects
+        effects = []
+        for label in self.treatment_labels_:
+            predictions = self.estimators_[label].predict(X)
+            _check_indices(X, predictions)
+            if np.shape(predictions) not in ((len(X),), (len(X), 1)):
+                raise ValueError("Each effect regressor must predict one value per row.")
+            effects.append(_numeric(predictions, "Effect predictions", np.ndim(predictions)))
+        return np.column_stack(effects)

@@ -1,5 +1,5 @@
 {
-  "sha256": "8cfb78f64097a5c749f30782c019ada1b1dc3285086a585d6f3a82d9a0178d55",
+  "sha256": "732839a846ea8683382faa1f340b72253506a92e6df0665bad351c3852896e77",
   "markdown": {
     "0": "# X-learner 如何合并两个增量估计？\n\n简体中文 ([GitHub](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/x_learner_hillstrom_ZH.ipynb)) · English ([GitHub](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/x_learner_hillstrom.ipynb))\n\n应该给顾客发哪种邮件？先用 Hillstrom 实验中的一位顾客核对 X-learner 的计算，再将它的选择与 T-learner、DR-learner 和两条固定策略进行比较。\n\n## 准备运行环境\n\n在包含 `XLearner` 的版本发布到 PyPI 前，请在与本笔记本相同版本的项目根目录运行 `python -m build --wheel`。将下面第一条命令中的 `scikit-uplift` 替换为 `dist/` 下生成的 wheel 文件路径。在 Colab 中，先上传 wheel 文件。",
     "2": "## 用同一批测试集顾客评估所有策略\n\n64,000 位顾客中，每人收到男装邮件、收到女装邮件或不收邮件的概率各为三分之一。两周内访问网站记为 1。我们留出 30% 的顾客用于测试，再将训练集按组排序，把对照组放在最后。五个干预前特征、访问记录和分组标签都按相同的行索引取值。\n\n先不看测试集的访问记录。选择训练集中访问率较高的那封邮件，作为固定发送的邮件。",

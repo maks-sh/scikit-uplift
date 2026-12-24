@@ -18,6 +18,10 @@ Basic
   `English <https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline.html>`__ ·
   `Russian <https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline-ru.html>`__.
 
+* `How does an R-learner weight each customer? <r_learner_hillstrom.ipynb>`__ ·
+  `简体中文 <r_learner_hillstrom_ZH.ipynb>`__.
+  Route sample weights through a pipeline and compare pooled and separate email effects on Hillstrom.
+
 * `Compare uplift models with cross-validation <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html>`__.
   Use uplift scorers for model selection in scikit-learn.
 

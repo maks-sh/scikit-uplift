@@ -7,6 +7,7 @@ See :ref:`Models <models>` section of the User Guide for further details.
 .. toctree::
    :maxdepth: 3
 
+   ./RLearner
    ./SoloModel
    ./ClassTransformation
    ./ClassTransformationReg
@@ -14,4 +15,4 @@ See :ref:`Models <models>` section of the User Guide for further details.
    ./TwoModels
    ./SLearner
    ./TLearner
-   ./MultiTreatmentDRLearner
+   ./DRLearner

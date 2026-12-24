@@ -70,6 +70,12 @@ Each regressor predicts one uplift value per customer. The two columns
 estimate the changes in visit probability for email A and email B,
 each compared with sending no email.
 
+By default, ``DRLearner`` uses ``control=0``. For the email example, pass
+``control="C"``. The columns of ``model.predict(X_test)`` follow
+``treatment_labels_`` order. With just one email and a control group, the
+result still has shape ``(n_samples, 1)``. Use ``model.predict(X_test)[:, 0]``
+for a one-dimensional array.
+
 .. figure:: ../../_static/images/user_guide/dr_predict.svg
     :name: dr-prediction
     :align: center
@@ -109,7 +115,7 @@ target equals the average effect if either the visit probabilities or
 the assignment probabilities are correct. The regressors still have
 to learn those averages.
 
-:doc:`MultiTreatmentDRLearner </api/models/MultiTreatmentDRLearner>`
+:doc:`DRLearner </api/models/DRLearner>`
 predicts uplift for each email. A doubly robust
 :doc:`evaluation of a fixed policy <../metrics/policy>` also needs
 separate predictions of visit probabilities on an independent test
