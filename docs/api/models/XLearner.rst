@@ -1,8 +1,8 @@
-****************************************************
-`sklift.models <index.html>`_.MultiTreatmentXLearner
-****************************************************
+******************************
+`sklift.models <./>`_.XLearner
+******************************
 
-.. autoclass:: sklift.models.MultiTreatmentXLearner
+.. autoclass:: sklift.models.XLearner
     :members:
     :exclude-members: set_fit_request, set_predict_request
 

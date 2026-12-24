@@ -13,7 +13,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from sklift.metrics import make_policy_scorer
-from sklift.models import MultiTreatmentXLearner
+from sklift.models import XLearner
 
 
 @pytest.fixture
@@ -26,10 +26,27 @@ def sample():
 
 
 def learner(**kwargs):
-    return MultiTreatmentXLearner(
+    return XLearner(
         DummyClassifier(strategy="prior"), DecisionTreeRegressor(random_state=12),
         control="C", **kwargs,
     )
+
+
+@pytest.mark.parametrize("dtype", [int, bool])
+def test_binary_default_control_and_single_row(dtype):
+    X = np.zeros((8, 1))
+    treatment = np.repeat(np.array([1, 0], dtype=dtype), 4)
+    y = [1, 1, 1, 0, 0, 0, 0, 1]
+    model = XLearner(DummyClassifier(strategy="prior"), DummyRegressor())
+    assert clone(model).get_params()["control"] == 0
+    model.fit(X, y, treatment, propensity={0: .75, 1: .25})
+    assert model.control_ == 0
+    assert model.treatment_labels_.tolist() == [1]
+    assert model.treatment_labels_.dtype == treatment.dtype
+    assert model.predict(X).shape == (8, 1)
+    np.testing.assert_array_equal(model.predict(X[:1]), [[.5]])
+    with pytest.raises(ValueError, match="control"):
+        model.fit(X, y, treatment.astype(str))
 
 
 def test_imputed_effects_and_pairwise_weights(sample):
@@ -105,6 +122,22 @@ def test_row_propensity_belongs_to_prediction_rows(sample):
         learner().fit(*sample).predict(X, propensity=p)
 
 
+def test_external_propensity_in_manual_cross_validation(sample):
+    X, y, labels = sample
+    frame = pd.DataFrame(np.tile(X, (2, 1)), index=np.arange(2 * len(y))[::-1])
+    groups = pd.Series(np.tile(labels, 2), index=frame.index)
+    target = pd.Series(np.tile(y, 2), index=frame.index)
+    p = pd.DataFrame({"A": .25, "B": .25, "C": .5}, index=frame.index)
+    p.iloc[len(y):] = [.25, .5, .25]
+    for train, valid in KFold(2).split(frame):
+        model = learner().fit(frame.iloc[train], target.iloc[train], groups.iloc[train])
+        effects = model.predict(frame.iloc[valid], propensity=p.iloc[valid])
+        expected = [2.2 / 3, .4 / 3] if valid[0] == 0 else [.7, .8 / 3]
+        np.testing.assert_allclose(effects[0], expected)
+        with pytest.raises(ValueError, match="Supply propensity"):
+            model.predict(frame.iloc[valid])
+
+
 def test_estimated_probabilities_follow_classes_and_new_features(sample):
     class AssignmentClassifier(BaseEstimator):
         def fit(self, X, y):
@@ -129,7 +162,7 @@ def test_each_column_matches_an_independent_binary_x_learner():
     groups = rng.permutation(np.repeat(["B", "C", "A"], [20, 80, 40]))
     y = (X[:, 0] + (groups == "A") * X[:, 1] > X[:, 2]).astype(int)
     p = {"B": 1/7, "C": 4/7, "A": 2/7}
-    model = MultiTreatmentXLearner(LogisticRegression(), LinearRegression(), control="C")
+    model = XLearner(LogisticRegression(), LinearRegression(), control="C")
     actual = model.fit(X, y, groups, propensity=p).predict(test)
     for j, label in enumerate(["A", "B"]):
         X0, y0 = X[groups == "C"], y[groups == "C"]
@@ -147,7 +180,7 @@ def test_segment_effects_and_binary_refit(known):
     X = np.repeat([[0.], [1.]], 30, axis=0)
     groups = np.tile(np.repeat([.5, .1, 1.5], 10), 2)
     y = np.concatenate([np.arange(10) < k for k in [5, 8, 2, 5, 2, 8]]).astype(int)
-    model = MultiTreatmentXLearner(
+    model = XLearner(
         DecisionTreeClassifier(random_state=0), LinearRegression(), control=.5,
         propensity_estimator=None if known else DummyClassifier(strategy="prior"),
     )

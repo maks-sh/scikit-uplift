@@ -4,35 +4,22 @@ import numpy as np
 from sklearn.base import BaseEstimator, clone
 
 from ..utils._validation import _check_indices, _python_scalar
+from ._effect import (
+    _check_effect_estimator, _encode_treatment, _ordered_propensity,
+    _predict_effect, _predict_outcome, _predict_propensity,
+)
 from .multi_treatment import (
-    _check_effect_estimator, _check_group_propensity, _check_prediction_data,
-    _check_training_data, _encode_treatment, _fit_classifier, _fit_group_classifier,
-    _positive_probability, _predict_propensity, _set_feature_info,
+    _check_prediction_data, _check_training_data, _fit_classifier, _set_feature_info,
 )
 
 
-def _impute(classifier, X):
-    probabilities = _positive_probability(classifier, X)
-    if not np.all((0 <= probabilities) & (probabilities <= 1)):
-        raise ValueError("Outcome predictions must be probabilities in [0, 1].")
-    return probabilities
+def _fit_group_classifier(estimator, X, y, group):
+    if np.unique(y).size != 2:
+        raise ValueError(f"Group {group!r} must contain both 0 and 1 in y.")
+    return _fit_classifier(estimator, X, y)
 
 
-def _predict_effect(regressor, X):
-    values = regressor.predict(X)
-    _check_indices(X, values)
-    values = np.asarray(values, dtype=float)
-    if values.shape not in ((len(X),), (len(X), 1)) or not np.isfinite(values).all():
-        raise ValueError("Each effect regressor must predict one finite value per row.")
-    return values.ravel()
-
-
-def _ordered_propensity(propensity, n, groups):
-    probabilities, columns = _check_group_propensity(propensity, n, groups)
-    return probabilities[:, [columns[group] for group in groups]]
-
-
-class MultiTreatmentXLearner(BaseEstimator):
+class XLearner(BaseEstimator):
     """Estimate uplift with two effect regressors per treatment against a shared control.
 
     For each active treatment, impute the missing outcome using the classifier
@@ -48,7 +35,7 @@ class MultiTreatmentXLearner(BaseEstimator):
         outcome_estimator (classifier): Cloneable binary classifier with
             ``predict_proba``. One clone is fitted per group, including control.
         effect_estimator (regressor): Cloneable regressor for the imputed effects.
-        control (number or str): Label of the control group in ``treatment``.
+        control (number or str): Control label in ``treatment``. Defaults to ``0``.
         propensity_estimator (classifier, optional): Cloneable classifier with
             ``predict_proba`` that estimates assignment probabilities for all
             groups from the features. Leave unset for known probabilities.
@@ -66,7 +53,7 @@ class MultiTreatmentXLearner(BaseEstimator):
         feature_names_in_ (ndarray): Feature names if all training columns are strings.
     """
 
-    def __init__(self, outcome_estimator, effect_estimator, *, control, propensity_estimator=None):
+    def __init__(self, outcome_estimator, effect_estimator, *, control=0, propensity_estimator=None):
         self.outcome_estimator = outcome_estimator
         self.effect_estimator = effect_estimator
         self.control = control
@@ -115,8 +102,8 @@ class MultiTreatmentXLearner(BaseEstimator):
             active = _fit_group_classifier(self.outcome_estimator, X_treated, y_treated, label)
 
             # Both targets point from control to treatment. Only the observed side changes.
-            on_control = _impute(active, X_control) - y_control
-            on_treated = y_treated - _impute(baseline, X_treated)
+            on_control = _predict_outcome(active, X_control) - y_control
+            on_treated = y_treated - _predict_outcome(baseline, X_treated)
             estimators[label] = (
                 clone(self.effect_estimator).fit(X_control, on_control),
                 clone(self.effect_estimator).fit(X_treated, on_treated),
@@ -142,8 +129,9 @@ class MultiTreatmentXLearner(BaseEstimator):
                 DataFrame rows must follow X, with the same index if X is pandas.
 
         Returns:
-            ndarray: Effects of shape (n_samples, n_treatments), ordered by
-            ``treatment_labels_``. Regression estimates can fall outside [-1, 1].
+            ndarray: Effects of shape (n_samples, n_active_treatments) in
+            ``treatment_labels_`` order. A single active treatment gives
+            (n_samples, 1). Estimates can fall outside [-1, 1].
 
         Raises:
             ValueError: If the features, probabilities or regressor outputs are

@@ -70,16 +70,20 @@ Which probabilities should I supply?
 =====================================
 
 Use the assignment probabilities from the experiment. Give
-:doc:`MultiTreatmentXLearner </api/models/MultiTreatmentXLearner>`
+:doc:`XLearner </api/models/XLearner>`
 the full allocation, including control. It calculates the weights for
 each pair. For a common allocation, pass a dictionary to ``fit``.
+
+The default control label is ``0``. With one active treatment, ``predict(X)``
+returns a matrix of shape ``(n_samples, 1)``. Use ``model.predict(X)[:, 0]``
+for a one-dimensional array.
 
 .. code-block:: python
 
     from sklearn.linear_model import LinearRegression, LogisticRegression
-    from sklift.models import MultiTreatmentXLearner
+    from sklift.models import XLearner
 
-    model = MultiTreatmentXLearner(
+    model = XLearner(
         LogisticRegression(), LinearRegression(), control="C"
     )
     model.fit(X_train, y_train, treatment_train,
@@ -96,7 +100,10 @@ the assignment from the training features and predicts it for new rows.
 For :doc:`cross-validation <../metrics/validation>` with
 ``make_policy_scorer``, pass a common allocation to ``fit`` or use a
 propensity classifier. The scorer calls ``predict(X)`` and uses its own
-assignment probabilities to evaluate the choices.
+assignment probabilities to evaluate the choices. If you supply external
+probabilities per customer, split the data manually. On each fold, call
+``model.predict(X_valid, propensity=p_valid)`` with the probabilities for
+that fold's validation rows.
 
 Use features measured before assignment. Each training group needs
 both visitors and non-visitors. A causal interpretation requires that

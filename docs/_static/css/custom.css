@@ -54,19 +54,19 @@
 
 /* Wrap long model signatures between the module, class and parameters. */
 @media (max-width: 960px) {
-    .rst-content section[id^="sklift-models-multitreatment"] {
+    .rst-content section[id^="sklift-models-"][id$="learner"] {
         overflow-wrap: anywhere;
     }
 
-    .rst-content section[id^="sklift-models-multitreatment"] > h1 {
+    .rst-content section[id^="sklift-models-"][id$="learner"] > h1 {
         font-size: min(1.5rem, 6.2vw);
     }
 
-    .rst-content section[id^="sklift-models-multitreatment"] :is(h1 a.reference, .sig-prename, .sig-param) {
+    .rst-content section[id^="sklift-models-"][id$="learner"] :is(h1 a.reference, .sig-prename, .sig-param) {
         display: inline-block;
     }
 
-    .rst-content section[id^="sklift-models-multitreatment"] dl.field-list {
+    .rst-content section[id^="sklift-models-"][id$="learner"] dl.field-list {
         grid-template-columns: 1fr;
     }
 }
