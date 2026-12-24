@@ -29,6 +29,12 @@
     "title": "两封邮件分别能带来多少访问增量？",
     "description": "用 Hillstrom 实验数据训练 S-learner 和 T-learner，估计两种邮件的访问增量。用 IPS 和 DR 比较不同策略，再看预算有限时应该给谁发邮件。"
   },
+  "r-learner-weights": {
+    "file": "r_learner_hillstrom_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "用 R-learner 估计发邮件对访问率的影响",
+    "description": "用 Hillstrom 数据学习如何在 scikit-learn 流水线中传递 R-learner 的样本权重。先把两种邮件合并成一种干预，再分别估计每种邮件带来的访问率增量。"
+  },
   "uplift-model-shap-values": {
     "file": "uplift_shap_ZH.ipynb",
     "section": "模型解释",
