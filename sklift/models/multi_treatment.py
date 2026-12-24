@@ -293,7 +293,9 @@ def _design_matrix(X, indicators, method):
     if method == 'dummy':
         return np.column_stack((X, indicators))
 
-    design = np.empty((n, p + k * p + k))
+    # Changing memory order can break tied predictions through BLAS rounding.
+    order = 'F' if X.flags.f_contiguous else 'C'
+    design = np.empty((n, p + k * p + k), order=order)
     design[:, :p] = X
     blocks = design[:, p:-k].reshape(n, k, p)
     np.multiply(indicators[:, :, None], X[:, None, :], out=blocks)

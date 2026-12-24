@@ -172,6 +172,26 @@ def test_binary_s_learner_matches_solo_model(options):
     np.testing.assert_array_equal(model.predict_outcomes(test), levels)
 
 
+@pytest.mark.parametrize("order", ["C", "F"])
+def test_s_interactions_preserve_array_order(sample, order):
+    class CheckLayout(Ridge):
+        def fit(self, X, y):
+            assert X.flags[order + "_CONTIGUOUS"]
+            return super().fit(X, y)
+
+        def predict(self, X):
+            assert X.flags[order + "_CONTIGUOUS"]
+            return super().predict(X)
+
+    X, y, treatment = sample
+    X = X.copy(order=order)
+    model = SLearner(CheckLayout(), control="none", method="treatment_interaction")
+    model.fit(X, y, treatment)
+    reference = SLearner(Ridge(), control="none", method="treatment_interaction")
+    reference.fit(X.copy(order="C"), y, treatment)
+    np.testing.assert_allclose(model.predict(X), reference.predict(X))
+
+
 @pytest.mark.parametrize("learner, depth", [(TLearner, 2), (SLearner, 4)])
 def test_grid_search_on_known_uplift(learner, depth):
     # Both folds contain the same three customer segments under each action.
