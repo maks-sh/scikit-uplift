@@ -111,7 +111,7 @@ assignment be random given those features and that each action be
 possible for every customer. A model for assignment cannot account
 for unmeasured factors that affect both assignment and visits.
 
-The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`
+The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>`
 compares the X-learner, T-learner and :doc:`DR-learner <dr_learner>`
 on the same test customers. The X-learner returns uplift. For doubly
 robust :doc:`policy evaluation <../metrics/policy>`, the tutorial uses

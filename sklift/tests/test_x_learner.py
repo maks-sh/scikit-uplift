@@ -240,10 +240,11 @@ def test_reject_invalid_groups_and_estimators(sample):
         learner().fit(X, y, groups)
 
 
-def test_reject_invalid_predictions(sample):
+@pytest.mark.parametrize("invalid", [np.nan, -0.1, 1j])
+def test_reject_invalid_predictions(sample, invalid):
     class BadOutcome(DummyClassifier):
         def predict_proba(self, X):
-            return np.full((len(X), 2), np.nan)
+            return np.full((len(X), 2), invalid)
 
     class TwoEffects(DummyRegressor):
         def predict(self, X):

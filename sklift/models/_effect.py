@@ -4,9 +4,8 @@ import numpy as np
 import pandas as pd
 from sklearn.base import is_regressor
 
-from ..metrics.policy import _assignment_probabilities
+from ..metrics.policy import _assignment_probabilities, _numeric
 from ..utils._validation import _check_indices, _python_scalar
-from .multi_treatment import _positive_probability
 
 
 def _encode_treatment(treatment, control, labels):
@@ -46,10 +45,18 @@ def _check_effect_estimator(estimator):
 
 
 def _predict_outcome(classifier, X):
-    probabilities = _positive_probability(classifier, X)
-    if not np.all((0 <= probabilities) & (probabilities <= 1)):
+    """Read the probability of outcome 1 in the classifier's class order."""
+    classes = np.asarray(classifier.classes_)
+    if classes.shape != (2,) or set(classes) != {0, 1}:
+        raise ValueError("The outcome classifier must expose classes 0 and 1.")
+    probabilities = classifier.predict_proba(X)
+    _check_indices(X, probabilities)
+    probabilities = _numeric(probabilities, "Outcome predictions", 2)
+    if probabilities.shape != (len(X), 2):
+        raise ValueError("predict_proba must return two columns and one row per sample.")
+    if np.any((probabilities < 0) | (probabilities > 1)):
         raise ValueError("Outcome predictions must be probabilities in [0, 1].")
-    return probabilities
+    return probabilities[:, np.flatnonzero(classes == 1)[0]]
 
 
 def _predict_effect(regressor, X):

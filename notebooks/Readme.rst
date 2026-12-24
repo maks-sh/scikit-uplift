@@ -24,9 +24,13 @@ Basic
 * `Generate a binary uplift experiment <https://www.uplift-modeling.com/en/latest/tutorials/synthetic-uplift-classification.html>`__.
   Fit a model on synthetic data and compare its ranking with a known causal effect.
 
+* `Combine two uplift estimates with an X-learner <x_learner_hillstrom.ipynb>`__ ·
+  `简体中文 <x_learner_hillstrom_ZH.ipynb>`__.
+  Check the weights for one Hillstrom customer and compare five email policies.
+
 * `Estimate uplift for two emails with one control <multi_treatment_hillstrom.ipynb>`__ ·
   `简体中文 <multi_treatment_hillstrom_ZH.ipynb>`__.
-  Estimate uplift with S-, T-, DR- and X-learners and compare email policies on Hillstrom.
+  Compare predicted visit probabilities and uplift on Hillstrom with S- and T-learners.
 
 Model interpretation
 --------------------

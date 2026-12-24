@@ -94,8 +94,8 @@ msgid "Use features measured before assignment. Each training group needs both v
 msgstr "只使用分组前测得的特征。训练集的每一组都需要有访问过网站和没有访问过网站的顾客。要做因果解释，须假设给定这些特征后分组是随机的，而且每位顾客都有机会被分到任意一组。估计分配概率的模型无法消除那些既影响分组又影响访问行为、却未被记录的因素带来的偏差。"
 
 #: user_guide/models/x_learner.rst:121
-msgid "The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` compares the X-learner, T-learner and :doc:`DR-learner <dr_learner>` on the same test customers. The X-learner returns uplift. For doubly robust :doc:`policy evaluation <../metrics/policy>`, the tutorial uses separate visit probabilities from the T-learner."
-msgstr ":doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 在同一批测试集顾客上比较 X-learner、T-learner 和 :doc:`DR-learner <dr_learner>`。X-learner 返回增量。用双重稳健估计法 :doc:`评估策略 <../metrics/policy>` 时，教程另外使用了 T-learner 预测的访问概率。"
+msgid "The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares the X-learner, T-learner and :doc:`DR-learner <dr_learner>` on the same test customers. The X-learner returns uplift. For doubly robust :doc:`policy evaluation <../metrics/policy>`, the tutorial uses separate visit probabilities from the T-learner."
+msgstr ":doc:`Hillstrom 教程 </tutorials/x-learner-hillstrom>` 在同一批测试集顾客上比较 X-learner、T-learner 和 :doc:`DR-learner <dr_learner>`。X-learner 返回增量。用双重稳健估计法 :doc:`评估策略 <../metrics/policy>` 时，教程另外使用了 T-learner 预测的访问概率。"
 
 #: user_guide/models/x_learner.rst:121
 msgid "References"

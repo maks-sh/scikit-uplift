@@ -84,9 +84,7 @@ def _positive_probability(estimator, X):
     positive = np.flatnonzero(classes == 1)
     if classes.shape != (2,) or positive.size != 1:
         raise ValueError("The fitted classifier must expose the positive class 1 in classes_.")
-    probabilities = estimator.predict_proba(X)
-    _check_indices(X, probabilities)
-    probabilities = np.asarray(probabilities, dtype=float)
+    probabilities = np.asarray(estimator.predict_proba(X), dtype=float)
     if probabilities.shape != (len(X), 2):
         raise ValueError("predict_proba must return two columns and one row per sample.")
     return probabilities[:, positive[0]]
