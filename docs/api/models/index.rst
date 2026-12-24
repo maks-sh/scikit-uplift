@@ -13,4 +13,4 @@ See :ref:`Models <models>` section of the User Guide for further details.
    ./TwoModels
    ./SLearner
    ./TLearner
-   ./MultiTreatmentDRLearner
+   ./DRLearner

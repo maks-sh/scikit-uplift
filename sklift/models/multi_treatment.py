@@ -5,7 +5,7 @@ import pandas as pd
 from sklearn.base import BaseEstimator, clone
 from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
-from ..utils._validation import _check_indices, _check_labels, _python_scalar
+from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar
 
 
 def _check_features(X):
@@ -79,14 +79,19 @@ def _fit_classifier(estimator, X, y):
     return clone(estimator).fit(X, y)
 
 
-def _positive_probability(estimator, X):
+def _positive_probability(estimator, X, *, design=None):
+    """Check probability rows against X even when the S-learner augments its features."""
     classes = np.asarray(estimator.classes_)
     positive = np.flatnonzero(classes == 1)
     if classes.shape != (2,) or positive.size != 1:
         raise ValueError("The fitted classifier must expose the positive class 1 in classes_.")
-    probabilities = np.asarray(estimator.predict_proba(X), dtype=float)
-    if probabilities.shape != (len(X), 2):
+    probabilities = estimator.predict_proba(X if design is None else design)
+    _check_indices(X, probabilities)
+    if np.shape(probabilities) != (len(X), 2):
         raise ValueError("predict_proba must return two columns and one row per sample.")
+    probabilities = _numeric(probabilities, "Outcome predictions", 2)
+    if np.any((probabilities < 0) | (probabilities > 1)):
+        raise ValueError("Outcome predictions must be probabilities in [0, 1].")
     return probabilities[:, positive[0]]
 
 
@@ -315,7 +320,7 @@ class SLearner(BaseEstimator):
 
         def probability():
             design = _design_matrix(features, indicators, self.method_)
-            return _positive_probability(self.estimator_, design)
+            return _positive_probability(self.estimator_, X, design=design)
 
         levels = np.empty((len(X), len(self.outcome_labels_)))
         levels[:, 0] = probability()
