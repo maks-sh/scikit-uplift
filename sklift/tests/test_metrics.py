@@ -8,7 +8,7 @@ import pandas as pd
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import auc
-from ..models import MultiTreatmentSLearner, MultiTreatmentTLearner, SoloModel
+from ..models import SLearner, TLearner, SoloModel
 
 from sklearn.utils._testing import assert_array_almost_equal
 
@@ -69,12 +69,12 @@ def test_binary_auc_known_values_with_column_scores():
     assert uplift_auc_score(y, scores, treatment) == pytest.approx(.42)
 
 
-@pytest.mark.parametrize("learner", [MultiTreatmentSLearner, MultiTreatmentTLearner])
+@pytest.mark.parametrize("learner", [SLearner, TLearner])
 def test_binary_ranking_metrics_accept_multi_treatment_learner_predictions(learner):
     X = np.tile(np.arange(3), 8).reshape(-1, 1)
     treatment = np.tile(np.repeat([0, 1], 3), 4)
     y = np.tile([0, 0, 1, 1, 0, 1], 4)
-    model = learner(DecisionTreeClassifier(random_state=0), control=0).fit(X, y, treatment)
+    model = learner(DecisionTreeClassifier(random_state=0)).fit(X, y, treatment)
     scores = model.predict(X)
     assert scores.shape == (len(X), 1)
 
