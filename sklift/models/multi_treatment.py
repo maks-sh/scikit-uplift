@@ -4,8 +4,9 @@ import numpy as np
 import pandas as pd
 from sklearn import get_config
 from sklearn.base import BaseEstimator, clone, is_regressor
+from sklearn.compose import TransformedTargetRegressor
 from sklearn.pipeline import Pipeline
-from sklearn.utils.validation import check_consistent_length, check_is_fitted
+from sklearn.utils.validation import check_consistent_length, check_is_fitted, has_fit_parameter
 
 from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar
 
@@ -108,19 +109,33 @@ def _check_sample_weight(sample_weight, X, y, treatment):
 
 
 def _weight_parameter(estimator):
-    """Send weights to the final predictor, even in nested pipelines."""
+    """Route weights to the predictor, not just a preprocessing step."""
+    predictor = estimator
     path = []
-    while isinstance(estimator, Pipeline):
-        name, estimator = estimator.steps[-1]
-        path.append(name)
-    if path and get_config().get('enable_metadata_routing'):
-        # An earlier transformer alone can consume the weights successfully.
-        if (not hasattr(estimator, 'get_metadata_routing')
-                or not estimator.get_metadata_routing().consumes('fit', ['sample_weight'])):
-            raise ValueError("The final pipeline step must request sample_weight with "
-                             "set_fit_request(sample_weight=True).")
+    while isinstance(predictor, (Pipeline, TransformedTargetRegressor)):
+        if isinstance(predictor, Pipeline):
+            name, predictor = predictor.steps[-1]
+            path.append(name)
+        else:
+            predictor = predictor.regressor
+    if not get_config().get('enable_metadata_routing'):
+        return '__'.join([*path, 'sample_weight'])
+
+    if predictor is estimator and has_fit_parameter(estimator, 'sample_weight'):
         return 'sample_weight'
-    return '__'.join([*path, 'sample_weight'])
+
+    from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
+
+    request = get_routing_for_object(predictor)
+    # A router can report consumption by a transformer or a scorer alone.
+    if isinstance(request, MetadataRouter):
+        raise ValueError("Cannot verify sample_weight routing to the final predictor. "
+                         "Use a direct estimator, Pipeline or TransformedTargetRegressor. "
+                         "Run parameter search around the learner.")
+    if predictor is not estimator and not request.consumes('fit', ['sample_weight']):
+        raise ValueError("The final pipeline step must request sample_weight with "
+                         "set_fit_request(sample_weight=True).")
+    return 'sample_weight'
 
 
 def _fit_outcome(estimator, X, y, sample_weight, fit_params):
@@ -326,8 +341,7 @@ def _design_matrix(X, indicators, method):
         return np.column_stack((X, indicators))
 
     # Changing memory order can break tied predictions through BLAS rounding.
-    order = 'F' if X.flags.f_contiguous else 'C'
-    design = np.empty((n, p + k * p + k), order=order)
+    design = np.empty_like(X, shape=(n, p + k * p + k), order='K')
     design[:, :p] = X
     blocks = design[:, p:-k].reshape(n, k, p)
     np.multiply(indicators[:, :, None], X[:, None, :], out=blocks)

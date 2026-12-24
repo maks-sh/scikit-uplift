@@ -104,6 +104,12 @@ and passes these options unchanged. For a scikit-learn pipeline, weights go to t
 estimator. With metadata routing enabled, request ``sample_weight=True`` on that estimator
 and configure any transformers that accept weights.
 
+When migrating from ``SoloModel``, encode both classes explicitly, for example
+``y.map({"no": 0, "yes": 1})`` for a pandas Series. For categorical inputs, replace an
+object array with a named DataFrame and pass column names in ``cat_features``.
+For weighted fits with metadata routing, put parameter search around the learner.
+A nested search may send weights only to a transformer, so the learner rejects it.
+
 References
 ==========
 

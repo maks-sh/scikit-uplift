@@ -129,6 +129,11 @@ weights along with its rows. Use ``fit_params_by_arm`` for fixed options keyed b
 Only the specified groups receive these options, unchanged. With metadata routing enabled,
 the final estimator of each weighted pipeline must request ``sample_weight=True``.
 
+For classification, convert string outcomes to 0 and 1 before fitting, for example
+``y.map({"no": 0, "yes": 1})`` for a pandas Series. With metadata routing enabled,
+run a weighted parameter search around the learner. A search inside an arm could send
+weights only to a transformer and is rejected.
+
 References
 ==========
 

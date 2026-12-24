@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from sklearn import config_context
 from sklearn.base import BaseEstimator, clone
-from sklearn.compose import ColumnTransformer
+from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
 from sklearn.exceptions import NotFittedError
 from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.model_selection import GridSearchCV, cross_validate
@@ -184,7 +184,8 @@ def test_s_interactions_preserve_array_order(sample, order):
             return super().predict(X)
 
     X, y, treatment = sample
-    X = X.copy(order=order)
+    # A row slice of a column-major array has neither contiguity flag set.
+    X = np.vstack((X, X)).copy(order=order)[:len(X)]
     model = SLearner(CheckLayout(), control="none", method="treatment_interaction")
     model.fit(X, y, treatment)
     reference = SLearner(Ridge(), control="none", method="treatment_interaction")
@@ -398,6 +399,31 @@ def test_nested_pipeline_weights(routing, learner):
         reg.set_fit_request(sample_weight=False)
         with pytest.raises(ValueError, match="final pipeline step"):
             model.fit(X, y, treatment, sample_weight=weights)
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_weighted_predictor_behind_a_router(learner):
+    pytest.importorskip("sklearn", minversion="1.6")
+    X = np.zeros((16, 1))
+    y = np.tile([0., 0., 2., 4.], 4)
+    treatment = np.tile([0, 1, 0, 1], 4)
+    weights = np.tile([1, 3, 3, 1], 4)
+    with config_context(enable_metadata_routing=True):
+        scale = StandardScaler().set_fit_request(sample_weight=True)
+        reg = DecisionTreeRegressor(random_state=0).set_fit_request(sample_weight=True)
+        pipe = Pipeline([("scale", scale), ("reg", reg)])
+        model = learner(Pipeline([("target", TransformedTargetRegressor(regressor=pipe))]))
+        model.fit(X, y, treatment, sample_weight=weights)
+        np.testing.assert_allclose(model.predict_outcomes(X[:1]), [[1.5, 1.]])
+        for leaf in (reg.set_fit_request(sample_weight=False), KNeighborsRegressor()):
+            pipe.set_params(reg=leaf)
+            with pytest.raises(ValueError, match="sample_weight"):
+                model.fit(X, y, treatment, sample_weight=weights)
+        # Even a valid template may be replaced during the search.
+        pipe.set_params(reg=reg.set_fit_request(sample_weight=True))
+        search = GridSearchCV(pipe, {"reg": [KNeighborsRegressor()]}, cv=2)
+        with pytest.raises(ValueError, match="sample_weight"):
+            learner(search).fit(X, y, treatment, sample_weight=weights)
 
 
 @pytest.mark.parametrize("columns", [[0., 1.], ["first", 2], pd.MultiIndex.from_tuples([("a", 1), ("b", 2)])])

@@ -200,3 +200,7 @@ msgstr "所有组应统一使用分类器或统一使用回归器。共用估计
 #: user_guide/models/two_models.rst
 msgid "Pass one ``sample_weight`` vector in training row order. The learner selects each group's weights along with its rows. Use ``fit_params_by_arm`` for fixed options keyed by group. Only the specified groups receive these options, unchanged. With metadata routing enabled, the final estimator of each weighted pipeline must request ``sample_weight=True``."
 msgstr "按训练数据的行顺序传入一个 ``sample_weight`` 向量。模型为各组选择训练行时也会选取相应的权重。用 ``fit_params_by_arm`` 按组标签指定固定选项，只有指定的组会原样收到对应选项。启用元数据路由时，每条使用权重的流水线都必须在最终估计器上请求 ``sample_weight=True``。"
+
+#: user_guide/models/two_models.rst
+msgid "For classification, convert string outcomes to 0 and 1 before fitting, for example ``y.map({\"no\": 0, \"yes\": 1})`` for a pandas Series. With metadata routing enabled, run a weighted parameter search around the learner. A search inside an arm could send weights only to a transformer and is rejected."
+msgstr "对于分类任务，请先把字符串结果转换为 0 和 1。例如，对于 pandas Series，可使用 ``y.map({\"no\": 0, \"yes\": 1})``。启用元数据路由时，请在学习器外层进行加权参数搜索。组内搜索可能只将权重传给转换器，因此学习器会拒绝这种用法。"

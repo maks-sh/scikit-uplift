@@ -144,3 +144,7 @@ msgstr "使用 ``dummy`` 时，DataFrame 保留列名和分类列。单个标记
 #: user_guide/models/solo_model.rst
 msgid "Pass row weights to ``fit`` as ``sample_weight``. Use ``estimator_fit_params`` for fixed options such as a list of categorical feature names. Cross-validation splits the weights by row and passes these options unchanged. For a scikit-learn pipeline, weights go to the final estimator. With metadata routing enabled, request ``sample_weight=True`` on that estimator and configure any transformers that accept weights."
 msgstr "调用 ``fit`` 时用 ``sample_weight`` 传入每行的权重，用 ``estimator_fit_params`` 传入固定选项，例如分类特征名列表。交叉验证按行切分权重，固定选项保持不变。对于 scikit-learn 流水线，权重传给最终估计器。启用元数据路由时，应在该估计器上请求 ``sample_weight=True``，并配置所有能接收权重的转换器。"
+
+#: user_guide/models/solo_model.rst
+msgid "When migrating from ``SoloModel``, encode both classes explicitly, for example ``y.map({\"no\": 0, \"yes\": 1})`` for a pandas Series. For categorical inputs, replace an object array with a named DataFrame and pass column names in ``cat_features``. For weighted fits with metadata routing, put parameter search around the learner. A nested search may send weights only to a transformer, so the learner rejects it."
+msgstr "从 ``SoloModel`` 迁移时，请显式编码两个类别。例如，对于 pandas Series，可使用 ``y.map({\"no\": 0, \"yes\": 1})``。若有分类特征，请将对象数组转换为带列名的 DataFrame，并将列名传给 ``cat_features``。启用元数据路由并使用权重时，请在学习器外层搜索参数。内层搜索可能只把权重传给转换器，因此学习器会拒绝这种用法。"
