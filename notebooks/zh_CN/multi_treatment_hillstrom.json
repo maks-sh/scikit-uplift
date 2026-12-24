@@ -1,5 +1,5 @@
 {
-  "sha256": "2e608277a9258bde65e42433bf1ac06e79fe382fb33548381d75e5924c5436f5",
+  "sha256": "9b6c815022b7f777a3202eb70ce8e05a7c52c008307918e35df3b2ef30b48845",
   "markdown": {
     "0": "# 两封邮件分别能带来多少访问增量？\n\n英文版见仓库中的 `notebooks/multi_treatment_hillstrom.ipynb`。\n\n如果根据每位顾客的情况挑选邮件，会比给所有人发同一封邮件吸引更多人访问网站吗？\n\n在 Hillstrom 实验中，顾客被随机分为三组，分别收到男装邮件、收到女装邮件或不收邮件。我们先用 T-learner 和 S-learner 从访问概率算出增量，再用未参与训练的顾客比较两种选邮件的策略，一种基于 T-learner，另一种基于 DR-learner。如果每十位顾客中只能联系一位，选择会有什么变化？\n\n## 准备运行环境\n\n本例需要使用包含 `SLearner`、`TLearner` 和 DR-learner 的 scikit-uplift 版本。在这一版本发布到 PyPI 之前，请在该版本的项目根目录运行 `python -m build --wheel`，再将下面第一条命令中的 `scikit-uplift` 替换为 `dist/` 下生成的 wheel 文件路径。在 Colab 中，先将 wheel 文件上传到当前会话。",
     "2": "## 保留全部三组顾客\n\n每行代表一位顾客。活动开始后的两周内，顾客访问过网站，结果就记为 1，否则记为 0。邮件标签表示邮件的**内容**。模型只使用活动前已经记录的信息作为特征。",

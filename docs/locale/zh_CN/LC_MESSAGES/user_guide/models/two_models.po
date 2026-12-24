@@ -202,8 +202,12 @@ msgid "Pass one ``sample_weight`` vector in training row order. The learner sele
 msgstr "按训练数据的行顺序传入一个 ``sample_weight`` 向量。模型为各组选择训练行时也会选取相应的权重。用 ``fit_params_by_arm`` 按组标签指定固定选项，只有指定的组会原样收到对应选项。启用元数据路由时，每条使用权重的流水线都必须在最终估计器上请求 ``sample_weight=True``。"
 
 #: user_guide/models/two_models.rst
-msgid "For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``. Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass through ``Pipeline`` and ``TransformedTargetRegressor``, including its default ``LinearRegression``. With routing on, supply a predictor that requests weights inside either wrapper. In this mode the learner rejects other routers, including ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router can send weights to ``score`` alone."
-msgstr "加权拟合时，最终预测器的 ``fit`` 必须显式声明 ``sample_weight`` 参数。仅接受 ``**kwargs`` 并不足够。关闭元数据路由时，权重可通过 ``Pipeline`` 和 ``TransformedTargetRegressor`` 传给预测器，包括后者默认使用的 ``LinearRegression``。启用路由时，请在这两种封装中使用主动请求权重的预测器。在此模式下，即使内部模型为 ``fit`` 请求了权重，学习器也会拒绝其他路由器（如 ``RANSACRegressor``），因为路由器可能只将权重传给 ``score``。"
+msgid "For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``. Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass through ``Pipeline`` and ``TransformedTargetRegressor``, including its default ``LinearRegression``. With routing on, supply a predictor that requests weights inside either wrapper. Routing weights through ``TransformedTargetRegressor`` requires scikit-learn 1.6 or later. In this mode the learner rejects other routers, including ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router can send weights to ``score`` alone."
+msgstr "加权拟合时，最终预测器的 ``fit`` 必须显式声明 ``sample_weight`` 参数。仅接受 ``**kwargs`` 并不足够。关闭元数据路由时，权重可通过 ``Pipeline`` 和 ``TransformedTargetRegressor`` 传给预测器，包括后者默认使用的 ``LinearRegression``。启用路由时，请在这两种封装中使用主动请求权重的预测器。通过 ``TransformedTargetRegressor`` 路由权重需要 scikit-learn 1.6 或更高版本。在此模式下，即使内部模型为 ``fit`` 请求了权重，学习器也会拒绝其他路由器（如 ``RANSACRegressor``），因为路由器可能只将权重传给 ``score``。"
+
+#: user_guide/models/two_models.rst
+msgid "With metadata routing enabled, call ``model.set_fit_request(treatment=True, sample_weight=True)`` before passing the learner to cross-validation or parameter search. This lets the outer router pass both the assignments and the weights to the learner."
+msgstr "启用元数据路由时，将学习器传给交叉验证或参数搜索之前，请调用 ``model.set_fit_request(treatment=True, sample_weight=True)``。这样，外层路由器就能将干预分配和样本权重一并传给学习器。"
 
 #: user_guide/models/two_models.rst
 msgid "For classification, convert string outcomes to 0 and 1 before fitting, for example ``y.map({\"no\": 0, \"yes\": 1})`` for a pandas Series. With metadata routing enabled, run a weighted parameter search around the learner. A search inside an arm could send weights only to a transformer and is rejected."

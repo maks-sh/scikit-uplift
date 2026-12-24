@@ -162,22 +162,23 @@ def _fit_outcome(estimator, X, y, sample_weight, fit_params=None):
     return clone(estimator).fit(X, y, **options)
 
 
-def _predict_outcome(estimator, X):
+def _predict_outcome(estimator, X, *, design=None):
     if _uses_regression(estimator):
-        predictions = estimator.predict(X)
+        predictions = estimator.predict(X if design is None else design)
         _check_indices(X, predictions)
         values = _numeric(predictions, 'predictions', 1)
         check_consistent_length(X, values)
         return values
-    return _positive_probability(estimator, X)
+    return _positive_probability(estimator, X, design=design)
 
 
-def _positive_probability(estimator, X):
+def _positive_probability(estimator, X, *, design=None):
+    """Check probability rows against X even when the S-learner augments its features."""
     classes = np.asarray(estimator.classes_)
     positive = np.flatnonzero(classes == 1)
     if classes.shape != (2,) or positive.size != 1:
         raise ValueError("The fitted classifier must expose the positive class 1 in classes_.")
-    probabilities = estimator.predict_proba(X)
+    probabilities = estimator.predict_proba(X if design is None else design)
     _check_indices(X, probabilities)
     if np.shape(probabilities) != (len(X), 2):
         raise ValueError("predict_proba must return two columns and one row per sample.")
@@ -459,7 +460,7 @@ class SLearner(BaseEstimator):
 
         def outcome():
             design = _design_matrix(features, indicators, self.method_)
-            return _predict_outcome(self.estimator_, design)
+            return _predict_outcome(self.estimator_, X, design=design)
 
         levels = np.empty((len(X), len(self.outcome_labels_)))
         levels[:, 0] = outcome()

@@ -81,6 +81,10 @@ msgstr "预测新顾客的增量"
 msgid "Pass the new customers' features (``X_test``) to the fitted learner. Each regressor predicts one uplift value per customer. The two columns estimate the changes in visit probability for email A and email B, each compared with sending no email."
 msgstr "将新顾客的特征矩阵（``X_test``）传给训练好的学习器。每个回归模型为每位顾客预测一个增量值。输出的两列分别估计发送邮件 A 和邮件 B 相对于不发邮件时访问概率的变化。"
 
+#: user_guide/models/dr_learner.rst
+msgid "By default, ``DRLearner`` uses ``control=0``. For the email example, pass ``control=\"C\"``. The columns of ``model.predict(X_test)`` follow ``treatment_labels_`` order. With just one email and a control group, the result still has shape ``(n_samples, 1)``. Use ``model.predict(X_test)[:, 0]`` for a one-dimensional array."
+msgstr "``DRLearner`` 默认使用 ``control=0``。在这个邮件示例中，需传入 ``control=\"C\"``。调用 ``model.predict(X_test)`` 时，结果的各列按 ``treatment_labels_`` 的顺序排列。即使只有一种邮件和一个对照组，结果的形状仍是 ``(n_samples, 1)``。要得到一维数组，请使用 ``model.predict(X_test)[:, 0]``。"
+
 #: user_guide/models/dr_learner.rst:77
 msgid "Both fitted models predict from the full test matrix, giving uplift for A versus C and B versus C."
 msgstr "两个回归模型用同一个完整的测试特征矩阵分别预测 A 相对于 C、B 相对于 C 的增量。"
@@ -118,8 +122,8 @@ msgid "Suppose assignment is random given the recorded features and every action
 msgstr "假设在给定已记录特征后，分组是随机的，而且每种分组都有可能。此时，只要访问概率或分配概率中有一项估计正确，对于具有相同特征的顾客，目标值的期望就等于平均干预效应。回归模型仍然需要学出这些平均值。"
 
 #: user_guide/models/dr_learner.rst:112
-msgid ":doc:`MultiTreatmentDRLearner </api/models/MultiTreatmentDRLearner>` predicts uplift for each email. A doubly robust :doc:`evaluation of a fixed policy <../metrics/policy>` also needs separate predictions of visit probabilities on an independent test set. See how the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` compares policies on the same test customers."
-msgstr ":doc:`MultiTreatmentDRLearner </api/models/MultiTreatmentDRLearner>` 预测每封邮件带来的增量。要用双重稳健估计法 :doc:`评估一条固定策略 <../metrics/policy>`，还需要在独立测试集上另行预测每种行动下的访问概率。:doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 展示了如何用同一批测试顾客比较不同策略。"
+msgid ":doc:`DRLearner </api/models/DRLearner>` predicts uplift for each email. A doubly robust :doc:`evaluation of a fixed policy <../metrics/policy>` also needs separate predictions of visit probabilities on an independent test set. See how the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` compares policies on the same test customers."
+msgstr ":doc:`DRLearner </api/models/DRLearner>` 预测每封邮件带来的增量。要用双重稳健估计法 :doc:`评估一条固定策略 <../metrics/policy>`，还需要在独立测试集上另行预测每种行动下的访问概率。:doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 展示了如何用同一批测试顾客比较不同策略。"
 
 #: user_guide/models/dr_learner.rst:120
 msgid "References"
