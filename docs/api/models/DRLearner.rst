@@ -1,8 +1,8 @@
-*********************************************
-`sklift.models <./>`_.MultiTreatmentDRLearner
-*********************************************
+*******************************
+`sklift.models <./>`_.DRLearner
+*******************************
 
-.. autoclass:: sklift.models.MultiTreatmentDRLearner
+.. autoclass:: sklift.models.DRLearner
     :members:
     :exclude-members: set_fit_request
 
