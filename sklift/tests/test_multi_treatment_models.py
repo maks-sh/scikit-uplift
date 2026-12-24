@@ -1,13 +1,17 @@
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn import config_context
 from sklearn.base import BaseEstimator, clone
+from sklearn.compose import TransformedTargetRegressor
 from sklearn.exceptions import NotFittedError
-from sklearn.linear_model import LinearRegression, LogisticRegression
-from sklearn.model_selection import GridSearchCV
+from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.model_selection import GridSearchCV, cross_validate
+from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.tree import DecisionTreeClassifier
+from sklearn.svm import LinearSVC
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from sklift.models import SLearner, TLearner, SoloModel, TwoModels
 
@@ -107,6 +111,20 @@ def test_probability_rows_follow_original_feature_index(sample, learner):
             return pd.DataFrame(super().predict_proba(X), index=frame.index).iloc[::-1]
 
     model = learner(IndexedClassifier(), control="none").fit(frame, y, treatment)
+    with pytest.raises(ValueError, match="indices"):
+        model.predict_outcomes(frame)
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_regression_rows_follow_original_feature_index(sample, learner):
+    X, y, treatment = sample
+    frame = pd.DataFrame(X, index=101 + 3 * np.arange(len(X)))
+
+    class IndexedRegressor(Ridge):
+        def predict(self, X):
+            return pd.Series(super().predict(X), index=frame.index).iloc[::-1]
+
+    model = learner(IndexedRegressor(), control="none").fit(frame, y, treatment)
     with pytest.raises(ValueError, match="indices"):
         model.predict_outcomes(frame)
 
@@ -259,7 +277,7 @@ def test_invalid_training_data(sample):
     with pytest.raises(ValueError, match="two-dimensional"):
         model.fit(X[:, 0], y, treatment)
     with pytest.raises(TypeError, match="predict_proba"):
-        model.set_params(estimator=LinearRegression()).fit(X, y, treatment)
+        model.set_params(estimator=LinearSVC()).fit(X, y, treatment)
 
 
 def test_s_learner_requires_encoded_features_and_valid_method(sample):
@@ -271,3 +289,153 @@ def test_s_learner_requires_encoded_features_and_valid_method(sample):
         model.fit(np.full_like(X, np.nan), y, treatment)
     with pytest.raises(ValueError, match="method"):
         model.set_params(method="unknown").fit(X, y, treatment)
+
+
+def test_s_fit_options_and_weights(sample):
+    X, y, t = sample
+    model = SLearner(LogisticRegression(), control="none")
+    with pytest.raises(TypeError, match="dict"):
+        model.fit(X, y, t, estimator_fit_params=[1])
+    for name in ("sample_weight", "step__sample_weight"):
+        with pytest.raises(ValueError, match="sample_weight"):
+            model.fit(X, y, t, estimator_fit_params={name: np.ones(12)})
+    with pytest.raises(ValueError, match="0 and 1"):
+        model.fit(X, y, t, sample_weight=y)
+    with pytest.raises(TypeError, match="sample_weight"):
+        model.set_params(estimator=KNeighborsRegressor()).fit(X, y, t, sample_weight=np.ones(12))
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_outcome_validation(sample, learner):
+    X, y, t = sample
+    model = learner(Ridge(), control="none")
+    with pytest.raises(ValueError, match="indices"):
+        model.fit(X, pd.Series(y), t, sample_weight=pd.Series(y)[::-1])
+    for weights in (y[:-1], y[:, None], -y, y * np.nan, (t != "A").astype(int)):
+        with pytest.raises(ValueError, match="sample_weight|inconsistent"):
+            model.fit(X, y, t, sample_weight=weights)
+    for outcome in (y.astype(str), y[:, None], y * np.nan):
+        with pytest.raises(ValueError, match="y must"):
+            model.fit(X, outcome, t)
+    with pytest.raises(TypeError, match="predict_proba"):
+        model.set_params(estimator=LinearSVC()).fit(X, y, t)
+
+
+@pytest.mark.parametrize("routing", [False, True])
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_nested_pipeline_weights(routing, learner):
+    # Each fold has the same unweighted effect (+1) but a different weighted one.
+    if routing:
+        pytest.importorskip("sklearn", minversion="1.4")
+    X = np.zeros((16, 1))
+    y = np.tile([0, 0, 2, 4], 4)
+    treatment = np.tile([0, 1, 0, 1], 4)
+    weights = np.array([1, 3, 3, 1] * 2 + [3, 1, 1, 3] * 2)
+    with config_context(**({"enable_metadata_routing": True} if routing else {})):
+        reg = DecisionTreeRegressor(random_state=0)
+        scale = StandardScaler()
+        if routing:
+            reg.set_fit_request(sample_weight=True)
+            scale.set_fit_request(sample_weight=False)
+        pipe = Pipeline([("scale", scale), ("inner", Pipeline([("reg", reg)]))])
+        model = learner(pipe)
+        if not routing:
+            model.fit(X[:8], y[:8], treatment[:8], sample_weight=weights[:8])
+            np.testing.assert_allclose(model.predict(X[:1]), [[-.5]])
+            return
+        model.set_fit_request(treatment=True, sample_weight=True)
+        results = cross_validate(Pipeline([("model", model)]), X, y, cv=2,
+                                 params={"treatment": treatment, "sample_weight": weights},
+                                 scoring=lambda m, x, y: m.predict(x)[0, 0], error_score="raise")
+        np.testing.assert_allclose(results["test_score"], [2.5, -.5])
+        scale.set_fit_request(sample_weight=True)
+        reg.set_fit_request(sample_weight=False)
+        with pytest.raises(ValueError, match="final pipeline step"):
+            model.fit(X, y, treatment, sample_weight=weights)
+
+
+@pytest.mark.parametrize("routing", [False, True])
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_weighted_fit_requires_an_explicit_parameter(learner, routing):
+    if routing:
+        pytest.importorskip("sklearn", minversion="1.4")
+
+    class IgnoresWeights(Ridge):
+        def fit(self, X, y, **kwargs):
+            return super().fit(X, y)
+
+    X = np.zeros((8, 1))
+    y = [0, 0, 2, 4] * 2
+    treatment = [0, 1] * 4
+    weights = [1, 3, 3, 1] * 2
+    with config_context(**({"enable_metadata_routing": True} if routing else {})):
+        with pytest.raises(TypeError, match="sample_weight"):
+            learner(IgnoresWeights()).fit(X, y, treatment, sample_weight=weights)
+        if not routing:
+            pipe = Pipeline([("reg", IgnoresWeights())])
+            with pytest.raises(TypeError, match="sample_weight"):
+                learner(TransformedTargetRegressor(regressor=pipe)).fit(
+                    X, y, treatment, sample_weight=weights)
+            model = learner(TransformedTargetRegressor())
+            model.fit(X, y, treatment, sample_weight=weights)
+            np.testing.assert_allclose(model.predict_outcomes(X[:1]), [[1.5, 1.]])
+        model = learner(DecisionTreeRegressor(random_state=0))
+        model.fit(X, y, treatment, sample_weight=weights)
+        np.testing.assert_allclose(model.predict_outcomes(X[:1]), [[1.5, 1.]])
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+@pytest.mark.parametrize("fit_weight", [False, True])
+def test_weighted_ransac_rejects_unverified_routing(learner, fit_weight):
+    pytest.importorskip("sklearn", minversion="1.5")
+    from sklearn.linear_model import RANSACRegressor
+
+    X = np.zeros((16, 1))
+    y = np.tile([0., 0., 2., 4.], 4)
+    treatment = np.tile([0, 1, 0, 1], 4)
+    weights = np.tile([1, 3, 3, 1], 4)
+    with config_context(enable_metadata_routing=True):
+        # RANSAC.fit accepts sample_weight even when only score receives it.
+        tree = DecisionTreeRegressor(random_state=0).set_fit_request(sample_weight=fit_weight)
+        tree.set_score_request(sample_weight=True)
+        reg = RANSACRegressor(tree, min_samples=4, residual_threshold=100, random_state=0)
+        with pytest.raises(ValueError, match="Cannot verify sample_weight"):
+            learner(reg).fit(X, y, treatment, sample_weight=weights)
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_validation_weight_alias_cannot_replace_training_weights(learner):
+    pytest.importorskip("sklearn", minversion="1.7")
+    from sklearn.ensemble import HistGradientBoostingRegressor
+
+    with config_context(enable_metadata_routing=True):
+        reg = HistGradientBoostingRegressor(early_stopping=False, max_iter=1)
+        reg.set_fit_request(sample_weight=False, sample_weight_val="sample_weight")
+        model = learner(Pipeline([("reg", reg)]))
+        with pytest.raises(ValueError, match="sample_weight"):
+            model.fit(np.zeros((8, 1)), [0, 0, 2, 4] * 2, [0, 1] * 4, sample_weight=[1, 3, 3, 1] * 2)
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_weighted_predictor_behind_a_router(learner):
+    pytest.importorskip("sklearn", minversion="1.6")
+    X = np.zeros((16, 1))
+    y = np.tile([0., 0., 2., 4.], 4)
+    treatment = np.tile([0, 1, 0, 1], 4)
+    weights = np.tile([1, 3, 3, 1], 4)
+    with config_context(enable_metadata_routing=True):
+        scale = StandardScaler().set_fit_request(sample_weight=True)
+        reg = DecisionTreeRegressor(random_state=0).set_fit_request(sample_weight=True)
+        pipe = Pipeline([("scale", scale), ("reg", reg)])
+        model = learner(Pipeline([("target", TransformedTargetRegressor(regressor=pipe))]))
+        model.fit(X, y, treatment, sample_weight=weights)
+        np.testing.assert_allclose(model.predict_outcomes(X[:1]), [[1.5, 1.]])
+        for leaf in (reg.set_fit_request(sample_weight=False), KNeighborsRegressor()):
+            pipe.set_params(reg=leaf)
+            with pytest.raises(ValueError, match="sample_weight"):
+                model.fit(X, y, treatment, sample_weight=weights)
+        # Even a valid template may be replaced during the search.
+        pipe.set_params(reg=reg.set_fit_request(sample_weight=True))
+        search = GridSearchCV(pipe, {"reg": [KNeighborsRegressor()]}, cv=2)
+        with pytest.raises(ValueError, match="sample_weight"):
+            learner(search).fit(X, y, treatment, sample_weight=weights)

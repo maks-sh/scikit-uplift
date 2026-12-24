@@ -138,12 +138,12 @@ msgid "The control model is trained once and used in every comparison. A small g
 msgstr "对照组模型只需训练一次，每次比较都使用这个模型。如果某个组的样本太少，就可能无法为该组训练出可靠的模型。"
 
 #: user_guide/models/two_models.rst:102
-msgid ":doc:`TLearner </api/models/TLearner>` uses ``control=0`` by default. For a different control label, pass it explicitly, for example ``control=\"No E-Mail\"``. It fits a separate copy of the classifier for each group, including control."
-msgstr ":doc:`TLearner </api/models/TLearner>` 默认使用 ``control=0``。如果对照组使用其他标签，请显式指定，例如 ``control=\"No E-Mail\"``。它为每个组（包括对照组）分别训练一个分类器。"
+msgid ":doc:`TLearner </api/models/TLearner>` uses ``control=0`` by default. For a different control label, pass it explicitly, for example ``control=\"No E-Mail\"``. It fits a separate model for each group, including control."
+msgstr ":doc:`TLearner </api/models/TLearner>` 默认使用 ``control=0``。如果对照组使用其他标签，请显式指定，例如 ``control=\"No E-Mail\"``。它为每个组（包括对照组）分别训练一个模型。"
 
 #: user_guide/models/two_models.rst
-msgid "For groups A, B and control C, ``predict_outcomes(X)`` returns the probabilities in ``outcome_labels_`` order (C, A, B). The two columns of ``predict(X)`` follow ``treatment_labels_`` (A, B) and give the differences A − C and B − C. With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get a one-dimensional array like the one returned by ``TwoModels.predict(X)``."
-msgstr "设干预组为 A、B，对照组为 C。``predict_outcomes(X)`` 按 ``outcome_labels_`` 的顺序（C、A、B）返回响应概率。``predict(X)`` 的两列按 ``treatment_labels_`` 的顺序（A、B）分别给出 A − C 和 B − C。如果只有一种干预和一个对照组，可用 ``model.predict(X)[:, 0]`` 取得与 ``TwoModels.predict(X)`` 返回值形状相同的一维数组。"
+msgid "With classifiers, ``predict_outcomes(X)`` returns the probability of class 1 for each group. For treatments A and B and control C, the columns follow ``outcome_labels_`` (C, A, B). The two columns of ``predict(X)`` follow ``treatment_labels_`` (A, B) and give the differences A − C and B − C. With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get a one-dimensional array like the one returned by ``TwoModels.predict(X)``."
+msgstr "设干预组为 A、B，对照组为 C。使用分类器时，``predict_outcomes(X)`` 按 ``outcome_labels_`` 的顺序（C、A、B）返回各组的类别 1 概率。``predict(X)`` 的两列按 ``treatment_labels_`` 的顺序（A、B）分别给出 A − C 和 B − C。如果只有一种干预和一个对照组，可用 ``model.predict(X)[:, 0]`` 取得与 ``TwoModels.predict(X)`` 返回值形状相同的一维数组。"
 
 #: user_guide/models/two_models.rst
 msgid "With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment. Store the assignments in a pandas Series with the same index as the outcomes and use ``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`."
@@ -188,3 +188,23 @@ msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplif
 #: user_guide/models/two_models.rst:119
 msgid "Use SHAP to explain the difference between the predicted probabilities of a visit with and without an email."
 msgstr "用 SHAP 解释发送邮件和不发送邮件时，模型预测的网站访问概率为什么不同。"
+
+#: user_guide/models/two_models.rst
+msgid "For spending, fit a regressor such as ``TLearner(Ridge(), control=\"C\")``. Each column of ``predict`` then estimates the change in spending relative to C."
+msgstr "预测消费金额时，可使用回归器，例如 ``TLearner(Ridge(), control=\"C\")``。此时 ``predict`` 的每一列都估计相对于 C 组的消费金额变化。"
+
+#: user_guide/models/two_models.rst
+msgid "Pass one ``sample_weight`` vector in training row order. The learner selects each group's weights along with its rows. With metadata routing enabled, the final estimator of each weighted pipeline must request ``sample_weight=True``."
+msgstr "按训练数据的行顺序传入一个 ``sample_weight`` 向量。模型为各组选择训练行时也会选取相应的权重。启用元数据路由时，每条使用权重的流水线都必须在最终估计器上请求 ``sample_weight=True``。"
+
+#: user_guide/models/two_models.rst
+msgid "For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``. Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass through ``Pipeline`` and ``TransformedTargetRegressor``, including its default ``LinearRegression``. With routing on, supply a predictor that requests weights inside either wrapper. Routing weights through ``TransformedTargetRegressor`` requires scikit-learn 1.6 or later. In this mode the learner rejects other routers, including ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router can send weights to ``score`` alone."
+msgstr "加权拟合时，最终预测器的 ``fit`` 必须显式声明 ``sample_weight`` 参数。仅接受 ``**kwargs`` 并不足够。关闭元数据路由时，权重可通过 ``Pipeline`` 和 ``TransformedTargetRegressor`` 传给预测器，包括后者默认使用的 ``LinearRegression``。启用路由时，请在这两种封装中使用主动请求权重的预测器。通过 ``TransformedTargetRegressor`` 路由权重需要 scikit-learn 1.6 或更高版本。在此模式下，即使内部模型为 ``fit`` 请求了权重，学习器也会拒绝其他路由器（如 ``RANSACRegressor``），因为路由器可能只将权重传给 ``score``。"
+
+#: user_guide/models/two_models.rst
+msgid "With metadata routing enabled, call ``model.set_fit_request(treatment=True, sample_weight=True)`` before passing the learner to cross-validation or parameter search. This lets the outer router pass both the assignments and the weights to the learner."
+msgstr "启用元数据路由时，将学习器传给交叉验证或参数搜索之前，请调用 ``model.set_fit_request(treatment=True, sample_weight=True)``。这样，外层路由器就能将干预分配和样本权重一并传给学习器。"
+
+#: user_guide/models/two_models.rst
+msgid "For classification, convert string outcomes to 0 and 1 before fitting, for example ``y.map({\"no\": 0, \"yes\": 1})`` for a pandas Series. With metadata routing enabled, run a weighted parameter search around the learner. A search inside an arm could send weights only to a transformer and is rejected."
+msgstr "对于分类任务，请先把字符串结果转换为 0 和 1。例如，对于 pandas Series，可使用 ``y.map({\"no\": 0, \"yes\": 1})``。启用元数据路由时，请在学习器外层进行加权参数搜索。组内搜索可能只将权重传给转换器，因此学习器会拒绝这种用法。"

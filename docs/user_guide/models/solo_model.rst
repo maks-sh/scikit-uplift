@@ -69,7 +69,7 @@ Subtract the same control prediction from each treatment prediction.
     For a different control label, pass it explicitly, for example ``control="No E-Mail"``.
     ``method="dummy"`` (the default) adds one flag per active treatment.
 
-For a binary outcome, ``predict_outcomes(X)`` returns the control probability first,
+With a classifier, ``predict_outcomes(X)`` returns the control probability first,
 followed by the treatment probabilities in ``treatment_labels_`` order.
 ``predict(X)`` returns one uplift column per active treatment in that same order.
 With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get
@@ -87,6 +87,34 @@ for the same feature in each group.
 .. hint::
     In sklift this approach corresponds to the :doc:`SLearner </api/models/SLearner>`
     class and the **treatment_interaction** method.
+
+Choose the estimator to match the outcome. A classifier predicts the probability of class 1.
+For spending, use a regressor such as ``SLearner(Ridge())``. The two predictions and their
+difference are then in units of money, even if the training sample contains only 0 and 1.
+
+Pass row weights to ``fit`` as ``sample_weight``. Use ``estimator_fit_params`` for fixed options.
+Cross-validation splits the weights by row and passes these options unchanged.
+With metadata routing enabled, request ``sample_weight=True`` on the final estimator of a
+pipeline and configure any transformers that accept weights.
+
+For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``.
+Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass
+through ``Pipeline`` and ``TransformedTargetRegressor``, including its default
+``LinearRegression``. With routing on, supply a predictor that requests weights
+inside either wrapper. Routing weights through ``TransformedTargetRegressor``
+requires scikit-learn 1.6 or later. In this mode the learner rejects other routers,
+including ``RANSACRegressor``, even if an inner model requests weights for ``fit``.
+A router can send weights to ``score`` alone.
+
+With metadata routing enabled, call
+``model.set_fit_request(treatment=True, sample_weight=True)`` before passing the learner
+to cross-validation or parameter search. This lets the outer router pass both the
+assignments and the weights to the learner.
+
+When migrating from ``SoloModel``, encode both classes explicitly, for example
+``y.map({"no": 0, "yes": 1})`` for a pandas Series. For weighted fits with metadata routing,
+put parameter search around the learner. A nested search may send weights only to a
+transformer, so the learner rejects it.
 
 References
 ==========

@@ -230,6 +230,17 @@ def test_bad_dr_inputs(sample, kwargs, propensity, error):
         learner(**kwargs).fit(*sample, propensity=propensity)
 
 
+def test_dr_rejects_regressor_with_predict_proba(sample):
+    class DualRegressor(DummyRegressor):
+        def predict_proba(self, X):
+            return np.tile([.1, .9], (len(X), 1))
+
+    # The fold means from predict are in [0, 1] but are not the probabilities above.
+    model = learner().set_params(outcome_estimator=DualRegressor())
+    with pytest.raises(TypeError, match="classifier with predict_proba"):
+        model.fit(*sample, propensity=dict.fromkeys("ABC", 1/3))
+
+
 def test_estimators_must_support_their_roles(sample):
     for estimator in (DummyClassifier(), KMeans(n_clusters=3)):
         with pytest.raises(TypeError, match="regressor"):
@@ -237,6 +248,9 @@ def test_estimators_must_support_their_roles(sample):
             model.fit(*sample, propensity=dict.fromkeys("ABC", 1/3))
     with pytest.raises(TypeError, match="predict_proba"):
         learner(propensity_estimator=DummyRegressor()).fit(*sample)
+    with pytest.raises(TypeError, match="predict_proba"):
+        learner().set_params(outcome_estimator=DummyRegressor()).fit(
+            *sample, propensity=dict.fromkeys("ABC", 1/3))
 
 
 def test_outcome_probabilities_must_be_in_range(sample):

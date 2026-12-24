@@ -9,7 +9,7 @@ from ..metrics.policy import _assignment_probabilities
 from ..utils._validation import _check_indices, _numeric, _python_scalar
 from .multi_treatment import (
     TLearner, _check_prediction_data, _check_training_data,
-    _fit_classifier, _set_feature_info,
+    _fit_classifier, _set_feature_info, _uses_regression,
 )
 
 
@@ -95,6 +95,9 @@ class DRLearner(BaseEstimator):
             raise ValueError("Supply exactly one of propensity and propensity_estimator.")
         if not isinstance(self.cv, (int, np.integer)) or self.cv < 2:
             raise ValueError("cv must be an integer of at least 2.")
+        if (not callable(getattr(self.outcome_estimator, 'predict_proba', None))
+                or _uses_regression(self.outcome_estimator)):
+            raise TypeError("outcome_estimator must be a classifier with predict_proba.")
         if (not is_regressor(self.effect_estimator)
                 or not callable(getattr(self.effect_estimator, 'predict', None))):
             raise TypeError("effect_estimator must be a regressor with predict.")
