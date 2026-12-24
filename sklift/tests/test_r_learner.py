@@ -235,10 +235,11 @@ def test_invalid_groups_and_estimators(sample):
         learner().fit(X, y, groups, propensity=p)
 
 
-def test_invalid_classifier_predictions(sample):
+@pytest.mark.parametrize("invalid", [np.nan, -0.1, 1j])
+def test_invalid_classifier_predictions(sample, invalid):
     class BadOutcome(DummyClassifier):
         def predict_proba(self, X):
-            return np.full((len(X), 2), np.nan)
+            return np.full((len(X), 2), invalid)
 
     class MissingColumn(DummyClassifier):
         def predict_proba(self, X):
