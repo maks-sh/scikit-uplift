@@ -112,6 +112,17 @@ NOTEBOOK_SECTION_ALIASES = {
     "tutorials/compare-uplift-models-with-qini": {
         "Try-different-values-of-k": ("Uplift@k-for-ClassTransformation", "Uplift@k-for-TwoModels"),
     },
+    "tutorials/criteo-uplift-data-analysis": {
+        "Criteo-uplift-modeling-with-LightGBM-and-a-Qini-curve": (
+            "Explore-the-Criteo-advertising-data",
+            "Criteo-Uplift-Prediction-Dataset-in-Python",
+        ),
+        "How-to-load-the-Criteo-dataset-in-Python": ("Load-the-data",),
+        "What-is-the-difference-between-treatment-and-exposure?": (
+            "What-changes-when-customers-are-grouped-by-ad-exposure?",
+        ),
+        "How-to-train-an-uplift-model-with-LightGBM": ("Train-a-first-uplift-model",),
+    },
     "tutorials/criteo-uvet-data-analysis": {
         "Explore-the-Criteo-UVET-bidding-experiment": ("EDA-of-the-Criteo-UVET-bidding-experiment",),
         "Compare-value-and-spend-by-multiplier": ("Count-won-impressions-and-compare-arm-totals",),
