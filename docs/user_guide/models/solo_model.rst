@@ -167,8 +167,6 @@ column names and order at training and prediction time. Pass fixed options to
 ``fit``, for example ``estimator_fit_params={"cat_features": ["region"]}``.
 For interactions, encode categorical features as numbers first.
 
-Keep using :ref:`TwoModels <TwoModels>` for ``ddr_control`` and ``ddr_treatment``.
-
 References
 ==========
 

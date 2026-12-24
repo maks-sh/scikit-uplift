@@ -180,7 +180,3 @@ msgstr "对于消费金额等连续结果，使用原始金额拟合 ``SLearner(
 #: user_guide/models/solo_model.rst
 msgid "For CatBoost with ``dummy``, convert an object array to a DataFrame with the same column names and order at training and prediction time. Pass fixed options to ``fit``, for example ``estimator_fit_params={\"cat_features\": [\"region\"]}``. For interactions, encode categorical features as numbers first."
 msgstr "使用 CatBoost 和 ``dummy`` 时，请将对象数组转换为 DataFrame，训练和预测时保持列名和列顺序一致。将固定选项传给 ``fit``，例如 ``estimator_fit_params={\"cat_features\": [\"region\"]}``。使用交互项时，请先将分类特征编码为数值。"
-
-#: user_guide/models/solo_model.rst
-msgid "Keep using :ref:`TwoModels <TwoModels>` for ``ddr_control`` and ``ddr_treatment``."
-msgstr "如果使用 ``ddr_control`` 或 ``ddr_treatment``，请继续使用 :ref:`TwoModels <TwoModels>`。"
