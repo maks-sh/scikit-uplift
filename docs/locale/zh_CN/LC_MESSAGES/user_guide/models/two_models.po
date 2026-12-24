@@ -18,8 +18,8 @@ msgid "A T-learner fits separate models for treatment and control. See how TwoMo
 msgstr "T-learner 分别为干预组和对照组拟合模型。了解 TwoModels 如何估计增量，以及在两个模型有依赖关系时，如何将一个模型的预测结果用于另一个模型。"
 
 #: user_guide/models/two_models.rst:15
-msgid "The two models approach can be found in almost every uplift modeling research. It is often used as a baseline model."
-msgstr "几乎所有增量建模研究都会用到双模型法，通常将它作为比较其他方法的基线。"
+msgid "A T-learner fits a model for each group. If you use :class:`.TwoModels`, see :ref:`how to migrate to TLearner <two-models-migration>`."
+msgstr "T-learner 为每个组拟合一个模型。如果你在使用 :class:`.TwoModels`，请参阅 :ref:`如何迁移到 TLearner <two-models-migration>`。"
 
 #: user_guide/models/two_models.rst:18
 msgid "Two independent models"
@@ -190,8 +190,8 @@ msgid "Use SHAP to explain the difference between the predicted probabilities of
 msgstr "用 SHAP 解释发送邮件和不发送邮件时，模型预测的网站访问概率为什么不同。"
 
 #: user_guide/models/two_models.rst
-msgid "For spending, fit a regressor such as ``TLearner(Ridge(), control=\"C\")``. Each column of ``predict`` then estimates the change in spending relative to C. To choose a different model for each group, pass a dictionary with exactly the observed labels as keys, including control. To replace ``TwoModels(offer, ctrl, method=method)`` for labels 0 and 1, use ``TLearner({0: ctrl, 1: offer}, method=method)`` with the same method."
-msgstr "预测消费金额时，可使用回归器，例如 ``TLearner(Ridge(), control=\"C\")``。此时 ``predict`` 的每一列都估计相对于 C 组的消费金额变化。若要为各组指定不同的模型，可传入字典，键必须与包括对照组在内的所有观测组标签完全一致。对于标签 0 和 1，可将 ``TwoModels(offer, ctrl, method=method)`` 替换为 ``TLearner({0: ctrl, 1: offer}, method=method)``，保留原有方法。"
+msgid "For spending, fit a regressor such as ``TLearner(Ridge(), control=\"C\")``. Each column of ``predict`` then estimates the change in spending relative to C. To choose a different model for each group, pass a dictionary with exactly the observed labels as keys, including control."
+msgstr "预测消费金额时，可使用回归器，例如 ``TLearner(Ridge(), control=\"C\")``。此时 ``predict`` 的每一列都估计相对于 C 组的消费金额变化。若要为各组指定不同的模型，可传入字典，键必须与包括对照组在内的所有观测组标签完全一致。"
 
 #: user_guide/models/two_models.rst
 msgid "Use classifiers for all groups or regressors for all groups. With a shared estimator, tune parameters such as ``estimator__max_depth``. With a dictionary, search over complete dictionaries via ``estimator``. Scikit-learn does not expose individual keys as parameters."
@@ -210,9 +210,33 @@ msgid "With metadata routing enabled, call ``model.set_fit_request(treatment=Tru
 msgstr "启用元数据路由时，将学习器传给交叉验证或参数搜索之前，请调用 ``model.set_fit_request(treatment=True, sample_weight=True)``。这样，外层路由器就能将干预分配和样本权重一并传给学习器。"
 
 #: user_guide/models/two_models.rst
-msgid "For classification, encode the outcome as 0 and 1. When migrating from ``TwoModels``, map the class in the second probability column to 1 and update any ``class_weight`` keys accordingly. Align pandas indices before fitting. With metadata routing enabled, run a weighted parameter search around the learner. A search inside an arm could send weights only to a transformer and is rejected."
-msgstr "分类时，请将结果编码为 0 和 1。从 ``TwoModels`` 迁移时，将概率矩阵第二列对应的类别映射为 1，并相应更新 ``class_weight`` 的键。拟合前请对齐 pandas 索引。启用元数据路由时，在学习器外层执行加权参数搜索。在组内执行的搜索可能只将权重传给转换器，因此学习器会拒绝这种用法。"
+msgid "With metadata routing enabled, run a weighted parameter search around the learner. A search inside an arm could send weights only to a transformer and is rejected."
+msgstr "启用元数据路由时，在学习器外层执行加权参数搜索。在组内执行的搜索可能只将权重传给转换器，因此学习器会拒绝这种用法。"
 
 #: user_guide/models/two_models.rst
 msgid "For regression, the extra feature is the first model's numeric prediction. For both tasks it is the last column, named ``ddr_control`` or ``ddr_treatment`` in a DataFrame. Rename any existing column with that name. If the second model uses a column selector, include the extra feature. For CatBoost, keep the original categorical columns in ``cat_features`` for both groups."
 msgstr "回归时，额外特征是第一个模型预测的数值。无论分类还是回归，该特征都追加在最后一列，在 DataFrame 中名为 ``ddr_control`` 或 ``ddr_treatment``。如果已有同名列，请先重命名。若第二个模型按列选择特征，请包含这个额外特征。使用 CatBoost 时，两组的 ``cat_features`` 都应保留原有的类别特征列。"
+
+#: user_guide/models/two_models.rst
+msgid "Migrating from TwoModels"
+msgstr "从 TwoModels 迁移"
+
+#: user_guide/models/two_models.rst
+msgid "TwoModels will be removed in 1.0.0. Use TLearner for new models."
+msgstr "TwoModels 将在 1.0.0 版本中移除。新模型请使用 TLearner。"
+
+#: user_guide/models/two_models.rst
+msgid "Replace ``TwoModels(treated, ctrl, method=method)`` with ``TLearner({0: ctrl, 1: treated}, method=method)``. Both default to ``\"vanilla\"``. Keep ``\"ddr_control\"`` or ``\"ddr_treatment\"`` for one treatment and one control group. With multiple active treatments, DDR raises a ``ValueError``. Use ``method=\"vanilla\"``."
+msgstr "将 ``TwoModels(treated, ctrl, method=method)`` 替换为 ``TLearner({0: ctrl, 1: treated}, method=method)``。两者都默认使用 ``\"vanilla\"``。只有一个干预组和一个对照组时，可以保留 ``\"ddr_control\"`` 或 ``\"ddr_treatment\"``。有多个干预组时，DDR 会引发 ``ValueError``，请使用 ``method=\"vanilla\"``。"
+
+#: user_guide/models/two_models.rst
+msgid "For classification, both groups need outcomes 0 and 1 with positive weight. Check that ``classes_[1]`` denotes the same outcome in both fitted classifiers. Map that class to 1 and the other to 0. Apply the same mapping to any ``class_weight`` keys. For regression, keep the original numeric outcomes."
+msgstr "分类时，每组都必须有权重为正的类别 0 和类别 1 样本。请确认两个已拟合的分类器的 ``classes_[1]`` 对应同一类别。将该类别映射为 1，另一类别映射为 0。若使用了 ``class_weight`` 字典，也要相应修改键。回归时，保留原始数值结果。"
+
+#: user_guide/models/two_models.rst
+msgid "Move fixed options from ``estimator_ctrl_fit_params`` and ``estimator_trmnt_fit_params`` to ``fit_params_by_arm={0: ctrl_options, 1: treated_options}``. Remove row weights from both dictionaries and pass one full ``sample_weight`` vector in training row order. Align pandas indices before fitting. With custom labels, set ``control`` explicitly and use the group labels as keys in ``estimator``, ``fit_params_by_arm`` and ``estimators_``."
+msgstr "将 ``estimator_ctrl_fit_params`` 和 ``estimator_trmnt_fit_params`` 中的固定参数移至 ``fit_params_by_arm={0: ctrl_options, 1: treated_options}``。从两个字典中移除样本权重，按训练数据的行顺序传入完整的 ``sample_weight`` 向量。拟合前请对齐 pandas 索引。使用自定义组标签时，请显式设置 ``control``，并在 ``estimator``、``fit_params_by_arm`` 和 ``estimators_`` 中使用实际组标签作为键。"
+
+#: user_guide/models/two_models.rst
+msgid "Selecting ``[:, 0]`` gives the old one-dimensional uplift, ``offer - control``. The two outcome columns replace ``ctrl_preds_`` and ``trmnt_preds_``, in that order. ``TLearner`` fits clones. In this example, ``model.estimators_[0]`` and ``model.estimators_[1]`` hold the fitted control and treatment models."
+msgstr "选择 ``[:, 0]`` 即可得到原来的一维增量 ``offer - control``。两列结果依次对应原来的 ``ctrl_preds_`` 和 ``trmnt_preds_``。``TLearner`` 拟合的是克隆的估计器。在本例中，``model.estimators_[0]`` 和 ``model.estimators_[1]`` 分别是拟合后的对照组和干预组模型。"

@@ -450,6 +450,9 @@ class ClassTransformationReg(BaseEstimator):
 class TwoModels(BaseEstimator):
     """aka naïve approach, or difference score method, or double classifier approach.
 
+    .. deprecated:: 0.8.0
+        TwoModels will be removed in 1.0.0. See :ref:`Migrating to TLearner <two-models-migration>`.
+
     Fit two separate models: on the treatment data and on the control data.
 
     Read more in the :ref:`User Guide <TwoModels>`.
@@ -557,6 +560,15 @@ class TwoModels(BaseEstimator):
             object: self
         """
 
+        if not getattr(self, "_deprecation_warned", False):
+            warnings.warn(
+                "TwoModels is deprecated as of 0.8.0 and will be removed in 1.0.0. "
+                "Use TLearner({0: ctrl, 1: treated}, method=method) instead. "
+                "For one treatment, use model.predict(X)[:, 0] to get a 1D array.",
+                FutureWarning,
+                stacklevel=2,
+            )
+            self._deprecation_warned = True
         check_consistent_length(X, y, treatment)
         check_is_binary(treatment)
         self._type_of_target = type_of_target(y)
