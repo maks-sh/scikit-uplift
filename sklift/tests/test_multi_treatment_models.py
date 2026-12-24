@@ -5,7 +5,7 @@ from sklearn import config_context
 from sklearn.base import BaseEstimator, clone
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.exceptions import NotFittedError
-from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.model_selection import GridSearchCV, cross_validate
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
@@ -349,3 +349,78 @@ def test_weighted_predictor_behind_a_router(learner):
         search = GridSearchCV(pipe, {"reg": [KNeighborsRegressor()]}, cv=2)
         with pytest.raises(ValueError, match="sample_weight"):
             learner(search).fit(X, y, treatment, sample_weight=weights)
+
+
+def test_t_weighted_regression_matches_vanilla_with_different_models(sample):
+    X, _, _ = sample
+    X = pd.DataFrame(X, index=np.random.RandomState(3).permutation(12))
+    t = pd.Series(np.arange(12) % 2, index=X.index)
+    y = X[0] ** 2 - 3 * X[1]
+    weights = pd.Series(np.arange(1, 13), index=X.index)
+    spec = {"mail": Ridge(alpha=.2), "none": LinearRegression()}
+    legacy = TwoModels(clone(spec["mail"]), clone(spec["none"]), method="vanilla")
+    legacy.fit(X, y, t, estimator_ctrl_fit_params={"sample_weight": weights[t == 0]},
+               estimator_trmnt_fit_params={"sample_weight": weights[t == 1]})
+    model = TLearner(spec, control="none").fit(
+        X, y, t.map({0: "none", 1: "mail"}), sample_weight=weights)
+    test = X.iloc[:3] + .1
+    np.testing.assert_allclose(model.predict(test)[:, 0], legacy.predict(test))
+    np.testing.assert_allclose(model.predict_outcomes(test),
+                               np.column_stack((legacy.ctrl_preds_, legacy.trmnt_preds_)))
+    assert all(not hasattr(est, "coef_") for est in spec.values())
+
+
+def test_t_arm_options_follow_labels(sample):
+    class ArmRidge(Ridge):
+        def fit(self, X, y, *, names=None, sample_weight=None):
+            self.names_ = names
+            return super().fit(X, y, sample_weight=sample_weight)
+
+    X, y, t = sample
+    spec = dict.fromkeys(["B", "A", "none"], ArmRidge())
+    params = {"A": {"names": ["x", "z"]}}
+    model = clone(TLearner(spec, control="none")).fit(
+        X, y, t, fit_params_by_arm=params, sample_weight=np.arange(1, 13))
+    assert list(model.estimators_) == ["none", "A", "B"]
+    assert len(set(map(id, model.estimators_.values()))) == 3
+    assert [m.names_ for m in model.estimators_.values()] == [None, ["x", "z"], None]
+    assert params == {"A": {"names": ["x", "z"]}}
+    assert model.predict(X).shape == (12, 2)
+
+
+def test_t_dict_grid_search():
+    X = np.tile(np.arange(3), 4)[:, None]
+    treatment = np.repeat([0, 1, 0, 1], 3)
+    y = np.tile([0, 1, 0, 1, 1, 0], 2)
+
+    def score(model, features, target):
+        expected = (features == 0).astype(int)
+        return -np.mean((model.predict(features) - expected) ** 2)
+
+    specs = [{1: DecisionTreeClassifier(random_state=0),
+              0: DecisionTreeClassifier(max_depth=d, random_state=0)} for d in (1, 2)]
+    model = Pipeline([("model", TLearner(specs[0]))])
+    search = GridSearchCV(model, {"model__estimator": specs}, cv=2, scoring=score, error_score="raise")
+    search.fit(X, y, model__treatment=treatment)
+    assert search.best_score_ == 0
+    assert search.best_params_["model__estimator"][0].max_depth == 2
+    assert search.best_estimator_["model"].estimators_[0].tree_.max_depth == 2
+
+
+def test_t_invalid_mappings_and_zero_class_weight(sample):
+    X, y, t = sample
+    for labels in (["A", "B"], ["A", "B", "none", "other"]):
+        with pytest.raises(ValueError, match="observed labels"):
+            TLearner(dict.fromkeys(labels, Ridge()), control="none").fit(X, y, t)
+    mixed = {"none": Ridge(), "A": Ridge(), "B": LogisticRegression()}
+    with pytest.raises(ValueError, match="all classifiers"):
+        TLearner(mixed, control="none").fit(X, y, t)
+    model = TLearner(LogisticRegression(), control="none")
+    with pytest.raises(TypeError, match="fit_params_by_arm"):
+        model.fit(X, y, t, fit_params_by_arm={"A": 1})
+    with pytest.raises(ValueError, match="unknown"):
+        model.fit(X, y, t, fit_params_by_arm={"other": {}})
+    with pytest.raises(ValueError, match="sample_weight"):
+        model.fit(X, y, t, fit_params_by_arm={"B": {"sample_weight": [1] * 4}})
+    with pytest.raises(ValueError, match="0 and 1"):
+        model.fit(X, y, t, sample_weight=np.where(t == "A", y, 1))

@@ -115,11 +115,19 @@ Store the assignments in a pandas Series with the same index as the outcomes and
 for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`.
 
 For spending, fit a regressor such as ``TLearner(Ridge(), control="C")``. Each column of
-``predict`` then estimates the change in spending relative to C.
+``predict`` then estimates the change in spending relative to C. To choose a different model
+for each group, pass a dictionary with exactly the observed labels as keys, including control.
+For example, ``TLearner({0: ctrl, 1: offer})`` fits the two independent models used by
+``TwoModels(offer, ctrl, method="vanilla")``. Keep using ``TwoModels`` for DDR.
+
+Use classifiers for all groups or regressors for all groups. With a shared estimator,
+tune parameters such as ``estimator__max_depth``. With a dictionary, search over complete
+dictionaries via ``estimator``. Scikit-learn does not expose individual keys as parameters.
 
 Pass one ``sample_weight`` vector in training row order. The learner selects each group's
-weights along with its rows. With metadata routing enabled, the final estimator of each
-weighted pipeline must request ``sample_weight=True``.
+weights along with its rows. Use ``fit_params_by_arm`` for fixed options keyed by group.
+Only the specified groups receive these options, unchanged. With metadata routing enabled,
+the final estimator of each weighted pipeline must request ``sample_weight=True``.
 
 For classification, convert string outcomes to 0 and 1 before fitting, for example
 ``y.map({"no": 0, "yes": 1})`` for a pandas Series. With metadata routing enabled,
