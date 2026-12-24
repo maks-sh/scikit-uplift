@@ -104,6 +104,11 @@ and passes these options unchanged. For a scikit-learn pipeline, weights go to t
 estimator. With metadata routing enabled, request ``sample_weight=True`` on that estimator
 and configure any transformers that accept weights.
 
+For routed weights, use a predictor whose ``fit`` explicitly accepts ``sample_weight``.
+It must request the weights inside a ``Pipeline`` or ``TransformedTargetRegressor``.
+The learner rejects other routers, including ``RANSACRegressor``, even if an inner
+model requests weights for ``fit``. A router can send weights to ``score`` alone.
+
 When migrating from ``SoloModel``, encode both classes explicitly, for example
 ``y.map({"no": 0, "yes": 1})`` for a pandas Series. For categorical inputs, replace an
 object array with a named DataFrame and pass column names in ``cat_features``.
