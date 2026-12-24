@@ -22,12 +22,13 @@ A shop randomly chooses which customers receive a coupon. The other customers
 receive no coupon. For each customer, we want to estimate the chance of a
 purchase in both cases.
 
-* An **S-learner** (:ref:`SoloModel <SoloModel>`) trains one model on both groups.
-  It uses a treatment flag to record who received a coupon. For the same
-  customer, it makes one prediction with the flag set to 1 (coupon sent)
-  and another with the flag set to 0 (no coupon sent).
-* A **T-learner** (:ref:`TwoModels <TwoModels>` with ``method="vanilla"``) trains two independent
-  models. One learns from customers who received the coupon and the other
+* An **S-learner** (:doc:`SLearner </api/models/SLearner>` or :ref:`SoloModel <SoloModel>`)
+  trains one model on both groups. It uses a treatment flag to record who
+  received a coupon. For the same customer, it makes one prediction with
+  the flag set to 1 (coupon sent) and another with the flag set to 0 (no coupon sent).
+* A **T-learner** (:doc:`TLearner </api/models/TLearner>` or :ref:`TwoModels <TwoModels>`
+  with ``method="vanilla"``) trains two independent models. One learns from
+  customers who received the coupon and the other
   learns from customers who did not. Both models predict the chance of a
   purchase for the same customer.
 

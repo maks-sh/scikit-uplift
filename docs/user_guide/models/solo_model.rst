@@ -75,6 +75,10 @@ followed by the treatment probabilities in ``treatment_labels_`` order.
 With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get
 a one-dimensional array like the one returned by ``SoloModel.predict(X)``.
 
+For one active treatment, pass ``(treatment != model.control_).astype(int)`` to binary uplift
+metrics so control is 0 and treatment is 1. Keep the original labels for ``fit`` and
+:doc:`make_policy_scorer </api/metrics/make_policy_scorer>`.
+
 As with a binary treatment, you can add interaction terms. Multiply each feature by each treatment
 flag and add the products as new features. A linear model can then learn a different coefficient
 for the same feature in each group.
