@@ -40,3 +40,42 @@ For each changed notebook, compare the downloaded file with the blob at the buil
 available on GitHub, follow **Open in Colab** from the rendered page and check that it opens the
 tested notebook. For a local-only commit, report the live Colab check as pending. The tutorial
 checker verifies the URL and compares the download to the working copy.
+
+## Check internal links in both languages
+
+Use a full checkout with release tags. After building the English HTML above, run:
+
+```sh
+zh_dir="$(mktemp -d)"
+READTHEDOCS=True READTHEDOCS_LANGUAGE=zh-cn READTHEDOCS_VERSION=test-version \
+  READTHEDOCS_CANONICAL_URL=https://docs.example.org/zh-cn/test-version/ \
+  python -m sphinx -W -b html docs "$zh_dir"
+python docs/tests/check_internal_links.py "$html_dir" "$zh_dir"
+```
+
+In a fork, fetch the upstream release branch and tags and pass
+`--published upstream/docs-release`. The check protects source-backed page paths
+from the common ancestor with the published branch. Keep the old page when moving content.
+
+For tags older than or equal to the deployed release,
+the check lists links to `latest` and `stable` for [manual verification](../.github/guides/release.md#tag-the-verified-master-commit).
+All branch and PR builds check these links against the candidate site.
+
+The checker reads URLs in the rendered HTML, including links to stylesheets.
+It does not parse URLs inside CSS or JavaScript. Use root-relative or absolute
+paths for 404 navigation so it works at any depth. Link directly to the final page
+even when Read the Docs redirects an old URL.
+
+The offline check looks up numbered release pages in Git tags. For a generated file
+or section in a frozen release, add the exact path (including any fragment) to
+`docs/tests/archive_targets.txt`. Use `{version}` only for files present in every
+[reviewed release](maintenance/README.md). The archive workflow verifies each
+file and fragment against the rebuilt HTML. Prefer a direct page link when the
+release has a dedicated API page.
+
+For newer releases, use the exact tag and language in the path. CI reconstructs
+the HTML from that tag using the [archive dependencies](maintenance/requirements.txt)
+without applying the maintenance overlay. Read the Docs installs the tagged package
+and its own documentation requirements, so generated pages and anchors can differ.
+Open the versioned URL on the published site and confirm the file or section before
+adding it to the inventory.

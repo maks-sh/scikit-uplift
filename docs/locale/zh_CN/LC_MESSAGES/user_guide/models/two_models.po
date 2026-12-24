@@ -138,8 +138,16 @@ msgid "The control model is trained once and used in every comparison. A small g
 msgstr "对照组模型只需训练一次，每次比较都使用这个模型。如果某个组的样本太少，就可能无法为该组训练出可靠的模型。"
 
 #: user_guide/models/two_models.rst:102
-msgid "In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class."
-msgstr "在 sklift 中，使用 :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` 类即可实现。"
+msgid ":doc:`TLearner </api/models/TLearner>` uses ``control=0`` by default. For a different control label, pass it explicitly, for example ``control=\"No E-Mail\"``. It fits a separate copy of the classifier for each group, including control."
+msgstr ":doc:`TLearner </api/models/TLearner>` 默认使用 ``control=0``。如果对照组使用其他标签，请显式指定，例如 ``control=\"No E-Mail\"``。它为每个组（包括对照组）分别训练一个分类器。"
+
+#: user_guide/models/two_models.rst
+msgid "For groups A, B and control C, ``predict_outcomes(X)`` returns the probabilities in ``outcome_labels_`` order (C, A, B). The two columns of ``predict(X)`` follow ``treatment_labels_`` (A, B) and give the differences A − C and B − C. With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get a one-dimensional array like the one returned by ``TwoModels.predict(X)``."
+msgstr "设干预组为 A、B，对照组为 C。``predict_outcomes(X)`` 按 ``outcome_labels_`` 的顺序（C、A、B）返回响应概率。``predict(X)`` 的两列按 ``treatment_labels_`` 的顺序（A、B）分别给出 A − C 和 B − C。如果只有一种干预和一个对照组，可用 ``model.predict(X)[:, 0]`` 取得与 ``TwoModels.predict(X)`` 返回值形状相同的一维数组。"
+
+#: user_guide/models/two_models.rst
+msgid "With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment. Store the assignments in a pandas Series with the same index as the outcomes and use ``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`."
+msgstr "只有一种干预时，二元增量指标要求对照组编码为 0、干预组编码为 1。用与结果变量索引相同的 pandas Series 保存分组标签，计算这些指标时使用 ``(treatment != model.control_).astype(int)``。调用 ``fit`` 和 :doc:`make_policy_scorer </api/metrics/make_policy_scorer>` 时仍使用原始标签。"
 
 #: user_guide/models/two_models.rst:81
 msgid "References"

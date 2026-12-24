@@ -37,19 +37,21 @@ def release_tags(*args):
     return [tag for tag in tags if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag)]
 
 
+def is_backport_tag(deployed):
+    """Older and equal tags do not advance docs-release after publication."""
+    if os.environ.get("GITHUB_REF_TYPE") != "tag":
+        return False
+    current = release_tags("--points-at", deployed)
+    assert current, "docs-release must point to a release tag"
+    return Version(os.environ["GITHUB_REF_NAME"]) <= max(map(Version, current))
+
+
 def check_published_paths(en, zh):
     deployed = "refs/remotes/origin/docs-release"
-    tagged = os.environ.get("GITHUB_REF_TYPE") == "tag"
-    # Older and equal tags do not advance docs-release. Their target pages
-    # have to exist on the deployed branch, not just in the candidate build.
-    if tagged:
-        current = release_tags("--points-at", deployed)
-        assert current, "docs-release must point to a release tag"
-        candidate = os.environ["GITHUB_REF_NAME"]
-        if Version(candidate) <= max(map(Version, current)):
-            missing = shared_paths("HEAD") - shared_paths(deployed)
-            assert not missing, (candidate, "missing from docs-release", sorted(missing))
-            return
+    if is_backport_tag(deployed):
+        missing = shared_paths("HEAD") - shared_paths(deployed)
+        assert not missing, (os.environ["GITHUB_REF_NAME"], "missing from docs-release", sorted(missing))
+        return
 
     # Frozen links outlive individual releases. git describe can return HEAD
     # itself in tag CI and miss paths removed by this very release.
@@ -63,7 +65,7 @@ def check_published_paths(en, zh):
 
     # Before tagging, the version is unknown. A backport can omit newer pages
     # only if all of its own canonical targets already exist on docs-release.
-    if not tagged:
+    if os.environ.get("GITHUB_REF_TYPE") != "tag":
         own = shared_paths("HEAD")
         if missing.isdisjoint(own) and own <= shared_paths(deployed):
             print(f"::warning::Only safe for a backport. Missing from a new latest build: {sorted(missing)}")

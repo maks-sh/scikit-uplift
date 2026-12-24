@@ -11,7 +11,7 @@ from babel.messages.pofile import read_po
 import nbformat
 
 from check_tutorial_links import (
-    HILLSTROM, HILLSTROM_EN, check_downloads, check_hillstrom_links, check_local_links, read_html,
+    HILLSTROM_NOTEBOOKS, check_downloads, check_hillstrom_links, check_local_links, read_html,
 )
 
 
@@ -78,8 +78,8 @@ def check_tutorials(zh, index, lessons, base):
         for link in doc.select('a[href*="uplift-modeling.com/"]'):
             assert link.get_text(strip=True) != link["href"], (filename, link)
         expected_files = {item["file"]}
-        if name == HILLSTROM:
-            expected_files.update(check_hillstrom_links(page, chinese=True))
+        if name in HILLSTROM_NOTEBOOKS:
+            expected_files.update(check_hillstrom_links(page, name, chinese=True))
         files = check_downloads(zh, page, doc.select("a[download]"), expected_files)
         downloads.update(files.values())
         file = files[item["file"]]
@@ -214,15 +214,15 @@ def check_pages(en, zh, templates, complete=False):
     assert "/zh-cn/" in base, base
     assert read_html(zh / "index.html").select_one('form[action$="search.html"]')
     check_tutorials(zh, index, lessons, base)
-    if HILLSTROM in lessons:
+    for lesson in HILLSTROM_NOTEBOOKS.keys() & lessons.keys():
         # A single download has no local copy of the other notebook.
         for site in (en, zh):
-            source = site / (HILLSTROM + ".ipynb")
+            source = site / (lesson + ".ipynb")
             intro = nbformat.read(source, as_version=4).cells[0].source
             assert not re.search(r"\]\((?:\./)?[\w-]+\.ipynb\)", intro), source
 
-        page = en / (HILLSTROM + ".html")
-        expected = {HILLSTROM_EN} | check_hillstrom_links(page)
+        page = en / (lesson + ".html")
+        expected = {HILLSTROM_NOTEBOOKS[lesson] + ".ipynb"} | check_hillstrom_links(page, lesson)
         check_downloads(en, page, read_html(page).select('[role="main"] a[download]'), expected)
     sites = {"zh-cn": (base, zh), "en": ("https://www.uplift-modeling.com/en/latest/", en)}
     check_feedback(sites)
@@ -280,8 +280,8 @@ def check_archive(folder, lessons):
     check_carousels(html, page)
     assert html.html["lang"] == "zh-CN"
     expected = {item["file"] for item in lessons.values()}
-    if HILLSTROM in lessons:
-        expected.update(check_hillstrom_links(page, chinese=True, archive=True))
+    for lesson in HILLSTROM_NOTEBOOKS.keys() & lessons.keys():
+        expected.update(check_hillstrom_links(page, lesson, chinese=True, archive=True))
     check_downloads(folder, page, html.select('a[download][href$=".ipynb"]'), expected)
     assert html.select_one('[role="main"] img[src]')
     hall = html.find(id="document-hall_of_fame").find_next("section")

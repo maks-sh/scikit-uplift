@@ -224,6 +224,34 @@ def test_classtransformation_reg_mixed_inputs_use_position():
     np.testing.assert_allclose(model.fit(X, y, treatment).predict(X), [20., -40.])
 
 
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
+@pytest.mark.parametrize("treatment_index", [[3, 2, 1, 0], [0, 1, 2, 9], [10, 11, 12, 13]])
+def test_solomodel_rejects_mismatched_treatment_index(method, treatment_index):
+    X = pd.DataFrame({"a": [0., 1., 2., 3.]})
+    y = np.array([0., 1., 5., 7.])
+    treatment = pd.Series([0, 0, 1, 1], index=treatment_index)
+
+    model = SoloModel(LinearRegression(), method=method)
+    with pytest.raises(ValueError, match="X and treatment must have the same pandas index"):
+        model.fit(X, y, treatment)
+    assert not hasattr(model.estimator, "coef_")
+
+
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
+def test_solomodel_matching_treatment_index(method):
+    index = pd.Index([3, 1, 1, 0, 7, 5])
+    X = np.array([[0.], [1.], [2.], [3.], [4.], [5.]])
+    y = np.array([0., 1., 5., 7., 3., 9.])
+    treatment = np.array([0, 0, 1, 1, 0, 1])
+    expected = SoloModel(LinearRegression(), method=method).fit(X, y, treatment).predict(X)
+
+    X = pd.DataFrame(X, columns=["a"], index=index)
+    model = SoloModel(LinearRegression(), method=method)
+    actual = model.fit(X, y, pd.Series(treatment, index=index)).predict(X)
+
+    np.testing.assert_allclose(actual, expected)
+
+
 @pytest.mark.parametrize("options", [
     {},
     {"propensity_val": 0.4, "propensity_estimator": LogisticRegression()},

@@ -9,10 +9,33 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
-from sklift.models import MultiTreatmentSLearner, MultiTreatmentTLearner, SoloModel, TwoModels
+from sklift.models import SLearner, TLearner, SoloModel, TwoModels
 
 
-LEARNERS = [MultiTreatmentTLearner, MultiTreatmentSLearner]
+LEARNERS = [TLearner, SLearner]
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+@pytest.mark.parametrize("dtype", [int, bool])
+def test_default_control_and_binary_prediction(learner, dtype):
+    X = np.zeros((8, 1))
+    treatment = np.repeat(np.array([1, 0], dtype=dtype), 4)
+    y = [1, 1, 1, 0, 0, 0, 0, 1]
+    model = learner(DecisionTreeClassifier(random_state=0)).fit(X, y, treatment)
+    assert clone(model).get_params()["control"] == 0
+    assert model.control_ == 0
+    assert model.treatment_labels_.tolist() == [1]
+    assert model.outcome_labels_.tolist() == [0, 1]
+    assert model.outcome_labels_.dtype == treatment.dtype
+    np.testing.assert_array_equal(model.predict_outcomes(X[:1]), [[.25, .75]])
+    np.testing.assert_array_equal(model.predict(X[:1]), [[.5]])
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_default_control_requires_numeric_zero(learner):
+    X = np.zeros((4, 1))
+    with pytest.raises(ValueError, match="control"):
+        learner(LogisticRegression()).fit(X, [0, 1, 0, 1], ["1", "1", "0", "0"])
 
 
 @pytest.mark.parametrize("learner", LEARNERS)
@@ -74,6 +97,20 @@ def sample():
     return X, y, np.repeat(["B", "none", "A"], 4)
 
 
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_probability_rows_follow_original_feature_index(sample, learner):
+    X, y, treatment = sample
+    frame = pd.DataFrame(X, index=101 + 3 * np.arange(len(X)))
+
+    class IndexedClassifier(LogisticRegression):
+        def predict_proba(self, X):
+            return pd.DataFrame(super().predict_proba(X), index=frame.index).iloc[::-1]
+
+    model = learner(IndexedClassifier(), control="none").fit(frame, y, treatment)
+    with pytest.raises(ValueError, match="indices"):
+        model.predict_outcomes(frame)
+
+
 def test_positive_outcome_in_first_probability_column(sample):
     class ReversedClassifier(BaseEstimator):
         def fit(self, X, y):
@@ -85,7 +122,7 @@ def test_positive_outcome_in_first_probability_column(sample):
             return np.tile([self.rate_, 1 - self.rate_], (len(X), 1))
 
     X, y, treatment = sample
-    model = MultiTreatmentTLearner(ReversedClassifier(), control="none").fit(X, y, treatment)
+    model = TLearner(ReversedClassifier(), control="none").fit(X, y, treatment)
     np.testing.assert_allclose(model.predict_outcomes(X[:1]), [[.50, .75, .25]])
     model.estimators_["A"].classes_ = np.array([0, 2])
     with pytest.raises(ValueError, match="classes_"):
@@ -94,7 +131,7 @@ def test_positive_outcome_in_first_probability_column(sample):
 
 def test_t_learner_matches_two_models_with_shared_control(sample):
     X, y, treatment = sample
-    model = MultiTreatmentTLearner(LogisticRegression(), control="none").fit(X, y, treatment)
+    model = TLearner(LogisticRegression(), control="none").fit(X, y, treatment)
     assert set(model.estimators_) == {"A", "B", "none"}
     assert len({id(m) for m in model.estimators_.values()}) == 3
     test = X[:3] + .1
@@ -108,7 +145,7 @@ def test_t_learner_matches_two_models_with_shared_control(sample):
 @pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
 def test_s_learner_matches_explicit_design(sample, method):
     X, y, treatment = sample
-    model = MultiTreatmentSLearner(LogisticRegression(), control="none", method=method)
+    model = SLearner(LogisticRegression(), control="none", method=method)
     model.fit(X, y, treatment)
 
     def design(features, group):
@@ -136,7 +173,7 @@ def test_binary_s_learner_matches_solo_model(options):
     y = (X[:, 0] + treatment * X[:, 1] > 0).astype(int)
     tree = DecisionTreeClassifier(max_features=1, max_depth=4, random_state=42)
     solo = SoloModel(clone(tree), **options).fit(X, y, treatment)
-    model = MultiTreatmentSLearner(tree, control="none", **options)
+    model = SLearner(tree, control="none", **options)
     model.fit(X, y, np.where(treatment, "A", "none"))
     assert model.method_ == options.get("method", "dummy")
 
@@ -145,7 +182,7 @@ def test_binary_s_learner_matches_solo_model(options):
     np.testing.assert_array_equal(model.predict_outcomes(test), levels)
 
 
-@pytest.mark.parametrize("learner, depth", [(MultiTreatmentTLearner, 2), (MultiTreatmentSLearner, 4)])
+@pytest.mark.parametrize("learner, depth", [(TLearner, 2), (SLearner, 4)])
 def test_grid_search_on_known_uplift(learner, depth):
     # Both folds contain the same three customer segments under each action.
     X = np.tile(np.arange(3), 6)[:, None]
@@ -156,7 +193,7 @@ def test_grid_search_on_known_uplift(learner, depth):
     def score(estimator, features, target):
         return -np.mean((estimator.predict(features) - effects[features[:, 0]]) ** 2)
 
-    options = {"method": "dummy"} if learner is MultiTreatmentSLearner else {}
+    options = {"method": "dummy"} if learner is SLearner else {}
     model = learner(DecisionTreeClassifier(random_state=42), control="none", **options)
     pipe = Pipeline([("scale", StandardScaler()), ("model", model)])
     param = "model__estimator__max_depth"
@@ -165,7 +202,7 @@ def test_grid_search_on_known_uplift(learner, depth):
     assert search.best_score_ == 0
     assert search.best_params_[param] == depth
     fitted = search.best_estimator_.named_steps["model"]
-    trees = fitted.estimators_.values() if learner is MultiTreatmentTLearner else [fitted.estimator_]
+    trees = fitted.estimators_.values() if learner is TLearner else [fitted.estimator_]
     assert max(tree.tree_.max_depth for tree in trees) == depth
     np.testing.assert_allclose(search.predict(np.arange(3)[:, None]), effects)
 
@@ -209,12 +246,12 @@ def test_pandas_indices_clone_and_binary_refit(sample, learner):
 def test_invalid_treatment(sample, labels, message):
     X, y, _ = sample
     with pytest.raises(ValueError, match=message):
-        MultiTreatmentTLearner(LogisticRegression(), control="none").fit(X, y, labels)
+        TLearner(LogisticRegression(), control="none").fit(X, y, labels)
 
 
 def test_invalid_training_data(sample):
     X, y, treatment = sample
-    model = MultiTreatmentTLearner(LogisticRegression(), control="none")
+    model = TLearner(LogisticRegression(), control="none")
     with pytest.raises(ValueError, match="0 and 1"):
         model.fit(X, y + 1, treatment)
     with pytest.raises(ValueError, match="Group"):
@@ -227,7 +264,7 @@ def test_invalid_training_data(sample):
 
 def test_s_learner_requires_encoded_features_and_valid_method(sample):
     X, y, treatment = sample
-    model = MultiTreatmentSLearner(LogisticRegression(), control="none")
+    model = SLearner(LogisticRegression(), control="none")
     with pytest.raises(ValueError, match="numeric"):
         model.fit(X.astype(str), y, treatment)
     with pytest.raises(ValueError, match="finite"):

@@ -24,9 +24,11 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Check CI workflow guards
-        run: node --test .github/tests/*.test.cjs
+        run: node --test .github/tests/*.test.cjs docs/tests/*.test.cjs
       - name: Install package and test dependencies
         run: python -m pip install . -r test_requirements.txt
+      - name: Check archive publication guard
+        run: python -m pytest -p no:cacheprovider -c /dev/null docs/tests/test_maintenance_overlay.py
       - name: Run tests
         id: pytest
         run: python -m pytest
@@ -79,6 +81,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y pandoc
       - name: Install package and documentation dependencies
         run: python -m pip install . -r docs/requirements.txt
+      - name: Check archived HTML publication fixes
+        run: python -m unittest discover -s docs/tests -p test_maintenance_html.py
       - name: Build HTML with warnings as errors
         run: python -m sphinx -W -b html docs "$RUNNER_TEMP/docs"
       - name: Check tutorial links in HTML and notebook downloads
@@ -96,6 +100,12 @@ jobs:
           python -m sphinx -W -b singlehtml -d "$RUNNER_TEMP/docs-zh/.doctrees" docs "$RUNNER_TEMP/docs-zh-archive"
       - name: Check all Chinese pages, tutorials and downloads
         run: python docs/tests/check_zh_cn.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh" "$RUNNER_TEMP/gettext" --complete --archive "$RUNNER_TEMP/docs-zh-archive"
+      - name: Test the published documentation checker offline
+        run: python -m unittest discover -s docs/tests -p test_published_docs.py
+      - name: Check internal links in both languages
+        run: |
+          python -m unittest discover -s docs/tests -p test_internal_links.py
+          python docs/tests/check_internal_links.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh"
       - name: Check that unchanged documentation reuses the build cache
         shell: bash
         run: |

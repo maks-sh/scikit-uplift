@@ -7,20 +7,7 @@ import pandas as pd
 from sklearn.utils import Bunch, check_random_state
 from sklearn.utils.validation import check_consistent_length
 
-from ..utils._validation import _check_indices, _check_labels
-
-
-def _numeric(values, name, ndim):
-    array = np.asarray(values)
-    if array.ndim != ndim or not array.size:
-        raise ValueError(f"{name} must be a non-empty {ndim}D array.")
-    if np.ma.is_masked(values) or pd.api.types.infer_dtype(array.ravel(), skipna=False) not in (
-            'integer', 'floating', 'mixed-integer-float', 'boolean'):
-        raise ValueError(f"{name} must contain real numbers without missing values.")
-    array = array.astype(float, copy=False)
-    if not np.isfinite(array).all():
-        raise ValueError(f"{name} must contain finite values.")
-    return array
+from ..utils._validation import _check_indices, _check_labels, _numeric
 
 
 def _columns(values, labels, name):

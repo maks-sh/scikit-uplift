@@ -10,9 +10,10 @@ from urllib.parse import unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 
-HILLSTROM = "tutorials/multi-treatment-uplift"
-HILLSTROM_EN = "multi_treatment_hillstrom.ipynb"
-HILLSTROM_ZH = "multi_treatment_hillstrom_ZH.ipynb"
+HILLSTROM_NOTEBOOKS = {
+    "tutorials/multi-treatment-uplift": "multi_treatment_hillstrom",
+    "tutorials/r-learner-weights": "r_learner_hillstrom",
+}
 
 
 @lru_cache(maxsize=None)
@@ -38,14 +39,16 @@ def check_local_links(article, page, *, selector="a[href], img[src]", root=None)
             assert fragment in html_anchors(target), (page, url.geturl())
 
 
-def check_hillstrom_links(page, *, chinese=False, archive=False):
+def check_hillstrom_links(page, lesson, *, chinese=False, archive=False):
     """Check the language switch and return any extra download required by the build."""
     html = read_html(page)
     # In singlehtml the prolog follows the document anchor, before the section heading.
-    selector = f'[id="document-{HILLSTROM}"] + p' if archive else '[role="main"]'
+    selector = f'[id="document-{lesson}"] + p' if archive else '[role="main"]'
     intro = html.select_one(selector)
     assert intro, page
-    own, other = (HILLSTROM_ZH, HILLSTROM_EN) if chinese else (HILLSTROM_EN, HILLSTROM_ZH)
+    stem = HILLSTROM_NOTEBOOKS[lesson]
+    en, zh = f"{stem}.ipynb", f"{stem}_ZH.ipynb"
+    own, other = (zh, en) if chinese else (en, zh)
     revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH")
     if not revision:
         assert intro.select_one(f'a[download][href$="/{other}"]'), page
@@ -83,11 +86,41 @@ def check_shap_sidebar(site):
             assert link and link.get_text(strip=True) == label, (page, href)
 
 
+def check_dataset_examples(site):
+    """Each loader has its own description and a round trip to its worked example."""
+    titles = set()
+    descriptions = set()
+    for page in (site / "api/datasets").glob("fetch_*.html"):
+        html = read_html(page)
+        title = html.title.get_text(strip=True)
+        assert title not in titles, (page, title)
+        titles.add(title)
+        assert title.endswith(f" — {page.stem} — scikit-uplift"), (page, title)
+        description, = html.select('meta[name="description"]')
+        text = description["content"].strip()
+        assert text and text not in descriptions, page
+        descriptions.add(text)
+
+        example, = html.select('[role="main"] a[href^="../../tutorials/"]')
+        tutorial = (page.parent / urlsplit(example["href"]).path).resolve()
+        links = read_html(tutorial).select('[role="main"] a[href]')
+        assert any(urlsplit(a["href"]).path == f"../api/datasets/{page.name}" for a in links), tutorial
+    assert descriptions, "No dataset loaders found"
+
+
 def check_tutorials(site, revision, base_url):
     site = site.resolve()
     check_shap_sidebar(site)
+    check_dataset_examples(site)
     published_fragments = {
         "tutorials.html": ("id1", "id2", "id3", "uplift-modeling-metrics"),
+        "tutorials/criteo-uplift-data-analysis.html": (
+            "Explore-the-Criteo-advertising-data",
+            "Criteo-Uplift-Prediction-Dataset-in-Python",
+            "Load-the-data",
+            "What-changes-when-customers-are-grouped-by-ad-exposure?",
+            "Train-a-first-uplift-model",
+        ),
         "tutorials/criteo-uvet-data-analysis.html": (
             "EDA-of-the-Criteo-UVET-bidding-experiment",
             "Count-won-impressions-and-compare-arm-totals",
@@ -216,7 +249,8 @@ def check_archive(site):
     downloads = html.select('a[download][href$=".ipynb"]')
     sources = (notebooks.parent / "docs/tutorials").glob("*.nblink")
     expected = {Path(json.loads(source.read_text())["path"]).name for source in sources}
-    expected.update(check_hillstrom_links(page, archive=True))
+    for lesson in HILLSTROM_NOTEBOOKS:
+        expected.update(check_hillstrom_links(page, lesson, archive=True))
     check_downloads(site, page, downloads, expected)
 
 

@@ -5,7 +5,7 @@ import pandas as pd
 from sklearn.base import BaseEstimator, clone
 from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
-from ..utils._validation import _check_indices, _check_labels, _python_scalar
+from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar
 
 
 def _check_features(X):
@@ -79,18 +79,23 @@ def _fit_classifier(estimator, X, y):
     return clone(estimator).fit(X, y)
 
 
-def _positive_probability(estimator, X):
+def _positive_probability(estimator, X, *, design=None):
+    """Check probability rows against X even when the S-learner augments its features."""
     classes = np.asarray(estimator.classes_)
     positive = np.flatnonzero(classes == 1)
     if classes.shape != (2,) or positive.size != 1:
         raise ValueError("The fitted classifier must expose the positive class 1 in classes_.")
-    probabilities = np.asarray(estimator.predict_proba(X), dtype=float)
-    if probabilities.shape != (len(X), 2):
+    probabilities = estimator.predict_proba(X if design is None else design)
+    _check_indices(X, probabilities)
+    if np.shape(probabilities) != (len(X), 2):
         raise ValueError("predict_proba must return two columns and one row per sample.")
+    probabilities = _numeric(probabilities, "Outcome predictions", 2)
+    if np.any((probabilities < 0) | (probabilities > 1)):
+        raise ValueError("Outcome predictions must be probabilities in [0, 1].")
     return probabilities[:, positive[0]]
 
 
-class MultiTreatmentTLearner(BaseEstimator):
+class TLearner(BaseEstimator):
     """Estimate each treatment's uplift relative to a shared control.
 
     Fit one classifier per group, including the control. For each active group
@@ -99,7 +104,7 @@ class MultiTreatmentTLearner(BaseEstimator):
 
     Args:
         estimator (classifier): A cloneable classifier implementing ``predict_proba``.
-        control (number or str): Label of the control group in ``treatment``.
+        control (number or str): Control label in ``treatment``. Defaults to ``0``.
 
     Attributes:
         treatment_labels_ (ndarray): Sorted labels of the non-control groups in
@@ -114,14 +119,14 @@ class MultiTreatmentTLearner(BaseEstimator):
     Example::
 
         from sklearn.linear_model import LogisticRegression
-        from sklift.models import MultiTreatmentTLearner
+        from sklift.models import TLearner
 
-        model = MultiTreatmentTLearner(LogisticRegression(), control="No E-Mail")
+        model = TLearner(LogisticRegression(), control="No E-Mail")
         model.fit(X_train, y_train, treatment_train)
         effects = model.predict(X_test)
     """
 
-    def __init__(self, estimator, *, control):
+    def __init__(self, estimator, *, control=0):
         self.estimator = estimator
         self.control = control
 
@@ -162,8 +167,9 @@ class MultiTreatmentTLearner(BaseEstimator):
             X (ndarray or DataFrame): Features in the same order as during fit.
 
         Returns:
-            ndarray: Effects of shape (n_samples, n_treatments), ordered by
-            ``treatment_labels_``. One active group yields a single-column matrix.
+            ndarray: Effects of shape (n_samples, n_active_treatments) in
+            ``treatment_labels_`` order. With one active treatment the shape is
+            (n_samples, 1). Use ``model.predict(X)[:, 0]`` for a 1D array.
         """
         levels = self.predict_outcomes(X)
         return levels[:, 1:] - levels[:, :1]
@@ -212,8 +218,8 @@ def _design_matrix(X, indicators, method):
     return design
 
 
-class MultiTreatmentSLearner(BaseEstimator):
-    """Estimate uplift for multiple treatments with one shared classifier.
+class SLearner(BaseEstimator):
+    """Estimate uplift for one or more treatments with a shared classifier.
 
     Represent each active treatment by a separate indicator. The control has
     all indicators set to zero. With interactions, the classifier can learn
@@ -223,7 +229,7 @@ class MultiTreatmentSLearner(BaseEstimator):
     Args:
         estimator (classifier): A cloneable classifier implementing
             ``predict_proba``. It receives a dense numeric array.
-        control (number or str): Label of the control group in ``treatment``.
+        control (number or str): Control label in ``treatment``. Defaults to ``0``.
         method (str): ``'dummy'`` (default) appends one indicator per active
             treatment. ``'treatment_interaction'`` inserts the products of
             each indicator and the original features before the indicators.
@@ -244,14 +250,14 @@ class MultiTreatmentSLearner(BaseEstimator):
     Example::
 
         from sklearn.linear_model import LogisticRegression
-        from sklift.models import MultiTreatmentSLearner
+        from sklift.models import SLearner
 
-        model = MultiTreatmentSLearner(LogisticRegression(), control="No E-Mail")
+        model = SLearner(LogisticRegression(), control="No E-Mail")
         model.fit(X_train, y_train, treatment_train)
         effects = model.predict(X_test)
     """
 
-    def __init__(self, estimator, *, control, method='dummy'):
+    def __init__(self, estimator, *, control=0, method='dummy'):
         self.estimator = estimator
         self.control = control
         self.method = method
@@ -291,8 +297,9 @@ class MultiTreatmentSLearner(BaseEstimator):
             X (ndarray or DataFrame): Numeric features in the training order.
 
         Returns:
-            ndarray: Effects of shape (n_samples, n_treatments), ordered by
-            ``treatment_labels_``. A single treatment retains its column dimension.
+            ndarray: Effects of shape (n_samples, n_active_treatments) in
+            ``treatment_labels_`` order. With one active treatment the shape is
+            (n_samples, 1). Use ``model.predict(X)[:, 0]`` for a 1D array.
         """
         levels = self.predict_outcomes(X)
         return levels[:, 1:] - levels[:, :1]
@@ -313,7 +320,7 @@ class MultiTreatmentSLearner(BaseEstimator):
 
         def probability():
             design = _design_matrix(features, indicators, self.method_)
-            return _positive_probability(self.estimator_, design)
+            return _positive_probability(self.estimator_, X, design=design)
 
         levels = np.empty((len(X), len(self.outcome_labels_)))
         levels[:, 0] = probability()

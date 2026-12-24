@@ -4,7 +4,16 @@
 `sklift.datasets <./>`_.fetch_megafon
 ***************************************
 
+.. title:: MegaFon Uplift Dataset in Python — fetch_megafon
+
+.. meta::
+   :description: Load the synthetic MegaFon Uplift Competition dataset in Python. Compare purchases in the treatment and control groups and explore customer features.
+
 .. autofunction:: sklift.datasets.datasets.fetch_megafon
+
+.. rubric:: Worked example
+
+:doc:`Compare purchase rates across groups in the simulated MegaFon campaign </tutorials/megafon-uplift-data-analysis>`.
 
 .. include:: ../../../sklift/datasets/descr/megafon.rst
 
