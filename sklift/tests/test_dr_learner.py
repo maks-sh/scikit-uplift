@@ -14,7 +14,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeRegressor
 
 from sklift.metrics import make_policy_scorer
-from sklift.models import MultiTreatmentDRLearner
+from sklift.models import DRLearner
 
 
 @pytest.fixture
@@ -28,10 +28,60 @@ def sample():
 
 def learner(**kwargs):
     # A fully grown tree on distinct IDs reproduces the regression targets.
-    return MultiTreatmentDRLearner(
+    return DRLearner(
         DummyClassifier(strategy="prior"), DecisionTreeRegressor(random_state=0),
         control="C", random_state=12, **kwargs,
     )
+
+
+def test_numeric_control_default_and_binary_shape(sample):
+    X, y, groups = sample
+    treatment = (groups == "A").astype(int)
+    model = DRLearner(DummyClassifier(strategy="prior"), LinearRegression(), random_state=3)
+    model.fit(X, y, treatment, propensity={0: .5, 1: .5})
+    assert clone(model).get_params()["control"] == model.control_ == 0
+    assert model.treatment_labels_.tolist() == [1]
+    assert model.predict(X[:1]).shape == (1, 1)
+    with pytest.raises(ValueError, match="control"):
+        model.fit(X, y, treatment.astype(str), propensity={"0": .5, "1": .5})
+
+
+@pytest.mark.parametrize("role", ["outcome", "effect", "propensity"])
+@pytest.mark.parametrize("problem", ["index", "nan", "width", "length"])
+def test_prediction_validation(sample, role, problem):
+    X, y, groups = sample
+    frame = pd.DataFrame(X, index=10 + 7 * X[:, 0])
+
+    def invalid(values, index):
+        if problem == "index":
+            return pd.DataFrame(values, index=index).iloc[::-1]
+        if problem == "nan":
+            values[:, 0] = np.nan
+            return values
+        if problem == "width":
+            return np.column_stack((values, values[:, 0]))
+        return values[:-1]
+
+    class InvalidClassifier(DummyClassifier):
+        def predict_proba(self, X):
+            return invalid(super().predict_proba(X), X.index)
+
+    class InvalidRegressor(DummyRegressor):
+        def predict(self, X):
+            return invalid(np.ones((len(X), 1)), X.index)
+
+    estimator = InvalidRegressor() if role == "effect" else InvalidClassifier(strategy="prior")
+    model = learner().set_params(**{role + "_estimator": estimator})
+    p = None if role == "propensity" else dict.fromkeys("ABC", 1/3)
+    shape_error = {"outcome": "two columns", "effect": "one value", "propensity": "one propensity"}
+    error = {"index": "indices", "nan": "finite"}.get(problem, shape_error[role])
+    if role == "effect":
+        model.fit(frame, y, groups, propensity=p)
+        with pytest.raises(ValueError, match=error):
+            model.predict(frame)
+    else:
+        with pytest.raises(ValueError, match=error):
+            model.fit(frame, y, groups, propensity=p)
 
 
 def test_observed_action_correction_and_shared_control(sample):
@@ -47,6 +97,11 @@ def test_observed_action_correction_and_shared_control(sample):
     # Fold means (C, A, B) = (.2, .6, .4). For y=1 with C, C becomes 1.8.
     # With A, only A changes, to 2.2. With B, only B changes, to 2.8.
     np.testing.assert_allclose(model.predict(X[[10, 40, 0]]), [[-1.2, -1.4], [2., .2], [.4, 2.6]])
+    # Compute each contrast directly for all rows, including non-responders.
+    correction = (groups == "C") * (y - .2) / .5
+    expected = [.4 + (groups == "A") * (y - .6) / .25 - correction,
+                .2 + (groups == "B") * (y - .4) / .25 - correction]
+    np.testing.assert_allclose(model.predict(X), np.column_stack(expected), atol=1e-14)
     with pytest.raises(NotFittedError):
         clone(model).predict(X)
 
@@ -112,7 +167,7 @@ def test_segment_effects_and_binary_refit(known):
     X = np.repeat([[0.], [1.]], 30, axis=0)
     y = np.concatenate([np.arange(10) < k for k in [5, 8, 2, 5, 2, 8]]).astype(int)
     groups = np.tile(np.repeat([.5, .1, 1.5], 10), 2)
-    model = MultiTreatmentDRLearner(
+    model = DRLearner(
         DummyClassifier(strategy="prior"), LinearRegression(), control=.5,
         propensity_estimator=None if known else DummyClassifier(strategy="prior"), random_state=15,
     )
@@ -187,30 +242,14 @@ def test_estimators_must_support_their_roles(sample):
             *sample, propensity=dict.fromkeys("ABC", 1/3))
 
 
-def test_invalid_model_predictions(sample):
-    class InvalidOutcome(DummyClassifier):
+def test_outcome_probabilities_must_be_in_range(sample):
+    class InvalidClassifier(DummyClassifier):
         def predict_proba(self, X):
-            return np.full((len(X), 2), np.nan)
+            return np.tile([-.1, 1.1], (len(X), 1))
 
-    class TwoEffects(DummyRegressor):
-        def predict(self, X):
-            return np.zeros((len(X), 2))
-
-    p = dict.fromkeys("ABC", 1/3)
+    model = learner().set_params(outcome_estimator=InvalidClassifier())
     with pytest.raises(ValueError, match="Outcome predictions"):
-        learner().set_params(outcome_estimator=InvalidOutcome()).fit(*sample, propensity=p)
-    model = learner().set_params(effect_estimator=TwoEffects()).fit(*sample, propensity=p)
-    with pytest.raises(ValueError, match="one value per row"):
-        model.predict(sample[0])
-
-
-def test_incomplete_propensity_predictions(sample):
-    class MissingColumn(DummyClassifier):
-        def predict_proba(self, X):
-            return super().predict_proba(X)[:, :-1]
-
-    with pytest.raises(ValueError, match="propensity"):
-        learner(propensity_estimator=MissingColumn()).fit(*sample)
+        model.fit(*sample, propensity=dict.fromkeys("ABC", 1/3))
 
 
 def test_policy_scorer_and_grid_search_on_outer_folds():

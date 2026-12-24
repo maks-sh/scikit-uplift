@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="286" viewBox="0 0 460 286"
+     lang="zh-CN" role="img" aria-labelledby="title desc"
+     font-family="'Times New Roman', 'Liberation Serif', 'Songti SC', 'Noto Serif CJK SC', serif"
+     font-size="21" text-anchor="middle" fill="#181818">
+  <title id="title">两组均值连线的斜率就是增量</title>
+  <desc id="desc">对照组的分组残差为 −⅓，结果残差均值为 −0.10。邮件 A 组的两个值分别为 ⅔ 和 0.20。经过这两点和原点的直线斜率为 0.30。</desc>
+  <rect width="460" height="286" fill="white"/>
+  <g fill="none" stroke="#586470" stroke-width="1.5">
+    <path d="M15 184H445m-9 -5 9 5 -9 5 M165 271V36m-5 9 5 -9 5 9"/>
+    <path d="M51 241H393V70" stroke-dasharray="6 5"/>
+  </g>
+  <text x="165" y="23">结果残差均值</text>
+  <text x="279" y="212">分组残差</text>
+  <text x="150" y="174">0</text>
+  <text x="222" y="265">+1</text>
+  <text x="426" y="132">+0.30</text>
+  <path d="M51 241L393 70" stroke="#347521" stroke-width="3.5"/>
+  <text x="266" y="117" transform="rotate(-26.565 266 117)" fill="#347521" font-weight="bold">增量 = 0.30</text>
+  <g fill="#3464bd">
+    <circle cx="51" cy="241" r="7"/>
+    <text x="80" y="273">C (−⅓, −0.10)</text>
+  </g>
+  <g fill="#965d00">
+    <circle cx="393" cy="70" r="7"/>
+    <text x="382" y="50">A (⅔, 0.20)</text>
+  </g>
+</svg>

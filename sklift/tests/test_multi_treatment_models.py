@@ -101,6 +101,34 @@ def sample():
     return X, y, np.repeat(["B", "none", "A"], 4)
 
 
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_probability_rows_follow_original_feature_index(sample, learner):
+    X, y, treatment = sample
+    frame = pd.DataFrame(X, index=101 + 3 * np.arange(len(X)))
+
+    class IndexedClassifier(LogisticRegression):
+        def predict_proba(self, X):
+            return pd.DataFrame(super().predict_proba(X), index=frame.index).iloc[::-1]
+
+    model = learner(IndexedClassifier(), control="none").fit(frame, y, treatment)
+    with pytest.raises(ValueError, match="indices"):
+        model.predict_outcomes(frame)
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_regression_rows_follow_original_feature_index(sample, learner):
+    X, y, treatment = sample
+    frame = pd.DataFrame(X, index=101 + 3 * np.arange(len(X)))
+
+    class IndexedRegressor(Ridge):
+        def predict(self, X):
+            return pd.Series(super().predict(X), index=frame.index).iloc[::-1]
+
+    model = learner(IndexedRegressor(), control="none").fit(frame, y, treatment)
+    with pytest.raises(ValueError, match="indices"):
+        model.predict_outcomes(frame)
+
+
 def test_positive_outcome_in_first_probability_column(sample):
     class ReversedClassifier(BaseEstimator):
         def fit(self, X, y):
