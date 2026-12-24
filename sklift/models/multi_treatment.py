@@ -164,18 +164,20 @@ def _positive_probability(estimator, X):
 class TLearner(BaseEstimator):
     """Estimate each treatment's uplift relative to a shared control.
 
-    Fit one classifier per group, including the control. For each active group
-    subtract the control probability of a positive outcome from that group's
-    probability. Include only features observed before treatment assignment.
+    Fit one model per group, including control. Subtract the control prediction
+    from each active group's prediction. Use only pre-treatment features.
 
     Args:
-        estimator (classifier): A cloneable classifier implementing ``predict_proba``.
+        estimator (estimator or dict): A cloneable estimator for all groups or
+            a dictionary with one estimator per observed label, including control.
+            Use either classifiers with ``predict_proba`` or regressors with
+            ``predict`` throughout. Each group gets its own clone.
         control (number or str): Control label in ``treatment``. Defaults to ``0``.
 
     Attributes:
         treatment_labels_ (ndarray): Sorted labels of the non-control groups in
             the order of the columns returned by ``predict``.
-        estimators_ (dict): Fitted classifiers keyed by group label, including control.
+        estimators_ (dict): Fitted models keyed by group label, including control.
         outcome_labels_ (ndarray): Control followed by active labels in
             the order returned by ``predict_outcomes``.
         control_ (number or str): Control label used during fit.
@@ -196,31 +198,61 @@ class TLearner(BaseEstimator):
         self.estimator = estimator
         self.control = control
 
-    def fit(self, X, y, treatment):
-        """Fit one clone of the base classifier per observed group.
+    def fit(self, X, y, treatment, *, sample_weight=None, fit_params_by_arm=None):
+        """Fit an independent outcome model for each observed group.
 
         Args:
             X (ndarray or DataFrame): Training features of shape (n_samples, n_features).
-            y (array-like): Binary outcomes, with both 0 and 1 in each group.
+            y (array-like): Finite numeric outcomes for regression. Classification
+                requires both 0 and 1 with positive weight in each group.
             treatment (array-like): One assignment label per sample, either all
                 strings or all numbers. Pandas inputs must share the same index.
+            sample_weight (array-like, optional): One finite, non-negative weight
+                per training row, with positive total weight in each group.
+                Each model receives only the weights for its own rows.
+            fit_params_by_arm (dict, optional): Map any subset of observed labels
+                to keyword arguments passed unchanged to that group's estimator.
+                Supply row weights separately via ``sample_weight``.
 
         Returns:
             object: self.
 
         Raises:
-            ValueError: If the inputs are misaligned, the control is missing,
-                or the labels do not meet the requirements above.
-            TypeError: If the estimator does not implement ``predict_proba``.
+            ValueError: If the inputs are misaligned, group labels are invalid,
+                or the estimators mix classification and regression.
+            TypeError: If an estimator or fit options do not meet the contract.
         """
-        y, treatment, labels, control = _check_training_data(X, y, treatment, self.control)
+        by_arm = isinstance(self.estimator, dict)
+        templates = self.estimator.values() if by_arm else [self.estimator]
+        modes = {_uses_regression(estimator) for estimator in templates}
+        if len(modes) != 1:
+            raise ValueError("Provide either all classifiers or all regressors.")
+        regression = modes.pop()
+        weights = _check_sample_weight(sample_weight, X, y, treatment)
+        y, treatment, labels, control = _check_training_data(
+            X, y, treatment, self.control, regression=regression)
+        groups = (control, *labels)
+        if by_arm and set(self.estimator) != set(groups):
+            raise ValueError("estimator must cover exactly the observed labels, including control.")
+        options = {} if fit_params_by_arm is None else fit_params_by_arm
+        if not isinstance(options, dict) or not all(isinstance(v, dict) for v in options.values()):
+            raise TypeError("fit_params_by_arm must map labels to dictionaries.")
+        if set(options).difference(groups):
+            raise ValueError("fit_params_by_arm contains an unknown treatment label.")
+
         estimators = {}
-        for group in (control, *labels):
+        for group in groups:
             mask = treatment == np.asarray(_python_scalar(group), dtype=object)
             outcomes = y[mask]
-            if np.unique(outcomes).size != 2:
-                raise ValueError(f"Group {group!r} must contain both 0 and 1 in y.")
-            estimators[group] = _fit_classifier(self.estimator, X[mask], outcomes)
+            group_weights = None if weights is None else weights[mask]
+            observed = outcomes if weights is None else outcomes[group_weights > 0]
+            if not observed.size:
+                raise ValueError(f"Group {group!r} needs positive total sample_weight.")
+            if not regression and np.unique(observed).size != 2:
+                raise ValueError(f"Group {group!r} needs both 0 and 1 with positive sample_weight.")
+            template = self.estimator[group] if by_arm else self.estimator
+            estimators[group] = _fit_outcome(
+                template, X[mask], outcomes, group_weights, options.get(group))
 
         self.estimators_ = estimators
         _set_fit_attributes(self, X, control, labels)
@@ -241,7 +273,7 @@ class TLearner(BaseEstimator):
         return levels[:, 1:] - levels[:, :1]
 
     def predict_outcomes(self, X):
-        """Predict the probability of outcome 1 under each action.
+        """Predict the probability of class 1 or the numeric outcome under each action.
 
         Args:
             X (ndarray or DataFrame): Features in training order.
@@ -252,7 +284,7 @@ class TLearner(BaseEstimator):
         """
         _check_prediction_data(self, X)
         return np.column_stack([
-            _positive_probability(self.estimators_[group], X)
+            _predict_outcome(self.estimators_[group], X)
             for group in self.outcome_labels_
         ])
 

@@ -95,6 +95,8 @@ class MultiTreatmentDRLearner(BaseEstimator):
             raise ValueError("Supply exactly one of propensity and propensity_estimator.")
         if not isinstance(self.cv, (int, np.integer)) or self.cv < 2:
             raise ValueError("cv must be an integer of at least 2.")
+        if not callable(getattr(self.outcome_estimator, 'predict_proba', None)):
+            raise TypeError("outcome_estimator must implement predict_proba.")
         if (not is_regressor(self.effect_estimator)
                 or not callable(getattr(self.effect_estimator, 'predict', None))):
             raise TypeError("effect_estimator must be a regressor with predict.")
