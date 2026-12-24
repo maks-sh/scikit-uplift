@@ -62,7 +62,7 @@ def _predict_outcome(classifier, X):
 def _predict_effect(regressor, X):
     values = regressor.predict(X)
     _check_indices(X, values)
-    values = np.asarray(values, dtype=float)
-    if values.shape not in ((len(X),), (len(X), 1)) or not np.isfinite(values).all():
+    shape = np.shape(values)
+    if shape not in ((len(X),), (len(X), 1)):
         raise ValueError("Each effect regressor must predict one finite value per row.")
-    return values.ravel()
+    return _numeric(values, "Effect predictions", len(shape)).ravel()

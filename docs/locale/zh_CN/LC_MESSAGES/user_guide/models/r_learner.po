@@ -118,13 +118,17 @@ msgid "With scikit-learn's default settings, ``RLearner`` sends the weights to t
 msgstr "在 scikit-learn 的默认设置下，``RLearner`` 会把权重传给增量模型流水线的最后一步。启用元数据路由后（需要 scikit-learn 1.4 或更高版本），请让回归模型请求权重，并让标准化步骤忽略权重。"
 
 #: user_guide/models/r_learner.rst:148
+msgid "With routing enabled, use a direct regressor or a pipeline ending in one. A meta-estimator can send weights only to its scoring step. ``RLearner`` rejects a final estimator that routes metadata to other estimators because it cannot verify that the training step receives the weights."
+msgstr "启用元数据路由时，请使用直接拟合数据的回归模型，或者以这种回归模型为最后一步的流水线。元估计器有可能只在评分时传递权重。如果最后一步的估计器还会把元数据转发给其他估计器，``RLearner`` 就无法确认训练时是否用到了权重，因此会拒绝这种配置。"
+
+#: user_guide/models/r_learner.rst:153
 msgid "The learner computes these weights from the assignment residuals. For new customers, the fitted regressors need only the features. The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how the weights change when we pool two emails into a single treatment. It also compares the R-, T- and DR-learners with a fixed email on a randomized holdout. For doubly robust :doc:`policy evaluation <../metrics/policy>`, it uses separate visit probabilities from the T-learner."
 msgstr "模型根据分组残差计算这些权重。为新顾客预测时，拟合好的回归模型只需要顾客特征。:doc:`Hillstrom 教程 </tutorials/r-learner-weights>` 展示了把两种邮件合并为一种干预后，权重会怎样变化。教程还在随机分组的测试集上比较了 R-learner、T-learner、DR-learner 和固定邮件策略。使用双重稳健估计法 :doc:`评估策略 <../metrics/policy>` 时，教程另外使用了 T-learner 预测的访问概率。"
 
-#: user_guide/models/r_learner.rst:157
+#: user_guide/models/r_learner.rst:162
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/r_learner.rst:159
+#: user_guide/models/r_learner.rst:164
 msgid "Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://arxiv.org/abs/1712.04912>`_. We apply the binary R-loss in equation (4) separately to each treatment and control. See also the discussion of the binarized R-learner in Appendix C of `Acharki et al. (2023) <https://proceedings.mlr.press/v202/acharki23a.html>`_."
 msgstr "Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://arxiv.org/abs/1712.04912>`_。我们将每种干预分别与对照组配对，对每一对应用公式（4）中的二元 R 损失。另见 `Acharki 等人（2023） <https://proceedings.mlr.press/v202/acharki23a.html>`_ 在附录 C 中对二元化 R-learner 的讨论。"

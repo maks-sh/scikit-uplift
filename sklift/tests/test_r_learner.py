@@ -272,15 +272,17 @@ def test_indexed_predictions_must_follow_the_input_rows(sample, role):
         model.fit(frame, y, groups, propensity=p).predict(frame)
 
 
-@pytest.mark.parametrize("value, columns", [(np.inf, 1), (0., 2)])
+@pytest.mark.parametrize("value, columns", [(0., 2), (np.inf, 1), (1j, 1), (np.ma.masked, 1)])
 def test_invalid_effect_predictions(sample, value, columns):
     class BadRegressor(DummyRegressor):
         def predict(self, X):
+            if value is np.ma.masked:
+                return np.ma.array(np.full(len(X), 1234.), mask=True)
             return np.full((len(X), columns), value)
 
     model = learner().set_params(effect_estimator=BadRegressor())
     model.fit(*sample, propensity=dict.fromkeys("ABC", 1/3))
-    with pytest.raises(ValueError, match="one finite value per row"):
+    with pytest.raises(ValueError, match="Effect predictions|one finite value per row"):
         model.predict(sample[0])
 
 
@@ -353,6 +355,20 @@ def test_transformer_alone_cannot_consume_r_loss_weights(sample, routing_enabled
     model = learner().set_params(effect_estimator=Pipeline([("inner", inner)]))
     with pytest.raises(TypeError, match="sample_weight"):
         model.fit(*sample, propensity={"A": .125, "B": .375, "C": .5})
+
+
+@pytest.mark.parametrize("in_pipeline", [False, True])
+def test_scoring_weights_cannot_replace_r_loss_weights(sample, routing_enabled, in_pipeline):
+    pytest.importorskip("sklearn", minversion="1.5")
+    from sklearn.linear_model import RANSACRegressor
+
+    reg = LinearRegression().set_fit_request(sample_weight=False).set_score_request(sample_weight=True)
+    effect = RANSACRegressor(estimator=reg, random_state=0)
+    if in_pipeline:
+        effect = Pipeline([("model", effect)])
+    model = learner().set_params(effect_estimator=effect)
+    with pytest.raises(TypeError, match="sample_weight"):
+        model.fit(*sample, propensity=dict.fromkeys("ABC", 1/3))
 
 
 def test_effect_pipeline_requires_weighted_regression(sample):

@@ -53,6 +53,14 @@ def _weight_parameter(estimator):
             path.append(name)
         estimator = final
 
+    if routing:
+        from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
+
+        # A meta-estimator can route sample_weight exclusively to score.
+        if isinstance(get_routing_for_object(estimator), MetadataRouter):
+            raise TypeError("Cannot verify sample_weight delivery through another metadata router. "
+                            "Use a direct regressor or a Pipeline ending in one.")
+
     if not has_fit_parameter(estimator, "sample_weight"):
         raise TypeError("The effect regressor's fit must accept sample_weight.")
     return "__".join([*path, "sample_weight"])
@@ -79,6 +87,8 @@ class RLearner(BaseEstimator):
             Pipeline, the weights go to its final regressor. With metadata
             routing enabled, set ``set_fit_request(sample_weight=True)`` on
             the regressor and configure any transformers that accept weights.
+            Use a final regressor that consumes the weights directly. Additional
+            metadata routers cannot guarantee delivery to the training step.
             Do not transform the weights.
         control (number or str): Control label in ``treatment``. Defaults to ``0``.
         propensity_estimator (classifier, optional): Binary classifier with

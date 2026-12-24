@@ -145,6 +145,11 @@ decline them on the scaler.
         model.fit(X_train, y_train, treatment_train,
                   propensity={"A": 0.25, "B": 0.25, "C": 0.50})
 
+With routing enabled, use a direct regressor or a pipeline ending in one.
+A meta-estimator can send weights only to its scoring step. ``RLearner``
+rejects a final estimator that routes metadata to other estimators because
+it cannot verify that the training step receives the weights.
+
 The learner computes these weights from the assignment residuals.
 For new customers, the fitted regressors need only the features.
 The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows
