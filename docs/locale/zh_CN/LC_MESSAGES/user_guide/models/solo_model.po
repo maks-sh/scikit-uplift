@@ -82,8 +82,8 @@ msgid ":doc:`SLearner </api/models/SLearner>` uses ``control=0`` by default. For
 msgstr ":doc:`SLearner </api/models/SLearner>` 默认使用 ``control=0``。如果对照组使用其他标签，请显式指定，例如 ``control=\"No E-Mail\"``。默认的 ``method=\"dummy\"`` 为每种干预添加一个标记。"
 
 #: user_guide/models/solo_model.rst
-msgid "For a binary outcome, ``predict_outcomes(X)`` returns the control probability first, followed by the treatment probabilities in ``treatment_labels_`` order. ``predict(X)`` returns one uplift column per active treatment in that same order. With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get a one-dimensional array like the one returned by ``SoloModel.predict(X)``."
-msgstr "对于二元结果，``predict_outcomes(X)`` 的第一列是对照组的响应概率，后面各列按 ``treatment_labels_`` 的顺序给出各干预组的响应概率。``predict(X)`` 按同一顺序返回每种干预的增量，每种干预占一列。如果只有一种干预和一个对照组，可用 ``model.predict(X)[:, 0]`` 取得与 ``SoloModel.predict(X)`` 返回值形状相同的一维数组。"
+msgid "With a classifier, ``predict_outcomes(X)`` returns the control probability first, followed by the treatment probabilities in ``treatment_labels_`` order. ``predict(X)`` returns one uplift column per active treatment in that same order. With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get a one-dimensional array like the one returned by ``SoloModel.predict(X)``."
+msgstr "使用分类器时，``predict_outcomes(X)`` 的第一列是对照组的响应概率，后面各列按 ``treatment_labels_`` 的顺序给出各干预组的响应概率。``predict(X)`` 按同一顺序返回每种干预的增量，每种干预占一列。如果只有一种干预和一个对照组，可用 ``model.predict(X)[:, 0]`` 取得与 ``SoloModel.predict(X)`` 返回值形状相同的一维数组。"
 
 #: user_guide/models/solo_model.rst
 msgid "With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment. Store the assignments in a pandas Series with the same index as the outcomes and use ``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`."
@@ -134,8 +134,12 @@ msgid "Use SHAP to see how much past spending and other features contribute to t
 msgstr "用 SHAP 查看历史消费金额等特征对 SoloModel 预测的增量各有多大贡献。"
 
 #: user_guide/models/solo_model.rst
-msgid "For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``. Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass through ``Pipeline`` and ``TransformedTargetRegressor``, including its default ``LinearRegression``. With routing on, supply a predictor that requests weights inside either wrapper. In this mode the learner rejects other routers, including ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router can send weights to ``score`` alone."
-msgstr "加权拟合时，最终预测器的 ``fit`` 必须显式声明 ``sample_weight`` 参数。仅接受 ``**kwargs`` 并不足够。关闭元数据路由时，权重可通过 ``Pipeline`` 和 ``TransformedTargetRegressor`` 传给预测器，包括后者默认使用的 ``LinearRegression``。启用路由时，请在这两种封装中使用主动请求权重的预测器。在此模式下，即使内部模型为 ``fit`` 请求了权重，学习器也会拒绝其他路由器（如 ``RANSACRegressor``），因为路由器可能只将权重传给 ``score``。"
+msgid "For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``. Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass through ``Pipeline`` and ``TransformedTargetRegressor``, including its default ``LinearRegression``. With routing on, supply a predictor that requests weights inside either wrapper. Routing weights through ``TransformedTargetRegressor`` requires scikit-learn 1.6 or later. In this mode the learner rejects other routers, including ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router can send weights to ``score`` alone."
+msgstr "加权拟合时，最终预测器的 ``fit`` 必须显式声明 ``sample_weight`` 参数。仅接受 ``**kwargs`` 并不足够。关闭元数据路由时，权重可通过 ``Pipeline`` 和 ``TransformedTargetRegressor`` 传给预测器，包括后者默认使用的 ``LinearRegression``。启用路由时，请在这两种封装中使用主动请求权重的预测器。通过 ``TransformedTargetRegressor`` 路由权重需要 scikit-learn 1.6 或更高版本。在此模式下，即使内部模型为 ``fit`` 请求了权重，学习器也会拒绝其他路由器（如 ``RANSACRegressor``），因为路由器可能只将权重传给 ``score``。"
+
+#: user_guide/models/solo_model.rst
+msgid "With metadata routing enabled, call ``model.set_fit_request(treatment=True, sample_weight=True)`` before passing the learner to cross-validation or parameter search. This lets the outer router pass both the assignments and the weights to the learner."
+msgstr "启用元数据路由时，将学习器传给交叉验证或参数搜索之前，请调用 ``model.set_fit_request(treatment=True, sample_weight=True)``。这样，外层路由器就能将干预分配和样本权重一并传给学习器。"
 
 #: user_guide/models/solo_model.rst
 msgid "Choose the estimator to match the outcome. A classifier predicts the probability of class 1. For spending, use a regressor such as ``SLearner(Ridge())``. The two predictions and their difference are then in units of money, even if the training sample contains only 0 and 1."

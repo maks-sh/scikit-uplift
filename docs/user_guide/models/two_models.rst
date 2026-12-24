@@ -125,9 +125,15 @@ For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``
 Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass
 through ``Pipeline`` and ``TransformedTargetRegressor``, including its default
 ``LinearRegression``. With routing on, supply a predictor that requests weights
-inside either wrapper. In this mode the learner rejects other routers, including
-``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router
-can send weights to ``score`` alone.
+inside either wrapper. Routing weights through ``TransformedTargetRegressor``
+requires scikit-learn 1.6 or later. In this mode the learner rejects other routers,
+including ``RANSACRegressor``, even if an inner model requests weights for ``fit``.
+A router can send weights to ``score`` alone.
+
+With metadata routing enabled, call
+``model.set_fit_request(treatment=True, sample_weight=True)`` before passing the learner
+to cross-validation or parameter search. This lets the outer router pass both the
+assignments and the weights to the learner.
 
 For classification, convert string outcomes to 0 and 1 before fitting, for example
 ``y.map({"no": 0, "yes": 1})`` for a pandas Series. With metadata routing enabled,

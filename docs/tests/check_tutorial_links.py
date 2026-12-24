@@ -10,9 +10,10 @@ from urllib.parse import unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 
-HILLSTROM = "tutorials/multi-treatment-uplift"
-HILLSTROM_EN = "multi_treatment_hillstrom.ipynb"
-HILLSTROM_ZH = "multi_treatment_hillstrom_ZH.ipynb"
+HILLSTROM_NOTEBOOKS = {
+    "tutorials/multi-treatment-uplift": "multi_treatment_hillstrom",
+    "tutorials/r-learner-weights": "r_learner_hillstrom",
+}
 
 
 @lru_cache(maxsize=None)
@@ -38,14 +39,16 @@ def check_local_links(article, page, *, selector="a[href], img[src]", root=None)
             assert fragment in html_anchors(target), (page, url.geturl())
 
 
-def check_hillstrom_links(page, *, chinese=False, archive=False):
+def check_hillstrom_links(page, lesson, *, chinese=False, archive=False):
     """Check the language switch and return any extra download required by the build."""
     html = read_html(page)
     # In singlehtml the prolog follows the document anchor, before the section heading.
-    selector = f'[id="document-{HILLSTROM}"] + p' if archive else '[role="main"]'
+    selector = f'[id="document-{lesson}"] + p' if archive else '[role="main"]'
     intro = html.select_one(selector)
     assert intro, page
-    own, other = (HILLSTROM_ZH, HILLSTROM_EN) if chinese else (HILLSTROM_EN, HILLSTROM_ZH)
+    stem = HILLSTROM_NOTEBOOKS[lesson]
+    en, zh = f"{stem}.ipynb", f"{stem}_ZH.ipynb"
+    own, other = (zh, en) if chinese else (en, zh)
     revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH")
     if not revision:
         assert intro.select_one(f'a[download][href$="/{other}"]'), page
@@ -246,7 +249,8 @@ def check_archive(site):
     downloads = html.select('a[download][href$=".ipynb"]')
     sources = (notebooks.parent / "docs/tutorials").glob("*.nblink")
     expected = {Path(json.loads(source.read_text())["path"]).name for source in sources}
-    expected.update(check_hillstrom_links(page, archive=True))
+    for lesson in HILLSTROM_NOTEBOOKS:
+        expected.update(check_hillstrom_links(page, lesson, archive=True))
     check_downloads(site, page, downloads, expected)
 
 
