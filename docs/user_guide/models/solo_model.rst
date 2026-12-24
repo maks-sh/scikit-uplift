@@ -97,6 +97,11 @@ Cross-validation splits the weights by row and passes these options unchanged.
 With metadata routing enabled, request ``sample_weight=True`` on the final estimator of a
 pipeline and configure any transformers that accept weights.
 
+For routed weights, use a predictor whose ``fit`` explicitly accepts ``sample_weight``.
+It must request the weights inside a ``Pipeline`` or ``TransformedTargetRegressor``.
+The learner rejects other routers, including ``RANSACRegressor``, even if an inner
+model requests weights for ``fit``. A router can send weights to ``score`` alone.
+
 When migrating from ``SoloModel``, encode both classes explicitly, for example
 ``y.map({"no": 0, "yes": 1})`` for a pandas Series. For weighted fits with metadata routing,
 put parameter search around the learner. A nested search may send weights only to a

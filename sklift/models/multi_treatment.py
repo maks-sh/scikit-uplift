@@ -121,19 +121,22 @@ def _weight_parameter(estimator):
     if not get_config().get('enable_metadata_routing'):
         return '__'.join([*path, 'sample_weight'])
 
-    if predictor is estimator and has_fit_parameter(estimator, 'sample_weight'):
-        return 'sample_weight'
-
     from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
 
-    request = get_routing_for_object(predictor)
-    # A router can report consumption by a transformer or a scorer alone.
-    if isinstance(request, MetadataRouter):
-        raise ValueError("Cannot verify sample_weight routing to the final predictor. "
-                         "Use a direct estimator, Pipeline or TransformedTargetRegressor. "
+    try:
+        request = get_routing_for_object(predictor)
+    except NotImplementedError:
+        request = None
+    # Even an explicit fit parameter can route weights only to a scorer.
+    if request is None or isinstance(request, MetadataRouter):
+        raise ValueError(f"Cannot verify sample_weight routing through {type(predictor).__name__}. "
+                         "Use a direct predictor, Pipeline or TransformedTargetRegressor. "
                          "Run parameter search around the learner.")
+    if predictor is estimator:
+        if not has_fit_parameter(predictor, 'sample_weight'):
+            raise TypeError("The predictor's fit method must explicitly accept sample_weight.")
     # An alias can send sample_weight to validation instead of training.
-    if predictor is not estimator and request.fit.requests.get('sample_weight') is not True:
+    elif request.fit.requests.get('sample_weight') is not True:
         raise ValueError("The final pipeline step must request sample_weight with "
                          "set_fit_request(sample_weight=True).")
     return 'sample_weight'

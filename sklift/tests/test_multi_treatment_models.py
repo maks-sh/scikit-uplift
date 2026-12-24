@@ -327,6 +327,45 @@ def test_nested_pipeline_weights(routing, learner):
 
 
 @pytest.mark.parametrize("learner", LEARNERS)
+def test_direct_weighted_fit_requires_an_explicit_parameter(learner):
+    pytest.importorskip("sklearn", minversion="1.4")
+
+    class IgnoresWeights(Ridge):
+        def fit(self, X, y, **kwargs):
+            return super().fit(X, y)
+
+    X = np.zeros((8, 1))
+    y = [0, 0, 2, 4] * 2
+    treatment = [0, 1] * 4
+    weights = [1, 3, 3, 1] * 2
+    with config_context(enable_metadata_routing=True):
+        with pytest.raises(TypeError, match="sample_weight"):
+            learner(IgnoresWeights()).fit(X, y, treatment, sample_weight=weights)
+        model = learner(DecisionTreeRegressor(random_state=0))
+        model.fit(X, y, treatment, sample_weight=weights)
+        np.testing.assert_allclose(model.predict_outcomes(X[:1]), [[1.5, 1.]])
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+@pytest.mark.parametrize("fit_weight", [False, True])
+def test_weighted_ransac_rejects_unverified_routing(learner, fit_weight):
+    pytest.importorskip("sklearn", minversion="1.5")
+    from sklearn.linear_model import RANSACRegressor
+
+    X = np.zeros((16, 1))
+    y = np.tile([0., 0., 2., 4.], 4)
+    treatment = np.tile([0, 1, 0, 1], 4)
+    weights = np.tile([1, 3, 3, 1], 4)
+    with config_context(enable_metadata_routing=True):
+        # RANSAC.fit accepts sample_weight even when only score receives it.
+        tree = DecisionTreeRegressor(random_state=0).set_fit_request(sample_weight=fit_weight)
+        tree.set_score_request(sample_weight=True)
+        reg = RANSACRegressor(tree, min_samples=4, residual_threshold=100, random_state=0)
+        with pytest.raises(ValueError, match="Cannot verify sample_weight"):
+            learner(reg).fit(X, y, treatment, sample_weight=weights)
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
 def test_validation_weight_alias_cannot_replace_training_weights(learner):
     pytest.importorskip("sklearn", minversion="1.7")
     from sklearn.ensemble import HistGradientBoostingRegressor
