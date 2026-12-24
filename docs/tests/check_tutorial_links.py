@@ -85,11 +85,14 @@ def check_shap_sidebar(site):
 
 def check_dataset_examples(site):
     """Each loader has its own description and a round trip to its worked example."""
+    titles = set()
     descriptions = set()
     for page in (site / "api/datasets").glob("fetch_*.html"):
         html = read_html(page)
         title = html.title.get_text(strip=True)
-        assert page.stem in title and title.endswith(" — scikit-uplift"), (page, title)
+        assert title not in titles, (page, title)
+        titles.add(title)
+        assert title.endswith(f" — {page.stem} — scikit-uplift"), (page, title)
         description, = html.select('meta[name="description"]')
         text = description["content"].strip()
         assert text and text not in descriptions, page
