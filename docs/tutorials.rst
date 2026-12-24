@@ -34,6 +34,7 @@ Basic
 
    tutorials/synthetic-uplift-classification
    tutorials/multi-treatment-uplift
+   tutorials/r-learner-weights
 
 Model interpretation
 --------------------
