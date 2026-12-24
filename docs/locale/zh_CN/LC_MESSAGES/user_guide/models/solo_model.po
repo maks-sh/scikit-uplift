@@ -134,8 +134,8 @@ msgid "Use SHAP to see how much past spending and other features contribute to t
 msgstr "用 SHAP 查看历史消费金额等特征对 SoloModel 预测的增量各有多大贡献。"
 
 #: user_guide/models/solo_model.rst
-msgid "For routed weights, use a predictor whose ``fit`` explicitly accepts ``sample_weight``. It must request the weights inside a ``Pipeline`` or ``TransformedTargetRegressor``. The learner rejects other routers, including ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router can send weights to ``score`` alone."
-msgstr "启用权重路由时，请使用在 ``fit`` 中显式接受 ``sample_weight`` 的预测器。在 ``Pipeline`` 或 ``TransformedTargetRegressor`` 中，预测器必须主动请求权重。即使内部模型为 ``fit`` 请求了权重，学习器也会拒绝其他路由器（如 ``RANSACRegressor``），因为路由器可能只将权重传给 ``score``。"
+msgid "For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``. Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass through ``Pipeline`` and ``TransformedTargetRegressor``, including its default ``LinearRegression``. With routing on, supply a predictor that requests weights inside either wrapper. In this mode the learner rejects other routers, including ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router can send weights to ``score`` alone."
+msgstr "加权拟合时，最终预测器的 ``fit`` 必须显式声明 ``sample_weight`` 参数。仅接受 ``**kwargs`` 并不足够。关闭元数据路由时，权重可通过 ``Pipeline`` 和 ``TransformedTargetRegressor`` 传给预测器，包括后者默认使用的 ``LinearRegression``。启用路由时，请在这两种封装中使用主动请求权重的预测器。在此模式下，即使内部模型为 ``fit`` 请求了权重，学习器也会拒绝其他路由器（如 ``RANSACRegressor``），因为路由器可能只将权重传给 ``score``。"
 
 #: user_guide/models/solo_model.rst
 msgid "Choose the estimator to match the outcome. A classifier predicts the probability of class 1. For spending, use a regressor such as ``SLearner(Ridge())``. The two predictions and their difference are then in units of money, even if the training sample contains only 0 and 1."
