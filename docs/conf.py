@@ -19,6 +19,7 @@ from sphinx import addnodes, util
 from sphinx.util.nodes import traverse_parent
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
 
 # Configuration file for the Sphinx documentation builder.
@@ -59,6 +60,7 @@ if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn':
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
+    "carousel",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinx.ext.mathjax",
@@ -109,6 +111,17 @@ notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or ""
 NOTEBOOK_SECTION_ALIASES = {
     "tutorials/compare-uplift-models-with-qini": {
         "Try-different-values-of-k": ("Uplift@k-for-ClassTransformation", "Uplift@k-for-TwoModels"),
+    },
+    "tutorials/criteo-uplift-data-analysis": {
+        "Criteo-uplift-modeling-with-LightGBM-and-a-Qini-curve": (
+            "Explore-the-Criteo-advertising-data",
+            "Criteo-Uplift-Prediction-Dataset-in-Python",
+        ),
+        "How-to-load-the-Criteo-dataset-in-Python": ("Load-the-data",),
+        "What-is-the-difference-between-treatment-and-exposure?": (
+            "What-changes-when-customers-are-grouped-by-ad-exposure?",
+        ),
+        "How-to-train-an-uplift-model-with-LightGBM": ("Train-a-first-uplift-model",),
     },
     "tutorials/criteo-uvet-data-analysis": {
         "Explore-the-Criteo-UVET-bidding-experiment": ("EDA-of-the-Criteo-UVET-bidding-experiment",),
@@ -303,6 +316,13 @@ def set_notebook_image_alt(app, doctree):
             image["alt"] = descriptions[filename]
 
 
+def set_campaign_diagrams(app, pagename, templatename, context, doctree):
+    if doctree is not None:
+        context['has_campaign_diagrams'] = any(
+            'campaign-flow' in node['classes'] for node in doctree.findall(nodes.container)
+        )
+
+
 def set_release_canonical(app, pagename, templatename, context, doctree):
     # Sphinx generates indexes without a doctree. Include them on stable,
     # but keep error and search pages tied to the version the reader opened.
@@ -386,6 +406,7 @@ CHINESE_PAGES = [
     'user_guide/metrics/policy',
     'user_guide/metrics/budget',
     'user_guide/metrics/validation',
+    'user_guide/policies/ab_test',
 ]
 
 # Keep the original docnames but expose only reviewed Chinese downloads.
@@ -593,6 +614,7 @@ def setup(app):
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("doctree-resolved", resolve_archive_links)
+    app.connect("html-page-context", set_campaign_diagrams)
     # Build hreflang links from the canonical page URL.
     app.connect("html-page-context", set_release_canonical, priority=400)
     app.connect("html-page-context", set_tutorial_language)
@@ -609,7 +631,7 @@ templates_path = ['_templates']
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'Readme.rst', 'AGENTS.md']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'Readme.rst', 'AGENTS.md', 'maintenance/**']
 
 
 # -- Options for HTML output -------------------------------------------------
@@ -633,6 +655,7 @@ html_css_files = [
 html_js_files = [
     'https://buttons.github.io/buttons.js',
     ('js/external-links.js', {'defer': 'defer'}),
+    ('js/version-menu.js', {'defer': 'defer'}),
 ]
 html_logo = "./_static/sklift-logo.png"
 

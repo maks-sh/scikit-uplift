@@ -93,6 +93,10 @@ class SoloModel(BaseEstimator):
 
         Return delta of predictions for each example.
 
+        Keep X, y and treatment in the same row order. If X is a
+        pandas DataFrame and treatment is a pandas Series, their row indexes
+        must match.
+
         Args:
             X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of
                 samples and n_features is the number of features.
@@ -102,6 +106,10 @@ class SoloModel(BaseEstimator):
 
         Returns:
             object: self
+
+        Raises:
+            ValueError: If a DataFrame X and a Series treatment have different row labels
+                or a different row order.
         """
 
         check_consistent_length(X, y, treatment)
@@ -110,6 +118,10 @@ class SoloModel(BaseEstimator):
 
         if len(treatment_values) != 2:
             raise ValueError("Expected only two unique values in treatment vector, got %s" % len(treatment_values))
+
+        # The treatment column is added to a DataFrame by index, not by position.
+        if isinstance(X, pd.DataFrame) and isinstance(treatment, pd.Series) and not X.index.equals(treatment.index):
+            raise ValueError("X and treatment must have the same pandas index in the same order.")
 
         X = _stringify_integer_columns(X)
         if self.method == 'dummy':

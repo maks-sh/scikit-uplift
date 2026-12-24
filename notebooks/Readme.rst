@@ -54,7 +54,7 @@ Exploratory data analysis
 
 Explore treatment assignment, outcomes and baseline models for the bundled datasets.
 
-* `Criteo advertising dataset <https://www.uplift-modeling.com/en/latest/tutorials/criteo-uplift-data-analysis.html>`__.
+* `Criteo uplift modeling with LightGBM and a Qini curve <https://www.uplift-modeling.com/en/latest/tutorials/criteo-uplift-data-analysis.html>`__.
 * `Hillstrom email campaign <https://www.uplift-modeling.com/en/latest/tutorials/hillstrom-email-data-analysis.html>`__.
 * `Lenta retail campaign <https://www.uplift-modeling.com/en/latest/tutorials/lenta-uplift-data-analysis.html>`__.
 * `MegaFon campaign <https://www.uplift-modeling.com/en/latest/tutorials/megafon-uplift-data-analysis.html>`__.

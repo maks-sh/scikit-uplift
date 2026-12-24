@@ -116,6 +116,10 @@ some of them back to the store.
   texts (80 − 79). For occasional buyers, the same calculation gives 10 extra
   buyers (20 − 10). The model chooses occasional buyers for the next 100 texts.
 
+Which choice brings the store more buyers? See how to
+:doc:`compare the two models in an A/B test <../policies/ab_test>`
+with 100 messages per model.
+
 When should we use uplift modeling?
 ===================================
 

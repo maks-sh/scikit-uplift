@@ -34,12 +34,12 @@ msgid "A shop randomly chooses which customers receive a coupon. The other custo
 msgstr "一家商店随机选出一部分顾客发放优惠券，其余顾客不发券。对于每位顾客，我们都想估计发券和不发券两种情况下的购买概率。"
 
 #: user_guide/models/classification.rst:25
-msgid "An **S-learner** (:ref:`SoloModel <SoloModel>`) trains one model on both groups. It uses a treatment flag to record who received a coupon. For the same customer, it makes one prediction with the flag set to 1 (coupon sent) and another with the flag set to 0 (no coupon sent)."
-msgstr "**S-learner** （:ref:`SoloModel <SoloModel>`）用两组顾客的数据训练同一个模型，用干预标记记录顾客是否收到优惠券。对同一位顾客，先把标记设为 1（发券）做一次预测，再设为 0（不发券）做一次预测。"
+msgid "An **S-learner** (:doc:`SLearner </api/models/SLearner>` or :ref:`SoloModel <SoloModel>`) trains one model on both groups. It uses a treatment flag to record who received a coupon. For the same customer, it makes one prediction with the flag set to 1 (coupon sent) and another with the flag set to 0 (no coupon sent)."
+msgstr "**S-learner** （:doc:`SLearner </api/models/SLearner>` 或 :ref:`SoloModel <SoloModel>`）用两组顾客的数据训练同一个模型，用干预标记记录顾客是否收到优惠券。对同一位顾客，先把标记设为 1（发券）做一次预测，再设为 0（不发券）做一次预测。"
 
 #: user_guide/models/classification.rst:29
-msgid "A **T-learner** (:ref:`TwoModels <TwoModels>` with ``method=\"vanilla\"``) trains two independent models. One learns from customers who received the coupon and the other learns from customers who did not. Both models predict the chance of a purchase for the same customer."
-msgstr "**T-learner** （:ref:`TwoModels <TwoModels>`，设置 ``method=\"vanilla\"``）训练两个相互独立的模型。一个用收到优惠券的顾客的数据训练，另一个用没收到优惠券的顾客的数据训练。再用这两个模型分别预测同一位顾客的购买概率。"
+msgid "A **T-learner** (:doc:`TLearner </api/models/TLearner>` or :ref:`TwoModels <TwoModels>` with ``method=\"vanilla\"``) trains two independent models. One learns from customers who received the coupon and the other learns from customers who did not. Both models predict the chance of a purchase for the same customer."
+msgstr "**T-learner** （:doc:`TLearner </api/models/TLearner>` 或 :ref:`TwoModels <TwoModels>`，设置 ``method=\"vanilla\"``）训练两个相互独立的模型。一个用收到优惠券的顾客的数据训练，另一个用没收到优惠券的顾客的数据训练。再用这两个模型分别预测同一位顾客的购买概率。"
 
 #: user_guide/models/classification.rst:34
 msgid "Both approaches subtract the predicted chance without a coupon from the predicted chance with one. For example, 20% with a coupon and 15% without one give an estimated uplift of 5 percentage points."

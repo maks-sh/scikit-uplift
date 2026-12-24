@@ -99,7 +99,20 @@ The control model is trained once and used in every comparison.
 A small group may have too few observations to train its own model reliably.
 
 .. hint::
-    In sklift this approach corresponds to the :doc:`MultiTreatmentTLearner </api/models/MultiTreatmentTLearner>` class.
+    :doc:`TLearner </api/models/TLearner>` uses ``control=0`` by default.
+    For a different control label, pass it explicitly, for example ``control="No E-Mail"``.
+    It fits a separate copy of the classifier for each group, including control.
+
+For groups A, B and control C, ``predict_outcomes(X)`` returns the probabilities
+in ``outcome_labels_`` order (C, A, B). The two columns of ``predict(X)``
+follow ``treatment_labels_`` (A, B) and give the differences A − C and B − C.
+With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get
+a one-dimensional array like the one returned by ``TwoModels.predict(X)``.
+
+With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment.
+Store the assignments in a pandas Series with the same index as the outcomes and use
+``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels
+for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`.
 
 References
 ==========
