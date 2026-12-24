@@ -246,17 +246,24 @@ def test_reject_invalid_predictions(sample, invalid):
         def predict_proba(self, X):
             return np.full((len(X), 2), invalid)
 
-    class TwoEffects(DummyRegressor):
-        def predict(self, X):
-            return np.zeros((len(X), 2))
-
     with pytest.raises(ValueError, match="Outcome predictions"):
         learner().set_params(outcome_estimator=BadOutcome()).fit(*sample)
-    with pytest.raises(ValueError, match="finite value per row"):
-        model = learner().set_params(effect_estimator=TwoEffects()).fit(*sample)
-        model.predict(sample[0], propensity=dict.fromkeys("ABC", 1/3))
     with pytest.raises(ValueError, match="positive"):
         model = learner(propensity_estimator=DummyClassifier(strategy="most_frequent")).fit(*sample)
+        model.predict(sample[0])
+
+
+@pytest.mark.parametrize("value, columns", [(0., 2), (np.inf, 1), (1j, 1), (np.ma.masked, 1)])
+def test_invalid_effect_predictions(sample, value, columns):
+    class BadRegressor(DummyRegressor):
+        def predict(self, X):
+            if value is np.ma.masked:
+                return np.ma.array(np.full(len(X), 1234.), mask=True)
+            return np.full((len(X), columns), value)
+
+    model = learner().set_params(effect_estimator=BadRegressor())
+    model.fit(*sample, propensity=dict.fromkeys("ABC", 1/3))
+    with pytest.raises(ValueError, match="Effect predictions|one finite value per row"):
         model.predict(sample[0])
 
 
