@@ -5,7 +5,9 @@ This is a copy of `Criteo AI Lab Uplift Prediction dataset <https://ailab.criteo
 Data description
 ################
 
-This dataset is constructed by assembling data resulting from several incrementality tests, a particular randomized trial procedure where a random part of the population is prevented from being targeted by advertising.
+Criteo randomly assigned customers to an advertising campaign or a control group.
+The advertiser could bid only for customers assigned to the campaign. Whether
+a customer saw an ad also depended on the auction result.
 
 
 Fields
@@ -14,10 +16,10 @@ Fields
 Here is a detailed description of the fields (they are comma-separated in the file):
 
 * **f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11**: feature values (dense, float)
-* **treatment**: treatment group. Flag if a company participates in the RTB auction for a particular user (binary: 1 = treated, 0 = control)
-* **exposure**: treatment effect, whether the user has been effectively exposed. Flag if a company wins in the RTB auction for the user (binary)
-* **conversion**: whether a conversion occured for this user (binary, label)
-* **visit**: whether a visit occured for this user (binary, label)
+* **treatment**: random assignment (1 = eligible for bidding, 0 = control)
+* **exposure**: ad delivery (1 = the customer saw an ad, 0 = no ad)
+* **conversion**: whether a conversion occurred for this user (binary, label)
+* **visit**: whether a visit occurred for this user (binary, label)
 
 
 Key figures

@@ -83,11 +83,36 @@ def check_shap_sidebar(site):
             assert link and link.get_text(strip=True) == label, (page, href)
 
 
+def check_dataset_examples(site):
+    """Each loader has its own description and a round trip to its worked example."""
+    descriptions = set()
+    for page in (site / "api/datasets").glob("fetch_*.html"):
+        html = read_html(page)
+        assert page.stem in html.title.get_text(), page
+        description, = html.select('meta[name="description"]')
+        text = description["content"].strip()
+        assert text and text not in descriptions, page
+        descriptions.add(text)
+
+        example, = html.select('[role="main"] a[href^="../../tutorials/"]')
+        tutorial = (page.parent / urlsplit(example["href"]).path).resolve()
+        links = read_html(tutorial).select('[role="main"] a[href]')
+        assert any(urlsplit(a["href"]).path == f"../api/datasets/{page.name}" for a in links), tutorial
+    assert descriptions, "No dataset loaders found"
+
+
 def check_tutorials(site, revision, base_url):
     site = site.resolve()
     check_shap_sidebar(site)
+    check_dataset_examples(site)
     published_fragments = {
         "tutorials.html": ("id1", "id2", "id3", "uplift-modeling-metrics"),
+        "tutorials/criteo-uplift-data-analysis.html": (
+            "Explore-the-Criteo-advertising-data",
+            "Load-the-data",
+            "What-changes-when-customers-are-grouped-by-ad-exposure?",
+            "Train-a-first-uplift-model",
+        ),
         "tutorials/criteo-uvet-data-analysis.html": (
             "EDA-of-the-Criteo-UVET-bidding-experiment",
             "Count-won-impressions-and-compare-arm-totals",

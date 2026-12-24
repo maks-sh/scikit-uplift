@@ -1,6 +1,6 @@
 {
   "criteo-uvet-data-analysis": "Compare auction value and spend for five fixed bid multipliers, then test whether varying bids across two groups stays within the reference budget.",
-  "criteo-uplift-data-analysis": "Compare visits and conversions by bid eligibility and ad delivery in the Criteo benchmark, then evaluate a two-model ranking on held-out customers.",
+  "criteo-uplift-data-analysis": "Load the Criteo Uplift Prediction Dataset in Python, compare treatment and exposure, then evaluate two LightGBM models with a Qini curve.",
   "gym-incentives-data-analysis": "Track gym attendance before, during and after team incentives. Compare prior attendance and count how many previously inactive participants returned.",
   "hillstrom-email-data-analysis": "Compare the two randomized Hillstrom email offers with no email and see how two-week visit rates vary with customers’ prior merchandise purchases.",
   "lazada-vouchers-data-analysis": "Find which customers received Lazada vouchers in production, then use the randomized test to compare response on both sides of the targeting cutoff.",
