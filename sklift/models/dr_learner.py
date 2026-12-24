@@ -8,7 +8,7 @@ from sklearn.model_selection import StratifiedKFold
 from ..metrics.policy import _assignment_probabilities
 from ..utils._validation import _check_indices, _python_scalar
 from .multi_treatment import (
-    MultiTreatmentTLearner, _check_prediction_data, _check_training_data,
+    TLearner, _check_prediction_data, _check_training_data,
     _fit_classifier, _set_feature_info,
 )
 
@@ -113,7 +113,7 @@ class MultiTreatmentDRLearner(BaseEstimator):
         targets = np.empty((len(y), len(labels)))
         for train, valid in folds.split(X, strata):
             X_train, X_valid = _rows(X, train), _rows(X, valid)
-            model = MultiTreatmentTLearner(self.outcome_estimator, control=0)
+            model = TLearner(self.outcome_estimator, control=0)
             model.fit(X_train, y[train], codes[train])
             scores = model.predict_outcomes(X_valid)
             if not np.isfinite(scores).all() or np.any((scores < 0) | (scores > 1)):

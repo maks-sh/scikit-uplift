@@ -65,15 +65,22 @@ Subtract the same control prediction from each treatment prediction.
     :alt: One model uses flags (0, 0) for control, (1, 0) for A and (0, 1) for B. Both uplift estimates use the same control prediction.
 
 .. hint::
-    In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
-    class and the **dummy** method, which is used by default.
+    :doc:`SLearner </api/models/SLearner>` uses ``control=0`` by default.
+    For a different control label, pass it explicitly, for example ``control="No E-Mail"``.
+    ``method="dummy"`` (the default) adds one flag per active treatment.
+
+For a binary outcome, ``predict_outcomes(X)`` returns the control probability first,
+followed by the treatment probabilities in ``treatment_labels_`` order.
+``predict(X)`` returns one uplift column per active treatment in that same order.
+With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get
+a one-dimensional array like the one returned by ``SoloModel.predict(X)``.
 
 As with a binary treatment, you can add interaction terms. Multiply each feature by each treatment
 flag and add the products as new features. A linear model can then learn a different coefficient
 for the same feature in each group.
 
 .. hint::
-    In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
+    In sklift this approach corresponds to the :doc:`SLearner </api/models/SLearner>`
     class and the **treatment_interaction** method.
 
 References
