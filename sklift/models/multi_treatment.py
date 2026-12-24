@@ -79,12 +79,13 @@ def _fit_classifier(estimator, X, y):
     return clone(estimator).fit(X, y)
 
 
-def _positive_probability(estimator, X):
+def _positive_probability(estimator, X, *, design=None):
+    """Check probability rows against X even when the S-learner augments its features."""
     classes = np.asarray(estimator.classes_)
     positive = np.flatnonzero(classes == 1)
     if classes.shape != (2,) or positive.size != 1:
         raise ValueError("The fitted classifier must expose the positive class 1 in classes_.")
-    probabilities = estimator.predict_proba(X)
+    probabilities = estimator.predict_proba(X if design is None else design)
     _check_indices(X, probabilities)
     if np.shape(probabilities) != (len(X), 2):
         raise ValueError("predict_proba must return two columns and one row per sample.")
@@ -317,7 +318,7 @@ class MultiTreatmentSLearner(BaseEstimator):
 
         def probability():
             design = _design_matrix(features, indicators, self.method_)
-            return _positive_probability(self.estimator_, design)
+            return _positive_probability(self.estimator_, X, design=design)
 
         levels = np.empty((len(X), len(self.outcome_labels_)))
         levels[:, 0] = probability()
