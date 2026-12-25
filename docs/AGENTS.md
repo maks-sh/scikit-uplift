@@ -18,6 +18,12 @@ terms when first needed. Skip sales claims, repeated introductions and empty ove
   Keep rows, assignments and outcomes aligned. Fit the entire pipeline inside each training fold.
   Choose the model and policy on validation data. Reserve test outcomes for final evaluation.
 
+When a diagram clarifies the steps, label the groups and show which rows feed each step.
+For a sequence, see the [carousel example](Readme.rst#step-by-step-examples). Check both
+languages on a narrow screen and make sure the steps remain readable without JavaScript.
+Recompute percentages from the original counts for the stated split. Check denominators,
+units and rounding against captions, alt text and translations.
+
 When organizing chapters, use this teaching order. Keep existing URLs and labels as you edit
 the relevant toctrees. Limit reordering to the requested work.
 
@@ -62,6 +68,9 @@ python docs/tests/check_tutorial_links.py "$html_dir" "$READTHEDOCS_GIT_COMMIT_H
 ```
 
 Open the affected HTML and follow the links a reader would use from the guide or tutorial catalog.
+Run changed Quick Start, guide and migration snippets in reader order in a fresh interpreter.
+Try the advertised input types and modes. For example, check where categorical features become
+numeric before a learner builds interactions. Compare outputs with the explanation and figures.
 
 For each changed notebook, compare the downloaded file with the blob at the build SHA
 (`git show "${READTHEDOCS_GIT_COMMIT_HASH}:notebooks/<filename>.ipynb"`). The tutorial checker
@@ -133,9 +142,8 @@ changed pages side by side for stale wording, English fallback and incorrect num
 Check titles, descriptions, figures and same-language canonical URLs in the HTML.
 
 In a fork, fetch the upstream release branch and tags and pass
-`--published upstream/docs-release` to `check_internal_links.py`. It protects source-backed
-page paths from the common ancestor with the published branch. Keep the old page when moving
-content.
+`--published upstream/docs-release`. The check protects source-backed page paths
+from the common ancestor with the published branch. Keep the old page when moving content.
 
 For tags older than or equal to the deployed release,
 the check lists links to `latest` and `stable` for [manual verification](../.github/guides/release.md#tag-the-verified-master-commit).

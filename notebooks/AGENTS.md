@@ -109,6 +109,10 @@ current published release even when an older version is already installed. Menti
 in the explanation when it matters. Constrain other dependencies only when a reproduced
 compatibility or reproducibility requirement justifies it.
 
+When changing setup, also try the updated setup cell in a disposable environment with an
+older release installed. Check the version imported by the kernel and run the first example
+that needs the new API. A successful pip command can leave an incompatible version in place.
+
 Before release, build a wheel from the candidate SHA. Create a new virtual environment
 with `python -m venv`, install ipykernel there, and select that environment's Python for
 the kernel. Confirm with `python -m pip show scikit-uplift` that the package is absent

@@ -29,9 +29,35 @@ and [legacy tests](tests/test_models.py).
   with `cross_validate`. Keep the same unique row labels on the outcome and treatment Series
   so the scorer selects the held-out fold's assignments. The [model selection notebook](../notebooks/uplift_model_selection_tutorial.ipynb)
   shows scoring and parameter search with `GridSearchCV`.
-- For plots, check the plotted values against the metric and exercise a caller-supplied axis
-  when the helper accepts one.
+- For plots, check values, axis labels and title statistics against the metric. Use unequal
+  group sizes to distinguish a weighted average from a pooled rate difference. Exercise a
+  caller-supplied axis when the helper accepts one.
 - For loaders, follow the [dataset guide](datasets/AGENTS.md).
+
+## Check for silent regressions
+
+Choose cases that exercise the affected path.
+
+- **Weights and scoring.** Test a nested pipeline with metadata routing off and on where
+  supported. In routed cross-validation, request treatment and weights at the learner and
+  weights at the final predictor. Use distinct weights per fold and verify the resulting
+  predictions. Catch weights consumed only by preprocessing or passed under a per-arm alias.
+  Score through the full pipeline so held-out rows receive the fitted transformations.
+- **Shared inputs.** Compare `StandardScaler(copy=False)` with the copying pipeline across arms.
+  Check predictions and confirm the caller's array or indexed DataFrame is unchanged after
+  fitting and prediction.
+- **Migration.** On the same binary split, match the legacy settings and compare each arm's
+  predictions and the sign of uplift. Compare the new learner's `predict(X)[:, 0]` with the
+  legacy vector. Check ranks and ties on non-contiguous slices too. Tiny differences can
+  change a ranking metric. Check first-fit warnings, refits and fresh clones separately.
+- **Labels and arithmetic.** Check exact row and treatment identity after pandas lookup,
+  including mixed numeric labels such as `2**53 + 1` and `float(2**53)`. Exercise the relevant
+  dtype boundary, such as unsigned outcomes in Qini ranking or overflow when subtracting
+  finite `float16` predictions.
+- **Ranking metrics.** For binary metrics, compare a score vector with the same scores in one
+  column and check that multiple columns are rejected. For a normalized curve, compare the
+  reference area with attainable rankings on a tiny imbalanced sample. Clipping the score
+  can hide a faulty denominator.
 
 ## Run the tests
 

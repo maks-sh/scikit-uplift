@@ -34,6 +34,7 @@ root unless the guide says otherwise.
 | Check documentation | [Build HTML](docs/AGENTS.md#check-the-built-site) and [check both languages](docs/AGENTS.md#check-internal-links-in-both-languages) |
 | Change packaging or CI | [CI checks](.github/AGENTS.md#which-check-to-use) and [wheel tests](.github/guides/verify-wheel.md) |
 | Open a PR into `dev` | [Contributing](.github/CONTRIBUTING.md#how-to-contribute) and [release notes](.github/CONTRIBUTING.md#writing-a-changelog-entry) |
+| Review or update a PR | [Dependencies, base branch and review checks](.github/AGENTS.md#review-a-pull-request) |
 | Review or publish a release | [Maintainer release guide](.github/guides/release.md) |
 
 Choose checks that exercise the change. Report what you ran, the results and any gaps.

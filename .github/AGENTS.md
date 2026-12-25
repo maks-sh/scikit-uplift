@@ -3,10 +3,23 @@
 Use the [contributor guide](CONTRIBUTING.md) for PRs into `dev`. The workflow YAML defines job conditions,
 Python versions and schedules.
 
+## Review a pull request
+
+- Keep independent PRs off each other's branches. For dependent PRs, name the prerequisite
+  and the merge order. Recheck the GitHub base after the parent lands. Later commits on a
+  squashed feature branch do not automatically reach `dev`.
+- After a successful fetch, compare the PR head with the intended base using the three-dot
+  diff. Check overlapping files for conflicts and unrelated commits. For dependent work,
+  verify that the prerequisite's behavior is present in `dev` before treating it as integrated.
+- Keep review fixes on the same branch. If a replacement is needed, link the two PRs and
+  explain which changes carry over. After a base or head change, recheck the diff, repeat
+  affected tests and match CI to the current revisions. Check which commit CodeRabbit
+  reviewed and flag skipped reviews. Verify suggestions against the code and project guides.
+
 ## Which check to use
 
 - [Package CI](workflows/ci-test.yml) runs pytest on the checkout, workflow tests and the
-  Sphinx/tutorial checks. For workflow changes run `node --test .github/tests/*.test.cjs`.
+  Sphinx/tutorial checks. For workflow changes run `node --test .github/tests/*.test.cjs docs/tests/*.test.cjs`.
   The [coverage comment](workflows/coverage-comment.yml) reports a snapshot of the tested PR
   revisions. Use the required checks on the current revision for merge readiness.
 - [Distribution checks](workflows/PyPi_upload.yml) build the wheel and sdist on PRs. The
@@ -22,6 +35,11 @@ Python versions and schedules.
   `pip check` and executes the full shipped suite outside the repository.
 
 ## Release sequence
+
+When preparing [release notes](CONTRIBUTING.md#writing-a-changelog-entry), group related PRs
+by the user-visible result. Trace follow-up fixes back to the original PR and credit the
+external contributor even when a maintainer made the final edit. Recheck the list against
+the final candidate so later merges are covered.
 
 Use the [maintainer release guide](guides/release.md) for the candidate wheel and HTML review,
 tagging the verified `master` commit, checking the published package,
