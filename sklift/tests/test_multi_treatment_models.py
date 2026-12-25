@@ -566,6 +566,24 @@ def test_t_ddr_classifier_matches_two_models(sample, method):
     assert model.n_features_in_ == 2
 
 
+@pytest.mark.parametrize("method", ["ddr_control", "ddr_treatment"])
+@pytest.mark.parametrize("dtype", [np.float16, np.float32])
+def test_t_ddr_widens_large_predictions_before_subtraction(method, dtype):
+    class NarrowRegressor(LinearRegression):
+        def fit(self, X, y):
+            assert X.dtype == dtype
+            self.value_ = y[0]
+            return self
+
+        def predict(self, X):
+            return np.full(len(X), self.value_, dtype=dtype)
+
+    X = np.ones((2, 1), dtype=dtype)
+    limit = float(np.finfo(dtype).max)
+    model = TLearner(NarrowRegressor(), method=method).fit(X, [-limit, limit], [0, 1])
+    np.testing.assert_array_equal(model.predict(X[:1]), [[2 * limit]])
+
+
 @pytest.mark.parametrize("method, first", [("ddr_control", 0), ("ddr_treatment", 1)])
 def test_t_ddr_design_and_fit_options(sample, method, first):
     class CaptureRidge(Ridge):
