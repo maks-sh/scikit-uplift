@@ -157,7 +157,9 @@ Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights 
 through ``Pipeline`` and ``TransformedTargetRegressor``, including its default
 ``LinearRegression``. With routing on, supply a predictor that requests weights
 inside either wrapper. Routing weights through ``TransformedTargetRegressor``
-requires scikit-learn 1.6 or later. In this mode the learner rejects other routers,
+requires scikit-learn 1.6 or later. A predictor can consume weights itself and route
+fit events to callbacks, as ``LogisticRegression`` does in scikit-learn 1.10.
+In this mode the learner rejects other routers,
 including ``RANSACRegressor``, even if an inner model requests weights for ``fit``.
 A router can send weights to ``score`` alone.
 

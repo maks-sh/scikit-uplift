@@ -408,6 +408,29 @@ def test_outcome_validation(sample, learner):
         model.set_params(estimator=LinearSVC()).fit(X, y, t)
 
 
+@pytest.mark.parametrize("learner", LEARNERS)
+def test_logistic_regression_consumes_weights_with_routing(learner):
+    pytest.importorskip("sklearn", minversion="1.4")
+    X = np.zeros((16, 1))
+    y = np.tile([0, 0, 1, 1], 4)
+    treatment = np.tile([0, 1, 0, 1], 4)
+    weights = np.tile([1, 3, 3, 1], 4)
+    rows = np.repeat(np.arange(len(X)), weights)
+
+    with config_context(enable_metadata_routing=True):
+        clf = LogisticRegression().set_fit_request(sample_weight=True)
+        scale = StandardScaler().set_fit_request(sample_weight=True)
+        pipe = Pipeline([("scale", scale), ("inner", Pipeline([("clf", clf)]))])
+        for estimator in (clf, pipe):
+            model = learner(estimator).fit(X, y, treatment, sample_weight=weights)
+            repeated = learner(estimator).fit(X[rows], y[rows], treatment[rows])
+            np.testing.assert_allclose(model.predict_outcomes(X[:1]), repeated.predict_outcomes(X[:1]))
+
+        clf.set_fit_request(sample_weight=False)
+        with pytest.raises(ValueError, match="final pipeline step"):
+            learner(pipe).fit(X, y, treatment, sample_weight=weights)
+
+
 @pytest.mark.parametrize("routing", [False, True])
 @pytest.mark.parametrize("learner", LEARNERS)
 def test_nested_pipeline_weights(routing, learner):
