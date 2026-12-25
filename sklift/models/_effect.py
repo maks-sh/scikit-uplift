@@ -6,6 +6,7 @@ from sklearn.base import is_regressor
 
 from ..metrics.policy import _assignment_probabilities, _numeric
 from ..utils._validation import _check_indices, _python_scalar
+from .multi_treatment import _copy_features
 
 
 def _encode_treatment(treatment, control, labels):
@@ -60,7 +61,7 @@ def _predict_outcome(classifier, X):
 
 
 def _predict_effect(regressor, X):
-    values = regressor.predict(X)
+    values = regressor.predict(_copy_features(X))
     _check_indices(X, values)
     shape = np.shape(values)
     if shape not in ((len(X),), (len(X), 1)):

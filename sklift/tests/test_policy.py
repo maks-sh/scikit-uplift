@@ -82,6 +82,20 @@ def test_row_specific_propensities_allow_an_unavailable_alternative():
     assert result.gain == pytest.approx(-2 / 3)
 
 
+def test_float32_propensity_roundoff():
+    # The row sums to 1 minus about 1.12e-7 when accumulated in double precision.
+    row = np.array([.76618403, .15484186, .0193194, .0596546], dtype=np.float32)
+    frame = pd.DataFrame([row, row], columns=list("ABCD"))
+    data = dict(y_true=[1, 0], treatment=["A", "B"], policy=["A", "A"], control="B")
+    for p in (frame, dict(zip(frame.columns, row))):
+        result = evaluate_policy(**data, propensity=p)
+        assert result.value == pytest.approx(.5 / float(row[0]), rel=1e-12)
+
+    for p in (frame.astype(float), frame.astype({"A": float}), frame * np.float32(.99999)):
+        with pytest.raises(ValueError, match="sum to one"):
+            evaluate_policy(**data, propensity=p)
+
+
 def test_always_choosing_control_has_zero_gain(holdout):
     holdout["policy"] = ["C"] * 6
     levels = pd.DataFrame({"C": [0, .2, .7, .1, .4, .1], "A": .3, "B": .6})

@@ -120,12 +120,12 @@ class RLearner(BaseEstimator):
         outcome_residual = np.empty(len(y))
         p = np.empty((len(y), 2)) if known is None else known
         for train, valid in folds.split(X, strata):
-            X_train, X_valid = _rows(X, train), _rows(X, valid)
-            outcome = _fit_classifier(self.outcome_estimator, X_train, y[train])
-            outcome_residual[valid] = y[valid] - _predict_outcome(outcome, X_valid)
+            # Select rows separately: an outcome pipeline can scale its inputs in place.
+            outcome = _fit_classifier(self.outcome_estimator, _rows(X, train), y[train])
+            outcome_residual[valid] = y[valid] - _predict_outcome(outcome, _rows(X, valid))
             if known is None:
-                assignment = _fit_classifier(self.propensity_estimator, X_train, treated[train])
-                predicted = _predict_propensity(assignment, X_valid)
+                assignment = _fit_classifier(self.propensity_estimator, _rows(X, train), treated[train])
+                predicted = _predict_propensity(assignment, _rows(X, valid))
                 p[valid] = _ordered_propensity(predicted, len(valid), [0, 1])
 
         # W - P(W=1 | X, pair). Use the opposite arm's probability directly

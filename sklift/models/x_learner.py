@@ -9,7 +9,7 @@ from ._effect import (
     _predict_effect, _predict_outcome, _predict_propensity,
 )
 from .multi_treatment import (
-    _check_prediction_data, _check_training_data, _fit_classifier, _set_feature_info,
+    _check_prediction_data, _check_training_data, _copy_features, _fit_classifier, _set_feature_info,
 )
 
 
@@ -90,23 +90,24 @@ class XLearner(BaseEstimator):
                 raise ValueError("Use a propensity dict in fit or pass row probabilities to predict.")
             known = _ordered_propensity(propensity, 1, groups)[0]
         elif self.propensity_estimator is not None:
-            classifier = _fit_classifier(self.propensity_estimator, X, codes)
+            classifier = _fit_classifier(self.propensity_estimator, _copy_features(X), codes)
 
-        mask = codes == 0
-        X_control, y_control = X[mask], y[mask]
-        baseline = _fit_group_classifier(self.outcome_estimator, X_control, y_control, control)
+        # Each fit and prediction needs the original features, even with in-place preprocessing.
+        control_rows = codes == 0
+        y_control = y[control_rows]
+        baseline = _fit_group_classifier(self.outcome_estimator, X[control_rows], y_control, control)
         estimators = {}
         for j, label in enumerate(labels, start=1):
             mask = codes == j
-            X_treated, y_treated = X[mask], y[mask]
-            active = _fit_group_classifier(self.outcome_estimator, X_treated, y_treated, label)
+            y_treated = y[mask]
+            active = _fit_group_classifier(self.outcome_estimator, X[mask], y_treated, label)
 
             # Both targets point from control to treatment. Only the observed side changes.
-            on_control = _predict_outcome(active, X_control) - y_control
-            on_treated = y_treated - _predict_outcome(baseline, X_treated)
+            on_control = _predict_outcome(active, X[control_rows]) - y_control
+            on_treated = y_treated - _predict_outcome(baseline, X[mask])
             estimators[label] = (
-                clone(self.effect_estimator).fit(X_control, on_control),
-                clone(self.effect_estimator).fit(X_treated, on_treated),
+                clone(self.effect_estimator).fit(X[control_rows], on_control),
+                clone(self.effect_estimator).fit(X[mask], on_treated),
             )
 
         self.estimators_ = estimators
@@ -145,7 +146,7 @@ class XLearner(BaseEstimator):
             groups = [_python_scalar(label) for label in (self.control_, *self.treatment_labels_)]
             p = _ordered_propensity(propensity, len(X), groups)
         elif self.propensity_estimator_ is not None:
-            predicted = _predict_propensity(self.propensity_estimator_, X)
+            predicted = _predict_propensity(self.propensity_estimator_, _copy_features(X))
             p = _ordered_propensity(predicted, len(X), range(len(self.treatment_labels_) + 1))
         elif self.propensity_ is not None:
             p = self.propensity_[None, :]
