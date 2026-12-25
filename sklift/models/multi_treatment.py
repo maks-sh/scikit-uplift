@@ -380,11 +380,8 @@ class TLearner(BaseEstimator):
                 features = _ddr_features(X, outcomes[order[0]], self.method_)
             outcomes[group] = _predict_outcome(self.estimators_[group], features)
         levels = np.column_stack([outcomes[group] for group in groups])
-        # Preserve DDR rounding unless subtracting opposite signs could overflow.
-        if (self.method_ == 'vanilla' or
-                (levels.dtype.itemsize < 8 and np.max(np.abs(levels)) > np.finfo(levels.dtype).max / 2)):
-            return levels.astype(float, copy=False)
-        return levels
+        # Preserve the first prediction's dtype in the DDR feature, then widen before subtraction.
+        return levels.astype(float, copy=False)
 
 
 def _prepare_features(X, method):

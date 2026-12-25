@@ -559,9 +559,10 @@ def test_t_ddr_classifier_matches_two_models(sample, method):
     legacy = TwoModels(LogisticRegression(), LogisticRegression(), method=method).fit(X, y, t)
     model = TLearner(LogisticRegression(), control=7, method=method).fit(X, y, 7 - 10 * t)
     test = X[:3] + np.float32(.1)
-    np.testing.assert_allclose(model.predict(test), legacy.predict(test)[:, None], rtol=1e-12)
-    np.testing.assert_allclose(model.predict_outcomes(test),
-                               np.column_stack((legacy.ctrl_preds_, legacy.trmnt_preds_)), rtol=1e-12)
+    legacy.predict(test)
+    levels = np.column_stack((legacy.ctrl_preds_, legacy.trmnt_preds_)).astype(float)
+    np.testing.assert_array_equal(model.predict_outcomes(test), levels)
+    np.testing.assert_array_equal(model.predict(test), levels[:, 1:] - levels[:, :1])
     assert model.outcome_labels_.tolist() == [7, -3]
     assert model.n_features_in_ == 2
 
@@ -581,6 +582,7 @@ def test_t_ddr_widens_large_predictions_before_subtraction(method, dtype):
     X = np.ones((2, 1), dtype=dtype)
     limit = float(np.finfo(dtype).max)
     model = TLearner(NarrowRegressor(), method=method).fit(X, [-limit, limit], [0, 1])
+    assert model.predict_outcomes(X[:1]).dtype == np.float64
     np.testing.assert_array_equal(model.predict(X[:1]), [[2 * limit]])
 
 

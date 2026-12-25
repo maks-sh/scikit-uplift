@@ -190,8 +190,8 @@ Examples
     RetailHero campaign.
 
 :doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`
-    Fit one model per group in the Hillstrom experiment and compare both emails with the same
-    control group.
+    Compare both emails with the same control group, then try both DDR methods for the
+    women's email versus no email.
 
 :doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
     Use SHAP to explain the difference between the predicted probabilities of a visit with and

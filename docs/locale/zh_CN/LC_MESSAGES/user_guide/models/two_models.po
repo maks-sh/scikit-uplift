@@ -178,8 +178,8 @@ msgid ":doc:`How does each email affect website visits? </tutorials/multi-treatm
 msgstr ":doc:`两种邮件分别对网站访问有什么影响？ </tutorials/multi-treatment-uplift>`"
 
 #: user_guide/models/two_models.rst:115
-msgid "Fit one model per group in the Hillstrom experiment and compare both emails with the same control group."
-msgstr "在 Hillstrom 实验中，为每组单独训练一个模型，将两个邮件组分别与同一个对照组进行比较。"
+msgid "Compare both emails with the same control group, then try both DDR methods for the women's email versus no email."
+msgstr "先将两种邮件分别与同一个对照组比较，再用两种 DDR 方法比较女装邮件组与未发邮件组。"
 
 #: user_guide/models/two_models.rst:118
 msgid ":doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`"
