@@ -8,12 +8,6 @@
 * 🔨 something that previously didn’t work as documented – or according to reasonable expectations – should now work.
 * ❗️ you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
-## Unreleased
-
-### [sklift.metrics](api/metrics/index.rst)
-
-* 💥 Add [`uplift_calibration_by_percentile`](api/metrics/uplift_calibration_by_percentile.rst) to compare pooled mean predictions and observed binary response-rate differences in shared holdout bands that keep equal predictions together, with group counts and a reproducible {ref}`User Guide example <uplift-calibration>`. Refs [#169](https://github.com/maks-sh/scikit-uplift/issues/169).
-
 ## Version 0.7.1
 
 ### [sklift.metrics](api/metrics/index.rst)
@@ -124,9 +118,9 @@
 ### [sklift.models](https://www.uplift-modeling.com/en/v0.5.0/api/models/index.html)
 
 * 🔥 Add ClassTransformationReg model by [@mcullan](https://github.com/mcullan) and [@ElisovaIra](https://github.com/ElisovaIra).
-* 🔨 Add the ability to process a series with different indexes in the [TwoModels](https://www.uplift-modeling.com/en/v0.5.0/api/models.html#sklift.models.models.TwoModels) by [@flashlight101](https://github.com/flashlight101).
+* 🔨 Add the ability to process a series with different indexes in the [TwoModels](https://www.uplift-modeling.com/en/v0.5.0/api/models/TwoModels.html) by [@flashlight101](https://github.com/flashlight101).
 
-### [sklift.metrics](https://www.uplift-modeling.com/en/v0.5.0/api/index/metrics.html)
+### [sklift.metrics](https://www.uplift-modeling.com/en/v0.5.0/api/metrics/index.html)
 
 * 🔥 Add new metric [Maximum profit uplift measure](https://www.uplift-modeling.com/en/v0.5.0/api/metrics/max_prof_uplift.html) by [@rooti123](https://github.com/rooti123).
 
@@ -147,7 +141,7 @@
 
 ## Version 0.4.0
 
-### [sklift.metrics](https://www.uplift-modeling.com/en/v0.4.0/api/index/metrics.html)
+### [sklift.metrics](https://www.uplift-modeling.com/en/v0.4.0/api/metrics/index.html)
 
 * 🔥 Add [make_uplift_scorer](https://www.uplift-modeling.com/en/v0.4.0/api/metrics/make_uplift_scorer.html) function for interacting with the module ``sklearn.model_selection``  by [@wrapper228](https://github.com/wrapper228).
 * 🔥 Add new metric [average_squared_deviation](https://www.uplift-modeling.com/en/v0.4.0/api/metrics/average_squared_deviation.html) function by [@Mogby](https://github.com/Mogby).
@@ -175,7 +169,7 @@
 
 * 🔨 Fix bug in [fetch_x5](https://www.uplift-modeling.com/en/v0.3.2/api/datasets/fetch_x5.html) function by [@Muhamob](https://github.com/Muhamob).
 
-### [sklift.metrics](https://www.uplift-modeling.com/en/v0.3.2/api/index/metrics.html)
+### [sklift.metrics](https://www.uplift-modeling.com/en/v0.3.2/api/metrics/index.html)
 
 * 📝 Fix docstring in [uplift_by_percentile](https://www.uplift-modeling.com/en/v0.3.2/api/metrics/uplift_by_percentile.html) function by [@ElisovaIra](https://github.com/ElisovaIra).
 
@@ -193,7 +187,7 @@
 
 * 🔨 Fix bugs in [sklift.datasets](https://www.uplift-modeling.com/en/v0.3.1/api/datasets/index.html) 
 
-### [sklift.metrics](https://www.uplift-modeling.com/en/v0.3.1/api/index/metrics.html)
+### [sklift.metrics](https://www.uplift-modeling.com/en/v0.3.1/api/metrics/index.html)
 
 * 📝 Imporve [uplift_by_percentile](https://www.uplift-modeling.com/en/v0.3.1/api/metrics/uplift_by_percentile.html) function by [@ElisovaIra](https://github.com/ElisovaIra).
 
@@ -233,7 +227,7 @@
 
 * 💥 Add `treatment interaction` method to [SoloModel](https://www.uplift-modeling.com/en/v0.2.0/api/models/SoloModel.html) approach by [@AdiVarma27](https://github.com/AdiVarma27).
 
-### [sklift.metrics](https://www.uplift-modeling.com/en/v0.2.0/api/index/metrics.html)
+### [sklift.metrics](https://www.uplift-modeling.com/en/v0.2.0/api/metrics/index.html)
 
 * 💥 Add [uplift_by_percentile](https://www.uplift-modeling.com/en/v0.2.0/api/metrics/uplift_by_percentile.html) function by [@ElisovaIra](https://github.com/ElisovaIra).
 * 💥 Add [weighted_average_uplift](https://www.uplift-modeling.com/en/v0.2.0/api/metrics/weighted_average_uplift.html) function by [@ElisovaIra](https://github.com/ElisovaIra).
@@ -283,8 +277,8 @@
 
 ### [sklift.metrics](https://www.uplift-modeling.com/en/v0.1.1/api/metrics.html)
 
-* 💥 Add [response_rate_by_percentile](https://www.uplift-modeling.com/en/v0.1.1/api/viz.html#sklift.metrics.metrics.response_rate_by_percentile) by [@ElisovaIra](https://github.com/ElisovaIra).
-* 🔨 Fix bug with import [uplift_auc_score](https://www.uplift-modeling.com/en/v0.1.1/api/metrics.html#sklift.metrics.metrics.uplift_auc_score) and [qini_auc_score](https://www.uplift-modeling.com/en/v0.1.1/metrics.html#sklift.metrics.metrics.qini_auc_score).
+* 💥 Add [response_rate_by_percentile](https://www.uplift-modeling.com/en/v0.1.1/api/metrics.html#sklift.metrics.metrics.response_rate_by_percentile) by [@ElisovaIra](https://github.com/ElisovaIra).
+* 🔨 Fix bug with import [uplift_auc_score](https://www.uplift-modeling.com/en/v0.1.1/api/metrics.html#sklift.metrics.metrics.uplift_auc_score) and [qini_auc_score](https://www.uplift-modeling.com/en/v0.1.1/api/metrics.html#sklift.metrics.metrics.qini_auc_score).
 * 📝 Fix typos in docstrings.
 
 ### Miscellaneous
@@ -302,8 +296,8 @@
 ### [sklift.metrics](https://www.uplift-modeling.com/en/v0.1.0/api/metrics.html)
 
 * 💥 Add [treatment_balance_curve](https://www.uplift-modeling.com/en/v0.1.0/api/metrics.html#sklift.metrics.metrics.treatment_balance_curve) by [@spiaz](https://github.com/spiaz).
-* ❗️ The metrics `auuc` and `auqc` are now respectively renamed to [uplift_auc_score](https://www.uplift-modeling.com/en/v0.1.0/api/metrics.html#sklift.metrics.metrics.uplift_auc_score) and [qini_auc_score](https://www.uplift-modeling.com/en/v0.1.0/metrics.html#sklift.metrics.metrics.qini_auc_score). So, `auuc` and `auqc` will be removed in 0.2.0.
-* ❗️ Add a new parameter `startegy` in [uplift_at_k](https://www.uplift-modeling.com/en/v0.1.0/metrics.html#sklift.metrics.metrics.uplift_at_k).
+* ❗️ The metrics `auuc` and `auqc` are now respectively renamed to [uplift_auc_score](https://www.uplift-modeling.com/en/v0.1.0/api/metrics.html#sklift.metrics.metrics.uplift_auc_score) and [qini_auc_score](https://www.uplift-modeling.com/en/v0.1.0/api/metrics.html#sklift.metrics.metrics.qini_auc_score). So, `auuc` and `auqc` will be removed in 0.2.0.
+* ❗️ Add a new parameter `startegy` in [uplift_at_k](https://www.uplift-modeling.com/en/v0.1.0/api/metrics.html#sklift.metrics.metrics.uplift_at_k).
 
 ### [sklift.viz](https://www.uplift-modeling.com/en/v0.1.0/api/viz.html)
 

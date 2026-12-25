@@ -1,0 +1,94 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/metrics/validation.rst:4
+msgid "Validating a treatment policy"
+msgstr "如何验证干预策略"
+
+#: user_guide/metrics/validation.rst:7
+msgid "Compare email policies by cross-validation, estimate uncertainty on a separate test sample and check predicted uplift for each treatment."
+msgstr "通过交叉验证比较邮件发送策略，在独立测试集上估计结果的不确定性，并逐一检查各种干预方式的预测增量。"
+
+#: user_guide/metrics/validation.rst:12
+msgid "A shop tries several models to decide who gets email A, email B or no email. Reporting the highest gain on the same customers used to choose the model can overstate its benefit. Set aside a **final test sample** from the randomized experiment before comparing models."
+msgstr "一家商店尝试用不同的模型决定给哪些顾客发邮件 A、发邮件 B，或不发邮件。如果用同一批顾客挑选模型，再把其中最高的增益作为最终结果，就可能高估策略的效果。在比较模型之前，先从随机实验数据中留出一份 **最终测试集**。"
+
+#: user_guide/metrics/validation.rst:17
+msgid "Which rule should we use?"
+msgstr "应该选哪条规则？"
+
+#: user_guide/metrics/validation.rst:20
+msgid "Split the remaining customers into folds. Each split needs all treatment groups and control in both training and validation. Keep the same unique customer IDs on features, assignments and outcomes."
+msgstr "将剩余顾客分成若干折。每次划分的训练集和验证集都要包含所有干预组和对照组。特征、实验分组和结果数据要使用相同的顾客编号，每位顾客的编号必须唯一。"
+
+#: user_guide/metrics/validation.rst:24
+msgid "For each split, fit a fresh copy of the whole pipeline, including preprocessing, on the training folds alone. Choose actions for the validation customers before looking at their outcomes. Then use the :doc:`policy scorer </api/metrics/make_policy_scorer>` to estimate the visit rate under the rule (**value**) or its change compared with no email (**gain**). Both use :doc:`inverse propensity scoring <policy>` (IPS)."
+msgstr "每次划分后，都要重新创建一套完整的建模流程，包括数据预处理，并且只用训练折来拟合。在查看验证集中的实际结果之前，先为每位验证集顾客选定行动。然后用 :doc:`策略评分器 </api/metrics/make_policy_scorer>` 估计执行该规则时的访问率（**策略价值**），或相对于不发邮件的访问率变化（**策略增益**）。两者都使用 :doc:`逆倾向评分法（IPS）<policy>`。"
+
+#: user_guide/metrics/validation.rst:31
+msgid "Each customer should receive one **out-of-fold** decision per model, from the split where that customer was held out. To give everyone equal weight, average fold gains in proportion to the number of validation customers in each fold. Refit the chosen model on all the folds, then freeze the rule before the final test."
+msgstr "对每个候选模型，每位顾客都应恰好进入一次验证集，在该次划分中得到一个 **折外决策**。要让每位顾客的权重相同，就按各折的验证集人数对各折增益求加权平均。选好模型后，用所有折的数据重新拟合，在最终测试前固定规则。"
+
+#: user_guide/metrics/validation.rst:37
+msgid "How precise is the gain?"
+msgstr "增益估计有多精确？"
+
+#: user_guide/metrics/validation.rst:40
+msgid "For a fixed rule, :doc:`bootstrap intervals </api/metrics/evaluate_policy>` capture variation across test samples. Draw independent customer rows with replacement, keeping the sample size fixed. Each row carries its assignment, outcome, assignment probabilities, recommendation and any predictions."
+msgstr "规则固定后，可以用 :doc:`自助法置信区间 </api/metrics/evaluate_policy>` 衡量更换测试样本时估计值的波动。以相互独立的顾客为单位，有放回地抽样，每次抽取与原测试集相同的人数。每位顾客的实际分组、结果、分配概率、推荐行动和预测值都要一起抽取。"
+
+#: user_guide/metrics/validation.rst:46
+msgid "Use the same draw for the policy and control. Subtract their values **within each draw** to get the gain. For 95% intervals, take the 2.5th and 97.5th percentiles of the repeated estimates for each of the three quantities. A gain interval spanning zero is compatible with both a loss and a benefit."
+msgstr "用同一份重采样数据估计策略价值和对照策略价值，**每次抽样后都先求差**，得到该次的增益。要构造 95% 置信区间，分别取这三个量在多次抽样中的第 2.5 和第 97.5 百分位数。若增益区间跨过零，策略可能有益，也可能有害。"
+
+#: user_guide/metrics/validation.rst:52
+msgid "If no experimental assignments match a rule, its value interval is undefined. If the rules differ, the gain interval needs matches for both rules among customers where they disagree. Few matches can make an interval unreliable. Resampling cannot supply missing evidence."
+msgstr "如果实验分配的行动从未与某条规则的建议相符，就无法估计该规则的策略价值区间。若两条规则给出的建议不同，要估计增益区间，就要在建议不同的顾客中找到各自匹配的样本。匹配太少时，区间可能不可靠。重采样无法补上缺失的证据。"
+
+#: user_guide/metrics/validation.rst:57
+msgid "Use these intervals on an independent test sample. They exclude variation from training and tuning. In cross-validation, one customer's outcome can influence another's prediction. A :doc:`shared budget <budget>` can also link decisions across customers. Resampling fixed rows misses these links."
+msgstr "这些区间适用于独立测试集，未计入模型训练和调参带来的波动。在交叉验证中，一位顾客的实际结果可能影响另一位顾客的预测。:doc:`共用一笔预算 <budget>` 时，一位顾客的选择也可能取决于其他顾客。对已固定的各行数据重采样，无法反映这些相互影响。"
+
+#: user_guide/metrics/validation.rst:62
+msgid "Do the predicted effects match the experiment?"
+msgstr "预测增量与实验结果吻合吗？"
+
+#: user_guide/metrics/validation.rst:65
+msgid "A model can pick the right email and still overstate its effect. To check the size of the predictions, the :doc:`calibration table </api/metrics/policy_calibration_table>` ranks **all test customers** separately for each email, highest predicted uplift first. It aims for equal-sized bands, moving each cut to the nearest gap between distinct scores. Tied scores stay together."
+msgstr "即便一条规则选对了邮件，模型仍可能高估它的效果。为了检查预测的增量大小是否合理，:doc:`校准表 </api/metrics/policy_calibration_table>` 针对每封邮件，按该邮件的预测增量从高到低排列 **测试集中的所有顾客**。然后按人数等分，把每个分界点移到最近的分数变化处，确保分数相同的顾客始终在同一段内。"
+
+#: user_guide/metrics/validation.rst:71
+msgid "Suppose the model predicts an average increase of **6 percentage points** in the visit rate for email A in a band of 100 customers. Each customer had a 25% chance of receiving A, a 25% chance of receiving B and a 50% chance of receiving no email."
+msgstr "假设某一段有 100 位顾客，模型预测给他们发邮件 A 会让访问率平均提高 **6 个百分点**。实验中，每位顾客收到邮件 A 和邮件 B 的概率各为 25%，不收到邮件的概率为 50%。"
+
+#: user_guide/metrics/validation.rst:76
+msgid "Of the 20 customers who received A, six visited. IPS counts 6 × 4 = 24 weighted visits."
+msgstr "收到 A 的 20 位顾客中有 6 位访问了网站。按 IPS 加权后，访问人数计为 6 × 4 = 24。"
+
+#: user_guide/metrics/validation.rst:78
+msgid "Of the 50 who received no email, ten visited. IPS counts 10 × 2 = 20."
+msgstr "没有收到邮件的 50 位顾客中有 10 位访问了网站。按 IPS 加权后，访问人数计为 10 × 2 = 20。"
+
+#: user_guide/metrics/validation.rst:79
+msgid "The 30 who received B contribute zero to this comparison but still count in the denominator."
+msgstr "收到 B 的 30 位顾客在这次比较中对分子的贡献为零，但仍计入分母。"
+
+#: user_guide/metrics/validation.rst:82
+msgid "The estimated increase is (24 − 20) / 100 = 0.04, or **4 percentage points**. One band can differ from the prediction by chance. Look for a pattern across bands. These averages cannot tell us how any one customer would have responded to a different email."
+msgstr "估计的访问率增量为 (24 − 20) / 100 = 0.04，即 **4 个百分点**。某一段的估计值与预测值不同，可能只是随机波动。要看类似的偏差是否在多个分段中反复出现。这些平均值无法告诉我们，如果改发另一封邮件，某位顾客会有什么反应。"
+
+#: user_guide/metrics/validation.rst:87
+msgid "Both the email and control must have had a positive assignment probability for every customer. Even then, a small band may have no matches on one side. The table marks the estimate as undefined (NaN). A customer who received the email and never visited still counts as a match."
+msgstr "每位顾客都有可能收到所比较的邮件，也都有可能被分到对照组，这两个概率都必须大于零。即便如此，人数较少的分段里仍可能有一组无人匹配。这时表中的估计值会标为未定义（NaN）。收到该邮件但没有访问网站的顾客仍算一次匹配。"
+
+#: user_guide/metrics/validation.rst:92
+msgid "The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks through these checks for a real email campaign."
+msgstr ":doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 用一次真实的邮件营销实验演示这些检查。"

@@ -1,29 +1,28 @@
-"""Synthetic randomized holdout; the score rule is fixed before observing y."""
 import matplotlib.pyplot as plt
 import numpy as np
 
-from sklift.metrics import uplift_calibration_by_percentile
+from sklift.metrics import policy_calibration_table
 
 rng = np.random.default_rng(42)
-x = rng.uniform(-1, 1, 6000)
-treatment = rng.binomial(1, .5, len(x))
-true_effect = .15 * x
-# Coarse model scores understate the effects and contain ties.
-uplift = np.round(.6 * true_effect, 2)
-y_true = rng.binomial(1, .3 + treatment * true_effect)
+x = rng.uniform(-1, 1, 50_000)
+predicted = 0.10 * x
+treatment = rng.binomial(1, 0.5, size=x.size)
+p_purchase = 0.30 + treatment * 0.15 * x
+y = rng.binomial(1, p_purchase)
 
-table = uplift_calibration_by_percentile(y_true, uplift, treatment, bins=5)
-print(table.round(4).to_string())
-
-# Convert probability differences to percentage points for the plot.
-valid = table.dropna(subset=['observed_uplift'])
-ax = (100 * valid[['predicted_uplift', 'observed_uplift']]).plot(
-    marker='o', figsize=(6, 3.5),
+bands = policy_calibration_table(
+    y, predicted[:, None], treatment,
+    control=0, treatment_labels=[1], propensity={0: 0.5, 1: 0.5}, bins=5,
 )
-ax.axhline(0, color='grey', linewidth=.7)
-ax.set(xlabel='Rank band (1 = highest scores)',
-       ylabel='Uplift (percentage points)')
-ax.set_xticks(table.index)
-ax.legend(['Mean predicted uplift', 'Observed uplift'])
-plt.tight_layout()
+
+fig, ax = plt.subplots(figsize=(5, 5))
+limits = (-15, 15)
+ax.plot(limits, limits, "--", color="slategray")
+ax.scatter(100 * bands["predicted_uplift"], 100 * bands["estimated_uplift"],
+           color="#036c73", s=85, zorder=3)
+ax.set(xlim=limits, ylim=limits, aspect="equal",
+       xlabel="Mean predicted uplift (percentage points)",
+       ylabel="IPS estimate of uplift (percentage points)")
+ax.grid(color="#e1e7ea")
+fig.tight_layout()
 plt.show()

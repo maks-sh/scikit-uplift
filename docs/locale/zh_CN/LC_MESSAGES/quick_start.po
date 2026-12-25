@@ -1,0 +1,54 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: quick_start.rst:3
+msgid "Quick Start"
+msgstr "快速上手"
+
+#: quick_start.rst:5
+msgid "Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>` or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` for a worked example."
+msgstr ":doc:`X5 RetailHero 短信营销教程 <tutorials/retailhero-uplift-models>` 从加载数据开始，演示如何训练、评估和比较五种增量模型。（另有 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`）"
+
+#: quick_start.rst:9
+msgid "Train and predict your uplift model"
+msgstr "训练增量模型并预测增量"
+
+#: quick_start.rst:11
+msgid "Use the intuitive python API to train uplift models with `sklift.models  <https://www.uplift-modeling.com/en/latest/api/models/index.html>`__."
+msgstr "使用 `sklift.models  <https://www.uplift-modeling.com/en/latest/api/models/index.html>`__ 提供的 Python API 训练增量模型。"
+
+#: quick_start.rst:38
+msgid "Evaluate your uplift model"
+msgstr "评估增量模型"
+
+#: quick_start.rst:40
+msgid "Uplift model evaluation metrics are available in `sklift.metrics  <https://www.uplift-modeling.com/en/latest/api/metrics/index.html>`__."
+msgstr "`sklift.metrics  <https://www.uplift-modeling.com/en/latest/api/metrics/index.html>`__ 提供了评估增量模型的各项指标。"
+
+#: quick_start.rst:69
+msgid "Vizualize the results"
+msgstr "结果可视化"
+
+#: quick_start.rst:71
+msgid "Visualize performance metrics with `sklift.viz  <https://www.uplift-modeling.com/en/latest/api/viz/index.html>`__."
+msgstr "使用 `sklift.viz  <https://www.uplift-modeling.com/en/latest/api/viz/index.html>`__ 绘图，直观比较各项评估指标。"
+
+#: quick_start.rst
+msgid "Example of some models qini curves, perfect qini curve and random qini curve"
+msgstr "多个模型的 Qini 曲线，以及理想排序和随机排序对应的 Qini 曲线"
+
+#: quick_start.rst
+msgid "Example of some uplift curves, perfect uplift curve and random uplift curve"
+msgstr "多个模型的增量曲线，以及理想排序和随机排序对应的增量曲线"
+
+#: quick_start.rst
+msgid "Uplift by percentile visualization"
+msgstr "按预测分数的百分位数分组后，各组的增量对比"

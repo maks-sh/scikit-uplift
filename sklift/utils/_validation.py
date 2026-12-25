@@ -1,0 +1,72 @@
+"""Row and label checks shared by multi-treatment models and metrics."""
+
+import numpy as np
+import pandas as pd
+
+
+def _same_index(left, right):
+    if not left.equals(right):
+        return False
+    # Pandas can round large integer IDs when comparing them with floats.
+    if isinstance(left, pd.MultiIndex) and isinstance(right, pd.MultiIndex):
+        # equals already checked missing positions. Read nonmissing values
+        # from the levels directly so a missing code cannot promote IDs to float.
+        levels = zip(left.levels, right.levels, left.codes, right.codes)
+        for left_level, right_level, i, j in levels:
+            if left_level.dtype == right_level.dtype:
+                continue
+            left_ids = left_level.take(i[i >= 0]).astype(object)
+            right_ids = right_level.take(j[j >= 0]).astype(object)
+            if not left_ids.equals(right_ids):
+                return False
+        return True
+    return left.dtype == right.dtype or left.astype(object).equals(right.astype(object))
+
+
+def _check_indices(*arrays):
+    """Require the same row order for all indexed inputs."""
+    indices = [a.index for a in arrays if isinstance(a, (pd.Series, pd.DataFrame))]
+    if any(not _same_index(indices[0], index) for index in indices[1:]):
+        raise ValueError("Pandas indices must match in the same order.")
+
+
+def _python_scalar(label):
+    """Use Python equality so NumPy does not round mixed numeric labels."""
+    return label.item() if isinstance(label, np.generic) else label
+
+
+def _check_labels(values, name):
+    """Keep labels as objects so mixed strings and numbers are not coerced."""
+    if np.ma.is_masked(values):
+        raise ValueError(f"{name} cannot contain masked labels.")
+    if isinstance(values, np.ndarray) and values.dtype.kind in 'mM':
+        raise ValueError(f"{name} must contain only strings or numbers.")
+    labels = np.asarray(values, dtype=object)
+    if labels.ndim != 1 or not labels.size:
+        raise ValueError(f"{name} must be a non-empty one-dimensional array.")
+    if pd.isna(labels).any():
+        raise ValueError(f"{name} cannot contain missing labels.")
+    kind = pd.api.types.infer_dtype(labels, skipna=False)
+    if kind not in ('string', 'boolean', 'integer', 'floating', 'mixed-integer-float'):
+        raise ValueError(f"{name} must contain only strings or numbers.")
+    if kind in ('floating', 'mixed-integer-float') and not np.isfinite(labels.astype(float)).all():
+        raise ValueError(f"{name} must contain finite labels.")
+    # Mixed NumPy scalars can compare equal after implicit rounding, e.g.
+    # float32(1.1) and float64(1.1). Use their exact Python values for masks.
+    if kind in ('integer', 'floating', 'mixed-integer-float') and (
+            not isinstance(values, np.ndarray) or values.dtype.kind == 'O'):
+        labels = np.array([_python_scalar(v) for v in labels], dtype=object)
+    return labels
+
+
+def _numeric(values, name, ndim):
+    array = np.asarray(values)
+    if array.ndim != ndim or not array.size:
+        raise ValueError(f"{name} must be a non-empty {ndim}D array.")
+    if np.ma.is_masked(values) or pd.api.types.infer_dtype(array.ravel(), skipna=False) not in (
+            'integer', 'floating', 'mixed-integer-float', 'boolean'):
+        raise ValueError(f"{name} must contain real numbers without missing values.")
+    array = array.astype(float, copy=False)
+    if not np.isfinite(array).all():
+        raise ValueError(f"{name} must contain finite values.")
+    return array

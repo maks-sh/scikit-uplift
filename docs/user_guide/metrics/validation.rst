@@ -1,0 +1,93 @@
+.. _treatment-policy-validation:
+
+*******************************
+Validating a treatment policy
+*******************************
+
+.. meta::
+    :description:
+        Compare email policies by cross-validation, estimate uncertainty on a
+        separate test sample and check predicted uplift for each treatment.
+
+A shop tries several models to decide who gets email A, email B or no
+email. Reporting the highest gain on the same customers used to choose
+the model can overstate its benefit. Set aside a **final test sample**
+from the randomized experiment before comparing models.
+
+Which rule should we use?
+=========================
+
+Split the remaining customers into folds. Each split needs all treatment
+groups and control in both training and validation. Keep the same unique
+customer IDs on features, assignments and outcomes.
+
+For each split, fit a fresh copy of the whole pipeline, including
+preprocessing, on the training folds alone. Choose actions for the
+validation customers before looking at their outcomes. Then use the
+:doc:`policy scorer </api/metrics/make_policy_scorer>` to estimate the
+visit rate under the rule (**value**) or its change compared with no
+email (**gain**). Both use :doc:`inverse propensity scoring <policy>` (IPS).
+
+Each customer should receive one **out-of-fold** decision per model,
+from the split where that customer was held out. To give everyone equal
+weight, average fold gains in proportion to the number of validation
+customers in each fold. Refit the chosen model on all the folds, then
+freeze the rule before the final test.
+
+How precise is the gain?
+========================
+
+For a fixed rule, :doc:`bootstrap intervals </api/metrics/evaluate_policy>`
+capture variation across test samples. Draw independent customer rows
+with replacement, keeping the sample size fixed. Each row carries its
+assignment, outcome, assignment probabilities, recommendation and any
+predictions.
+
+Use the same draw for the policy and control. Subtract their values
+**within each draw** to get the gain. For 95% intervals, take the 2.5th
+and 97.5th percentiles of the repeated estimates for each of the three
+quantities. A gain interval spanning zero is compatible with both a loss
+and a benefit.
+
+If no experimental assignments match a rule, its value interval is
+undefined. If the rules differ, the gain interval needs matches for
+both rules among customers where they disagree. Few matches can make
+an interval unreliable. Resampling cannot supply missing evidence.
+
+Use these intervals on an independent test sample. They exclude variation
+from training and tuning. In cross-validation, one customer's outcome can
+influence another's prediction. A :doc:`shared budget <budget>` can also
+link decisions across customers. Resampling fixed rows misses these links.
+
+Do the predicted effects match the experiment?
+==============================================
+
+A model can pick the right email and still overstate its effect. To check
+the size of the predictions, the :doc:`calibration table </api/metrics/policy_calibration_table>`
+ranks **all test customers** separately for each email, highest predicted
+uplift first. It aims for equal-sized bands, moving each cut to the
+nearest gap between distinct scores. Tied scores stay together.
+
+Suppose the model predicts an average increase of **6 percentage points**
+in the visit rate for email A in a band of 100 customers. Each customer
+had a 25% chance of receiving A, a 25% chance of receiving B and a 50%
+chance of receiving no email.
+
+* Of the 20 customers who received A, six visited. IPS counts 6 × 4 = 24
+  weighted visits.
+* Of the 50 who received no email, ten visited. IPS counts 10 × 2 = 20.
+* The 30 who received B contribute zero to this comparison but still
+  count in the denominator.
+
+The estimated increase is (24 − 20) / 100 = 0.04, or **4 percentage
+points**. One band can differ from the prediction by chance. Look for
+a pattern across bands. These averages cannot tell us how any one
+customer would have responded to a different email.
+
+Both the email and control must have had a positive assignment probability
+for every customer. Even then, a small band may have no matches on one
+side. The table marks the estimate as undefined (NaN). A customer who
+received the email and never visited still counts as a match.
+
+The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks
+through these checks for a real email campaign.

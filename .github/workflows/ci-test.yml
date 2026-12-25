@@ -24,9 +24,11 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Check CI workflow guards
-        run: node --test .github/tests/*.test.cjs
+        run: node --test .github/tests/*.test.cjs docs/tests/*.test.cjs
       - name: Install package and test dependencies
         run: python -m pip install . -r test_requirements.txt
+      - name: Check archive publication guard
+        run: python -m pytest -p no:cacheprovider -c /dev/null docs/tests/test_maintenance_overlay.py
       - name: Run tests
         id: pytest
         run: python -m pytest
@@ -79,15 +81,40 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y pandoc
       - name: Install package and documentation dependencies
         run: python -m pip install . -r docs/requirements.txt
+      - name: Check archived HTML publication fixes
+        run: python -m unittest discover -s docs/tests -p test_maintenance_html.py
       - name: Build HTML with warnings as errors
         run: python -m sphinx -W -b html docs "$RUNNER_TEMP/docs"
       - name: Check tutorial links in HTML and notebook downloads
         run: python docs/tests/check_tutorial_links.py "$RUNNER_TEMP/docs" "$GITHUB_SHA"
+      - name: Extract documentation messages
+        run: python -m sphinx -W -b gettext docs "$RUNNER_TEMP/gettext"
+      - name: Build Simplified Chinese HTML and archive with warnings as errors
+        env:
+          READTHEDOCS: 'True'
+          READTHEDOCS_VERSION: test-version
+          READTHEDOCS_LANGUAGE: zh-cn
+          READTHEDOCS_CANONICAL_URL: https://docs.example.org/zh-cn/test-version/
+        run: |
+          python -m sphinx -W -b html docs "$RUNNER_TEMP/docs-zh"
+          python -m sphinx -W -b singlehtml -d "$RUNNER_TEMP/docs-zh/.doctrees" docs "$RUNNER_TEMP/docs-zh-archive"
+      - name: Check all Chinese pages, tutorials and downloads
+        run: python docs/tests/check_zh_cn.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh" "$RUNNER_TEMP/gettext" --complete --archive "$RUNNER_TEMP/docs-zh-archive"
+      - name: Test the published documentation checker offline
+        run: python -m unittest discover -s docs/tests -p test_published_docs.py
+      - name: Check internal links in both languages
+        run: |
+          python -m unittest discover -s docs/tests -p test_internal_links.py
+          python docs/tests/check_internal_links.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh"
       - name: Check that unchanged documentation reuses the build cache
         shell: bash
         run: |
           python -m sphinx -W -b html docs "$RUNNER_TEMP/docs" | tee "$RUNNER_TEMP/docs-rebuild.log"
           grep -F 'no targets are out of date.' "$RUNNER_TEMP/docs-rebuild.log"
+      - name: Check links and downloads in the English HTML archive
+        run: |
+          python -m sphinx -W -b singlehtml -d "$RUNNER_TEMP/docs/.doctrees" docs "$RUNNER_TEMP/en-archive"
+          python docs/tests/check_tutorial_links.py --archive "$RUNNER_TEMP/en-archive"
       - name: Check that an edited notebook illustration is republished
         run: |
           asset=_static/images/SoloModel_RU.png
@@ -96,3 +123,23 @@ jobs:
           cp docs/_static/images/SoloModel.png "docs/$asset"
           python -m sphinx -W -b html docs "$RUNNER_TEMP/docs"
           cmp "docs/$asset" "$RUNNER_TEMP/docs/$asset"
+      - name: Check notebook translations without a published revision
+        run: |
+          unset READTHEDOCS_GIT_COMMIT_HASH READTHEDOCS_CANONICAL_URL
+          for lang in en zh_CN; do
+            out="$RUNNER_TEMP/local-$lang"
+            python -m sphinx -W -D language="$lang" -b html docs "$out"
+            python -m sphinx -W -D language="$lang" -b singlehtml -d "$out/.doctrees" docs "$out-archive"
+          done
+          python docs/tests/check_tutorial_links.py --archive "$RUNNER_TEMP/local-en-archive"
+          python docs/tests/check_zh_cn.py "$RUNNER_TEMP/local-en" "$RUNNER_TEMP/local-zh_CN" \
+            "$RUNNER_TEMP/gettext" --complete --archive "$RUNNER_TEMP/local-zh_CN-archive"
+      - name: Check release canonicals and versioned navigation
+        run: |
+          export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/en/v1.2.3/
+          python -m sphinx -W -b html -d "$RUNNER_TEMP/docs/.doctrees" docs "$RUNNER_TEMP/tag"
+          export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/en/stable/
+          python -m sphinx -W -b html -d "$RUNNER_TEMP/docs/.doctrees" docs "$RUNNER_TEMP/stable-en"
+          export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/zh-cn/stable/
+          READTHEDOCS_LANGUAGE=zh-cn python -m sphinx -W -b html -d "$RUNNER_TEMP/docs-zh/.doctrees" docs "$RUNNER_TEMP/stable"
+          python docs/tests/check_release_canonicals.py "$RUNNER_TEMP"

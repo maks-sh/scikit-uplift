@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import auc
@@ -5,6 +7,21 @@ from sklearn.utils.validation import check_consistent_length
 from sklearn.metrics import make_scorer
 
 from ..utils import check_is_binary
+
+
+def _binary_uplift_scores(uplift):
+    """Return one uplift score per row without flattening treatment columns."""
+    scores = np.asarray(uplift)
+    if scores.ndim == 1:
+        return scores
+    if scores.ndim == 2 and scores.shape[1] == 1:
+        return scores[:, 0]
+    raise ValueError(
+        f"Expected one uplift score per row, got shape {scores.shape}. "
+        "For multiple treatments, use multi_treatment_qini_curve, or select one "
+        "score column and evaluate only rows for that treatment (1) and "
+        "the control (0)."
+    )
 
 
 def make_uplift_scorer(metric_name, treatment, **kwargs):
@@ -29,20 +46,22 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
         from sklearn.model_selection import cross_validate
         from sklift.metrics import make_uplift_scorer
 
-        # define X_cv, y_cv, trmnt_cv and estimator
-
-        # Use make_uplift_scorer to initialize new `sklearn.metrics.make_scorer` object
+        # X_cv, y_cv and trmnt_cv share the same unique pandas index.
+        # estimator is an uplift learner that accepts treatment in fit.
         qini_scorer = make_uplift_scorer("qini_auc_score", trmnt_cv)
-        # or pass additional parameters if necessary
         uplift50_scorer = make_uplift_scorer("uplift_at_k", trmnt_cv, strategy='overall', k=0.5)
 
-        # Use this object in model selection functions
-        cross_validate(estimator,
-           X=X_cv,
-           y=y_cv,
-           fit_params={'treatment': trmnt_cv}
-           scoring=qini_scorer,
+        cross_validate(
+            estimator,
+            X=X_cv,
+            y=y_cv,
+            params={"treatment": trmnt_cv},
+            scoring=qini_scorer,
+            error_score="raise",
         )
+
+    This example uses the default, with metadata routing disabled. With
+    scikit-learn versions before 1.4, use ``fit_params`` instead of ``params``.
     """
     metrics_dict = {
         'uplift_auc_score': uplift_auc_score,
@@ -74,7 +93,8 @@ def uplift_curve(y_true, uplift, treatment):
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
 
     Returns:
@@ -94,10 +114,11 @@ def uplift_curve(y_true, uplift, treatment):
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
 
-    y_true, uplift, treatment = np.array(y_true), np.array(uplift), np.array(treatment)
+    y_true, treatment = np.array(y_true), np.array(treatment)
 
     desc_score_indices = np.argsort(uplift, kind="mergesort")[::-1]
     y_true, uplift, treatment = y_true[desc_score_indices], uplift[desc_score_indices], treatment[desc_score_indices]
@@ -133,7 +154,8 @@ def uplift_curve(y_true, uplift, treatment):
 def perfect_uplift_curve(y_true, treatment):
     """Compute the perfect (optimum) Uplift curve.
 
-    This is a function, given points on a curve.  For computing the
+    Maximizes trapezoidal area over rankings, including tied scores.
+    For computing the
     area under the Uplift Curve, see :func:`.uplift_auc_score`.
 
     Args:
@@ -156,11 +178,37 @@ def perfect_uplift_curve(y_true, treatment):
     check_is_binary(y_true)
     y_true, treatment = np.array(y_true), np.array(treatment)
 
-    cr_num = np.sum((y_true == 1) & (treatment == 0))  # Control Responders
-    tn_num = np.sum((y_true == 0) & (treatment == 1))  # Treated Non-Responders
+    cr_num = int(np.sum((y_true == 1) & (treatment == 0)))  # Control Responders
+    tn_num = int(np.sum((y_true == 0) & (treatment == 1)))  # Treated Non-Responders
+    tr_num = int(np.sum((y_true == 1) & (treatment == 1)))
+    cn_num = y_true.size - cr_num - tn_num - tr_num
 
-    # express an ideal uplift curve through y_true and treatment
-    summand = y_true if cr_num > tn_num else treatment
+    def reference_area(control_first):
+        # Compare the two trapezoidal areas exactly, so rounding cannot
+        # change the historical ordering when the mathematical areas tie.
+        nt, nc = tr_num, cn_num
+        n = nt + nc
+        gain = n if nt else 0
+        area = Fraction(n * gain, 2)
+        steps = [(0, cr_num), (tn_num, 0)]
+        if not control_first:
+            steps.reverse()
+        for dt, dc in steps:
+            nt, nc = nt + dt, nc + dc
+            next_n = nt + nc
+            next_gain = next_n * (
+                (Fraction(tr_num, nt) if nt else 0) -
+                (Fraction(nc - cn_num, nc) if nc else 0))
+            area += Fraction(next_n - n, 2) * (gain + next_gain)
+            n, gain = next_n, next_gain
+        return area
+
+    # Favorable categories come first. One of the two orders of the remaining
+    # tied categories maximizes area, including rankings with arbitrary ties.
+    control_first = cr_num > tn_num
+    if reference_area(not control_first) > reference_area(control_first):
+        control_first = not control_first
+    summand = y_true if control_first else treatment
     perfect_uplift = 2 * (y_true == treatment) + summand
 
     return uplift_curve(y_true, perfect_uplift, treatment)
@@ -175,7 +223,8 @@ def uplift_auc_score(y_true, uplift, treatment):
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
 
     Returns:
@@ -192,9 +241,10 @@ def uplift_auc_score(y_true, uplift, treatment):
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
-    y_true, uplift, treatment = np.array(y_true), np.array(uplift), np.array(treatment)
+    y_true, treatment = np.array(y_true), np.array(treatment)
 
     x_actual, y_actual = uplift_curve(y_true, uplift, treatment)
     x_perfect, y_perfect = perfect_uplift_curve(y_true, treatment)
@@ -214,7 +264,8 @@ def qini_curve(y_true, uplift, treatment):
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
 
     Returns:
@@ -237,9 +288,10 @@ def qini_curve(y_true, uplift, treatment):
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
-    y_true, uplift, treatment = np.array(y_true), np.array(uplift), np.array(treatment)
+    y_true, treatment = np.array(y_true), np.array(treatment)
 
     desc_score_indices = np.argsort(uplift, kind="mergesort")[::-1]
 
@@ -328,7 +380,8 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
         negative_effect (bool): If True, optimum Qini Curve contains the negative effects
             (negative uplift because of campaign). Otherwise, optimum Qini Curve will not contain the negative effects.
@@ -354,9 +407,10 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
 
     # TODO: Add Continuous Outcomes
     check_consistent_length(y_true, uplift, treatment)
+    uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
-    y_true, uplift, treatment = np.array(y_true), np.array(uplift), np.array(treatment)
+    y_true, treatment = np.array(y_true), np.array(treatment)
 
     if not isinstance(negative_effect, bool):
         raise TypeError(f'Negative_effects flag should be bool, got: {type(negative_effect)}')
@@ -377,7 +431,8 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
         k (float or int): If float, should be between 0.0 and 1.0 and represent the proportion of the dataset
             to include in the computation of uplift. If int, represents the absolute number of samples.
@@ -409,9 +464,10 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
-    y_true, uplift, treatment = np.array(y_true), np.array(uplift), np.array(treatment)
+    y_true, treatment = np.array(y_true), np.array(treatment)
 
     strategy_methods = ['overall', 'by_group']
     if strategy not in strategy_methods:
@@ -487,7 +543,8 @@ def response_rate_by_percentile(y_true, uplift, treatment, group, strategy='over
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
         group (string, ['treatment', 'control']): Group type for computing response rate: treatment or control.
 
@@ -516,6 +573,7 @@ def response_rate_by_percentile(y_true, uplift, treatment, group, strategy='over
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
     group_types = ['treatment', 'control']
@@ -537,7 +595,7 @@ def response_rate_by_percentile(y_true, uplift, treatment, group, strategy='over
     if bins >= n_samples:
         raise ValueError(f'Number of bins = {bins} should be smaller than the length of y_true {n_samples}')
     
-    y_true, uplift, treatment = np.array(y_true), np.array(uplift), np.array(treatment)
+    y_true, treatment = np.array(y_true), np.array(treatment)
     order = np.argsort(uplift, kind='mergesort')[::-1]
 
     trmnt_flag = 1 if group == 'treatment' else 0
@@ -560,101 +618,6 @@ def response_rate_by_percentile(y_true, uplift, treatment, group, strategy='over
     return response_rate, variance, group_size
 
 
-def uplift_calibration_by_percentile(y_true, uplift, treatment, bins=10):
-    """Compare mean predicted and observed uplift in shared score bands.
-
-    Use out-of-sample predictions on a randomized holdout with a constant
-    treatment assignment probability across participants. The observed
-    difference of means estimates a band-level effect, not an individual's
-    unobservable treatment effect. It is not an adjustment for confounding
-    in observational data.
-
-    Args:
-        y_true (1d array-like): Real binary outcomes, coded 0 or 1.
-        uplift (1d array-like): Finite real predicted differences in outcome
-            probability, in the same row order as ``y_true``.
-        treatment (1d array-like): Real binary assignment labels, 1 for
-            treatment and 0 for control, in the same row order as ``y_true``.
-        bins (int): Maximum number of non-overlapping pooled rank bands,
-            from 1 to the number of participants. Default is 10. In descending
-            score order, target each boundary at rank ``ceil(k * n / bins)``
-            for ``k = 1, ..., bins - 1``. Move a boundary to the end of its
-            equal-score block, then discard duplicate and final boundaries.
-            Equal scores are never split: bands may be unequal in size and
-            fewer than requested. Constant scores yield one band. Neither
-            outcomes, assignment nor input row order determine the boundaries.
-
-    Returns:
-        pandas.DataFrame: One row per nonempty band, indexed by ``bin``
-        starting at 1 (highest scores). Columns are ``n_treatment``,
-        ``n_control``, ``predicted_uplift`` (mean prediction over *all*
-        participants in the band) and ``observed_uplift`` (treated outcome
-        mean minus control outcome mean in that same band). If either arm
-        is absent, the observed uplift is NaN; counts and mean prediction
-        remain available. Effects are probability differences: 0.01 is one
-        percentage point.
-
-    Raises:
-        ValueError: If inputs are not one-dimensional with matching nonzero
-            lengths, outcomes or assignments are not binary, predictions
-            are not finite real numbers, or ``bins`` is invalid.
-
-    See also:
-        :func:`.uplift_by_percentile`: Observed uplift and response rates.
-
-        :ref:`uplift-calibration`: Interpretation and a runnable plot example.
-    """
-    arrays = [np.asarray(values) for values in (y_true, uplift, treatment)]
-    for name, values in zip(('y_true', 'uplift', 'treatment'), arrays):
-        if values.ndim != 1:
-            raise ValueError(f'{name} must be one-dimensional.')
-    y_true, uplift, treatment = arrays
-    check_consistent_length(y_true, uplift, treatment)
-    n_samples = len(y_true)
-    if n_samples == 0:
-        raise ValueError('Inputs must contain at least one participant.')
-    for name, values in (('y_true', y_true), ('treatment', treatment)):
-        if (values.dtype.kind not in 'biuf'
-                or not np.isin(values, [0, 1]).all()):
-            raise ValueError(
-                f'{name} must contain only real binary values 0 and 1.')
-    if uplift.dtype.kind not in 'biuf' or not np.isfinite(uplift).all():
-        raise ValueError('uplift must contain only finite real numbers.')
-    if (isinstance(bins, (bool, np.bool_))
-            or not isinstance(bins, (int, np.integer))
-            or not 1 <= bins <= n_samples):
-        raise ValueError('bins must be an integer from 1 to the sample size.')
-
-    order = np.argsort(uplift, kind='mergesort')[::-1]
-    sorted_scores = uplift[order]
-    block_ends = np.r_[
-        np.flatnonzero(sorted_scores[:-1] != sorted_scores[1:]) + 1,
-        n_samples,
-    ]
-    target_ranks = (np.arange(1, bins) * n_samples + bins - 1) // bins
-    # A boundary includes the entire score block on its higher-score side.
-    cuts = np.unique(block_ends[np.searchsorted(block_ends, target_ranks)])
-    cuts = cuts[cuts < n_samples]
-    rows = []
-    for indices in np.split(order, cuts):
-        treated = treatment[indices] == 1
-        n_treatment = int(treated.sum())
-        n_control = len(indices) - n_treatment
-        observed = np.nan
-        if n_treatment and n_control:
-            outcomes = y_true[indices]
-            observed = (outcomes[treated].mean(dtype=float)
-                        - outcomes[~treated].mean(dtype=float))
-        rows.append((n_treatment, n_control,
-                     uplift[indices].mean(dtype=float), observed))
-
-    return pd.DataFrame(
-        rows, index=pd.RangeIndex(1, len(rows) + 1, name='bin'),
-        columns=['n_treatment', 'n_control',
-                 'predicted_uplift', 'observed_uplift'],
-    )
-
-
 def weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=10):
     """Weighted average uplift.
 
@@ -663,7 +626,8 @@ def weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
         strategy (string, ['overall', 'by_group']): Determines the calculating strategy. Default is 'overall'.
 
@@ -682,6 +646,7 @@ def weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
 
@@ -700,7 +665,7 @@ def weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=
     if bins >= n_samples:
         raise ValueError(f'Number of bins = {bins} should be smaller than the length of y_true {n_samples}')
 
-    treatment_sorted = np.array(treatment)[np.argsort(np.array(uplift), kind='mergesort')[::-1]]
+    treatment_sorted = np.array(treatment)[np.argsort(uplift, kind='mergesort')[::-1]]
 
     if strategy == 'overall':
         trmnt_bins = np.array_split(treatment_sorted, bins)
@@ -743,7 +708,8 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
         strategy (string, ['overall', 'by_group']): Determines the calculating strategy. Default is 'overall'.
 
@@ -760,6 +726,7 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         total (bool): If True, add the last row with the total values. Default is False.
             The total uplift computes as a total response rate treatment - a total response rate control.
             The total response rate is a response rate on the full data amount.
+            With ``std=True``, the total standard deviations are computed on the full data amount too.
         bins (int): Determines the number of bins (and the relative percentile) in the data. Default is 10.
         string_percentiles (bool): type of percentiles in the index: float or string. Default is True (string).
 
@@ -768,6 +735,7 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
 
@@ -798,7 +766,7 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         raise ValueError(f'string_percentiles flag should be bool: True or False.'
                          f' Invalid value string_percentiles: {string_percentiles}')
 
-    y_true, uplift, treatment = np.array(y_true), np.array(uplift), np.array(treatment)
+    y_true, treatment = np.array(y_true), np.array(treatment)
 
     response_rate_trmnt, variance_trmnt, n_trmnt = response_rate_by_percentile(
         y_true, uplift, treatment, group='treatment', strategy=strategy, bins=bins)
@@ -825,10 +793,10 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     }, index=pd.Index(percentiles, name='percentile'))
 
     if total:
-        response_rate_trmnt_total, _, n_trmnt_total = response_rate_by_percentile(
+        response_rate_trmnt_total, variance_trmnt_total, n_trmnt_total = response_rate_by_percentile(
             y_true, uplift, treatment, strategy=strategy, group='treatment', bins=1)
 
-        response_rate_ctrl_total, _, n_ctrl_total = response_rate_by_percentile(
+        response_rate_ctrl_total, variance_ctrl_total, n_ctrl_total = response_rate_by_percentile(
             y_true, uplift, treatment, strategy=strategy, group='control', bins=1)
 
         df.loc['total'] = [
@@ -843,9 +811,9 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         std_uplift = np.sqrt(uplift_variance)
 
         if total:
-            std_treatment = np.append(std_treatment, np.sum(std_treatment))
-            std_control = np.append(std_control, np.sum(std_control))
-            std_uplift = np.append(std_uplift, np.sum(std_uplift))
+            std_treatment = np.append(std_treatment, np.sqrt(variance_trmnt_total))
+            std_control = np.append(std_control, np.sqrt(variance_ctrl_total))
+            std_uplift = np.append(std_uplift, np.sqrt(variance_trmnt_total + variance_ctrl_total))
 
         df.loc[:, 'std_treatment'] = std_treatment
         df.loc[:, 'std_control'] = std_control
@@ -858,7 +826,8 @@ def treatment_balance_curve(uplift, treatment, winsize):
     """Compute the treatment balance curve: proportion of treatment group in the ordered predictions.
 
     Args:
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
         winsize(int): Size of the sliding window for calculating the balance between treatment and control.
 
@@ -867,8 +836,9 @@ def treatment_balance_curve(uplift, treatment, winsize):
     """
 
     check_consistent_length(uplift, treatment)
+    uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
-    uplift, treatment = np.array(uplift), np.array(treatment)
+    treatment = np.array(treatment)
 
     desc_score_indices = np.argsort(uplift, kind="mergesort")[::-1]
 
@@ -888,10 +858,12 @@ def average_squared_deviation(y_true_train, uplift_train, treatment_train, y_tru
 
     Args:
         y_true_train (1d array-like): Correct (true) target values for training set.
-        uplift_train (1d array-like): Predicted uplift for training set, as returned by a model.
+        uplift_train (array-like): One predicted score per training sample, with shape
+            (n_train,) or (n_train, 1).
         treatment_train (1d array-like): Treatment labels for training set.
         y_true_val (1d array-like): Correct (true) target values for validation set.
-        uplift_val (1d array-like): Predicted uplift for validation set, as returned by a model.
+        uplift_val (array-like): One predicted score per validation sample, with shape
+            (n_val,) or (n_val, 1).
         treatment_val (1d array-like): Treatment labels for validation set.
         strategy (string, ['overall', 'by_group']): Determines the calculating strategy. Default is 'overall'.
 
@@ -912,9 +884,11 @@ def average_squared_deviation(y_true_train, uplift_train, treatment_train, y_tru
         René Michel, Igor Schnakenburg, Tobias von Martens. Targeting Uplift. An Introduction to Net Scores.
     """
     check_consistent_length(y_true_train, uplift_train, treatment_train)
+    uplift_train = _binary_uplift_scores(uplift_train)
     check_is_binary(treatment_train)
 
     check_consistent_length(y_true_val, uplift_val, treatment_val)
+    uplift_val = _binary_uplift_scores(uplift_val)
     check_is_binary(treatment_val)
 
     strategy_methods = ['overall', 'by_group']

@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "project": "scikit-uplift",
+  "language": "en",
+  "description": "Original public downloads captured byte-for-byte; not regenerated. Solid tar.xz only deduplicates repeated compressed bytes across the original files.",
+  "package": {
+    "path": "original-downloads.tar.xz",
+    "byte_size": 12232600,
+    "sha256": "96fc676a01b33ccb97cc5f43e4141d58cdc3859bbd4c23a1367d2a8c7f8a6f0f"
+  },
+  "original_file_count": 11,
+  "original_total_bytes": 56165544,
+  "releases": {
+    "f24ecc8f620ad6cc50300e856b845a80762635a2": {
+      "tag": "v0.1.0",
+      "formats": {
+        "epub": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.0/epub/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.0/epub/",
+          "byte_size": 1985779,
+          "sha256": "c30ebe5ca437719cc6ca30308e857df59e73b87401c721d47cb88e46040f8927",
+          "checked_at": "2026-12-20T00:58:10.034578+00:00",
+          "headers": {
+            "Content-Type": "application/epub+zip",
+            "Content-Length": "1985779",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.1.0.epub\"",
+            "ETag": "\"4122e86b49034c5ffc35ad5c1f645d50\"",
+            "Last-Modified": "Mon, 01 Feb 2021 22:28:56 GMT"
+          },
+          "member": "v0.1.0.epub"
+        },
+        "pdf": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.0/pdf/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.0/pdf/",
+          "byte_size": 587534,
+          "sha256": "e1a5c772a5ffdf3504523ee079237c11f9562f7b54b170de6c8acead3f65de98",
+          "checked_at": "2026-12-20T00:58:09.184180+00:00",
+          "headers": {
+            "Content-Type": "application/pdf",
+            "Content-Length": "587534",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.1.0.pdf\"",
+            "ETag": "\"e55cc354d08b6ceb4a33d0ffa7c6c36d\"",
+            "Last-Modified": "Sat, 30 Jan 2021 01:01:23 GMT"
+          },
+          "member": "v0.1.0.pdf"
+        }
+      }
+    },
+    "7854df262776eaef217fab6a3770d7505477893b": {
+      "tag": "v0.1.1",
+      "formats": {
+        "epub": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.1/epub/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.1/epub/",
+          "byte_size": 1987310,
+          "sha256": "cca314ab93a0ccf390eb29a93ebf9441230cff4ecb904c875b146c0c01e15237",
+          "checked_at": "2026-12-20T00:58:09.255992+00:00",
+          "headers": {
+            "Content-Type": "application/epub+zip",
+            "Content-Length": "1987310",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.1.1.epub\"",
+            "ETag": "\"65e5390bf85164bc520c3e42dab74a1f\"",
+            "Last-Modified": "Mon, 01 Feb 2021 22:28:56 GMT"
+          },
+          "member": "v0.1.1.epub"
+        },
+        "pdf": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.1/pdf/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.1/pdf/",
+          "byte_size": 592378,
+          "sha256": "25f28cbea52813d4bfdc93ddb14baa68750f7f443ca39a45dbe9d8c7a6ca9997",
+          "checked_at": "2026-12-20T00:58:08.793354+00:00",
+          "headers": {
+            "Content-Type": "application/pdf",
+            "Content-Length": "592378",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.1.1.pdf\"",
+            "ETag": "\"967f75f4c7319025d8cfa9895a6eeab3\"",
+            "Last-Modified": "Sat, 30 Jan 2021 01:01:23 GMT"
+          },
+          "member": "v0.1.1.pdf"
+        }
+      }
+    },
+    "9e4baa64df5cfeea1b6ce97a41ef5afe0aedac4f": {
+      "tag": "v0.1.2",
+      "formats": {
+        "epub": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.2/epub/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.2/epub/",
+          "byte_size": 1986893,
+          "sha256": "53beb47c934145ab05f67fe1d718873a4d93a66e9bfbce81bc7ef329333901a9",
+          "checked_at": "2026-12-20T00:58:08.432709+00:00",
+          "headers": {
+            "Content-Type": "application/epub+zip",
+            "Content-Length": "1986893",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.1.2.epub\"",
+            "ETag": "\"211effbf643e288c579d8de1a40eb41e\"",
+            "Last-Modified": "Mon, 01 Feb 2021 22:28:58 GMT"
+          },
+          "member": "v0.1.2.epub"
+        },
+        "pdf": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.2/pdf/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.1.2/pdf/",
+          "byte_size": 593220,
+          "sha256": "4f299be257bd36bfa8d55011fad44dd0e681385efa8a7d45620b238d87f3fbd4",
+          "checked_at": "2026-12-20T00:58:07.585621+00:00",
+          "headers": {
+            "Content-Type": "application/pdf",
+            "Content-Length": "593220",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.1.2.pdf\"",
+            "ETag": "\"b2971aea898ea0cbd981ae200f8b74c2\"",
+            "Last-Modified": "Sat, 30 Jan 2021 01:01:24 GMT"
+          },
+          "member": "v0.1.2.pdf"
+        }
+      }
+    },
+    "3eef25490579f12eaefd8726d44b8310ad2ca241": {
+      "tag": "v0.2.0",
+      "formats": {
+        "epub": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.2.0/epub/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.2.0/epub/",
+          "byte_size": 10653376,
+          "sha256": "ac6608592bc598bdc15172e8c4f8f708894405ff1258a9067fe1e5304284900b",
+          "checked_at": "2026-12-20T00:58:08.149015+00:00",
+          "headers": {
+            "Content-Type": "application/epub+zip",
+            "Content-Length": "10653376",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.2.0.epub\"",
+            "ETag": "\"d63488b233666ce2e0a024e45c227e4c\"",
+            "Last-Modified": "Mon, 01 Feb 2021 22:29:04 GMT"
+          },
+          "member": "v0.2.0.epub"
+        },
+        "pdf": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.2.0/pdf/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.2.0/pdf/",
+          "byte_size": 5438214,
+          "sha256": "19c48264a5214d43b1647f26f713c4ba3e1ca10c740027235d6571b5572c50a5",
+          "checked_at": "2026-12-20T00:58:07.872382+00:00",
+          "headers": {
+            "Content-Type": "application/pdf",
+            "Content-Length": "5438214",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.2.0.pdf\"",
+            "ETag": "\"42be591b5f2008e556e856a8a5767639\"",
+            "Last-Modified": "Sat, 30 Jan 2021 01:01:24 GMT"
+          },
+          "member": "v0.2.0.pdf"
+        }
+      }
+    },
+    "7c1e88a017c97d9be55605e740bc2ae03be311be": {
+      "tag": "v0.3.0",
+      "formats": {
+        "epub": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.3.0/epub/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.3.0/epub/",
+          "byte_size": 10889072,
+          "sha256": "3627274f44773a125961ca247dc9c80b1012c003fbbdd7601f776db3ea1e713d",
+          "checked_at": "2026-12-20T00:58:06.746439+00:00",
+          "headers": {
+            "Content-Type": "application/epub+zip",
+            "Content-Length": "10889072",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.3.0.epub\"",
+            "ETag": "\"fd73f5ce790db3ed43493c05bb2c8e1b\"",
+            "Last-Modified": "Thu, 11 Feb 2021 15:00:08 GMT"
+          },
+          "member": "v0.3.0.epub"
+        }
+      }
+    },
+    "412b4904397628d1e1101b7c6c4a561cc2ef38f5": {
+      "tag": "v0.3.1",
+      "formats": {
+        "epub": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.3.1/epub/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.3.1/epub/",
+          "byte_size": 10863767,
+          "sha256": "b3629a34522436d12d5d9482d452d2f5fc5ff515dcbb1b3a05d7abec39fb27a1",
+          "checked_at": "2026-12-20T00:58:06.614235+00:00",
+          "headers": {
+            "Content-Type": "application/epub+zip",
+            "Content-Length": "10863767",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.3.1.epub\"",
+            "ETag": "\"09c62b4a3c961512c8d2f5f3eb8ab5d8-2\"",
+            "Last-Modified": "Fri, 19 Feb 2021 22:07:40 GMT"
+          },
+          "member": "v0.3.1.epub"
+        }
+      }
+    },
+    "e9de7abbb327fd461c1fe8bea5c4a1f25d0a823e": {
+      "tag": "v0.3.2",
+      "formats": {
+        "epub": {
+          "source_url": "https://www.uplift-modeling.com/_/downloads/en/v0.3.2/epub/",
+          "final_url": "https://www.uplift-modeling.com/_/downloads/en/v0.3.2/epub/",
+          "byte_size": 10588001,
+          "sha256": "4af5a9d2ff8c8a03311e215ca8ae374eaf6508dc98c6e2f474f8ebaebb7bcf75",
+          "checked_at": "2026-12-20T00:58:06.962141+00:00",
+          "headers": {
+            "Content-Type": "application/epub+zip",
+            "Content-Length": "10588001",
+            "Content-Disposition": "inline; filename=\"www-uplift-modeling-com-en-v0.3.2.epub\"",
+            "ETag": "\"53b20d953b2c95a400f2c9ee3866ba0c-2\"",
+            "Last-Modified": "Fri, 30 Apr 2021 19:54:02 GMT"
+          },
+          "member": "v0.3.2.epub"
+        }
+      }
+    }
+  }
+}

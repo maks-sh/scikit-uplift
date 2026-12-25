@@ -1,0 +1,46 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/policies/index.rst:35
+msgid "Contents"
+msgstr "目录"
+
+#: user_guide/policies/index.rst:2
+msgid "Treatment policies"
+msgstr "干预策略"
+
+#: user_guide/policies/index.rst:5
+msgid "Choose a treatment for each customer, share a campaign budget and compare policies on a randomized test sample."
+msgstr "为每位顾客选择干预方式，分配营销活动的总预算，并用随机实验的测试集比较不同的策略。"
+
+#: user_guide/policies/index.rst:10
+msgid "Would choosing an email for each customer bring more visitors to a website than sending everyone the same email?"
+msgstr "为每位顾客挑选邮件，会比给所有人发同一封邮件吸引更多人访问网站吗？"
+
+#: user_guide/policies/index.rst:13
+msgid "An uplift model estimates how much each email would change a customer's chance of visiting. A **treatment policy** turns those estimates into a decision. For example, send the email with the largest positive uplift, or send nothing if neither email helps."
+msgstr "增量模型估计每封邮件会让顾客的访问概率改变多少。**干预策略** 根据这些估计决定怎么做。例如，选择正增量最大的那封邮件。如果两封邮件都不能提高访问概率，就不发。"
+
+#: user_guide/policies/index.rst:18
+msgid "In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`, we compare this rule with sending everyone email A, the better of the two emails on the training set. We evaluate both rules on the same 19,200 customers held out of training."
+msgstr "在 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 中，我们把这条规则与给所有人发邮件 A 的策略作比较。两封邮件中，A 在训练集上的访问率更高。我们用同一批未参与训练的 19,200 位顾客评估这两种策略。"
+
+#: user_guide/policies/index.rst:28
+msgid "The personalized rule recommends A for 10,669 customers and B for 8,531, with an estimated visit rate of 18.36%. Sending A to all 19,200 customers gives an estimated 18.52%."
+msgstr "个性化策略建议给 10,669 位顾客发邮件 A，给 8,531 位顾客发邮件 B，估计访问率为 18.36%。给全部 19,200 位顾客发邮件 A 时，估计访问率为 18.52%。"
+
+#: user_guide/policies/index.rst:28
+msgid "The bars show how many customers would receive A or B under each rule. The percentages are doubly robust estimates of the visit rate."
+msgstr "横条显示按每种策略分别会有多少人收到邮件 A 和 B。右侧的百分比是用双重稳健估计法算出的访问率。"
+
+#: user_guide/policies/index.rst:31
+msgid "The personalized rule recommended B for 8,531 customers. Its estimated visit rate was **0.16 percentage points lower**. The difference could be due to sampling variation."
+msgstr "个性化策略为 8,531 位顾客选择了邮件 B。与统一发邮件 A 相比，个性化策略的估计访问率 **低了 0.16 个百分点**。这一差距可能来自抽样波动。"

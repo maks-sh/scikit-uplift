@@ -29,6 +29,14 @@ Basic
 
    tutorials/uplift-model-cross-validation
 
+.. toctree::
+   :maxdepth: 1
+
+   tutorials/synthetic-uplift-classification
+   tutorials/x-learner-hillstrom
+   tutorials/multi-treatment-uplift
+   tutorials/r-learner-weights
+
 Model interpretation
 --------------------
 
@@ -48,6 +56,7 @@ Uplift metrics
 
    tutorials/uplift-metrics
    tutorials/compare-uplift-models-with-qini
+   tutorials/compare-targeting-policies
 
 Exploratory data analysis
 -------------------------

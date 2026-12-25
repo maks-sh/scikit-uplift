@@ -1,5 +1,5 @@
 {% extends "!footer.html" %}
   {%- block extrafooter %}
-     <p>If you find a mistake in the docs, please create an <a href="https://github.com/maks-sh/scikit-uplift/issues">issue on github</a>.</p>
+     <p>{% trans url="https://github.com/maks-sh/scikit-uplift/issues" %}If you find a mistake in the docs, please create an <a href="{{ url }}">issue on github</a>.{% endtrans %}</p>
      {{ super() }}
   {% endblock %}

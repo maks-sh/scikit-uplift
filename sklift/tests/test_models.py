@@ -4,6 +4,7 @@ import pytest
 import numpy as np
 import pandas as pd
 from scipy.sparse import csr_matrix
+from sklearn.base import clone
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.pipeline import Pipeline
@@ -15,6 +16,29 @@ from ..models import (
     ClassTransformationReg,
     TwoModels
 )
+
+
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
+def test_solo_model_warns_only_on_first_fit(method):
+    X = np.array([[0.], [1.], [0.], [1.]])
+    y = np.array([0, 1, 1, 0])
+    treatment = np.array([0, 0, 1, 1])
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        model = clone(SoloModel(LogisticRegression(), method))
+        with pytest.warns(FutureWarning, match=r"SoloModel.*0\.8\.0.*1\.0\.0.*SLearner") as caught:
+            assert model.fit(X, y, treatment) is model
+        assert len(caught) == 1
+        assert caught[0].filename == __file__
+        uplift = model.predict(X)
+        assert uplift.shape == (len(X),)
+        np.testing.assert_allclose(uplift, model.trmnt_preds_ - model.ctrl_preds_)
+        np.testing.assert_allclose(model.predict(X), uplift)
+        model.fit(X, y, treatment)
+        fresh = clone(model)
+        with pytest.warns(FutureWarning, match="SoloModel"):
+            fresh.fit(X, y, treatment)
 
 
 @pytest.mark.parametrize("model", [
@@ -159,6 +183,32 @@ def test_input_data(X, y, treatment):
         model.fit(X, y, treatment)
 
 
+@pytest.mark.parametrize("method", ["vanilla", "ddr_control", "ddr_treatment"])
+def test_two_models_warns_only_on_first_fit(method):
+    X = np.array([[0.], [1.], [0.], [1.]])
+    y = np.array([0, 1, 1, 0])
+    treatment = np.array([0, 0, 1, 1])
+    treated, ctrl = LogisticRegression(), LogisticRegression()
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        model = TwoModels(treated, ctrl, method)
+        with pytest.warns(FutureWarning, match=r"TwoModels.*0\.8\.0.*1\.0\.0.*TLearner") as caught:
+            assert model.fit(X, y, treatment) is model
+        assert len(caught) == 1
+        assert caught[0].filename == __file__
+        assert model.estimator_trmnt is treated and model.estimator_ctrl is ctrl
+        assert hasattr(treated, "coef_") and hasattr(ctrl, "coef_")
+        uplift = model.predict(X)
+        assert uplift.shape == (len(X),)
+        np.testing.assert_allclose(uplift, model.trmnt_preds_ - model.ctrl_preds_)
+        model.fit(X, y, treatment)
+        np.testing.assert_allclose(model.predict(X), uplift)
+        fresh = clone(model)
+        with pytest.warns(FutureWarning, match="TwoModels"):
+            fresh.fit(X, y, treatment)
+
+
 @pytest.mark.parametrize("propensity", ['constant', 'estimated'])
 @pytest.mark.parametrize("array_type", ['list', 'tuple', 'array', 'series'])
 def test_classtransformation_reg_array_like(propensity, array_type):
@@ -222,6 +272,34 @@ def test_classtransformation_reg_mixed_inputs_use_position():
     treatment = np.array([1, 0])
     model = ClassTransformationReg(LinearRegression(), propensity_val=0.5)
     np.testing.assert_allclose(model.fit(X, y, treatment).predict(X), [20., -40.])
+
+
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
+@pytest.mark.parametrize("treatment_index", [[3, 2, 1, 0], [0, 1, 2, 9], [10, 11, 12, 13]])
+def test_solomodel_rejects_mismatched_treatment_index(method, treatment_index):
+    X = pd.DataFrame({"a": [0., 1., 2., 3.]})
+    y = np.array([0., 1., 5., 7.])
+    treatment = pd.Series([0, 0, 1, 1], index=treatment_index)
+
+    model = SoloModel(LinearRegression(), method=method)
+    with pytest.raises(ValueError, match="X and treatment must have the same pandas index"):
+        model.fit(X, y, treatment)
+    assert not hasattr(model.estimator, "coef_")
+
+
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
+def test_solomodel_matching_treatment_index(method):
+    index = pd.Index([3, 1, 1, 0, 7, 5])
+    X = np.array([[0.], [1.], [2.], [3.], [4.], [5.]])
+    y = np.array([0., 1., 5., 7., 3., 9.])
+    treatment = np.array([0, 0, 1, 1, 0, 1])
+    expected = SoloModel(LinearRegression(), method=method).fit(X, y, treatment).predict(X)
+
+    X = pd.DataFrame(X, columns=["a"], index=index)
+    model = SoloModel(LinearRegression(), method=method)
+    actual = model.fit(X, y, pd.Series(treatment, index=index)).predict(X)
+
+    np.testing.assert_allclose(actual, expected)
 
 
 @pytest.mark.parametrize("options", [

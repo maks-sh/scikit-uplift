@@ -10,22 +10,67 @@ from urllib.parse import unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 
+HILLSTROM_NOTEBOOKS = {
+    "tutorials/multi-treatment-uplift": "multi_treatment_hillstrom",
+    "tutorials/r-learner-weights": "r_learner_hillstrom",
+}
+
+
 @lru_cache(maxsize=None)
 def read_html(path):
     return BeautifulSoup(path.read_bytes(), "html.parser")
 
 
-def check_local_links(article, page):
-    for element in article.select("a[href], img[src]"):
+@lru_cache(maxsize=None)
+def html_anchors(path):
+    html = read_html(path)
+    return {node["id"] for node in html.select("[id]")} | {a["name"] for a in html.select("a[name]")}
+
+
+def check_local_links(article, page, *, selector="a[href], img[src]", root=None):
+    for element in article.select(selector):
         url = urlsplit(element.get("href", element.get("src")))
         if url.scheme or url.netloc:
             continue
         target = (page.parent / unquote(url.path)).resolve() if url.path else page
-        assert target.is_file(), (page, url.geturl())
+        assert (root is None or target.is_relative_to(root)) and target.is_file(), (page, url.geturl())
         if url.fragment and target.suffix == ".html":
             fragment = unquote(url.fragment)
-            html = read_html(target)
-            assert html.find(id=fragment) or html.find("a", attrs={"name": fragment}), (page, url.geturl())
+            assert fragment in html_anchors(target), (page, url.geturl())
+
+
+def check_hillstrom_links(page, lesson, *, chinese=False, archive=False):
+    """Check the language switch and return any extra download required by the build."""
+    html = read_html(page)
+    # In singlehtml the prolog follows the document anchor, before the section heading.
+    selector = f'[id="document-{lesson}"] + p' if archive else '[role="main"]'
+    intro = html.select_one(selector)
+    assert intro, page
+    stem = HILLSTROM_NOTEBOOKS[lesson]
+    en, zh = f"{stem}.ipynb", f"{stem}_ZH.ipynb"
+    own, other = (zh, en) if chinese else (en, zh)
+    revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH")
+    if not revision:
+        assert intro.select_one(f'a[download][href$="/{other}"]'), page
+        return {other}
+
+    root = f"https://github.com/maks-sh/scikit-uplift/blob/{revision}/notebooks/"
+    assert intro.find("a", string="GitHub", href=root + own), page
+    assert intro.find("a", string="English" if chinese else "简体中文", href=root + other), page
+    if not chinese and not archive:
+        colab = root.replace("github.com/", "colab.research.google.com/github/")
+        assert intro.find("a", string="Open in Colab", href=colab + own), page
+    return set()
+
+
+def check_downloads(site, page, links, expected):
+    files = [(page.parent / unquote(a["href"])).resolve() for a in links]
+    assert sorted(f.name for f in files) == sorted(expected), page
+    notebooks = Path(__file__).resolve().parents[2] / "notebooks"
+    for file in files:
+        assert file.is_relative_to(site.resolve() / "_downloads"), file
+        assert file.read_bytes() == (notebooks / file.name).read_bytes(), file
+    return {file.name: file for file in files}
 
 
 def check_shap_sidebar(site):
@@ -41,11 +86,41 @@ def check_shap_sidebar(site):
             assert link and link.get_text(strip=True) == label, (page, href)
 
 
+def check_dataset_examples(site):
+    """Each loader has its own description and a round trip to its worked example."""
+    titles = set()
+    descriptions = set()
+    for page in (site / "api/datasets").glob("fetch_*.html"):
+        html = read_html(page)
+        title = html.title.get_text(strip=True)
+        assert title not in titles, (page, title)
+        titles.add(title)
+        assert title.endswith(f" — {page.stem} — scikit-uplift"), (page, title)
+        description, = html.select('meta[name="description"]')
+        text = description["content"].strip()
+        assert text and text not in descriptions, page
+        descriptions.add(text)
+
+        example, = html.select('[role="main"] a[href^="../../tutorials/"]')
+        tutorial = (page.parent / urlsplit(example["href"]).path).resolve()
+        links = read_html(tutorial).select('[role="main"] a[href]')
+        assert any(urlsplit(a["href"]).path == f"../api/datasets/{page.name}" for a in links), tutorial
+    assert descriptions, "No dataset loaders found"
+
+
 def check_tutorials(site, revision, base_url):
     site = site.resolve()
     check_shap_sidebar(site)
+    check_dataset_examples(site)
     published_fragments = {
         "tutorials.html": ("id1", "id2", "id3", "uplift-modeling-metrics"),
+        "tutorials/criteo-uplift-data-analysis.html": (
+            "Explore-the-Criteo-advertising-data",
+            "Criteo-Uplift-Prediction-Dataset-in-Python",
+            "Load-the-data",
+            "What-changes-when-customers-are-grouped-by-ad-exposure?",
+            "Train-a-first-uplift-model",
+        ),
         "tutorials/criteo-uvet-data-analysis.html": (
             "EDA-of-the-Criteo-UVET-bidding-experiment",
             "Count-won-impressions-and-compare-arm-totals",
@@ -108,6 +183,9 @@ def check_tutorials(site, revision, base_url):
 
         url = f"{colab}{revision}/notebooks/{source.name}"
         assert doc.find("a", string="Open in Colab", href=url), page
+        for raw in re.findall(r"\[Colab\]\(([^)]*)\)", markdown):
+            assert raw.startswith(colab) and raw.endswith(f"/notebooks/{source.name}"), download
+            assert doc.find("a", string="Colab", href=url), page
         if "colab-badge.svg" in markdown:
             badge = doc.select_one('a > img[src$="/colab-badge.svg"]')
             assert badge and badge.parent["href"] == url, page
@@ -132,13 +210,52 @@ def check_tutorials(site, revision, base_url):
             if url.startswith(published_docs):
                 path, separator, fragment = url.removeprefix(published_docs).partition("#")
                 local = path or "index.html"
-                if (site / local).is_file():
-                    assert doc.find("a", href="../" + local + separator + fragment), (page, url)
+                target = site / local
+                if target.is_file():
+                    href = "" if target == page else Path(os.path.relpath(target, page.parent)).as_posix()
+                    assert doc.find("a", href=href + separator + fragment), (page, url)
 
         for asset in re.findall(re.escape(raw_images) + r'([^\s")]+)', markdown):
             image = doc.find("img", src=f"../_static/images/{asset}")
             assert image and (page.parent / image["src"]).is_file(), f"{page}: {asset}"
 
 
+def check_archive(site):
+    page = site.resolve() / "index.html"
+    html = read_html(page)
+    check_local_links(html, page, selector="a[href], img[src], link[href], script[src]", root=page.parent)
+    assert not html.select('img[src^="https://raw.githubusercontent.com/maks-sh/scikit-uplift/"]')
+
+    published = "https://www.uplift-modeling.com/en/latest/"
+    for link in html.select(f'a[href^="{published}"]'):
+        # A printed website address should still open the online documentation.
+        target = urlsplit(link["href"].removeprefix(published)).path.removesuffix(".html") or "index"
+        if "document-" + target in html_anchors(page):
+            assert link.get_text(strip=True) == link["href"], link["href"]
+
+    # Several tutorials have a "Results and limits" heading. Both RetailHero
+    # translations link to the X5 analysis, not the first heading on the page.
+    x5 = html.find(id="document-tutorials/x5-retailhero-data-analysis").find_next("section")
+    labels = {"X5 feature timing", "Даты в данных X5"}
+    links = {label: a["href"] for a in html.select("a[href]")
+             if (label := " ".join(a.get_text().split())) in labels}
+    assert links.keys() == labels
+    for href in links.values():
+        url = urlsplit(href)
+        target = html.find(id=unquote(url.fragment))
+        assert not url.netloc and target and x5 in target.parents, href
+
+    notebooks = Path(__file__).resolve().parents[2] / "notebooks"
+    downloads = html.select('a[download][href$=".ipynb"]')
+    sources = (notebooks.parent / "docs/tutorials").glob("*.nblink")
+    expected = {Path(json.loads(source.read_text())["path"]).name for source in sources}
+    for lesson in HILLSTROM_NOTEBOOKS:
+        expected.update(check_hillstrom_links(page, lesson, archive=True))
+    check_downloads(site, page, downloads, expected)
+
+
 if __name__ == "__main__":
-    check_tutorials(Path(sys.argv[1]), sys.argv[2], os.environ.get("READTHEDOCS_CANONICAL_URL"))
+    if sys.argv[1] == "--archive":
+        check_archive(Path(sys.argv[2]))
+    else:
+        check_tutorials(Path(sys.argv[1]), sys.argv[2], os.environ.get("READTHEDOCS_CANONICAL_URL"))

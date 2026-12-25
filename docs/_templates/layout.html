@@ -1,4 +1,8 @@
 {% extends "!layout.html" %}
+  {% block document %}
+    {% if builder == "singlehtml" and language == "zh-CN" %}<span id="document-{{ root_doc|e }}"></span>{% endif %}
+    {{ super() }}
+  {% endblock %}
   {%- block htmltitle %}
     {%- if pagename == root_doc %}
       <title>{{ title|striptags|e }}</title>
@@ -8,13 +12,28 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
-    {%- if pagename == 'tutorials/uplift-model-shap-values' %}
-    <meta name="description" content="Explain a customer's predicted uplift with a SHAP waterfall plot, compare treatment and control contributions in a T-learner, and rank features across four uplift models." />
-    {%- elif pagename == 'tutorials/uplift-model-shap-values-ru' %}
-    <meta name="description" content="Разберите прогноз аплифт-модели на данных Hillstrom. Посчитайте вклады признаков с SHAP и сравните прогнозы четырёх моделей." />
+    <meta name="readthedocs-addons-api-version" content="1" />
+    {%- if has_campaign_diagrams %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/campaign-diagrams.css', 1) }}" />
+    {%- endif %}
+    {%- if has_carousel %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/carousel.css', 1) }}" />
+    <script defer src="{{ pathto('_static/js/carousel.js', 1) }}"
+            data-label="{{ _('Steps')|e }}"
+            data-back="{{ _('Back')|e }}" data-next="{{ _('Next')|e }}"
+            data-restart="{{ _('Start over')|e }}"
+            data-all="{{ _('Show all steps')|e }}"
+            data-single="{{ _('Step by step')|e }}"></script>
+    {%- endif %}
+    {%- if notebook_description is defined %}
+    <meta name="description" content="{{ notebook_description|e }}" />
     {%- endif %}
     {%- if pagename in (root_doc, 'install') %}
     <script defer src="{{ pathto('_static/js/copy-install.js', 1) }}"
+            {%- if language == 'zh-CN' %}
+            data-copy="{{ _('Copy')|e }}" data-label="{{ _('Copy install command')|e }}"
+            data-copied="{{ _('Copied.')|e }}" data-manual="{{ _('Select the command and copy it manually.')|e }}"
+            {%- endif %}
             data-analytics-id="{{ theme_analytics_id|e }}"></script>
     {%- endif %}
     <meta name="google-site-verification" content="b85cnQ7Wo0WqTtLY0iREMg4zYafNPO5QE-Md7ozY9JU" />
@@ -22,14 +41,37 @@
     <link rel="alternate" hreflang="{{ language }}" href="{{ url|e }}" />
     {%- endfor %}
   {% endblock %}
+  {% block navigation %}
+    {{ super() }}
+    {% if language == 'zh-CN' %}
+    <aside class="translation-feedback" aria-labelledby="translation-feedback-title">
+      <strong id="translation-feedback-title">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-6 4zM7 9h10M7 13h6"/>
+        </svg>
+        帮助我们改进中文翻译
+      </strong>
+      <p>中文文档借助大语言模型（LLM）翻译。发现翻译有误或读起来不自然？在这个 Issue 下留言，附上页面链接和原句即可。也欢迎直接提交 PR。</p>
+      <a href="https://github.com/maks-sh/scikit-uplift/issues/290" rel="noreferrer">反馈翻译问题<span aria-hidden="true"> ↗</span></a>
+    </aside>
+    {% endif %}
+  {% endblock %}
   {% block menu %}
     <div style="padding: 10px 10px; text-align: center;">
-      <iframe src="https://ghbtns.com/github-btn.html?user=maks-sh&repo=scikit-uplift&type=star&count=true&size=large" frameborder="0" scrolling="0" width="150px" height="30px"></iframe>
-      <br>
+      <a class="github-button" href="https://github.com/maks-sh/scikit-uplift"
+         data-icon="octicon-star" data-size="large" data-show-count="true"
+         aria-label="Star maks-sh/scikit-uplift on GitHub">Star on GitHub</a>
     </div>
     {{ super() }}
+    {% if language == 'zh-CN' %}
+    <ul class="english-references">
+      <li class="toctree-l1"><a class="reference" href="https://www.uplift-modeling.com/en/latest/api/index.html">API 参考（英文）</a></li>
+      <li class="toctree-l1"><a class="reference" href="https://www.uplift-modeling.com/en/latest/changelog.html">版本历史（英文）</a></li>
+    </ul>
+    {% endif %}
   {% endblock %}
 
-{%- if pagename == "user_guide/datasets/index" %}
+{%- if pagename in ("user_guide/datasets/index", "api/datasets/index") or pagename.startswith("api/datasets/fetch_") %}
   {%- set docstitle = project %}
 {%- endif %}

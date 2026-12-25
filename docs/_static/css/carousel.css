@@ -1,0 +1,186 @@
+.carousel-controls,
+.carousel-status {
+    display: none;
+}
+
+@media screen {
+    .guide-carousel {
+        --inset: clamp(.625rem, 2vw, 1.25rem);
+        container-type: inline-size;
+        margin-bottom: 2rem;
+        padding-inline: var(--inset);
+        background: #fff;
+        border: 1px solid #b9cfdf;
+        border-radius: .75rem;
+    }
+
+    /* On phones, use the page gutters for the frame, keeping the diagram full width. */
+    @media (max-width: 768px) {
+        .guide-carousel {
+            margin-inline: calc(-1 * var(--inset));
+        }
+    }
+
+    .carousel-controls {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        row-gap: .3rem;
+        align-items: center;
+        justify-content: space-between;
+        padding: .7rem var(--inset);
+        margin: 0 calc(-1 * var(--inset)) 1.25rem;
+        border-bottom: 1px solid #d0e0eb;
+        border-radius: .7rem .7rem 0 0;
+        background: #f0f6fb;
+    }
+
+    .carousel-controls :is(button, a) {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border: none;
+        border-radius: .35rem;
+        min-width: 2.25rem;
+        min-height: 2.5rem;
+        background: transparent;
+        color: #385976;
+        font: bold .9rem/1.2 Lato, sans-serif;
+        cursor: pointer;
+    }
+
+    .carousel-controls :is(button:enabled, a):hover,
+    .carousel-controls a[aria-current] {
+        background: #d5eafa;
+        color: #005c96;
+    }
+
+    .carousel-controls :focus-visible {
+        outline: 2px solid #0062a2;
+        outline-offset: 2px;
+    }
+
+    .carousel-controls .carousel-back,
+    .carousel-controls .carousel-next {
+        min-width: 6.75rem;
+        gap: .5rem;
+    }
+
+    .carousel-controls .carousel-back {
+        border: 1px solid #c9d6e1;
+        background: #fff;
+    }
+
+    .carousel-controls .carousel-back:disabled {
+        opacity: .55;
+        cursor: default;
+    }
+
+    .carousel-controls .carousel-next {
+        background: #076fa7;
+        color: #fff;
+    }
+
+    .carousel-controls .carousel-next:enabled:hover {
+        background: #005989;
+        color: white;
+    }
+
+    .carousel-back::before,
+    .carousel-next::after {
+        content: "";
+        width: .5rem;
+        height: .5rem;
+        border-top: 2px solid;
+        border-right: 2px solid;
+        transform: rotate(45deg);
+    }
+
+    .carousel-back::before {
+        transform: rotate(-135deg);
+    }
+
+    .carousel-restart::after {
+        content: "↺" / "";
+        width: auto;
+        height: auto;
+        border: none;
+        transform: none;
+        font: 1.25rem/1 sans-serif;
+    }
+
+    .carousel-controls .carousel-mode {
+        padding-inline: .65rem;
+        color: #0062a2;
+    }
+
+    .carousel-all .carousel-controls {
+        justify-content: flex-end;
+    }
+
+    .carousel-all > section {
+        scroll-margin-top: 5rem;
+    }
+
+    .carousel-all .carousel-controls > :not(.carousel-mode) {
+        display: none;
+    }
+
+    .carousel-status {
+        display: block;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    /* Align the headings and introductions across steps to keep the content below steady. */
+    .guide-carousel:not(.carousel-all) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .guide-carousel:not(.carousel-all) > section {
+        display: grid;
+        grid-column: 1;
+        grid-row: 2 / span var(--carousel-rows);
+        grid-template-rows: subgrid;
+        align-items: start;
+    }
+
+    .guide-carousel:not(.carousel-all) > section > span[id] {
+        position: absolute;
+    }
+
+    .guide-carousel:not(.carousel-all) > section:not(.carousel-current) {
+        visibility: hidden;
+    }
+
+    .guide-carousel:not(.carousel-all) > section:not(.carousel-current)
+        > :not(.carousel-heading, .carousel-intro, span[id]) {
+        display: none;
+    }
+
+    @container (max-width: 600px) {
+        .carousel-controls .carousel-back,
+        .carousel-controls .carousel-next {
+            font-size: 0;
+            gap: 0;
+            min-width: 2.25rem;
+        }
+    }
+
+    @container (max-width: 455px) {
+        .carousel-controls :is(.carousel-next, .carousel-back, a) {
+            min-width: 10.5%;
+        }
+
+        .carousel-controls .carousel-mode {
+            flex-basis: 100%;
+            min-height: 1.9rem;
+        }
+    }
+}
