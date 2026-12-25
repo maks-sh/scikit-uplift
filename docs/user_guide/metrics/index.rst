@@ -134,6 +134,38 @@ confidence interval.
     :func:`.plot_uplift_by_percentile` plots the bands. ``total=True`` in the
     table reports full-audience uplift, rather than a sum of band uplifts.
 
+.. _uplift-calibration-plot:
+
+Plotting uplift calibration
+---------------------------
+
+Doubling every predicted uplift leaves the ranking unchanged. To check the
+size of the effects, compare the mean prediction in each score band with
+the estimated uplift for the same customers on a randomized holdout.
+
+.. figure:: ../../_static/images/user_guide/ug_uplift_calibration.png
+    :name: uplift-calibration-bands
+    :align: center
+    :width: 480px
+    :alt: Five score bands. The lowest scores fall below the diagonal and the
+        highest scores lie above it.
+
+    Each point represents one band. On the dashed line, prediction and estimate
+    agree. In the highest-scoring band, the model predicts an increase of
+    **8 percentage points** in the purchase rate. The estimate is **13 points**.
+
+The model predicts effects too close to zero at both ends in this example.
+Look for a pattern across bands, since sampling noise can move any one point.
+
+The :download:`Python example <../../_examples/uplift_calibration.py>` fixes
+the predictions before simulating purchases. Each customer has a 50% chance
+of receiving an email. :doc:`policy_calibration_table </api/metrics/policy_calibration_table>`
+uses these assignment probabilities to estimate uplift by
+:doc:`inverse propensity scoring (IPS) <validation>`.
+
+.. literalinclude:: ../../_examples/uplift_calibration.py
+    :language: python
+
 .. _uplift-auc:
 
 Area Under Uplift Curve
