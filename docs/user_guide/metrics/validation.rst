@@ -28,6 +28,10 @@ validation customers before looking at their outcomes. Then use the
 visit rate under the rule (**value**) or its change compared with no
 email (**gain**). Both use :doc:`inverse propensity scoring <policy>` (IPS).
 
+The scorer does not apply a campaign budget. In representative validation
+folds, keep the budget per customer fixed. With £100 for 1,000 customers,
+give each policy £20 in a fold of 200 and evaluate its choices separately.
+
 Each customer should receive one **out-of-fold** decision per model,
 from the split where that customer was held out. To give everyone equal
 weight, average fold gains in proportion to the number of validation
