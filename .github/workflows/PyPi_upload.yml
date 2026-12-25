@@ -45,6 +45,21 @@ jobs:
               if tag != f"v{__version__}":
                   raise SystemExit(f"Tag {tag} does not match package version {__version__}")
           PY
+      # scikit-learn 1.10 requires Python 3.12 or newer.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Test the built wheel with current scikit-learn
+        run: |
+          wheel=$(realpath dist/*.whl)
+          cd "$RUNNER_TEMP"
+          python -m venv wheel-test
+          source wheel-test/bin/activate
+          python -m pip install "${wheel}[test]"
+          python -m pip check
+          python -I -m pytest --pyargs sklift.tests.test_multi_treatment_models \
+            sklift.tests.test_r_learner sklift.tests.test_x_learner sklift.tests.test_dr_learner \
+            sklift.tests.test_policy_scorer
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: distributions
