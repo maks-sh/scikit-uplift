@@ -136,8 +136,15 @@ def _weight_parameter(estimator):
         request = get_routing_for_object(predictor)
     except NotImplementedError:
         request = None
-    # Even an explicit fit parameter can route weights only to a scorer.
-    if request is None or isinstance(request, MetadataRouter):
+    if isinstance(request, MetadataRouter):
+        # LogisticRegression in sklearn 1.10 consumes weights itself and routes
+        # fit events to callbacks. Other routers can send weights to score alone.
+        routes = dict(request)
+        own = routes.pop("$self_request", None)
+        callbacks_only = all(step.callee in ("on_fit_task_begin", "on_fit_task_end")
+                             for child in routes.values() for step in child.mapping)
+        request = own.router if own and callbacks_only else None
+    if request is None:
         raise ValueError(f"Cannot verify sample_weight routing through {type(predictor).__name__}. "
                          "Use a direct predictor, Pipeline or TransformedTargetRegressor. "
                          "Run parameter search around the learner.")
