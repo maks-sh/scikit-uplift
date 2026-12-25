@@ -478,6 +478,25 @@ def test_t_arm_options_follow_labels(sample):
     assert model.predict(X).shape == (12, 2)
 
 
+def test_t_arm_options_cannot_route_training_weights_by_alias():
+    pytest.importorskip("sklearn", minversion="1.4")
+
+    class ArmClassifier(LogisticRegression):
+        def fit(self, X, y, *, sample_weight=None, tag=None):
+            self.tag_ = tag
+            return super().fit(X, y, sample_weight=sample_weight)
+
+    X, y, t = np.zeros((8, 1)), [0, 1] * 4, [0] * 4 + [1] * 4
+    with config_context(enable_metadata_routing=True):
+        clf = ArmClassifier().set_fit_request(sample_weight="w", tag="label")
+        pipe = Pipeline([("inner", Pipeline([("clf", clf)]))])
+        model = TLearner({0: DecisionTreeClassifier(), 1: pipe})
+        with pytest.raises(ValueError, match="sample_weight"):
+            model.fit(X, y, t, fit_params_by_arm={1: {"w": [1, 0, 1, 0]}})
+        model.fit(X, y, t, fit_params_by_arm={1: {"label": "offer"}})
+        assert model.estimators_[1]["inner"]["clf"].tag_ == "offer"
+
+
 def test_t_dict_grid_search():
     X = np.tile(np.arange(3), 4)[:, None]
     treatment = np.repeat([0, 1, 0, 1], 3)

@@ -149,13 +149,35 @@ def _weight_parameter(estimator):
     return 'sample_weight'
 
 
+def _has_weight_alias(estimator, options):
+    """Check fit-to-fit routes, including those inside nested pipelines."""
+    if not options or not get_config().get('enable_metadata_routing'):
+        return False
+
+    from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
+
+    def routes_weight(router):
+        if not isinstance(router, MetadataRouter):
+            return router.fit.requests.get('sample_weight') in options
+        return any(routes_weight(child.router) for _, child in router
+                   if any(step.caller == step.callee == 'fit' for step in child.mapping))
+
+    try:
+        router = get_routing_for_object(estimator)
+    except NotImplementedError:
+        return False
+    # A direct fit call does not translate aliases. Only routers do.
+    return isinstance(router, MetadataRouter) and routes_weight(router)
+
+
 def _fit_outcome(estimator, X, y, sample_weight, fit_params=None):
     if fit_params is not None and not isinstance(fit_params, dict):
         raise TypeError("Estimator fit parameters must be a dict.")
     options = dict(fit_params or {})
     if any(not isinstance(key, str) for key in options):
         raise TypeError("Estimator fit parameter names must be strings.")
-    if any(key.split('__')[-1] == 'sample_weight' for key in options):
+    if (any(key.split('__')[-1] == 'sample_weight' for key in options)
+            or _has_weight_alias(estimator, options)):
         raise ValueError("Pass sample_weight directly to the learner's fit method.")
     if sample_weight is not None:
         options[_weight_parameter(estimator)] = sample_weight
