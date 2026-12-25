@@ -57,6 +57,30 @@ msgstr "你需要哪些基础知识？"
 msgid "You need a basic understanding of Python, scikit-learn, supervised learning, probability and statistics. The guide introduces causal inference as you go."
 msgstr "你需要熟悉 Python 和 scikit-learn 的基本用法，并了解监督学习、概率和统计的基础知识。无需提前学习因果推断，本指南会逐步介绍相关概念。"
 
+#: user_guide/index.rst:34
+msgid "How to use this guide"
+msgstr "如何使用本指南"
+
+#: user_guide/index.rst:35
+msgid ":doc:`Introduction <introduction/index>` — Define the outcome and set up treatment and control groups."
+msgstr ":doc:`入门 <introduction/index>` — 定义结果变量，设置干预组和对照组。"
+
+#: user_guide/index.rst:37
+msgid ":doc:`Models <models/index>` — Estimate how each treatment changes a customer's expected outcome."
+msgstr ":doc:`模型 <models/index>` — 估计不同干预方式对顾客预期结果的影响。"
+
+#: user_guide/index.rst:39
+msgid ":doc:`Metrics <metrics/index>` — Test a ranking on customers held out of training."
+msgstr ":doc:`增量评估指标 <metrics/index>` — 用未参与训练的顾客数据检验排序效果。"
+
+#: user_guide/index.rst:40
+msgid ":doc:`Policies <policies/index>` — Choose a treatment or no treatment for each customer within a budget."
+msgstr ":doc:`干预策略 <policies/index>` — 在预算限制下为每位顾客选择干预方式，或决定不干预。"
+
+#: user_guide/index.rst:42
+msgid ":doc:`Datasets <datasets/index>` — Find an experiment with the treatments and outcomes you want to study."
+msgstr ":doc:`数据集 <datasets/index>` — 找到包含所需干预方式和结果变量的实验数据。"
+
 #: user_guide/index.rst:44
 msgid "Credits"
 msgstr "作者与致谢"

@@ -192,3 +192,7 @@ msgstr "S-learner 可以在两组之间共享信息，这在其中一组样本�
 #: user_guide/models/index.rst
 msgid "Other uplift modeling approaches"
 msgstr "其他增量建模方法"
+
+#: user_guide/models/index.rst:159
+msgid "You can now choose a learner for your experiment and interpret its predictions. Try :doc:`fitting a model in a scikit-learn pipeline </tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics <../metrics/index>` to check how well it ranks customers."
+msgstr "现在你可以根据实验设计选择合适的学习器，并解读预测结果。试着 :doc:`用 scikit-learn 流水线训练模型 </tutorials/scikit-learn-uplift-pipeline>`，再用 :doc:`增量评估指标 <../metrics/index>` 检验模型对顾客的排序效果。"

@@ -30,6 +30,18 @@ public health programs.
 You need a basic understanding of Python, scikit-learn, supervised learning,
 probability and statistics. The guide introduces causal inference as you go.
 
+.. rubric:: How to use this guide
+
+* :doc:`Introduction <introduction/index>` — Define the outcome and set up treatment
+  and control groups.
+* :doc:`Models <models/index>` — Estimate how each treatment changes a customer's
+  expected outcome.
+* :doc:`Metrics <metrics/index>` — Test a ranking on customers held out of training.
+* :doc:`Policies <policies/index>` — Choose a treatment or no treatment for each
+  customer within a budget.
+* :doc:`Datasets <datasets/index>` — Find an experiment with the treatments and
+  outcomes you want to study.
+
 .. toctree::
    :maxdepth: 3
    :caption: Contents

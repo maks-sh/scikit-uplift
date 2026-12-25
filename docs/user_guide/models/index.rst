@@ -155,3 +155,8 @@ References
    ./dr_learner
    ./revert_label
    ./transformed_outcome
+
+You can now choose a learner for your experiment and interpret its predictions. Try
+:doc:`fitting a model in a scikit-learn pipeline
+</tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics
+<../metrics/index>` to check how well it ranks customers.

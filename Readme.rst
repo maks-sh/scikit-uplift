@@ -181,11 +181,9 @@ is assigned at random with probability 0.5 for every customer.
     fig.tight_layout()
     plt.show()
 
-The plot below illustrates the same methods on a different sample.
-
 .. image:: https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/quick_start_qini.png
     :width: 514px
-    :alt: Qini curves for two models, a perfect ranking and a random ranking
+    :alt: Qini curves for the S-learner and class transformation (both AUCs round to 0.11), with random and perfect rankings
 
 See the API for `sklift.models <https://www.uplift-modeling.com/en/latest/api/models/index.html>`__,
 `sklift.metrics <https://www.uplift-modeling.com/en/latest/api/metrics/index.html>`__
