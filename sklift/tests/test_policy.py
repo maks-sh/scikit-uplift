@@ -176,7 +176,12 @@ def test_pandas_rows_must_be_aligned(holdout, name):
 
 
 @pytest.mark.parametrize("kind", ["flat", "tuples", "multi"])
-@pytest.mark.parametrize("n, rounded", [(2**24, np.float32(2**24)), (2**53, np.longdouble(2**53))])
+@pytest.mark.parametrize("n, rounded", [
+    (2**24, np.float32(2**24)),
+    (2**53, np.longdouble(2**53)),
+    (2**53, np.clongdouble(2**53)),
+    (np.uint64(2**63), np.clongdouble(2**63)),
+])
 def test_policy_compares_object_ids_without_rounding(kind, n, rounded):
     def ids(first, flags=(0, 1)):
         if kind == "flat":
@@ -185,7 +190,7 @@ def test_policy_compares_object_ids_without_rounding(kind, n, rounded):
             return pd.MultiIndex.from_arrays([[first, "b"], flags])
         return pd.Index([(first, flags[0]), ("b", flags[1])], tupleize_cols=False)
 
-    y = pd.Series([0, 1], index=ids(n + 1))
+    y = pd.Series([0, 1], index=ids(int(n) + 1))
     treatment = pd.Series([0, 1], index=ids(rounded, (False, True)))
     kwargs = dict(control=0, propensity={0: .5, 1: .5})
     with pytest.raises(ValueError, match="indices"):
@@ -193,6 +198,15 @@ def test_policy_compares_object_ids_without_rounding(kind, n, rounded):
 
     y.index = ids(n)
     assert evaluate_policy(y, treatment, [1, 1], **kwargs).gain == 1
+
+
+def test_string_ids_still_require_the_same_order():
+    y = pd.Series([0, 1], index=pd.Index(["a", "b"], dtype=object))
+    treatment = pd.Series([0, 1], index=pd.Index(["a", "b"], dtype=object))
+    kwargs = dict(control=0, propensity={0: .5, 1: .5})
+    assert evaluate_policy(y, treatment, [1, 1], **kwargs).gain == 1
+    with pytest.raises(ValueError, match="indices"):
+        evaluate_policy(y, treatment.iloc[::-1], [1, 1], **kwargs)
 
 
 def test_matching_tuple_ids_with_a_missing_value():

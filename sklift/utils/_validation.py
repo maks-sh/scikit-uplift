@@ -9,6 +9,9 @@ def _exact_index(index):
     def normalize(value):
         if isinstance(value, tuple):
             return tuple(map(normalize, value))
+        # clongdouble.item() also retains NumPy's mixed-number comparison.
+        if isinstance(value, np.clongdouble) and value.imag == 0:
+            value = value.real
         # Tuple equality needs the same NaN object on both sides.
         if isinstance(value, (float, np.floating)) and pd.isna(value):
             return np.nan
@@ -48,6 +51,8 @@ def _same_index(left, right):
                 return False
         return True
     if left.dtype == right.dtype and left.dtype.kind != 'O':
+        return True
+    if left.inferred_type == right.inferred_type == 'string':
         return True
     return _exact_index(left).equals(_exact_index(right))
 
