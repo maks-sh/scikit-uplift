@@ -188,6 +188,18 @@ def test_reject_invalid_validation_rows_and_predictions(sample):
         score(_Predictor(), X[["A", "B"]], y)
 
 
+def test_scorer_checks_object_ids_before_and_after_fold_selection(sample):
+    X, y, treatment, p = sample
+    treatment.index = [72, "a", "c", np.float32(2**24)]
+    y.index = [2**24 + 1, "c", "a"]
+    rounded = pd.DataFrame(p, index=[72, "a", "c", 2**24 + 1])
+    with pytest.raises(ValueError, match="indices"):
+        make_policy_scorer("value", treatment, propensity=rounded)
+    score = make_policy_scorer("value", treatment, propensity=p)
+    with pytest.raises(ValueError):
+        score(_Predictor(), X.to_numpy(), y)
+
+
 @pytest.mark.parametrize("multi", [False, True])
 def test_rounded_validation_id_cannot_select_a_different_customer(sample, multi):
     def ids(values):

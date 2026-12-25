@@ -4,7 +4,7 @@ import numpy as np
 from numpy.testing import assert_allclose
 
 from ..viz import plot_qini_curve, plot_uplift_curve, plot_uplift_preds, plot_uplift_by_percentile, plot_treatment_balance_curve
-from ..metrics import qini_curve, perfect_qini_curve, uplift_curve, perfect_uplift_curve
+from ..metrics import qini_curve, perfect_qini_curve, uplift_curve, perfect_uplift_curve, weighted_average_uplift
 from ..viz import UpliftCurveDisplay
 
 from sklearn.tree import DecisionTreeClassifier
@@ -148,6 +148,34 @@ def test_plot_models_on_shared_axes(plot):
 
     assert [line.get_label() for line in references] == ["Random", "Perfect"]
     assert list(ax.lines) == [first.line_, *references, second.line_, third.line_, fourth.line_]
+
+
+@pytest.mark.parametrize("kind", ["line", "bar"])
+@pytest.mark.parametrize("string_percentiles", [True, False])
+@pytest.mark.parametrize("strategy, treatment, bands, expected", [
+    ("overall", [1, 1, 1, 0, 1, 0, 0, 0], [0, 0], 0),
+    ("by_group", [1, 1, 0, 0, 0, 1, 0, 0], [1 / 3, 0], 2 / 9),
+])
+def test_percentile_plot_weighted_average(kind, string_percentiles, strategy, treatment, bands, expected):
+    args = ([1] * 4 + [0] * 4, list(range(8, 0, -1)), treatment)
+    score = weighted_average_uplift(*args, strategy=strategy, bins=2)
+    assert score == pytest.approx(expected)
+
+    axes = plot_uplift_by_percentile(
+        *args, strategy=strategy, bins=2, kind=kind, string_percentiles=string_percentiles,
+    )
+    ax = axes if kind == "line" else axes[0]
+    assert ax.get_title() == f"Uplift by percentile\nweighted average uplift = {score:.4f}"
+    values = ax.lines[2].get_ydata() if kind == "line" else [bar.get_height() for bar in ax.patches]
+    assert_allclose(values, bands)
+
+
+@pytest.mark.filterwarnings("ignore:Mean of empty slice:RuntimeWarning")
+def test_percentile_plot_marks_average_undefined_when_a_group_is_missing():
+    with np.errstate(invalid="ignore"):
+        ax = plot_uplift_by_percentile([1, 0, 0, 1], [4, 3, 2, 1], [1, 0, 0, 0], bins=2)
+    assert ax.get_title().endswith("weighted average uplift = undefined")
+    assert_allclose(ax.lines[2].get_ydata(), [1, np.nan])
 
 
 def test_percentile_plot_marks_zero_for_negative_uplift():

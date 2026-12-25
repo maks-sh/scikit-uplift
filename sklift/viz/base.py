@@ -289,9 +289,11 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                               kind='line', bins=10, string_percentiles=True):
     """Plot uplift score, treatment response rate and control response rate at each percentile.
 
-    Treatment response rate ia a target mean in the treatment group.
+    Treatment response rate is a target mean in the treatment group.
     Control response rate is a target mean in the control group.
     Uplift score is a difference between treatment response rate and control response rate.
+    The title shows the average of the bin uplifts weighted by treatment-group size.
+    If a bin lacks either group, the plot marks the average as undefined.
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
@@ -350,20 +352,23 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                          f' Invalid value string_percentiles: {string_percentiles}')
 
     df = uplift_by_percentile(y_true, uplift, treatment, strategy=strategy,
-                              std=True, total=True, bins=bins, string_percentiles=False)
+                              std=True, total=False, bins=bins, string_percentiles=False)
 
-    percentiles = df.index[:bins].values.astype(float)
+    percentiles = df.index.values.astype(float)
 
-    response_rate_trmnt = df.loc[percentiles, 'response_rate_treatment'].values
-    std_trmnt = df.loc[percentiles, 'std_treatment'].values
+    response_rate_trmnt = df['response_rate_treatment'].values
+    std_trmnt = df['std_treatment'].values
 
-    response_rate_ctrl = df.loc[percentiles, 'response_rate_control'].values
-    std_ctrl = df.loc[percentiles, 'std_control'].values
+    response_rate_ctrl = df['response_rate_control'].values
+    std_ctrl = df['std_control'].values
 
-    uplift_score = df.loc[percentiles, 'uplift'].values
-    std_uplift = df.loc[percentiles, 'std_uplift'].values
+    uplift_score = df['uplift'].values
+    std_uplift = df['std_uplift'].values
 
-    uplift_weighted_avg = df.loc['total', 'uplift']
+    n_treatment = df['n_treatment'].values
+    weighted_avg = np.dot(n_treatment, uplift_score) / np.sum(n_treatment)
+    average_label = f'{weighted_avg:.4f}' if np.isfinite(weighted_avg) else 'undefined'
+    title = f'Uplift by percentile\nweighted average uplift = {average_label}'
 
     check_consistent_length(percentiles, response_rate_trmnt,
                             response_rate_ctrl, uplift_score,
@@ -392,8 +397,7 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
             axes.set_xticks(percentiles)
 
         axes.legend(loc='upper right')
-        axes.set_title(
-            f'Uplift by percentile\nweighted average uplift = {uplift_weighted_avg:.4f}')
+        axes.set_title(title)
         axes.set_xlabel('Percentile')
         axes.set_ylabel(
             'Uplift = treatment response rate - control response rate')
@@ -414,8 +418,7 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         axes[0].legend(loc='upper right')
         axes[0].tick_params(axis='x', bottom=False)
         axes[0].axhline(y=0, color='black', linewidth=1)
-        axes[0].set_title(
-            f'Uplift by percentile\nweighted average uplift = {uplift_weighted_avg:.4f}')
+        axes[0].set_title(title)
 
         if string_percentiles:  # string percentiles for plotting
             percentiles_str = [f"0-{percentiles[0]:.0f}"] + \

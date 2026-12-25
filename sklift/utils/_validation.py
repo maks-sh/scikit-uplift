@@ -4,7 +4,37 @@ import numpy as np
 import pandas as pd
 
 
+def _exact_index(index):
+    """Return an object index with numeric IDs unboxed, including inside tuples."""
+    def normalize(value):
+        if isinstance(value, tuple):
+            return tuple(map(normalize, value))
+        # clongdouble.item() also retains NumPy's mixed-number comparison.
+        if isinstance(value, np.clongdouble) and value.imag == 0:
+            value = value.real
+        # Tuple equality needs the same NaN object on both sides.
+        if isinstance(value, (float, np.floating, np.complexfloating)) and pd.isna(value):
+            return np.nan
+        # longdouble.item() can still return a NumPy scalar.
+        if isinstance(value, np.longdouble) and value.is_integer():
+            return int(value)
+        if isinstance(value, np.generic) and value.dtype.kind in 'biufc':
+            return _python_scalar(value)
+        return value
+
+    if isinstance(index, pd.MultiIndex):
+        # When comparing to a flat index of tuples, prevent missing codes
+        # from promoting integer levels to floats during iteration.
+        index = index.set_levels([level.astype(object) if level.dtype.kind in 'iu' else level
+                                  for level in index.levels])
+    # An object index can still contain NumPy scalars. Keep it object after
+    # conversion so pandas cannot infer a common float dtype for mixed IDs.
+    return pd.Index([normalize(v) for v in index], dtype=object, tupleize_cols=False)
+
+
 def _same_index(left, right):
+    if left is right:
+        return True
     if not left.equals(right):
         return False
     # Pandas can round large integer IDs when comparing them with floats.
@@ -13,14 +43,18 @@ def _same_index(left, right):
         # from the levels directly so a missing code cannot promote IDs to float.
         levels = zip(left.levels, right.levels, left.codes, right.codes)
         for left_level, right_level, i, j in levels:
-            if left_level.dtype == right_level.dtype:
+            if left_level.dtype == right_level.dtype and left_level.dtype.kind != 'O':
                 continue
-            left_ids = left_level.take(i[i >= 0]).astype(object)
-            right_ids = right_level.take(j[j >= 0]).astype(object)
-            if not left_ids.equals(right_ids):
+            left_ids = left_level.take(i[i >= 0])
+            right_ids = right_level.take(j[j >= 0])
+            if not _exact_index(left_ids).equals(_exact_index(right_ids)):
                 return False
         return True
-    return left.dtype == right.dtype or left.astype(object).equals(right.astype(object))
+    if left.dtype == right.dtype and left.dtype.kind != 'O':
+        return True
+    if left.inferred_type == right.inferred_type == 'string':
+        return True
+    return _exact_index(left).equals(_exact_index(right))
 
 
 def _check_indices(*arrays):
