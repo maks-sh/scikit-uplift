@@ -124,3 +124,7 @@ msgstr "参考文献"
 #: user_guide/models/r_learner.rst:131
 msgid "Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://arxiv.org/abs/1712.04912>`_. We apply the binary R-loss in equation (4) separately to each treatment and control. See also the discussion of the binarized R-learner in Appendix C of `Acharki et al. (2023) <https://proceedings.mlr.press/v202/acharki23a.html>`_."
 msgstr "Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://arxiv.org/abs/1712.04912>`_。我们将每种干预分别与对照组配对，对每一对应用公式（4）中的二元 R 损失。另见 `Acharki 等人（2023） <https://proceedings.mlr.press/v202/acharki23a.html>`_ 在附录 C 中对二元化 R-learner 的讨论。"
+
+#: user_guide/models/r_learner.rst
+msgid "Here are the 80 customers from the example above. They all have the same feature value."
+msgstr "下面用上例中的 80 位顾客演示，他们的特征值都相同。"

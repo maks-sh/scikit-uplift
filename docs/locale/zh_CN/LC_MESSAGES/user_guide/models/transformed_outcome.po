@@ -38,8 +38,12 @@ msgid "In the email experiment, a visit counts as :math:`4` in the treatment gro
 msgstr "在邮件实验中，一次到访在干预组记为 :math:`4`，在对照组记为 :math:`-4/3`。未到访在两组都记为零。用分组前记录的特征训练回归模型，以平方误差为损失函数预测 :math:`Z_i`。"
 
 #: user_guide/models/transformed_outcome.rst
-msgid "Transformation of the target in Transformed Outcome approach"
-msgstr "结果变换法根据观测结果、干预标记和倾向得分构造新的训练目标"
+msgid "With 50/50 random assignment, visits count as +2 for treatment and −2 for control."
+msgstr "按 1∶1 随机分组时，一次到访在干预组记为 +2，在对照组记为 −2。"
+
+#: user_guide/models/transformed_outcome.rst
+msgid "For comparison, this figure uses 50/50 random assignment. A visit counts as +2 with an email and −2 without one. No visit still counts as zero."
+msgstr "作为对比，图中采用 1∶1 随机分组。一次到访在收到邮件的组中记为 +2，在未收到邮件的组中记为 −2。未到访仍记为零。"
 
 #: user_guide/models/transformed_outcome.rst:41
 msgid "Use the known assignment probability when available. You can estimate a constant probability from the fraction treated. If it varies across customers, fit a classifier to predict treatment from pre-treatment features. Each customer must have a chance of either assignment (:math:`0<p_i<1`). Near zero or one, large weights on rare observations can make estimates noisy."
@@ -64,6 +68,10 @@ msgstr "若在给定观测特征后分组是随机的，这个差值就是条件
 #: user_guide/models/transformed_outcome.rst:61
 msgid ":doc:`ClassTransformationReg </api/models/ClassTransformationReg>` returns uplift directly. For visits, a prediction of 0.06 means an estimated increase of **6 percentage points** in the visit rate."
 msgstr ":doc:`ClassTransformationReg </api/models/ClassTransformationReg>` 直接返回增量。在到访示例中，预测值为 0.06 表示预计到访率会提高 **6 个百分点**。"
+
+#: user_guide/models/transformed_outcome.rst
+msgid "All 200 customers have the same features. Of the 50 who received an email, 13 visited (26%). Of the 150 controls, 30 visited (20%)."
+msgstr "假设 200 位顾客的特征都相同。收到邮件的 50 人中有 13 人到访（26%），对照组的 150 人中有 30 人到访（20%）。"
 
 #: user_guide/models/transformed_outcome.rst:74
 msgid ":doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`."

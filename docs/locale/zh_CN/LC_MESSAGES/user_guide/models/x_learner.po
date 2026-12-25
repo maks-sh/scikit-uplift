@@ -96,3 +96,7 @@ msgstr "参考文献"
 #: user_guide/models/x_learner.rst:104
 msgid "Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`_. We apply Algorithm 3 separately to each treatment and the shared control."
 msgstr "Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`_。我们把每种干预分别与同一对照组配对，对每一对应用论文中的算法 3。"
+
+#: user_guide/models/x_learner.rst
+msgid "Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value."
+msgstr "下面沿用 :doc:`R-learner 示例 <r_learner>` 的数据，80 位顾客的特征值都相同。"

@@ -105,15 +105,15 @@ for all groups. It computes the probabilities within each pair.
 If they are unknown, a second classifier can estimate them on the
 same training folds as the visit classifier.
 
-.. code-block:: python
+Here are the 80 customers from the example above. They all have the same feature value.
 
-    from sklearn.linear_model import LinearRegression, LogisticRegression
-    from sklift.models import RLearner
-
-    allocation = {"A": 0.25, "B": 0.25, "C": 0.50}
-    model = RLearner(LogisticRegression(), LinearRegression(), control="C", random_state=42)
-    model.fit(X_train, y_train, treatment_train, propensity=allocation)
-    uplift = model.predict(X_test)  # A vs C, B vs C
+.. literalinclude:: ../../_examples/email_experiment.py
+    :language: python
+    :prepend: from sklearn.linear_model import LinearRegression, LogisticRegression
+              from sklift.models import RLearner
+    :append: model = RLearner(LogisticRegression(), LinearRegression(), control="C", random_state=42)
+             model.fit(X_train, y_train, treatment_train, propensity=allocation)
+             uplift = model.predict(X_test).round(2)  # [[0.30, -0.10]]
 
 Use features measured before assignment. For a causal interpretation,
 assignment must be random given those features and every option must

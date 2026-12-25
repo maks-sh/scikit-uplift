@@ -74,15 +74,15 @@ changes the customer's chance of visiting compared with sending no email.
     :width: 520px
     :alt: Both fitted models predict from the full test matrix, giving uplift for A versus C and B versus C.
 
-.. code-block:: python
+Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value.
 
-    from sklearn.linear_model import LinearRegression, LogisticRegression
-    from sklift.models import DRLearner
-
-    allocation = {"A": 0.25, "B": 0.25, "C": 0.50}
-    model = DRLearner(LogisticRegression(), LinearRegression(), control="C", random_state=42)
-    model.fit(X_train, y_train, treatment_train, propensity=allocation)
-    uplift = model.predict(X_test)  # A vs C, B vs C
+.. literalinclude:: ../../_examples/email_experiment.py
+    :language: python
+    :prepend: from sklearn.linear_model import LinearRegression, LogisticRegression
+              from sklift.models import DRLearner
+    :append: model = DRLearner(LogisticRegression(), LinearRegression(), control="C", random_state=42)
+             model.fit(X_train, y_train, treatment_train, propensity=allocation)
+             uplift = model.predict(X_test).round(2)  # [[0.30, -0.10]]
 
 Which data do we need?
 ======================

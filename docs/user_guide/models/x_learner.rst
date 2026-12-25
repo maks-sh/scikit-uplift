@@ -73,15 +73,15 @@ The weights depend on how the shop assigns emails. If every customer
 has the same chances, give :doc:`XLearner </api/models/XLearner>`
 the experiment's allocation, including control, during training.
 
-.. code-block:: python
+Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value.
 
-    from sklearn.linear_model import LinearRegression, LogisticRegression
-    from sklift.models import XLearner
-
-    allocation = {"A": 0.25, "B": 0.25, "C": 0.50}
-    model = XLearner(LogisticRegression(), LinearRegression(), control="C")
-    model.fit(X_train, y_train, treatment_train, propensity=allocation)
-    uplift = model.predict(X_test)  # A vs C, B vs C
+.. literalinclude:: ../../_examples/email_experiment.py
+    :language: python
+    :prepend: from sklearn.linear_model import LinearRegression, LogisticRegression
+              from sklift.models import XLearner
+    :append: model = XLearner(LogisticRegression(), LinearRegression(), control="C")
+             model.fit(X_train, y_train, treatment_train, propensity=allocation)
+             uplift = model.predict(X_test).round(2)  # [[0.30, -0.10]]
 
 If probabilities vary by customer, omit ``propensity`` in ``fit``. At prediction
 time, pass a DataFrame with one column per group, including control, to

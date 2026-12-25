@@ -38,8 +38,24 @@ msgid "Fit a classifier to predict :math:`Z_i` from features recorded before ass
 msgstr "用分组前记录的特征训练分类器来预测 :math:`Z_i`。收到邮件后到访的顾客和对照组中未到访的顾客都属于正样本。"
 
 #: user_guide/models/revert_label.rst
-msgid "Class transformation flips the outcomes of customers in the control group."
-msgstr "标签变换法将对照组顾客的结果翻转。"
+msgid "Email (W)"
+msgstr "发送邮件 (W)"
+
+#: user_guide/models/revert_label.rst
+msgid "Visit (Y)"
+msgstr "到访 (Y)"
+
+#: user_guide/models/revert_label.rst
+msgid "Label (Z)"
+msgstr "标签 (Z)"
+
+#: user_guide/models/revert_label.rst
+msgid "1"
+msgstr "1"
+
+#: user_guide/models/revert_label.rst
+msgid "0"
+msgstr "0"
 
 #: user_guide/models/revert_label.rst:37
 msgid "Predicting uplift"
@@ -64,6 +80,10 @@ msgstr "\\mathrm{uplift}(x) = p_1(x)-p_0(x) = 2q(x)-1.\n\n"
 #: user_guide/models/revert_label.rst:52
 msgid "For example, :math:`q(x)=0.53` means the email increases the estimated visit rate by **6 percentage points**. :doc:`ClassTransformation </api/models/ClassTransformation>` performs this conversion in ``predict``."
 msgstr "例如，:math:`q(x)=0.53` 表示预计发送邮件会使到访率提高 **6 个百分点**。:doc:`ClassTransformation </api/models/ClassTransformation>` 在 ``predict`` 中自动完成这一换算。"
+
+#: user_guide/models/revert_label.rst
+msgid "All 200 customers have the same features. Of the 100 who received an email, 26 visited (26%). Of the 100 controls, 20 visited (20%)."
+msgstr "假设 200 位顾客的特征都相同。收到邮件的 100 人中有 26 人到访（26%），对照组的 100 人中有 20 人到访（20%）。"
 
 #: user_guide/models/revert_label.rst:65
 msgid "The observed group sizes can differ by chance. If the assignment probabilities are unequal, the formula can even rank customers incorrectly. In that case, consider the :doc:`transformed outcome method <transformed_outcome>`."

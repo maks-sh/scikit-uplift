@@ -29,9 +29,14 @@ Keep the outcome for customers who received the email and flip it for controls.
 Fit a classifier to predict :math:`Z_i` from features recorded before assignment.
 A visit after an email and no visit in the control group both count as positive examples.
 
-.. image:: ../../_static/images/user_guide/ug_revert_label_mem.png
-    :align: center
-    :alt: Class transformation flips the outcomes of customers in the control group.
+=========  =========  =========
+Email (W)  Visit (Y)  Label (Z)
+=========  =========  =========
+1          1          1
+1          0          0
+0          1          0
+0          0          1
+=========  =========  =========
 
 Predicting uplift
 =================
@@ -53,14 +58,22 @@ For example, :math:`q(x)=0.53` means the email increases the estimated visit rat
 by **6 percentage points**. :doc:`ClassTransformation </api/models/ClassTransformation>`
 performs this conversion in ``predict``.
 
+All 200 customers have the same features. Of the 100 who received an email,
+26 visited (26%). Of the 100 controls, 20 visited (20%).
+
 .. code-block:: python
 
+    import numpy as np
     from sklearn.linear_model import LogisticRegression
     from sklift.models import ClassTransformation
 
+    X_train = np.zeros((200, 1))
+    treatment_train = [1] * 100 + [0] * 100
+    y_train = [1] * 26 + [0] * 74 + [1] * 20 + [0] * 80
+
     model = ClassTransformation(LogisticRegression())
     model.fit(X_train, y_train, treatment_train)
-    uplift = model.predict(X_test)
+    uplift = model.predict([[0]])  # ≈ 0.06
 
 The observed group sizes can differ by chance. If the assignment probabilities
 are unequal, the formula can even rank customers incorrectly. In that case,

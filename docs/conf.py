@@ -391,6 +391,7 @@ CHINESE_PAGES = [
     '404',
     'install',
     'quick_start',
+    'api/index',
     'migration',
     'contributing',
     'hall_of_fame',

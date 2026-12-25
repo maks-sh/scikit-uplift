@@ -34,9 +34,12 @@ In the email experiment, a visit counts as :math:`4` in the treatment group and
 Fit a regressor with squared error loss to predict :math:`Z_i` from features recorded
 before assignment.
 
-.. image:: https://habrastorage.org/r/w1560/webt/35/d2/z_/35d2z_-3yhyqhwtw-mt-npws6xk.png
+.. figure:: https://habrastorage.org/r/w1560/webt/35/d2/z_/35d2z_-3yhyqhwtw-mt-npws6xk.png
     :align: center
-    :alt: Transformation of the target in Transformed Outcome approach
+    :alt: With 50/50 random assignment, visits count as +2 for treatment and −2 for control.
+
+    For comparison, this figure uses 50/50 random assignment. A visit counts as
+    +2 with an email and −2 without one. No visit still counts as zero.
 
 Use the known assignment probability when available. You can estimate a constant
 probability from the fraction treated. If it varies across customers, fit a classifier
@@ -62,14 +65,22 @@ account for unmeasured confounders. See :doc:`Causal Inference: Basics <../intro
 directly. For visits, a prediction of 0.06 means an estimated increase of
 **6 percentage points** in the visit rate.
 
+All 200 customers have the same features. Of the 50 who received an email,
+13 visited (26%). Of the 150 controls, 30 visited (20%).
+
 .. code-block:: python
 
+    import numpy as np
     from sklearn.linear_model import LinearRegression
     from sklift.models import ClassTransformationReg
 
+    X_train = np.zeros((200, 1))
+    treatment_train = [1] * 50 + [0] * 150
+    y_train = [1] * 13 + [0] * 37 + [1] * 30 + [0] * 120
+
     model = ClassTransformationReg(LinearRegression(), propensity_val=0.25)
     model.fit(X_train, y_train, treatment_train)
-    uplift = model.predict(X_test)
+    uplift = model.predict([[0]])  # ≈ 0.06
 
 :doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`.
 

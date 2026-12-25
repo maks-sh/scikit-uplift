@@ -27,6 +27,8 @@ uplift models with a scikit-learn-style API.
 Why sklift
 ##########
 
+* :doc:`A practical User Guide <user_guide/index>` — learn uplift modeling through
+  clear explanations, diagrams, and worked examples.
 * :doc:`Choose an uplift model <user_guide/models/index>`.
   One approach trains a single model with a feature that records who received
   the message. Another trains two models, one for customers who received it
@@ -50,11 +52,12 @@ or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cro
 * :doc:`XLearner <user_guide/models/x_learner>` estimates missing outcomes to learn treatment effects.
 * :doc:`RLearner <user_guide/models/r_learner>` learns from residuals of the outcome and treatment models.
 * :doc:`DRLearner <user_guide/models/dr_learner>` combines outcome predictions with treatment probabilities.
+* :ref:`Class transformation <ClassTransformation>` flips binary labels for controls and trains
+  a classifier under 50/50 random assignment.
+* :ref:`Transformed outcome <ClassTransformationReg>` fits a regressor to outcomes scaled
+  by inverse assignment probabilities and negated for controls.
 
-You can also use :ref:`class transformation <ClassTransformation>` or
-:ref:`transformed outcomes <ClassTransformationReg>`.
-
-Upgrading to 0.8? See how to :ref:`migrate from SoloModel to SLearner
+Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner
 <migrate-to-slearner>` or :ref:`from TwoModels to TLearner
 <migrate-to-tlearner>`.
 
@@ -65,9 +68,15 @@ Upgrading to 0.8? See how to :ref:`migrate from SoloModel to SLearner
 3. :ref:`Area Under Qini Curve <qini-auc>`
 4. :ref:`Weighted average uplift <weighted-average-uplift>`
 
-Uplift modeling can also help you choose who receives a retention offer or an
-app promotion. The User Guide explains :doc:`how to collect training data from
-treatment and control groups <user_guide/introduction/data_collection>`.
+**Treatment policies**
+
+* :doc:`Choose a treatment <user_guide/policies/index>` for each customer, including the option of no treatment.
+* :ref:`Share a budget <multi-treatment-budget>` across customers when treatments have different costs.
+* :ref:`Estimate policy value <treatment-policy>` on a randomized test sample using
+  inverse propensity scoring (IPS) or doubly robust estimation (DR).
+
+The User Guide explains :doc:`how to collect training data from treatment and control
+groups <user_guide/introduction/data_collection>`.
 
 Read the three-part introduction on Habr in Russian
 (`Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__,
@@ -147,7 +156,6 @@ If you have any questions, please contact us at team@uplift-modeling.com
    tutorials
    contributing
    changelog
-   migration
    hall_of_fame
 
 

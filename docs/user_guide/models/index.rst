@@ -75,9 +75,9 @@ label differs from 0. Each column of ``predict(X)`` corresponds to one active tr
        using out-of-fold predictions.
      - The regressor predicts the effect for that pair directly.
    * - :doc:`DRLearner <dr_learner>`
-     - Group models predict outcomes on held-out folds. Assignment probabilities weight the
-       correction for observed errors.
-     - Fit one regressor per treatment to the corrected differences from control.
+     - One regressor per treatment learns from out-of-fold outcome differences corrected
+       for prediction errors using assignment probabilities.
+     - Each regressor predicts the effect of its treatment relative to control.
 
 S- and T-learners support binary outcomes and regression. The dependent variants of the
 :doc:`T-learner <two_models>` require a single active treatment. In scikit-uplift, X-, R- and
@@ -88,23 +88,19 @@ DR-learners require binary outcomes (0/1) and known or estimated assignment prob
 
 .. rubric:: Uplift modeling approaches
 
-The diagram groups methods by where they account for treatment, in the training data
-or in the learning procedure.
-
-.. image:: ../../_static/images/user_guide/ug_uplift_approaches.png
-    :align: center
-    :alt: Classification of uplift modeling techniques: data preprocessing and data processing
+For one treatment and a control, two more methods turn uplift estimation into a
+classification or regression problem by transforming the outcome.
 
 .. _data-preprocessing:
 
 **Data preprocessing**
 
-An :doc:`S-learner <solo_model>` adds treatment indicators to the features. Other methods
-transform the outcome and train a standard classifier or regressor.
+An :doc:`S-learner <solo_model>` changes the features by adding treatment indicators.
+The following two methods change the target instead.
 
-:doc:`ClassTransformation <revert_label>` changes the training target. It flips the binary
-outcome for controls and fits one classifier. Converting its predicted probability to uplift
-assumes a randomized 50/50 assignment to one treatment or control.
+:doc:`Class transformation <revert_label>` flips the binary outcome for controls and fits
+one classifier. Converting its predicted probability to uplift assumes a randomized 50/50
+assignment to one treatment or control.
 
 The :doc:`transformed outcome method <transformed_outcome>` uses assignment probabilities
 to construct a regression target. It also works with unequal allocation probabilities.

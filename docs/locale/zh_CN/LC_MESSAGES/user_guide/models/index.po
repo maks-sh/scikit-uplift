@@ -102,12 +102,12 @@ msgid "The regressor predicts the effect for that pair directly."
 msgstr "回归模型直接预测该干预相对于对照组的效应。"
 
 #: user_guide/models/index.rst
-msgid "Group models predict outcomes on held-out folds. Assignment probabilities weight the correction for observed errors."
-msgstr "用各组模型对留出折预测结果，再根据分配概率对观测到的预测误差加权校正。"
+msgid "One regressor per treatment learns from out-of-fold outcome differences corrected for prediction errors using assignment probabilities."
+msgstr "为每种干预训练一个回归模型。目标是折外预测的结果之差，并根据分配概率对预测误差进行校正。"
 
 #: user_guide/models/index.rst
-msgid "Fit one regressor per treatment to the corrected differences from control."
-msgstr "以校正后的干预组与对照组之差为目标，为每种干预训练一个回归模型。"
+msgid "Each regressor predicts the effect of its treatment relative to control."
+msgstr "每个回归模型直接预测相应干预相对于对照组的效应。"
 
 #: user_guide/models/index.rst
 msgid "S- and T-learners support binary outcomes and regression. The dependent variants of the :doc:`T-learner <two_models>` require a single active treatment. In scikit-uplift, X-, R- and DR-learners require binary outcomes (0/1) and known or estimated assignment probabilities."
@@ -118,12 +118,8 @@ msgid "**Data preprocessing**"
 msgstr "**数据预处理**"
 
 #: user_guide/models/index.rst
-msgid ":doc:`ClassTransformation <revert_label>` changes the training target. It flips the binary outcome for controls and fits one classifier. Converting its predicted probability to uplift assumes a randomized 50/50 assignment to one treatment or control."
-msgstr ":doc:`标签变换法 <revert_label>` 改变训练目标。它将对照组的二元结果翻转，再训练一个分类器。要将预测概率换算为增量，需以相等的概率把顾客随机分到一个干预组或对照组。"
-
-#: user_guide/models/index.rst
-msgid "Classification of uplift modeling techniques: data preprocessing and data processing"
-msgstr "增量建模方法的分类图，分为数据预处理和数据处理两类"
+msgid ":doc:`Class transformation <revert_label>` flips the binary outcome for controls and fits one classifier. Converting its predicted probability to uplift assumes a randomized 50/50 assignment to one treatment or control."
+msgstr ":doc:`标签变换法 <revert_label>` 将对照组的二元结果翻转，再训练一个分类器。要将预测概率换算为增量，需以相等的概率把顾客随机分到一个干预组或对照组。"
 
 #: user_guide/models/index.rst
 msgid "References"
@@ -162,12 +158,12 @@ msgid "Uplift models estimate how the expected outcome changes under a treatment
 msgstr "增量模型估计与对照组相比，干预会使预期结果发生多大变化。对于是否购买，增量是概率之差。对于消费金额，增量以货币为单位。"
 
 #: user_guide/models/index.rst
-msgid "The diagram groups methods by where they account for treatment, in the training data or in the learning procedure."
-msgstr "下图按引入干预信息的环节将方法分为两类，一类改变训练数据，另一类改变学习过程。"
+msgid "For one treatment and a control, two more methods turn uplift estimation into a classification or regression problem by transforming the outcome."
+msgstr "只有一个干预组和一个对照组时，还可以用以下两种方法变换结果，将增量估计转化为分类或回归问题。"
 
 #: user_guide/models/index.rst
-msgid "An :doc:`S-learner <solo_model>` adds treatment indicators to the features. Other methods transform the outcome and train a standard classifier or regressor."
-msgstr ":doc:`S-learner <solo_model>` 在特征中加入干预标记。另一些方法对结果进行变换，再训练普通的分类器或回归模型。"
+msgid "An :doc:`S-learner <solo_model>` changes the features by adding treatment indicators. The following two methods change the target instead."
+msgstr ":doc:`S-learner <solo_model>` 在特征中加入干预标记。下面两种方法则改变训练目标。"
 
 #: user_guide/models/index.rst
 msgid "The :doc:`transformed outcome method <transformed_outcome>` uses assignment probabilities to construct a regression target. It also works with unequal allocation probabilities."

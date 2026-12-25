@@ -120,3 +120,7 @@ msgstr "1️⃣ Acharki, Naoufal & Lugo, Ramiro & Bertoncello, Antoine & Garnier
 #: user_guide/models/dr_learner.rst:118
 msgid "We use the DR targets from Section 4.2 with cross-fitting. The paper fits the first stage on the full sample."
 msgstr "我们用交叉拟合计算第 4.2 节中的双重稳健目标值。论文则用全部样本拟合第一阶段的模型。"
+
+#: user_guide/models/dr_learner.rst
+msgid "Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value."
+msgstr "下面沿用 :doc:`R-learner 示例 <r_learner>` 的数据，80 位顾客的特征值都相同。"

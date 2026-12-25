@@ -1,0 +1,22 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: api/index.rst
+msgid "Browse the scikit-uplift Python API for models, metrics, plots and datasets, and learn how to migrate to SLearner and TLearner."
+msgstr "查阅 scikit-uplift 的模型、评估指标、绘图和数据集 Python API，了解如何迁移到 SLearner 和 TLearner。"
+
+#: api/index.rst
+msgid "API sklift"
+msgstr "API 参考"
+
+#: api/index.rst
+msgid "Browse the scikit-uplift modules or follow the migration guide for S- and T-learners."
+msgstr "模型、评估指标、绘图和数据集的接口说明见 `API 参考（英文） <https://www.uplift-modeling.com/en/latest/api/index.html>`__。下方是 S-learner 和 T-learner 的中文迁移指南。"
