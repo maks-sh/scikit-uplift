@@ -34,8 +34,8 @@ msgid "For each split, fit a fresh copy of the whole pipeline, including preproc
 msgstr "每次划分后，都要重新创建一套完整的建模流程，包括数据预处理，并且只用训练折来拟合。在查看验证集中的实际结果之前，先为每位验证集顾客选定行动。然后用 :doc:`策略评分器 </api/metrics/make_policy_scorer>` 估计执行该规则时的访问率（**策略价值**），或相对于不发邮件的访问率变化（**策略增益**）。两者都使用 :doc:`逆倾向评分法（IPS）<policy>`。"
 
 #: user_guide/metrics/validation.rst:31
-msgid "The scorer does not apply a campaign budget, so compare budgeted policies by giving each the same budget within each validation fold and evaluating the resulting choices separately."
-msgstr "评分器不考虑营销预算，因此比较有预算限制的策略时，要在每个验证折内给各策略相同的预算，再分别评估它们在该预算下作出的选择。"
+msgid "The scorer does not apply a campaign budget. In representative validation folds, keep the budget per customer fixed. With £100 for 1,000 customers, give each policy £20 in a fold of 200 and evaluate its choices separately."
+msgstr "评分器不施加营销预算限制。在有代表性的验证折中，保持人均预算不变。例如，若面向 1,000 位顾客的预算为 100 英镑，则在有 200 位顾客的验证折中，为每种策略分配 20 英镑，再分别评估各策略的选择。"
 
 #: user_guide/metrics/validation.rst:35
 msgid "Each customer should receive one **out-of-fold** decision per model, from the split where that customer was held out. To give everyone equal weight, average fold gains in proportion to the number of validation customers in each fold. Refit the chosen model on all the folds, then freeze the rule before the final test."
