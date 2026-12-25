@@ -22,6 +22,9 @@ def _stringify_integer_columns(X):
 class SoloModel(BaseEstimator):
     """aka Treatment Dummy approach, or Single model approach, or S-Learner.
 
+    .. deprecated:: 0.8.0
+        SoloModel will be removed in 1.0.0. See :ref:`Migrating to SLearner <solo-model-migration>`.
+
     Fit solo model on whole dataset with 'treatment' as an additional feature.
 
     Each object from the test sample is scored twice: with the communication flag equal to 1 and equal to 0.
@@ -53,7 +56,7 @@ class SoloModel(BaseEstimator):
 
 
         sm = SoloModel(CatBoostClassifier(verbose=100, random_state=777))  # define approach
-        sm = sm.fit(X_train, y_train, treat_train, estimator_fit_params={{'plot': True})  # fit the model
+        sm = sm.fit(X_train, y_train, treat_train, estimator_fit_params={'plot': True})  # fit the model
         uplift_sm = sm.predict(X_val)  # predict uplift
 
     References:
@@ -112,6 +115,15 @@ class SoloModel(BaseEstimator):
                 or a different row order.
         """
 
+        if not getattr(self, "_deprecation_warned", False):
+            warnings.warn(
+                "SoloModel is deprecated as of 0.8.0 and will be removed in 1.0.0. "
+                "Use SLearner instead. For one treatment, use model.predict(X)[:, 0] "
+                "to get a 1D array.",
+                FutureWarning,
+                stacklevel=2,
+            )
+            self._deprecation_warned = True
         check_consistent_length(X, y, treatment)
         check_is_binary(treatment)
         treatment_values = np.unique(treatment)
