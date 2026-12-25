@@ -328,14 +328,14 @@ def qini_curve(y_true, uplift, treatment):
 def perfect_qini_curve(y_true, treatment, negative_effect=True):
     """Compute the perfect (optimum) Qini curve.
 
-    For computing the area under the Qini Curve, see :func:`.qini_auc_score`.
+    By default, maximize trapezoidal area over rankings of the observed
+    sample, including ties. For normalization see :func:`.qini_auc_score`.
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
         treatment (1d array-like): Treatment labels.
-        negative_effect (bool): If True, optimum Qini Curve contains the negative effects
-            (negative uplift because of campaign). Otherwise, optimum Qini Curve will not
-            contain the negative effects.
+        negative_effect (bool): If True, allow negative effects in the ranking.
+            If False, use the theoretical reference without negative effects.
     Returns:
         array (shape = [>2]), array (shape = [>2]): Points on a curve.
 
@@ -359,8 +359,21 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
 
     # express an ideal uplift curve through y_true and treatment
     if negative_effect:
-        # Control responders need a negative score even for unsigned inputs.
-        perfect_uplift = y_true * np.where(treatment, 1, -1)
+        treated = treatment == 1
+        responded = y_true == 1
+        n_treated = np.count_nonzero(treated)
+        tr = np.count_nonzero(treated & responded)
+        cr = np.count_nonzero(~treated & responded)
+
+        # After treated responders and control non-responders, delaying all
+        # treated non-responders until after control responders changes area by
+        # (n_treated - tr) * cr * (cr - n_treated - tr) / (2 * n_control).
+        # Keep the historical tie among non-responders on equal area.
+        if tr < n_treated and cr > n_treated + tr:
+            perfect_uplift = np.where(treated, 3 * y_true, 2 - y_true)
+        else:
+            # Control responders need a negative score even for unsigned inputs.
+            perfect_uplift = y_true * np.where(treated, 1, -1)
         x_perfect, y_perfect = qini_curve(y_true, perfect_uplift, treatment)
     else:
         ratio_random = (y_true[treatment == 1].sum() - len(y_true[treatment == 1]) *
@@ -374,17 +387,18 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
 def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
     """Compute normalized Area Under the Qini curve (aka Qini coefficient) from prediction scores.
 
-    By computing the area under the Qini curve, the curve information is summarized in one number.
-    For binary outcomes the ratio of the actual uplift gains curve above the diagonal to that of
-    the optimum Qini curve.
+    Subtract the random baseline area from both the observed and reference
+    Qini areas, then divide the first difference by the second.
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
         uplift (array-like): One predicted score per sample, with shape
             (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
-        negative_effect (bool): If True, optimum Qini Curve contains the negative effects
-            (negative uplift because of campaign). Otherwise, optimum Qini Curve will not contain the negative effects.
+        negative_effect (bool): If True, normalize by the maximum attainable
+            area above random, allowing ties and negative effects. If False,
+            use the theoretical reference without negative effects. In that
+            mode the coefficient can exceed 1.
 
             .. versionadded:: 0.2.0
 

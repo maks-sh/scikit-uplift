@@ -352,6 +352,74 @@ def test_perfect_qini_ranks_control_responders_last(dtype):
     assert qini_auc_score(y, [1, 0, 0, -1], treatment) == pytest.approx(1.)
 
 
+@pytest.mark.parametrize("dtype", [np.uint8, np.uint64, np.int64, np.float32, bool])
+def test_qini_reference_with_only_control_responders(dtype):
+    # Putting the treated non-responder last keeps gain at zero until the last step.
+    y = np.array([1, 1, 0], dtype=dtype)
+    treatment = np.array([0, 0, 1], dtype=dtype)
+    np.testing.assert_array_equal(perfect_qini_curve(y, treatment), [[0, 2, 3], [0, 0, -1]])
+    assert qini_auc_score(y, [1, 1, 0], treatment) == pytest.approx(1.)
+    assert qini_auc_score(y, [0, 0, 1], treatment) == pytest.approx(.5)
+    assert qini_auc_score(y, [0, 0, 0], treatment) == pytest.approx(0.)
+
+
+@pytest.mark.parametrize("repeat", [1, 5, 1000])
+def test_qini_reference_with_all_four_groups(repeat):
+    y = np.repeat([1, 0, 0, 1, 1, 1, 1], repeat)
+    treatment = np.repeat([1, 1, 0, 0, 0, 0, 0], repeat)
+    scores = np.repeat([3, 0, 2, 1, 1, 1, 1], repeat)
+    # Historical area 3.3, attainable area 3.7, random area -2.1 before replication.
+    x, gain = perfect_qini_curve(y, treatment)
+    np.testing.assert_array_equal(x, np.array([0, 1, 2, 6, 7]) * repeat)
+    np.testing.assert_allclose(gain, np.array([0, 1, 1, .2, -.6]) * repeat)
+    assert auc(x, gain) == pytest.approx(3.7 * repeat**2)
+    assert qini_auc_score(y, scores[:, None], treatment) == pytest.approx(1.)
+    assert qini_auc_score(y, np.repeat([1, 0, 0, -1, -1, -1, -1], repeat),
+                          treatment) == pytest.approx(27 / 29)
+
+
+def test_qini_reference_preserves_historical_ties_on_equal_area():
+    y = [1, 0, 0, 1, 1, 1]
+    treatment = [1, 1, 0, 0, 0, 0]
+    x, gain = perfect_qini_curve(y, treatment)
+    np.testing.assert_array_equal(x, [0, 1, 3, 6])
+    np.testing.assert_allclose(gain, [0, 1, 1, -.5])
+    assert qini_auc_score(y, [3, 0, 2, 1, 1, 1], treatment) == pytest.approx(1.)
+
+
+def test_perfect_qini_curve_matches_exhaustive_tied_rankings():
+    # A predecessor removes any nonempty last tie block. Reuse the optimum for
+    # each smaller prefix without assuming an order within either arm.
+    best = {(0, 0, 0, 0): 0.}
+    heights = {(0, 0, 0, 0): 0.}
+    for state in itertools.product(range(5), repeat=4):
+        tr, tn, cn, cr = state
+        n = sum(state)
+        if not n:
+            continue
+        heights[state] = tr - (cr * (tr + tn) / (cn + cr) if cn + cr else 0.)
+        best[state] = max(
+            best[prev] + (n - sum(prev)) * (heights[prev] + heights[state]) / 2
+            for prev in itertools.product(*(range(count + 1) for count in state))
+            if prev != state
+        )
+        if not (tr + tn and cn + cr and tr + cr and cn + tn):
+            continue
+        y = [1] * tr + [0] * (tn + cn) + [1] * cr
+        treatment = [1] * (tr + tn) + [0] * (cn + cr)
+        assert auc(*perfect_qini_curve(y, treatment)) == pytest.approx(best[state]), state
+
+
+def test_qini_without_negative_effect_keeps_theoretical_reference():
+    y = [1, 1, 0, 1, 0]
+    treatment = [1, 1, 1, 0, 0]
+    # This reference rises to the net gain, even when it is fractional.
+    curve = perfect_qini_curve(y, treatment, negative_effect=False)
+    np.testing.assert_allclose(curve, [[0, .5, 5], [0, .5, .5]])
+    score = qini_auc_score(y, [3, 3, 2, 0, 2], treatment, negative_effect=False)
+    assert score == pytest.approx(16 / 3)
+
+
 def test_perfect_qini_curve_hard():
     with pytest.raises(Exception):
         y_true, uplift, treatment = make_predictions(binary=True)

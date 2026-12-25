@@ -269,9 +269,13 @@ msgstr "比较得分时，请使用相同的理想曲线定义。如果营销预
 msgid "In sklift, the Qini coefficient corresponds to :func:`.qini_auc_score`. The curve values are available through :func:`.qini_curve`."
 msgstr "在 sklift 中，用 :func:`.qini_auc_score` 计算 Qini 系数，用 :func:`.qini_curve` 获取 Qini 曲线上各点的数值。"
 
-#: user_guide/metrics/index.rst:221
-msgid "``negative_effect=True`` allows negative treatment effects in the perfect reference. Setting it to ``False`` changes that reference and the normalization, so compare scores calculated with the same setting."
-msgstr "``negative_effect=True`` 允许理想曲线包含负的干预效应。将其设为 ``False`` 会改变理想曲线和归一化结果，因此比较得分时要保持这一设置一致。"
+#: user_guide/metrics/index.rst:259
+msgid "With ``negative_effect=True`` (the default), the reference maximizes trapezoidal area over rankings of the observed sample, including tied scores. When many control customers respond, ranking treated non-responders last can increase that area. Earlier versions always ranked control responders last for signed labels. Compare scores using the same version and setting."
+msgstr "默认设置 ``negative_effect=True`` 下，理想曲线在观测样本的所有排序中取得最大的梯形积分面积，包括存在并列得分的排序。当对照组中响应的顾客较多时，把干预组中未响应的顾客排在最后可能会增大面积。早期版本使用有符号标签时，总是把对照组中响应的顾客排在最后。比较得分时，请使用相同的版本和设置。"
+
+#: user_guide/metrics/index.rst:266
+msgid "With ``negative_effect=False``, the reference assumes no negative effects. For a positive net gain it rises to that gain and then stays flat. This theoretical reference can give a coefficient above 1."
+msgstr "设置 ``negative_effect=False`` 时，理想曲线假设干预没有负面效应。净增量为正时，曲线上升到净增量后保持水平。采用这一理论基准时，Qini 系数可能大于 1。"
 
 #: user_guide/metrics/index.rst:228
 msgid "Weighted average uplift"
