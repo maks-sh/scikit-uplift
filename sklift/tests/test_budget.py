@@ -46,6 +46,25 @@ def test_fractional_plan_skips_an_arm_below_the_upper_hull():
     np.testing.assert_allclose(plan, [[.5, 0, .5]])
 
 
+@pytest.mark.parametrize("effects", [[.1, .3], [1, 3]])
+def test_collinear_upgrade_needs_no_assignment_support(effects):
+    # A has the same return as mixing control and B, up to roundoff.
+    options = dict(uplift=[effects] * 2, treatment_labels=["A", "B"], control="C", costs=[1, 3])
+    assert treatment_policy_at_budget(**options, budget=1).tolist() == ["C", "C"]
+    plan = treatment_policy_at_budget(**options, budget=1, return_type="probabilities")
+    np.testing.assert_allclose(plan, [[5 / 6, 0, 1 / 6]] * 2)
+    curve = multi_treatment_qini_curve([0, 1], treatment=["C", "B"],
+                                       propensity={"C": .5, "B": .5}, **options)
+    np.testing.assert_allclose(curve, [[0, 6], [0, 1]])
+
+
+def test_small_but_distinct_return_keeps_intermediate_upgrade():
+    options = dict(uplift=[[.1 + 1e-12, .3]], treatment_labels=["A", "B"], control="C", costs=[1, 3])
+    assert treatment_policy_at_budget(**options, budget=1).tolist() == ["A"]
+    plan = treatment_policy_at_budget(**options, budget=1, return_type="probabilities")
+    np.testing.assert_allclose(plan, [[0, 1, 0]])
+
+
 def test_tied_priorities_share_one_fraction_and_one_breakpoint():
     # Different costs but the same incremental effect per unit.
     options = dict(uplift=[[2, 0], [0, 4]], treatment_labels=["A", "B"], control="C", costs=[1, 2])

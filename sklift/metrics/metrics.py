@@ -359,9 +359,9 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
 
     # express an ideal uplift curve through y_true and treatment
     if negative_effect:
-        x_perfect, y_perfect = qini_curve(
-            y_true, y_true * treatment - y_true * (1 - treatment), treatment
-        )
+        # Control responders need a negative score even for unsigned inputs.
+        perfect_uplift = y_true * np.where(treatment, 1, -1)
+        x_perfect, y_perfect = qini_curve(y_true, perfect_uplift, treatment)
     else:
         ratio_random = (y_true[treatment == 1].sum() - len(y_true[treatment == 1]) *
                         y_true[treatment == 0].sum() / len(y_true[treatment == 0]))

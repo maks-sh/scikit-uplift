@@ -1,7 +1,7 @@
 """Allocate a campaign budget and evaluate its multi-treatment Qini curve."""
 
 from bisect import bisect_right
-from math import fsum
+from math import fsum, isclose
 
 import numpy as np
 import pandas as pd
@@ -9,6 +9,8 @@ from sklearn.utils.validation import check_consistent_length
 
 from ..utils._validation import _check_indices
 from .policy import _check_uplift, _columns, _numeric, _policy_scores
+
+_SLOPE_RTOL = 8 * np.finfo(float).eps
 
 
 def _upgrades(effects, prices, actions):
@@ -43,7 +45,7 @@ def _upgrades(effects, prices, actions):
                 a, b = hull[-2:]
                 before = (effect[b] - effect[a]) / (price[b] - price[a])
                 after = (effect[arm] - effect[b]) / (price[arm] - price[b])
-                if before > after:
+                if before > after and not isclose(before, after, rel_tol=_SLOPE_RTOL):
                     break
                 hull.pop()
             hull.append(arm)
@@ -84,7 +86,7 @@ def _allocation_path(uplift, treatment_labels, control, costs, available):
     # Decreasing returns within each row let us sort all upgrades together.
     order = np.argsort(-slope, kind="stable")
     slope = slope[order]
-    tied = np.isclose(slope[1:], slope[:-1], rtol=8 * np.finfo(float).eps, atol=0)
+    tied = np.isclose(slope[1:], slope[:-1], rtol=_SLOPE_RTOL, atol=0)
     ends = np.r_[np.flatnonzero(~tied), len(slope) - 1] if len(slope) else np.empty(0, int)
     with np.errstate(over='ignore'):
         grid = np.r_[0., np.cumsum(spend[order])[ends]]
