@@ -39,10 +39,12 @@ and [legacy tests](tests/test_models.py).
 Choose cases that exercise the affected path.
 
 - **Weights and scoring.** Test a nested pipeline with metadata routing off and on where
-  supported. In routed cross-validation, request treatment and weights at the learner and
-  weights at the final predictor. Use distinct weights per fold and verify the resulting
-  predictions. Catch weights consumed only by preprocessing or passed under a per-arm alias.
-  Score through the full pipeline so held-out rows receive the fitted transformations.
+  supported. For weighted cross-validation with routing enabled, request `treatment` and
+  `sample_weight` on `SLearner` or `TLearner` and `sample_weight` on the final predictor.
+  Vary weights across rows and check predictions in each fold. Catch weights consumed only
+  by preprocessing or passed under a per-arm alias. For `RLearner`, check that the effect
+  regressor receives the squared treatment residuals as weights. Score through the full
+  pipeline so held-out rows receive the fitted transformations.
 - **Shared inputs.** Compare `StandardScaler(copy=False)` with the copying pipeline across arms.
   Check predictions and confirm the caller's array or indexed DataFrame is unchanged after
   fitting and prediction.

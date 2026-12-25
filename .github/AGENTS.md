@@ -6,8 +6,8 @@ Python versions and schedules.
 ## Review a pull request
 
 - Keep independent PRs off each other's branches. For dependent PRs, name the prerequisite
-  and the merge order. Recheck the GitHub base after the parent lands. Later commits on a
-  squashed feature branch do not automatically reach `dev`.
+  and the merge order. Verify the base branch on GitHub before review and again after the
+  parent lands. Later commits on a squashed feature branch do not automatically reach `dev`.
 - After a successful fetch, compare the PR head with the intended base using the three-dot
   diff. Check overlapping files for conflicts and unrelated commits. For dependent work,
   verify that the prerequisite's behavior is present in `dev` before treating it as integrated.
