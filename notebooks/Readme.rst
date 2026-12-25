@@ -18,11 +18,19 @@ Basic
   `English <https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline.html>`__ ·
   `Russian <https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline-ru.html>`__.
 
+* `How does an R-learner weight each customer? <r_learner_hillstrom.ipynb>`__ ·
+  `简体中文 <r_learner_hillstrom_ZH.ipynb>`__.
+  Route sample weights through a pipeline and compare pooled and separate email effects on Hillstrom.
+
 * `Compare uplift models with cross-validation <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html>`__.
   Use uplift scorers for model selection in scikit-learn.
 
 * `Generate a binary uplift experiment <https://www.uplift-modeling.com/en/latest/tutorials/synthetic-uplift-classification.html>`__.
   Fit a model on synthetic data and compare its ranking with a known causal effect.
+
+* `Combine two uplift estimates with an X-learner <x_learner_hillstrom.ipynb>`__ ·
+  `简体中文 <x_learner_hillstrom_ZH.ipynb>`__.
+  Check the weights for one Hillstrom customer and compare five email policies.
 
 * `Estimate uplift for two emails with one control <multi_treatment_hillstrom.ipynb>`__ ·
   `简体中文 <multi_treatment_hillstrom_ZH.ipynb>`__.

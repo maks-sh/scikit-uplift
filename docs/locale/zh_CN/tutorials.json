@@ -23,11 +23,23 @@
     "title": "用模拟实验检验增量模型的预测",
     "description": "如果顾客的真实购买概率增量已知，怎样判断模型估得准不准？用模拟数据训练 TwoModels，比较 Qini 系数，再逐一核对预测值与真实增量。"
   },
+  "x-learner-hillstrom": {
+    "file": "x_learner_hillstrom_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "X-learner 如何合并两个增量估计？",
+    "description": "在 Hillstrom 邮件实验中，核对 X-learner 如何为一位顾客合并两个增量估计，再把它的邮件选择和另外四条策略进行比较。"
+  },
   "multi-treatment-uplift": {
     "file": "multi_treatment_hillstrom_ZH.ipynb",
     "section": "建模与验证",
     "title": "两封邮件分别能带来多少访问增量？",
     "description": "用 Hillstrom 实验数据训练 S-learner 和 T-learner，估计两种邮件的访问增量。用 IPS 和 DR 比较不同策略，再看预算有限时应该给谁发邮件。"
+  },
+  "r-learner-weights": {
+    "file": "r_learner_hillstrom_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "用 R-learner 估计发邮件对访问率的影响",
+    "description": "用 Hillstrom 数据学习如何在 scikit-learn 流水线中传递 R-learner 的样本权重。先把两种邮件合并成一种干预，再分别估计每种邮件带来的访问率增量。"
   },
   "uplift-model-shap-values": {
     "file": "uplift_shap_ZH.ipynb",

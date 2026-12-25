@@ -33,7 +33,9 @@ Basic
    :maxdepth: 1
 
    tutorials/synthetic-uplift-classification
+   tutorials/x-learner-hillstrom
    tutorials/multi-treatment-uplift
+   tutorials/r-learner-weights
 
 Model interpretation
 --------------------

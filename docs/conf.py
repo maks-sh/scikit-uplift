@@ -80,10 +80,10 @@ nbsphinx_widgets_path = ""
 nbsphinx_requirejs_path = ""
 # A downloaded notebook cannot link to its own revision or assume its translation is beside it.
 nbsphinx_prolog = """
-{% if env.docname == 'tutorials/multi-treatment-uplift' %}
+{% if env.docname in ('tutorials/multi-treatment-uplift', 'tutorials/r-learner-weights') %}
 {% set zh = env.config.language == 'zh_CN' %}
-{% set en_file = 'multi_treatment_hillstrom.ipynb' %}
-{% set zh_file = 'multi_treatment_hillstrom_ZH.ipynb' %}
+{% set zh_file = env.config.chinese_tutorials[env.docname]['file'] %}
+{% set en_file = zh_file.replace('_ZH.ipynb', '.ipynb') %}
 {% set translation = en_file if zh else zh_file %}
 {% set label = 'English' if zh else '简体中文' %}
 .. only:: html
@@ -399,7 +399,9 @@ CHINESE_PAGES = [
     'user_guide/models/revert_label',
     'user_guide/models/transformed_outcome',
     'user_guide/models/two_models',
+    'user_guide/models/r_learner',
     'user_guide/models/dr_learner',
+    'user_guide/models/x_learner',
     'user_guide/metrics/index',
     'user_guide/policies/index',
     'user_guide/metrics/policy',
