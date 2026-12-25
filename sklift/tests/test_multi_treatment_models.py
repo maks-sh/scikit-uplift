@@ -711,6 +711,20 @@ def test_t_inplace_scaling_preserves_other_arm_features(method):
     np.testing.assert_array_equal(test, [[5], [7]])
 
 
+def test_t_inplace_scaling_preserves_dataframe():
+    X = pd.DataFrame(
+        {"visits": [2., 4., 6.] * 2, "spend": [10., 30., 15.] * 2},
+        index=pd.Index([91, 42, 75, 23, 86, 51], name="customer"),
+    )
+    original = X.copy()
+    pipe = make_pipeline(StandardScaler(copy=False), LinearRegression())
+    model = TLearner(pipe).fit(X, [1., 3., 2.] * 2, np.repeat([0, 1], 3))
+
+    uplift = model.predict(X)
+    pd.testing.assert_frame_equal(X, original, check_exact=True)
+    np.testing.assert_allclose(uplift, np.zeros((len(X), 1)), atol=1e-12)
+
+
 @pytest.mark.parametrize("learner", [DRLearner, XLearner])
 def test_inplace_regression_preserves_features_for_next_contrast(learner):
     X = np.tile([10., 11., 12., 13.], 3)[:, None]
