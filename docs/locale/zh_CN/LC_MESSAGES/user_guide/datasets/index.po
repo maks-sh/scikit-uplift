@@ -158,8 +158,8 @@ msgid "`Lazada loader <../../api/datasets/fetch_lazada.html>`__ · `Voucher targ
 msgstr "`加载 Lazada 数据 <../../api/datasets/fetch_lazada.html>`__ · `定向发券分析 <../../tutorials/lazada-vouchers-data-analysis.html>`__"
 
 #: user_guide/datasets/index.rst:126
-msgid "Binary voucher assignment and response. Use the randomized test split to evaluate a ranking independently of the production targeting rule."
-msgstr "是否发券和是否响应均为二元变量。用随机分组的测试集评估排序效果，避免评估受线上发券规则影响。"
+msgid "Binary voucher assignment and response. Use the randomized test split to evaluate a ranking independently of the production targeting rule. In that randomized test release, 52.12% of the 181,669 records were assigned a voucher and 47.88% were not; response (``label``) was 3.70% with a voucher and 3.33% without. The targeted training release has a different mix (22.17% voucher), so read assignment shares in the split being scored. Figures from the `Lazada EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__."
+msgstr "是否发券和是否响应均为二元变量。用随机分组的测试集评估排序效果，避免评估受线上发券规则影响。随机测试集共 181,669 条记录，其中 52.12% 分配到发券组，47.88% 分配到不发券组。两组的响应率（``label``）分别为 3.70% 和 3.33%。训练集采用定向发券，发券比例为 22.17%。评估时应以所用数据集的实际分组比例为准。数据见 `Lazada 探索性数据分析笔记本 <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__。"
 
 #: user_guide/datasets/index.rst:128
 msgid "926,669 training and 181,669 test records · 102 MB together. `DESCN data and two-clause BSD-style license <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__."
@@ -174,8 +174,8 @@ msgid "`Orange loader <../../api/datasets/fetch_orange.html>`__ · `Orange Belgi
 msgstr "`加载 Orange 数据 <../../api/datasets/fetch_orange.html>`__ · `Orange Belgium 顾客挽留增量分析 <../../tutorials/orange-churn-data-analysis.html>`__"
 
 #: user_guide/datasets/index.rst:136
-msgid "High-risk customers were randomized to a retention call list or control. The outcome is churn within two months. Use ``1 - target`` for retention."
-msgstr "将流失风险高的顾客随机分到挽留电话名单或对照组。结果变量表示两个月内是否流失。用 ``1 - target`` 表示是否留存。"
+msgid "High-risk customers were randomized to a retention call list or control. The outcome is churn within two months. Use ``1 - target`` for retention. In the 11,896-record release, 9,010 customers (75.7%) were assigned a call and 2,886 (24.3%) were controls; churn was 3.36% in the call group and 3.64% among controls (retention 96.64% vs. 96.36%). Figures from the `Orange EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__."
+msgstr "将流失风险高的顾客随机分到挽留电话名单或对照组。结果变量表示两个月内是否流失。用 ``1 - target`` 表示是否留存。在 11,896 名顾客中，9,010 人（75.7%）被列入挽留电话名单，2,886 人（24.3%）属于对照组。两组的流失率分别为 3.36% 和 3.64%，留存率分别为 96.64% 和 96.36%。数据见 `Orange 探索性数据分析笔记本 <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__。"
 
 #: user_guide/datasets/index.rst:138
 msgid "11,896 customers · 16.5 MB. `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__."
@@ -190,8 +190,8 @@ msgid "`Gym loader <../../api/datasets/fetch_gym.html>`__ · `Gym incentive anal
 msgstr "`加载 Gym 数据 <../../api/datasets/fetch_gym.html>`__ · `健身激励措施分析 <../../tutorials/gym-incentives-data-analysis.html>`__"
 
 #: user_guide/datasets/index.rst:146
-msgid "Compare assigned incentives with the green reference group within each experiment. The outcome is the number of visits per participant."
-msgstr "在每个实验内，将被分配到不同激励方案的各组与绿色参照组进行比较。结果变量是每名参与者到访健身房的次数。"
+msgid "Compare assigned incentives with the green reference group within each experiment. The outcome is the number of visits per participant. Mean visits per participant in the released experiments were 4.08 (aqua, 49 participants), 2.04 (green reference, 45), 2.85 (red, 52) and 2.98 (yellow, 50) in experiment 1, and 3.49 (grey, 49) against the same 45 green participants in experiment 2. There is no single treatment share to report across these arms. Figures from the `Gym EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__."
+msgstr "在每个实验内，将被分配到不同激励方案的各组与绿色参照组进行比较。结果变量是每名参与者到访健身房的次数。在实验 1 中，aqua 组（49 人）、绿色参照组（green，45 人）、red 组（52 人）和 yellow 组（50 人）的人均到访次数分别为 4.08、2.04、2.85 和 2.98 次。实验 2 中，grey 组（49 人）人均到访 3.49 次，参照组仍是实验 1 中的 45 名绿色组成员。无法用单一的干预比例概括这些组的分配情况。数据见 `Gym 探索性数据分析笔记本 <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__。"
 
 #: user_guide/datasets/index.rst:148
 msgid "196 and 94 participants across the two experiments, 245 distinct · 9.7 kB. `Authors' data on Zenodo (CC BY 4.0) <https://doi.org/10.5281/zenodo.18866086>`__."
@@ -206,8 +206,8 @@ msgid "`UVET loader <../../api/datasets/fetch_criteo_uvet.html>`__ · `Bid multi
 msgstr "`加载 UVET 数据 <../../api/datasets/fetch_criteo_uvet.html>`__ · `出价倍数与预算分析 <../../tutorials/criteo-uvet-data-analysis.html>`__"
 
 #: user_guide/datasets/index.rst:156
-msgid "Five randomized bid multipliers with 1.0 as reference. Compare total value and spend by arm. The release scales the reference arm differently, so per-impression means cannot be compared across arms."
-msgstr "随机分配五种出价倍数，以 1.0 倍为基准。比较各组的总价值和总支出。发布的数据对基准组采用了不同的缩放方式，因此不能跨组比较每次展示的平均值。"
+msgid "Five randomized bid multipliers with 1.0 as reference. Compare total value and spend by arm. The release scales the reference arm differently, so per-impression means cannot be compared across arms. No single treatment share or outcome rate is reported for this release: the five multipliers are the arms and the outcomes are the continuous ``value`` and ``spend``. Compare arms by total value and spend relative to the 1.0 arm within a split or part, as the `Criteo UVET EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__ does, rather than by per-impression means."
+msgstr "随机分配五种出价倍数，以 1.0 倍为基准。比较各组的总价值和总支出。发布的数据对基准组采用了不同的缩放方式，因此不能跨组比较每次展示的平均值。五种出价倍数各为一组，结果变量 ``value`` 和 ``spend`` 均为连续变量，因此该数据集未报告统一的干预比例或响应率。参照 `Criteo UVET 探索性数据分析笔记本 <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__ 的做法，在同一数据划分或分卷内，以 1.0 倍出价组为基准，比较各组的总价值和总支出。"
 
 #: user_guide/datasets/index.rst:159
 msgid "86,708,561 won impressions · 5.49 GB across 19 parts. The worked example uses 212 MB across validation and test. `Criteo dataset card (CC BY-NC-SA 4.0) <https://huggingface.co/datasets/criteo/uvet-benchmark>`__."
