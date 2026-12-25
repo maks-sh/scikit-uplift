@@ -58,7 +58,9 @@ and model settings on training/validation data before checking the final holdout
 
 Explain the inputs, treatment encoding, split, fit call and metric used for the
 decision. Demonstrate familiar scikit-learn pipelines, scorers and parameter search
-where relevant. Explain how treatment labels remain aligned with the rows.
+where relevant. Follow the [validation example](../docs/user_guide/metrics/validation.rst).
+Keep treatment labels and outcomes aligned with features. Fit preprocessing inside the
+training folds and fix the model and policy before evaluating on test data.
 
 Preserve seeds, splits and model parameters when editing presentation. If a rerun
 changes a result, compare the data, preprocessing, metric strategy, dependencies and
@@ -66,7 +68,39 @@ hardware before updating the saved outputs. Update adjacent prose, tables, plots
 captions and the translated example together. A model-selection example should
 refit the winner of its current comparison.
 
-## Setup and package verification
+## Translate a notebook
+
+Use the [Chinese tutorial workflow](../docs/Readme.rst#chinese-tutorials) for the English
+source stem, including any `_EN` suffix. Review the source fingerprint, cell IDs and zero-based
+Markdown positions before updating [translation JSON](zh_CN/). Limit code replacements to
+comments and presentation. Register the original `.nblink` slug, title, description, section
+and `*_ZH.ipynb` download in [tutorials.json](../docs/locale/zh_CN/tutorials.json).
+[RetailHero](../docs/Readme.rst#retailhero-tutorial) uses its own Markdown and generator.
+
+For a prose-only translation edit, the generator can reuse verified results. When code, source
+fingerprints or plot labels change, prepare a fresh draft with `--prepare`, run and save it in
+a clean kernel, then use `--record`. Compare both runs with the same data, seeds and dependencies.
+Check splits, scores, plots, Chinese glyphs, alt text and quoted numbers. Commit the translation
+source, generated notebook and any registry changes together.
+
+Check the affected translation with the appropriate generator. For a JSON translation,
+replace `pipeline_usage_EN` with the English source stem. Use the second command for RetailHero.
+
+```sh
+python notebooks/zh_CN/generate.py pipeline_usage_EN --check
+python notebooks/zh_CN/retailhero.py --check
+```
+
+These checks compare saved notebooks without running cells. A passing HTML build can still
+hide a stale translation. If the fingerprint differs, inspect the English cell diff and
+recheck the Markdown positions and code changes before updating the digest. Never change
+the digest alone just to pass the check.
+
+## Verify a notebook
+
+Check the reader's setup, run the analysis and inspect the rendered tutorial.
+
+### Setup and package verification
 
 Keep the reader's setup cell in the tracked notebook. Upgrade scikit-uplift
 with `%pip install --upgrade scikit-uplift`, then install the other dependencies in a
@@ -94,7 +128,7 @@ Confirm `archive_info.hashes.sha256` matches the candidate digest and `sklift.__
 points inside the kernel's environment. Discard setup output containing machine paths.
 See [wheel verification](../.github/guides/verify-wheel.md) for distribution checks.
 
-## Data, outputs and accessibility
+### Data, outputs and accessibility
 
 Use the public dataset loader and verified cache where available. Record which release,
 checksum and subset were executed in the review evidence. If a large-data check uses
@@ -111,13 +145,14 @@ variables, axes and groups, adding the main finding when it helps. Check actual 
 alt attributes. Remove obsolete download-progress widgets. Retained interactive widgets
 must have valid state metadata and export successfully.
 
-## Check the built tutorial
+### Check the built tutorial
 
-Read the [documentation guide](../docs/AGENTS.md) and run its Sphinx and link checks
-using the tested commit and canonical URL. Then run the notebook accessibility checker
-with the same HTML directory and revision.
+Run the [Sphinx and link checks](../docs/AGENTS.md#check-the-built-site) using the tested
+commit and canonical URL. The accessibility checker also needs IPython. Run it in the
+same shell with the English HTML directory and revision.
 
 ```sh
+python -m pip install ipython
 python docs/tests/check_notebook_accessibility.py "$html_dir" "$READTHEDOCS_GIT_COMMIT_HASH"
 ```
 
@@ -131,6 +166,6 @@ language pairs, and `docs/notebook_descriptions.json` stores descriptions. Use t
 sources when checking coverage.
 
 Compare the downloadable notebook with its blob at the tested SHA, as described in
-the documentation guide. Check Colab against that revision when it is available
-on GitHub. For local-only commits, report those live checks as pending. List unexecuted
-cells, sample-only coverage and other verification gaps in the review summary.
+the documentation guide. Where offered, check Colab against that revision once it is on
+GitHub. For local-only commits, report those live checks as pending. List unexecuted cells,
+sample-only coverage and other verification gaps in the review summary.

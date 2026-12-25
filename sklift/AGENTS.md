@@ -5,6 +5,15 @@ The distribution is `scikit-uplift`. Users import estimators from `sklift.models
 symbol through the subpackage's `__init__.py` and `__all__`. Document parameters, return values
 and relevant exceptions in a Google-style docstring.
 
+## Choose the relevant tests
+
+Check public imports, signatures, defaults, fitted attributes and deprecation warnings.
+Exercise prediction shapes through each public estimator. `SLearner` and `TLearner` return
+one uplift column per active treatment in `treatment_labels_` order, including shape
+`(n_samples, 1)` for one active treatment. Legacy `SoloModel` and `TwoModels` return
+`(n_samples,)`. See the [multi-treatment tests](tests/test_multi_treatment_models.py)
+and [legacy tests](tests/test_models.py).
+
 - For estimators, exercise the public `fit` and `predict` path, including treatment assignment.
   Check that `clone` preserves constructor settings and that the model works as the final
   step in a preprocessing [Pipeline](../notebooks/pipeline_usage_EN.ipynb). Pass treatment
@@ -24,10 +33,15 @@ and relevant exceptions in a Google-style docstring.
   when the helper accepts one.
 - For loaders, follow the [dataset guide](datasets/AGENTS.md).
 
+## Run the tests
+
 Put regressions in the matching module under `sklift/tests/`. These tests ship with the wheel.
 Use temporary fixtures or package resources so they work outside the checkout.
-Start with the affected tests. To reproduce the ordinary Python CI check, run
-`python -m pip install . -r test_requirements.txt` and `python -m pytest` at the repository root.
+In a fresh Python environment, run `python -m pip install . -r test_requirements.txt` at the
+repository root. Start with the affected tests. Use `python -m pytest` for the full suite.
+Some tests download datasets. Follow the
+[Python style guide](../.github/CONTRIBUTING.md#python). [CI](../.github/workflows/ci-test.yml)
+has no separate Python lint step.
 
 Follow the [documentation guide](../docs/AGENTS.md) when public behavior changes and the
 [wheel checks](../.github/AGENTS.md) when packaging or installed resources change.
