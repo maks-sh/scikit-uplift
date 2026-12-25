@@ -1,42 +1,40 @@
 # Working on scikit-uplift
 
-Start ordinary work from a fresh fetch of the project's `dev` branch (`upstream/dev` in a fork).
-Use a local task branch in a separate worktree. Leave the owner's checkout and other worktrees
-alone and keep changes within the request.
-Pushes, pull requests, merges, tags, releases, workflow dispatches, settings changes and external
-comments require an explicit request. Keep private data, credentials and machine paths out of commits.
+Start from a fresh fetch of `dev` (`upstream/dev` in a fork) on a task branch in a separate
+worktree. Leave other checkouts alone. Keep credentials, private data and local paths out of
+commits. Pushes, PRs, external comments, merges, tags, releases, workflow dispatches and
+settings changes require an explicit request.
 
-## Design goal
+Follow scikit-learn's design philosophy and API so uplift modeling feels familiar to its users.
+Keep estimator and scoring interfaces simple. Favor `fit(X, y, treatment)` and `predict(X)`.
+Reuse preprocessing, pipelines, `clone`, cross-validation and parameter search where supported.
+Preserve backward compatibility and avoid unnecessary abstractions.
 
-Make uplift modeling easy for people who already use scikit-learn. Prefer familiar estimator
-and scoring interfaces so users can reuse their preprocessing pipelines, cross-validation and
-parameter searches. Show how treatment assignment fits into those workflows.
+For a new public model, metric or dataset, include a public import test, API entry, User Guide
+explanation and runnable notebook example. Link them together. Teach the reasoning in the
+guide and update the Simplified Chinese translation alongside the English source.
+For fixes, cover the failing case and correct affected examples.
 
-## Where to start
+## Find the right instructions
 
-Read the guides for every area the task touches, including when starting from the repository root.
-Commands in these guides assume the repository root unless they specify another directory.
+Read each relevant section, even when starting at the root. Run commands from the repository
+root unless the guide says otherwise.
 
-| Task | Read |
+| Task | Instructions |
 | --- | --- |
-| Open a contributor PR into `dev` or write its release note | [Contributing](.github/CONTRIBUTING.md#how-to-contribute) and [changelog rules](.github/CONTRIBUTING.md#writing-a-changelog-entry) |
-| Add or change a model, metric or plot | [Library](sklift/AGENTS.md) and [documentation](docs/AGENTS.md) |
-| Add or change a dataset loader | [Library](sklift/AGENTS.md), [dataset loaders](sklift/datasets/AGENTS.md) and [documentation](docs/AGENTS.md) |
-| Edit the User Guide, API reference or Sphinx build | [Documentation](docs/AGENTS.md) |
-| Add or change a tutorial | [Notebooks](notebooks/AGENTS.md) and [documentation](docs/AGENTS.md) |
-| Change packaging or CI | [CI and distribution checks](.github/AGENTS.md#which-check-to-use) |
-| Review a release PR into `master` | [Maintainer release guide](.github/guides/release.md#review-the-release-candidate) and [wheel checks](.github/guides/verify-wheel.md) |
-| Publish or bring `master` back into `dev` | [Tag the verified commit](.github/guides/release.md#tag-the-verified-master-commit), [publish the GitHub Release](.github/guides/release.md#publish-the-github-release) and [sync after publication](.github/guides/release.md#sync-master-back-into-dev) |
+| Change a model, metric or plot | [Test selection](sklift/AGENTS.md#choose-the-relevant-tests) and [silent regressions](sklift/AGENTS.md#check-for-silent-regressions) |
+| Change a dataset loader | [Loader checks and EDA](sklift/datasets/AGENTS.md) |
+| Install and test the checkout | [Python tests and style](sklift/AGENTS.md#run-the-tests) |
+| Write the User Guide | [Chapter structure and teaching order](docs/AGENTS.md#write-the-user-guide) |
+| Write API documentation | [Docstrings and reference pages](docs/AGENTS.md#write-the-api-reference) |
+| Update Simplified Chinese | [English source, gettext and PO files](docs/AGENTS.md#update-simplified-chinese) |
+| Write a notebook | [Structure and writing](notebooks/AGENTS.md#structure-and-writing) |
+| Translate a notebook | [Chinese notebooks and saved outputs](notebooks/AGENTS.md#translate-a-notebook) |
+| Verify a notebook | [Execution, outputs and rendered tutorial](notebooks/AGENTS.md#verify-a-notebook) |
+| Check documentation | [Build HTML](docs/AGENTS.md#check-the-built-site) and [check both languages](docs/AGENTS.md#check-internal-links-in-both-languages) |
+| Change packaging or CI | [CI checks](.github/AGENTS.md#which-check-to-use) and [wheel tests](.github/guides/verify-wheel.md) |
+| Open a PR into `dev` | [Contributing](.github/CONTRIBUTING.md#how-to-contribute) and [release notes](.github/CONTRIBUTING.md#writing-a-changelog-entry) |
+| Review or update a PR | [Dependencies, base branch and review checks](.github/AGENTS.md#review-a-pull-request) |
+| Review or publish a release | [Release sequence](.github/AGENTS.md#release-sequence) and [maintainer guide](.github/guides/release.md) |
 
-## What belongs in the change
-
-Ship each new public model, metric or dataset with a test through its public import, an API
-entry, User Guide coverage and a runnable [notebook example](notebooks/AGENTS.md) in the same
-change. Extend an existing tutorial when the example fits, or add one for a distinct use case.
-For a dataset, the example is an exploratory data analysis (EDA) using the public loader.
-
-Link the guide to the API and the rendered tutorial. When an existing feature changes how users
-fit a model, call a metric or interpret a result, update the affected guide and notebook examples.
-
-For a bug fix, cover the failing case and correct any affected examples or promises in the docs.
-Choose checks that exercise the changed behavior. Report the commands you ran and any gaps.
+Choose checks that exercise the change. Report what you ran, the results and any gaps.
