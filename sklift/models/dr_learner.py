@@ -9,7 +9,7 @@ from ..metrics.policy import _assignment_probabilities
 from ..utils._validation import _check_indices, _numeric, _python_scalar
 from .multi_treatment import (
     TLearner, _check_prediction_data, _check_training_data,
-    _fit_classifier, _set_feature_info, _uses_regression,
+    _copy_features, _fit_classifier, _set_feature_info, _uses_regression,
 )
 
 
@@ -140,7 +140,7 @@ class DRLearner(BaseEstimator):
 
         if not np.isfinite(targets).all():
             raise ValueError("Non-finite DR targets. Check propensity and outcome predictions.")
-        self.estimators_ = {label: clone(self.effect_estimator).fit(X, targets[:, j])
+        self.estimators_ = {label: clone(self.effect_estimator).fit(_copy_features(X), targets[:, j])
                             for j, label in enumerate(labels)}
         self.treatment_labels_ = labels
         self.control_ = control
@@ -166,7 +166,7 @@ class DRLearner(BaseEstimator):
         _check_prediction_data(self, X)
         effects = []
         for label in self.treatment_labels_:
-            predictions = self.estimators_[label].predict(X)
+            predictions = self.estimators_[label].predict(_copy_features(X))
             _check_indices(X, predictions)
             if np.shape(predictions) not in ((len(X),), (len(X), 1)):
                 raise ValueError("Each effect regressor must predict one value per row.")

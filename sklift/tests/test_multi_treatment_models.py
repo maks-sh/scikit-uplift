@@ -8,12 +8,12 @@ from sklearn.exceptions import NotFittedError
 from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.model_selection import GridSearchCV, cross_validate
 from sklearn.neighbors import KNeighborsRegressor
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.svm import LinearSVC
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
-from sklift.models import SLearner, TLearner, SoloModel, TwoModels
+from sklift.models import DRLearner, RLearner, SLearner, TLearner, XLearner, SoloModel, TwoModels
 
 
 LEARNERS = [TLearner, SLearner]
@@ -719,3 +719,69 @@ def test_t_invalid_mappings_and_zero_class_weight(sample):
         model.fit(X, y, t, fit_params_by_arm={"B": {"sample_weight": [1] * 4}})
     with pytest.raises(ValueError, match="0 and 1"):
         model.fit(X, y, t, sample_weight=np.where(t == "A", y, 1))
+
+
+@pytest.mark.parametrize("method", ["vanilla", "ddr_control", "ddr_treatment"])
+def test_t_inplace_scaling_preserves_other_arm_features(method):
+    X = np.arange(8.)[:, None]
+    treatment = np.repeat([0, 1], 4)
+    y = 2 * X[:, 0] + treatment
+    test = np.array([[5.], [7.]])
+    pipe = make_pipeline(StandardScaler(copy=False), LinearRegression())
+    model = TLearner(pipe, method=method).fit(X, y, treatment)
+
+    np.testing.assert_allclose(model.predict_outcomes(test), [[10, 11], [14, 15]])
+    np.testing.assert_array_equal(test, [[5], [7]])
+
+
+def test_t_inplace_scaling_preserves_dataframe():
+    X = pd.DataFrame(
+        {"visits": [2., 4., 6.] * 2, "spend": [10., 30., 15.] * 2},
+        index=pd.Index([91, 42, 75, 23, 86, 51], name="customer"),
+    )
+    original = X.copy()
+    pipe = make_pipeline(StandardScaler(copy=False), LinearRegression())
+    model = TLearner(pipe).fit(X, [1., 3., 2.] * 2, np.repeat([0, 1], 3))
+
+    uplift = model.predict(X)
+    pd.testing.assert_frame_equal(X, original, check_exact=True)
+    np.testing.assert_allclose(uplift, np.zeros((len(X), 1)), atol=1e-12)
+
+
+@pytest.mark.parametrize("learner", [DRLearner, XLearner])
+def test_inplace_regression_preserves_features_for_next_contrast(learner):
+    X = np.tile([10., 11., 12., 13.], 3)[:, None]
+    y = (X[:, 0] > 11).astype(int)
+    treatment = np.repeat([0, 1, 2], 4)
+
+    def fit_predict(copy):
+        options = {"random_state": 0} if learner is DRLearner else {}
+        model = learner(LogisticRegression(), LinearRegression(copy_X=copy), **options)
+        train = X.copy()
+        model.fit(train, y, treatment, propensity=dict.fromkeys(range(3), 1 / 3))
+        np.testing.assert_array_equal(train, X)
+        return model.predict(X[:2].copy())
+
+    np.testing.assert_allclose(fit_predict(False), fit_predict(True), atol=1e-12)
+
+
+@pytest.mark.parametrize("learner", [DRLearner, XLearner, RLearner])
+def test_inplace_pipelines_match_copying_pipelines(learner):
+    rng = np.random.RandomState(17)
+    treatment = np.repeat([2, 0, 1], 40)
+    X = rng.normal(loc=treatment[:, None] + 3, size=(len(treatment), 2))
+    y = (rng.rand(len(treatment)) < .3 + .1 * treatment).astype(int)
+
+    def fit_predict(copy):
+        outcome = make_pipeline(StandardScaler(copy=copy), LogisticRegression())
+        effect = make_pipeline(StandardScaler(copy=copy), LinearRegression())
+        options = {} if learner is XLearner else {"random_state": 0}
+        model = learner(outcome, effect, propensity_estimator=LogisticRegression(), **options)
+        train, test = X.copy(), X[:5].copy()
+        model.fit(train, y, treatment)
+        prediction = model.predict(test)
+        np.testing.assert_array_equal(train, X)
+        np.testing.assert_array_equal(test, X[:5])
+        return prediction
+
+    np.testing.assert_allclose(fit_predict(False), fit_predict(True), atol=1e-12)

@@ -73,17 +73,22 @@ def recommend_treatment(uplift, treatment_labels=None, *, control, available=Non
 def _assignment_probabilities(propensity, n):
     if isinstance(propensity, dict):
         labels = _check_labels(list(propensity), 'propensity labels')
+        is_float32 = all(isinstance(p, np.float32) for p in propensity.values())
         probabilities = _numeric(list(propensity.values()), 'propensity', 1)
         probabilities = np.broadcast_to(probabilities, (n, len(labels)))
     elif isinstance(propensity, pd.DataFrame):
+        is_float32 = all(getattr(dtype, 'numpy_dtype', dtype) == np.float32 for dtype in propensity.dtypes)
         probabilities = _numeric(propensity, 'propensity', 2)
         labels = _columns(propensity, None, 'propensity')
         if len(probabilities) != n:
             raise ValueError("propensity must have one row per sample.")
     else:
         raise ValueError("Use a dict or a DataFrame of assignment probabilities by action.")
+    # Float64 accumulation retains roundoff from a float32 normalization.
+    # Keep the previous tolerance (rtol=1e-7 plus atol=1e-8 at one) otherwise.
+    tolerance = 2 * np.finfo(np.float32).eps if is_float32 else 1.1e-7
     if (np.any((probabilities < 0) | (probabilities > 1))
-            or not np.allclose(probabilities.sum(axis=1), 1, rtol=1e-7)):
+            or not np.allclose(probabilities.sum(axis=1), 1, atol=tolerance, rtol=0)):
         raise ValueError("Each row of propensity must be in [0, 1] and sum to one.")
     # An assignment with probability one excludes every other action, even
     # when a tiny positive probability fits inside the sum tolerance.

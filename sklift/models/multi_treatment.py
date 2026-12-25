@@ -24,6 +24,11 @@ def _check_features(X):
         raise ValueError("X must have unique columns.")
 
 
+def _copy_features(X):
+    """Give independent estimators private inputs without changing array order or pandas dtypes."""
+    return X.copy(order='K') if isinstance(X, np.ndarray) else X.copy()
+
+
 def _check_training_data(X, y, treatment, control, *, regression=False):
     _check_features(X)
     _check_indices(X, y, treatment)
@@ -229,7 +234,7 @@ def _ddr_features(X, prediction, method):
     """Append the first model's prediction to the second model's features."""
     if not isinstance(X, pd.DataFrame):
         return np.column_stack((X, prediction))
-    features = _stringify_integer_columns(X).copy(deep=False)
+    features = _stringify_integer_columns(X).copy()
     name = method
     if isinstance(X.columns, pd.MultiIndex):
         name = (method,) + ('',) * (X.columns.nlevels - 1)
@@ -343,7 +348,7 @@ class TLearner(BaseEstimator):
             template = self.estimator[group] if by_arm else self.estimator
             features = X[mask]
             if self.method != 'vanilla' and estimators:
-                prediction = _predict_outcome(estimators[order[0]], features)
+                prediction = _predict_outcome(estimators[order[0]], _copy_features(features))
                 features = _ddr_features(features, prediction, self.method)
             estimators[group] = _fit_outcome(
                 template, features, outcomes, group_weights, options.get(group))
@@ -382,10 +387,12 @@ class TLearner(BaseEstimator):
         order = groups[::-1] if self.method_ == 'ddr_treatment' else groups
         outcomes = {}
         for group in order:
-            features = X
             if self.method_ != 'vanilla' and outcomes:
                 features = _ddr_features(X, outcomes[order[0]], self.method_)
+            else:
+                features = _copy_features(X)
             outcomes[group] = _predict_outcome(self.estimators_[group], features)
+            del features
         levels = np.column_stack([outcomes[group] for group in groups])
         # Preserve the first prediction's dtype in the DDR feature, then widen before subtraction.
         return levels.astype(float, copy=False)
