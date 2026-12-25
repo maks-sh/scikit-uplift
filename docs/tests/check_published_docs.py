@@ -1,0 +1,208 @@
+"""Read-only HTTP checks for the public documentation served by Read the Docs."""
+import argparse
+import re
+import subprocess
+import time
+from functools import partial
+from pathlib import Path
+from urllib.parse import urldefrag, urljoin, urlsplit
+
+import requests
+from bs4 import BeautifulSoup
+
+from check_archived_releases import ORIGIN, load
+
+
+COMPARISON = "user_guide/introduction/comparison.html"
+METRICS = "tutorials/uplift-metrics.html"
+RETAIL = "tutorials/retailhero-uplift-models"
+REDIRECTS = Path(__file__).with_name("published_redirects.txt")
+
+
+class CheckError(Exception):
+    """A public response does not match the expected release."""
+
+
+def require(condition, detail):
+    if not condition:
+        raise CheckError(detail)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True, timeout=30).strip()
+
+
+def deployed_release():
+    commit = git("rev-parse", "refs/remotes/origin/docs-release^{commit}")
+    tags = [tag for tag in git("tag", "--points-at", commit).splitlines()
+            if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag)]
+    require(tags, "docs-release must point to a release tag")
+    return commit, max(tags, key=lambda tag: tuple(map(int, tag[1:].split("."))))
+
+
+def fetch(session, path, status):
+    require(path.startswith("/") and not path.startswith("//"), f"Invalid site path {path!r}")
+    response = session.get(ORIGIN + path, allow_redirects=False, timeout=(5, 15))
+    require(response.status_code == status, f"{path}: expected HTTP {status}, got {response.status_code}")
+    return response
+
+
+def page(session, path, canonical, *, version=None, anchor=None, alternates=None):
+    response = fetch(session, path, 200)
+    html = BeautifulSoup(response.content, "html.parser", from_encoding="utf-8")
+    links = [link.get("href") for link in html.select('head link[rel~="canonical"]')]
+    require(links == [ORIGIN + canonical], f"{path}: expected canonical {canonical}, got {links!r}")
+    if "/latest/" in path:
+        directives = [response.headers.get("X-Robots-Tag", "")]
+        robots = html.select('meta[name="robots" i], meta[name="googlebot" i]')
+        directives.extend(meta.get("content", "") for meta in robots)
+        require(not re.search(r"\b(noindex|none)\b", ",".join(directives), re.I), f"{path}: blocked by robots")
+    title = html.title.get_text(strip=True) if html.title else ""
+    require(title and "404 Page Not Found" not in title and ".dev" not in title, f"{path}: invalid title {title!r}")
+    if version:
+        require(f"scikit-uplift {version} " in title, f"{path}: expected version {version}, got {title!r}")
+    if anchor:
+        require(html.find(id=anchor) or html.find("a", attrs={"name": anchor}), f"{path}: missing #{anchor}")
+    for language, target in (alternates or {}).items():
+        found = [a.get("href") for a in html.select(f'link[rel~="alternate"][hreflang="{language}"]')]
+        require(found == [ORIGIN + target], f"{path}: expected {language} alternate {target}, got {found!r}")
+    return html
+
+
+def check_notebook(session, commit):
+    path = "/en/latest/" + METRICS
+    html = page(session, path, path, anchor="Read-the-Qini-curve")
+    filename = "uplift_metrics_tutorial.ipynb"
+    colab = f"https://colab.research.google.com/github/maks-sh/scikit-uplift/blob/{commit}/notebooks/{filename}"
+    require(html.find("a", href=colab), f"{path}: missing Colab link for {commit}")
+    link = html.select_one(f'a[download][href$="/{filename}"]')
+    require(link, f"{path}: missing {filename} download")
+    url = urljoin(ORIGIN + path, link["href"])
+    prefix = re.escape(ORIGIN + "/en/latest/_downloads/")
+    require(re.fullmatch(prefix + r"[a-f0-9]+/" + re.escape(filename), url), f"{path}: unexpected download {url!r}")
+    data = fetch(session, urlsplit(url).path, 200).content
+    expected = subprocess.check_output(["git", "show", f"{commit}:notebooks/{filename}"])
+    require(data == expected, f"{path}: download differs from {filename} at {commit}")
+
+
+def check_404(session, root):
+    path = root + "missing/section/published-docs-check.html"
+    html = BeautifulSoup(fetch(session, path, 404).content, "html.parser")
+    for selector, attr, name in (("a[href]", "href", "quick_start.html"), ("form[action]", "action", "search.html")):
+        links = [urljoin(ORIGIN + path, a[attr]) for a in html.select(selector)]
+        require(ORIGIN + root + name in links, f"{path}: missing navigation to {root}{name}")
+
+
+def check_redirect(session, source, target):
+    response = fetch(session, source, 301)
+    actual = urljoin(ORIGIN + source, response.headers.get("Location", ""))
+    require(actual == ORIGIN + target, f"{source}: expected Location {target}, got {actual!r}")
+    # Request only the configured destination, never an arbitrary Location.
+    path, anchor = urldefrag(target)
+    destination = fetch(session, path, 200)
+    if path.endswith(".css"):
+        require("text/css" in destination.headers.get("Content-Type", ""), f"{target}: expected a stylesheet")
+    if anchor:
+        html = BeautifulSoup(destination.content, "html.parser")
+        require(html.find(id=anchor) or html.find("a", attrs={"name": anchor}), f"{source}: missing {target}")
+
+
+def site_checks(session, tag, chinese):
+    version = tag[1:]
+    for language in (["en", "zh-cn"] if chinese else ["en"]):
+        root = f"/{language}/latest/"
+        for name in ("index.html", "quick_start.html", COMPARISON, "tutorials.html"):
+            yield partial(page, session, root + name, root + name, version=version if name != "index.html" else None)
+        if language == "zh-cn":
+            yield partial(page, session, root + METRICS, root + METRICS, version=version)
+        yield partial(check_404, session, root)
+
+    for section in ("metrics", "models", "viz"):
+        path = f"/en/latest/api/{section}/index.html"
+        yield partial(page, session, path, path, version=version)
+
+    translations = {"en": f"/en/latest/{RETAIL}.html", "ru": f"/en/latest/{RETAIL}-ru.html"}
+    for path in translations.values():
+        yield partial(page, session, path, path, version=version, alternates=translations)
+
+    # The initial 0.7.1 stable build predates the stable canonical policy.
+    stable = "/en/stable/" + COMPARISON
+    yield partial(page, session, stable, stable if tag == "v0.7.1" else "/en/latest/" + COMPARISON, version=version)
+    for archive in sorted(set(load("install_overlay").PUBLISHED_RELEASES.values()) | {tag}):
+        name = "index.html" if archive in {"v0.1.0", "v0.1.1", "v0.1.2"} else COMPARISON
+        yield partial(page, session, f"/en/{archive}/{name}", "/en/latest/" + name,
+                      version=archive[1:] if name == COMPARISON else None)
+    api = f"/en/{tag}/api/models/index.html"
+    yield partial(page, session, api, api, version=version)
+    yield partial(check_404, session, f"/en/{tag}/")
+    for line in REDIRECTS.read_text(encoding="utf-8").splitlines():
+        source, target = line.split()
+        yield partial(check_redirect, session, source, target)
+
+
+def verify(checks, deadline):
+    """Retry only unsuccessful checks while Read the Docs builds and caches settle."""
+    pending = list(checks)
+    total = len(pending)
+    retrying = False
+    while True:
+        failed = []
+        for index, check in enumerate(pending):
+            # Always run the first pass, even with --wait-seconds=0.
+            if retrying and time.monotonic() >= deadline:
+                failed.extend(pending[index:])
+                break
+            try:
+                check()
+            except (CheckError, requests.RequestException) as error:
+                print(f"  {error!s}", flush=True)
+                failed.append(check)
+        if not failed:
+            return total
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise CheckError(f"{len(failed)} of {total} published documentation checks failed")
+        print(f"Retrying {len(failed)} failed checks...", flush=True)
+        time.sleep(min(60, remaining))
+        pending = failed
+        retrying = True
+
+
+def confirm_revision(session, commit):
+    """Reject mixed results if another publication overlapped the checks."""
+    try:
+        # A cached notebook can still match after the release branch has advanced.
+        session.headers["Cache-Control"] = "no-cache"
+        check_notebook(session, commit)
+        ref = "refs/heads/docs-release"
+        tip = git("ls-remote", "--exit-code", "origin", ref)
+        require(tip == f"{commit}\t{ref}", f"docs-release no longer points to {commit}")
+    except (CheckError, requests.RequestException, subprocess.SubprocessError) as error:
+        raise CheckError(
+            f"Result inconclusive. Could not confirm the same release after the checks ({error}). "
+            "Rerun the full check once publication finishes."
+        ) from error
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wait-seconds", type=int, default=0)
+    args = parser.parse_args()
+    commit, tag = deployed_release()
+    chinese = bool(git("ls-tree", commit, "docs/locale/zh_CN/tutorials.json"))
+    print(f"Checking {ORIGIN} for {tag} ({commit})", flush=True)
+    with requests.Session() as session:
+        session.headers["User-Agent"] = "scikit-uplift published documentation check"
+        deadline = time.monotonic() + args.wait_seconds
+        # Wait for the exact revision before testing URLs that can also pass on the old site.
+        total = verify([partial(check_notebook, session, commit)], deadline)
+        total += verify(site_checks(session, tag, chinese), deadline)
+        confirm_revision(session, commit)
+        print(f"All {total} published documentation checks passed.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except CheckError as error:
+        raise SystemExit(str(error))

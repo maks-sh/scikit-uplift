@@ -18,11 +18,23 @@ Basic
   `English <https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline.html>`__ ·
   `Russian <https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline-ru.html>`__.
 
+* `How does an R-learner weight each customer? <r_learner_hillstrom.ipynb>`__ ·
+  `简体中文 <r_learner_hillstrom_ZH.ipynb>`__.
+  Route sample weights through a pipeline and compare pooled and separate email effects on Hillstrom.
+
 * `Compare uplift models with cross-validation <https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html>`__.
   Use uplift scorers for model selection in scikit-learn.
 
 * `Generate a binary uplift experiment <https://www.uplift-modeling.com/en/latest/tutorials/synthetic-uplift-classification.html>`__.
   Fit a model on synthetic data and compare its ranking with a known causal effect.
+
+* `Compare a candidate with an existing targeting policy <compare_targeting_policies.ipynb>`__ ·
+  `简体中文 <compare_targeting_policies_ZH.ipynb>`__.
+  Score both rules on the same synthetic holdout and read their paired gain.
+
+* `Combine two uplift estimates with an X-learner <x_learner_hillstrom.ipynb>`__ ·
+  `简体中文 <x_learner_hillstrom_ZH.ipynb>`__.
+  Check the weights for one Hillstrom customer and compare five email policies.
 
 * `Estimate uplift for two emails with one control <multi_treatment_hillstrom.ipynb>`__ ·
   `简体中文 <multi_treatment_hillstrom_ZH.ipynb>`__.
@@ -50,7 +62,7 @@ Exploratory data analysis
 
 Explore treatment assignment, outcomes and baseline models for the bundled datasets.
 
-* `Criteo advertising dataset <https://www.uplift-modeling.com/en/latest/tutorials/criteo-uplift-data-analysis.html>`__.
+* `Criteo uplift modeling with LightGBM and a Qini curve <https://www.uplift-modeling.com/en/latest/tutorials/criteo-uplift-data-analysis.html>`__.
 * `Hillstrom email campaign <https://www.uplift-modeling.com/en/latest/tutorials/hillstrom-email-data-analysis.html>`__.
 * `Lenta retail campaign <https://www.uplift-modeling.com/en/latest/tutorials/lenta-uplift-data-analysis.html>`__.
 * `MegaFon campaign <https://www.uplift-modeling.com/en/latest/tutorials/megafon-uplift-data-analysis.html>`__.

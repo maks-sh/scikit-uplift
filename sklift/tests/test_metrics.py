@@ -8,7 +8,7 @@ import pandas as pd
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import auc
-from ..models import SoloModel
+from ..models import SLearner, TLearner, SoloModel
 
 from sklearn.utils._testing import assert_array_almost_equal
 
@@ -17,6 +17,69 @@ from ..metrics import uplift_curve, uplift_auc_score, perfect_uplift_curve
 from ..metrics import qini_curve, qini_auc_score, perfect_qini_curve
 from ..metrics import (uplift_at_k, response_rate_by_percentile,
                        weighted_average_uplift, uplift_by_percentile, treatment_balance_curve, average_squared_deviation)
+
+
+@pytest.mark.parametrize(
+    "metric, kwargs",
+    [
+        (uplift_curve, {}),
+        (uplift_auc_score, {}),
+        (qini_curve, {}),
+        (qini_auc_score, {}),
+        (uplift_at_k, {"strategy": "overall", "k": 4}),
+        (response_rate_by_percentile, {"group": "control", "strategy": "by_group", "bins": 2}),
+        (weighted_average_uplift, {"strategy": "by_group", "bins": 2}),
+        (uplift_by_percentile, {"strategy": "by_group", "bins": 2}),
+    ],
+)
+def test_binary_ranking_metrics_accept_one_column_only(metric, kwargs):
+    y = np.array([0, 1, 1, 0, 1, 0])
+    treatment = np.array([0, 1, 0, 1, 1, 0])
+    scores = np.array([.1, .7, .2, .5, .6, .3])
+
+    expected = metric(y, scores, treatment, **kwargs)
+    actual = metric(y, scores[:, None], treatment, **kwargs)
+    if isinstance(expected, pd.DataFrame):
+        pd.testing.assert_frame_equal(actual, expected)
+    else:
+        np.testing.assert_array_equal(actual, expected)
+
+    multiple_scores = np.column_stack((scores, -scores))
+    for labels in (treatment, ["C", "A", "B", "A", "B", "C"]):
+        with pytest.raises(ValueError, match="one uplift score per row.*multi_treatment_qini_curve"):
+            metric(y, multiple_scores, labels, **kwargs)
+
+
+def test_treatment_balance_curve_accepts_one_column_only():
+    treatment = [0, 1, 0, 1, 1, 0]
+    scores = np.array([.1, .7, .2, .5, .6, .3])
+    expected = treatment_balance_curve(scores, treatment, winsize=3)
+    actual = treatment_balance_curve(scores[:, None], treatment, winsize=3)
+    np.testing.assert_array_equal(actual, expected)
+    with pytest.raises(ValueError, match="one uplift score per row"):
+        treatment_balance_curve(np.column_stack((scores, -scores)), treatment, winsize=3)
+
+
+def test_binary_auc_known_values_with_column_scores():
+    y = [0, 1, 1, 0, 1, 0]
+    treatment = [0, 1, 0, 1, 1, 0]
+    scores = np.array([.1, .7, .2, .5, .6, .3])[:, None]
+
+    assert qini_auc_score(y, scores, treatment) == pytest.approx(10 / 13)
+    assert uplift_auc_score(y, scores, treatment) == pytest.approx(.42)
+
+
+@pytest.mark.parametrize("learner", [SLearner, TLearner])
+def test_binary_ranking_metrics_accept_multi_treatment_learner_predictions(learner):
+    X = np.tile(np.arange(3), 8).reshape(-1, 1)
+    treatment = np.tile(np.repeat([0, 1], 3), 4)
+    y = np.tile([0, 0, 1, 1, 0, 1], 4)
+    model = learner(DecisionTreeClassifier(random_state=0)).fit(X, y, treatment)
+    scores = model.predict(X)
+    assert scores.shape == (len(X), 1)
+
+    assert uplift_auc_score(y, scores, treatment) == uplift_auc_score(y, scores[:, 0], treatment)
+    assert qini_auc_score(y, scores, treatment) == qini_auc_score(y, scores[:, 0], treatment)
 
 
 def make_predictions(binary):
@@ -428,6 +491,51 @@ def test_percentile_standard_errors_without_total():
     np.testing.assert_allclose(table["std_treatment"], np.sqrt([1 / 8, 1 / 8]))
     np.testing.assert_allclose(table["std_control"], [0, 0])
     np.testing.assert_allclose(table["std_uplift"], np.sqrt([1 / 8, 1 / 8]))
+
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("bins", [1, 2, 5, 10, 20])
+def test_percentile_total_standard_errors_do_not_depend_on_bins(strategy, bins):
+    # 10,000 treated customers respond at 12% and 10,000 control customers at 10%.
+    position = np.arange(10_000)
+    y_true = np.concatenate([position % 25 < 3, position % 10 < 1]).astype(int)
+    treatment = np.repeat([1, 0], 10_000)
+    total = uplift_by_percentile(
+        y_true, np.tile(position, 2), treatment, strategy=strategy, bins=bins, std=True, total=True,
+    ).loc["total"]
+
+    assert total["uplift"] == pytest.approx(0.02)
+    # sqrt(.12 * .88 / 10,000), sqrt(.1 * .9 / 10,000) and sqrt((.1056 + .09) / 10,000).
+    assert total["std_treatment"] == pytest.approx(0.00324962, abs=1e-8)
+    assert total["std_control"] == pytest.approx(0.003, abs=1e-8)
+    assert total["std_uplift"] == pytest.approx(0.00442267, abs=1e-8)
+
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+def test_percentile_total_standard_errors_with_unequal_groups(strategy):
+    # Each of five bands ranks 20 treated and 5 control customers. Ten treated customers
+    # respond, all in the first band, and one control customer responds in every band.
+    treatment = np.tile([1, 1, 1, 1, 0], 25)
+    y_true = np.zeros(125, dtype=int)
+    y_true[np.flatnonzero(treatment == 1)[:10]] = 1
+    y_true[np.flatnonzero(treatment == 0)[::5]] = 1
+    args = (y_true, np.arange(125, 0, -1), treatment, strategy, 5)
+    table = uplift_by_percentile(*args, std=True, total=True)
+
+    # Overall, 10 of 100 treated and 5 of 25 control customers respond.
+    total = table.loc["total"]
+    assert (total["n_treatment"], total["n_control"]) == (100, 25)
+    assert total["uplift"] == pytest.approx(-0.1)
+    assert total["std_treatment"] == pytest.approx(0.03)  # sqrt(.1 * .9 / 100)
+    assert total["std_control"] == pytest.approx(0.08)  # sqrt(.2 * .8 / 25)
+    assert total["std_uplift"] == pytest.approx(np.sqrt(0.0073))  # sqrt(.0009 + .0064)
+
+    bands = table.iloc[:-1]
+    np.testing.assert_allclose(bands["std_treatment"], np.sqrt([0.0125, 0, 0, 0, 0]))
+    np.testing.assert_allclose(bands["std_control"], np.sqrt([0.032] * 5))
+    np.testing.assert_allclose(bands["std_uplift"], np.sqrt([0.0445] + [0.032] * 4))
+    pd.testing.assert_frame_equal(uplift_by_percentile(*args, std=True, total=False), bands)
+    pd.testing.assert_frame_equal(uplift_by_percentile(*args, std=False, total=True), table.iloc[:, :5])
 
 @pytest.mark.parametrize(
     "strategy, k",

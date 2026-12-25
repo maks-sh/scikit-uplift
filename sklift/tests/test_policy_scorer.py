@@ -10,7 +10,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
 from sklift.metrics import evaluate_policy, make_policy_scorer, recommend_treatment
-from sklift.models import MultiTreatmentTLearner
+from sklift.models import TLearner
 
 
 @pytest.fixture
@@ -24,7 +24,7 @@ def campaign():
     # The validation sets contain one and two blocks, in reverse order.
     first, rest = np.arange(15)[::-1], np.arange(15, 45)[::-1]
     folds = [(rest, first), (first, rest)]
-    model = MultiTreatmentTLearner(DecisionTreeClassifier(max_depth=4, random_state=42), control="C")
+    model = TLearner(DecisionTreeClassifier(max_depth=4, random_state=42), control="C")
     pipe = Pipeline([("scale", StandardScaler()), ("model", model)])
     return X, y, treatment, folds, pipe
 

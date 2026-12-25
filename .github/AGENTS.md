@@ -14,6 +14,8 @@ Python versions and schedules.
   defines package metadata, runtime requirements and the test extra.
 - Follow the [wheel verification guide](guides/verify-wheel.md) when packaging or installed
   resources change and when testing a release candidate.
+- [Published documentation](workflows/published-docs.yml) checks the public site after a release
+  and weekly. See the [release guide](guides/release.md#check-the-published-site) for local checks.
 - [Weekly compatibility](workflows/weekly-pypi.yml) selects the latest stable PyPI version
   with a non-yanked file. Each matrix job downloads a compatible wheel for that version,
   rechecks its yank status and SHA-256, installs those bytes with the test extra, runs

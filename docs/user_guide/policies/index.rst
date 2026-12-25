@@ -40,3 +40,4 @@ not show that personalization improves on sending everyone A.
    ../metrics/policy
    ../metrics/budget
    ../metrics/validation
+   ./ab_test

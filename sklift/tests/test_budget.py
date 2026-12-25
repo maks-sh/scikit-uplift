@@ -185,6 +185,25 @@ def test_curve_requires_overlap_for_intermediate_upgrades_but_not_excluded_arms(
     assert gain[-1] == pytest.approx(evaluate_policy(**logged, policy=labels).gain)
 
 
+@pytest.mark.parametrize("b_cost", [0, 1])
+def test_curve_does_not_require_propensity_for_excluded_action(b_cost):
+    effects = pd.DataFrame({"A": [.1, .2, .1, .2], "B": [1.] * 4})
+    common = dict(y_true=[0, 1, 0, 1], uplift=effects, treatment=["C", "A", "C", "A"],
+                  control="C", costs=[1, b_cost])
+    probabilities = {"C": .5, "A": .5}
+    available = pd.DataFrame({"A": [True] * 4, "B": [False] * 4})
+
+    spend, gain = multi_treatment_qini_curve(**common, propensity=probabilities,
+                                           available=available)
+    expected = multi_treatment_qini_curve(**common, propensity={**probabilities, "B": 0},
+                                         available=available)
+    np.testing.assert_array_equal((spend, gain), expected)
+    np.testing.assert_allclose((spend, gain), [[0, 2, 4], [0, 1, 1]])
+
+    with pytest.raises(ValueError, match="Missing propensity for action 'B'"):
+        multi_treatment_qini_curve(**common, propensity=probabilities)
+
+
 def test_no_positive_effects_leave_the_entire_budget_unused(holdout):
     holdout["uplift"] *= -1
     np.testing.assert_array_equal(multi_treatment_qini_curve(**holdout), [[0], [0]])

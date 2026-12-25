@@ -2,6 +2,7 @@ import os
 import sys
 import datetime
 import json
+import re
 from importlib import import_module
 from shutil import copyfile
 from collections import Counter
@@ -18,6 +19,7 @@ from sphinx import addnodes, util
 from sphinx.util.nodes import traverse_parent
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
 
 # Configuration file for the Sphinx documentation builder.
@@ -58,6 +60,7 @@ if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn':
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
+    "carousel",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinx.ext.mathjax",
@@ -77,10 +80,10 @@ nbsphinx_widgets_path = ""
 nbsphinx_requirejs_path = ""
 # A downloaded notebook cannot link to its own revision or assume its translation is beside it.
 nbsphinx_prolog = """
-{% if env.docname == 'tutorials/multi-treatment-uplift' %}
+{% if env.docname in ('tutorials/multi-treatment-uplift', 'tutorials/r-learner-weights') %}
 {% set zh = env.config.language == 'zh_CN' %}
-{% set en_file = 'multi_treatment_hillstrom.ipynb' %}
-{% set zh_file = 'multi_treatment_hillstrom_ZH.ipynb' %}
+{% set zh_file = env.config.chinese_tutorials[env.docname]['file'] %}
+{% set en_file = zh_file.replace('_ZH.ipynb', '.ipynb') %}
 {% set translation = en_file if zh else zh_file %}
 {% set label = 'English' if zh else '简体中文' %}
 .. only:: html
@@ -109,6 +112,17 @@ NOTEBOOK_SECTION_ALIASES = {
     "tutorials/compare-uplift-models-with-qini": {
         "Try-different-values-of-k": ("Uplift@k-for-ClassTransformation", "Uplift@k-for-TwoModels"),
     },
+    "tutorials/criteo-uplift-data-analysis": {
+        "Criteo-uplift-modeling-with-LightGBM-and-a-Qini-curve": (
+            "Explore-the-Criteo-advertising-data",
+            "Criteo-Uplift-Prediction-Dataset-in-Python",
+        ),
+        "How-to-load-the-Criteo-dataset-in-Python": ("Load-the-data",),
+        "What-is-the-difference-between-treatment-and-exposure?": (
+            "What-changes-when-customers-are-grouped-by-ad-exposure?",
+        ),
+        "How-to-train-an-uplift-model-with-LightGBM": ("Train-a-first-uplift-model",),
+    },
     "tutorials/criteo-uvet-data-analysis": {
         "Explore-the-Criteo-UVET-bidding-experiment": ("EDA-of-the-Criteo-UVET-bidding-experiment",),
         "Compare-value-and-spend-by-multiplier": ("Count-won-impressions-and-compare-arm-totals",),
@@ -127,10 +141,6 @@ NOTEBOOK_SECTION_ALIASES = {
         "Compare-the-training-and-test-groups": ("Voucher-exposure-and-response",),
         "Train-a-first-uplift-model": ("Evaluate-a-two-model-ranking",),
         "Results": ("Reading-the-result",),
-    },
-    "tutorials/multi-treatment-uplift": {
-        "How-precise-are-the-gains?": ("How-precise-is-the-gain-over-no-email?",),
-        "增益估计有多精确？": ("与不发邮件相比，增益估计有多精确？",),
     },
     "tutorials/orange-churn-data-analysis": {
         "Explore-the-Orange-Belgium-retention-campaign": ("EDA-of-the-Orange-Belgium-retention-campaign",),
@@ -306,6 +316,33 @@ def set_notebook_image_alt(app, doctree):
             image["alt"] = descriptions[filename]
 
 
+def set_campaign_diagrams(app, pagename, templatename, context, doctree):
+    if doctree is not None:
+        context['has_campaign_diagrams'] = any(
+            'campaign-flow' in node['classes'] for node in doctree.findall(nodes.container)
+        )
+
+
+def set_release_canonical(app, pagename, templatename, context, doctree):
+    # Sphinx generates indexes without a doctree. Include them on stable,
+    # but keep error and search pages tied to the version the reader opened.
+    if app.builder.name != "html" or not context["pageurl"] or pagename in {"404", "search", "opensearch"}:
+        return
+    base = urlsplit(app.config.html_baseurl)
+    if base.scheme != "https" or base.netloc != "www.uplift-modeling.com":
+        return
+    release = re.fullmatch(r"/(en|zh-cn)/(stable|v\d+\.\d+\.\d+)/?", base.path)
+    if not release:
+        return
+
+    # stable follows the current release. On frozen tags, keep version-specific
+    # references (API, installation and release notes) independently addressable.
+    language, version = release.groups()
+    shared = pagename in {"index", "quick_start", "tutorials"} or pagename.startswith(("user_guide/", "tutorials/"))
+    if version == "stable" or shared:
+        context["pageurl"] = urljoin(context["pageurl"], f"/{language}/latest/{app.builder.get_target_uri(pagename)}")
+
+
 def set_tutorial_language(app, pagename, templatename, context, doctree):
     if app.builder.name == "singlehtml" and app.config.language == "en":
         # This builder does not write search.html or genindex.html.
@@ -362,11 +399,15 @@ CHINESE_PAGES = [
     'user_guide/models/revert_label',
     'user_guide/models/transformed_outcome',
     'user_guide/models/two_models',
+    'user_guide/models/r_learner',
+    'user_guide/models/dr_learner',
+    'user_guide/models/x_learner',
     'user_guide/metrics/index',
     'user_guide/policies/index',
     'user_guide/metrics/policy',
     'user_guide/metrics/budget',
     'user_guide/metrics/validation',
+    'user_guide/policies/ab_test',
 ]
 
 # Keep the original docnames but expose only reviewed Chinese downloads.
@@ -574,6 +615,9 @@ def setup(app):
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("doctree-resolved", resolve_archive_links)
+    app.connect("html-page-context", set_campaign_diagrams)
+    # Build hreflang links from the canonical page URL.
+    app.connect("html-page-context", set_release_canonical, priority=400)
     app.connect("html-page-context", set_tutorial_language)
     app.connect("build-finished", copy_notebook_image_aliases)
     if "notfound.extension" in app.extensions:
@@ -588,7 +632,7 @@ templates_path = ['_templates']
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'Readme.rst', 'AGENTS.md']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'Readme.rst', 'AGENTS.md', 'maintenance/**']
 
 
 # -- Options for HTML output -------------------------------------------------
@@ -612,6 +656,7 @@ html_css_files = [
 html_js_files = [
     'https://buttons.github.io/buttons.js',
     ('js/external-links.js', {'defer': 'defer'}),
+    ('js/version-menu.js', {'defer': 'defer'}),
 ]
 html_logo = "./_static/sklift-logo.png"
 

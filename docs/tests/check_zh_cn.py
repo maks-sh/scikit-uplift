@@ -11,7 +11,7 @@ from babel.messages.pofile import read_po
 import nbformat
 
 from check_tutorial_links import (
-    HILLSTROM, HILLSTROM_EN, check_downloads, check_hillstrom_links, check_local_links, read_html,
+    HILLSTROM_NOTEBOOKS, check_downloads, check_hillstrom_links, check_local_links, read_html,
 )
 
 
@@ -78,8 +78,8 @@ def check_tutorials(zh, index, lessons, base):
         for link in doc.select('a[href*="uplift-modeling.com/"]'):
             assert link.get_text(strip=True) != link["href"], (filename, link)
         expected_files = {item["file"]}
-        if name == HILLSTROM:
-            expected_files.update(check_hillstrom_links(page, chinese=True))
+        if name in HILLSTROM_NOTEBOOKS:
+            expected_files.update(check_hillstrom_links(page, name, chinese=True))
         files = check_downloads(zh, page, doc.select("a[download]"), expected_files)
         downloads.update(files.values())
         file = files[item["file"]]
@@ -148,6 +148,22 @@ def check_catalog(name, templates):
             assert entry and entry.string.strip() and not entry.fuzzy, (name, message.id)
 
 
+def check_carousels(html, filename):
+    steps = html.select('section.carousel-step')
+    scripts = html.select('script[src$="/js/carousel.js"]')
+    styles = html.select('link[href$="/css/carousel.css"]')
+    assert len(scripts) == len(styles) == int(bool(steps)), filename
+    if not steps:
+        return
+    for label in ("label", "back", "next", "restart", "all", "single"):
+        assert CHINESE.search(scripts[0]["data-" + label]), (filename, label)
+    # Titles without source locations can disappear from gettext entirely.
+    # Check the rendered headings as well as the message catalogs.
+    for step in steps:
+        heading = step.find(re.compile(r"^h[1-6]$"), recursive=False)
+        assert heading and CHINESE.search(heading.text), (filename, step["id"])
+
+
 def check_links(html, filename, sites):
     for tag in html.select("a[href], img[src], script[src], link[href], form[action]"):
         href = tag.get("href") or tag.get("src") or tag.get("action") or ""
@@ -198,20 +214,21 @@ def check_pages(en, zh, templates, complete=False):
     assert "/zh-cn/" in base, base
     assert read_html(zh / "index.html").select_one('form[action$="search.html"]')
     check_tutorials(zh, index, lessons, base)
-    if HILLSTROM in lessons:
+    for lesson in HILLSTROM_NOTEBOOKS.keys() & lessons.keys():
         # A single download has no local copy of the other notebook.
         for site in (en, zh):
-            source = site / (HILLSTROM + ".ipynb")
+            source = site / (lesson + ".ipynb")
             intro = nbformat.read(source, as_version=4).cells[0].source
             assert not re.search(r"\]\((?:\./)?[\w-]+\.ipynb\)", intro), source
 
-        page = en / (HILLSTROM + ".html")
-        expected = {HILLSTROM_EN} | check_hillstrom_links(page)
+        page = en / (lesson + ".html")
+        expected = {HILLSTROM_NOTEBOOKS[lesson] + ".ipynb"} | check_hillstrom_links(page, lesson)
         check_downloads(en, page, read_html(page).select('[role="main"] a[download]'), expected)
     sites = {"zh-cn": (base, zh), "en": ("https://www.uplift-modeling.com/en/latest/", en)}
     check_feedback(sites)
     for filename in sorted(files):
         html = read_html(zh / filename)
+        check_carousels(html, filename)
         assert html.html["lang"] == "zh-CN" and CHINESE.search(html.title.text), filename
         links = html.select('link[rel="canonical"]')
         assert [link["href"] for link in links] == ([base + filename] if canonical else []), filename
@@ -260,10 +277,11 @@ def check_pages(en, zh, templates, complete=False):
 def check_archive(folder, lessons):
     page = folder / "index.html"
     html = read_html(page)
+    check_carousels(html, page)
     assert html.html["lang"] == "zh-CN"
     expected = {item["file"] for item in lessons.values()}
-    if HILLSTROM in lessons:
-        expected.update(check_hillstrom_links(page, chinese=True, archive=True))
+    for lesson in HILLSTROM_NOTEBOOKS.keys() & lessons.keys():
+        expected.update(check_hillstrom_links(page, lesson, chinese=True, archive=True))
     check_downloads(folder, page, html.select('a[download][href$=".ipynb"]'), expected)
     assert html.select_one('[role="main"] img[src]')
     hall = html.find(id="document-hall_of_fame").find_next("section")

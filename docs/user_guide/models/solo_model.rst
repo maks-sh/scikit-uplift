@@ -9,8 +9,8 @@ Single model approaches
         An S-learner predicts a customer's outcome with and without treatment. See how
         SoloModel estimates uplift from the difference between those predictions.
 
-:class:`.SoloModel` implements the S-learner. It trains one model on both groups
-and uses a feature to record who received treatment.
+An S-learner fits one model on both groups and uses a feature to record who received
+treatment. If you use :class:`.SoloModel`, see :ref:`how to migrate to SLearner <solo-model-migration>`.
 
 Single model with treatment as feature
 ========================================
@@ -65,16 +65,113 @@ Subtract the same control prediction from each treatment prediction.
     :alt: One model uses flags (0, 0) for control, (1, 0) for A and (0, 1) for B. Both uplift estimates use the same control prediction.
 
 .. hint::
-    In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
-    class and the **dummy** method.
+    :doc:`SLearner </api/models/SLearner>` uses ``control=0`` by default.
+    For a different control label, pass it explicitly, for example ``control="No E-Mail"``.
+    ``method="dummy"`` (the default) adds one flag per active treatment.
+
+With a classifier, ``predict_outcomes(X)`` returns the control probability first,
+followed by the treatment probabilities in ``treatment_labels_`` order.
+``predict(X)`` returns one uplift column per active treatment in that same order.
+With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get
+a one-dimensional array like the one returned by ``SoloModel.predict(X)``.
+
+With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment.
+Store the assignments in a pandas Series with the same index as the outcomes and use
+``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels
+for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`.
 
 As with a binary treatment, you can add interaction terms. Multiply each feature by each treatment
 flag and add the products as new features. A linear model can then learn a different coefficient
 for the same feature in each group.
 
 .. hint::
-    In sklift this approach corresponds to the :doc:`MultiTreatmentSLearner </api/models/MultiTreatmentSLearner>`
-    class and the **treatment_interaction** method, which is used by default.
+    In sklift this approach corresponds to the :doc:`SLearner </api/models/SLearner>`
+    class and the **treatment_interaction** method.
+
+Choose the estimator to match the outcome. A classifier predicts the probability of class 1.
+For spending, use a regressor such as ``SLearner(Ridge())``. The two predictions and their
+difference are then in units of money, even if the training sample contains only 0 and 1.
+
+With ``dummy``, a DataFrame keeps its named and categorical columns. A single flag is named
+``treatment``. For several treatments the flags are ``treatment_0``, ``treatment_1``, and so on,
+in ``treatment_labels_`` order. Interactions require numeric features. For each flag, the model
+inserts a block of products such as ``age_treatment_interaction`` or ``age_treatment_0_interaction``
+between the original features and the flags. Reserve these names for the model.
+
+Pass row weights to ``fit`` as ``sample_weight``. Use ``estimator_fit_params`` for fixed options
+such as a list of categorical feature names. Cross-validation splits the weights by row
+and passes these options unchanged. For a scikit-learn pipeline, weights go to the final
+estimator. With metadata routing enabled, request ``sample_weight=True`` on that estimator
+and configure any transformers that accept weights.
+
+For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``.
+Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass
+through ``Pipeline`` and ``TransformedTargetRegressor``, including its default
+``LinearRegression``. With routing on, supply a predictor that requests weights
+inside either wrapper. Routing weights through ``TransformedTargetRegressor``
+requires scikit-learn 1.6 or later. In this mode the learner rejects other routers,
+including ``RANSACRegressor``, even if an inner model requests weights for ``fit``.
+A router can send weights to ``score`` alone.
+
+With metadata routing enabled, call
+``model.set_fit_request(treatment=True, sample_weight=True)`` before passing the learner
+to cross-validation or parameter search. This lets the outer router pass both the
+assignments and the weights to the learner.
+
+For weighted fits with metadata routing, put parameter search around the learner.
+A nested search may send weights only to a transformer, so the learner rejects it.
+
+.. _solo-model-migration:
+
+Migrating from SoloModel
+========================
+
+.. deprecated:: 0.8.0
+    SoloModel will be removed in 1.0.0. Use SLearner for new models.
+
+For control 0 and treatment 1, replace ``SoloModel(estimator)`` with
+:doc:`SLearner </api/models/SLearner>` using the same estimator. Both default to
+``method="dummy"``. If you used interactions, pass ``method="treatment_interaction"``
+by name. Move any row weights out of ``estimator_fit_params`` and into ``sample_weight``.
+Keep the same row index and order across pandas inputs.
+
+If your binary labels differ from 0 and 1, as in ``{-1, 1}`` or ``{1, 2}``, map
+``old_model.estimator.classes_[1]`` to 1 and the other label to 0 to preserve
+the sign of uplift. Use the same mapping for the keys of any ``class_weight``
+dictionary. Here the second class was ``"yes"``.
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import SLearner
+
+    X = pd.DataFrame({"visits": [0, 1, 2, 0, 1, 2]})
+    treatment = [0, 0, 0, 1, 1, 1]
+    labels = {"no": 0, "yes": 1}
+    y = pd.Series(["no", "no", "yes", "no", "yes", "yes"]).map(labels)
+    X_test = pd.DataFrame({"visits": [1, 3]})
+
+    old_weights = {"no": 2, "yes": 1}
+    class_weight = {labels[k]: w for k, w in old_weights.items()}
+    model = SLearner(LogisticRegression(class_weight=class_weight), method="treatment_interaction")
+    model.fit(X, y, treatment, sample_weight=[1, 2, 1, 1, 2, 1])
+    uplift = model.predict(X_test)[:, 0]
+    control, treated = model.predict_outcomes(X_test).T
+
+The single uplift column has shape ``(n_samples, 1)``. Selecting ``[:, 0]`` gives
+the old one-dimensional result, ``treated - control``. The two outcome columns
+replace ``ctrl_preds_`` and ``trmnt_preds_``. Inspect the fitted clone in
+``model.estimator_``. The estimator passed to the constructor stays unchanged.
+
+For a continuous outcome such as spending, fit ``SLearner(Ridge())`` on the original amounts.
+The binary Qini and AUUC metrics, :func:`.qini_auc_score` and :func:`.uplift_auc_score`,
+require outcomes coded 0 and 1.
+
+For CatBoost with ``dummy``, convert an object array to a DataFrame with the same
+column names and order at training and prediction time. Pass fixed options to
+``fit``, for example ``estimator_fit_params={"cat_features": ["region"]}``.
+For interactions, encode categorical features as numbers first.
 
 References
 ==========

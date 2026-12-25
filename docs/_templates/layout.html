@@ -12,6 +12,19 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
+    <meta name="readthedocs-addons-api-version" content="1" />
+    {%- if has_campaign_diagrams %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/campaign-diagrams.css', 1) }}" />
+    {%- endif %}
+    {%- if has_carousel %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/carousel.css', 1) }}" />
+    <script defer src="{{ pathto('_static/js/carousel.js', 1) }}"
+            data-label="{{ _('Steps')|e }}"
+            data-back="{{ _('Back')|e }}" data-next="{{ _('Next')|e }}"
+            data-restart="{{ _('Start over')|e }}"
+            data-all="{{ _('Show all steps')|e }}"
+            data-single="{{ _('Step by step')|e }}"></script>
+    {%- endif %}
     {%- if notebook_description is defined %}
     <meta name="description" content="{{ notebook_description|e }}" />
     {%- endif %}
@@ -46,8 +59,9 @@
   {% endblock %}
   {% block menu %}
     <div style="padding: 10px 10px; text-align: center;">
-      <iframe src="https://ghbtns.com/github-btn.html?user=maks-sh&repo=scikit-uplift&type=star&count=true&size=large" frameborder="0" scrolling="0" width="150px" height="30px"></iframe>
-      <br>
+      <a class="github-button" href="https://github.com/maks-sh/scikit-uplift"
+         data-icon="octicon-star" data-size="large" data-show-count="true"
+         aria-label="Star maks-sh/scikit-uplift on GitHub">Star on GitHub</a>
     </div>
     {{ super() }}
     {% if language == 'zh-CN' %}
@@ -58,6 +72,6 @@
     {% endif %}
   {% endblock %}
 
-{%- if pagename == "user_guide/datasets/index" %}
+{%- if pagename in ("user_guide/datasets/index", "api/datasets/index") or pagename.startswith("api/datasets/fetch_") %}
   {%- set docstitle = project %}
 {%- endif %}

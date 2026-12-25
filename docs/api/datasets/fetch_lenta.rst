@@ -4,7 +4,16 @@
 `sklift.datasets <./>`_.fetch_lenta
 ***********************************
 
+.. title:: Lenta BigTarget Uplift Dataset in Python — fetch_lenta
+
+.. meta::
+   :description: Load the Lenta BigTarget dataset in Python. Compare store visits in the campaign and control groups using customer and purchase history.
+
 .. autofunction:: sklift.datasets.datasets.fetch_lenta
+
+.. rubric:: Worked example
+
+:doc:`Explore the campaign groups and model store visits </tutorials/lenta-uplift-data-analysis>`.
 
 .. include:: ../../../sklift/datasets/descr/lenta.rst
 

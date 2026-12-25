@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="266" viewBox="0 0 440 266"
+     lang="en" role="img" aria-labelledby="title desc"
+     font-family="'Times New Roman', 'Liberation Serif', serif"
+     font-size="22" text-anchor="middle" fill="black">
+  <title id="title">Predict uplift for emails A and B against control C</title>
+  <desc id="desc">Each uplift model calls predict on the same test matrix with m customers and k features. Each returns one uplift estimate per customer for its email compared with no email.</desc>
+  <defs>
+    <g id="test-matrix" fill="#3464bd">
+      <path d="M-78 -43 Q-104 0 -78 43 M78 -43 Q104 0 78 43"
+            fill="none" stroke="black" stroke-width="1.8"/>
+      <g font-style="italic">
+        <text x="-50" y="-22">x<tspan dy="5" font-size="16">11</tspan></text>
+        <text x="50" y="-22">x<tspan dy="5" font-size="16">1k</tspan></text>
+        <text x="-50" y="34">x<tspan dy="5" font-size="16">m1</tspan></text>
+        <text x="50" y="34">x<tspan dy="5" font-size="16">mk</tspan></text>
+        <text y="69">X<tspan dy="5" font-size="16">test</tspan></text>
+      </g>
+      <g font-size="20">
+        <text y="-19">⋯</text>
+        <text x="-50" y="8">⋮</text>
+        <text y="8">⋱</text>
+        <text x="50" y="8">⋮</text>
+        <text y="36">⋯</text>
+      </g>
+    </g>
+  </defs>
+  <rect width="440" height="266" fill="white"/>
+  <g transform="translate(0 49)">
+    <text x="99" y="7" text-anchor="end" font-style="italic" fill="#347521">uplift<tspan dx="2" dy="5" font-size="16" font-style="italic">A−C</tspan></text>
+    <text x="120" y="8" font-size="26">=</text>
+    <text x="182" y="-6" font-style="italic">model<tspan dy="-8" font-size="16" font-style="italic">A</tspan></text>
+    <text x="182" y="24" font-style="italic">predict</text>
+    <use href="#test-matrix" x="333"/>
+  </g>
+  <g transform="translate(0 183)">
+    <text x="99" y="7" text-anchor="end" font-style="italic" fill="#347521">uplift<tspan dx="2" dy="5" font-size="16" font-style="italic">B−C</tspan></text>
+    <text x="120" y="8" font-size="26">=</text>
+    <text x="182" y="-6" font-style="italic">model<tspan dy="-8" font-size="16" font-style="italic">B</tspan></text>
+    <text x="182" y="24" font-style="italic">predict</text>
+    <use href="#test-matrix" x="333"/>
+  </g>
+</svg>

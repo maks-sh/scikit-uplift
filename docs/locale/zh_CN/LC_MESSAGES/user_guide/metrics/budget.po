@@ -86,25 +86,21 @@ msgid "The vertical axis shows **estimated gain per customer** over no contact, 
 msgstr "纵轴表示与谁都不联系相比，估计 **每位顾客平均能带来的增益**。计算平均值时也包括未联系的顾客。估计方法与评估固定策略时相同，可以使用 :doc:`IPS 或 DR <policy>`。"
 
 #: user_guide/metrics/budget.rst:84
-msgid "The :ref:`binary Qini coefficient <qini-auc>` summarizes a ranking. Here, compare the heights of the :doc:`curves </api/viz/plot_multi_treatment_qini>` at the same expected spend. In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`, a budget of 1,920 emails gives both rules the same estimated increase of **1.50 percentage points** in the visit rate across **all 19,200 test customers**."
-msgstr ":ref:`二元干预下的 Qini 系数 <qini-auc>` 衡量排序质量。这里要在预期支出相同的情况下比较两条 :doc:`曲线 </api/viz/plot_multi_treatment_qini>` 的高度。在 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 中，预算允许发送 1,920 封邮件时，两条规则下 **全部 19,200 位测试顾客** 的访问率预计都提高 **1.50 个百分点**。"
-
-#: user_guide/metrics/budget.rst:90
 msgid "At zero spend, each customer gets the best available free action. If everyone gets control, the curve starts at zero. Otherwise the estimated gain can already be positive or negative. Spending stops when no change improves predicted uplift."
 msgstr "支出为零时，为每位顾客选择可用的免费方式中预测增量最大的那一种。如果所有人都按对照组的方式处理，曲线就从原点出发。否则，起点处的增益估计值可能为正，也可能为负。当没有任何调整能再提高预测增量时，就停止增加支出。"
 
-#: user_guide/metrics/budget.rst:95
+#: user_guide/metrics/budget.rst:89
 msgid "Between points the line represents randomized choices. Estimated gain can fall even when predicted uplift rises. For a hard budget, evaluate the actual assignments separately."
 msgstr "相邻两点之间的线段表示随机选择的结果。即使预测增量上升，估计的增益也可能下降。如果预算有硬性上限，应单独评估实际选定的方案。"
 
-#: user_guide/metrics/budget.rst:99
+#: user_guide/metrics/budget.rst:93
+msgid "In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`, :doc:`plot the curve </api/viz/plot_multi_treatment_qini>` to see how the estimated gain in visit rate changes as the shop sends more emails."
+msgstr "在 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 中，试着 :doc:`绘制曲线 </api/viz/plot_multi_treatment_qini>`，看看随着邮件发送量增加，访问率的估计增益如何变化。"
+
+#: user_guide/metrics/budget.rst:97
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/metrics/budget.rst:102
-msgid "1️⃣ Sverdrup, Erik & Wu, Han & Athey, Susan & Wager, Stefan. (2025). Qini Curves for Multi-Armed Treatment Rules. Journal of Computational and Graphical Statistics, 34(3), 948–960. `10.1080/10618600.2024.2418820 <https://doi.org/10.1080/10618600.2024.2418820>`_."
-msgstr "1️⃣ Sverdrup, Erik & Wu, Han & Athey, Susan & Wager, Stefan. (2025). Qini Curves for Multi-Armed Treatment Rules. Journal of Computational and Graphical Statistics, 34(3), 948–960. `10.1080/10618600.2024.2418820 <https://doi.org/10.1080/10618600.2024.2418820>`_."
-
-#: user_guide/metrics/budget.rst:104
-msgid "The paper uses a budget per customer. Divide the total by the sample size to use that scale."
-msgstr "论文使用人均预算。将总预算除以样本量，就能换算成相同的单位。"
+#: user_guide/metrics/budget.rst:100
+msgid "Erik Sverdrup, Han Wu, Susan Athey and Stefan Wager. `Qini Curves for Multi-Armed Treatment Rules <https://arxiv.org/abs/2306.11979>`_. The paper uses a budget per customer. Divide the total by the sample size to use that scale."
+msgstr "Erik Sverdrup、Han Wu、Susan Athey 和 Stefan Wager。 `Qini Curves for Multi-Armed Treatment Rules <https://arxiv.org/abs/2306.11979>`_。论文使用人均预算。将总预算除以样本量，就能换算成相同的单位。"
