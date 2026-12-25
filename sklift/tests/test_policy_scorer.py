@@ -92,6 +92,17 @@ def test_grid_search_refits_the_winning_learner(campaign):
     assert all(tree.max_depth == 3 and tree.tree_.n_node_samples[0] == 15 for tree in trees)
 
 
+def test_grid_search_scores_nested_pipeline(campaign):
+    X, y, treatment, folds, pipe = campaign
+    nested = Pipeline([("scale", pipe["scale"]), ("inner", pipe[1:])])
+    scorer = make_policy_scorer("gain", treatment, propensity=dict.fromkeys("ABC", 1 / 3))
+    param = "inner__model__estimator__max_depth"
+    search = GridSearchCV(nested, {param: [1, 3]}, scoring=scorer, cv=folds, error_score="raise")
+    search.fit(X, y, inner__model__treatment=treatment)
+    np.testing.assert_allclose(search.cv_results_["mean_test_score"], [.4, .8])
+    assert search.best_params_[param] == 3
+
+
 class _Predictor:
     treatment_labels_ = ["B", "A"]
     control_ = "C"

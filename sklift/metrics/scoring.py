@@ -28,7 +28,9 @@ def _score_policy(estimator, X, y, *, metric_name, treatment, arms, propensity, 
     if (rows < 0).any():
         raise ValueError("The treatment index must contain all validation IDs.")
 
-    learner = estimator[-1] if isinstance(estimator, Pipeline) else estimator
+    learner = estimator
+    while isinstance(learner, Pipeline):
+        learner = learner[-1]
     if not hasattr(learner, 'treatment_labels_') or not hasattr(learner, 'control_'):
         raise TypeError("The fitted learner must expose treatment_labels_ and control_.")
     labels, control = learner.treatment_labels_, learner.control_
