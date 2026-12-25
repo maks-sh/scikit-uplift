@@ -146,7 +146,7 @@ last column for the source and reuse terms.
        `Orange Belgium churn uplift analysis <../../tutorials/orange-churn-data-analysis.html>`__
      - High-risk customers were randomized to a retention call list or control.
        The outcome is churn within two months. Use ``1 - target`` for retention.
-       In the 11,896-record release, 9,010 customers (75.8%) were assigned a
+       In the 11,896-record release, 9,010 customers (75.7%) were assigned a
        call and 2,886 (24.3%) were controls; churn was 3.36% in the call group
        and 3.64% among controls (retention 96.64% vs. 96.36%). Figures from
        the `Orange EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__.
