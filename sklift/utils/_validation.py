@@ -13,7 +13,7 @@ def _exact_index(index):
         if isinstance(value, np.clongdouble) and value.imag == 0:
             value = value.real
         # Tuple equality needs the same NaN object on both sides.
-        if isinstance(value, (float, np.floating)) and pd.isna(value):
+        if isinstance(value, (float, np.floating, np.complexfloating)) and pd.isna(value):
             return np.nan
         # longdouble.item() can still return a NumPy scalar.
         if isinstance(value, np.longdouble) and value.is_integer():

@@ -209,8 +209,9 @@ def test_string_ids_still_require_the_same_order():
         evaluate_policy(y, treatment.iloc[::-1], [1, 1], **kwargs)
 
 
-def test_matching_tuple_ids_with_a_missing_value():
-    ids = pd.Index([(1, np.float32(np.nan)), (2, "b")], tupleize_cols=False)
+@pytest.mark.parametrize("dtype", [np.float32, np.complex64, np.complex128])
+def test_matching_tuple_ids_with_a_missing_value(dtype):
+    ids = pd.Index([(1, dtype(np.nan)), (2, "b")], tupleize_cols=False)
     y = pd.Series([0, 1], index=ids)
     treatment = pd.Series([0, 1], index=ids.copy())
     assert evaluate_policy(y, treatment, [1, 1], control=0, propensity={0: .5, 1: .5}).gain == 1
