@@ -149,13 +149,35 @@ def _weight_parameter(estimator):
     return 'sample_weight'
 
 
+def _has_weight_alias(estimator, options):
+    """Check fit-to-fit routes, including those inside nested pipelines."""
+    if not options or not get_config().get('enable_metadata_routing'):
+        return False
+
+    from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
+
+    def routes_weight(router):
+        if not isinstance(router, MetadataRouter):
+            return router.fit.requests.get('sample_weight') in options
+        return any(routes_weight(child.router) for _, child in router
+                   if any(step.caller == step.callee == 'fit' for step in child.mapping))
+
+    try:
+        router = get_routing_for_object(estimator)
+    except NotImplementedError:
+        return False
+    # A direct fit call does not translate aliases. Only routers do.
+    return isinstance(router, MetadataRouter) and routes_weight(router)
+
+
 def _fit_outcome(estimator, X, y, sample_weight, fit_params=None):
     if fit_params is not None and not isinstance(fit_params, dict):
         raise TypeError("Estimator fit parameters must be a dict.")
     options = dict(fit_params or {})
     if any(not isinstance(key, str) for key in options):
         raise TypeError("Estimator fit parameter names must be strings.")
-    if any(key.split('__')[-1] == 'sample_weight' for key in options):
+    if (any(key.split('__')[-1] == 'sample_weight' for key in options)
+            or _has_weight_alias(estimator, options)):
         raise ValueError("Pass sample_weight directly to the learner's fit method.")
     if sample_weight is not None:
         options[_weight_parameter(estimator)] = sample_weight
@@ -195,8 +217,10 @@ class TLearner(BaseEstimator):
     from each active group's prediction. Use only pre-treatment features.
 
     Args:
-        estimator (estimator): A cloneable classifier with ``predict_proba`` or
-            a regressor with ``predict``. Each group gets its own clone.
+        estimator (estimator or dict): A cloneable estimator for all groups or
+            a dictionary with one estimator per observed label, including control.
+            Use either classifiers with ``predict_proba`` or regressors with
+            ``predict`` throughout. Each group gets its own clone.
         control (number or str): Control label in ``treatment``. Defaults to ``0``.
 
     Attributes:
@@ -223,7 +247,7 @@ class TLearner(BaseEstimator):
         self.estimator = estimator
         self.control = control
 
-    def fit(self, X, y, treatment, *, sample_weight=None):
+    def fit(self, X, y, treatment, *, sample_weight=None, fit_params_by_arm=None):
         """Fit an independent outcome model for each observed group.
 
         Args:
@@ -235,19 +259,36 @@ class TLearner(BaseEstimator):
             sample_weight (array-like, optional): One finite, non-negative weight
                 per training row, with positive total weight in each group.
                 Each model receives only the weights for its own rows.
+            fit_params_by_arm (dict, optional): Map any subset of observed labels
+                to keyword arguments passed unchanged to that group's estimator.
+                Supply row weights separately via ``sample_weight``.
 
         Returns:
             object: self.
 
         Raises:
-            ValueError: If group labels, outcomes or sample weights are invalid or misaligned.
-            TypeError: If the estimator cannot predict probabilities or numeric outcomes.
+            ValueError: If the inputs are misaligned, group labels are invalid,
+                or the estimators mix classification and regression.
+            TypeError: If an estimator or fit options do not meet the contract.
         """
-        regression = _uses_regression(self.estimator)
+        by_arm = isinstance(self.estimator, dict)
+        templates = self.estimator.values() if by_arm else [self.estimator]
+        modes = {_uses_regression(estimator) for estimator in templates}
+        if len(modes) != 1:
+            raise ValueError("Provide either all classifiers or all regressors.")
+        regression = modes.pop()
         weights = _check_sample_weight(sample_weight, X, y, treatment)
         y, treatment, labels, control = _check_training_data(
             X, y, treatment, self.control, regression=regression)
         groups = (control, *labels)
+        if by_arm and set(self.estimator) != set(groups):
+            raise ValueError("estimator must cover exactly the observed labels, including control.")
+        options = {} if fit_params_by_arm is None else fit_params_by_arm
+        if not isinstance(options, dict) or not all(isinstance(v, dict) for v in options.values()):
+            raise TypeError("fit_params_by_arm must map labels to dictionaries.")
+        if set(options).difference(groups):
+            raise ValueError("fit_params_by_arm contains an unknown treatment label.")
+
         estimators = {}
         for group in groups:
             mask = treatment == np.asarray(_python_scalar(group), dtype=object)
@@ -258,7 +299,9 @@ class TLearner(BaseEstimator):
                 raise ValueError(f"Group {group!r} needs positive total sample_weight.")
             if not regression and np.unique(observed).size != 2:
                 raise ValueError(f"Group {group!r} needs both 0 and 1 with positive sample_weight.")
-            estimators[group] = _fit_outcome(self.estimator, X[mask], outcomes, group_weights)
+            template = self.estimator[group] if by_arm else self.estimator
+            estimators[group] = _fit_outcome(
+                template, X[mask], outcomes, group_weights, options.get(group))
 
         self.estimators_ = estimators
         _set_fit_attributes(self, X, control, labels)

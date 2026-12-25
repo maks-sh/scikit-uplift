@@ -190,12 +190,16 @@ msgid "Use SHAP to explain the difference between the predicted probabilities of
 msgstr "用 SHAP 解释发送邮件和不发送邮件时，模型预测的网站访问概率为什么不同。"
 
 #: user_guide/models/two_models.rst
-msgid "For spending, fit a regressor such as ``TLearner(Ridge(), control=\"C\")``. Each column of ``predict`` then estimates the change in spending relative to C."
-msgstr "预测消费金额时，可使用回归器，例如 ``TLearner(Ridge(), control=\"C\")``。此时 ``predict`` 的每一列都估计相对于 C 组的消费金额变化。"
+msgid "For spending, fit a regressor such as ``TLearner(Ridge(), control=\"C\")``. Each column of ``predict`` then estimates the change in spending relative to C. To choose a different model for each group, pass a dictionary with exactly the observed labels as keys, including control. For example, ``TLearner({0: ctrl, 1: offer})`` fits the two independent models used by ``TwoModels(offer, ctrl, method=\"vanilla\")``. Keep using ``TwoModels`` for DDR."
+msgstr "预测消费金额时，可使用回归器，例如 ``TLearner(Ridge(), control=\"C\")``。此时 ``predict`` 的每一列都估计相对于 C 组的消费金额变化。若要为各组指定不同的模型，可传入字典，键必须与包括对照组在内的所有观测组标签完全一致。例如，``TLearner({0: ctrl, 1: offer})`` 拟合的两个独立模型与 ``TwoModels(offer, ctrl, method=\"vanilla\")`` 相同。使用 DDR 时仍应选择 ``TwoModels``。"
 
 #: user_guide/models/two_models.rst
-msgid "Pass one ``sample_weight`` vector in training row order. The learner selects each group's weights along with its rows. With metadata routing enabled, the final estimator of each weighted pipeline must request ``sample_weight=True``."
-msgstr "按训练数据的行顺序传入一个 ``sample_weight`` 向量。模型为各组选择训练行时也会选取相应的权重。启用元数据路由时，每条使用权重的流水线都必须在最终估计器上请求 ``sample_weight=True``。"
+msgid "Use classifiers for all groups or regressors for all groups. With a shared estimator, tune parameters such as ``estimator__max_depth``. With a dictionary, search over complete dictionaries via ``estimator``. Scikit-learn does not expose individual keys as parameters."
+msgstr "所有组应统一使用分类器或统一使用回归器。共用估计器模板时，可以调整 ``estimator__max_depth`` 等参数。使用字典时，应通过 ``estimator`` 搜索一组完整的候选字典。scikit-learn 不会将各个键暴露为单独的参数。"
+
+#: user_guide/models/two_models.rst
+msgid "Pass one ``sample_weight`` vector in training row order. The learner selects each group's weights along with its rows. Use ``fit_params_by_arm`` for fixed options keyed by group. Only the specified groups receive these options, unchanged. With metadata routing enabled, the final estimator of each weighted pipeline must request ``sample_weight=True``."
+msgstr "按训练数据的行顺序传入一个 ``sample_weight`` 向量。模型为各组选择训练行时也会选取相应的权重。用 ``fit_params_by_arm`` 按组标签指定固定选项，只有指定的组会原样收到对应选项。启用元数据路由时，每条使用权重的流水线都必须在最终估计器上请求 ``sample_weight=True``。"
 
 #: user_guide/models/two_models.rst
 msgid "For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``. Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass through ``Pipeline`` and ``TransformedTargetRegressor``, including its default ``LinearRegression``. With routing on, supply a predictor that requests weights inside either wrapper. Routing weights through ``TransformedTargetRegressor`` requires scikit-learn 1.6 or later. In this mode the learner rejects other routers, including ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router can send weights to ``score`` alone."
