@@ -150,13 +150,35 @@ def _weight_parameter(estimator):
     return 'sample_weight'
 
 
+def _has_weight_alias(estimator, options):
+    """Check fit-to-fit routes, including those inside nested pipelines."""
+    if not options or not get_config().get('enable_metadata_routing'):
+        return False
+
+    from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
+
+    def routes_weight(router):
+        if not isinstance(router, MetadataRouter):
+            return router.fit.requests.get('sample_weight') in options
+        return any(routes_weight(child.router) for _, child in router
+                   if any(step.caller == step.callee == 'fit' for step in child.mapping))
+
+    try:
+        router = get_routing_for_object(estimator)
+    except NotImplementedError:
+        return False
+    # A direct fit call does not translate aliases. Only routers do.
+    return isinstance(router, MetadataRouter) and routes_weight(router)
+
+
 def _fit_outcome(estimator, X, y, sample_weight, fit_params=None):
     if fit_params is not None and not isinstance(fit_params, dict):
         raise TypeError("Estimator fit parameters must be a dict.")
     options = dict(fit_params or {})
     if any(not isinstance(key, str) for key in options):
         raise TypeError("Estimator fit parameter names must be strings.")
-    if any(key.split('__')[-1] == 'sample_weight' for key in options):
+    if (any(key.split('__')[-1] == 'sample_weight' for key in options)
+            or _has_weight_alias(estimator, options)):
         raise ValueError("Pass sample_weight directly to the learner's fit method.")
     if sample_weight is not None:
         options[_weight_parameter(estimator)] = sample_weight
@@ -361,8 +383,15 @@ class TLearner(BaseEstimator):
         return levels.astype(float, copy=False) if self.method_ == 'vanilla' else levels
 
 
-def _numeric_features(X):
-    """Convert real, already encoded features to a dense array."""
+def _prepare_features(X, method):
+    """Keep DataFrame columns and let the dummy estimator handle categoricals."""
+    if isinstance(X, pd.DataFrame):
+        # sklearn rejects mixed column name types after adding named flags.
+        if not all(isinstance(name, str) for name in X.columns):
+            X = X.copy(deep=False)
+            X.columns = X.columns.map(str)
+        if method == 'dummy':
+            return X
     dtypes = X.dtypes if isinstance(X, pd.DataFrame) else [X.dtype]
     if any(dtype.kind not in 'biuf' for dtype in dtypes):
         raise ValueError("X must contain real numeric features. Encode categorical columns first.")
@@ -370,17 +399,28 @@ def _numeric_features(X):
               else np.asarray(X, dtype=float))
     if not np.isfinite(values).all():
         raise ValueError("X must contain finite features.")
-    return values
+    return X if isinstance(X, pd.DataFrame) else values
 
 
 def _design_matrix(X, indicators, method):
     """Append optional interaction blocks in treatment order, then the indicators."""
+    n, p = X.shape
+    k = indicators.shape[1]
+    if isinstance(X, pd.DataFrame):
+        names = ['treatment'] if k == 1 else [f'treatment_{i}' for i in range(k)]
+        flags = pd.DataFrame(indicators.astype(int), columns=names, index=X.index)
+        blocks = [X]
+        if method == 'treatment_interaction':
+            for name in names:
+                block = X.mul(flags[name], axis=0)
+                block.columns = [f'{col}_{name}_interaction' for col in X.columns]
+                blocks.append(block)
+        return pd.concat([*blocks, flags], axis=1, verify_integrity=True)
     if method == 'dummy':
         return np.column_stack((X, indicators))
 
-    n, p = X.shape
-    k = indicators.shape[1]
-    design = np.empty((n, p + k * p + k))
+    # Changing memory order can break tied predictions through BLAS rounding.
+    design = np.empty_like(X, shape=(n, p + k * p + k), order='K')
     design[:, :p] = X
     blocks = design[:, p:-k].reshape(n, k, p)
     np.multiply(indicators[:, :, None], X[:, None, :], out=blocks)
@@ -399,8 +439,7 @@ class SLearner(BaseEstimator):
     Args:
         estimator (estimator): A cloneable classifier with ``predict_proba`` or
             a regressor with ``predict``. The estimator determines the outcome
-            type even when the training values happen to be binary. The model
-            receives a dense numeric array.
+            type even when the training values happen to be binary.
         control (number or str): Control label in ``treatment``. Defaults to ``0``.
         method (str): ``'dummy'`` (default) appends one indicator per active
             treatment. ``'treatment_interaction'`` inserts the products of
@@ -438,8 +477,11 @@ class SLearner(BaseEstimator):
         """Fit a single outcome model using all treatment and control rows.
 
         Args:
-            X (ndarray or DataFrame): Finite numeric features measured before
-                treatment, of shape (n_samples, n_features).
+            X (ndarray or DataFrame): Pre-treatment features. Arrays and interactions
+                require finite numeric features. With ``dummy``, DataFrames may
+                include categorical features supported by the estimator. Column names
+                are converted to strings and must remain unique after adding flags
+                and interaction terms.
             y (array-like): Finite numeric outcomes for regression. Classification
                 requires both 0 and 1 with positive weight in the full sample.
             treatment (array-like): Assignment labels, all strings or all
@@ -469,7 +511,7 @@ class SLearner(BaseEstimator):
             if not regression and np.unique(y[weights > 0]).size != 2:
                 raise ValueError("Both 0 and 1 need positive sample_weight.")
         indicators = treatment[:, None] == labels
-        design = _design_matrix(_numeric_features(X), indicators, self.method)
+        design = _design_matrix(_prepare_features(X, self.method), indicators, self.method)
         self.estimator_ = _fit_outcome(self.estimator, design, y, weights, estimator_fit_params)
         self.method_ = self.method
         _set_fit_attributes(self, X, control, labels)
@@ -500,7 +542,7 @@ class SLearner(BaseEstimator):
             per active treatment. See ``outcome_labels_`` for the exact order.
         """
         _check_prediction_data(self, X)
-        features = _numeric_features(X)
+        features = _prepare_features(X, self.method_)
         indicators = np.zeros((len(X), len(self.treatment_labels_)), dtype=bool)
 
         def outcome():

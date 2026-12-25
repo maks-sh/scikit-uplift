@@ -92,10 +92,17 @@ Choose the estimator to match the outcome. A classifier predicts the probability
 For spending, use a regressor such as ``SLearner(Ridge())``. The two predictions and their
 difference are then in units of money, even if the training sample contains only 0 and 1.
 
-Pass row weights to ``fit`` as ``sample_weight``. Use ``estimator_fit_params`` for fixed options.
-Cross-validation splits the weights by row and passes these options unchanged.
-With metadata routing enabled, request ``sample_weight=True`` on the final estimator of a
-pipeline and configure any transformers that accept weights.
+With ``dummy``, a DataFrame keeps its named and categorical columns. A single flag is named
+``treatment``. For several treatments the flags are ``treatment_0``, ``treatment_1``, and so on,
+in ``treatment_labels_`` order. Interactions require numeric features. For each flag, the model
+inserts a block of products such as ``age_treatment_interaction`` or ``age_treatment_0_interaction``
+between the original features and the flags. Reserve these names for the model.
+
+Pass row weights to ``fit`` as ``sample_weight``. Use ``estimator_fit_params`` for fixed options
+such as a list of categorical feature names. Cross-validation splits the weights by row
+and passes these options unchanged. For a scikit-learn pipeline, weights go to the final
+estimator. With metadata routing enabled, request ``sample_weight=True`` on that estimator
+and configure any transformers that accept weights.
 
 For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``.
 Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass
@@ -112,9 +119,10 @@ to cross-validation or parameter search. This lets the outer router pass both th
 assignments and the weights to the learner.
 
 When migrating from ``SoloModel``, encode both classes explicitly, for example
-``y.map({"no": 0, "yes": 1})`` for a pandas Series. For weighted fits with metadata routing,
-put parameter search around the learner. A nested search may send weights only to a
-transformer, so the learner rejects it.
+``y.map({"no": 0, "yes": 1})`` for a pandas Series. For categorical inputs, replace an
+object array with a named DataFrame and pass column names in ``cat_features``.
+For weighted fits with metadata routing, put parameter search around the learner.
+A nested search may send weights only to a transformer, so the learner rejects it.
 
 References
 ==========
