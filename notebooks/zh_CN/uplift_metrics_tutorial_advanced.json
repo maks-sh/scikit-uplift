@@ -1,5 +1,5 @@
 {
-  "sha256": "f15293ee670937e3581325eb45d06f5fb5b54c952a2674082f53a53f85242711",
+  "sha256": "70b1e2cd48c9a4f6dbee9af21954250dfb2008794044ba5ace831f1b11b0d765",
   "markdown": {
     "0": "# 用 uplift@k 和 Qini 曲线比较两个增量模型\n\n如果一家超市能联系的顾客从 10% 增加到 30%，还应该用同一个模型选人吗？我们在同一批顾客上训练两种增量模型，再用同一份验证集比较它们在不同预算下的表现。关于每项指标的计算方法，可以先看[用 Python 评估增量模型](https://www.uplift-modeling.com/en/latest/tutorials/uplift-metrics.html)。\n\n[GitHub 项目](https://github.com/maks-sh/scikit-uplift/) · [文档首页](https://www.uplift-modeling.com/en/latest/) · [用户指南](https://www.uplift-modeling.com/en/latest/user_guide/index.html) · [英文版](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/uplift_metrics_tutorial_advanced.ipynb)",
     "2": "## 加载 Lenta 数据\n\nLenta 是俄罗斯的一家连锁超市。2020 年夏天，Lenta 和微软为 BigTarget 黑客松提供了这份记录顾客购物情况的数据。干预组顾客收到了营销消息，对照组顾客没有收到。我们想估计发消息能让顾客的到店概率改变多少。\n\n* `group` 表示顾客所属的组。\n* `response_att` 表示顾客随后是否到店，到店记为 1，否则记为 0。\n* `age` 和 `gender` 分别表示顾客的年龄和性别。\n\n调用 [fetch_lenta()](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_lenta.html) 加载数据。公开资料没有说明顾客如何分组。要把两组到店率之差解释为消息的因果效应，还需确认两组具有可比性。",

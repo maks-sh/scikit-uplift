@@ -1,8 +1,8 @@
 {
-  "sha256": "6f7427f1a7ae87ce516421c017c811c0efa2e57b2f8c0dd6ecd589f16691b388",
+  "sha256": "092a720b94bcbf5605cb011c1a76c87c4d027d9ed957a0d58b2cf9ecf41d9cf1",
   "markdown": {
     "0": "# Gym 实验中，哪一组学生去健身房最勤？\n\n两项实验考察了不同的金钱激励措施对本科生去健身房次数的影响。我们先比较各组在实验期间的人均到访次数，再看激励结束后学生是否继续到访，以及考虑到学生原先的健身习惯后，组间差距会有多大。",
-    "1": "## 加载数据\n\n本例用 `sklift.datasets.fetch_gym` 加载数据，需要 scikit-uplift 0.7.0 或更高版本。将 `experiment` 设为 `1` 或 `2`，分别读取两项实验的记录。\n\n[实验数据](https://doi.org/10.5281/zenodo.18866086)由 Simon Condliffe、Ebru Isgin 和 Matt Saboe 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可协议发布。",
+    "1": "## 加载数据\n\n本例用 [fetch_gym（英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_gym.html) 加载数据，需要 scikit-uplift 0.7.0 或更高版本。将 `experiment` 设为 `1` 或 `2`，分别读取两项实验的记录。\n\n[实验数据](https://doi.org/10.5281/zenodo.18866086)由 Simon Condliffe、Ebru Isgin 和 Matt Saboe 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可协议发布。",
     "4": "## 比较各组的到访次数\n\n原始数据用颜色标记组别（`arm`）。实验 1 把个人组（`red`）、双人组（`yellow`）和三人组（`aqua`）分别与绿色参照组（`green`）比较。实验 2 比较的是社群组（`grey`）和绿色参照组。保留原始行索引，就能查出哪些人同时出现在两项实验中。",
     "6": "## 检查基线情况和到访次数的分布\n\n实验 1 有 196 人，实验 2 有 94 人。两项实验共用同一批 45 名参照组学生，去重后共 245 人。每项实验内每位学生只占一行，但拼接两张表后，不能把所有行都当成相互独立的观测。\n\n比较激励效果之前，先看各组的年龄和激励前到访情况。第一张表按实验和特征分别统计缺失值。第二张表中的第 25 和第 75 百分位数根据每位学生在激励期间的到访总次数计算，每人贡献一个数值。",
     "8": "两项实验的年龄和激励前到访次数都没有缺失。激励开始前，双人组人均每周到访 0.89 次，参照组为 0.70 次。注意下面的统计口径，`prior_mean` 仍是激励前每人每周的平均到访次数，`visits_mean` 和 `visits_median` 则是激励期**三周合计**到访次数的均值和中位数。`zero_visits_pct` 是三周内一次也没去的学生占比，`visits_vs_green` 是本组与同一实验参照组的人均到访次数之差。\n\n下图左、右两幅分别对应实验 1 和实验 2。横轴是组别，纵轴是三周激励期内的人均到访次数，两图的纵轴刻度相同。灰色柱表示绿色参照组，青绿色柱表示各激励组。",
