@@ -256,9 +256,16 @@ fixed campaign budget, also inspect :ref:`uplift@k <uplift-at-k>`.
     In sklift, the Qini coefficient corresponds to :func:`.qini_auc_score`.
     The curve values are available through :func:`.qini_curve`.
 
-    ``negative_effect=True`` allows negative treatment effects in the perfect
-    reference. Setting it to ``False`` changes that reference and the
-    normalization, so compare scores calculated with the same setting.
+    With ``negative_effect=True`` (the default), the reference maximizes
+    trapezoidal area over rankings of the observed sample, including tied
+    scores. When many control customers respond, ranking treated
+    non-responders last can increase that area. Earlier versions always
+    ranked control responders last for signed labels. Compare scores using
+    the same version and setting.
+
+    With ``negative_effect=False``, the reference assumes no negative
+    effects. For a positive net gain it rises to that gain and then stays
+    flat. This theoretical reference can give a coefficient above 1.
 
 .. _weighted-average-uplift:
 
