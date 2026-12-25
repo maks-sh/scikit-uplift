@@ -18,6 +18,29 @@ from ..models import (
 )
 
 
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
+def test_solo_model_warns_only_on_first_fit(method):
+    X = np.array([[0.], [1.], [0.], [1.]])
+    y = np.array([0, 1, 1, 0])
+    treatment = np.array([0, 0, 1, 1])
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        model = clone(SoloModel(LogisticRegression(), method))
+        with pytest.warns(FutureWarning, match=r"SoloModel.*0\.8\.0.*1\.0\.0.*SLearner") as caught:
+            assert model.fit(X, y, treatment) is model
+        assert len(caught) == 1
+        assert caught[0].filename == __file__
+        uplift = model.predict(X)
+        assert uplift.shape == (len(X),)
+        np.testing.assert_allclose(uplift, model.trmnt_preds_ - model.ctrl_preds_)
+        np.testing.assert_allclose(model.predict(X), uplift)
+        model.fit(X, y, treatment)
+        fresh = clone(model)
+        with pytest.warns(FutureWarning, match="SoloModel"):
+            fresh.fit(X, y, treatment)
+
+
 @pytest.mark.parametrize("model", [
     SoloModel(LinearRegression(), method="dummy"),
     SoloModel(LinearRegression(), method="treatment_interaction"),

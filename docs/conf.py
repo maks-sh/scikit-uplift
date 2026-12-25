@@ -401,6 +401,7 @@ CHINESE_PAGES = [
     'user_guide/models/two_models',
     'user_guide/models/r_learner',
     'user_guide/models/dr_learner',
+    'user_guide/models/x_learner',
     'user_guide/metrics/index',
     'user_guide/policies/index',
     'user_guide/metrics/policy',
