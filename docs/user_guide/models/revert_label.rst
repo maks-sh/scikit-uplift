@@ -10,10 +10,9 @@ Class Transformation
         classifier's output into an uplift estimate in a randomized 50/50 experiment.
 
 .. warning::
-    This approach is only suitable for classification problem
+    Encode both the outcome and the treatment flag as 0 or 1.
 
-Simple yet powerful and mathematically proven uplift modeling method, presented in 2012.
-The main idea is to predict a slightly changed target :math:`Z_i`:
+Class transformation trains a classifier to predict a new binary target :math:`Z_i`.
 
 .. math::
     Z_i = Y_i \cdot W_i + (1 - Y_i) \cdot (1 - W_i),
@@ -24,7 +23,8 @@ The main idea is to predict a slightly changed target :math:`Z_i`:
 
 * :math:`W_i` - treatment flag assigned to the :math:`i` customer.
 
-In other words, the new target equals 1 if a response in the treatment group is as good as a response in the control group and equals 0 otherwise:
+Keep the observed outcome for treated customers and flip it for controls.
+The new target is 1 when a treated customer responds or a control customer does not.
 
 .. math::
     Z_i = \begin{cases}
@@ -50,8 +50,8 @@ Thus we have: :math:`P(W | X = x) = P(W)` and
     = P^T(Y=1|X = x) \cdot P(W = 1) + \\
     + P^C(Y=0|X = x) \cdot P(W = 0)
 
-Also, we assume that :math:`P(W = 1) = P(W = 0) = \frac{1}{2}`, which means that during the experiment the control and the treatment groups
-were divided in equal proportions. Then we get the following:
+Suppose each customer has an equal chance of assignment to either group,
+so :math:`P(W = 1) = P(W = 0) = \frac{1}{2}`. Substituting gives
 
 .. math::
     P(Z=1|X = x) = \\
@@ -67,14 +67,14 @@ were divided in equal proportions. Then we get the following:
     :align: center
     :alt: Mem about class transformation approach for uplift modeling
 
-Thus, by doubling the estimate of the new target :math:`Z` and subtracting one we will get an estimation of the uplift:
+To estimate uplift for customers with features :math:`x`, double the predicted probability of :math:`Z=1` and subtract one.
 
 .. math::
-    uplift = 2 \cdot P(Z=1) - 1
+    \mathrm{uplift}(x) = 2 \cdot P(Z=1 \mid X=x) - 1
 
-
-This approach is based on the assumption: :math:`P(W = 1) = P(W = 0) = \frac{1}{2}`. That is the reason that it has to be used
-only in cases where the number of treated customers (communication) is equal to the number of control customers (no communication).
+This formula assumes random assignment with :math:`P(W=1 \mid X=x)=0.5`
+for every customer. The observed group sizes can differ. With unequal
+assignment probabilities, the score can even change the ranking.
 
 .. hint::
     In sklift this approach corresponds to the :class:`.ClassTransformation` class.

@@ -43,13 +43,22 @@ Why sklift
 You can also :doc:`build a scikit-learn pipeline <tutorials/scikit-learn-uplift-pipeline>`
 or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cross-validation>`.
 
-**The package currently supports the following methods:**
+**Uplift models**
 
-1. :ref:`Solo Model <SoloModel>` (aka S-learner or Treatment Dummy, Treatment interaction) approach
-2. :ref:`Class Transformation <ClassTransformation>` (aka Class Variable Transformation or Revert Label) approach
-3. :ref:`Two models <TwoModels>`: a T-learner with two independent estimators (the vanilla method), or two dependent models using Dependent Data Representation.
+* :doc:`SLearner <user_guide/models/solo_model>` uses treatment as a feature in a single model.
+* :doc:`TLearner <user_guide/models/two_models>` fits a model for each treatment and one for the control group.
+* :doc:`XLearner <user_guide/models/x_learner>` estimates missing outcomes to learn treatment effects.
+* :doc:`RLearner <user_guide/models/r_learner>` learns from residuals of the outcome and treatment models.
+* :doc:`DRLearner <user_guide/models/dr_learner>` combines outcome predictions with treatment probabilities.
 
-**And the following metrics:**
+You can also use :ref:`class transformation <ClassTransformation>` or
+:ref:`transformed outcomes <ClassTransformationReg>`.
+
+Upgrading to 0.8? See how to :ref:`migrate from SoloModel to SLearner
+<solo-model-migration>` or :ref:`from TwoModels to TLearner
+<two-models-migration>`.
+
+**Ranking metrics**
 
 1. :ref:`Uplift@k <uplift-at-k>`
 2. :ref:`Area Under Uplift Curve <uplift-auc>`

@@ -65,21 +65,21 @@ def make_uplift_classification(n_samples=1000, n_features=2, *, baseline=0.3,
         Qini curve. Add noise to a prediction separately to study ranking errors.
 
     Examples:
-        Generate training data and fit a two-model estimator::
+        Generate training data and fit a T-learner::
 
             from sklearn.linear_model import LogisticRegression
             from sklift.datasets import make_uplift_classification
-            from sklift.models import TwoModels
+            from sklift.models import TLearner
 
             X, y, treatment = make_uplift_classification(random_state=42)
-            model = TwoModels(LogisticRegression(), LogisticRegression())
+            model = TLearner(LogisticRegression())
             model.fit(X, y, treatment)
 
         Request the true effect for an independent evaluation sample::
 
             X_test, y_test, t_test, cate = make_uplift_classification(
                 random_state=43, return_cate=True)
-            prediction = model.predict(X_test)
+            prediction = model.predict(X_test)[:, 0]
     """
     for name, value in (("n_samples", n_samples), ("n_features", n_features)):
         if isinstance(value, (bool, np.bool_)) or not isinstance(value, Integral) or value < 1:

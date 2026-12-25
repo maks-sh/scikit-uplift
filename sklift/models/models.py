@@ -220,33 +220,23 @@ class SoloModel(BaseEstimator):
 class ClassTransformation(BaseEstimator):
     """aka Class Variable Transformation or Revert Label approach.
 
-    Redefine target variable, which indicates that treatment make some impact on target or
-    did target is negative without treatment: ``Z = Y * W + (1 - Y)(1 - W)``,
-
-    where ``Y`` - target vector, ``W`` - vector of binary communication flags.
-
-    Then, ``Uplift ~ 2 * (Z == 1) - 1``
-
-    Returns only uplift predictions.
+    Encode the outcome ``Y`` and treatment flag ``W`` as 0 or 1. The classifier
+    learns ``Z = (Y == W)``, keeping treated outcomes and flipping control outcomes.
+    Under random assignment with a 50% chance of treatment for each customer,
+    ``predict`` estimates uplift as ``2 * P(Z = 1 | X) - 1``.
 
     Read more in the :ref:`User Guide <ClassTransformation>`.
 
     Args:
-        estimator (estimator object implementing 'fit'): The object to use to fit the data.
+        estimator (classifier): A classifier with ``fit`` and ``predict_proba``.
 
     Example::
 
-        # import approach
+        from sklearn.linear_model import LogisticRegression
         from sklift.models import ClassTransformation
-        # import any estimator adheres to scikit-learn conventions
-        from catboost import CatBoostClassifier
 
-
-        # define approach
-        ct = ClassTransformation(CatBoostClassifier(verbose=100, random_state=777))
-        # fit the model
-        ct = ct.fit(X_train, y_train, treat_train, estimator_fit_params={{'plot': True})
-        # predict uplift
+        ct = ClassTransformation(LogisticRegression())
+        ct.fit(X_train, y_train, treat_train)
         uplift_ct = ct.predict(X_val)
 
     References:

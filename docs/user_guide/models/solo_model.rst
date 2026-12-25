@@ -69,8 +69,9 @@ Subtract the same control prediction from each treatment prediction.
     For a different control label, pass it explicitly, for example ``control="No E-Mail"``.
     ``method="dummy"`` (the default) adds one flag per active treatment.
 
-With a classifier, ``predict_outcomes(X)`` returns the control probability first,
-followed by the treatment probabilities in ``treatment_labels_`` order.
+In the diagram, ``predict_proba`` refers to the classifier's probability of class 1.
+``predict_outcomes(X)`` returns that probability under control first, then under
+each treatment in ``treatment_labels_`` order.
 ``predict(X)`` returns one uplift column per active treatment in that same order.
 With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get
 a one-dimensional array like the one returned by ``SoloModel.predict(X)``.
@@ -104,6 +105,9 @@ and passes these options unchanged. For a scikit-learn pipeline, weights go to t
 estimator. With metadata routing enabled, request ``sample_weight=True`` on that estimator
 and configure any transformers that accept weights.
 
+With metadata routing enabled, passing weights through a ``Pipeline``
+inside the learner requires scikit-learn 1.4 or later.
+
 For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``.
 Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass
 through ``Pipeline`` and ``TransformedTargetRegressor``, including its default
@@ -134,6 +138,10 @@ For control 0 and treatment 1, replace ``SoloModel(estimator)`` with
 ``method="dummy"``. If you used interactions, pass ``method="treatment_interaction"``
 by name. Move any row weights out of ``estimator_fit_params`` and into ``sample_weight``.
 Keep the same row index and order across pandas inputs.
+
+Pass a dense NumPy array or a pandas DataFrame as ``X``. If an encoder
+produces a sparse matrix, put it inside the base estimator's pipeline
+as in the :ref:`TLearner migration example <two-models-migration>`.
 
 If your binary labels differ from 0 and 1, as in ``{-1, 1}`` or ``{1, 2}``, map
 ``old_model.estimator.classes_[1]`` to 1 and the other label to 0 to preserve

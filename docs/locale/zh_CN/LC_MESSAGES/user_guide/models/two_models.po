@@ -30,7 +30,7 @@ msgid ":doc:`TLearner </api/models/TLearner>` fits independent models by default
 msgstr ":doc:`TLearner </api/models/TLearner>` 默认拟合相互独立的模型（``method=\"vanilla\"``）。"
 
 #: user_guide/models/two_models.rst:23
-msgid "The main idea is to estimate the conditional probabilities of the treatment and control groups separately."
+msgid "Estimate the probability of a response separately for treated and control customers."
 msgstr "这种方法分别估计给定顾客特征时，干预组和对照组的响应概率。"
 
 #: user_guide/models/two_models.rst:25
@@ -58,8 +58,8 @@ msgid "Two dependent models"
 msgstr "两个有依赖关系的模型"
 
 #: user_guide/models/two_models.rst:38
-msgid "The dependent data representation approach is based on the classifier chain method originally developed for multi-class classification problems. The idea is that if there are :math:`L` different labels, you can build :math:`L` different classifiers, each of which solves the problem of binary classification and in the learning process, each subsequent classifier uses the predictions of the previous ones as additional features. The authors of this method proposed to use the same idea to solve the problem of uplift modeling in two stages."
-msgstr "依赖数据表示（Dependent Data Representation，DDR）借鉴了分类器链的思路。分类器链最初用于处理涉及多个标签的分类问题。如果有 :math:`L` 个不同的标签，就可以训练 :math:`L` 个二分类器，每个分类器负责预测一个标签。训练时，后面的分类器将前面分类器的预测结果作为额外特征。DDR 的提出者沿用这一思路，分两个阶段进行增量建模。"
+msgid "Dependent data representation (DDR) borrows an idea from classifier chains for multi-label classification. The second model uses the first model's predictions as an additional feature."
+msgstr "依赖数据表示（DDR）借鉴了多标签分类中的分类器链。第二个模型将第一个模型的预测值作为额外特征。"
 
 #: user_guide/models/two_models.rst:45
 msgid "Use ``TLearner(estimator, method=\"ddr_control\")`` to fit the control model first. Both DDR methods require one control group and one treatment group. With multiple treatments, use ``method=\"vanilla\"``."
@@ -134,8 +134,8 @@ msgid "Train separate models for A, B and control C. For each customer, subtract
 msgstr "分别为干预 A 组、干预 B 组和对照组 C 训练模型。对同一位顾客，用 A 组和 B 组的预测值分别减去同一个对照组预测值。"
 
 #: user_guide/models/two_models.rst:98
-msgid "The control model is trained once and used in every comparison. A small group may have too few observations to train its own model reliably."
-msgstr "对照组模型只需训练一次，每次比较都使用这个模型。如果某个组的样本太少，就可能无法为该组训练出可靠的模型。"
+msgid "In the diagram, ``predict_proba`` refers to each classifier's probability of class 1. The control model is trained once and used in every comparison. A small group may have too few observations to train its own model reliably."
+msgstr "图中的 ``predict_proba`` 指各分类器预测的类别 1 的概率。对照组模型只需训练一次，每次比较都使用这个模型。如果某个组的样本太少，就可能无法为该组训练出可靠的模型。"
 
 #: user_guide/models/two_models.rst:102
 msgid ":doc:`TLearner </api/models/TLearner>` uses ``control=0`` by default. For a different control label, pass it explicitly, for example ``control=\"No E-Mail\"``. It fits a separate model for each group, including control."
@@ -240,3 +240,11 @@ msgstr "将 ``estimator_ctrl_fit_params`` 和 ``estimator_trmnt_fit_params`` 中
 #: user_guide/models/two_models.rst
 msgid "Selecting ``[:, 0]`` gives the old one-dimensional uplift, ``offer - control``. The two outcome columns replace ``ctrl_preds_`` and ``trmnt_preds_``, in that order. ``TLearner`` fits clones. In this example, ``model.estimators_[0]`` and ``model.estimators_[1]`` hold the fitted control and treatment models."
 msgstr "选择 ``[:, 0]`` 即可得到原来的一维增量 ``offer - control``。两列结果依次对应原来的 ``ctrl_preds_`` 和 ``trmnt_preds_``。``TLearner`` 拟合的是克隆的估计器。在本例中，``model.estimators_[0]`` 和 ``model.estimators_[1]`` 分别是拟合后的对照组和干预组模型。"
+
+#: user_guide/models/two_models.rst
+msgid "``TLearner`` requires a dense NumPy array or a pandas DataFrame as ``X``. If ``OneHotEncoder`` passed a sparse matrix to ``TwoModels``, move it inside the base estimator's pipeline. Each group fits its own encoder and the encoded features stay sparse. For example, if all features are categorical, use the following pipeline."
+msgstr "``TLearner`` 要求 ``X`` 为稠密 NumPy 数组或 pandas DataFrame。如果以前用 ``OneHotEncoder`` 向 ``TwoModels`` 传入稀疏矩阵，请把编码器移到基估计器的流水线中。每组分别拟合编码器，编码后的特征仍为稀疏矩阵。如果所有特征都是类别特征，可使用以下流水线。"
+
+#: user_guide/models/two_models.rst
+msgid "With metadata routing enabled, passing weights through a ``Pipeline`` inside the learner requires scikit-learn 1.4 or later."
+msgstr "启用元数据路由时，通过学习器内部的 ``Pipeline`` 路由权重需要 scikit-learn 1.4 或更高版本。"

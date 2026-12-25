@@ -21,7 +21,7 @@ Two independent models
 .. hint::
     :doc:`TLearner </api/models/TLearner>` fits independent models by default (``method="vanilla"``).
 
-The main idea is to estimate the conditional probabilities of the treatment and control groups separately.
+Estimate the probability of a response separately for treated and control customers.
 
 1. Train the first model using the treatment set.
 2. Train the second model using the control set.
@@ -36,11 +36,9 @@ The main disadvantage of this method is that if the uplift signal is weak, it ca
 Two dependent models
 ========================
 
-The dependent data representation approach is based on the classifier chain method originally developed
-for multi-class classification problems. The idea is that if there are :math:`L` different labels, you can build
-:math:`L` different classifiers, each of which solves the problem of binary classification and in the learning process,
-each subsequent classifier uses the predictions of the previous ones as additional features.
-The authors of this method proposed to use the same idea to solve the problem of uplift modeling in two stages.
+Dependent data representation (DDR) borrows an idea from classifier chains
+for multi-label classification. The second model uses the first model's
+predictions as an additional feature.
 
 .. hint::
     Use ``TLearner(estimator, method="ddr_control")`` to fit the control model first.
@@ -120,6 +118,7 @@ we train three models and get two uplift estimates for each customer.
     :align: center
     :alt: Train separate models for A, B and control C. For each customer, subtract the same control prediction from the predictions for A and B.
 
+In the diagram, ``predict_proba`` refers to each classifier's probability of class 1.
 The control model is trained once and used in every comparison.
 A small group may have too few observations to train its own model reliably.
 
@@ -152,6 +151,9 @@ weights along with its rows. Use ``fit_params_by_arm`` for fixed options keyed b
 Only the specified groups receive these options, unchanged. With metadata routing enabled,
 the final estimator of each weighted pipeline must request ``sample_weight=True``.
 
+With metadata routing enabled, passing weights through a ``Pipeline``
+inside the learner requires scikit-learn 1.4 or later.
+
 For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``.
 Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass
 through ``Pipeline`` and ``TransformedTargetRegressor``, including its default
@@ -181,6 +183,22 @@ Replace ``TwoModels(treated, ctrl, method=method)`` with
 ``TLearner({0: ctrl, 1: treated}, method=method)``. Both default to ``"vanilla"``.
 Keep ``"ddr_control"`` or ``"ddr_treatment"`` for one treatment and one control group.
 With multiple active treatments, DDR raises a ``ValueError``. Use ``method="vanilla"``.
+
+``TLearner`` requires a dense NumPy array or a pandas DataFrame as ``X``.
+If ``OneHotEncoder`` passed a sparse matrix to ``TwoModels``, move it
+inside the base estimator's pipeline. Each group fits its own encoder
+and the encoded features stay sparse. For example, if all features are
+categorical, use the following pipeline.
+
+.. code-block:: python
+
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import OneHotEncoder
+    from sklift.models import TLearner
+
+    estimator = make_pipeline(OneHotEncoder(handle_unknown="ignore"), LogisticRegression())
+    model = TLearner(estimator)
 
 For classification, both groups need outcomes 0 and 1 with positive weight.
 Check that ``classes_[1]`` denotes the same outcome in both fitted classifiers.
