@@ -288,6 +288,17 @@ def test_solomodel_rejects_mismatched_treatment_index(method, treatment_index):
 
 
 @pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
+def test_solomodel_rejects_rounded_treatment_index(method):
+    X = pd.DataFrame({"a": [0., 1., 2., 3.]}, index=[2**53 + 1, 1, 2, 3])
+    treatment = pd.Series([0, 0, 1, 1], index=[float(2**53), 1., 2., 3.])
+    model = SoloModel(LinearRegression(), method=method)
+
+    with pytest.warns(FutureWarning, match="SoloModel"), pytest.raises(ValueError, match="same pandas index"):
+        model.fit(X, [0., 1., 5., 7.], treatment)
+    assert not hasattr(model.estimator, "coef_")
+
+
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
 def test_solomodel_matching_treatment_index(method):
     index = pd.Index([3, 1, 1, 0, 7, 5])
     X = np.array([[0.], [1.], [2.], [3.], [4.], [5.]])

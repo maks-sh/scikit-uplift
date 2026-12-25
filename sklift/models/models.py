@@ -7,6 +7,7 @@ from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_consistent_length
 
 from ..utils import check_is_binary
+from ..utils._validation import _same_index
 
 
 def _stringify_integer_columns(X):
@@ -132,7 +133,8 @@ class SoloModel(BaseEstimator):
             raise ValueError("Expected only two unique values in treatment vector, got %s" % len(treatment_values))
 
         # The treatment column is added to a DataFrame by index, not by position.
-        if isinstance(X, pd.DataFrame) and isinstance(treatment, pd.Series) and not X.index.equals(treatment.index):
+        if (isinstance(X, pd.DataFrame) and isinstance(treatment, pd.Series)
+                and not _same_index(X.index, treatment.index)):
             raise ValueError("X and treatment must have the same pandas index in the same order.")
 
         X = _stringify_integer_columns(X)
