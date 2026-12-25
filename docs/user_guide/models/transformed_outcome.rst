@@ -9,47 +9,73 @@ Transformed Outcome
         Use a propensity score to transform the observed outcome, then fit a regression
         model to estimate uplift. See how ClassTransformationReg works in scikit-uplift.
 
-The Transformed Outcome method gives each customer a new training target based on their
-observed outcome and whether they received treatment:
+Suppose a shop randomly sends an email to a quarter of its customers.
+The transformed outcome method accounts for unequal assignment probabilities.
+One regression model can estimate the effect on a binary outcome such as a visit
+or a continuous outcome such as spending.
+
+Training on transformed outcomes
+=================================
+
+Let :math:`Y_i` be the observed outcome and :math:`W_i` be 1 for treatment and 0 for control.
+The *propensity score* :math:`p_i=P(W_i=1 \mid X_i)` is the chance of receiving treatment
+given the customer's features. Divide each outcome by the probability of assignment
+to its group and reverse the sign for controls.
 
 .. math::
-    Z_i = Y_i \frac{W_i - p_i}{p_i(1 - p_i)}
+    Z_i = Y_i \frac{W_i-p_i}{p_i(1-p_i)}
+        = \begin{cases}
+            Y_i/p_i, & W_i=1, \\
+            -Y_i/(1-p_i), & W_i=0.
+        \end{cases}
 
-Here :math:`Y_i` is the observed outcome and :math:`W_i` is 1 for treatment and 0 for control.
-The *propensity score* :math:`p_i = P(W_i=1 \mid X_i)` is the probability that a customer
-with features :math:`X_i` receives treatment. It must be strictly between 0 and 1.
-
-If everyone in a randomized experiment has the same chance of treatment, use that
-probability, or estimate it from the share of customers treated. If the probability
-varies with customer features, you can estimate it by training a classifier to predict
-the treatment flag from those features.
+In the email experiment, a visit counts as :math:`4` in the treatment group and
+:math:`-4/3` in the control group. No visit counts as zero in either group.
+Fit a regressor with squared error loss to predict :math:`Z_i` from features recorded
+before assignment.
 
 .. image:: https://habrastorage.org/r/w1560/webt/35/d2/z_/35d2z_-3yhyqhwtw-mt-npws6xk.png
     :align: center
     :alt: Transformation of the target in Transformed Outcome approach
 
-Fit a regression model to :math:`Z_i` using squared error. The model estimates the
-average transformed outcome for customers with features :math:`x`. When treatment
-is randomized within groups with the same features, this is the conditional average
-treatment effect (CATE):
+Use the known assignment probability when available. You can estimate a constant
+probability from the fraction treated. If it varies across customers, fit a classifier
+to predict treatment from pre-treatment features. Each customer must have a chance of
+either assignment (:math:`0<p_i<1`). Near zero or one, large weights on rare
+observations can make estimates noisy.
+
+Predicting uplift
+=================
+
+For customers with features :math:`x`, the regressor estimates the mean transformed
+outcome. In the average, each group's probability cancels its weight, leaving
+the difference in mean outcomes.
 
 .. math::
-    E[Z_i \mid X_i = x] = E[Y_i^1 - Y_i^0 \mid X_i = x] = \mathrm{CATE}(x).
+    E[Z \mid X=x] = E[Y \mid X=x,W=1] - E[Y \mid X=x,W=0].
 
-For example, if the outcome is a purchase, the prediction estimates how much treatment
-changes the purchase rate among customers with those features. See
-:doc:`Causal Inference: Basics <../introduction/cate>` for the assumptions behind this interpretation.
+This difference is the conditional average treatment effect (CATE) if assignment
+is random given the observed features. Estimating the propensity alone cannot
+account for unmeasured confounders. See :doc:`Causal Inference: Basics <../introduction/cate>`.
 
-.. hint::
-    In sklift this approach corresponds to the :class:`.ClassTransformationReg` class.
-    Each row of ``X``, ``y`` and ``treatment`` must describe the same observation.
-    If two or more inputs are pandas objects, give them the same row labels in the same order.
+:doc:`ClassTransformationReg </api/models/ClassTransformationReg>` returns uplift
+directly. For visits, a prediction of 0.06 means an estimated increase of
+**6 percentage points** in the visit rate.
+
+.. code-block:: python
+
+    from sklearn.linear_model import LinearRegression
+    from sklift.models import ClassTransformationReg
+
+    model = ClassTransformationReg(LinearRegression(), propensity_val=0.25)
+    model.fit(X_train, y_train, treatment_train)
+    uplift = model.predict(X_test)
 
 :doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`.
 
 References
 ==========
 
-1️⃣  Susan Athey and Guido W Imbens. Machine learning methods for estimating heterogeneouscausal effects. stat, 1050:5, 2015.
+1️⃣  Susan Athey and Guido W Imbens. Machine learning methods for estimating heterogeneous causal effects. arXiv:1504.01132, 2015.
 
 2️⃣  P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. Bayesian regression tree models for causal inference: regularization, confounding, and heterogeneous effects. 2019.

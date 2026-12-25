@@ -57,7 +57,6 @@ Now take another customer with the same predictions who received A and
 visited. Only A changes, to 0.6 + (1 − 0.6) / 0.25 = **2.2**. The targets
 are **2.0** for A and **0.2** for B.
 
-A target can exceed one in magnitude because it measures a weighted difference.
 After both passes, fit one regressor to the A − C targets and another to
 the B − C targets, using the features of all 1,000 customers for each fit.
 Each regressor learns the average effect for customers with similar features.
@@ -65,16 +64,9 @@ Each regressor learns the average effect for customers with similar features.
 Predicting uplift for new customers
 ===================================
 
-Pass the new customers' features (``X_test``) to the fitted learner.
-Each regressor predicts one uplift value per customer. The two columns
-estimate the changes in visit probability for email A and email B,
-each compared with sending no email.
-
-By default, ``DRLearner`` uses ``control=0``. For the email example, pass
-``control="C"``. The columns of ``model.predict(X_test)`` follow
-``treatment_labels_`` order. With just one email and a control group, the
-result still has shape ``(n_samples, 1)``. Use ``model.predict(X_test)[:, 0]``
-for a one-dimensional array.
+For a new customer, :doc:`DRLearner </api/models/DRLearner>` uses only
+the two fitted regressors. Each predicts how much sending its email
+changes the customer's chance of visiting compared with sending no email.
 
 .. figure:: ../../_static/images/user_guide/dr_predict.svg
     :name: dr-prediction
@@ -82,9 +74,15 @@ for a one-dimensional array.
     :width: 520px
     :alt: Both fitted models predict from the full test matrix, giving uplift for A versus C and B versus C.
 
-To evaluate a policy, apply it to held-out test customers and compare
-its choices with their recorded assignments and outcomes. None of these
-customers was used to fit the learner.
+.. code-block:: python
+
+    from sklearn.linear_model import LinearRegression, LogisticRegression
+    from sklift.models import DRLearner
+
+    allocation = {"A": 0.25, "B": 0.25, "C": 0.50}
+    model = DRLearner(LogisticRegression(), LinearRegression(), control="C", random_state=42)
+    model.fit(X_train, y_train, treatment_train, propensity=allocation)
+    uplift = model.predict(X_test)  # A vs C, B vs C
 
 Which data do we need?
 ======================
@@ -93,19 +91,9 @@ Use one row per customer and features measured before assignment.
 Each group needs at least one visitor and one non-visitor per fold.
 The split keeps their proportions similar across folds.
 
-Two folds are the default and the minimum. With five folds, we fit visit models on
-800 customers and predict on the other 200 in each pass. Each group needs
-at least five visitors and five non-visitors for that split.
-
-If preprocessing uses outcomes, for example to select features, put
-that step inside the visit model's pipeline so it is fitted anew within
-each training fold.
-
-Pass known assignment probabilities to ``fit`` as ``propensity``.
-If they are unknown, set ``propensity_estimator`` to a classifier with
-``predict_proba`` when creating ``DRLearner``. It estimates the probabilities
-within each training fold. Each action must be possible for each customer.
-Very small probabilities can produce large corrections. The learner does not clip them.
+Use the experiment's assignment probabilities when available. Otherwise,
+estimate them within each training fold. Fit any preprocessing that
+uses outcomes, such as feature selection, within that fold too.
 
 Why doubly robust?
 ==================
@@ -116,12 +104,11 @@ target equals the average effect if either the visit probabilities or
 the assignment probabilities are correct. The regressors still have
 to learn those averages.
 
-:doc:`DRLearner </api/models/DRLearner>`
-predicts uplift for each email. A doubly robust
-:doc:`evaluation of a fixed policy <../metrics/policy>` also needs
-separate predictions of visit probabilities on an independent test
-set. See how the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`
-compares policies on the same test customers.
+Very small assignment probabilities can still make the correction
+large and the estimates noisy. To compare policies on an independent
+test set, doubly robust :doc:`policy evaluation <../metrics/policy>`
+also needs separate visit probabilities for each option. See the
+:doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`.
 
 References
 ==========

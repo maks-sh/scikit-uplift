@@ -22,6 +22,20 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    unconstrained `scikit-uplift` requirement with `%pip install --upgrade scikit-uplift`.
    Record what was reviewed and resolve findings before merge.
 
+### Configure the model guide redirects
+
+Before releasing 0.8.0, configure two [Exact redirects](https://docs.readthedocs.com/platform/stable/user-defined-redirects.html#exact-redirects)
+in the English Read the Docs project, using HTTP 301 for both.
+
+| From | To |
+| --- | --- |
+| `/en/latest/user_guide/models/classification.html` | `/en/latest/user_guide/models/index.html` |
+| `/en/stable/user_guide/models/classification.html` | `/en/stable/user_guide/models/index.html` |
+
+Leave numbered releases unchanged. The scheduled [Published documentation check](../workflows/published-docs.yml)
+verifies each [declared redirect](../../docs/tests/published_redirects.txt) returns one 301 to the exact
+destination followed by HTTP 200. Adding the entries to the list does not configure Read the Docs.
+
 ### Check Simplified Chinese hosting
 
 If this release introduces Chinese documentation, confirm that the English Read the Docs

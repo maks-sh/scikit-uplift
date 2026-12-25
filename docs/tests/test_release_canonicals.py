@@ -58,3 +58,27 @@ def test_missing_build_output_is_not_a_backport(tmp_path, backport):
     backport.add(("en", Path("user_guide/new.html")))
     with pytest.raises(AssertionError, match="new.html"):
         checks.check_published_paths(tmp_path, tmp_path)
+
+
+def test_published_move_requires_target_even_before_tagging(tmp_path, backport, monkeypatch):
+    old = ("en", Path("user_guide/models/classification.html"))
+    monkeypatch.setattr(checks, "shared_paths", lambda ref: backport | {old} if ref == "v1.0.0" else backport)
+    with pytest.raises(AssertionError, match="missing redirect target"):
+        checks.check_published_paths(tmp_path, tmp_path)
+    target = tmp_path / "user_guide/models/index.html"
+    target.parent.mkdir(parents=True)
+    target.touch()
+    checks.check_published_paths(tmp_path, tmp_path)
+
+
+def test_latest_moves_exclude_chains_and_cross_site_targets(monkeypatch):
+    rules = """\
+/en/latest/old.html /en/latest/next.html
+/en/latest/next.html /en/latest/new.html
+/en/latest/guide.html /zh-cn/latest/guide.html
+/en/latest/book.html /en/stable/book.html
+/en/latest/exit.html /en/latest/../outside.html
+/en/stable/old.html /en/latest/new.html
+"""
+    monkeypatch.setattr(Path, "read_text", lambda *args, **kwargs: rules)
+    assert checks.latest_page_moves() == {("en", "next.html"): "new.html"}

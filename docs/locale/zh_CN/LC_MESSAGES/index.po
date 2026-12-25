@@ -42,8 +42,8 @@ msgid "Why sklift"
 msgstr "为什么用 sklift"
 
 #: index.rst:30
-msgid ":doc:`Choose an uplift model <user_guide/models/classification>`. One approach trains a single model with a feature that records who received the message. Another trains two models, one for customers who received it and one for those who did not. Both work with scikit-learn estimators."
-msgstr ":doc:`选择增量模型 <user_guide/models/classification>`。可以只训练一个模型，把顾客是否收到消息作为一个特征。也可以把收到消息和没收到消息的顾客分成两组，分别训练模型。两种方法都能使用 scikit-learn 的估计器。"
+msgid ":doc:`Choose an uplift model <user_guide/models/index>`. One approach trains a single model with a feature that records who received the message. Another trains two models, one for customers who received it and one for those who did not. Both work with scikit-learn estimators."
+msgstr ":doc:`选择增量模型 <user_guide/models/index>`。可以只训练一个模型，把顾客是否收到消息作为一个特征。也可以把收到消息和没收到消息的顾客分成两组，分别训练模型。两种方法都能使用 scikit-learn 的估计器。"
 
 #: index.rst:34
 msgid ":doc:`Evaluate an uplift model with uplift@k and Qini curves <tutorials/uplift-metrics>`. If you can contact only 10% of your customers, use uplift@10% to estimate the effect among the customers your model ranks highest. A Qini curve shows how the ranking performs as you contact a larger share."
@@ -86,8 +86,8 @@ msgid "You can also use :ref:`class transformation <ClassTransformation>` or :re
 msgstr "也可以使用 :ref:`标签变换法 <ClassTransformation>` 或 :ref:`结果变换法 <ClassTransformationReg>`。"
 
 #: index.rst:57
-msgid "Upgrading to 0.8? See how to :ref:`migrate from SoloModel to SLearner <solo-model-migration>` or :ref:`from TwoModels to TLearner <two-models-migration>`."
-msgstr "升级到 0.8 时，请参阅 :ref:`从 SoloModel 迁移到 SLearner <solo-model-migration>` 或 :ref:`从 TwoModels 迁移到 TLearner <two-models-migration>`。"
+msgid "Upgrading to 0.8? See how to :ref:`migrate from SoloModel to SLearner <migrate-to-slearner>` or :ref:`from TwoModels to TLearner <migrate-to-tlearner>`."
+msgstr "升级到 0.8 时，请参阅 :ref:`从 SoloModel 迁移到 SLearner <migrate-to-slearner>` 或 :ref:`从 TwoModels 迁移到 TLearner <migrate-to-tlearner>`。"
 
 #: index.rst:61
 msgid "**Ranking metrics**"

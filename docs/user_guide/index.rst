@@ -21,10 +21,10 @@ customers whose purchase probability is likely to increase the most.
    :caption: Contents
 
    ./introduction/index
-   Datasets <./datasets/index>
    ./models/index
    ./metrics/index
    ./policies/index
+   Datasets <./datasets/index>
 
 Credits
 --------

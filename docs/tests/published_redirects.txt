@@ -18,11 +18,13 @@
 /en/latest/user_guide/datasets/lenta.html /en/latest/user_guide/datasets/index.html#lenta
 /en/latest/user_guide/evaluation/metrics.html /en/latest/user_guide/metrics/index.html
 /en/latest/user_guide/metrics/index.htm /en/latest/user_guide/metrics/index.html
+/en/latest/user_guide/models/classification.html /en/latest/user_guide/models/index.html
 /en/stable/api/metrics.html /en/stable/api/metrics/index.html
 /en/stable/api/models.html /en/stable/api/models/index.html
 /en/stable/api/user_guide/api/index.html /en/stable/api/index.html
 /en/stable/api/user_guide/contributing.html /en/stable/contributing.html
 /en/stable/api/viz.html /en/stable/api/viz/index.html
+/en/stable/user_guide/models/classification.html /en/stable/user_guide/models/index.html
 /en/v0.1.0/_static/custom.css /en/v0.1.0/_static/css/custom.css
 /en/v0.1.0/user_guide/api/api/user_guide/contributing.html /en/latest/contributing.html
 /en/v0.1.0/user_guide/api/api/user_guide/tutorials.html /en/v0.1.0/tutorials.html

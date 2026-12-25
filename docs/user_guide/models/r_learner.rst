@@ -64,11 +64,15 @@ features.
 Why does the regressor need weights?
 =====================================
 
-Call the two residuals :math:`u` and :math:`v`, respectively. For a
-predicted uplift :math:`\tau(X)`, the **R-loss** adds up the squared
-errors :math:`(u - v \tau(X))^2`. We can write each error as
-:math:`v^2 (u/v - \tau(X))^2`. This gives us a regression target
-of **u / v** and a sample weight of **v²** for each customer.
+For features :math:`X`, let :math:`m(X)` be the predicted chance of a
+visit and :math:`e(X)` the chance of receiving the email within the pair.
+With visit indicator :math:`y` and email indicator :math:`W`, the residuals
+are :math:`u = y - m(X)` and :math:`v = W - e(X)`.
+
+For predicted uplift :math:`\tau(X)`, the **R-loss** adds up the squared
+errors :math:`(u - v \tau(X))^2`. Writing each error as
+:math:`v^2 (u/v - \tau(X))^2` gives a target of **u / v** and a sample
+weight of **v²** for each customer.
 
 Take two customers who both visited. Both have an outcome residual
 of 1 − 0.30 = 0.70.
@@ -80,83 +84,46 @@ of 1 − 0.30 = 0.70.
 
 For the same outcome residual, a smaller absolute assignment residual
 gives a larger target in magnitude and a smaller weight.
-The regressor uses all visitors and non-visitors
-in the pair. Choose a squared-error regressor whose ``fit`` accepts
-``sample_weight``, such as ``LinearRegression``.
+
+Fit one regressor per email by minimizing weighted squared error over
+all customers in the pair. For a new customer, each regressor needs
+only the customer's features to predict the effect of its email relative
+to no email.
+
+.. figure:: ../../_static/images/user_guide/r_learner_workflow.svg
+    :name: r-learner-workflow
+    :align: center
+    :alt: For each email and control pair, compute out-of-fold residuals u and v, fit a regressor to u/v with weights v² and predict uplift from new customer features.
+
+.. _how-do-i-use-a-pipeline-for-the-effect-model:
 
 How do I fit the model?
 ========================
 
-Give :doc:`RLearner </api/models/RLearner>`
-the assignment probabilities for all groups. It computes each pair's
-probabilities during fitting. The default control label is ``0``.
-Here the control label is ``"C"``, so we pass it explicitly.
+Give :doc:`RLearner </api/models/RLearner>` the assignment probabilities
+for all groups. It computes the probabilities within each pair.
+If they are unknown, a second classifier can estimate them on the
+same training folds as the visit classifier.
 
 .. code-block:: python
 
     from sklearn.linear_model import LinearRegression, LogisticRegression
     from sklift.models import RLearner
 
-    model = RLearner(
-        LogisticRegression(), LinearRegression(), control="C",
-        cv=2, random_state=42,
-    )
-    model.fit(X_train, y_train, treatment_train,
-              propensity={"A": 0.25, "B": 0.25, "C": 0.50})
-    uplift = model.predict(X_test)  # Columns follow model.treatment_labels_
+    allocation = {"A": 0.25, "B": 0.25, "C": 0.50}
+    model = RLearner(LogisticRegression(), LinearRegression(), control="C", random_state=42)
+    model.fit(X_train, y_train, treatment_train, propensity=allocation)
+    uplift = model.predict(X_test)  # A vs C, B vs C
 
-The two columns of ``uplift`` give the effects of A and B relative to C.
-With just one active treatment, ``predict`` still returns a matrix
-of shape ``(n_samples, 1)``. Use ``uplift[:, 0]`` for a vector.
+Use features measured before assignment. For a causal interpretation,
+assignment must be random given those features and every option must
+be possible. If one assignment is almost certain, we have little
+evidence about the alternative.
 
-If allocations vary by customer, pass a DataFrame with one column
-per group and one row per **training customer**, aligned with the
-features. If the probabilities are unknown, omit ``propensity`` and
-set ``propensity_estimator`` to a classifier with ``predict_proba``.
-It learns the assignment within each pair on the same training folds
-as the visit classifier.
-
-Each group needs at least ``cv`` visitors and ``cv`` non-visitors.
-For a causal interpretation, assignment must be random given the
-recorded features and each group must be possible for every customer.
-When one assignment is almost certain, the data give us little
-information about the alternative. The learner does not clip probabilities.
-
-How do I use a pipeline for the effect model?
-==============================================
-
-With scikit-learn's default settings, ``RLearner`` sends the weights
-to the last step of the effect pipeline. With metadata routing enabled
-(scikit-learn 1.4 or later), request the weights on the regressor and
-decline them on the scaler.
-
-.. code-block:: python
-
-    from sklearn import config_context
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import StandardScaler
-
-    with config_context(enable_metadata_routing=True):
-        effect = make_pipeline(
-            StandardScaler().set_fit_request(sample_weight=False),
-            LinearRegression().set_fit_request(sample_weight=True),
-        )
-        model = RLearner(LogisticRegression(), effect, control="C", random_state=42)
-        model.fit(X_train, y_train, treatment_train,
-                  propensity={"A": 0.25, "B": 0.25, "C": 0.50})
-
-With routing enabled, use a direct regressor or a pipeline ending in one.
-A meta-estimator can send weights only to its scoring step. ``RLearner``
-rejects a final estimator that routes metadata to other estimators because
-it cannot verify that the training step receives the weights.
-
-The learner computes these weights from the assignment residuals.
-For new customers, the fitted regressors need only the features.
-The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows
-how the weights change when we pool two emails into a single treatment.
-It also compares the R-, T- and DR-learners with a fixed email on a
-randomized holdout. For doubly robust :doc:`policy evaluation <../metrics/policy>`,
-it uses separate visit probabilities from the T-learner.
+The effect regressor must use the R-loss weights. The
+:doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to
+pass them through a pipeline and how they change when we pool both emails
+into a single treatment.
 
 References
 ==========

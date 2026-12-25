@@ -142,6 +142,13 @@ NOTEBOOK_SECTION_ALIASES = {
         "Train-a-first-uplift-model": ("Evaluate-a-two-model-ranking",),
         "Results": ("Reading-the-result",),
     },
+    "tutorials/uplift-model-shap-values": {
+        "SHAP-values-for-a-T-learner-(TLearner)": ("SHAP-values-for-a-T-learner-(TwoModels)",),
+        "拆解-T-learner（TLearner）的-SHAP-值": ("拆解-T-learner（TwoModels）的-SHAP-值",),
+    },
+    "tutorials/uplift-model-shap-values-ru": {
+        "SHAP-для-двух-независимых-моделей-(TLearner)": ("SHAP-для-двух-независимых-моделей-(TwoModels)",),
+    },
     "tutorials/orange-churn-data-analysis": {
         "Explore-the-Orange-Belgium-retention-campaign": ("EDA-of-the-Orange-Belgium-retention-campaign",),
         "Compare-retention-by-group": ("Measure-retention-in-the-randomized-groups",),
@@ -384,6 +391,7 @@ CHINESE_PAGES = [
     '404',
     'install',
     'quick_start',
+    'migration',
     'contributing',
     'hall_of_fame',
     'user_guide/index',
@@ -394,7 +402,6 @@ CHINESE_PAGES = [
     'user_guide/introduction/clients',
     'user_guide/datasets/index',
     'user_guide/models/index',
-    'user_guide/models/classification',
     'user_guide/models/solo_model',
     'user_guide/models/revert_label',
     'user_guide/models/transformed_outcome',

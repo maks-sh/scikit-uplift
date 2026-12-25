@@ -27,7 +27,7 @@ uplift models with a scikit-learn-style API.
 Why sklift
 ##########
 
-* :doc:`Choose an uplift model <user_guide/models/classification>`.
+* :doc:`Choose an uplift model <user_guide/models/index>`.
   One approach trains a single model with a feature that records who received
   the message. Another trains two models, one for customers who received it
   and one for those who did not. Both work with scikit-learn estimators.
@@ -55,8 +55,8 @@ You can also use :ref:`class transformation <ClassTransformation>` or
 :ref:`transformed outcomes <ClassTransformationReg>`.
 
 Upgrading to 0.8? See how to :ref:`migrate from SoloModel to SLearner
-<solo-model-migration>` or :ref:`from TwoModels to TLearner
-<two-models-migration>`.
+<migrate-to-slearner>` or :ref:`from TwoModels to TLearner
+<migrate-to-tlearner>`.
 
 **Ranking metrics**
 
@@ -147,6 +147,7 @@ If you have any questions, please contact us at team@uplift-modeling.com
    tutorials
    contributing
    changelog
+   migration
    hall_of_fame
 
 

@@ -46,6 +46,22 @@ def is_backport_tag(deployed):
     return Version(os.environ["GITHUB_REF_NAME"]) <= max(map(Version, current))
 
 
+def latest_page_moves():
+    """Only allow exact, one-hop moves within the same language on latest."""
+    inventory = Path(__file__).with_name("published_redirects.txt")
+    rules = dict(line.split() for line in inventory.read_text(encoding="utf-8").splitlines())
+    moves = {}
+    for source, target in rules.items():
+        match = re.fullmatch(r"/(en|zh-cn)/latest/(.+[.]html)", source)
+        if not match or target in rules:
+            continue
+        language, page = match.groups()
+        destination = re.fullmatch(rf"/{language}/latest/((?:[\w-]+/)*[\w.-]+[.]html)", target)
+        if destination:
+            moves[language, page] = destination[1]
+    return moves
+
+
 def check_published_paths(en, zh):
     deployed = "refs/remotes/origin/docs-release"
     if is_backport_tag(deployed):
@@ -60,6 +76,12 @@ def check_published_paths(en, zh):
     sites = {"en": en, "zh-cn": zh}
     published = set().union(*(shared_paths(tag) for tag in releases))
     missing = {(language, page) for language, page in published if not (sites[language] / page).is_file()}
+    moves = latest_page_moves()
+    for language, page in sorted(missing):
+        target = moves.get((language, page.as_posix()))
+        if target:
+            assert (sites[language] / target).is_file(), (language, page, "missing redirect target", target)
+            missing.remove((language, page))
     if not missing:
         return
 

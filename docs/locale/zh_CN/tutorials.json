@@ -93,7 +93,7 @@
     "file": "EDA_X5_dataset_ZH.ipynb",
     "section": "数据探索",
     "title": "X5 RetailHero 购买行为分析",
-    "description": "从 X5 RetailHero 的会员卡和购物明细中提取顾客特征，用 SoloModel 和 CatBoost 预测短信营销增量，在验证集上比较得分最高的 10% 顾客中两组的购买率。"
+    "description": "从 X5 RetailHero 的会员卡和购物明细中提取顾客特征，用 SLearner 和 CatBoost 预测短信营销增量，在验证集上比较得分最高的 10% 顾客中两组的购买率。"
   },
   "lazada-vouchers-data-analysis": {
     "file": "EDA_Lazada_dataset_ZH.ipynb",
