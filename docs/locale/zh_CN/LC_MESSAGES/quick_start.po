@@ -14,41 +14,53 @@ msgid "Quick Start"
 msgstr "快速上手"
 
 #: quick_start.rst:5
+msgid "This example requires scikit-uplift 0.8.0 or later."
+msgstr "本示例需要 scikit-uplift 0.8.0 或更高版本。"
+
+#: quick_start.rst:7
 msgid "Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>` or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` for a worked example."
 msgstr ":doc:`X5 RetailHero 短信营销教程 <tutorials/retailhero-uplift-models>` 从加载数据开始，演示如何训练、评估和比较五种增量模型。（另有 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`）"
 
-#: quick_start.rst:9
-msgid "Train and predict your uplift model"
+#: quick_start.rst:10
+msgid "Train an uplift model and make predictions"
 msgstr "训练增量模型并预测增量"
 
-#: quick_start.rst:11
-msgid "Use the intuitive python API to train uplift models with `sklift.models  <https://www.uplift-modeling.com/en/latest/api/models/index.html>`__."
-msgstr "使用 `sklift.models  <https://www.uplift-modeling.com/en/latest/api/models/index.html>`__ 提供的 Python API 训练增量模型。"
+#: quick_start.rst:13
+msgid "Generate two independent samples from the same experiment. Each customer has a 50% chance of receiving the message (``treatment=1``). The outcome ``y`` records whether the customer bought the product (1 for yes, 0 for no)."
+msgstr "从同一个实验中独立生成训练集和验证集。每位顾客都有 50% 的概率收到消息（``treatment=1``）。结果变量 ``y`` 表示顾客是否购买了商品，1 表示购买，0 表示未购买。"
 
-#: quick_start.rst:38
+#: quick_start.rst:35
 msgid "Evaluate your uplift model"
 msgstr "评估增量模型"
 
-#: quick_start.rst:40
-msgid "Uplift model evaluation metrics are available in `sklift.metrics  <https://www.uplift-modeling.com/en/latest/api/metrics/index.html>`__."
-msgstr "`sklift.metrics  <https://www.uplift-modeling.com/en/latest/api/metrics/index.html>`__ 提供了评估增量模型的各项指标。"
+#: quick_start.rst:38
+msgid "With one treatment and a control group, ``SLearner.predict`` returns an array of shape ``(n_samples, 1)``. Its only column gives the estimated change in purchase probability for each customer. Pass this column to the ranking metrics."
+msgstr "只有一个干预组和一个对照组时，``SLearner.predict`` 返回形状为 ``(n_samples, 1)`` 的数组。唯一的一列是模型估计的每位顾客购买概率的变化量。计算排序指标时，请取出这一列。"
 
-#: quick_start.rst:69
-msgid "Vizualize the results"
+#: quick_start.rst:58
+msgid "Visualize the results"
 msgstr "结果可视化"
 
-#: quick_start.rst:71
-msgid "Visualize performance metrics with `sklift.viz  <https://www.uplift-modeling.com/en/latest/api/viz/index.html>`__."
-msgstr "使用 `sklift.viz  <https://www.uplift-modeling.com/en/latest/api/viz/index.html>`__ 绘图，直观比较各项评估指标。"
+#: quick_start.rst:61
+msgid "Compare the S-learner with ``ClassTransformation`` on the same validation set. Class transformation works here because the outcome is binary and treatment is assigned at random with probability 0.5 for every customer."
+msgstr "在同一个验证集上比较 S-learner 和 ``ClassTransformation``。这个例子适合用标签变换法，因为结果是二元变量，且每位顾客都以 0.5 的概率随机接受干预。"
+
+#: quick_start.rst:85
+msgid "The plots below illustrate the same methods on a different sample."
+msgstr "下图用另一份样本展示了相同方法的效果。"
 
 #: quick_start.rst
-msgid "Example of some models qini curves, perfect qini curve and random qini curve"
-msgstr "多个模型的 Qini 曲线，以及理想排序和随机排序对应的 Qini 曲线"
+msgid "Qini curves for two models, a perfect ranking and a random ranking"
+msgstr "两个模型的 Qini 曲线，以及理想排序和随机排序对应的 Qini 曲线"
 
 #: quick_start.rst
-msgid "Example of some uplift curves, perfect uplift curve and random uplift curve"
-msgstr "多个模型的增量曲线，以及理想排序和随机排序对应的增量曲线"
+msgid "Uplift curves for two models, a perfect ranking and a random ranking"
+msgstr "两个模型的增量曲线，以及理想排序和随机排序对应的增量曲线"
 
 #: quick_start.rst
 msgid "Uplift by percentile visualization"
 msgstr "按预测分数的百分位数分组后，各组的增量对比"
+
+#: quick_start.rst:118
+msgid "See the API for :doc:`sklift.models <api/models/index>`, :doc:`sklift.metrics <api/metrics/index>` and :doc:`sklift.viz <api/viz/index>`."
+msgstr "另请参阅 :doc:`sklift.models <api/models/index>`、:doc:`sklift.metrics <api/metrics/index>` 和 :doc:`sklift.viz <api/viz/index>` 的 API 文档。"

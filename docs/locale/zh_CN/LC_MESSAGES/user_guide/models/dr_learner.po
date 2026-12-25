@@ -110,8 +110,8 @@ msgid "If preprocessing uses outcomes, for example to select features, put that 
 msgstr "如果预处理需要用到访问结果，例如根据访问结果筛选特征，就把这一步放进访问概率模型的训练流程中，在每一轮只用训练折的数据重新拟合。"
 
 #: user_guide/models/dr_learner.rst:98
-msgid "Use the experiment's assignment probabilities when known. Otherwise, a classifier estimates them inside the same training folds. Each action must be possible for each customer. Very small probabilities can produce large corrections. The learner does not clip them."
-msgstr "如果知道实验的分配概率，就直接使用。否则，用相同的训练折拟合一个分类器来估计分配概率。每位顾客都必须有机会被分到任一组。很小的概率可能带来很大的修正值，模型不会自动截断这些概率。"
+msgid "Pass known assignment probabilities to ``fit`` as ``propensity``. If they are unknown, set ``propensity_estimator`` to a classifier with ``predict_proba`` when creating ``DRLearner``. It estimates the probabilities within each training fold. Each action must be possible for each customer. Very small probabilities can produce large corrections. The learner does not clip them."
+msgstr "如果知道实验的分配概率，请在调用 ``fit`` 时通过 ``propensity`` 传入。否则，创建 ``DRLearner`` 时将 ``propensity_estimator`` 设为支持 ``predict_proba`` 的分类器，在每个训练折内估计分配概率。每位顾客都必须有机会被分到任一组。很小的概率可能带来很大的修正值，模型不会自动截断这些概率。"
 
 #: user_guide/models/dr_learner.rst:104
 msgid "Why doubly robust?"

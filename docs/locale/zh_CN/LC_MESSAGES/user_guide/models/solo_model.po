@@ -82,8 +82,8 @@ msgid ":doc:`SLearner </api/models/SLearner>` uses ``control=0`` by default. For
 msgstr ":doc:`SLearner </api/models/SLearner>` 默认使用 ``control=0``。如果对照组使用其他标签，请显式指定，例如 ``control=\"No E-Mail\"``。默认的 ``method=\"dummy\"`` 为每种干预添加一个标记。"
 
 #: user_guide/models/solo_model.rst
-msgid "With a classifier, ``predict_outcomes(X)`` returns the control probability first, followed by the treatment probabilities in ``treatment_labels_`` order. ``predict(X)`` returns one uplift column per active treatment in that same order. With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get a one-dimensional array like the one returned by ``SoloModel.predict(X)``."
-msgstr "使用分类器时，``predict_outcomes(X)`` 的第一列是对照组的响应概率，后面各列按 ``treatment_labels_`` 的顺序给出各干预组的响应概率。``predict(X)`` 按同一顺序返回每种干预的增量，每种干预占一列。如果只有一种干预和一个对照组，可用 ``model.predict(X)[:, 0]`` 取得与 ``SoloModel.predict(X)`` 返回值形状相同的一维数组。"
+msgid "In the diagram, ``predict_proba`` refers to the classifier's probability of class 1. ``predict_outcomes(X)`` returns that probability under control first, then under each treatment in ``treatment_labels_`` order. ``predict(X)`` returns one uplift column per active treatment in that same order. With one treatment and a control group, use ``model.predict(X)[:, 0]`` to get a one-dimensional array like the one returned by ``SoloModel.predict(X)``."
+msgstr "图中的 ``predict_proba`` 指分类器预测的类别 1 的概率。``predict_outcomes(X)`` 的第一列是对照组的响应概率，后面各列按 ``treatment_labels_`` 的顺序给出各干预组的响应概率。``predict(X)`` 按同一顺序返回每种干预的增量，每种干预占一列。如果只有一种干预和一个对照组，可用 ``model.predict(X)[:, 0]`` 取得与 ``SoloModel.predict(X)`` 返回值形状相同的一维数组。"
 
 #: user_guide/models/solo_model.rst
 msgid "With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment. Store the assignments in a pandas Series with the same index as the outcomes and use ``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`."
@@ -184,3 +184,11 @@ msgstr "对于消费金额等连续结果，使用原始金额拟合 ``SLearner(
 #: user_guide/models/solo_model.rst
 msgid "For CatBoost with ``dummy``, convert an object array to a DataFrame with the same column names and order at training and prediction time. Pass fixed options to ``fit``, for example ``estimator_fit_params={\"cat_features\": [\"region\"]}``. For interactions, encode categorical features as numbers first."
 msgstr "使用 CatBoost 和 ``dummy`` 时，请将对象数组转换为 DataFrame，训练和预测时保持列名和列顺序一致。将固定选项传给 ``fit``，例如 ``estimator_fit_params={\"cat_features\": [\"region\"]}``。使用交互项时，请先将分类特征编码为数值。"
+
+#: user_guide/models/solo_model.rst
+msgid "Pass a dense NumPy array or a pandas DataFrame as ``X``. With ``method=\"dummy\"``, you can pass a DataFrame with categorical columns and put a sparse encoder inside the base estimator's pipeline, as in the :ref:`TLearner migration example <two-models-migration>`. With ``method=\"treatment_interaction\"``, encode categories before passing ``X`` to ``SLearner``. It needs dense, finite numeric features to compute interactions before it calls the base estimator."
+msgstr "``X`` 应为稠密 NumPy 数组或 pandas DataFrame。使用 ``method=\"dummy\"`` 时，可以传入含有分类特征的 DataFrame，并将输出稀疏矩阵的编码器放在基估计器的流水线中，参见 :ref:`TLearner 迁移示例 <two-models-migration>`。使用 ``method=\"treatment_interaction\"`` 时，请先对分类特征进行编码，再将 ``X`` 传给 ``SLearner``。它在调用基估计器之前就要计算交互项，因此输入必须是稠密的数值型特征，且所有值都必须有限。"
+
+#: user_guide/models/solo_model.rst
+msgid "With metadata routing enabled, passing weights through a ``Pipeline`` inside the learner requires scikit-learn 1.4 or later."
+msgstr "启用元数据路由时，通过学习器内部的 ``Pipeline`` 路由权重需要 scikit-learn 1.4 或更高版本。"

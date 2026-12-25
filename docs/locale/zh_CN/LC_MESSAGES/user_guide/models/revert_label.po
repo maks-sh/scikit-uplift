@@ -18,12 +18,12 @@ msgid "See how class transformation flips binary outcomes in the control group a
 msgstr "在按 1∶1 随机分组的实验中，了解如何翻转对照组的二元标签，并将分类器的输出转换为增量估计值。"
 
 #: user_guide/models/revert_label.rst:13
-msgid "This approach is only suitable for classification problem"
-msgstr "该方法仅适用于分类问题。"
+msgid "Encode both the outcome and the treatment flag as 0 or 1."
+msgstr "结果变量和干预标记都要用 0 和 1 编码。"
 
 #: user_guide/models/revert_label.rst:15
-msgid "Simple yet powerful and mathematically proven uplift modeling method, presented in 2012. The main idea is to predict a slightly changed target :math:`Z_i`:"
-msgstr "标签变换法于 2012 年提出，简单有效，有严格的数学依据。核心思路是对原始标签稍作变换，再预测新标签 :math:`Z_i`。"
+msgid "Class transformation trains a classifier to predict a new binary target :math:`Z_i`."
+msgstr "标签变换法训练一个分类器来预测新的二元标签 :math:`Z_i`。"
 
 #: user_guide/models/revert_label.rst:18
 msgid "Z_i = Y_i \\cdot W_i + (1 - Y_i) \\cdot (1 - W_i),\n\n"
@@ -42,8 +42,8 @@ msgid ":math:`W_i` - treatment flag assigned to the :math:`i` customer."
 msgstr ":math:`W_i` 是第 :math:`i` 位顾客的干预标记。"
 
 #: user_guide/models/revert_label.rst:27
-msgid "In other words, the new target equals 1 if a response in the treatment group is as good as a response in the control group and equals 0 otherwise:"
-msgstr "也就是说，干预组中有响应的顾客和对照组中无响应的顾客，新标签都为 1。其余顾客的新标签为 0。"
+msgid "Keep the observed outcome for treated customers and flip it for controls. The new target is 1 when a treated customer responds or a control customer does not."
+msgstr "干预组保留原始标签，对照组将 0 和 1 互换。干预组中有响应的顾客和对照组中无响应的顾客，新标签都为 1。"
 
 #: user_guide/models/revert_label.rst:29
 msgid "Z_i = \\begin{cases}\n    1, & \\mbox{if } W_i = 1 \\mbox{ and } Y_i = 1 \\\\\n    1, & \\mbox{if } W_i = 0 \\mbox{ and } Y_i = 0 \\\\\n    0, & \\mbox{otherwise}\n   \\end{cases}\n\n"
@@ -66,8 +66,8 @@ msgid "P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) \\cdot P(W = 1) + \\\\\n+ P^C(Y=0|X
 msgstr "P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) \\cdot P(W = 1) + \\\\\n+ P^C(Y=0|X = x) \\cdot P(W = 0)\n\n"
 
 #: user_guide/models/revert_label.rst:53
-msgid "Also, we assume that :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`, which means that during the experiment the control and the treatment groups were divided in equal proportions. Then we get the following:"
-msgstr "再假设 :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`，即实验按相同比例将顾客分入干预组和对照组。由此可得"
+msgid "Suppose each customer has an equal chance of assignment to either group, so :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`. Substituting gives"
+msgstr "再假设每位顾客分到两组的概率相同，即 :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`。代入后得到"
 
 #: user_guide/models/revert_label.rst:56
 msgid "P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) \\cdot \\frac{1}{2} + P^C(Y=0|X = x) \\cdot \\frac{1}{2} \\Rightarrow \\\\\n\n2 \\cdot P(Z=1|X = x) = \\\\\n= P^T(Y=1|X = x) + P^C(Y=0|X = x) = \\\\\n= P^T(Y=1|X = x) + 1 - P^C(Y=1|X = x) \\Rightarrow \\\\\n\\Rightarrow P^T(Y=1|X = x) - P^C(Y=1|X = x) = \\\\\n = uplift = 2 \\cdot P(Z=1|X = x) - 1"
@@ -78,16 +78,16 @@ msgid "Mem about class transformation approach for uplift modeling"
 msgstr "用表情包解释增量建模中的标签变换法"
 
 #: user_guide/models/revert_label.rst:70
-msgid "Thus, by doubling the estimate of the new target :math:`Z` and subtracting one we will get an estimation of the uplift:"
-msgstr "因此，将新标签 :math:`Z` 取 1 的估计概率乘以 2，再减去 1，就能得到增量估计值。"
+msgid "To estimate uplift for customers with features :math:`x`, double the predicted probability of :math:`Z=1` and subtract one."
+msgstr "要估计特征为 :math:`x` 的顾客的增量，将 :math:`Z=1` 的预测概率乘以 2，再减去 1。"
 
 #: user_guide/models/revert_label.rst:72
-msgid "uplift = 2 \\cdot P(Z=1) - 1\n\n"
-msgstr "uplift = 2 \\cdot P(Z=1) - 1\n\n"
+msgid "\\mathrm{uplift}(x) = 2 \\cdot P(Z=1 \\mid X=x) - 1\n\n"
+msgstr "\\mathrm{uplift}(x) = 2 \\cdot P(Z=1 \\mid X=x) - 1\n\n"
 
 #: user_guide/models/revert_label.rst:76
-msgid "This approach is based on the assumption: :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`. That is the reason that it has to be used only in cases where the number of treated customers (communication) is equal to the number of control customers (no communication)."
-msgstr "这种方法的前提是 :math:`P(W = 1) = P(W = 0) = \\frac{1}{2}`。因此，只应在干预组（收到消息）和对照组（未收到消息）按 1∶1 分组的实验中使用。"
+msgid "This formula assumes random assignment with :math:`P(W=1 \\mid X=x)=0.5` for every customer. The observed group sizes can differ. With unequal assignment probabilities, the score can even change the ranking."
+msgstr "这个公式假设随机分组，且对每位顾客都有 :math:`P(W=1 \\mid X=x)=0.5`。两组的实际人数可以不同。如果分到两组的概率不同，得分排序甚至可能与实际增量排序不同。"
 
 #: user_guide/models/revert_label.rst:80
 msgid "In sklift this approach corresponds to the :class:`.ClassTransformation` class."

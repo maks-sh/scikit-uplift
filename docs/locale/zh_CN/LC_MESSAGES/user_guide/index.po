@@ -30,8 +30,8 @@ msgid "Cover of User Guide for uplift modeling and causal inference"
 msgstr "《增量建模与因果推断用户指南》封面"
 
 #: user_guide/index.rst:15
-msgid "Uplift modeling estimates the effect of communication action on some customer outcomes and gives an opportunity to efficiently target customers which are most likely to respond to a marketing campaign. It is relatively easy to implement, but surprisingly poorly covered in the machine learning courses and literature. This guide is going to shed some light on the essentials of causal inference estimating and uplift modeling."
-msgstr "给顾客发消息，会怎样影响他们的行为？增量建模可以估计这种影响，帮助你找出最有可能因营销活动而改变行为的顾客。增量建模并不难实现，但机器学习课程和文献很少详细介绍它。本指南将介绍因果效应估计和增量建模的基本原理。"
+msgid "Some customers would buy even without a message. Uplift modeling estimates how much the message changes the chance of a purchase. This helps you choose the customers whose purchase probability is likely to increase the most."
+msgstr "有些顾客即使没收到消息也可能购买。增量建模估计的是发消息会让购买概率改变多少，从而帮助你找出购买概率可能提高最多的顾客。"
 
 #: user_guide/index.rst:29
 msgid "Credits"

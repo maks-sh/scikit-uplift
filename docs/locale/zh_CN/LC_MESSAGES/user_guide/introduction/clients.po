@@ -18,40 +18,36 @@ msgid "Compare four customer types in uplift modeling. See how persuadables, sur
 msgstr "比较增量建模中的四类顾客，了解可说服型、必买型、不购买型和勿扰型顾客在收到消息与没收到消息时各有什么反应。"
 
 #: user_guide/introduction/clients.rst:10
-msgid "We can determine 4 types of customers based on a response to treatment:"
-msgstr "根据顾客在有干预和无干预两种情况下的反应，可以将顾客分为四类。"
+msgid "Consider whether a customer would buy a product with and without a particular message. The two possible outcomes define four customer types."
+msgstr "考虑顾客在收到和没有收到某条消息时是否会购买商品。两种情况下的结果组合起来，可以将顾客分为四类。"
 
 #: user_guide/introduction/clients.rst
 msgid "Classification of customers based on their response to a treatment"
 msgstr "按干预对购买行为的影响将顾客分为四类。左上为勿扰型，右上为不购买型，左下为必买型，右下为可说服型。"
 
 #: user_guide/introduction/clients.rst:18
-msgid ":guilabel:`Do-Not-Disturbs` *(a.k.a. Sleeping-dogs)* have a strong negative response to marketing communication. They are going to purchase if *NOT* treated and will *NOT* purchase *IF* treated. It is not only a wasted marketing budget but also a negative impact. For instance, customers targeted could result in rejecting current products or services. In terms of math: :math:`W_i = 1, Y_i = 0` or :math:`W_i = 0, Y_i = 1`."
-msgstr ":guilabel:`勿扰型（Do-Not-Disturbs）` *（也称 Sleeping Dogs）* 顾客对营销消息非常反感。 *不发消息* 时他们会购买， *一旦* 收到消息，反而 *不会购买*。向这类顾客营销既浪费预算，还可能让他们放弃正在使用的产品或服务。根据是否干预，可能观测到 :math:`W_i = 1, Y_i = 0` 或 :math:`W_i = 0, Y_i = 1`。"
+msgid ":guilabel:`Do-Not-Disturbs` (also called *Sleeping Dogs*) would buy only without a message."
+msgstr ":guilabel:`勿扰型（Do-Not-Disturbs，也称 Sleeping Dogs）` 顾客只有在没收到消息时才会购买。"
 
 #: user_guide/introduction/clients.rst:19
-msgid ":guilabel:`Lost Causes` will *NOT* purchase the product *NO MATTER* they are contacted or not. The marketing budget in this case is also wasted because it has no effect. In terms of math: :math:`W_i = 1, Y_i = 0` or :math:`W_i = 0, Y_i = 0`."
-msgstr ":guilabel:`不购买型（Lost Causes）` 顾客 *无论是否收到消息*，都 *不会购买* 该产品。发消息没有效果，只会浪费营销预算。根据是否干预，可能观测到 :math:`W_i = 1, Y_i = 0` 或 :math:`W_i = 0, Y_i = 0`。"
+msgid ":guilabel:`Lost Causes` would buy in neither case."
+msgstr ":guilabel:`不购买型（Lost Causes）` 顾客无论是否收到消息，都不会购买这件商品。"
 
 #: user_guide/introduction/clients.rst:20
-msgid ":guilabel:`Sure Things` will purchase *ANYWAY* no matter they are contacted or not. There is no motivation to spend the budget because it also has no effect. In terms of math: :math:`W_i = 1, Y_i = 1` or :math:`W_i = 0, Y_i = 1`."
-msgstr ":guilabel:`必买型（Sure Things）` 顾客无论是否收到消息， *都会购买*。既然发消息不改变结果，就没必要为此花费预算。根据是否干预，可能观测到 :math:`W_i = 1, Y_i = 1` 或 :math:`W_i = 0, Y_i = 1`。"
+msgid ":guilabel:`Sure Things` would buy with or without the message."
+msgstr ":guilabel:`必买型（Sure Things）` 顾客无论是否收到消息，都会购买。"
 
 #: user_guide/introduction/clients.rst:21
-msgid ":guilabel:`Persuadables` will always respond *POSITIVE* to marketing communication. They are going to purchase *ONLY* if contacted (or sometimes they purchase *MORE* or *EARLIER* only if contacted). This customer's type should be the only target for the marketing campaign. In terms of math: :math:`W_i = 0, Y_i = 0` or :math:`W_i = 1, Y_i = 1`."
-msgstr ":guilabel:`可说服型（Persuadables）` 顾客会对营销消息作出 *正向响应*。他们 *只有收到消息才会购买*，有时也表现为收到消息后买得 *更多* 或 *更早*。营销活动应当只面向这类顾客。以是否购买为例，根据是否干预，可能观测到 :math:`W_i = 0, Y_i = 0` 或 :math:`W_i = 1, Y_i = 1`。"
+msgid ":guilabel:`Persuadables` would buy only if they received the message."
+msgstr ":guilabel:`可说服型（Persuadables）` 顾客只有收到消息才会购买。"
 
 #: user_guide/introduction/clients.rst:23
-msgid "Because we can't communicate and not communicate with the customer at the same time, we will never be able to observe exactly which type a particular customer belongs to."
-msgstr "我们无法同时给同一位顾客发消息又不发消息，因此无法直接观测到某位顾客究竟属于哪一类。"
-
-#: user_guide/introduction/clients.rst:25
-msgid "Depends on the product characteristics and the customer base structure some types may be absent. In addition, a customer response depends heavily on various characteristics of the campaign, such as a communication channel or a type and a size of the marketing offer. To maximize profit, these parameters should be selected."
-msgstr "产品特点和顾客群体的构成不同，有些类型的顾客可能根本不存在。顾客的反应还很大程度上取决于营销活动的具体安排，例如通过什么渠道联系、提供哪种优惠、优惠力度有多大。要使利润最大化，就需要选择合适的渠道和优惠方案。"
+msgid "We observe only one of the two :doc:`potential outcomes <cate>` for each customer. A customer who bought after receiving the message could be a Sure Thing or a Persuadable."
+msgstr "对每位顾客，我们只能观测到两种 :doc:`潜在结果 <cate>` 中的一种。收到消息后购买的顾客可能是必买型，也可能是可说服型。"
 
 #: user_guide/introduction/clients.rst:27
-msgid "Thus, when predicting uplift score and selecting a segment by the highest score, we are trying to find the only one type: **persuadables**."
-msgstr "因此，在预测增量并选出得分最高的一批顾客时，我们希望找到的只有一类人，即 **可说服型顾客**。"
+msgid "Uplift estimates the net effect for customers with similar characteristics. For example, suppose a message persuades 8 out of 100 customers to buy and discourages 2 others. The purchase rate increases by 6 percentage points. This increase alone cannot tell us how many customers belong to each type."
+msgstr "增量估计的是消息对特征相似的顾客的净影响。例如，假设在 100 位顾客中，消息让原本不会购买的 8 人改为购买，也让原本会购买的 2 人放弃购买。购买率提高了 6 个百分点。仅凭这一增幅，无法判断每类顾客各有多少人。"
 
 #: user_guide/introduction/clients.rst:30
 msgid "References"

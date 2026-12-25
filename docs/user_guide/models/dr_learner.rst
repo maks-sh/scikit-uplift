@@ -101,10 +101,11 @@ If preprocessing uses outcomes, for example to select features, put
 that step inside the visit model's pipeline so it is fitted anew within
 each training fold.
 
-Use the experiment's assignment probabilities when known. Otherwise,
-a classifier estimates them inside the same training folds. Each action
-must be possible for each customer. Very small probabilities can produce
-large corrections. The learner does not clip them.
+Pass known assignment probabilities to ``fit`` as ``propensity``.
+If they are unknown, set ``propensity_estimator`` to a classifier with
+``predict_proba`` when creating ``DRLearner``. It estimates the probabilities
+within each training fold. Each action must be possible for each customer.
+Very small probabilities can produce large corrections. The learner does not clip them.
 
 Why doubly robust?
 ==================

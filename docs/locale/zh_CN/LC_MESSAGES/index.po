@@ -58,24 +58,40 @@ msgid "You can also :doc:`build a scikit-learn pipeline <tutorials/scikit-learn-
 msgstr "你还可以 :doc:`构建 scikit-learn 流水线 <tutorials/scikit-learn-uplift-pipeline>`，或 :doc:`通过交叉验证比较增量模型 <tutorials/uplift-model-cross-validation>`。"
 
 #: index.rst:46
-msgid "**The package currently supports the following methods:**"
-msgstr "**目前支持的建模方法**"
+msgid "**Uplift models**"
+msgstr "**增量模型**"
 
 #: index.rst:48
-msgid ":ref:`Solo Model <SoloModel>` (aka S-learner or Treatment Dummy, Treatment interaction) approach"
-msgstr ":ref:`单模型法 <SoloModel>` （S-learner）。用指示变量表示是否接受干预，也可以加入该变量与其他特征的交互项。"
+msgid ":doc:`SLearner <user_guide/models/solo_model>` uses treatment as a feature in a single model."
+msgstr ":doc:`SLearner <user_guide/models/solo_model>` 用一个模型，把干预作为特征。"
 
 #: index.rst:49
-msgid ":ref:`Class Transformation <ClassTransformation>` (aka Class Variable Transformation or Revert Label) approach"
-msgstr ":ref:`标签变换法 <ClassTransformation>`，也称类别变量变换法或标签翻转法。"
+msgid ":doc:`TLearner <user_guide/models/two_models>` fits a model for each treatment and one for the control group."
+msgstr ":doc:`TLearner <user_guide/models/two_models>` 为每个干预组和对照组分别训练一个模型。"
 
 #: index.rst:50
-msgid ":ref:`Two models <TwoModels>`: a T-learner with two independent estimators (the vanilla method), or two dependent models using Dependent Data Representation."
-msgstr ":ref:`双模型法 <TwoModels>`。可以训练两个相互独立的估计器（基本的 T-learner），也可以采用依赖数据表示（Dependent Data Representation，DDR），将一个模型的预测结果作为另一个模型的输入特征。"
+msgid ":doc:`XLearner <user_guide/models/x_learner>` estimates missing outcomes to learn treatment effects."
+msgstr ":doc:`XLearner <user_guide/models/x_learner>` 先估计未观测到的潜在结果，再学习干预效应。"
+
+#: index.rst:51
+msgid ":doc:`RLearner <user_guide/models/r_learner>` learns from residuals of the outcome and treatment models."
+msgstr ":doc:`RLearner <user_guide/models/r_learner>` 从结果模型和干预分配模型的残差中学习干预效应。"
 
 #: index.rst:52
-msgid "**And the following metrics:**"
-msgstr "**目前支持的评估指标**"
+msgid ":doc:`DRLearner <user_guide/models/dr_learner>` combines outcome predictions with treatment probabilities."
+msgstr ":doc:`DRLearner <user_guide/models/dr_learner>` 结合预测的结果和干预分配概率来估计干预效应。"
+
+#: index.rst:54
+msgid "You can also use :ref:`class transformation <ClassTransformation>` or :ref:`transformed outcomes <ClassTransformationReg>`."
+msgstr "也可以使用 :ref:`标签变换法 <ClassTransformation>` 或 :ref:`结果变换法 <ClassTransformationReg>`。"
+
+#: index.rst:57
+msgid "Upgrading to 0.8? See how to :ref:`migrate from SoloModel to SLearner <solo-model-migration>` or :ref:`from TwoModels to TLearner <two-models-migration>`."
+msgstr "升级到 0.8 时，请参阅 :ref:`从 SoloModel 迁移到 SLearner <solo-model-migration>` 或 :ref:`从 TwoModels 迁移到 TLearner <two-models-migration>`。"
+
+#: index.rst:61
+msgid "**Ranking metrics**"
+msgstr "**排序指标**"
 
 #: index.rst:54
 msgid ":ref:`Uplift@k <uplift-at-k>`"
