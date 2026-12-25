@@ -179,11 +179,13 @@ def check_links(html, filename, sites):
             assert url.hostname != urlsplit(sites["zh-cn"][0]).hostname, (filename, href)
 
 
-def check_feedback(sites):
+def check_templates(sites):
     for locale, (_, folder) in sites.items():
         for path in folder.rglob("*.html"):
             filename = path.relative_to(folder).as_posix()
             html = read_html(path)
+            noindex = html.select('head meta[name="robots"][content*="noindex"]')
+            assert bool(noindex) == (filename == "404.html"), (locale, filename)
             cards = html.select(".translation-feedback")
             if locale == "zh-cn":
                 card, = cards
@@ -208,6 +210,17 @@ def check_pages(en, zh, templates, complete=False):
     index = json.loads(data.removeprefix("Search.setIndex(").removesuffix(")"))
     assert set(index["docnames"]) == pages, index["docnames"]
     assert {"增量建模", "数据集", "贡献指南", "项目荣誉榜"} <= index["titleterms"].keys()
+    for term, chapter in {
+        "干预策略": "policies/index",
+        "增量评估": "metrics/index",
+        "增量评估指标": "metrics/index",
+        "营销预算": "metrics/budget",
+        "多种干预": "models/dr_learner",
+    }.items():
+        hits = index["titleterms"].get(term, [])
+        assert index["docnames"].index("user_guide/" + chapter) in (
+            [hits] if isinstance(hits, int) else hits
+        ), (term, chapter)
 
     canonical = read_html(zh / "index.html").select_one('link[rel="canonical"]')
     base = urljoin(canonical["href"], "./") if canonical else "https://www.uplift-modeling.com/zh-cn/latest/"
@@ -225,7 +238,7 @@ def check_pages(en, zh, templates, complete=False):
         expected = {HILLSTROM_NOTEBOOKS[lesson] + ".ipynb"} | check_hillstrom_links(page, lesson)
         check_downloads(en, page, read_html(page).select('[role="main"] a[download]'), expected)
     sites = {"zh-cn": (base, zh), "en": ("https://www.uplift-modeling.com/en/latest/", en)}
-    check_feedback(sites)
+    check_templates(sites)
     for filename in sorted(files):
         html = read_html(zh / filename)
         check_carousels(html, filename)
