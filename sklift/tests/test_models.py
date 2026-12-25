@@ -183,6 +183,32 @@ def test_input_data(X, y, treatment):
         model.fit(X, y, treatment)
 
 
+@pytest.mark.parametrize("method", ["vanilla", "ddr_control", "ddr_treatment"])
+def test_two_models_warns_only_on_first_fit(method):
+    X = np.array([[0.], [1.], [0.], [1.]])
+    y = np.array([0, 1, 1, 0])
+    treatment = np.array([0, 0, 1, 1])
+    treated, ctrl = LogisticRegression(), LogisticRegression()
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        model = TwoModels(treated, ctrl, method)
+        with pytest.warns(FutureWarning, match=r"TwoModels.*0\.8\.0.*1\.0\.0.*TLearner") as caught:
+            assert model.fit(X, y, treatment) is model
+        assert len(caught) == 1
+        assert caught[0].filename == __file__
+        assert model.estimator_trmnt is treated and model.estimator_ctrl is ctrl
+        assert hasattr(treated, "coef_") and hasattr(ctrl, "coef_")
+        uplift = model.predict(X)
+        assert uplift.shape == (len(X),)
+        np.testing.assert_allclose(uplift, model.trmnt_preds_ - model.ctrl_preds_)
+        model.fit(X, y, treatment)
+        np.testing.assert_allclose(model.predict(X), uplift)
+        fresh = clone(model)
+        with pytest.warns(FutureWarning, match="TwoModels"):
+            fresh.fit(X, y, treatment)
+
+
 @pytest.mark.parametrize("propensity", ['constant', 'estimated'])
 @pytest.mark.parametrize("array_type", ['list', 'tuple', 'array', 'series'])
 def test_classtransformation_reg_array_like(propensity, array_type):

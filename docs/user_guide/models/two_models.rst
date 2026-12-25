@@ -12,7 +12,8 @@ Two models approaches
 
 .. _in the scikit-learn documentation: https://scikit-learn.org/stable/modules/calibration.html
 
-The two models approach can be found in almost every uplift modeling research. It is often used as a baseline model.
+A T-learner fits a model for each group. If you use :class:`.TwoModels`,
+see :ref:`how to migrate to TLearner <two-models-migration>`.
 
 Two independent models
 ==========================
@@ -141,8 +142,6 @@ for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`.
 For spending, fit a regressor such as ``TLearner(Ridge(), control="C")``. Each column of
 ``predict`` then estimates the change in spending relative to C. To choose a different model
 for each group, pass a dictionary with exactly the observed labels as keys, including control.
-To replace ``TwoModels(offer, ctrl, method=method)`` for labels 0 and 1, use
-``TLearner({0: ctrl, 1: offer}, method=method)`` with the same method.
 
 Use classifiers for all groups or regressors for all groups. With a shared estimator,
 tune parameters such as ``estimator__max_depth``. With a dictionary, search over complete
@@ -167,11 +166,59 @@ With metadata routing enabled, call
 to cross-validation or parameter search. This lets the outer router pass both the
 assignments and the weights to the learner.
 
-For classification, encode the outcome as 0 and 1. When migrating from ``TwoModels``,
-map the class in the second probability column to 1 and update any ``class_weight``
-keys accordingly. Align pandas indices before fitting. With metadata routing enabled,
-run a weighted parameter search around the learner. A search inside an arm could send
-weights only to a transformer and is rejected.
+With metadata routing enabled, run a weighted parameter search around the learner.
+A search inside an arm could send weights only to a transformer and is rejected.
+
+.. _two-models-migration:
+
+Migrating from TwoModels
+========================
+
+.. deprecated:: 0.8.0
+    TwoModels will be removed in 1.0.0. Use TLearner for new models.
+
+Replace ``TwoModels(treated, ctrl, method=method)`` with
+``TLearner({0: ctrl, 1: treated}, method=method)``. Both default to ``"vanilla"``.
+Keep ``"ddr_control"`` or ``"ddr_treatment"`` for one treatment and one control group.
+With multiple active treatments, DDR raises a ``ValueError``. Use ``method="vanilla"``.
+
+For classification, both groups need outcomes 0 and 1 with positive weight.
+Check that ``classes_[1]`` denotes the same outcome in both fitted classifiers.
+Map that class to 1 and the other to 0. Apply the same mapping to any
+``class_weight`` keys.
+For regression, keep the original numeric outcomes.
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import TLearner
+
+    X = pd.DataFrame({"visits": [0, 0, 1, 1, 2, 2]})
+    treatment = [0, 1, 0, 1, 0, 1]
+    labels = {-1: 0, 1: 1}
+    y = pd.Series([-1, -1, -1, 1, 1, 1]).map(labels)
+    old_weights = {-1: 2, 1: 1}
+    weights = {labels[k]: v for k, v in old_weights.items()}
+    ctrl = LogisticRegression(class_weight=weights)
+    treated = LogisticRegression(C=2, class_weight=weights)
+    model = TLearner({0: ctrl, 1: treated}, method="ddr_treatment")
+    model.fit(X, y, treatment, sample_weight=[1, 1, 2, 2, 1, 1])
+
+    X_test = pd.DataFrame({"visits": [1, 3]})
+    uplift = model.predict(X_test)[:, 0]
+    control, offer = model.predict_outcomes(X_test).T
+
+Move fixed options from ``estimator_ctrl_fit_params`` and ``estimator_trmnt_fit_params``
+to ``fit_params_by_arm={0: ctrl_options, 1: treated_options}``. Remove row weights from
+both dictionaries and pass one full ``sample_weight`` vector in training row order.
+Align pandas indices before fitting. With custom labels, set ``control`` explicitly
+and use the group labels as keys in ``estimator``, ``fit_params_by_arm`` and ``estimators_``.
+
+Selecting ``[:, 0]`` gives the old one-dimensional uplift, ``offer - control``.
+The two outcome columns replace ``ctrl_preds_`` and ``trmnt_preds_``, in that order.
+``TLearner`` fits clones. In this example, ``model.estimators_[0]`` and
+``model.estimators_[1]`` hold the fitted control and treatment models.
 
 References
 ==========
