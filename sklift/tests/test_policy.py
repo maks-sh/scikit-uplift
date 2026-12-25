@@ -195,6 +195,13 @@ def test_policy_compares_object_ids_without_rounding(kind, n, rounded):
     assert evaluate_policy(y, treatment, [1, 1], **kwargs).gain == 1
 
 
+def test_matching_tuple_ids_with_a_missing_value():
+    ids = pd.Index([(1, np.float32(np.nan)), (2, "b")], tupleize_cols=False)
+    y = pd.Series([0, 1], index=ids)
+    treatment = pd.Series([0, 1], index=ids.copy())
+    assert evaluate_policy(y, treatment, [1, 1], control=0, propensity={0: .5, 1: .5}).gain == 1
+
+
 def test_aligned_multiindex_with_missing_level_values(holdout):
     def index(first, missing=None):
         return pd.MultiIndex.from_arrays([[first, missing, 3, 4, 5, 6], list("abcdef")])
@@ -204,10 +211,16 @@ def test_aligned_multiindex_with_missing_level_values(holdout):
     holdout["treatment"] = pd.Series(holdout["treatment"], index=index(2**53 + 1))
     assert evaluate_policy(**holdout).gain == pytest.approx(1 / 3)
 
-    for wrong in (index(2**53 + 1, 2), index(float(2**53))):
+    flat = list(holdout["y_true"].index)
+    flat[0] = (float(2**53), "a")
+    for wrong in (index(2**53 + 1, 2), index(float(2**53)), pd.Index(flat, tupleize_cols=False)):
         holdout["treatment"].index = wrong
         with pytest.raises(ValueError, match="indices"):
             evaluate_policy(**holdout)
+
+    holdout["y_true"].index = index(2**53)
+    holdout["treatment"].index = holdout["y_true"].index.to_flat_index()
+    assert evaluate_policy(**holdout).gain == pytest.approx(1 / 3)
 
 
 def test_missing_outcomes_and_ambiguous_columns(holdout):

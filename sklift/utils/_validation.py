@@ -9,6 +9,9 @@ def _exact_index(index):
     def normalize(value):
         if isinstance(value, tuple):
             return tuple(map(normalize, value))
+        # Tuple equality needs the same NaN object on both sides.
+        if isinstance(value, (float, np.floating)) and pd.isna(value):
+            return np.nan
         # longdouble.item() can still return a NumPy scalar.
         if isinstance(value, np.longdouble) and value.is_integer():
             return int(value)
@@ -16,6 +19,11 @@ def _exact_index(index):
             return _python_scalar(value)
         return value
 
+    if isinstance(index, pd.MultiIndex):
+        # When comparing to a flat index of tuples, prevent missing codes
+        # from promoting integer levels to floats during iteration.
+        index = index.set_levels([level.astype(object) if level.dtype.kind in 'iu' else level
+                                  for level in index.levels])
     # An object index can still contain NumPy scalars. Keep it object after
     # conversion so pandas cannot infer a common float dtype for mixed IDs.
     return pd.Index([normalize(v) for v in index], dtype=object, tupleize_cols=False)

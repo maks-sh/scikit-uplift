@@ -18,8 +18,8 @@ def _columns(values, labels, name):
     labels = _check_labels(labels, f"{name} labels")
     if len(set(labels)) != len(labels) or len(labels) != np.shape(values)[1]:
         raise ValueError(f"Expected one distinct label per {name} column.")
-    if isinstance(values, pd.DataFrame) and not _exact_index(values.columns).equals(
-            _exact_index(labels)):
+    if (isinstance(values, pd.DataFrame)
+            and not _exact_index(values.columns).equals(_exact_index(labels))):
         raise ValueError(f"{name} columns must match the labels in order.")
     return labels
 
