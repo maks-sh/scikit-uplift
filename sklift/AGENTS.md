@@ -39,8 +39,12 @@ and [legacy tests](tests/test_models.py).
 Choose cases that exercise the affected path.
 
 - **Weights and scoring.** Test a nested pipeline with metadata routing off and on where
-  supported. For weighted cross-validation with routing enabled, request `treatment` and
-  `sample_weight` on `SLearner` or `TLearner` and `sample_weight` on the final predictor.
+  supported. Routing weights through a nested pipeline requires scikit-learn 1.4 or later.
+  For weighted cross-validation with routing enabled, request `treatment` and `sample_weight`
+  on `SLearner` or `TLearner` and `sample_weight` on the final predictor. Explicitly accept or
+  decline weights on each transformer that supports them.
+  For unweighted preprocessing, use `StandardScaler().set_fit_request(sample_weight=False)`
+  as in [`test_nested_pipeline_weights`](tests/test_multi_treatment_models.py).
   Vary weights across rows and check predictions in each fold. Catch weights consumed only
   by preprocessing or passed under a per-arm alias. For `RLearner`, check that the effect
   regressor receives the squared treatment residuals as weights. Score through the full

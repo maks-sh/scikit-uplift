@@ -22,7 +22,7 @@ root unless the guide says otherwise.
 
 | Task | Instructions |
 | --- | --- |
-| Change a model, metric or plot | [Library and compatibility tests](sklift/AGENTS.md#choose-the-relevant-tests) |
+| Change a model, metric or plot | [Test selection](sklift/AGENTS.md#choose-the-relevant-tests) and [silent regressions](sklift/AGENTS.md#check-for-silent-regressions) |
 | Change a dataset loader | [Loader checks and EDA](sklift/datasets/AGENTS.md) |
 | Install and test the checkout | [Python tests and style](sklift/AGENTS.md#run-the-tests) |
 | Write the User Guide | [Chapter structure and teaching order](docs/AGENTS.md#write-the-user-guide) |
@@ -35,6 +35,6 @@ root unless the guide says otherwise.
 | Change packaging or CI | [CI checks](.github/AGENTS.md#which-check-to-use) and [wheel tests](.github/guides/verify-wheel.md) |
 | Open a PR into `dev` | [Contributing](.github/CONTRIBUTING.md#how-to-contribute) and [release notes](.github/CONTRIBUTING.md#writing-a-changelog-entry) |
 | Review or update a PR | [Dependencies, base branch and review checks](.github/AGENTS.md#review-a-pull-request) |
-| Review or publish a release | [Maintainer release guide](.github/guides/release.md) |
+| Review or publish a release | [Release sequence](.github/AGENTS.md#release-sequence) and [maintainer guide](.github/guides/release.md) |
 
 Choose checks that exercise the change. Report what you ran, the results and any gaps.

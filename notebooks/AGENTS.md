@@ -9,9 +9,9 @@ anchors and figure URLs. Keep an alias when renaming a published heading.
 ## Structure and writing
 
 Use one H1 that identifies the dataset or task. Open with the question the example
-answers and what the reader will do. Put Colab and GitHub links near the
-start, followed by setup before imports. For translated pairs, preserve each
-language and link both ways.
+answers and what the reader will do. Put GitHub and Colab links near the start.
+Omit Colab links from Chinese notebooks. Put setup before imports. For translated
+pairs, preserve each language and link both ways.
 
 Use descriptive H2 headings for the steps. Keep an example independently runnable,
 with setup, data preparation, analysis or fitting, evaluation and a short conclusion.
@@ -81,7 +81,9 @@ For a prose-only translation edit, the generator can reuse verified results. Whe
 fingerprints or plot labels change, prepare a fresh draft with `--prepare`, run and save it in
 a clean kernel, then use `--record`. Compare both runs with the same data, seeds and dependencies.
 Check splits, scores, plots, Chinese glyphs, alt text and quoted numbers. Commit the translation
-source, generated notebook and any registry changes together.
+source, generated notebook and any registry changes together. Run the
+[checks for both languages](../docs/AGENTS.md#check-internal-links-in-both-languages)
+to verify the rendered tutorials and downloads.
 
 Check the affected translation with the appropriate generator. For a JSON translation,
 replace `pipeline_usage_EN` with the English source stem. Use the second command for RetailHero.
