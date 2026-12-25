@@ -47,7 +47,7 @@ msgstr "请确保观测结果、预测得分和干预标记的行顺序一致。
 
 #: user_guide/metrics/index.rst:34
 msgid "Choose a metric for the decision"
-msgstr "根据决策需求选择指标"
+msgstr "增量评估中如何根据决策需求选择指标"
 
 #: user_guide/metrics/index.rst:38
 msgid "Metric"

@@ -22,6 +22,13 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    unconstrained `scikit-uplift` requirement with `%pip install --upgrade scikit-uplift`.
    Record what was reviewed and resolve findings before merge.
 
+### Check Simplified Chinese hosting
+
+If this release introduces Chinese documentation, confirm that the English Read the Docs
+project has a [linked Simplified Chinese project](../../docs/Readme.rst#hosting) using
+`zh-cn` and the same `docs-release` branch. Adding the Chinese tutorial registry makes
+the publication check expect these pages. It does not create the translation project.
+
 ## Tag the verified master commit
 
 After merge, take the full **resulting commit SHA** from the merged PR. Wait for the
@@ -108,6 +115,12 @@ tutorials, archive canonicals and nested 404 navigation. It expects Chinese page
 the deployed commit includes the Chinese tutorial registry. Each entry in the
 [redirect list](../../docs/tests/published_redirects.txt) must send one HTTP 301 to the
 exact destination, including any fragment, followed by HTTP 200.
+
+Once the translation project is linked and both builds are live, open the same guide
+and tutorial in English and Simplified Chinese on the public domain. Confirm HTTP 200
+and a canonical URL in the page's own language. Check that any `hreflang` links are
+reciprocal and point to the matching published pages. Only add language links for
+translations that are already available.
 
 Before reporting success, the checker verifies the public notebook again and reads
 the current `docs-release` commit from the remote. If either check cannot confirm
