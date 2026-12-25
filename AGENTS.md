@@ -5,7 +5,11 @@ worktree. Leave other checkouts alone. Keep credentials, private data and local 
 commits. Pushes, PRs, external comments, merges, tags, releases, workflow dispatches and
 settings changes require an explicit request.
 
-Keep the public API simple, backward compatible and consistent with scikit-learn.
+Follow scikit-learn's design philosophy and API so uplift modeling feels familiar to its users.
+Keep estimator and scoring interfaces simple. Favor `fit(X, y, treatment)` and `predict(X)`.
+Reuse preprocessing, pipelines, `clone`, cross-validation and parameter search where supported.
+Preserve backward compatibility and avoid unnecessary abstractions.
+
 For a new public model, metric or dataset, include a public import test, API entry, User Guide
 explanation and runnable notebook example. Link them together. Teach the reasoning in the
 guide and update the Simplified Chinese translation alongside the English source.
