@@ -54,6 +54,26 @@ def test_backport_needs_all_its_targets_on_latest(tmp_path, backport, monkeypatc
         checks.check_published_paths(tmp_path, tmp_path)
 
 
+@pytest.mark.parametrize("tag", [None, "v0.9.1"])
+def test_backport_accepts_only_moves_with_a_deployed_target(tmp_path, backport, monkeypatch, tag):
+    if tag:
+        monkeypatch.setenv("GITHUB_REF_TYPE", "tag")
+        monkeypatch.setenv("GITHUB_REF_NAME", tag)
+    backport.add(("en", Path("user_guide/models/classification.html")))
+
+    def inventory(command, **kwargs):
+        assert command == ["git", "show", "refs/remotes/origin/docs-release:docs/tests/published_redirects.txt"]
+        return checks.subprocess.CompletedProcess(command, 0, stdout=rule)
+
+    monkeypatch.setattr(checks.subprocess, "run", inventory)
+    source = "/en/latest/user_guide/models/classification.html"
+    for rule in ("", f"{source} /en/latest/user_guide/missing.html"):
+        with pytest.raises(AssertionError):
+            checks.check_published_paths(tmp_path, tmp_path)
+    rule = f"{source} /en/latest/user_guide/new.html"
+    checks.check_published_paths(tmp_path, tmp_path)
+
+
 def test_missing_build_output_is_not_a_backport(tmp_path, backport):
     backport.add(("en", Path("user_guide/new.html")))
     with pytest.raises(AssertionError, match="new.html"):

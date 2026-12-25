@@ -46,10 +46,19 @@ def is_backport_tag(deployed):
     return Version(os.environ["GITHUB_REF_NAME"]) <= max(map(Version, current))
 
 
-def latest_page_moves():
+def latest_page_moves(ref=None):
     """Only allow exact, one-hop moves within the same language on latest."""
-    inventory = Path(__file__).with_name("published_redirects.txt")
-    rules = dict(line.split() for line in inventory.read_text(encoding="utf-8").splitlines())
+    if ref is None:
+        inventory = Path(__file__).with_name("published_redirects.txt").read_text(encoding="utf-8")
+    else:
+        # A backport cannot introduce a redirect on the deployed site. Older
+        # releases without an inventory must still provide every page directly.
+        result = subprocess.run(["git", "show", f"{ref}:docs/tests/published_redirects.txt"],
+                                capture_output=True, text=True)
+        if result.returncode:
+            return {}
+        inventory = result.stdout
+    rules = dict(line.split() for line in inventory.splitlines())
     moves = {}
     for source, target in rules.items():
         match = re.fullmatch(r"/(en|zh-cn)/latest/(.+[.]html)", source)
@@ -62,10 +71,16 @@ def latest_page_moves():
     return moves
 
 
+def deployed_targets(ref):
+    pages = shared_paths(ref)
+    return pages | {(lang, Path(source)) for (lang, source), target in latest_page_moves(ref).items()
+                    if (lang, Path(target)) in pages}
+
+
 def check_published_paths(en, zh):
     deployed = "refs/remotes/origin/docs-release"
     if is_backport_tag(deployed):
-        missing = shared_paths("HEAD") - shared_paths(deployed)
+        missing = shared_paths("HEAD") - deployed_targets(deployed)
         assert not missing, (os.environ["GITHUB_REF_NAME"], "missing from docs-release", sorted(missing))
         return
 
@@ -89,7 +104,7 @@ def check_published_paths(en, zh):
     # only if all of its own canonical targets already exist on docs-release.
     if os.environ.get("GITHUB_REF_TYPE") != "tag":
         own = shared_paths("HEAD")
-        if missing.isdisjoint(own) and own <= shared_paths(deployed):
+        if missing.isdisjoint(own) and own <= deployed_targets(deployed):
             print(f"::warning::Only safe for a backport. Missing from a new latest build: {sorted(missing)}")
             return
     raise AssertionError(("Missing published canonical targets", sorted(missing)))
