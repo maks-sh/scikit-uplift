@@ -186,8 +186,8 @@ msgid "For CatBoost with ``dummy``, convert an object array to a DataFrame with 
 msgstr "使用 CatBoost 和 ``dummy`` 时，请将对象数组转换为 DataFrame，训练和预测时保持列名和列顺序一致。将固定选项传给 ``fit``，例如 ``estimator_fit_params={\"cat_features\": [\"region\"]}``。使用交互项时，请先将分类特征编码为数值。"
 
 #: user_guide/models/solo_model.rst
-msgid "Pass a dense NumPy array or a pandas DataFrame as ``X``. If an encoder produces a sparse matrix, put it inside the base estimator's pipeline as in the :ref:`TLearner migration example <two-models-migration>`."
-msgstr "``X`` 应为稠密 NumPy 数组或 pandas DataFrame。如果编码器输出稀疏矩阵，请将其放在基估计器的流水线中，参见 :ref:`TLearner 迁移示例 <two-models-migration>`。"
+msgid "Pass a dense NumPy array or a pandas DataFrame as ``X``. With ``method=\"dummy\"``, you can pass a DataFrame with categorical columns and put a sparse encoder inside the base estimator's pipeline, as in the :ref:`TLearner migration example <two-models-migration>`. With ``method=\"treatment_interaction\"``, encode categories before passing ``X`` to ``SLearner``. It needs dense, finite numeric features to compute interactions before it calls the base estimator."
+msgstr "``X`` 应为稠密 NumPy 数组或 pandas DataFrame。使用 ``method=\"dummy\"`` 时，可以传入含有分类特征的 DataFrame，并将输出稀疏矩阵的编码器放在基估计器的流水线中，参见 :ref:`TLearner 迁移示例 <two-models-migration>`。使用 ``method=\"treatment_interaction\"`` 时，请先对分类特征进行编码，再将 ``X`` 传给 ``SLearner``。它在调用基估计器之前就要计算交互项，因此输入必须是稠密的数值型特征，且所有值都必须有限。"
 
 #: user_guide/models/solo_model.rst
 msgid "With metadata routing enabled, passing weights through a ``Pipeline`` inside the learner requires scikit-learn 1.4 or later."

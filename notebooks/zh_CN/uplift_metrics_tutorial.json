@@ -41,15 +41,15 @@
     "Normalized AUUC on validation data: ": "验证集上的归一化 AUUC：",
     "10% contact budget": "覆盖 10% 顾客的预算上限",
     "Customers selected": "选中的顾客人数",
-    "Estimated additional visitors": "预计新增到店人数",
+    "Estimated additional visitors": "到店率之差 × 入选的干预组人数",
     "visits.assign(visit_rate=visits[\"visit_rate\"].map(\"{:.2%}\".format))": "(visits.assign(visit_rate=visits[\"visit_rate\"].map(\"{:.2%}\".format))\n       .rename(index={\"Received a message\": \"收到消息\", \"Received no message\": \"没有收到消息\"},\n               columns={\"customers\": \"顾客人数\", \"visits\": \"到店人数\", \"visit_rate\": \"到店率\"})\n       .rename_axis(\"分组\"))",
     "Install packages in the current kernel.": "在当前内核中安装所需的包。"
   },
   "alt": [
     "十个得分区间的到店率和增量折线图。得分最高的 20,611 位顾客中，两组到店率相差约 15 个百分点。此后两组的到店率总体上趋于接近。",
     "上图的红柱表示各区间的增量，下图的绿柱和橙柱分别表示干预组与对照组的到店率。最左侧的红柱最高，增量约为 15 个百分点。",
-    "Lenta 模型的 Qini 曲线。黑色虚线标出排名前 10% 的 20,610 位顾客，此处干预组的到店人数比按对照组到店率推算的基准多约 1,907 人，高于随机选择的结果。",
-    "增量曲线与随机基准线、理想参考曲线。理想曲线明显高于模型曲线，模型曲线在大部分区间高于随机基准线。",
+    "Lenta 模型的 Qini 曲线。纵轴是两组到店率之差乘以入选顾客中的干预组人数。黑色虚线标出排名前 10% 的 20,610 位顾客，此处干预组的到店人数比按对照组到店率推算的基准多约 1,907 人，高于随机选择的结果。",
+    "增量曲线与随机基准线、理想参考曲线。纵轴是两组到店率之差乘以入选总人数。理想曲线明显高于模型曲线，模型曲线在大部分区间高于随机基准线。",
     "隐藏理想参考曲线后，增量曲线先升后降，直到选中全部顾客时与随机基准线汇合。"
   ],
   "plots": {
@@ -63,7 +63,7 @@
     ],
     "labels": {
       "Number targeted": "选中的顾客人数",
-      "Number of incremental outcome": "预计新增到店人数",
+      "Number of incremental outcome": "到店率之差 × 入选总人数",
       "Random": "随机排序",
       "Perfect": "理想排序",
       "treatment\nresponse rate": "干预组到店率",

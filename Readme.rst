@@ -100,6 +100,8 @@ And if you now point your browser to ``_build/html/index.html``, you should see 
 Quick Start
 -----------
 
+This example requires scikit-uplift 0.8.0 or later.
+
 Follow the **RetailHero tutorial** in
 `English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__
 or `Russian <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html>`__

@@ -2,6 +2,8 @@
 Quick Start
 ***********
 
+This example requires scikit-uplift 0.8.0 or later.
+
 Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>`
 or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` for a worked example.
 

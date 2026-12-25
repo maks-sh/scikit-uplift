@@ -139,9 +139,13 @@ For control 0 and treatment 1, replace ``SoloModel(estimator)`` with
 by name. Move any row weights out of ``estimator_fit_params`` and into ``sample_weight``.
 Keep the same row index and order across pandas inputs.
 
-Pass a dense NumPy array or a pandas DataFrame as ``X``. If an encoder
-produces a sparse matrix, put it inside the base estimator's pipeline
-as in the :ref:`TLearner migration example <two-models-migration>`.
+Pass a dense NumPy array or a pandas DataFrame as ``X``.
+With ``method="dummy"``, you can pass a DataFrame with categorical columns
+and put a sparse encoder inside the base estimator's pipeline, as in the
+:ref:`TLearner migration example <two-models-migration>`.
+With ``method="treatment_interaction"``, encode categories before passing
+``X`` to ``SLearner``. It needs dense, finite numeric features to compute
+interactions before it calls the base estimator.
 
 If your binary labels differ from 0 and 1, as in ``{-1, 1}`` or ``{1, 2}``, map
 ``old_model.estimator.classes_[1]`` to 1 and the other label to 0 to preserve
