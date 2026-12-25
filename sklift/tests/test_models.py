@@ -266,6 +266,14 @@ def test_classtransformation_reg_rejects_mismatched_indexes(x_index, y_index, tr
     assert not hasattr(model.estimator, 'coef_')
 
 
+def test_classtransformation_reg_pipeline_predict():
+    X = np.array([[0.], [1.]])
+    model = ClassTransformationReg(LinearRegression(), propensity_val=0.5)
+    pipe = Pipeline([("scale", StandardScaler()), ("model", model)])
+    pipe.fit(X, [10., 20.], model__treatment=[1, 0])
+    np.testing.assert_allclose(pipe.predict(X), [20., -40.])
+
+
 def test_classtransformation_reg_mixed_inputs_use_position():
     X = [[0], [1]]
     y = pd.Series([10., 20.], index=['b', 'a'])

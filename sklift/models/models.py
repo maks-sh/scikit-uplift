@@ -424,7 +424,7 @@ class ClassTransformationReg(BaseEstimator):
                 estimator_fit_params = {}
 
         self.estimator.fit(X, y_mod, **estimator_fit_params)
-
+        self.is_fitted_ = True
         return self
 
 
