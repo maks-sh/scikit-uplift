@@ -43,8 +43,14 @@ and one control arm, and encode both assignment and outcome as 0 or 1. Score
 the model on held-out data. Random assignment in the evaluation set supports
 a causal interpretation of the ranking.
 
+.. _reported-treatment-and-response-figures:
+
 Compare the datasets
 --------------------
+
+The linked exploratory data analysis (EDA) notebooks show the results by group.
+Unless a group or split is named, rates cover the full release. Filtering the
+data can change both the treatment share and the outcome rate.
 
 Download sizes are rounded, compressed sizes from the
 `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__.
@@ -60,7 +66,7 @@ last column for the source and reuse terms.
    :widths: 26 40 34
 
    * - Dataset and Python resources
-     - Assignment, outcome and evaluation
+     - Treatment assignment and outcomes
      - Scale and data terms
    * - .. _#hillstrom:
 
@@ -68,8 +74,13 @@ last column for the source and reuse terms.
 
        :doc:`Hillstrom loader </api/datasets/fetch_hillstrom>` ·
        :doc:`Email campaign analysis </tutorials/hillstrom-email-data-analysis>`
-     - Customers were randomized to a men's email, a women's email or no email.
-       Compare visits, purchases or spend over the following two weeks.
+
+       `Visits by email group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Hillstrom_dataset.ipynb>`__ ·
+       `hillstrom-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/hillstrom-v1>`__
+     - Customers were randomly assigned to a men's email, a women's email or no email,
+       with about a third in each group. Over two weeks, 14.68% visited the website
+       (``visit``) and 578 customers made a purchase (0.90%, ``conversion``).
+       You can also compare ``spend``.
      - 64,000 customers · 443 kB.
        Hillstrom invited readers to analyze the data. The
        `original challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__
@@ -80,9 +91,12 @@ last column for the source and reuse terms.
 
        :doc:`Lenta loader </api/datasets/fetch_lenta>` ·
        :doc:`Store visit analysis </tutorials/lenta-uplift-data-analysis>`
-     - Compare the campaign and control groups on a subsequent store visit
-       (``response_att``). The public description identifies the two groups
-       but does not specify how customers were assigned.
+
+       `Store visits by group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lenta_dataset.ipynb>`__ ·
+       `lenta-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lenta-v1>`__
+     - The campaign group (``group="test"``) included 75.09% of customers. The public
+       description does not say how customers were assigned. Across both groups,
+       10.82% visited the store (``response_att``).
      - 687,029 customers · 145 MB.
        The `organizers' announcement <https://habr.com/ru/companies/microsoft/articles/506960/>`__
        describes participant access without specifying a reuse license.
@@ -92,8 +106,12 @@ last column for the source and reuse terms.
 
        :doc:`RetailHero loader </api/datasets/fetch_x5>` ·
        :doc:`RetailHero purchase analysis </tutorials/x5-retailhero-data-analysis>`
-     - Compare customers assigned an SMS with controls on a subsequent purchase.
-       Build features from prior receipts and evaluate on held-out customers.
+
+       `Buyers by SMS group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_X5_dataset.ipynb>`__ ·
+       `x5-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/x5-v1>`__
+     - In the labeled training file (``uplift_train.csv.gz``), 49.98% of customers were
+       assigned an SMS (``treatment_flg``). Across both groups, 61.99% made a purchase
+       after the campaign (``target``). Use earlier receipts to build features.
      - 200,039 labeled customers · 620 MB across three files, including purchase
        history. Consult the
        `RetailHero competition materials <https://ods.ai/competitions/x5-retailhero-uplift-modeling/data>`__
@@ -104,9 +122,12 @@ last column for the source and reuse terms.
 
        :doc:`MegaFon loader </api/datasets/fetch_megafon>` ·
        :doc:`MegaFon conversion analysis </tutorials/megafon-uplift-data-analysis>`
-     - Synthetic treated and control groups with a binary purchase outcome.
-       Rank customers by the predicted increase in purchase probability
-       from receiving the communication.
+
+       `Purchases by group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Megafon_dataset.ipynb>`__ ·
+       `megafon-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/megafon-v1>`__
+     - In this synthetic dataset, 50.06% of customers were in the treatment group.
+       The overall purchase rate (``conversion``) was 20.42%. Rank customers by how
+       much a message is expected to increase their purchase probability.
      - 600,000 records · 276 MB. Consult the
        `MegaFon competition materials <https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data>`__
        for reuse terms.
@@ -116,9 +137,13 @@ last column for the source and reuse terms.
 
        :doc:`Criteo Uplift loader </api/datasets/fetch_criteo>` ·
        :doc:`Advertising incrementality analysis </tutorials/criteo-uplift-data-analysis>`
-     - Randomized eligibility for advertising, with visits and conversions as
-       outcomes. Use ``treatment`` for assignment. The separate ``exposure``
-       field records whether an ad was actually shown.
+
+       `Assignment and ad delivery (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_dataset.ipynb>`__ ·
+       `criteo-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-v1>`__
+     - In the full release (``percent10=False``), random assignment made 85% of users
+       eligible for bidding (``treatment``). The ``exposure`` field records actual ad
+       delivery. The `dataset description <https://github.com/maks-sh/scikit-uplift/blob/dev/sklift/datasets/descr/criteo.rst>`__
+       reports 4.6992% for ``visit`` and 0.292% for ``conversion`` across all users.
      - 13,979,592 users · 311 MB. The 10% sample is 32 MB
        (``percent10=True``).
        `Criteo AI Lab (CC BY-NC-SA 4.0) <https://ailab.criteo.com/criteo-uplift-prediction-dataset/>`__.
@@ -128,14 +153,13 @@ last column for the source and reuse terms.
 
        `Lazada loader <../../api/datasets/fetch_lazada.html>`__ ·
        `Voucher targeting analysis <../../tutorials/lazada-vouchers-data-analysis.html>`__
-     - Binary voucher assignment and response. Use the randomized test split
-       to evaluate a ranking independently of the production targeting rule.
-       In that randomized test release, 52.12% of the 181,669 records were
-       assigned a voucher and 47.88% were not; response (``label``) was 3.70%
-       with a voucher and 3.33% without. The targeted training release has a
-       different mix (22.17% voucher), so read assignment shares in the split
-       being scored. Figures from the
-       `Lazada EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__.
+
+       `Responses by split and group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__ ·
+       `lazada-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lazada-v1>`__
+     - Use the randomized test split to evaluate a ranking. In this split, 52.12%
+       were assigned a voucher (``is_treat``). The response rate (``label``) was
+       3.52% overall, 3.70% with a voucher and 3.33% without one. In the training
+       split, the targeting policy assigned vouchers to 22.17% of customers.
      - 926,669 training and 181,669 test records · 102 MB together.
        `DESCN data and two-clause BSD-style license <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__.
    * - .. _#orange-belgium:
@@ -144,12 +168,12 @@ last column for the source and reuse terms.
 
        `Orange loader <../../api/datasets/fetch_orange.html>`__ ·
        `Orange Belgium churn uplift analysis <../../tutorials/orange-churn-data-analysis.html>`__
-     - High-risk customers were randomized to a retention call list or control.
-       The outcome is churn within two months. Use ``1 - target`` for retention.
-       In the 11,896-record release, 9,010 customers (75.7%) were assigned a
-       call and 2,886 (24.3%) were controls; churn was 3.36% in the call group
-       and 3.64% among controls (retention 96.64% vs. 96.36%). Figures from
-       the `Orange EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__.
+
+       `Churn by call assignment (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__ ·
+       `orange-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/orange-v1>`__
+     - Of the high-risk customers, 75.74% were randomly assigned to the call list
+       (``t``). Two-month churn (``y``) was 3.43% overall, 3.36% in the call group
+       and 3.64% in the control group. Use ``1 - dataset.target`` for retention.
      - 11,896 customers · 16.5 MB.
        `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__.
    * - .. _#gym:
@@ -158,14 +182,13 @@ last column for the source and reuse terms.
 
        `Gym loader <../../api/datasets/fetch_gym.html>`__ ·
        `Gym incentive analysis <../../tutorials/gym-incentives-data-analysis.html>`__
-     - Compare assigned incentives with the green reference group within each
-       experiment. The outcome is the number of visits per participant.
-       Mean visits per participant in the released experiments were 4.08
-       (aqua, 49 participants), 2.04 (green reference, 45), 2.85 (red, 52) and
-       2.98 (yellow, 50) in experiment 1, and 3.49 (grey, 49) against the same
-       45 green participants in experiment 2. There is no single treatment
-       share to report across these arms. Figures from the
-       `Gym EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__.
+
+       `Visits by incentive group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__ ·
+       `gym-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/gym-v1>`__
+     - Compare mean visits per participant over three weeks (``total_visits_exp``).
+       In experiment 1, the means were 2.04 for green (45 participants), 2.85 for
+       red (52), 2.98 for yellow (50) and 4.08 for aqua (49). Experiment 2 compared
+       grey (49 participants, 3.49 visits) with the same green reference group.
      - 196 and 94 participants across the two experiments, 245 distinct · 9.7 kB.
        `Authors' data on Zenodo (CC BY 4.0) <https://doi.org/10.5281/zenodo.18866086>`__.
    * - .. _#criteo-uvet:
@@ -174,57 +197,20 @@ last column for the source and reuse terms.
 
        `UVET loader <../../api/datasets/fetch_criteo_uvet.html>`__ ·
        `Bid multiplier and budget analysis <../../tutorials/criteo-uvet-data-analysis.html>`__
-     - Five randomized bid multipliers with 1.0 as reference. Compare total
-       value and spend by arm. The release scales the reference arm differently,
-       so per-impression means cannot be compared across arms.
-       No single treatment share or outcome rate is reported for this release:
-       the five multipliers are the arms and the outcomes are the continuous
-       ``value`` and ``spend``. Compare arms by total value and spend relative
-       to the 1.0 arm within a split or part, as the
-       `Criteo UVET EDA notebook <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__
-       does, rather than by per-impression means.
+
+       `Totals by bid multiplier (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__ ·
+       `criteo-uvet-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-uvet-v1>`__
+     - Criteo randomized the bid multiplier (``policy``). In training, the
+       `share of won impressions <https://huggingface.co/datasets/criteo/uvet-benchmark#treatment-levels>`__
+       was 8.5% at 0.8, 9.2% at 0.9, 60.2% at 1.0, 10.7% at 1.1 and 11.3% at 1.2.
+       These shares differ from assignment probabilities. Compare totals within
+       the same split or part. Per-row means are not comparable across groups,
+       and the scaled amounts cannot be read as currency. In test part 5, the 1.1
+       group reached 101.23% of the 1.0 group's total ``value`` and 111.40% of its
+       total ``spend``.
      - 86,708,561 won impressions · 5.49 GB across 19 parts.
        The worked example uses 212 MB across validation and test.
        `Criteo dataset card (CC BY-NC-SA 4.0) <https://huggingface.co/datasets/criteo/uvet-benchmark>`__.
-
-Reported treatment and response figures
----------------------------------------
-
-The bundled dataset descriptions report the following aggregate figures. They
-describe the original releases, not necessarily a filtered training split;
-use them as a quick comparison rather than as expected rates after sampling.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 18 27 25 30
-
-   * - Dataset
-     - Treatment assignment
-     - Reported outcome rate
-     - EDA notebook
-   * - Criteo Uplift Prediction
-     - 85% treatment
-     - Visit: 4.6992%; conversion: 0.292%
-     - `Criteo EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_dataset.ipynb>`__
-   * - Hillstrom / MineThatData
-     - Three equal arms: men's email, women's email, and no email
-     - Visit: 15%; conversion: 0.9%
-     - `Hillstrom EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Hillstrom_dataset.ipynb>`__
-   * - Lenta BigTarget
-     - 75% treatment
-     - Store visit (``response_att``): 10%
-     - `Lenta EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lenta_dataset.ipynb>`__
-   * - MegaFon
-     - 50% treatment
-     - Purchase conversion: 20%
-     - `MegaFon EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Megafon_dataset.ipynb>`__
-   * - X5 RetailHero
-     - 50% treatment in the labeled training data
-     - Purchase (``target``): 62%
-     - `X5 EDA <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_X5_dataset.ipynb>`__
-
-The loader and full API return types are linked in the comparison above, and
-each EDA notebook can be opened directly from the table.
 
 Load a dataset in Python
 ------------------------
