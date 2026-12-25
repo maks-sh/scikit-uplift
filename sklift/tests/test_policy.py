@@ -31,6 +31,19 @@ def test_distinct_labels_survive_selection_and_evaluation(active, control):
     assert result.gain == 1
 
 
+def test_dataframe_columns_match_exact_action_labels():
+    n = 2**24
+    effects = pd.DataFrame([[.2, .1]], columns=pd.Index([np.float32(n), 2], dtype=object))
+    assert recommend_treatment(effects, [n, 2], control=0).tolist() == [n]
+    with pytest.raises(ValueError, match="uplift columns"):
+        recommend_treatment(effects, [n + 1, 2], control=0)
+    with pytest.raises(ValueError, match="available columns"):
+        recommend_treatment(effects.to_numpy(), [n + 1, 2], control=0, available=effects > 0)
+    with pytest.raises(ValueError, match="outcome_predictions columns"):
+        evaluate_policy([1], [2], [2], control=2, propensity={n + 1: .5, 2: .5},
+                        outcome_predictions=effects, outcome_labels=[n + 1, 2])
+
+
 def test_reject_misaligned_uplift_labels_and_masks():
     effects = pd.DataFrame({"A": [.4, .1], "B": [.2, .3]}, index=[5, 9])
     mask = effects > .2
@@ -160,6 +173,26 @@ def test_pandas_rows_must_be_aligned(holdout, name):
     holdout[name] = holdout[name].iloc[::-1]
     with pytest.raises(ValueError):
         evaluate_policy(**holdout)
+
+
+@pytest.mark.parametrize("kind", ["flat", "tuples", "multi"])
+@pytest.mark.parametrize("n, rounded", [(2**24, np.float32(2**24)), (2**53, np.longdouble(2**53))])
+def test_policy_compares_object_ids_without_rounding(kind, n, rounded):
+    def ids(first, flags=(0, 1)):
+        if kind == "flat":
+            return pd.Index([first, "b"])
+        if kind == "multi":
+            return pd.MultiIndex.from_arrays([[first, "b"], flags])
+        return pd.Index([(first, flags[0]), ("b", flags[1])], tupleize_cols=False)
+
+    y = pd.Series([0, 1], index=ids(n + 1))
+    treatment = pd.Series([0, 1], index=ids(rounded, (False, True)))
+    kwargs = dict(control=0, propensity={0: .5, 1: .5})
+    with pytest.raises(ValueError, match="indices"):
+        evaluate_policy(y, treatment, [1, 1], **kwargs)
+
+    y.index = ids(n)
+    assert evaluate_policy(y, treatment, [1, 1], **kwargs).gain == 1
 
 
 def test_aligned_multiindex_with_missing_level_values(holdout):

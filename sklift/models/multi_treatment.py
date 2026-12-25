@@ -9,7 +9,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_consistent_length, check_is_fitted, has_fit_parameter
 
-from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar
+from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar, _same_index
 from .models import _stringify_integer_columns
 
 
@@ -81,7 +81,7 @@ def _check_prediction_data(model, X):
     if X.shape[1] != model.n_features_in_:
         raise ValueError(f"Expected {model.n_features_in_} features, got {X.shape[1]}.")
     if model._columns is not None and (
-            not isinstance(X, pd.DataFrame) or not X.columns.equals(model._columns)):
+            not isinstance(X, pd.DataFrame) or not _same_index(X.columns, model._columns)):
         raise ValueError("X must have the same columns in the same order as during fit.")
 
 

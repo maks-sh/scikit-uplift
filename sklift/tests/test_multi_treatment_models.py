@@ -247,6 +247,22 @@ def test_grid_search_on_known_uplift(learner, depth):
 
 
 @pytest.mark.parametrize("learner", LEARNERS)
+def test_exact_row_and_feature_ids(learner):
+    n = 2**24
+    X = pd.DataFrame([[0], [1]], index=[n + 1, "b"], columns=[n + 1])
+    treatment = pd.Series([0, 1], index=[np.float32(n), "b"])
+    model = learner(LinearRegression())
+    with pytest.raises(ValueError, match="indices"):
+        model.fit(X, [0, 1], treatment)
+
+    model.fit(X, [0, 1], treatment.to_numpy())
+    with pytest.raises(ValueError, match="same columns"):
+        model.predict(X.set_axis(pd.Index([np.float32(n)], dtype=object), axis=1))
+    with pytest.raises(ValueError, match="same columns"):
+        model.predict(X.to_numpy())
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
 def test_pandas_indices_clone_and_binary_refit(sample, learner):
     X, y, treatment = sample
     frame = pd.DataFrame(X, columns=["x", "z"], index=np.arange(len(X))[::-1])
