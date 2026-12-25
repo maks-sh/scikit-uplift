@@ -247,6 +247,15 @@ def check_pages(en, zh, templates, complete=False):
         menu = read_html(site / "api/index.html").select_one(".wy-menu-vertical")
         assert menu.select_one('.toctree-l2 > a[href="../migration.html"]')
         assert not menu.select_one('.toctree-l1 > a[href="../migration.html"]')
+
+        model_dir = site / "user_guide/models"
+        models = read_html(model_dir / "index.html")
+        chapters = [a["href"] for a in models.select('[role="main"] .toctree-wrapper a')]
+        assert chapters and models.select_one("#s-learner-vs-t-learner > h2"), site
+        assert models.select_one("#s-learner-vs-t-learner #how-does-an-s-learner-differ-from-a-t-learner"), site
+        for page in ["index.html", *chapters]:
+            menu = read_html(model_dir / page).select(".wy-menu-vertical .toctree-l2.current .toctree-l3 > a")
+            assert [page if a["href"] == "#" else a["href"] for a in menu] == chapters, (site, page)
     for filename in sorted(files):
         html = read_html(zh / filename)
         check_carousels(html, filename)

@@ -569,8 +569,13 @@ def prepare_chinese_page(app, doctree):
     app.env.note_dependency(TUTORIAL_REGISTRY)
     # Sphinx 5 ignores explicit .. title:: directives in gettext catalogs.
     # Set it before the title collector populates both HTML and search results.
-    if app.env.docname == 'user_guide/datasets/index':
-        doctree['title'] = '用于 Python 增量建模的数据集'
+    titles = {
+        'user_guide/datasets/index': '用于 Python 增量建模的数据集',
+        'user_guide/models/index': '用 Python 实现增量建模方法',
+        'user_guide/introduction/cate': '因果推断：条件平均处理效应（CATE）',
+    }
+    if app.env.docname in titles:
+        doctree['title'] = titles[app.env.docname]
 
 
 def check_chinese_catalogs(app):
@@ -614,11 +619,23 @@ def configure_chinese_docs(app, config):
         app.connect('html-page-context', chinese_archive_context)
 
 
+def keep_model_chapters_in_menu(app, doctree):
+    if app.env.docname != 'user_guide/models/index':
+        return
+    # Sphinx nests the chapter list under the last H2 (References). Keep only
+    # the chapter links in the navigation, leaving the page headings intact.
+    toc = app.env.tocs[app.env.docname]
+    sections = next(toc.findall(nodes.bullet_list, include_self=False), None)
+    if sections is not None:
+        sections[:] = list(sections.findall(addnodes.toctree))
+
+
 def setup(app):
     app.add_config_value("notebook_revision", "", "env")
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
+    app.connect("doctree-read", keep_model_chapters_in_menu, priority=900)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)

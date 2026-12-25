@@ -2,6 +2,8 @@
 Causal Inference: Basics
 ******************************************
 
+.. title:: Causal Inference: Conditional Average Treatment Effect (CATE)
+
 .. meta::
     :description:
         The conditional average treatment effect (CATE) is the average effect of a treatment

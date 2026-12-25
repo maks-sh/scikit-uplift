@@ -9,6 +9,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: user_guide/index.rst
+msgid "Models"
+msgstr "模型"
+
 #: user_guide/index.rst:19
 msgid "Datasets"
 msgstr "数据集"

@@ -2,19 +2,25 @@
 
 .. meta::
     :description:
-        Compare S-, T-, X-, R- and DR-learners, class transformation and transformed outcomes in
-        scikit-uplift. Follow the links to Python examples.
+        Compare S-learner, T-learner, X-learner, R-learner and DR-learner for uplift modeling in Python.
+        Learn how each method estimates treatment effects.
 
-******
-Models
-******
+.. _uplift-modeling-approaches:
+
+**************************
+Uplift modeling approaches
+**************************
+
+.. title:: Uplift modeling approaches in Python
 
 Uplift models estimate how the expected outcome changes under a treatment compared with
 control. For a purchase, the difference is in probabilities. For spending, it is in units
 of money.
 
-.. rubric:: Model inputs
-   :name: model-inputs
+.. _model-inputs:
+
+Model inputs
+============
 
 A shop randomly assigns customers to receive a coupon or no coupon. To estimate how the coupon
 affects purchases, keep one row per customer and align these three inputs to ``fit``.
@@ -43,10 +49,8 @@ For a customer with two previous visits, ``predict`` estimates the purchase prob
 coupon minus the probability without one. These eight rows illustrate the input format. Use a
 larger experiment and a held-out sample to :doc:`evaluate the model <../metrics/index>`.
 
-.. _how-does-an-s-learner-differ-from-a-t-learner:
-.. _how-do-the-five-meta-learners-estimate-uplift:
-
-.. rubric:: How do the five meta-learners estimate uplift?
+How do the five meta-learners estimate uplift?
+==============================================
 
 All five learners compare one or more treatments with a shared control. Set ``control`` if its
 label differs from 0. Each column of ``predict(X)`` corresponds to one active treatment in
@@ -83,10 +87,31 @@ S- and T-learners support binary outcomes and regression. The dependent variants
 :doc:`T-learner <two_models>` require a single active treatment. In scikit-uplift, X-, R- and
 DR-learners require binary outcomes (0/1) and known or estimated assignment probabilities.
 
-.. _approach-classification:
-.. _uplift-modeling-approaches:
+.. _how-does-an-s-learner-differ-from-a-t-learner:
 
-.. rubric:: Uplift modeling approaches
+S-learner vs T-learner
+======================
+
+In the coupon experiment, the :doc:`S-learner <solo_model>` trains one model on both
+groups. For the same customer, it predicts the chance of buying first with the
+coupon flag set to 1 and then with the flag set to 0.
+
+The :doc:`T-learner <two_models>` trains a separate model for each group. It uses
+one model to predict the customer's chance of buying with a coupon and the other
+to predict it without a coupon.
+
+Both learners subtract the second probability from the first. For example, if the
+predictions are 20% with a coupon and 15% without one, the estimated uplift is
+5 percentage points.
+
+An S-learner can share information across groups, which helps when one group is
+small. A T-learner can learn different patterns in each group, but it needs enough
+data in both groups to fit two models.
+
+.. _approach-classification:
+
+Other uplift modeling approaches
+================================
 
 For one treatment and a control, two more methods turn uplift estimation into a
 classification or regression problem by transforming the outcome.
@@ -114,8 +139,8 @@ for example, predicts outcomes in each group and takes the difference. Direct me
 change the learning objective. An uplift tree can split a node to separate groups with
 different treatment effects.
 
-.. rubric:: References
-   :name: references
+References
+==========
 
 1️⃣ Devriendt, Floris, Tias Guns and Wouter Verbeke. “Learning to rank for uplift modeling.” ArXiv abs/2002.05897 (2020): n. pag.
 
