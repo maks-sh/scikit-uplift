@@ -344,6 +344,14 @@ def test_perfect_qini_curve(binary, negative_effect, test_x_actual, test_y_actua
     assert x_actual.shape == y_actual.shape
 
 
+@pytest.mark.parametrize("dtype", [np.int64, np.uint8, np.uint64, bool])
+def test_perfect_qini_ranks_control_responders_last(dtype):
+    y = np.array([1, 0, 0, 1], dtype=dtype)
+    treatment = np.array([1, 1, 0, 0], dtype=dtype)
+    np.testing.assert_array_equal(perfect_qini_curve(y, treatment), [[0, 1, 3, 4], [0, 1, 1, 0]])
+    assert qini_auc_score(y, [1, 0, 0, -1], treatment) == pytest.approx(1.)
+
+
 def test_perfect_qini_curve_hard():
     with pytest.raises(Exception):
         y_true, uplift, treatment = make_predictions(binary=True)
