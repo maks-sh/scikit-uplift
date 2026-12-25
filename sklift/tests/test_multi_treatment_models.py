@@ -3,13 +3,13 @@ import pandas as pd
 import pytest
 from sklearn import config_context
 from sklearn.base import BaseEstimator, clone
-from sklearn.compose import TransformedTargetRegressor
+from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
 from sklearn.exceptions import NotFittedError
 from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.model_selection import GridSearchCV, cross_validate
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.svm import LinearSVC
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
@@ -200,6 +200,27 @@ def test_binary_s_learner_matches_solo_model(options):
     np.testing.assert_array_equal(model.predict_outcomes(test), levels)
 
 
+@pytest.mark.parametrize("order", ["C", "F"])
+def test_s_interactions_preserve_array_order(sample, order):
+    class CheckLayout(Ridge):
+        def fit(self, X, y):
+            assert X.flags[order + "_CONTIGUOUS"]
+            return super().fit(X, y)
+
+        def predict(self, X):
+            assert X.flags[order + "_CONTIGUOUS"]
+            return super().predict(X)
+
+    X, y, treatment = sample
+    # A row slice of a column-major array has neither contiguity flag set.
+    X = np.vstack((X, X)).copy(order=order)[:len(X)]
+    model = SLearner(CheckLayout(), control="none", method="treatment_interaction")
+    model.fit(X, y, treatment)
+    reference = SLearner(Ridge(), control="none", method="treatment_interaction")
+    reference.fit(X.copy(order="C"), y, treatment)
+    np.testing.assert_allclose(model.predict(X), reference.predict(X))
+
+
 @pytest.mark.parametrize("learner, depth", [(TLearner, 2), (SLearner, 4)])
 def test_grid_search_on_known_uplift(learner, depth):
     # Both folds contain the same three customer segments under each action.
@@ -289,6 +310,72 @@ def test_s_learner_requires_encoded_features_and_valid_method(sample):
         model.fit(np.full_like(X, np.nan), y, treatment)
     with pytest.raises(ValueError, match="method"):
         model.set_params(method="unknown").fit(X, y, treatment)
+
+
+@pytest.mark.parametrize("method", ["dummy", "treatment_interaction"])
+def test_s_regression_matches_weighted_solo(sample, method):
+    X, _, treatment = sample
+    X = pd.DataFrame(X[:8], columns=["x", "z"], index=np.arange(8)[::-1])
+    y = 3 * X["x"] + X["z"] ** 2
+    assigned = pd.Series(treatment[:8] == "B", index=X.index).astype(int)
+    weights = pd.Series(np.arange(1, 9), index=X.index)
+    legacy = SoloModel(Ridge(), method=method).fit(
+        X, y, assigned, estimator_fit_params={"sample_weight": weights})
+    model = SLearner(Ridge(), method=method).fit(X, y, assigned, sample_weight=weights)
+    test = X.iloc[:3] + .1
+    np.testing.assert_allclose(model.predict(test)[:, 0], legacy.predict(test))
+    expected = np.column_stack((legacy.ctrl_preds_, legacy.trmnt_preds_))
+    np.testing.assert_allclose(model.predict_outcomes(test), expected)
+    np.testing.assert_array_equal(model.estimator_.feature_names_in_, legacy.estimator.feature_names_in_)
+
+
+def test_s_preserves_categorical_frame_and_fit_options():
+    class NamedRidge(Ridge):
+        def fit(self, X, y, *, sample_weight=None, feature_names=None):
+            self.names_ = feature_names
+            return super().fit(X, y, sample_weight=sample_weight)
+
+    X = pd.DataFrame({"city": pd.Categorical(["A", "B"] * 4)}, index=np.arange(8)[::-1])
+    original = X.copy()
+    encoder = ColumnTransformer([("city", OneHotEncoder(), ["city"])], remainder="passthrough")
+    pipeline = Pipeline([("encode", encoder), ("reg", NamedRidge())])
+    params = {"reg__feature_names": ["city"]}
+    model = SLearner(pipeline, control="0").fit(
+        X, [0] * 4 + [1] * 4, ["0"] * 4 + ["1"] * 4,
+        sample_weight=np.ones(8), estimator_fit_params=params)
+    assert model.estimator_["reg"].names_ == ["city"]
+    assert params == {"reg__feature_names": ["city"]}
+    np.testing.assert_allclose(model.predict(X), 2 / 3)
+    pd.testing.assert_frame_equal(X, original)
+
+
+def test_s_named_interaction_order_and_collisions(sample):
+    X, y, treatment = sample
+    frame = pd.DataFrame(X, columns=["x", "z"])
+    model = SLearner(Ridge(), method="treatment_interaction", control="none")
+    model.fit(frame, y, treatment)
+    assert model.estimator_.feature_names_in_.tolist() == [
+        "x", "z", "x_treatment_0_interaction", "z_treatment_0_interaction",
+        "x_treatment_1_interaction", "z_treatment_1_interaction", "treatment_0", "treatment_1"]
+    reference = clone(model).fit(X, y, treatment)
+    np.testing.assert_allclose(model.predict(frame), reference.predict(X))
+    for column in ("treatment_0", "x_treatment_1_interaction"):
+        with pytest.raises(ValueError, match="overlap"):
+            model.fit(frame.assign(**{column: 0}), y, treatment)
+    with pytest.raises(ValueError, match="numeric"):
+        model.fit(frame.astype("category"), y, treatment)
+
+
+@pytest.mark.parametrize("columns", [[0., 1.], ["first", 2], pd.MultiIndex.from_tuples([("a", 1), ("b", 2)])])
+def test_s_non_string_feature_names(sample, columns):
+    X, y, t = sample
+    frame = pd.DataFrame(X, columns=columns)
+    model = SLearner(LogisticRegression(), control="none").fit(frame, y, t)
+    assert model.estimator_.feature_names_in_.tolist() == [*map(str, columns), "treatment_0", "treatment_1"]
+    assert model.predict(frame.iloc[:1]).shape == (1, 2)
+    assert frame.columns.equals(pd.Index(columns))
+    with pytest.raises(ValueError, match="overlap"):
+        model.fit(pd.DataFrame(X, columns=[1, "1"]), y, t)
 
 
 def test_s_fit_options_and_weights(sample):
