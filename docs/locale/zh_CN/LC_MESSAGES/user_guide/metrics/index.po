@@ -181,19 +181,19 @@ msgstr "绘制增量校准图"
 msgid "Doubling every predicted uplift leaves the ranking unchanged. To check the size of the effects, compare the mean prediction in each score band with the estimated uplift for the same customers on a randomized holdout."
 msgstr "将所有预测增量翻倍，排序依然不变。要判断预测的效应大小是否准确，可以在随机实验的留出集上，按得分分组，将每组的平均预测增量与同一组顾客的增量估计值进行比较。"
 
-#: user_guide/metrics/index.rst:152
+#: user_guide/metrics/index.rst:153
 msgid "Five score bands. The lowest scores fall below the diagonal and the\nhighest scores lie above it."
 msgstr "图中有五个得分区间。低分组的点位于对角线下方，高分组的点位于对角线上方。"
 
-#: user_guide/metrics/index.rst:152
+#: user_guide/metrics/index.rst:153
 msgid "Each point represents one band. On the dashed line, prediction and estimate agree. In the highest-scoring band, the model predicts an increase of **8 percentage points** in the purchase rate. The estimate is **13 points**."
 msgstr "每个点代表一个得分区间。虚线上的点表示预测值与估计值相等。在得分最高的一组中，模型预测购买率提高 **8 个百分点**，实验估计值为 **13 个百分点**。"
 
-#: user_guide/metrics/index.rst:156
+#: user_guide/metrics/index.rst:157
 msgid "The model predicts effects too close to zero at both ends in this example. Look for a pattern across bands, since sampling noise can move any one point."
 msgstr "在这个例子中，低分组和高分组的预测增量都过于接近零。单个点的位置可能受抽样波动影响，因此应结合多个区间观察整体趋势。"
 
-#: user_guide/metrics/index.rst:159
+#: user_guide/metrics/index.rst:160
 msgid "The :download:`Python example <../../_examples/uplift_calibration.py>` fixes the predictions before simulating purchases. Each customer has a 50% chance of receiving an email. :doc:`policy_calibration_table </api/metrics/policy_calibration_table>` uses these assignment probabilities to estimate uplift by :doc:`inverse propensity scoring (IPS) <validation>`."
 msgstr "在 :download:`Python 示例 <../../_examples/uplift_calibration.py>` 中，先确定预测值，再模拟购买行为。每位顾客都有 50% 的概率收到邮件。 :doc:`policy_calibration_table </api/metrics/policy_calibration_table>` 根据这些分配概率，通过 :doc:`逆倾向评分法（IPS） <validation>` 估计各组的增量。"
 

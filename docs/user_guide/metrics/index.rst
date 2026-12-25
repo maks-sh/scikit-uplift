@@ -144,6 +144,7 @@ size of the effects, compare the mean prediction in each score band with
 the estimated uplift for the same customers on a randomized holdout.
 
 .. figure:: ../../_static/images/user_guide/ug_uplift_calibration.png
+    :name: uplift-calibration-bands
     :align: center
     :width: 480px
     :alt: Five score bands. The lowest scores fall below the diagonal and the
