@@ -18,7 +18,7 @@ Two independent models
 ==========================
 
 .. hint::
-    In sklift this approach corresponds to the :class:`sklift.models.TwoModels` class and the **vanilla** method.
+    :doc:`TLearner </api/models/TLearner>` fits independent models by default (``method="vanilla"``).
 
 The main idea is to estimate the conditional probabilities of the treatment and control groups separately.
 
@@ -42,7 +42,9 @@ each subsequent classifier uses the predictions of the previous ones as addition
 The authors of this method proposed to use the same idea to solve the problem of uplift modeling in two stages.
 
 .. hint::
-    In sklift this approach corresponds to the :class:`.TwoModels` class and the **ddr_control** method.
+    Use ``TLearner(estimator, method="ddr_control")`` to fit the control model first.
+    Both DDR methods require one control group and one treatment group.
+    With multiple treatments, use ``method="vanilla"``.
 
 At the beginning, we train the classifier based on the control data:
 
@@ -60,18 +62,40 @@ To get the uplift for each observation, calculate the difference:
 .. math::
     uplift(x_i) = P^T (x_i, P_C(x_i)) - P^C(x_i)
 
-Intuitively, the second classifier learns the difference between the expected probability in the treatment and the control sets which is
-the uplift.
+The second classifier learns the response probability under treatment.
+Subtract the control probability to estimate uplift.
 
 .. image:: ../../_static/images/TwoModels_ddr_control.png
     :align: center
-    :alt: Two independent models dependent data representation control
+    :alt: The treatment model uses the control model's prediction as an extra feature.
 
 Similarly, you can first train the :math:`P_T` classifier and then use its predictions as a feature for
 the :math:`P_C` classifier.
 
 .. hint::
-    In sklift this approach corresponds to the :class:`.TwoModels` class and the **ddr_treatment** method.
+    Use ``method="ddr_treatment"`` to fit the treatment model first.
+    Uplift is still the treatment prediction minus the control prediction.
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import TLearner
+
+    X = pd.DataFrame({"visits": [0, 1, 2, 0, 1, 2]})
+    y = [0, 0, 1, 0, 1, 1]
+    treatment = ["holdout"] * 3 + ["email"] * 3
+    model = TLearner(LogisticRegression(), control="holdout", method="ddr_control")
+    model.fit(X, y, treatment)
+    X_test = pd.DataFrame({"visits": [1, 3]})
+    control, email = model.predict_outcomes(X_test).T
+    uplift = model.predict(X_test)[:, 0]
+
+For regression, the extra feature is the first model's numeric prediction.
+For both tasks it is the last column, named ``ddr_control`` or ``ddr_treatment``
+in a DataFrame. Rename any existing column with that name. If the second model
+uses a column selector, include the extra feature. For CatBoost, keep the original
+categorical columns in ``cat_features`` for both groups.
 
 There is an important remark about the data nature.
 It is important to calibrate the model's scores into probabilities if treatment and control data have a different nature.
@@ -117,8 +141,8 @@ for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`.
 For spending, fit a regressor such as ``TLearner(Ridge(), control="C")``. Each column of
 ``predict`` then estimates the change in spending relative to C. To choose a different model
 for each group, pass a dictionary with exactly the observed labels as keys, including control.
-For example, ``TLearner({0: ctrl, 1: offer})`` fits the two independent models used by
-``TwoModels(offer, ctrl, method="vanilla")``. Keep using ``TwoModels`` for DDR.
+To replace ``TwoModels(offer, ctrl, method=method)`` for labels 0 and 1, use
+``TLearner({0: ctrl, 1: offer}, method=method)`` with the same method.
 
 Use classifiers for all groups or regressors for all groups. With a shared estimator,
 tune parameters such as ``estimator__max_depth``. With a dictionary, search over complete
@@ -143,8 +167,9 @@ With metadata routing enabled, call
 to cross-validation or parameter search. This lets the outer router pass both the
 assignments and the weights to the learner.
 
-For classification, convert string outcomes to 0 and 1 before fitting, for example
-``y.map({"no": 0, "yes": 1})`` for a pandas Series. With metadata routing enabled,
+For classification, encode the outcome as 0 and 1. When migrating from ``TwoModels``,
+map the class in the second probability column to 1 and update any ``class_weight``
+keys accordingly. Align pandas indices before fitting. With metadata routing enabled,
 run a weighted parameter search around the learner. A search inside an arm could send
 weights only to a transformer and is rejected.
 
@@ -165,8 +190,8 @@ Examples
     RetailHero campaign.
 
 :doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`
-    Fit one model per group in the Hillstrom experiment and compare both emails with the same
-    control group.
+    Compare both emails with the same control group, then try both DDR methods for the
+    women's email versus no email.
 
 :doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
     Use SHAP to explain the difference between the predicted probabilities of a visit with and

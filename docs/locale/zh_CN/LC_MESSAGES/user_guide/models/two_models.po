@@ -26,8 +26,8 @@ msgid "Two independent models"
 msgstr "两个相互独立的模型"
 
 #: user_guide/models/two_models.rst:21
-msgid "In sklift this approach corresponds to the :class:`sklift.models.TwoModels` class and the **vanilla** method."
-msgstr "在 sklift 中，使用 :class:`sklift.models.TwoModels` 类的 **vanilla** 方式即可实现。"
+msgid ":doc:`TLearner </api/models/TLearner>` fits independent models by default (``method=\"vanilla\"``)."
+msgstr ":doc:`TLearner </api/models/TLearner>` 默认拟合相互独立的模型（``method=\"vanilla\"``）。"
 
 #: user_guide/models/two_models.rst:23
 msgid "The main idea is to estimate the conditional probabilities of the treatment and control groups separately."
@@ -62,8 +62,8 @@ msgid "The dependent data representation approach is based on the classifier cha
 msgstr "依赖数据表示（Dependent Data Representation，DDR）借鉴了分类器链的思路。分类器链最初用于处理涉及多个标签的分类问题。如果有 :math:`L` 个不同的标签，就可以训练 :math:`L` 个二分类器，每个分类器负责预测一个标签。训练时，后面的分类器将前面分类器的预测结果作为额外特征。DDR 的提出者沿用这一思路，分两个阶段进行增量建模。"
 
 #: user_guide/models/two_models.rst:45
-msgid "In sklift this approach corresponds to the :class:`.TwoModels` class and the **ddr_control** method."
-msgstr "在 sklift 中，使用 :class:`.TwoModels` 类的 **ddr_control** 方式即可实现。"
+msgid "Use ``TLearner(estimator, method=\"ddr_control\")`` to fit the control model first. Both DDR methods require one control group and one treatment group. With multiple treatments, use ``method=\"vanilla\"``."
+msgstr "使用 ``TLearner(estimator, method=\"ddr_control\")`` 先拟合对照组模型。两种 DDR 方法都只适用于一个对照组和一个干预组。有多个干预组时，请使用 ``method=\"vanilla\"``。"
 
 #: user_guide/models/two_models.rst:47
 msgid "At the beginning, we train the classifier based on the control data:"
@@ -90,20 +90,20 @@ msgid "uplift(x_i) = P^T (x_i, P_C(x_i)) - P^C(x_i)\n\n"
 msgstr "uplift(x_i) = P^T (x_i, P_C(x_i)) - P^C(x_i)\n\n"
 
 #: user_guide/models/two_models.rst:63
-msgid "Intuitively, the second classifier learns the difference between the expected probability in the treatment and the control sets which is the uplift."
-msgstr "直观地说，第二个分类器借助对照组模型的预测值估计干预组的响应概率。用这个概率减去对照组模型预测的响应概率，就能估计增量。"
+msgid "The second classifier learns the response probability under treatment. Subtract the control probability to estimate uplift."
+msgstr "第二个分类器估计干预组的响应概率。用这个概率减去对照组的响应概率，就能估计增量。"
 
 #: user_guide/models/two_models.rst
-msgid "Two independent models dependent data representation control"
-msgstr "双模型法的 ddr_control 方式，将对照组模型的预测结果作为干预组模型的输入特征"
+msgid "The treatment model uses the control model's prediction as an extra feature."
+msgstr "干预组模型将对照组模型的预测值作为额外特征。"
 
 #: user_guide/models/two_models.rst:70
 msgid "Similarly, you can first train the :math:`P_T` classifier and then use its predictions as a feature for the :math:`P_C` classifier."
 msgstr "同理，也可以先训练干预组分类器 :math:`P_T`，再将它的预测结果作为对照组分类器 :math:`P_C` 的一个特征。"
 
 #: user_guide/models/two_models.rst:74
-msgid "In sklift this approach corresponds to the :class:`.TwoModels` class and the **ddr_treatment** method."
-msgstr "在 sklift 中，使用 :class:`.TwoModels` 类的 **ddr_treatment** 方式即可实现。"
+msgid "Use ``method=\"ddr_treatment\"`` to fit the treatment model first. Uplift is still the treatment prediction minus the control prediction."
+msgstr "使用 ``method=\"ddr_treatment\"`` 先拟合干预组模型。增量仍然是干预组预测值减去对照组预测值。"
 
 #: user_guide/models/two_models.rst:76
 msgid "There is an important remark about the data nature. It is important to calibrate the model's scores into probabilities if treatment and control data have a different nature. Model calibration techniques are well described `in the scikit-learn documentation`_."
@@ -178,8 +178,8 @@ msgid ":doc:`How does each email affect website visits? </tutorials/multi-treatm
 msgstr ":doc:`两种邮件分别对网站访问有什么影响？ </tutorials/multi-treatment-uplift>`"
 
 #: user_guide/models/two_models.rst:115
-msgid "Fit one model per group in the Hillstrom experiment and compare both emails with the same control group."
-msgstr "在 Hillstrom 实验中，为每组单独训练一个模型，将两个邮件组分别与同一个对照组进行比较。"
+msgid "Compare both emails with the same control group, then try both DDR methods for the women's email versus no email."
+msgstr "先将两种邮件分别与同一个对照组比较，再用两种 DDR 方法比较女装邮件组与未发邮件组。"
 
 #: user_guide/models/two_models.rst:118
 msgid ":doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`"
@@ -190,8 +190,8 @@ msgid "Use SHAP to explain the difference between the predicted probabilities of
 msgstr "用 SHAP 解释发送邮件和不发送邮件时，模型预测的网站访问概率为什么不同。"
 
 #: user_guide/models/two_models.rst
-msgid "For spending, fit a regressor such as ``TLearner(Ridge(), control=\"C\")``. Each column of ``predict`` then estimates the change in spending relative to C. To choose a different model for each group, pass a dictionary with exactly the observed labels as keys, including control. For example, ``TLearner({0: ctrl, 1: offer})`` fits the two independent models used by ``TwoModels(offer, ctrl, method=\"vanilla\")``. Keep using ``TwoModels`` for DDR."
-msgstr "预测消费金额时，可使用回归器，例如 ``TLearner(Ridge(), control=\"C\")``。此时 ``predict`` 的每一列都估计相对于 C 组的消费金额变化。若要为各组指定不同的模型，可传入字典，键必须与包括对照组在内的所有观测组标签完全一致。例如，``TLearner({0: ctrl, 1: offer})`` 拟合的两个独立模型与 ``TwoModels(offer, ctrl, method=\"vanilla\")`` 相同。使用 DDR 时仍应选择 ``TwoModels``。"
+msgid "For spending, fit a regressor such as ``TLearner(Ridge(), control=\"C\")``. Each column of ``predict`` then estimates the change in spending relative to C. To choose a different model for each group, pass a dictionary with exactly the observed labels as keys, including control. To replace ``TwoModels(offer, ctrl, method=method)`` for labels 0 and 1, use ``TLearner({0: ctrl, 1: offer}, method=method)`` with the same method."
+msgstr "预测消费金额时，可使用回归器，例如 ``TLearner(Ridge(), control=\"C\")``。此时 ``predict`` 的每一列都估计相对于 C 组的消费金额变化。若要为各组指定不同的模型，可传入字典，键必须与包括对照组在内的所有观测组标签完全一致。对于标签 0 和 1，可将 ``TwoModels(offer, ctrl, method=method)`` 替换为 ``TLearner({0: ctrl, 1: offer}, method=method)``，保留原有方法。"
 
 #: user_guide/models/two_models.rst
 msgid "Use classifiers for all groups or regressors for all groups. With a shared estimator, tune parameters such as ``estimator__max_depth``. With a dictionary, search over complete dictionaries via ``estimator``. Scikit-learn does not expose individual keys as parameters."
@@ -210,5 +210,9 @@ msgid "With metadata routing enabled, call ``model.set_fit_request(treatment=Tru
 msgstr "启用元数据路由时，将学习器传给交叉验证或参数搜索之前，请调用 ``model.set_fit_request(treatment=True, sample_weight=True)``。这样，外层路由器就能将干预分配和样本权重一并传给学习器。"
 
 #: user_guide/models/two_models.rst
-msgid "For classification, convert string outcomes to 0 and 1 before fitting, for example ``y.map({\"no\": 0, \"yes\": 1})`` for a pandas Series. With metadata routing enabled, run a weighted parameter search around the learner. A search inside an arm could send weights only to a transformer and is rejected."
-msgstr "对于分类任务，请先把字符串结果转换为 0 和 1。例如，对于 pandas Series，可使用 ``y.map({\"no\": 0, \"yes\": 1})``。启用元数据路由时，请在学习器外层进行加权参数搜索。组内搜索可能只将权重传给转换器，因此学习器会拒绝这种用法。"
+msgid "For classification, encode the outcome as 0 and 1. When migrating from ``TwoModels``, map the class in the second probability column to 1 and update any ``class_weight`` keys accordingly. Align pandas indices before fitting. With metadata routing enabled, run a weighted parameter search around the learner. A search inside an arm could send weights only to a transformer and is rejected."
+msgstr "分类时，请将结果编码为 0 和 1。从 ``TwoModels`` 迁移时，将概率矩阵第二列对应的类别映射为 1，并相应更新 ``class_weight`` 的键。拟合前请对齐 pandas 索引。启用元数据路由时，在学习器外层执行加权参数搜索。在组内执行的搜索可能只将权重传给转换器，因此学习器会拒绝这种用法。"
+
+#: user_guide/models/two_models.rst
+msgid "For regression, the extra feature is the first model's numeric prediction. For both tasks it is the last column, named ``ddr_control`` or ``ddr_treatment`` in a DataFrame. Rename any existing column with that name. If the second model uses a column selector, include the extra feature. For CatBoost, keep the original categorical columns in ``cat_features`` for both groups."
+msgstr "回归时，额外特征是第一个模型预测的数值。无论分类还是回归，该特征都追加在最后一列，在 DataFrame 中名为 ``ddr_control`` 或 ``ddr_treatment``。如果已有同名列，请先重命名。若第二个模型按列选择特征，请包含这个额外特征。使用 CatBoost 时，两组的 ``cat_features`` 都应保留原有的类别特征列。"

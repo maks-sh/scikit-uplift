@@ -10,6 +10,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_consistent_length, check_is_fitted, has_fit_parameter
 
 from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar
+from .models import _stringify_integer_columns
 
 
 def _check_features(X):
@@ -184,11 +185,18 @@ def _fit_outcome(estimator, X, y, sample_weight, fit_params=None):
     return clone(estimator).fit(X, y, **options)
 
 
+def _prediction_values(predictions, name, ndim):
+    # A float64 DDR column would promote a float32 design and change the second fit.
+    values = _numeric(predictions, name, ndim)
+    raw = np.asarray(predictions)
+    return raw if raw.dtype.kind == 'f' else values
+
+
 def _predict_outcome(estimator, X, *, design=None):
     if _uses_regression(estimator):
         predictions = estimator.predict(X if design is None else design)
         _check_indices(X, predictions)
-        values = _numeric(predictions, 'predictions', 1)
+        values = _prediction_values(predictions, 'predictions', 1)
         check_consistent_length(X, values)
         return values
     return _positive_probability(estimator, X, design=design)
@@ -204,10 +212,22 @@ def _positive_probability(estimator, X, *, design=None):
     _check_indices(X, probabilities)
     if np.shape(probabilities) != (len(X), 2):
         raise ValueError("predict_proba must return two columns and one row per sample.")
-    probabilities = _numeric(probabilities, "Outcome predictions", 2)
+    probabilities = _prediction_values(probabilities, "Outcome predictions", 2)
     if np.any((probabilities < 0) | (probabilities > 1)):
         raise ValueError("Outcome predictions must be probabilities in [0, 1].")
     return probabilities[:, positive[0]]
+
+
+def _ddr_features(X, prediction, method):
+    """Append the first model's prediction to the second model's features."""
+    if not isinstance(X, pd.DataFrame):
+        return np.column_stack((X, prediction))
+    features = _stringify_integer_columns(X).copy(deep=False)
+    name = method
+    if isinstance(X.columns, pd.MultiIndex):
+        name = (method,) + ('',) * (X.columns.nlevels - 1)
+    features.insert(X.shape[1], name, prediction)
+    return features
 
 
 class TLearner(BaseEstimator):
@@ -222,6 +242,11 @@ class TLearner(BaseEstimator):
             Use either classifiers with ``predict_proba`` or regressors with
             ``predict`` throughout. Each group gets its own clone.
         control (number or str): Control label in ``treatment``. Defaults to ``0``.
+        method (str): ``'vanilla'`` (default) fits independent models. With one
+            treatment and a control, ``'ddr_control'`` fits control first and
+            ``'ddr_treatment'`` fits treatment first. The second model uses the
+            first model's prediction as an extra feature named after the method
+            for DataFrames. See the :ref:`User Guide <TwoModels>`.
 
     Attributes:
         treatment_labels_ (ndarray): Sorted labels of the non-control groups in
@@ -230,6 +255,7 @@ class TLearner(BaseEstimator):
         outcome_labels_ (ndarray): Control followed by active labels in
             the order returned by ``predict_outcomes``.
         control_ (number or str): Control label used during fit.
+        method_ (str): Method used during fit.
         n_features_in_ (int): Number of features seen during fit.
         feature_names_in_ (ndarray): Feature names if all training columns are strings.
 
@@ -243,12 +269,13 @@ class TLearner(BaseEstimator):
         effects = model.predict(X_test)
     """
 
-    def __init__(self, estimator, *, control=0):
+    def __init__(self, estimator, *, control=0, method='vanilla'):
         self.estimator = estimator
         self.control = control
+        self.method = method
 
     def fit(self, X, y, treatment, *, sample_weight=None, fit_params_by_arm=None):
-        """Fit an independent outcome model for each observed group.
+        """Fit one outcome model for each observed group.
 
         Args:
             X (ndarray or DataFrame): Training features of shape (n_samples, n_features).
@@ -267,10 +294,13 @@ class TLearner(BaseEstimator):
             object: self.
 
         Raises:
-            ValueError: If the inputs are misaligned, group labels are invalid,
-                or the estimators mix classification and regression.
+            ValueError: If the method is unknown, DDR has multiple treatments,
+                inputs are misaligned, group labels are invalid, or the estimators
+                mix classification and regression.
             TypeError: If an estimator or fit options do not meet the contract.
         """
+        if self.method not in ('vanilla', 'ddr_control', 'ddr_treatment'):
+            raise ValueError("method must be 'vanilla', 'ddr_control' or 'ddr_treatment'.")
         by_arm = isinstance(self.estimator, dict)
         templates = self.estimator.values() if by_arm else [self.estimator]
         modes = {_uses_regression(estimator) for estimator in templates}
@@ -280,6 +310,9 @@ class TLearner(BaseEstimator):
         weights = _check_sample_weight(sample_weight, X, y, treatment)
         y, treatment, labels, control = _check_training_data(
             X, y, treatment, self.control, regression=regression)
+        if self.method != 'vanilla' and len(labels) != 1:
+            raise ValueError(f"method={self.method!r} requires one treatment and one control group. "
+                             "Use method='vanilla' for multiple treatments.")
         groups = (control, *labels)
         if by_arm and set(self.estimator) != set(groups):
             raise ValueError("estimator must cover exactly the observed labels, including control.")
@@ -290,7 +323,8 @@ class TLearner(BaseEstimator):
             raise ValueError("fit_params_by_arm contains an unknown treatment label.")
 
         estimators = {}
-        for group in groups:
+        order = groups[::-1] if self.method == 'ddr_treatment' else groups
+        for group in order:
             mask = treatment == np.asarray(_python_scalar(group), dtype=object)
             outcomes = y[mask]
             group_weights = None if weights is None else weights[mask]
@@ -300,10 +334,15 @@ class TLearner(BaseEstimator):
             if not regression and np.unique(observed).size != 2:
                 raise ValueError(f"Group {group!r} needs both 0 and 1 with positive sample_weight.")
             template = self.estimator[group] if by_arm else self.estimator
+            features = X[mask]
+            if self.method != 'vanilla' and estimators:
+                prediction = _predict_outcome(estimators[order[0]], features)
+                features = _ddr_features(features, prediction, self.method)
             estimators[group] = _fit_outcome(
-                template, X[mask], outcomes, group_weights, options.get(group))
+                template, features, outcomes, group_weights, options.get(group))
 
-        self.estimators_ = estimators
+        self.estimators_ = {group: estimators[group] for group in groups}
+        self.method_ = self.method
         _set_fit_attributes(self, X, control, labels)
         return self
 
@@ -332,10 +371,17 @@ class TLearner(BaseEstimator):
             per active treatment. See ``outcome_labels_`` for the exact order.
         """
         _check_prediction_data(self, X)
-        return np.column_stack([
-            _predict_outcome(self.estimators_[group], X)
-            for group in self.outcome_labels_
-        ])
+        groups = self.outcome_labels_
+        order = groups[::-1] if self.method_ == 'ddr_treatment' else groups
+        outcomes = {}
+        for group in order:
+            features = X
+            if self.method_ != 'vanilla' and outcomes:
+                features = _ddr_features(X, outcomes[order[0]], self.method_)
+            outcomes[group] = _predict_outcome(self.estimators_[group], features)
+        levels = np.column_stack([outcomes[group] for group in groups])
+        # Preserve the first prediction's dtype in the DDR feature, then widen before subtraction.
+        return levels.astype(float, copy=False)
 
 
 def _prepare_features(X, method):
