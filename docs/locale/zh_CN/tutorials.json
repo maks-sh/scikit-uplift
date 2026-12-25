@@ -35,6 +35,12 @@
     "title": "两封邮件分别能带来多少访问增量？",
     "description": "用 Hillstrom 实验数据训练 S-learner 和 T-learner，估计两种邮件的访问增量。用 IPS 和 DR 比较不同策略，再看预算有限时应该给谁发邮件。"
   },
+  "compare-targeting-policies": {
+    "file": "compare_targeting_policies_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "比较两种邮件触达策略",
+    "description": "用虚构的随机实验数据，将新的邮件触达策略与现有策略在同一测试集上配对比较，估计访问率增益。"
+  },
   "r-learner-weights": {
     "file": "r_learner_hillstrom_ZH.ipynb",
     "section": "建模与验证",

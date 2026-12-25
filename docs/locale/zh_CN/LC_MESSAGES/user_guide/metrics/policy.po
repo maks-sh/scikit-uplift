@@ -50,8 +50,8 @@ msgid "What would happen if we followed the rule?"
 msgstr "如果按这条规则行动，结果会怎样？"
 
 #: user_guide/metrics/policy.rst:48
-msgid "**Policy value** is the mean outcome we expect if everyone follows the rule. For a visit indicator, it is the fraction of customers who would visit. **Policy gain** subtracts the value of always choosing control. Multiply the difference by 100 to report it in percentage points."
-msgstr "**策略价值** 是对所有人执行同一条规则时的预期平均结果。对于是否访问网站这个指标，它就是预计会访问网站的顾客比例。**策略增益** 等于策略价值减去对所有人都不发邮件时的策略价值。把这个差乘以 100，就得到访问率变化的百分点数。"
+msgid "**Policy value** is the mean outcome we expect if everyone follows the rule. For a visit indicator, it is the fraction of customers who would visit. **Policy gain** subtracts the value of the reference rule, which is often always choosing control. Multiply the difference by 100 to report it in percentage points."
+msgstr "如果每位顾客都遵循该规则，预期结果的平均值就是 **策略价值**。对于是否访问这一指标，它是会访问网站的顾客比例。**策略增益** 从该价值中减去参照规则的价值，参照规则通常是始终选择对照行动。差值乘以 100 就得到百分点。"
 
 #: user_guide/metrics/policy.rst:53
 msgid "Set aside a randomized test sample before training. Choose the rule and fit any outcome model without using test outcomes. Picking the best email on the test sample and then reporting its performance would favor whichever email happened to do well there."
@@ -100,6 +100,18 @@ msgstr "对每位顾客，实验都必须有可能分配策略选择的行动，
 #: user_guide/metrics/policy.rst:103
 msgid "Even with overlap, a small test sample may have few matches. Check both match counts, especially where the rule differs from control. With no matches, IPS gives zero and DR uses predictions alone. Neither tells us that nobody would visit. Very small assignment probabilities can give a few observations enough weight to push an estimate outside the usual range of a visit rate."
 msgstr "即使满足重叠性，测试集较小时也可能很少匹配。要查看两种策略各自的匹配人数，尤其要关注两者选择不同的顾客。如果没有匹配，IPS 的估计值为零，DR 则完全依赖预测。这两种情况都不能说明没有人会访问网站。分配概率很小时，少数样本的权重可能很大，甚至会使估计的访问率超出 0 到 1 的范围。"
+
+msgid "Comparing two targeting rules"
+msgstr "比较两种触达规则"
+
+msgid "When the current campaign already personalizes who gets contacted, use ``reference_policy`` in :func:`~sklift.metrics.evaluate_policy` to compare a candidate with that rule. Supply the two action lists on the same randomized holdout rows. Freeze both rules before examining the outcomes. The reported gain is the candidate's mean outcome minus the reference's mean outcome over the whole holdout. Customers who receive the same recommendation from both rules contribute zero to that difference."
+msgstr "如果当前活动已经按顾客情况决定是否触达，可通过 :func:`~sklift.metrics.evaluate_policy` 的 ``reference_policy`` 参数将新规则与现有规则比较。请为同一随机测试集的每行提供两种规则的行动，并在查看结果之前固定两种规则。报告中的增益等于新规则在整个测试集上的平均结果减去参照规则的平均结果。两种规则建议相同行动的顾客对差值的贡献为零。"
+
+msgid "With bootstrapping, both rules use the same resampled customers. Check ``n_disagreements`` alongside the assignment match counts. The gain interval is undefined if either rule has no assignment matches where they disagree. Use ``control`` for a single reference action such as no email."
+msgstr "使用自助法时，两种规则使用相同的重抽样顾客。查看与实验分组一致的样本数，同时检查 ``n_disagreements``。在两种规则意见不一致的顾客中，如果某种规则的建议与实验分组无一吻合，就无法估计增益区间。如果参照规则始终选择同一种行动（例如不发邮件），请使用 ``control``。"
+
+msgid "See the :doc:`worked comparison </tutorials/compare-targeting-policies>` for a small example with independently calculated outcomes."
+msgstr "参见 :doc:`两种策略的比较示例 </tutorials/compare-targeting-policies>`，其中用独立计算的结果验证了这个小例子。"
 
 #: user_guide/metrics/policy.rst:111
 msgid "The Hillstrom experiment"

@@ -28,6 +28,10 @@ Basic
 * `Generate a binary uplift experiment <https://www.uplift-modeling.com/en/latest/tutorials/synthetic-uplift-classification.html>`__.
   Fit a model on synthetic data and compare its ranking with a known causal effect.
 
+* `Compare a candidate with an existing targeting policy <compare_targeting_policies.ipynb>`__ ·
+  `简体中文 <compare_targeting_policies_ZH.ipynb>`__.
+  Score both rules on the same synthetic holdout and read their paired gain.
+
 * `Combine two uplift estimates with an X-learner <x_learner_hillstrom.ipynb>`__ ·
   `简体中文 <x_learner_hillstrom_ZH.ipynb>`__.
   Check the weights for one Hillstrom customer and compare five email policies.
