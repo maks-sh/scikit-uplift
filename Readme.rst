@@ -52,13 +52,20 @@ and `Part 3 <https://habr.com/ru/company/ru_mts/blog/538934/>`__.
 Why sklift
 ----------
 
-- **Choose from multiple uplift modeling approaches.** Use scikit-learn-compatible
-  estimators with S-, T-, X-, R- and DR-learners, class transformation
+- **Learn uplift modeling.** The practical `User Guide <https://www.uplift-modeling.com/en/latest/user_guide/index.html>`__
+  walks you through the methods with diagrams and worked examples.
+
+- **Compare uplift models.** Use the familiar scikit-learn ``fit`` and ``predict``
+  interface with S-, T-, X-, R- and DR-learners, class transformation
   and transformed outcomes.
 
 - **Evaluate campaign targeting.** If you can contact only 10% of your customers,
   use uplift@10% to estimate the effect among those your model ranks highest.
   Qini curves show how the ranking performs as you contact a larger share.
+
+- **Compare treatment policies.** Choose a treatment or no treatment for each
+  customer, share a budget across customers and estimate policy value on a
+  randomized test sample.
 
 - **Experiment with nine uplift datasets.** Explore different treatment settings,
   compare modeling approaches, and benchmark new methods for uplift research.
