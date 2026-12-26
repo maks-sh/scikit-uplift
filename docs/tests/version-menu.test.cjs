@@ -362,9 +362,28 @@ test('upgrades the v0.8.0 menu once and exposes the translation in the mobile he
     assert.notEqual(sidebar.all('nav')[0], previous);
     assert.deepEqual(mobile.all('summary').map(s => s.textContent), ['English']);
     for (const node of [mobile, sidebar]) {
+        assert.equal(node.all('a')[0].href, origin + '/en/latest/guide.html');
         assert.equal(node.all('a')[1].href, origin + '/zh-cn/latest/guide.html');
     }
     assert.equal(root.all('style').length, 1);
+});
+
+test('the pinned menu follows the logo height as the sidebar loads', () => {
+    const {window, sidebar} = browserFixture({data: linkedProject});
+    let resized;
+    window.ResizeObserver = class {
+        constructor(callback) { resized = callback; }
+        observe(target) { assert.equal(target, sidebar); }
+    };
+    const styles = new Map();
+    sidebar.style = {setProperty: (key, value) => styles.set(key, value)};
+    install(window);
+    const menu = sidebar.all('nav')[0];
+    for (const top of [40, 254]) {
+        menu.offsetTop = top;
+        resized();
+        assert.equal(styles.get('--menu-offset'), (4 - top) + 'px');
+    }
 });
 
 test('only paired tutorials offer Russian, and each language goes to the matching notebook', () => {

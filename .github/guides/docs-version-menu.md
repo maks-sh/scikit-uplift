@@ -4,7 +4,8 @@ On English project pages the language and version selectors sit above search.
 On narrow screens the language selector is also in the top bar.
 Choose **English → 简体中文** to open the matching Chinese page. An untranslated
 page such as `api/models/index.html` opens the Chinese homepage. Tutorials with
-a Russian edition also offer **Русский** in that list. The Chinese project keeps its own navigation.
+a Russian edition also offer **Русский** in that list. The Chinese project
+keeps its own navigation.
 
 The English build bundles the same reviewed paths as the Chinese sitemap in
 `_static/js/version-menu.js`. The menu recognizes directory indexes and the

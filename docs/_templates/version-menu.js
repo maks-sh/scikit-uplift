@@ -60,6 +60,9 @@ function menuData(config, origin, pathname = '', translatedPaths = new Set(), ha
             if (parts.length !== 4 || parts[1] !== code || !slugIsSafe(parts[2]) || parts[3]) continue;
             let href = safeURL(translation.urls.documentation, origin, url.pathname);
             if (href) {
+                if (code === language && currentSlug && pathname.startsWith(prefix)) {
+                    href = safeURL(origin + pathname, origin, pathname) || href;
+                }
                 // Only the linked latest Chinese edition has a reviewed page inventory.
                 // The language homepage remains the fallback even on old flat API pages.
                 if (code === 'zh-cn' && parts[2] === 'latest' && translatedPaths.has(page)) {
@@ -179,6 +182,10 @@ function render(document, data) {
             gap:4px; color:white; font-size:14px; line-height:1.4; text-align:left;
         }
         #sklift-version-menu {margin:0 0 9px}
+        .wy-side-nav-search:has(#sklift-version-menu) {
+            position:sticky; top:var(--menu-offset, auto); z-index:10;
+        }
+        .wy-side-scroll:has(#sklift-version-menu) {scroll-padding-top:100px}
         .wy-side-nav-search:has(#sklift-version-menu) > a {margin-bottom:0}
         .wy-side-nav-search:has(#sklift-version-menu .versions) > .version {display:none}
         #sklift-version-menu-mobile {position:absolute; right:10px; top:50%; transform:translateY(-50%)}
@@ -243,6 +250,17 @@ function install(window, translatedPaths) {
         apiVersion.setAttribute('content', '1');
         document.head.append(apiVersion);
     }
+    // The theme scrolls long sidebars to the active chapter. Let the logo
+    // scroll away, keeping the controls visible even as the logo loads.
+    function watchSidebar() {
+        const sidebar = document.querySelector('.wy-side-nav-search');
+        if (!sidebar || !window.ResizeObserver) return;
+        const observer = new window.ResizeObserver(() => {
+            const menu = document.getElementById(menuId);
+            if (menu) sidebar.style.setProperty('--menu-offset', (4 - menu.offsetTop) + 'px');
+        });
+        observer.observe(sidebar);
+    }
     function closeOtherMenus(target) {
         for (const details of document.querySelectorAll('.sklift-menu details[open]')) {
             if (!details.contains(target)) details.open = false;
@@ -286,12 +304,13 @@ function install(window, translatedPaths) {
     document.addEventListener('readthedocs-addons-data-ready', event => update(event.detail));
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
+            watchSidebar();
             if (latest && JSON.stringify(latest) !== rendered) {
                 render(document, latest);
                 rendered = JSON.stringify(latest);
             }
         }, {once: true});
-    }
+    } else watchSidebar();
     update(window.ReadTheDocsEventData);
 }
 
