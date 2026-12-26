@@ -339,6 +339,9 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
     Returns:
         array (shape = [>2]), array (shape = [>2]): Points on a curve.
 
+    Raises:
+        ValueError: If ``negative_effect=False`` and the observed net gain is negative.
+
     See also:
         :func:`.qini_curve`: Compute Qini curve.
 
@@ -376,8 +379,15 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
             perfect_uplift = y_true * np.where(treated, 1, -1)
         x_perfect, y_perfect = qini_curve(y_true, perfect_uplift, treatment)
     else:
-        ratio_random = (y_true[treatment == 1].sum() - len(y_true[treatment == 1]) *
-                        y_true[treatment == 0].sum() / len(y_true[treatment == 0]))
+        treated = treatment == 1
+        n_treated = np.count_nonzero(treated)
+        n_control = n_samples - n_treated
+        tr = np.count_nonzero(treated & (y_true == 1))
+        cr = np.count_nonzero(~treated & (y_true == 1))
+        # Use integer counts to determine the sign without cancellation.
+        ratio_random = (tr * n_control - n_treated * cr) / n_control
+        if ratio_random < 0:
+            raise ValueError("negative_effect=False requires non-negative observed net gain.")
 
         x_perfect, y_perfect = np.array([0, ratio_random, n_samples]), np.array([0, ratio_random, ratio_random])
 
@@ -404,6 +414,10 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
 
     Returns:
         float: Qini coefficient.
+
+    Raises:
+        ValueError: If ``negative_effect=False`` and the observed net gain is
+            negative, or the theoretical reference area above random is zero.
 
     See also:
         :func:`.qini_curve`: Compute Qini curve.
@@ -435,6 +449,8 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
 
     auc_score_baseline = auc(x_baseline, y_baseline)
     auc_score_perfect = auc(x_perfect, y_perfect) - auc_score_baseline
+    if not negative_effect and auc_score_perfect == 0:
+        raise ValueError("negative_effect=False requires a nonzero theoretical reference area above random.")
     auc_score_actual = auc(x_actual, y_actual) - auc_score_baseline
 
     return auc_score_actual / auc_score_perfect

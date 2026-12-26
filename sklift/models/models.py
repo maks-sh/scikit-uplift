@@ -396,7 +396,7 @@ class ClassTransformationReg(BaseEstimator):
         ]
         for name, index in indexed_inputs[1:]:
             first_name, first_index = indexed_inputs[0]
-            if not first_index.equals(index):
+            if not _same_index(first_index, index):
                 raise ValueError(f"{first_name} and {name} must have the same pandas index in the same order.")
 
         check_consistent_length(X, y, treatment)
