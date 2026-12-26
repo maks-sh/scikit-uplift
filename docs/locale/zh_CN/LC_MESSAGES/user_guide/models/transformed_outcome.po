@@ -1,0 +1,90 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/models/transformed_outcome.rst:5
+msgid "Transformed Outcome"
+msgstr "结果变换法"
+
+#: user_guide/models/transformed_outcome.rst:7
+msgid "Use a propensity score to transform the observed outcome, then fit a regression model to estimate uplift. See how ClassTransformationReg works in scikit-uplift."
+msgstr "了解 scikit-uplift 中的 ClassTransformationReg 如何利用倾向得分变换观测结果，再拟合回归模型来估计增量。"
+
+#: user_guide/models/transformed_outcome.rst:12
+msgid "Suppose a shop randomly sends an email to a quarter of its customers. The transformed outcome method accounts for unequal assignment probabilities. One regression model can estimate the effect on a binary outcome such as a visit or a continuous outcome such as spending."
+msgstr "假设一家商店随机抽取四分之一的顾客发送邮件。结果变换法可以处理分组概率不相等的情况。无论结果是是否到访这样的二元变量，还是消费金额这样的连续变量，都可以用一个回归模型估计干预效果。"
+
+#: user_guide/models/transformed_outcome.rst:18
+msgid "Training on transformed outcomes"
+msgstr "用变换后的结果训练回归模型"
+
+#: user_guide/models/transformed_outcome.rst:20
+msgid "Let :math:`Y_i` be the observed outcome and :math:`W_i` be 1 for treatment and 0 for control. The *propensity score* :math:`p_i=P(W_i=1 \\mid X_i)` is the chance of receiving treatment given the customer's features. Divide each outcome by the probability of assignment to its group and reverse the sign for controls."
+msgstr "设 :math:`Y_i` 为观测到的结果，干预组的 :math:`W_i` 为 1，对照组为 0。*倾向得分* :math:`p_i=P(W_i=1 \\mid X_i)` 表示给定顾客特征时接受干预的概率。将每位顾客的结果除以其被分到所在组的概率，再将对照组的值取相反数。"
+
+#: user_guide/models/transformed_outcome.rst:25
+msgid "Z_i = Y_i \\frac{W_i-p_i}{p_i(1-p_i)}\n    = \\begin{cases}\n        Y_i/p_i, & W_i=1, \\\\\n        -Y_i/(1-p_i), & W_i=0.\n    \\end{cases}\n\n"
+msgstr "Z_i = Y_i \\frac{W_i-p_i}{p_i(1-p_i)}\n    = \\begin{cases}\n        Y_i/p_i, & W_i=1, \\\\\n        -Y_i/(1-p_i), & W_i=0.\n    \\end{cases}\n\n"
+
+#: user_guide/models/transformed_outcome.rst:32
+msgid "In the email experiment, a visit counts as :math:`4` in the treatment group and :math:`-4/3` in the control group. No visit counts as zero in either group. Fit a regressor with squared error loss to predict :math:`Z_i` from features recorded before assignment."
+msgstr "在邮件实验中，一次到访在干预组记为 :math:`4`，在对照组记为 :math:`-4/3`。未到访在两组都记为零。用分组前记录的特征训练回归模型，以平方误差为损失函数预测 :math:`Z_i`。"
+
+#: user_guide/models/transformed_outcome.rst
+msgid "With 50/50 random assignment, visits count as +2 for treatment and −2 for control."
+msgstr "按 1∶1 随机分组时，一次到访在干预组记为 +2，在对照组记为 −2。"
+
+#: user_guide/models/transformed_outcome.rst
+msgid "For comparison, this figure uses 50/50 random assignment. A visit counts as +2 with an email and −2 without one. No visit still counts as zero."
+msgstr "作为对比，图中采用 1∶1 随机分组。一次到访在收到邮件的组中记为 +2，在未收到邮件的组中记为 −2。未到访仍记为零。"
+
+#: user_guide/models/transformed_outcome.rst:41
+msgid "Use the known assignment probability when available. You can estimate a constant probability from the fraction treated. If it varies across customers, fit a classifier to predict treatment from pre-treatment features. Each customer must have a chance of either assignment (:math:`0<p_i<1`). Near zero or one, large weights on rare observations can make estimates noisy."
+msgstr "如果已知分组概率，就直接使用该概率。如果所有顾客接受干预的概率相同，可用干预组人数占比估计该概率。如果概率因人而异，可用干预前的特征训练分类器来预测顾客是否接受干预。每位顾客都必须有机会分到任一组（:math:`0<p_i<1`）。当概率接近零或一时，少数样本的权重很大，估计结果可能不稳定。"
+
+#: user_guide/models/transformed_outcome.rst:48
+msgid "Predicting uplift"
+msgstr "预测增量"
+
+#: user_guide/models/transformed_outcome.rst:50
+msgid "For customers with features :math:`x`, the regressor estimates the mean transformed outcome. In the average, each group's probability cancels its weight, leaving the difference in mean outcomes."
+msgstr "对于特征为 :math:`x` 的顾客，回归模型估计的是变换后的结果均值。求平均时，各组的分组概率与相应的权重相抵，得到两组结果均值之差。"
+
+#: user_guide/models/transformed_outcome.rst:54
+msgid "E[Z \\mid X=x] = E[Y \\mid X=x,W=1] - E[Y \\mid X=x,W=0].\n\n"
+msgstr "E[Z \\mid X=x] = E[Y \\mid X=x,W=1] - E[Y \\mid X=x,W=0].\n\n"
+
+#: user_guide/models/transformed_outcome.rst:57
+msgid "This difference is the conditional average treatment effect (CATE) if assignment is random given the observed features. Estimating the propensity alone cannot account for unmeasured confounders. See :doc:`Causal Inference: Basics <../introduction/cate>`."
+msgstr "若在给定观测特征后分组是随机的，这个差值就是条件平均处理效应（CATE）。仅靠估计倾向得分无法消除未观测到的混杂因素的影响。参见 :doc:`因果推断基础 <../introduction/cate>`。"
+
+#: user_guide/models/transformed_outcome.rst:61
+msgid ":doc:`ClassTransformationReg </api/models/ClassTransformationReg>` returns uplift directly. For visits, a prediction of 0.06 means an estimated increase of **6 percentage points** in the visit rate."
+msgstr ":doc:`ClassTransformationReg </api/models/ClassTransformationReg>` 直接返回增量。在到访示例中，预测值为 0.06 表示预计到访率会提高 **6 个百分点**。"
+
+#: user_guide/models/transformed_outcome.rst
+msgid "All 200 customers have the same features. Of the 50 who received an email, 13 visited (26%). Of the 150 controls, 30 visited (20%)."
+msgstr "假设 200 位顾客的特征都相同。收到邮件的 50 人中有 13 人到访（26%），对照组的 150 人中有 30 人到访（20%）。"
+
+#: user_guide/models/transformed_outcome.rst:74
+msgid ":doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`."
+msgstr ":doc:`用 SHAP 解释结果变换法的预测结果 </tutorials/uplift-model-shap-values>`。"
+
+#: user_guide/models/transformed_outcome.rst:77
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/models/transformed_outcome.rst:79
+msgid "1️⃣  Susan Athey and Guido W Imbens. Machine learning methods for estimating heterogeneous causal effects. arXiv:1504.01132, 2015."
+msgstr "1️⃣  Susan Athey and Guido W Imbens. Machine learning methods for estimating heterogeneous causal effects. arXiv:1504.01132, 2015."
+
+#: user_guide/models/transformed_outcome.rst:81
+msgid "2️⃣  P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. Bayesian regression tree models for causal inference: regularization, confounding, and heterogeneous effects. 2019."
+msgstr "2️⃣  P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. Bayesian regression tree models for causal inference: regularization, confounding, and heterogeneous effects. 2019."

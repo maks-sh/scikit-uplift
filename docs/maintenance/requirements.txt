@@ -1,0 +1,27 @@
+# Independent of the checked-out release's historical build requirements.
+# Keep the Sphinx versions used by the current documentation.
+sphinx==5.1.1
+sphinx-rtd-theme==1.0.0
+sphinx-notfound-page==1.1.0
+myst-parser
+sphinxcontrib-bibtex
+nbsphinx==0.9.3
+nbsphinx-link==1.4.1
+beautifulsoup4
+ipython-pygments-lexers
+jieba
+
+# Releases through v0.1.2 use recommonmark instead of MyST.
+recommonmark==0.7.1
+
+# Autodoc imports the code from the checked-out release, not the latest package.
+# NumPy 2 removes names that some archived versions still import.
+numpy<2
+scipy
+# Newer BaseEstimator releases inject metadata-routing methods into archived
+# model classes, changing their rendered API even though sklift is unchanged.
+scikit-learn==1.2.2
+pandas
+matplotlib
+requests
+tqdm

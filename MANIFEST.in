@@ -7,3 +7,4 @@ prune notebooks
 recursive-include sklift/datasets/ *.rst
 include sklift/datasets/release_checksums.json
 include MANIFEST.in
+global-exclude AGENTS.md

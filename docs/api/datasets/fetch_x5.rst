@@ -4,7 +4,16 @@
 `sklift.datasets <./>`_.fetch_x5
 ***********************************
 
+.. title:: X5 RetailHero Uplift Dataset in Python — fetch_x5
+
+.. meta::
+   :description: Load X5 RetailHero data in Python. Link past purchases by client_id and use the target labels to compare purchases after the SMS campaign.
+
 .. autofunction:: sklift.datasets.datasets.fetch_x5
+
+.. rubric:: Worked example
+
+:doc:`Join the RetailHero tables and predict the effect of an SMS on purchases </tutorials/x5-retailhero-data-analysis>`.
 
 .. include:: ../../../sklift/datasets/descr/x5.rst
 

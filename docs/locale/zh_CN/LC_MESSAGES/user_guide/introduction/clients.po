@@ -1,0 +1,62 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/introduction/clients.rst:3
+msgid "Types of customers"
+msgstr "顾客类型"
+
+#: user_guide/introduction/clients.rst:5
+msgid "Compare four customer types in uplift modeling. See how persuadables, sure things, lost causes and sleeping dogs would respond with and without a message."
+msgstr "比较增量建模中的四类顾客，了解可说服型、必买型、不购买型和勿扰型顾客在收到消息与没收到消息时各有什么反应。"
+
+#: user_guide/introduction/clients.rst:10
+msgid "Consider whether a customer would buy a product with and without a particular message. The two possible outcomes define four customer types."
+msgstr "考虑顾客在收到和没有收到某条消息时是否会购买商品。两种情况下的结果组合起来，可以将顾客分为四类。"
+
+#: user_guide/introduction/clients.rst
+msgid "Classification of customers based on their response to a treatment"
+msgstr "按干预对购买行为的影响将顾客分为四类。左上为勿扰型，右上为不购买型，左下为必买型，右下为可说服型。"
+
+#: user_guide/introduction/clients.rst:18
+msgid ":guilabel:`Do-Not-Disturbs` (also called *Sleeping Dogs*) would buy only without a message."
+msgstr ":guilabel:`勿扰型（Do-Not-Disturbs，也称 Sleeping Dogs）` 顾客只有在没收到消息时才会购买。"
+
+#: user_guide/introduction/clients.rst:19
+msgid ":guilabel:`Lost Causes` would buy in neither case."
+msgstr ":guilabel:`不购买型（Lost Causes）` 顾客无论是否收到消息，都不会购买这件商品。"
+
+#: user_guide/introduction/clients.rst:20
+msgid ":guilabel:`Sure Things` would buy with or without the message."
+msgstr ":guilabel:`必买型（Sure Things）` 顾客无论是否收到消息，都会购买。"
+
+#: user_guide/introduction/clients.rst:21
+msgid ":guilabel:`Persuadables` would buy only if they received the message."
+msgstr ":guilabel:`可说服型（Persuadables）` 顾客只有收到消息才会购买。"
+
+#: user_guide/introduction/clients.rst:23
+msgid "We observe only one of the two :doc:`potential outcomes <cate>` for each customer. A customer who bought after receiving the message could be a Sure Thing or a Persuadable."
+msgstr "对每位顾客，我们只能观测到两种 :doc:`潜在结果 <cate>` 中的一种。收到消息后购买的顾客可能是必买型，也可能是可说服型。"
+
+#: user_guide/introduction/clients.rst:27
+msgid "Uplift estimates the net effect for customers with similar characteristics. For example, suppose a message persuades 8 out of 100 customers to buy and discourages 2 others. The purchase rate increases by 6 percentage points. This increase alone cannot tell us how many customers belong to each type."
+msgstr "增量估计的是消息对特征相似的顾客的净影响。例如，假设在 100 位顾客中，消息让原本不会购买的 8 人改为购买，也让原本会购买的 2 人放弃购买。购买率提高了 6 个百分点。仅凭这一增幅，无法判断每类顾客各有多少人。"
+
+#: user_guide/introduction/clients.rst:30
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/introduction/clients.rst:32
+msgid "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238. 2014."
+msgstr "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238. 2014."
+
+#: user_guide/introduction/clients.rst:34
+msgid "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
+msgstr "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."

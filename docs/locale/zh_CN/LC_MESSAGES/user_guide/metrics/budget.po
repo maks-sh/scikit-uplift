@@ -1,0 +1,106 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/metrics/budget.rst:4
+msgid "Sharing a campaign budget"
+msgstr "如何分配营销预算"
+
+#: user_guide/metrics/budget.rst:7
+msgid "Allocate a fixed budget across customers and treatments. Learn when to switch actions and how to read a multi-treatment Qini curve on a holdout."
+msgstr "在总预算固定的情况下，为不同顾客选择合适的干预方式。了解何时值得更换方案，以及如何用测试集解读多种干预下的 Qini 曲线。"
+
+#: user_guide/metrics/budget.rst:12
+msgid "A shop has **£3 for two customers**. Mailing a postcard costs £1 and making a call costs £3. Should the shop send two cards or make one call?"
+msgstr "一家商店准备拿出 **3 英镑联系两位顾客**。寄一张明信片要 1 英镑，打一次电话要 3 英镑。应该给两人各寄一张明信片，还是只给一人打电话？"
+
+#: user_guide/metrics/budget.rst:15
+msgid "Each customer can receive at most one offer. The goal is to maximize **predicted extra sales** compared with contacting nobody. We count contact costs against the budget and measure sales before deducting them."
+msgstr "每位顾客最多收到一次促销邀请。与谁都不联系相比，商店希望 **预测的销售额增量** 尽可能大。联系顾客的费用计入预算，计算销售额增量时不扣除这笔费用。"
+
+#: user_guide/metrics/budget.rst:19
+msgid "Two postcards cost £2. The model predicts £4 and £1 in extra sales. A £3 call to customer 1 alone gives a prediction of £8."
+msgstr "寄两张明信片共花 2 英镑，预计两位顾客的消费额分别增加 4 英镑和 1 英镑。只给 1 号顾客打电话花 3 英镑，预计消费额增加 8 英镑。"
+
+#: user_guide/metrics/budget.rst:24
+msgid "Each row starts with the total cost. The bars show predicted extra sales across both customers. A dash means no contact."
+msgstr "每行最左侧是总费用，右侧的条形表示两位顾客合计的预测销售额增量。短横线表示不联系。"
+
+#: user_guide/metrics/budget.rst:27
+msgid "What does the next pound buy?"
+msgstr "再花一英镑能带来多少销售额？"
+
+#: user_guide/metrics/budget.rst:30
+msgid "For customer 1, the model predicts £4 in extra sales per pound spent on a postcard. A call looks less attractive at £8 ÷ 3, or about £2.67 per pound. For customer 2, only the postcard is expected to help. Choosing the best ratio for each customer gives us two postcards and **£5** in predicted extra sales."
+msgstr "对于 1 号顾客，模型预测寄明信片每花 1 英镑就能带来 4 英镑的额外销售额。打电话看起来没那么划算，每花 1 英镑带来的额外销售额是 8 ÷ 3，约合 2.67 英镑。对于 2 号顾客，预计只有明信片有效。若为每人选择每英镑带来增量最大的方式，就会寄出两张明信片，预计销售额增加 **5 英镑**。"
+
+#: user_guide/metrics/budget.rst:36
+msgid "Before mailing anything, consider **replacing** the first postcard with a call. The switch costs £2 more and adds £4 in predicted sales. That gives us £2 per extra pound, twice the return from mailing the second postcard. With £3 we can make the call and expect **£8** in extra sales."
+msgstr "在寄出明信片之前，先想想把给 1 号顾客寄明信片 **改为打电话** 会怎样。多花 2 英镑，预计销售额就能再增加 4 英镑。每多花 1 英镑能多卖 2 英镑，是给 2 号顾客寄明信片的两倍。用这 3 英镑打一次电话，预计销售额能增加 **8 英镑**。"
+
+#: user_guide/metrics/budget.rst:42
+msgid "The :doc:`allocation rule </api/metrics/treatment_policy_at_budget>` ranks changes across customers by the uplift each extra pound buys. It skips unavailable actions. For equal positive uplift, it prefers the cheaper action, then the smallest label. No contact is always free and wins ties at zero uplift."
+msgstr ":doc:`预算分配规则 </api/metrics/treatment_policy_at_budget>` 根据每多花 1 英镑能带来的增量，对所有顾客的可行调整进行排序。不可用的方式不参与排序。如果两种方式的预测增量相同且为正，就选费用较低的方式。费用也相同时，选标签较小的方式。不联系顾客始终免费，增量为零时优先选择不联系。"
+
+#: user_guide/metrics/budget.rst:48
+msgid "What if we only have £2?"
+msgstr "如果只有 2 英镑呢？"
+
+#: user_guide/metrics/budget.rst:51
+msgid "With a **hard limit**, take the changes in order and stop at the first one that would exceed the budget. Here we can afford the first postcard but cannot switch to a call. We spend £1 and expect £4 in extra sales. The rule can miss a better combination. Two postcards would fit and bring in £5."
+msgstr "如果预算有 **硬性上限**，就按顺序逐项调整，遇到第一项会超支的调整就停下。这里我们可以给 1 号顾客寄明信片，但没钱改为打电话。最终花了 1 英镑，预计销售额增加 4 英镑。这条规则可能错过更好的组合。寄两张明信片也在预算内，预计销售额能增加 5 英镑。"
+
+#: user_guide/metrics/budget.rst:57
+msgid "If the limit only needs to hold **on average**, flip a fair coin for customer 1. Send a postcard for heads and make a call for tails. Leave customer 2 out. Expected spend is £2 and predicted extra sales are £6. A single campaign can still cost £3."
+msgstr "如果只要求 **平均支出** 不超过预算，可以抛一枚公平的硬币来决定如何联系 1 号顾客。正面就寄明信片，反面就打电话。两种情况都不联系 2 号顾客。这样平均花费 2 英镑，预计销售额增加 6 英镑，但单次活动仍有可能花费 3 英镑。"
+
+#: user_guide/metrics/budget.rst:62
+msgid "For each customer the rule skips an option if a mix of a cheaper and a more expensive option gives at least as much predicted uplift at the same expected cost. Ranking the remaining changes gives a randomized plan that maximizes predicted uplift under the expected spending limit."
+msgstr "对每位顾客，如果在较便宜和较贵的两种方式之间按一定概率随机选择，在相同的预期费用下能获得至少同样的预测增量，就可以跳过中间的选项。将剩余的调整按上述规则排序，得到的随机方案能在预期支出限额内使预测增量最大。"
+
+#: user_guide/metrics/budget.rst:67
+msgid "When several changes offer the same return per extra pound, they share the same probability at the cutoff. With a hard limit, ties follow row order."
+msgstr "如果多项调整每多花一英镑带来的增量相同，而剩余预算又不够全部执行，随机方案会给这些调整相同的执行概率。若预算有硬性上限，则按输入数据的行顺序决定先后。"
+
+#: user_guide/metrics/budget.rst:70
+msgid "Reading the multi-treatment Qini curve"
+msgstr "如何解读多种干预下的 Qini 曲线"
+
+#: user_guide/metrics/budget.rst:73
+msgid "Choose the rule and budget before looking at the outcomes of a randomized test sample. The :doc:`curve </api/metrics/multi_treatment_qini_curve>` uses predictions to decide who gets what. It then uses the experiment to estimate how much the rule helps."
+msgstr "先确定规则和预算，再查看随机实验测试集中的结果。:doc:`Qini 曲线 </api/metrics/multi_treatment_qini_curve>` 先根据预测值决定如何联系每位顾客，再根据实验结果估计这样做能带来多少增益。"
+
+#: user_guide/metrics/budget.rst:78
+msgid "The horizontal axis shows **total expected spend** across the sample. If every email costs one unit, this is the expected number of emails."
+msgstr "横轴表示整个样本的 **预期总支出**。如果每封邮件的费用为一个单位，横轴就表示预计发送的邮件数量。"
+
+#: user_guide/metrics/budget.rst:80
+msgid "The vertical axis shows **estimated gain per customer** over no contact, including everyone who received nothing. Use the same :doc:`IPS or DR estimates <policy>` as for a fixed policy."
+msgstr "纵轴表示与谁都不联系相比，估计 **每位顾客平均能带来的增益**。计算平均值时也包括未联系的顾客。估计方法与评估固定策略时相同，可以使用 :doc:`IPS 或 DR <policy>`。"
+
+#: user_guide/metrics/budget.rst:84
+msgid "At zero spend, each customer gets the best available free action. If everyone gets control, the curve starts at zero. Otherwise the estimated gain can already be positive or negative. Spending stops when no change improves predicted uplift."
+msgstr "支出为零时，为每位顾客选择可用的免费方式中预测增量最大的那一种。如果所有人都按对照组的方式处理，曲线就从原点出发。否则，起点处的增益估计值可能为正，也可能为负。当没有任何调整能再提高预测增量时，就停止增加支出。"
+
+#: user_guide/metrics/budget.rst:89
+msgid "Between points the line represents randomized choices. Estimated gain can fall even when predicted uplift rises. For a hard budget, evaluate the actual assignments separately."
+msgstr "相邻两点之间的线段表示随机选择的结果。即使预测增量上升，估计的增益也可能下降。如果预算有硬性上限，应单独评估实际选定的方案。"
+
+#: user_guide/metrics/budget.rst:93
+msgid "In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`, :doc:`plot the curve </api/viz/plot_multi_treatment_qini>` to see how the estimated gain in visit rate changes as the shop sends more emails."
+msgstr "在 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 中，试着 :doc:`绘制曲线 </api/viz/plot_multi_treatment_qini>`，看看随着邮件发送量增加，访问率的估计增益如何变化。"
+
+#: user_guide/metrics/budget.rst:97
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/metrics/budget.rst:100
+msgid "Erik Sverdrup, Han Wu, Susan Athey and Stefan Wager. `Qini Curves for Multi-Armed Treatment Rules <https://arxiv.org/abs/2306.11979>`_. The paper uses a budget per customer. Divide the total by the sample size to use that scale."
+msgstr "Erik Sverdrup、Han Wu、Susan Athey 和 Stefan Wager。 `Qini Curves for Multi-Armed Treatment Rules <https://arxiv.org/abs/2306.11979>`_。论文使用人均预算。将总预算除以样本量，就能换算成相同的单位。"

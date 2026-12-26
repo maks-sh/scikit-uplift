@@ -30,7 +30,7 @@ Each of the three models below offers a different way to choose those 100 custom
   can use those customers as negative examples during training, even if some
   installations are missing from the records.
 - :guilabel:`The Response model` asks *“Who is likely to buy after a text?”*
-  It estimates each customer's **propensity to buy** after receiving the message.
+  It estimates each customer's **chance of buying** after receiving the message.
   Sending the text is the *treatment*, the action the store is testing.
   To train the model, the store
   uses data from customers who got a text in an earlier campaign.
@@ -115,6 +115,10 @@ some of them back to the store.
   bought it without a text. That gives an estimate of 1 extra buyer per 100
   texts (80 − 79). For occasional buyers, the same calculation gives 10 extra
   buyers (20 − 10). The model chooses occasional buyers for the next 100 texts.
+
+Which choice brings the store more buyers? See how to
+:doc:`compare the two models in an A/B test <../policies/ab_test>`
+with 100 messages per model.
 
 When should we use uplift modeling?
 ===================================

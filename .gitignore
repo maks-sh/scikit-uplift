@@ -25,6 +25,11 @@ build/
 develop-eggs/
 dist/
 downloads/
+# Verified publication inputs, rather than generated package downloads.
+!docs/maintenance/downloads/
+docs/maintenance/downloads/*
+!docs/maintenance/downloads/manifest.json
+!docs/maintenance/downloads/original-downloads.tar.xz
 eggs/
 .eggs/
 lib/

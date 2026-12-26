@@ -1,4 +1,5 @@
 const installAnalyticsId = document.currentScript.dataset.analyticsId;
+const installMessages = document.currentScript.dataset;
 
 function recordInstallCopy(method) {
     if (installAnalyticsId && typeof window.gtag === 'function') {
@@ -29,8 +30,8 @@ for (const code of document.querySelectorAll('.pip-install pre')) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-neutral';
-    button.textContent = 'Copy';
-    button.setAttribute('aria-label', 'Copy install command');
+    button.textContent = installMessages.copy || 'Copy';
+    button.setAttribute('aria-label', installMessages.label || 'Copy install command');
 
     const status = document.createElement('span');
     status.setAttribute('role', 'status');
@@ -41,10 +42,10 @@ for (const code of document.querySelectorAll('.pip-install pre')) {
         try {
             await navigator.clipboard.writeText(command);
         } catch {
-            status.textContent = 'Select the command and copy it manually.';
+            status.textContent = installMessages.manual || 'Select the command and copy it manually.';
             return;
         }
-        status.textContent = 'Copied.';
+        status.textContent = installMessages.copied || 'Copied.';
         recordInstallCopy('button');
     });
 }

@@ -1,0 +1,250 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/introduction/data_collection.rst:5
+msgid "Data collection for uplift modeling"
+msgstr "增量建模的数据收集"
+
+#: user_guide/introduction/data_collection.rst:7
+msgid "Collect training data for uplift modeling by randomly assigning customers to treatment and control groups and recording outcomes for both groups."
+msgstr "将顾客随机分到干预组和对照组，并记录两组的结果，为增量建模收集训练数据。"
+
+#: user_guide/introduction/data_collection.rst:12
+msgid "A customer buys coffee after receiving a message about a discount. Would they have bought it anyway? We can observe only one outcome per customer. To estimate the effect of the message, run a randomized experiment and record purchases in **both the treatment and control groups**."
+msgstr "一位顾客收到咖啡打折的消息后买了咖啡。如果没收到这条消息，这位顾客还会买吗？对每位顾客，我们只能观察到一种结果。要估计这条消息的效果，可以做一次随机实验，记录 **干预组和对照组** 所有顾客的购买情况。"
+
+#: user_guide/introduction/data_collection.rst:17
+msgid "The following five steps show how to collect training data for uplift modeling, run a randomized experiment, and use the trained model in your next campaign."
+msgstr "以下五个步骤将介绍如何为增量建模收集训练数据、开展随机实验，并在下一次营销活动中使用训练好的模型。"
+
+#: user_guide/introduction/data_collection.rst:25
+msgid "1. Draw a random sample"
+msgstr "1. 随机抽取样本"
+
+#: user_guide/introduction/data_collection.rst:27
+msgid "A store has 10,000 customers who qualify for a coffee discount. It randomly picks 2,000 for an experiment. Each customer has the same chance of being picked, whatever their past shopping habits."
+msgstr "商店有 10,000 位顾客可以享受咖啡折扣。商店随机抽取 2,000 人参加实验。无论以往的购物习惯如何，每位顾客被抽中的概率都相同。"
+
+#: user_guide/introduction/data_collection.rst:33
+msgid "**Customers** **Random selection**"
+msgstr "**顾客** **随机抽样**"
+
+#: user_guide/introduction/data_collection.rst:37
+msgid "**10,000** eligible customers"
+msgstr "**10,000 人** 符合条件"
+
+#: user_guide/introduction/data_collection.rst:39 user_guide/introduction/data_collection.rst:62 user_guide/introduction/data_collection.rst:95
+msgid "**Selected** 2,000 customers"
+msgstr "**抽中** 2,000 人"
+
+#: user_guide/introduction/data_collection.rst:41
+msgid "**In the experiment**"
+msgstr "**参加实验**"
+
+#: user_guide/introduction/data_collection.rst:43
+msgid "**Remaining** 8,000 customers"
+msgstr "**未抽中** 8,000 人"
+
+#: user_guide/introduction/data_collection.rst:45
+msgid "**Outside the experiment**"
+msgstr "**不参加实验**"
+
+#: user_guide/introduction/data_collection.rst:50
+msgid "2. Decide who gets the message"
+msgstr "2. 决定给谁发消息"
+
+#: user_guide/introduction/data_collection.rst:52
+msgid "Now focus only on the **2,000 customers selected for the experiment in step 1**. Randomly choose 1,000 to receive a message about the discount (treatment). The other 1,000 receive no message (control). All 2,000 get the same discount."
+msgstr "现在只看 **第 1 步抽中参加实验的 2,000 位顾客**。从中随机选出 1,000 人，向他们发送咖啡打折的消息（干预组）。不给另外 1,000 人发消息（对照组）。这 2,000 人都能享受相同的折扣。"
+
+#: user_guide/introduction/data_collection.rst:58
+msgid "**From step 1** **Random assignment**"
+msgstr "**来自第 1 步** **随机分组**"
+
+#: user_guide/introduction/data_collection.rst:64
+msgid "**Treatment** 1,000 customers"
+msgstr "**干预组** 1,000 人"
+
+#: user_guide/introduction/data_collection.rst:66
+msgid "**Send a message** Same discount"
+msgstr "**发消息** 享受相同折扣"
+
+#: user_guide/introduction/data_collection.rst:68
+msgid "**Control** 1,000 customers"
+msgstr "**对照组** 1,000 人"
+
+#: user_guide/introduction/data_collection.rst:70
+msgid "**No message** Same discount"
+msgstr "**不发消息** 享受相同折扣"
+
+#: user_guide/introduction/data_collection.rst:74
+msgid "Track coffee purchases in both groups over the same seven days."
+msgstr "在同一个七天观察期内，记录两组顾客购买咖啡的情况。"
+
+#: user_guide/introduction/data_collection.rst:76
+msgid "**One of the biggest disadvantages of uplift modeling** is the upfront cost of collecting training data. Before the store can train its first model, it needs to send messages to 1,000 randomly chosen customers. Getting stakeholders to fund this experiment can be the hardest part."
+msgstr "**增量建模最大的缺点之一** 是收集训练数据需要前期投入。商店在训练第一个模型之前，需要随机选出 1,000 位顾客并给他们发消息。最难的可能是说服业务负责人批准这次实验的预算。"
+
+#: user_guide/introduction/data_collection.rst:82
+msgid "3. Train the uplift model"
+msgstr "3. 训练增量模型"
+
+#: user_guide/introduction/data_collection.rst:84
+msgid "Create one row for each of the 2,000 customers, including those who did not buy coffee. Record their shopping history **before the experiment**, their assigned group and whether they bought coffee that week."
+msgstr "每位顾客对应一行数据，共 2,000 行，包括没有买咖啡的顾客。每行列出顾客在 **实验开始前** 的购物记录、所属组别，以及这一周内是否购买了咖啡。"
+
+#: user_guide/introduction/data_collection.rst:91
+msgid "**From step 1** **Purchases within seven days**"
+msgstr "**来自第 1 步** **七天内的购买情况**"
+
+#: user_guide/introduction/data_collection.rst:97
+msgid "**Treatment** Received a message"
+msgstr "**干预组** 收到消息"
+
+#: user_guide/introduction/data_collection.rst:99
+msgid "**130 buyers** 130/1,000 = 13%"
+msgstr "**130 人购买** 130/1,000 = 13%"
+
+#: user_guide/introduction/data_collection.rst:101
+msgid "**Control** No message"
+msgstr "**对照组** 没收到消息"
+
+#: user_guide/introduction/data_collection.rst:103
+msgid "**100 buyers** 100/1,000 = 10%"
+msgstr "**100 人购买** 100/1,000 = 10%"
+
+#: user_guide/introduction/data_collection.rst:107
+msgid "**2,000 training rows** History, group, purchase"
+msgstr "**2,000 行训练数据** 购物记录、组别、是否购买"
+
+#: user_guide/introduction/data_collection.rst:109
+msgid "**Uplift model** Estimated effect of a message"
+msgstr "**增量模型** 估计消息带来的影响"
+
+#: user_guide/introduction/data_collection.rst:111
+msgid "The average uplift is **13% − 10% = 3 percentage points**. Train the model on individual customer records to estimate how the effect varies with shopping history."
+msgstr "平均增量为 **13% − 10% = 3 个百分点**。用每位顾客的记录训练模型，就能估计消息的效果如何随购物习惯而变化。"
+
+#: user_guide/introduction/data_collection.rst:118
+msgid "4. Prepare the next campaign"
+msgstr "4. 为下一次营销活动做准备"
+
+#: user_guide/introduction/data_collection.rst:120
+msgid "After the seven-day experiment, the store reviews its original list of 10,000 customers. Under the store's **cooldown** rule, anyone who received the last message skips the next campaign."
+msgstr "为期七天的实验结束后，商店重新查看最初的 10,000 人名单。商店对消息发送设有 **冷却期**。上次收到消息的顾客不参加下一次活动。"
+
+#: user_guide/introduction/data_collection.rst:126
+msgid "**From step 1** **Who can receive the next message?**"
+msgstr "**来自第 1 步** **下次可以给谁发消息？**"
+
+#: user_guide/introduction/data_collection.rst:130
+msgid "**10,000** customers"
+msgstr "**10,000** 位顾客"
+
+#: user_guide/introduction/data_collection.rst:132
+msgid "**1,000** Treatment"
+msgstr "**1,000 人** 干预组"
+
+#: user_guide/introduction/data_collection.rst:133
+msgid "**1,000** Control"
+msgstr "**1,000 人** 对照组"
+
+#: user_guide/introduction/data_collection.rst:134
+msgid "**8,000** Outside the experiment"
+msgstr "**8,000 人** 未参加实验"
+
+#: user_guide/introduction/data_collection.rst:138
+msgid "**1,000 on cooldown** Skip this campaign"
+msgstr "**1,000 人在冷却期内** 跳过本次活动"
+
+#: user_guide/introduction/data_collection.rst:140
+msgid "**9,000 eligible** 1,000 + 8,000"
+msgstr "**9,000 人可参加** 1,000 + 8,000"
+
+#: user_guide/introduction/data_collection.rst:142
+msgid "The 1,000 customers in the control group had the same discount but received no message. They can join the 8,000 who were outside the experiment. That leaves **9,000 eligible customers**."
+msgstr "对照组的 1,000 位顾客享受了相同的折扣，但没有收到消息。他们和未参加实验的 8,000 位顾客都可以参加下一次活动，合计 **9,000 人**。"
+
+#: user_guide/introduction/data_collection.rst:147
+msgid "5. Apply the uplift model"
+msgstr "5. 应用增量模型"
+
+#: user_guide/introduction/data_collection.rst:149
+msgid "Draw a new random sample of 1,000 from **all 9,000 eligible customers in step 4**. The remaining 8,000 may include customers from the original control group. Score these 8,000 and select the 2,000 with the highest predicted uplift. In each sample, randomly choose half to get a message."
+msgstr "从 **第 4 步中符合条件的全部 9,000 位顾客** 里重新随机抽取 1,000 人。剩下的 8,000 人中可能有上次实验的对照组成员。用模型给这 8,000 人打分，选出预测增量最高的 2,000 人。在两个样本中各随机选出一半人，给他们发消息。"
+
+#: user_guide/introduction/data_collection.rst:156
+msgid "**From step 4** **Random assignment within each sample**"
+msgstr "**来自第 4 步** **在每个样本内随机分组**"
+
+#: user_guide/introduction/data_collection.rst:160
+msgid "**9,000 eligible** customers"
+msgstr "**9,000 人** 符合条件"
+
+#: user_guide/introduction/data_collection.rst:162
+msgid "**1,000** Chosen at random"
+msgstr "**1,000 人** 随机抽取"
+
+#: user_guide/introduction/data_collection.rst:164
+msgid "**Treatment** 500 get a message"
+msgstr "**干预组** 500 人收到消息"
+
+#: user_guide/introduction/data_collection.rst:165
+msgid "**Control** 500 get no message"
+msgstr "**对照组** 500 人未收到消息"
+
+#: user_guide/introduction/data_collection.rst:167
+msgid "**Top 2,000** of 8,000 scored"
+msgstr "**得分最高的 2,000 人** 从 8,000 人中选出"
+
+#: user_guide/introduction/data_collection.rst:169
+msgid "**Treatment** 1,000 get a message"
+msgstr "**干预组** 1,000 人收到消息"
+
+#: user_guide/introduction/data_collection.rst:170
+msgid "**Control** 1,000 get no message"
+msgstr "**对照组** 1,000 人未收到消息"
+
+#: user_guide/introduction/data_collection.rst:174
+msgid "**1,500** get a message"
+msgstr "**1,500 人** 收到消息"
+
+#: user_guide/introduction/data_collection.rst:176
+msgid "**1,500** in the control groups"
+msgstr "**1,500 人** 分别在两个对照组中"
+
+#: user_guide/introduction/data_collection.rst:178
+msgid "**6,000** scored but not selected"
+msgstr "**6,000 人** 已打分但未入选"
+
+#: user_guide/introduction/data_collection.rst:180
+msgid "**Why keep a random sample?** Suppose the model gives occasional coffee buyers low scores. If they never get a message, how will we know whether it makes them more likely to buy? A random sample gives them a chance to take part. Use data from both samples to retrain the model."
+msgstr "**为什么还要随机抽样？** 假设模型给偶尔买咖啡的顾客打了低分。如果他们一直收不到消息，我们怎么知道发消息能否让他们更愿意买咖啡？随机抽样让他们也有机会参加实验。用两个样本的数据重新训练模型。"
+
+#: user_guide/introduction/data_collection.rst:185
+msgid "**Why still assign treatment at random?** Some customers would buy coffee anyway. Random assignment makes the two groups comparable. To estimate the effect of the message, subtract the control group's purchase rate from the treatment group's rate **in each sample**."
+msgstr "**为什么还要随机决定给谁发消息？** 有些顾客即使没收到消息也会买咖啡。随机分组让干预组和对照组具有可比性。要估计消息的效果，请在 **每个样本内** 用干预组的购买率减去对照组的购买率。"
+
+#: user_guide/introduction/data_collection.rst:190
+msgid "In every campaign, record how each customer was selected. If the offer or audience changes, check that the model still works before using it again."
+msgstr "每次营销活动都要记录每位顾客是如何被选中的。如果优惠内容或目标人群发生变化，请先检查模型的效果，再决定是否继续使用。"
+
+#: user_guide/introduction/data_collection.rst:193
+msgid "To see whether your uplift model brings in more buyers than random targeting, :doc:`run an A/B test <../policies/ab_test>`."
+msgstr "想知道增量模型能否比随机选择顾客带来更多买家，可以 :doc:`开展 A/B 测试 <../policies/ab_test>`。"
+
+#: user_guide/introduction/data_collection.rst:197
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/introduction/data_collection.rst:199
+msgid "1️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
+msgstr "1️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."

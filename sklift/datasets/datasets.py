@@ -141,8 +141,7 @@ def clear_data_dir(path=None):
 def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, return_X_y_t=False):
     """Load and return the Lenta dataset (classification).
 
-    An uplift modeling dataset containing data about Lenta's customers grociery shopping and
-    related marketing campaigns.
+    Compare store visits among Lenta customers in the campaign and control groups.
 
     Major columns:
 
@@ -150,9 +149,7 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
     - ``response_att`` (binary): target
     - ``gender`` (str): customer gender
     - ``age`` (float): customer age
-    - ``main_format`` (int): store type (1 - grociery store, 0 - superstore)
-
-    Read more in the :ref:`docs <Lenta>`.
+    - ``main_format`` (int): store type (1 - grocery store, 0 - superstore)
 
     Args:
         data_home (str): The path to the folder where datasets are stored.
@@ -194,7 +191,7 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
 
         :func:`.fetch_criteo`: Load and return the Criteo Uplift Prediction Dataset (classification).
 
-        :func:`.fetch_hillstrom`: Load and return Kevin Hillstrom Dataset MineThatData (classification or regression).
+        :func:`.fetch_hillstrom`: Load the Hillstrom email marketing dataset from MineThatData.
 
         :func:`.fetch_megafon`: Load and return the MegaFon Uplift Competition dataset (classification).
     """
@@ -237,15 +234,17 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
 def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
     """Load and return the X5 RetailHero dataset (classification).
 
-    The dataset contains raw retail customer purchases, raw information about products and general info about customers.
+    Each row of ``data.train`` represents one customer in the SMS experiment.
+    The corresponding entries in ``treatment`` and ``target`` give the campaign
+    group and the purchase outcome. To add purchase history, summarize
+    ``data.purchases`` by ``client_id`` and join the summary to ``data.train``
+    on the same key.
 
     Major columns:
 
-    - ``treatment_flg`` (binary): treatment/control group flag
-    - ``target`` (binary): target
-    - ``customer_id`` (str): customer id - primary key for joining
-
-    Read more in the :ref:`docs <X5>`.
+    - ``treatment_flg`` (binary): 1 for the SMS group, 0 for the control group
+    - ``target`` (binary): 1 if the customer made a purchase after the campaign
+    - ``client_id`` (str): customer ID shared by the three tables
 
     Args:
         data_home (str, unicode): The path to the folder where datasets are stored.
@@ -287,7 +286,7 @@ def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
         # data contains a subset of clients for training:
         train = data.train
 
-        # data contains a clients’ purchase history prior to communication.
+        # Each customer can have multiple purchase records before the campaign.
         purchases = data.purchases
 
     See Also:
@@ -296,7 +295,7 @@ def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
 
         :func:`.fetch_criteo`: Load and return the Criteo Uplift Prediction Dataset (classification).
 
-        :func:`.fetch_hillstrom`: Load and return Kevin Hillstrom Dataset MineThatData (classification or regression).
+        :func:`.fetch_hillstrom`: Load the Hillstrom email marketing dataset from MineThatData.
 
         :func:`.fetch_megafon`: Load and return the MegaFon Uplift Competition dataset (classification).
     """
@@ -341,24 +340,24 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
                  download_if_missing=True, percent10=False, return_X_y_t=False):
     """Load and return the Criteo Uplift Prediction Dataset (classification).
 
-    This dataset is constructed by assembling data resulting from several incrementality tests, a particular randomized
-    trial procedure where a random part of the population is prevented from being targeted by advertising.
+    Each row describes one customer in an advertising experiment. Use
+    ``treatment`` to compare the randomly assigned groups. Only some customers
+    in the treatment group were shown an ad.
 
     Major columns:
 
-    * ``treatment`` (binary): treatment
-    * ``exposure`` (binary): treatment
+    * ``treatment`` (binary): whether the advertiser could bid to show an ad
+    * ``exposure`` (binary): whether an ad was shown to the customer
     * ``visit`` (binary): target
     * ``conversion`` (binary): target
     * ``f0, ... , f11`` (float): feature values
 
-    Read more in the :ref:`docs <Criteo>`.
-
     Args:
         target_col (string, 'visit', 'conversion' or 'all', default='visit'): Selects which column from dataset
             will be target. If 'all', return a DataFrame with all targets cols.
-        treatment_col (string,'treatment', 'exposure' or 'all', default='treatment'): Selects which column from dataset
-            will be treatment. If 'all', return a DataFrame with all treatment cols.
+        treatment_col (str): Return random assignment (``'treatment'``, the default),
+            ad delivery (``'exposure'``) or both columns (``'all'``). Ad delivery depends
+            on the auction result and is not randomized.
         data_home (string): Specify a download and cache folder for the datasets.
         dest_subdir (string): The name of the folder in which the dataset is stored.
         download_if_missing (bool, default=True): If False, raise an IOError if the data is not locally available
@@ -381,18 +380,20 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
                 * ``treatment_name`` (str or list): Name of the treatment.
 
         Tuple:
-            tuple (data, target, treatment) if `return_X_y` is True
+            (data, target, treatment) if ``return_X_y_t=True``.
 
     Example::
 
         from sklift.datasets import fetch_criteo
 
+        # Start with the 10% sample. The default outcome is a website visit.
+        dataset = fetch_criteo(percent10=True)
+        data, visits, assigned = dataset.data, dataset.target, dataset.treatment
 
-        dataset = fetch_criteo(target_col='conversion', treatment_col='exposure')
-        data, target, treatment = dataset.data, dataset.target, dataset.treatment
-
-        # alternative option
-        data, target, treatment = fetch_criteo(target_col='conversion', treatment_col='exposure', return_X_y_t=True)
+        # Use conversions as the outcome and keep the same assignment.
+        data, conversions, assigned = fetch_criteo(
+            target_col='conversion', percent10=True, return_X_y_t=True
+        )
 
     References:
         :cite:t:`Diemert2018`
@@ -405,7 +406,7 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
 
         :func:`.fetch_x5`: Load and return the X5 RetailHero dataset (classification).
 
-        :func:`.fetch_hillstrom`: Load and return Kevin Hillstrom Dataset MineThatData (classification or regression).
+        :func:`.fetch_hillstrom`: Load the Hillstrom email marketing dataset from MineThatData.
 
         :func:`.fetch_megafon`: Load and return the MegaFon Uplift Competition dataset (classification).
     """
@@ -472,10 +473,10 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
 
 def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, download_if_missing=True,
                     return_X_y_t=False):
-    """Load and return Kevin Hillstrom Dataset MineThatData (classification or regression).
+    """Load the Hillstrom email marketing dataset from MineThatData.
 
-    This dataset contains 64,000 customers who last purchased within twelve months.
-    The customers were involved in an e-mail test.
+    The experiment assigned 64,000 customers who had bought something in the previous
+    year to one of two email offers or to a control group that received no email.
 
     Major columns:
 
@@ -483,8 +484,6 @@ def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, downlo
     * ``conversion`` (binary): target. 1/0 indicator, 1 = Customer purchased merchandise in the following two weeks.
     * ``spend`` (float): target. Actual dollars spent in the following two weeks.
     * ``segment`` (str): treatment. The e-mail campaign the customer received
-
-    Read more in the :ref:`docs <Hillstrom>`.
 
     Args:
         target_col (string, 'visit' or 'conversion', 'spend' or 'all', default='visit'): Selects which column from dataset
@@ -582,15 +581,13 @@ def fetch_megafon(data_home=None, dest_subdir=None, download_if_missing=True,
                   return_X_y_t=False):
     """Load and return the MegaFon Uplift Competition dataset (classification).
 
-    An uplift modeling dataset containing synthetic data generated by telecom companies, trying to bring them closer to the real case that they encountered.
+    Each row describes a simulated customer, their campaign group and whether they made a purchase.
 
     Major columns:
 
     - ``X_1...X_50`` : anonymized feature set
     - ``conversion`` (binary): target
-    - ``treatment_group`` (str): customer purchasing
-
-    Read more in the :ref:`docs <MegaFon>`.
+    - ``treatment_group`` (str): campaign or control group
 
     Args:
         data_home (str): The path to the folder where datasets are stored.
@@ -634,7 +631,7 @@ def fetch_megafon(data_home=None, dest_subdir=None, download_if_missing=True,
 
         :func:`.fetch_criteo`: Load and return the Criteo Uplift Prediction Dataset (classification).
 
-        :func:`.fetch_hillstrom`: Load and return Kevin Hillstrom Dataset MineThatData (classification or regression).
+        :func:`.fetch_hillstrom`: Load the Hillstrom email marketing dataset from MineThatData.
     """
     megafon_metadata = {
         'desc': 'Megafon dataset',

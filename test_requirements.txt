@@ -1,2 +1,4 @@
 pytest
 pytest-cov
+beautifulsoup4
+setuptools-scm>=10.3.4

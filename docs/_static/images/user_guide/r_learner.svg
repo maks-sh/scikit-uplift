@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="286" viewBox="0 0 460 286"
+     lang="en" role="img" aria-labelledby="title desc"
+     font-family="'Times New Roman', 'Liberation Serif', serif"
+     font-size="21" text-anchor="middle" fill="#181818">
+  <title id="title">Uplift as the slope between two group averages</title>
+  <desc id="desc">Control has assignment residual −⅓ and mean outcome residual −0.10. For email A these are ⅔ and 0.20. The line through the two points and the origin has slope 0.30.</desc>
+  <rect width="460" height="286" fill="white"/>
+  <g fill="none" stroke="#586470" stroke-width="1.5">
+    <path d="M15 184H445m-9 -5 9 5 -9 5 M165 271V36m-5 9 5 -9 5 9"/>
+    <path d="M51 241H393V70" stroke-dasharray="6 5"/>
+  </g>
+  <text x="165" y="23">Mean outcome residual</text>
+  <text x="279" y="212">Assignment residual</text>
+  <text x="150" y="174">0</text>
+  <text x="222" y="265">+1</text>
+  <text x="426" y="132">+0.30</text>
+  <path d="M51 241L393 70" stroke="#347521" stroke-width="3.5"/>
+  <text x="266" y="117" transform="rotate(-26.565 266 117)" fill="#347521" font-weight="bold">Uplift = 0.30</text>
+  <g fill="#3464bd">
+    <circle cx="51" cy="241" r="7"/>
+    <text x="80" y="273">C (−⅓, −0.10)</text>
+  </g>
+  <g fill="#965d00">
+    <circle cx="393" cy="70" r="7"/>
+    <text x="382" y="50">A (⅔, 0.20)</text>
+  </g>
+</svg>

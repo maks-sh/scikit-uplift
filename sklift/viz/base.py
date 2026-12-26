@@ -6,7 +6,7 @@ from ..utils import check_is_binary, check_matplotlib_support
 from ..metrics import (
     uplift_curve, perfect_uplift_curve, uplift_auc_score,
     qini_curve, perfect_qini_curve, qini_auc_score,
-    treatment_balance_curve, uplift_by_percentile
+    treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve
 )
 
 
@@ -289,9 +289,11 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                               kind='line', bins=10, string_percentiles=True):
     """Plot uplift score, treatment response rate and control response rate at each percentile.
 
-    Treatment response rate ia a target mean in the treatment group.
+    Treatment response rate is a target mean in the treatment group.
     Control response rate is a target mean in the control group.
     Uplift score is a difference between treatment response rate and control response rate.
+    The title shows the average of the bin uplifts weighted by treatment-group size.
+    If a bin lacks either group, the plot marks the average as undefined.
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
@@ -350,20 +352,23 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                          f' Invalid value string_percentiles: {string_percentiles}')
 
     df = uplift_by_percentile(y_true, uplift, treatment, strategy=strategy,
-                              std=True, total=True, bins=bins, string_percentiles=False)
+                              std=True, total=False, bins=bins, string_percentiles=False)
 
-    percentiles = df.index[:bins].values.astype(float)
+    percentiles = df.index.values.astype(float)
 
-    response_rate_trmnt = df.loc[percentiles, 'response_rate_treatment'].values
-    std_trmnt = df.loc[percentiles, 'std_treatment'].values
+    response_rate_trmnt = df['response_rate_treatment'].values
+    std_trmnt = df['std_treatment'].values
 
-    response_rate_ctrl = df.loc[percentiles, 'response_rate_control'].values
-    std_ctrl = df.loc[percentiles, 'std_control'].values
+    response_rate_ctrl = df['response_rate_control'].values
+    std_ctrl = df['std_control'].values
 
-    uplift_score = df.loc[percentiles, 'uplift'].values
-    std_uplift = df.loc[percentiles, 'std_uplift'].values
+    uplift_score = df['uplift'].values
+    std_uplift = df['std_uplift'].values
 
-    uplift_weighted_avg = df.loc['total', 'uplift']
+    n_treatment = df['n_treatment'].values
+    weighted_avg = np.dot(n_treatment, uplift_score) / np.sum(n_treatment)
+    average_label = f'{weighted_avg:.4f}' if np.isfinite(weighted_avg) else 'undefined'
+    title = f'Uplift by percentile\nweighted average uplift = {average_label}'
 
     check_consistent_length(percentiles, response_rate_trmnt,
                             response_rate_ctrl, uplift_score,
@@ -392,8 +397,7 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
             axes.set_xticks(percentiles)
 
         axes.legend(loc='upper right')
-        axes.set_title(
-            f'Uplift by percentile\nweighted average uplift = {uplift_weighted_avg:.4f}')
+        axes.set_title(title)
         axes.set_xlabel('Percentile')
         axes.set_ylabel(
             'Uplift = treatment response rate - control response rate')
@@ -414,8 +418,7 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         axes[0].legend(loc='upper right')
         axes[0].tick_params(axis='x', bottom=False)
         axes[0].axhline(y=0, color='black', linewidth=1)
-        axes[0].set_title(
-            f'Uplift by percentile\nweighted average uplift = {uplift_weighted_avg:.4f}')
+        axes[0].set_title(title)
 
         if string_percentiles:  # string percentiles for plotting
             percentiles_str = [f"0-{percentiles[0]:.0f}"] + \
@@ -472,4 +475,43 @@ def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
     ax.set_xlabel('Percentage targeted')
     ax.set_ylabel('Balance: treatment / (treatment + control)')
 
+    return ax
+
+
+def plot_multi_treatment_qini(y_true, uplift, treatment, *, control, propensity,
+                              treatment_labels=None, costs=None, available=None,
+                              outcome_predictions=None, outcome_labels=None, ax=None, **kwargs):
+    """Plot estimated mean gain over control against total campaign spend.
+
+    Args:
+        y_true (1D array-like): Observed outcomes on held-out rows.
+        uplift (2D array-like): Predicted effects relative to control.
+        treatment (1D array-like): Actions assigned by the experiment.
+        control (str or number): Zero-cost reference action.
+        propensity (dict or DataFrame): Assignment probabilities by label.
+        treatment_labels (1D array-like, optional): Active labels in uplift
+            order. Defaults to the columns of an uplift DataFrame.
+        costs (array-like, optional): Prices per treatment or per customer
+            and treatment. Defaults to unit costs.
+        available (2D array-like, optional): Boolean mask in uplift order.
+        outcome_predictions (2D array-like, optional): Outcome predictions
+            for DR estimation, including control. Defaults to IPS estimation.
+        outcome_labels (1D array-like, optional): Prediction column labels.
+        ax (matplotlib.axes.Axes, optional): Axes to draw on.
+        **kwargs: Additional arguments passed to the line plot.
+
+    Returns:
+        matplotlib.axes.Axes: Axes showing the multi-treatment Qini curve.
+    """
+    spend, gain = multi_treatment_qini_curve(
+        y_true, uplift, treatment, control=control, propensity=propensity,
+        treatment_labels=treatment_labels, costs=costs, available=available,
+        outcome_predictions=outcome_predictions, outcome_labels=outcome_labels,
+    )
+    if ax is None:
+        _, ax = plt.subplots()
+    if len(spend) == 1:
+        kwargs.setdefault('marker', 'o')
+    ax.plot(spend, gain, **kwargs)
+    ax.set(xlabel='Total spend', ylabel='Mean gain vs. control')
     return ax

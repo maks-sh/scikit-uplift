@@ -52,13 +52,20 @@ and `Part 3 <https://habr.com/ru/company/ru_mts/blog/538934/>`__.
 Why sklift
 ----------
 
-- **Choose from multiple uplift modeling approaches.** Use scikit-learn-compatible
-  estimators with approaches including S-learners, class transformation,
-  transformed outcomes, and two-model methods.
+- **Learn uplift modeling.** The practical `User Guide <https://www.uplift-modeling.com/en/latest/user_guide/index.html>`__
+  walks you through the methods with diagrams and worked examples.
+
+- **Compare uplift models.** Use the familiar scikit-learn ``fit`` and ``predict``
+  interface with S-, T-, X-, R- and DR-learners, class transformation
+  and transformed outcomes.
 
 - **Evaluate campaign targeting.** If you can contact only 10% of your customers,
   use uplift@10% to estimate the effect among those your model ranks highest.
   Qini curves show how the ranking performs as you contact a larger share.
+
+- **Compare treatment policies.** Choose a treatment or no treatment for each
+  customer, share a budget across customers and estimate policy value on a
+  randomized test sample.
 
 - **Experiment with nine uplift datasets.** Explore different treatment settings,
   compare modeling approaches, and benchmark new methods for uplift research.
@@ -100,6 +107,8 @@ And if you now point your browser to ``_build/html/index.html``, you should see 
 Quick Start
 -----------
 
+This example requires scikit-uplift 0.8.0 or later.
+
 Follow the **RetailHero tutorial** in
 `English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__
 or `Russian <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html>`__
@@ -107,85 +116,79 @@ for a worked example.
 
 **Train an uplift model and make predictions**
 
-Use the intuitive Python API to train uplift models with `sklift.models  <https://www.uplift-modeling.com/en/latest/api/models/index.html>`__.
+Generate two independent samples from the same experiment. Each customer has a
+50% chance of receiving the message (``treatment=1``). The outcome ``y`` records
+whether the customer bought the product (1 for yes, 0 for no).
 
 .. code-block:: python
 
-    # import approaches
-    from sklift.models import SoloModel, ClassTransformation
-    # Import an estimator that follows scikit-learn conventions.
-    from lightgbm import LGBMClassifier
+    from sklearn.linear_model import LogisticRegression
+    from sklift.datasets import make_uplift_classification
+    from sklift.models import SLearner
 
-    # define models
-    estimator = LGBMClassifier(n_estimators=10)
-
-    # define metamodel
-    slearner = SoloModel(estimator=estimator)
-
-    # fit model
-    slearner.fit(
-        X=X_tr,
-        y=y_tr,
-        treatment=trmnt_tr,
+    X_train, y_train, treatment_train = make_uplift_classification(
+        n_samples=4000, random_state=42
+    )
+    X_val, y_val, treatment_val = make_uplift_classification(
+        n_samples=2000, random_state=43
     )
 
-    # predict uplift
-    uplift_slearner = slearner.predict(X_val)
+    model = SLearner(LogisticRegression(), method="treatment_interaction")
+    model.fit(X_train, y_train, treatment_train)
+    uplift = model.predict(X_val)
 
 **Evaluate your uplift model**
 
-Uplift model evaluation metrics are available in `sklift.metrics  <https://www.uplift-modeling.com/en/latest/api/metrics/index.html>`__.
+With one treatment and a control group, ``SLearner.predict`` returns an array
+of shape ``(n_samples, 1)``. Its only column gives the estimated change in
+purchase probability for each customer. Pass this column to the ranking metrics.
 
 .. code-block:: python
 
-    # import metrics to evaluate your model
     from sklift.metrics import (
-        uplift_at_k, uplift_auc_score, qini_auc_score, weighted_average_uplift
+        uplift_at_k, qini_auc_score, uplift_auc_score, weighted_average_uplift
     )
 
-
-    # Uplift@30%
-    uplift_at_k = uplift_at_k(y_true=y_val, uplift=uplift_slearner,
-                              treatment=trmnt_val,
-                              strategy='overall', k=0.3)
-
-    # Area Under Qini Curve
-    qini_coef = qini_auc_score(y_true=y_val, uplift=uplift_slearner,
-                               treatment=trmnt_val)
-
-    # Area Under Uplift Curve
-    uplift_auc = uplift_auc_score(y_true=y_val, uplift=uplift_slearner,
-                                  treatment=trmnt_val)
-
-    # Weighted average uplift
-    wau = weighted_average_uplift(y_true=y_val, uplift=uplift_slearner,
-                                  treatment=trmnt_val)
+    scores = uplift[:, 0]
+    uplift_30 = uplift_at_k(y_val, scores, treatment_val, strategy="overall", k=0.3)
+    qini = qini_auc_score(y_val, scores, treatment_val)
+    uplift_auc = uplift_auc_score(y_val, scores, treatment_val)
+    wau = weighted_average_uplift(y_val, scores, treatment_val)
+    print(f"Uplift in the top 30% = {100 * uplift_30:.1f} percentage points")
 
 **Visualize the results**
 
-Visualize performance metrics with `sklift.viz  <https://www.uplift-modeling.com/en/latest/api/viz/index.html>`__.
+Compare the S-learner with ``ClassTransformation`` on the same validation set.
+Class transformation works here because the outcome is binary and treatment
+is assigned at random with probability 0.5 for every customer.
 
 .. code-block:: python
 
-    from sklift.viz import plot_qini_curve
     import matplotlib.pyplot as plt
+    from sklift.models import ClassTransformation
+    from sklift.viz import plot_qini_curve
 
-    fig, ax = plt.subplots(1, 1)
-    ax.set_title('Qini curves')
+    comparison = ClassTransformation(LogisticRegression())
+    comparison.fit(X_train, y_train, treatment_train)
+    comparison_scores = comparison.predict(X_val)
 
+    fig, ax = plt.subplots(figsize=(8, 5))
+    plot_qini_curve(y_val, scores, treatment_val, name="S-learner", ax=ax)
     plot_qini_curve(
-        y_test, uplift_slearner, trmnt_test,
-        perfect=True, name='Slearner', ax=ax
-    );
+        y_val, comparison_scores, treatment_val, name="Class transformation",
+        random=False, perfect=False, ax=ax
+    )
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
+    fig.tight_layout()
+    plt.show()
 
-    plot_qini_curve(
-        y_test, uplift_revert, trmnt_test,
-        perfect=False, name='Revert label', ax=ax
-    );
-
-.. image:: docs/_static/images/quick_start_qini.png
+.. image:: https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/quick_start_qini.png
     :width: 514px
-    :alt: Example of some models qini curves, perfect qini curve and random qini curve
+    :alt: Qini curves for the S-learner and class transformation (both AUCs round to 0.11), with random and perfect rankings
+
+See the API for `sklift.models <https://www.uplift-modeling.com/en/latest/api/models/index.html>`__,
+`sklift.metrics <https://www.uplift-modeling.com/en/latest/api/metrics/index.html>`__
+and `sklift.viz <https://www.uplift-modeling.com/en/latest/api/viz/index.html>`__.
 
 Citation
 --------

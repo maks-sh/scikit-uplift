@@ -1,0 +1,515 @@
+/* The same two rows carry the reader through the experiment. */
+.campaign-flow {
+    --blue: #076fa7;
+    --purple: #6937bb;
+    --eligible: #006b67;
+    --arrow: #526679;
+    container-type: inline-size;
+    width: 100%;
+    margin: 0 auto 1.75rem;
+    color: #192d45;
+    text-align: center;
+    break-inside: avoid;
+    background: linear-gradient(to right, var(--source-panel, #fff0ea) 29.5%, transparent 29.5% 30.5%, #eef7f1 30.5%);
+}
+
+.rst-content .campaign-flow :is(p, ul, li) {
+    margin: 0;
+    list-style: none;
+    line-height: 1.35;
+    font-size: .95rem;
+}
+
+.campaign-flow > p:first-child,
+.campaign-row {
+    --connector: 6.25cqw;
+    display: grid;
+    grid-template-columns: 26fr 28fr 33fr;
+    column-gap: var(--connector);
+    align-items: center;
+    padding: .6rem 2%;
+}
+
+.campaign-flow > p:first-child {
+    padding: .8rem 2% .25rem;
+    font-size: .875rem;
+    color: #475767;
+}
+
+.campaign-flow > p:first-child strong:nth-child(2):last-child,
+.ab-start .campaign-row > p:last-child {
+    grid-column: 2 / -1;
+}
+
+.campaign-row {
+    --ink: var(--blue);
+    --tint: #ddf1ff;
+    min-height: 9.25rem;
+}
+
+.campaign-row + .campaign-row,
+.ab-split li + li,
+.collection-sample li:first-child,
+.collection-eligibility li:first-child,
+.collection-next li li:first-child {
+    --ink: var(--purple);
+    --tint: #ece5fe;
+}
+
+.campaign-row > p,
+.campaign-row li,
+.collection-split > ul > li > p,
+.collection-status p {
+    display: grid;
+    align-content: center;
+    position: relative;
+    padding: .6rem .35rem;
+    border-radius: .35rem;
+}
+
+.campaign-row > p:first-child {
+    align-self: center;
+    min-height: 3.4rem;
+    font-weight: bold;
+    background: var(--ink);
+    color: white;
+}
+
+.campaign-row > p:nth-child(2),
+.collection-split > ul > li > p:first-child {
+    min-height: 3.9rem;
+    color: var(--ink);
+    background: white;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* Keep the arrows the same weight when the columns narrow. */
+.campaign-row > p:nth-child(2)::before,
+.campaign-row ul::before,
+.campaign-row ul::after,
+.campaign-row > p:nth-child(2)::after,
+.campaign-row li::before,
+.collection-split li > p + p::before,
+.collection-split li > p + p::after,
+.collection-status p::before,
+.collection-status p::after,
+.collection-training p + p::before,
+.collection-training p + p::after {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.campaign-row > p:nth-child(2)::before,
+.collection-split li > p + p::before,
+.collection-status p::before,
+.collection-training p + p::before,
+.campaign-row ul::before {
+    width: var(--connector);
+    height: 2px;
+    background: var(--arrow);
+}
+
+.campaign-row > p:nth-child(2)::after,
+.collection-split li > p + p::after,
+.collection-status p::after,
+.collection-training p + p::after,
+.campaign-row li::before {
+    border-block: .3rem solid transparent;
+    border-left: .4rem solid var(--arrow);
+}
+
+.campaign-row ul {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: .5rem;
+    padding: 0;
+}
+
+.campaign-row ul::before {
+    width: calc(var(--connector) / 2);
+    right: calc(100% + var(--connector) / 2);
+}
+
+/* The centres of the two boxes are half the list height plus half the gap apart. */
+.campaign-row ul::after {
+    box-sizing: border-box;
+    width: calc(var(--connector) / 2);
+    height: calc(50% + .25rem + 2px);
+    border: 2px solid var(--arrow);
+    border-right: none;
+    border-radius: .4rem 0 0 .4rem;
+}
+
+.campaign-row li,
+.collection-split li > p + p {
+    min-height: 3.75rem;
+    background: var(--tint);
+    box-shadow: inset 3px 0 var(--ink);
+}
+
+.campaign-flow .campaign-row li > p,
+.collection-sample .collection-split > p {
+    display: grid;
+    font-size: .9rem;
+}
+
+.campaign-flow .campaign-total {
+    display: flex;
+    gap: 2px;
+    padding-top: .85rem;
+    background: #fcfcfc;
+}
+
+.campaign-total p {
+    display: grid;
+    align-content: center;
+    gap: .2rem;
+    flex: 1;
+    background: var(--blue);
+    color: white;
+    padding: .65rem .3rem;
+    border-radius: .35rem 0 0 .35rem;
+}
+
+.campaign-total p + p {
+    background: var(--purple);
+    border-radius: 0 .35rem .35rem 0;
+}
+
+.campaign-total p:only-child {
+    border-radius: .35rem;
+    background: #edf1f6;
+    color: #192d45;
+    font-weight: bold;
+}
+
+/* The same 400 customers appear before and after the random split. */
+.ab-start .campaign-total p:first-child {
+    flex: 0 0 29.5%;
+    background: var(--eligible);
+}
+
+.ab-start .campaign-total p + p {
+    background: #edf1f6;
+    color: #192d45;
+}
+
+/* Before scoring, the only branches are the two randomly assigned groups. */
+.ab-split {
+    background: linear-gradient(to right, #dbf3ee 49.5%, transparent 49.5% 50.5%, #eef7f1 50.5%);
+}
+
+.ab-split > p:first-child,
+.ab-split .campaign-row {
+    grid-template-columns: 1fr 1fr;
+}
+
+.ab-audience {
+    --ink: var(--eligible);
+}
+
+.ab-split .campaign-row :is(.ab-audience, li) {
+    padding: 0 0 .6rem;
+    background: white;
+    border-radius: .35rem;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.rst-content .ab-split .campaign-row li > p {
+    margin: 0;
+    font-size: .95rem;
+}
+
+.ab-split .campaign-row :is(.ab-audience, li) > p:first-child {
+    padding: .5rem .25rem;
+    margin-bottom: .45rem;
+    border-radius: .35rem .35rem 0 0;
+    background: var(--ink);
+    color: white;
+}
+
+.ab-split .campaign-row p + p {
+    padding: .1rem .25rem;
+    text-wrap: balance;
+}
+
+/* Keep ranks 1–100 above ranks 101–200 from scoring through the final count. */
+.ab-groups .campaign-row li {
+    min-height: 4.375rem;
+    padding-block: .35rem;
+}
+
+:is(.ab-cutoff, .ab-messages) .campaign-row li:first-child {
+    color: white;
+    background: var(--ink);
+}
+
+:is(.ab-cutoff, .ab-messages) .campaign-row li:last-child {
+    background: #fefefe;
+    color: #546370;
+    box-shadow: inset 0 0 0 1px #8a98a5;
+}
+
+.ab-cutoff .campaign-row li:first-child::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + .25rem - 1px);
+    border-top: 2px dashed var(--arrow);
+}
+
+.ab-regulars .campaign-row li:has(em) {
+    background: #fff1be;
+    box-shadow: inset 0 0 0 2px #cb8700;
+}
+
+.ab-regulars .campaign-row em {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .3rem;
+    font-style: normal;
+    font-weight: bold;
+}
+
+.ab-regulars .campaign-row em::before {
+    content: "";
+    flex: 0 0 min(2rem, 8cqw);
+    height: 1rem;
+    background: url(../images/user_guide/ab-regulars.svg) center / contain no-repeat;
+}
+
+.ab-random .campaign-row:first-of-type {
+    --ink: #227246;
+    --tint: #d9f3e1;
+}
+
+.ab-two-models .campaign-row:first-of-type {
+    --ink: #a52760;
+    --tint: #fbe4ee;
+}
+
+/* One pool branches into two groups. Keep the groups in the same positions
+   when their assignments give way to observed outcomes. */
+.collection-split > ul {
+    grid-column: 2 / -1;
+    min-height: 13rem;
+}
+
+.collection-split > ul > li {
+    grid-template-columns: 28fr 33fr;
+    column-gap: var(--connector);
+    align-items: center;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.rst-content .campaign-flow .collection-split li > p {
+    margin: 0;
+    text-wrap: balance;
+}
+
+/* The selected sample moves from the top branch to the left column. */
+.collection-draw,
+.collection-sample {
+    --sample-ink: #227246;
+    --sample-tint: #d9f3e1;
+}
+
+.collection-draw .collection-split li {
+    grid-template-columns: 26fr 35fr;
+}
+
+.collection-draw .collection-split li:first-child {
+    --ink: var(--sample-ink);
+    --tint: var(--sample-tint);
+}
+
+.collection-draw .collection-split li:first-child > p:first-child,
+.collection-sample .collection-split > p:first-child {
+    min-height: 3.9rem;
+    background: var(--sample-ink);
+    color: white;
+    font-weight: normal;
+}
+
+.collection-sample {
+    --source-panel: var(--sample-tint);
+}
+
+.collection-sample > p:first-child strong {
+    text-wrap: balance;
+}
+
+.collection-draw .collection-split li + li,
+.collection-eligibility li:last-child {
+    --ink: #546370;
+    --tint: #edf1f6;
+}
+
+.campaign-flow .collection-training {
+    --connector: 6.25cqw;
+    gap: var(--connector);
+}
+
+.collection-next .campaign-row li p,
+.campaign-flow .collection-training p {
+    text-wrap: balance;
+}
+
+.campaign-flow .collection-training p {
+    position: relative;
+    border-radius: .35rem;
+}
+
+/* The two groups that received no message merge into the next audience. */
+.collection-eligibility ul,
+.collection-status {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    gap: .5rem;
+    align-self: stretch;
+}
+
+.collection-eligibility ul::before {
+    width: var(--connector);
+    right: 100%;
+}
+
+.collection-eligibility ul::after {
+    height: calc((100% + .5rem) * 2 / 3 + 2px);
+}
+
+.collection-eligibility li:nth-child(2)::after {
+    content: "";
+    position: absolute;
+    left: 100%;
+    top: calc(50% - 1px);
+    box-sizing: border-box;
+    width: calc(var(--connector) / 2);
+    height: calc(100% + .5rem + 2px);
+    border: 2px solid var(--arrow);
+    border-left: none;
+    border-radius: 0 .4rem .4rem 0;
+}
+
+.collection-status p:last-child,
+.collection-next .campaign-row > p:first-child {
+    background: var(--eligible);
+    color: white;
+    font-weight: normal;
+    min-height: 3.9rem;
+}
+
+.collection-status p:last-child {
+    grid-row: span 2;
+    align-self: center;
+}
+
+.collection-status p:last-child::before {
+    width: calc(var(--connector) / 2);
+}
+
+.collection-status p:first-child {
+    background: #edf1f6;
+    box-shadow: inset 3px 0 #546370;
+}
+
+.collection-next {
+    --source-panel: #dbf3ee;
+}
+
+.collection-next .collection-split > ul > li > p {
+    --ink: var(--eligible);
+}
+
+/* Match the totals to the treatment and control branches in both samples. */
+.collection-next .campaign-total p:first-child {
+    background: var(--purple);
+}
+
+.collection-next .campaign-total p:nth-child(2) {
+    background: var(--blue);
+    border-radius: 0;
+}
+
+.collection-next .campaign-total p:last-child {
+    background: #edf1f6;
+    color: #192d45;
+}
+
+@container (max-width: 530px) {
+    .campaign-row > p,
+    .campaign-row:not(.collection-split) li,
+    .collection-split > ul > li > p,
+    .collection-split li li,
+    .collection-status p {
+        padding: .35rem .18rem;
+    }
+
+    .campaign-flow .campaign-row p,
+    .rst-content .ab-split .campaign-row li > p,
+    .campaign-flow .collection-split li > p {
+        font-size: .82rem;
+    }
+
+    .campaign-flow .campaign-total p {
+        font-size: .85rem;
+        text-wrap: balance;
+    }
+}
+
+@container (max-width: 480px) {
+    /* Keep the rows aligned across steps when a column heading wraps. */
+    .ab-groups > p:first-child {
+        grid-auto-rows: minmax(2lh, auto);
+    }
+
+    .ab-groups .campaign-row li {
+        min-height: 6rem;
+    }
+
+    .ab-groups .campaign-row li > p {
+        font-size: .82rem;
+        line-height: 1.25;
+    }
+}
+
+@container (max-width: 435px) {
+    .campaign-row {
+        min-height: 10.5rem;
+    }
+
+    .campaign-row li {
+        min-height: 4.375rem;
+    }
+}
+
+@container (max-width: 350px) {
+    .ab-groups .campaign-row li {
+        min-height: 6.875rem;
+    }
+}
+
+@media print {
+    .campaign-flow {
+        print-color-adjust: exact;
+    }
+}
+
+@media screen {
+    .guide-carousel .campaign-total {
+        background: #fff;
+    }
+
+    @container (max-width: 455px) {
+        .campaign-row > p:first-child {
+            text-wrap: balance;
+        }
+    }
+}

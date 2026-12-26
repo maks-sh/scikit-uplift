@@ -4,7 +4,16 @@
 `sklift.datasets <./>`_.fetch_criteo
 **************************************
 
+.. title:: Criteo Uplift Prediction Dataset in Python — fetch_criteo
+
+.. meta::
+   :description: Load the full Criteo Uplift Prediction Dataset or a 10% sample in Python. Use ad campaign assignment to study website visits and conversions.
+
 .. autofunction:: sklift.datasets.datasets.fetch_criteo
+
+.. rubric:: Worked example
+
+:doc:`Compare ad eligibility with actual exposure and evaluate an uplift model with a Qini curve </tutorials/criteo-uplift-data-analysis>`.
 
 .. include:: ../../../sklift/datasets/descr/criteo.rst
 

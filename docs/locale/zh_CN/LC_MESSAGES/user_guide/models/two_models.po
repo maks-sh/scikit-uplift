@@ -1,0 +1,138 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/models/two_models.rst
+msgid "A T-learner fits separate models for treatment and control. See how TLearner estimates uplift and how its dependent variants use one model's predictions in the other."
+msgstr "T-learner 分别为干预组和对照组拟合模型。了解 TLearner 如何估计增量，以及在两个模型有依赖关系时，如何将一个模型的预测结果用于另一个模型。"
+
+#: user_guide/models/two_models.rst
+msgid "Two independent models"
+msgstr "两个相互独立的模型"
+
+#: user_guide/models/two_models.rst
+msgid "Two dependent models"
+msgstr "两个有依赖关系的模型"
+
+#: user_guide/models/two_models.rst
+msgid "The treatment model uses the control model's prediction as an extra feature."
+msgstr "干预组模型将对照组模型的预测值作为额外特征。"
+
+#: user_guide/models/two_models.rst
+msgid "|multiple-treatments-independent|"
+msgstr "多种干预"
+
+#: user_guide/models/two_models.rst
+msgid "Train separate models for A, B and control C. For each customer, subtract the same control prediction from the predictions for A and B."
+msgstr "分别为干预 A 组、干预 B 组和对照组 C 训练模型。对同一位顾客，用 A 组和 B 组的预测值分别减去同一个对照组预测值。"
+
+#: user_guide/models/two_models.rst
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/models/two_models.rst
+msgid "1️⃣ Betlei, Artem & Diemert, Eustache & Amini, Massih-Reza. (2018). Uplift Prediction with Dependent Feature Representation in Imbalanced Treatment and Control Conditions: 25th International Conference, ICONIP 2018, Siem Reap, Cambodia, December 13–16, 2018, Proceedings, Part V. 10.1007/978-3-030-04221-9_5."
+msgstr "1️⃣ Betlei, Artem & Diemert, Eustache & Amini, Massih-Reza. (2018). Uplift Prediction with Dependent Feature Representation in Imbalanced Treatment and Control Conditions: 25th International Conference, ICONIP 2018, Siem Reap, Cambodia, December 13–16, 2018, Proceedings, Part V. 10.1007/978-3-030-04221-9_5."
+
+#: user_guide/models/two_models.rst
+msgid "2️⃣ Zhao, Yan & Fang, Xiao & Simchi-Levi, David. (2017). Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66."
+msgstr "2️⃣ Zhao, Yan & Fang, Xiao & Simchi-Levi, David. (2017). Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66."
+
+#: user_guide/models/two_models.rst
+msgid "Examples"
+msgstr "示例"
+
+#: user_guide/models/two_models.rst
+msgid ":doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`"
+msgstr ":doc:`应该给哪些顾客发送短信？ </tutorials/retailhero-uplift-models>` · :doc:`俄文版 </tutorials/retailhero-uplift-models-ru>`"
+
+#: user_guide/models/two_models.rst
+msgid "Compare how independent and dependent models rank customers by predicted uplift in the X5 RetailHero campaign."
+msgstr "在 X5 RetailHero 短信营销活动中，比较独立双模型和有依赖关系的双模型如何根据预测增量对顾客进行排序。"
+
+#: user_guide/models/two_models.rst
+msgid ":doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`"
+msgstr ":doc:`两种邮件分别对网站访问有什么影响？ </tutorials/multi-treatment-uplift>`"
+
+#: user_guide/models/two_models.rst
+msgid "Compare both emails with the same control group, then try both DDR methods for the women's email versus no email."
+msgstr "先将两种邮件分别与同一个对照组比较，再用两种 DDR 方法比较女装邮件组与未发邮件组。"
+
+#: user_guide/models/two_models.rst
+msgid ":doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`"
+msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplift-model-shap-values>`"
+
+#: user_guide/models/two_models.rst
+msgid "Use SHAP to explain the difference between the predicted probabilities of a visit with and without an email."
+msgstr "用 SHAP 解释发送邮件和不发送邮件时，模型预测的网站访问概率为什么不同。"
+
+#: user_guide/models/two_models.rst
+msgid "T-learner (separate models)"
+msgstr "T-learner（分组建模）"
+
+#: user_guide/models/two_models.rst
+msgid "A coupon may attract occasional shoppers even if regular customers buy just as often without it. A **T-learner** fits a separate model for each group, so the relationship between past visits and purchases can differ across groups."
+msgstr "偶尔光顾的顾客可能因为优惠券而购买，老顾客即使没有优惠券也可能照常购买。**T-learner** 为每组分别训练模型，让以往到店次数和购买行为之间的关系因组而异。"
+
+#: user_guide/models/two_models.rst
+msgid "**Fit.** Train one model on customers assigned a coupon and another on controls. Each model needs enough data on customers like those you want to score."
+msgstr "**训练。** 用分到发券组的顾客训练一个模型，用对照组顾客训练另一个模型。两组都需要有足够多与待预测顾客相似的样本。"
+
+#: user_guide/models/two_models.rst
+msgid "**Predict.** Give both models the same pre-treatment features. Subtract the control prediction from the treatment prediction. For classifiers, use purchase probabilities. For regressors, the difference is in the units of the outcome, such as money spent."
+msgstr "**预测。** 将同一组干预前特征输入两个模型，用干预组的预测值减去对照组的预测值。分类模型使用购买概率。回归模型的差值与结果单位一致，例如消费金额。"
+
+#: user_guide/models/two_models.rst
+msgid "Both models learn to predict purchases. A small effect can be hard to detect if their prediction errors are large compared with the difference. Check the `calibration of both classifiers <https://scikit-learn.org/stable/modules/calibration.html>`_."
+msgstr "两个模型各自预测购买行为。如果预测误差相对于两者的差值较大，就难以识别微小的效应。请检查 `两个分类器的概率校准情况 <https://scikit-learn.org/stable/modules/calibration.html>`_。"
+
+#: user_guide/models/two_models.rst
+msgid ":doc:`TLearner </api/models/TLearner>` fits independent models by default. See the :ref:`model inputs example <model-inputs>` for the coupon experiment."
+msgstr ":doc:`TLearner </api/models/TLearner>` 默认训练相互独立的模型。优惠券实验的代码见 :ref:`模型输入示例 <model-inputs>`。"
+
+#: user_guide/models/two_models.rst
+msgid "With one treatment, **dependent data representation (DDR)** lets the second model use the first model's prediction as an extra feature. For example, how likely a customer is to buy without a coupon can help predict how they respond to one."
+msgstr "当只有一种干预时，**依赖数据表示（DDR）** 将第一个模型的预测值作为第二个模型的额外特征。例如，顾客在没有优惠券时的购买概率可以帮助预测发券后的购买行为。"
+
+#: user_guide/models/two_models.rst
+msgid "**Fit.** Train the control model first. Predict the control outcome for each treated customer and add it to their features. Fit the treatment model on these extended features."
+msgstr "**训练。** 先训练对照组模型。为干预组的每位顾客预测其在对照条件下的结果，并将预测值加入特征。用扩展后的特征训练干预组模型。"
+
+#: user_guide/models/two_models.rst
+msgid "**Predict.** Run the control model on new customers. Pass its prediction to the treatment model along with their original features, then subtract the control prediction."
+msgstr "**预测。** 先用对照组模型为新顾客做预测。将预测值和原特征一同输入干预组模型，再从干预组预测值中减去对照组预测值。"
+
+#: user_guide/models/two_models.rst
+msgid "You can also fit the treatment model first. In either order, uplift is the treatment prediction minus the control prediction."
+msgstr "也可以先训练干预组模型。无论训练顺序如何，增量都等于干预组预测值减去对照组预测值。"
+
+#: user_guide/models/two_models.rst
+msgid "For two offers A and B and control C, train three independent models. Apply all three to each customer. Subtract the prediction for C from each of the other two predictions. If one group is small, consider an :doc:`S-learner <solo_model>` to share information across groups."
+msgstr "对于两种优惠方案 A、B 和对照组 C，训练三个独立的模型。为每位顾客做三次预测，分别从 A 和 B 的预测值中减去 C 的预测值。如果某组样本较少，可考虑使用 :doc:`S-learner <solo_model>` 在各组之间共享信息。"
+
+#: user_guide/models/two_models.rst
+msgid "We called our original T-learner ``TwoModels`` because it fit one model for the treatment group and one for the control group. That name no longer fits the example above, where two offers and a control group require three models. In scikit-uplift 0.8.0, we introduced ``TLearner`` to match the name used in the causal inference literature."
+msgstr "我们最初将 T-learner 命名为 ``TwoModels``，因为它为干预组和对照组各拟合一个模型。在上面的例子中，两种优惠方案加上一个对照组需要三个模型，这个名称就不再合适了。为了与因果推断文献中的术语保持一致，我们在 scikit-uplift 0.8.0 版中引入了 ``TLearner``。"
+
+#: user_guide/models/two_models.rst
+msgid ":ref:`Migrating from TwoModels to TLearner <migrate-to-tlearner>`"
+msgstr ":ref:`从 TwoModels 迁移到 TLearner <migrate-to-tlearner>`"
+
+#: user_guide/models/two_models.rst
+msgid "The T-learner fits one model on treated customers and one on controls."
+msgstr "T-learner 分别为干预组和对照组训练一个模型。"
+
+#: user_guide/models/two_models.rst
+msgid "\\hat{\\tau}(x) = \\hat{m}_1(x) - \\hat{m}_0(x)\n\n"
+msgstr "\\hat{\\tau}(x) = \\hat{m}_1(x) - \\hat{m}_0(x)\n\n"
+
+#: user_guide/models/two_models.rst
+msgid "\\hat{\\tau}(x) = \\hat{m}_1(x, \\hat{m}_0(x)) - \\hat{m}_0(x)\n\n"
+msgstr "\\hat{\\tau}(x) = \\hat{m}_1(x, \\hat{m}_0(x)) - \\hat{m}_0(x)\n\n"

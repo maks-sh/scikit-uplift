@@ -1,0 +1,29 @@
+version: 2
+
+build:
+  os: ubuntu-24.04
+  tools:
+    python: "3.11"
+  apt_packages:
+    - pandoc
+  jobs:
+    build:
+      # Insert verified original download jobs here.
+      html:
+        - python .rtd-maintenance/install_overlay.py --build-html "$READTHEDOCS_OUTPUT/html"
+        - python .rtd-maintenance/fix_html.py "$READTHEDOCS_OUTPUT/html" --version "$READTHEDOCS_VERSION" --origin https://www.uplift-modeling.com
+      htmlzip:
+        - python .rtd-maintenance/package_html.py
+
+sphinx:
+  configuration: docs/conf.py
+  builder: html
+  fail_on_warning: true
+
+formats:
+  - htmlzip
+  # Insert verified original download formats here.
+
+python:
+  install:
+    - requirements: .rtd-maintenance/requirements.txt

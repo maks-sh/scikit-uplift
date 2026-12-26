@@ -7,7 +7,8 @@ Types of customers
         Compare four customer types in uplift modeling. See how persuadables, sure things,
         lost causes and sleeping dogs would respond with and without a message.
 
-We can determine 4 types of customers based on a response to treatment:
+Consider whether a customer would buy a product with and without a particular
+message. The two possible outcomes define four customer types.
 
 .. image:: ../../_static/images/user_guide/ug_clients_types.jpg
    :alt: Classification of customers based on their response to a treatment
@@ -15,16 +16,19 @@ We can determine 4 types of customers based on a response to treatment:
    :height: 282 px
    :align: center
 
-- :guilabel:`Do-Not-Disturbs` *(a.k.a. Sleeping-dogs)* have a strong negative response to marketing communication. They are going to purchase if *NOT* treated and will *NOT* purchase *IF* treated. It is not only a wasted marketing budget but also a negative impact. For instance, customers targeted could result in rejecting current products or services. In terms of math: :math:`W_i = 1, Y_i = 0` or :math:`W_i = 0, Y_i = 1`.
-- :guilabel:`Lost Causes` will *NOT* purchase the product *NO MATTER* they are contacted or not. The marketing budget in this case is also wasted because it has no effect. In terms of math: :math:`W_i = 1, Y_i = 0` or :math:`W_i = 0, Y_i = 0`.
-- :guilabel:`Sure Things` will purchase *ANYWAY* no matter they are contacted or not. There is no motivation to spend the budget because it also has no effect. In terms of math: :math:`W_i = 1, Y_i = 1` or :math:`W_i = 0, Y_i = 1`.
-- :guilabel:`Persuadables` will always respond *POSITIVE* to marketing communication. They are going to purchase *ONLY* if contacted (or sometimes they purchase *MORE* or *EARLIER* only if contacted). This customer's type should be the only target for the marketing campaign. In terms of math: :math:`W_i = 0, Y_i = 0` or :math:`W_i = 1, Y_i = 1`.
+- :guilabel:`Do-Not-Disturbs` (also called *Sleeping Dogs*) would buy only without a message.
+- :guilabel:`Lost Causes` would buy in neither case.
+- :guilabel:`Sure Things` would buy with or without the message.
+- :guilabel:`Persuadables` would buy only if they received the message.
 
-Because we can't communicate and not communicate with the customer at the same time, we will never be able to observe exactly which type a particular customer belongs to.
+We observe only one of the two :doc:`potential outcomes <cate>` for each
+customer. A customer who bought after receiving the message could be a Sure Thing
+or a Persuadable.
 
-Depends on the product characteristics and the customer base structure some types may be absent. In addition, a customer response depends heavily on various characteristics of the campaign, such as a communication channel or a type and a size of the marketing offer. To maximize profit, these parameters should be selected.
-
-Thus, when predicting uplift score and selecting a segment by the highest score, we are trying to find the only one type: **persuadables**.
+Uplift estimates the net effect for customers with similar characteristics. For
+example, suppose a message persuades 8 out of 100 customers to buy and
+discourages 2 others. The purchase rate increases by 6 percentage points. This
+increase alone cannot tell us how many customers belong to each type.
 
 References
 ==========

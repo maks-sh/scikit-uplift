@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="414" viewBox="0 0 500 414"
+     lang="en" role="img" aria-labelledby="title desc"
+     font-family="'Times New Roman', 'Liberation Serif', serif"
+     font-size="20" text-anchor="middle" fill="#181818">
+  <title id="title">Fit and predict with the R-learner</title>
+  <desc id="desc">Compare email A with control C. Compute out-of-fold outcome and assignment residuals, using known assignment probabilities if available. Fit a weighted regressor to the ratio of residuals. For new customers, predict uplift from their features alone.</desc>
+  <rect width="500" height="414" fill="white"/>
+  <text x="250" y="24" font-weight="bold">Fit · Email A vs. control C</text>
+  <text x="250" y="52">X, y, W (A = 1, C = 0)</text>
+  <g stroke="#454f59" stroke-width="2" fill="none">
+    <path d="M250 61v10H125v20m-6-7 6 7 6-7 M250 71h125v20m-6-7 6 7 6-7"/>
+    <path d="M125 200v22h250v-22 M250 222v20m-6-7 6 7 6-7"/>
+    <path d="M250 309v24m-6-7 6 7 6-7"/>
+  </g>
+  <rect x="4" y="101" width="242" height="94" fill="#f1f4f8"/>
+  <rect x="254" y="101" width="242" height="94" fill="#f1f4f8"/>
+  <g fill="#3464bd">
+    <text x="125" y="126">Visit probability m(X)</text>
+    <text x="125" y="152">Cross-fitted</text>
+  </g>
+  <g fill="#965d00">
+    <text x="375" y="126">Email probability e(X)</text>
+    <text x="375" y="152">Known or cross-fitted</text>
+  </g>
+  <g font-style="italic" font-size="22">
+    <text x="125" y="182">u = y − m(X)</text>
+    <text x="375" y="182">v = W − e(X)</text>
+  </g>
+  <text x="250" y="268" font-weight="bold" fill="#347521">Fit the effect model on X</text>
+  <text x="250" y="295">Target = u / v · Sample weight = v²</text>
+  <text x="250" y="360" font-weight="bold">Predict · New customers</text>
+  <text x="250" y="394" font-style="italic" font-size="23">predict(X<tspan dy="5" font-size="16">test</tspan><tspan dy="-5">) → </tspan><tspan fill="#347521">uplift</tspan><tspan dy="5" font-size="16" fill="#347521">A−C</tspan></text>
+</svg>

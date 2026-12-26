@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="324" viewBox="0 0 460 324"
+     lang="en" role="img" aria-labelledby="title desc"
+     font-family="'Times New Roman', 'Liberation Serif', serif"
+     font-size="20" text-anchor="middle" fill="#181818">
+  <title id="title">Two ways to estimate the effect of email A</title>
+  <desc id="desc">Each visit model predicts the missing outcome for the other group. A visitor in control gives a target of −0.4. A visitor in group A gives a target of 0.8. Separate regressors learn the average effects on control and A rows.</desc>
+  <rect width="460" height="324" fill="white"/>
+  <g font-weight="bold">
+    <text x="112" y="24">Control (C)</text>
+    <text x="348" y="24">Email A</text>
+  </g>
+  <text x="112" y="51" fill="#3464bd">Fit visit model C</text>
+  <text x="348" y="51" fill="#965d00">Fit visit model A</text>
+  <g stroke-width="2.5" fill="none">
+    <path d="M112 61 L344 128" stroke="#3464bd"/>
+    <path d="M348 61 L116 128" stroke="white" stroke-width="10"/>
+    <path d="M348 61 L116 128" stroke="#965d00"/>
+  </g>
+  <path d="M349 130 L333 119 L330 131 Z" fill="#3464bd"/>
+  <path d="M111 130 L127 119 L130 131 Z" fill="#965d00"/>
+  <rect x="4" y="139" width="216" height="94" fill="#f1f4f8"/>
+  <rect x="240" y="139" width="216" height="94" fill="#f1f4f8"/>
+  <g font-weight="bold">
+    <text x="112" y="164">Visitor in C</text>
+    <text x="348" y="164">Visitor in A</text>
+  </g>
+  <text x="112" y="192"><tspan fill="#965d00">Prediction for A</tspan> − 1</text>
+  <text x="348" y="192">1 − <tspan fill="#3464bd">prediction for C</tspan></text>
+  <text x="112" y="220"><tspan fill="#965d00">0.6</tspan> − 1 = −0.4</text>
+  <text x="348" y="220">1 − <tspan fill="#3464bd">0.2</tspan> = 0.8</text>
+  <path d="M112 240v24m-6-7 6 7 6-7 M348 240v24m-6-7 6 7 6-7"
+        stroke="#454f59" stroke-width="2" fill="none"/>
+  <g fill="#347521">
+    <text x="112" y="289">Fit uplift regressor</text>
+    <text x="112" y="313">on all C rows</text>
+    <text x="348" y="289">Fit uplift regressor</text>
+    <text x="348" y="313">on all A rows</text>
+  </g>
+</svg>

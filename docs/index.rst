@@ -27,7 +27,9 @@ uplift models with a scikit-learn-style API.
 Why sklift
 ##########
 
-* :doc:`Choose an uplift model <user_guide/models/classification>`.
+* :doc:`A practical User Guide <user_guide/index>` — learn uplift modeling through
+  clear explanations, diagrams, and worked examples.
+* :doc:`Choose an uplift model <user_guide/models/index>`.
   One approach trains a single model with a feature that records who received
   the message. Another trains two models, one for customers who received it
   and one for those who did not. Both work with scikit-learn estimators.
@@ -43,22 +45,38 @@ Why sklift
 You can also :doc:`build a scikit-learn pipeline <tutorials/scikit-learn-uplift-pipeline>`
 or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cross-validation>`.
 
-**The package currently supports the following methods:**
+**Uplift models**
 
-1. :ref:`Solo Model <SoloModel>` (aka S-learner or Treatment Dummy, Treatment interaction) approach
-2. :ref:`Class Transformation <ClassTransformation>` (aka Class Variable Transformation or Revert Label) approach
-3. :ref:`Two models <TwoModels>`: a T-learner with two independent estimators (the vanilla method), or two dependent models using Dependent Data Representation.
+* :doc:`SLearner <user_guide/models/solo_model>` uses treatment as a feature in a single model.
+* :doc:`TLearner <user_guide/models/two_models>` fits a model for each treatment and one for the control group.
+* :doc:`XLearner <user_guide/models/x_learner>` estimates missing outcomes to learn treatment effects.
+* :doc:`RLearner <user_guide/models/r_learner>` learns from residuals of the outcome and treatment models.
+* :doc:`DRLearner <user_guide/models/dr_learner>` combines outcome predictions with treatment probabilities.
+* :ref:`Class transformation <ClassTransformation>` flips binary labels for controls and trains
+  a classifier under 50/50 random assignment.
+* :ref:`Transformed outcome <ClassTransformationReg>` fits a regressor to outcomes scaled
+  by inverse assignment probabilities and negated for controls.
 
-**And the following metrics:**
+Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner
+<migrate-to-slearner>` or :ref:`from TwoModels to TLearner
+<migrate-to-tlearner>`.
+
+**Ranking metrics**
 
 1. :ref:`Uplift@k <uplift-at-k>`
 2. :ref:`Area Under Uplift Curve <uplift-auc>`
 3. :ref:`Area Under Qini Curve <qini-auc>`
 4. :ref:`Weighted average uplift <weighted-average-uplift>`
 
-Uplift modeling can also help you choose who receives a retention offer or an
-app promotion. The User Guide explains :doc:`how to collect training data from
-treatment and control groups <user_guide/introduction/data_collection>`.
+**Treatment policies**
+
+* :doc:`Choose a treatment <user_guide/policies/index>` for each customer, including the option of no treatment.
+* :ref:`Share a budget <multi-treatment-budget>` across customers when treatments have different costs.
+* :ref:`Estimate policy value <treatment-policy>` on a randomized test sample using
+  inverse propensity scoring (IPS) or doubly robust estimation (DR).
+
+The User Guide explains :doc:`how to collect training data from treatment and control
+groups <user_guide/introduction/data_collection>`.
 
 Read the three-part introduction on Habr in Russian
 (`Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__,

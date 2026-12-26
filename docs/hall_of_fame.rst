@@ -2,7 +2,7 @@
 Hall of Fame
 ************
 
-Research publications, courses, books, talks, tools and competition entries that use or cite scikit-uplift.
+Research publications, courses, books, talks, tools, library directories and competition entries that use or cite scikit-uplift.
 
 Competitions
 ============
@@ -36,6 +36,11 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
 2026
 ----
 
+* `Beyond Differences: Estimating and Tuning Ratio-Based Treatment Effects <https://arxiv.org/abs/2605.26288v2>`__.
+  Michael Fuchs and Dominik Kreiss (arXiv preprint, version 2).
+  The authors’ `benchmark code <https://github.com/michaelfuchs90/ratiobasedcate/blob/dbb9e5915f5813a81b636acbc2fe5c87820358dd/datasets.py#L132-L192>`__
+  uses ``sklift.datasets`` to load Hillstrom, Criteo, MegaFon and X5 RetailHero.
+
 * `Budget-Constrained Causal Bandits: Bridging Uplift Modeling and Sequential Decision-Making <https://arxiv.org/abs/2604.26169v1>`__.
   Abhirami Pillai (arXiv preprint, version 1).
   The first version uses a 10% subsample of the Criteo data distributed through scikit-uplift. `Version 1, p. 7 <https://arxiv.org/pdf/2604.26169v1#page=7>`__.
@@ -51,6 +56,11 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
 * `Explainability in Uplift Modelling: Evaluating SHAP Interpretations Using Real and Synthetic Data <https://www.doria.fi/handle/10024/194788>`__.
   Abena Opon Amponsa (master’s thesis, Åbo Akademi University).
   Uses scikit-uplift and SHAP to study uplift model explanations on real and synthetic data. `Research methodology <https://www.doria.fi/bitstream/handle/10024/194788/amponsa_abena%20_opon.pdf?sequence=3>`__.
+
+* `FADO: Learning Causal Explanations with Prior-Fitted Networks <https://arxiv.org/abs/2611.15607>`__.
+  Seth Flaxman et al. (arXiv preprint).
+  The authors’ `experiment code <https://github.com/MLGlobalHealth/FADO/blob/ac020c86692686bf30928301d734234932944c7b/causal_probe/hillstrom_rct.py#L33-L50>`__
+  calls ``fetch_hillstrom`` to load website visits, conversions and spending as separate outcomes.
 
 * `From Predictive Analytics to Intelligent Intervention: Integrating Causal Machine Learning, Treatment Optimization, and Decision Utility Assessment <https://doi.org/10.21203/rs.3.rs-11767181/v1>`__.
   Sai Srujan Reddy Tokala (Research Square preprint).
@@ -72,6 +82,10 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
   Jianxiang Ma et al. (arXiv preprint).
   Specifies ``uplift_auc_score``, ``qini_auc_score`` and ``uplift_at_k`` in its evaluation. `Appendix D.2 <https://arxiv.org/pdf/2609.28388#page=22>`__.
 
+* `PPlug with Behavioral Vectors: Time-Aware Individual Simulation Beyond Static Personas <https://arxiv.org/abs/2612.32516v1>`__.
+  Sai Dhruv and Ankit Das (arXiv preprint).
+  The authors accessed the X5 RetailHero dataset through the scikit-uplift data mirror. `X5 Retail Group reference, p. 21 <https://arxiv.org/pdf/2612.32516v1#page=21>`__.
+
 * `Privacy-Robust Incrementality Estimation in Cookieless Settings via Uplift Modeling: Reproducible Evidence from the Hillstrom E-Mail Experiment <https://doi.org/10.51903/jtie.v5i1.468>`__.
   Jingwen Bai et al. (Journal of Technology Informatics and Engineering).
   Cites ``fetch_hillstrom`` as the source for the email experiment. `Dataset reference, PDF p. 22 <https://jtie.stekom.ac.id/index.php/jtie/article/download/468/297#page=22>`__.
@@ -88,9 +102,17 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
   Prior Labs Team (technical report).
   Evaluates models on the scikit-uplift benchmark and cites the project’s User Guide. `Reference 68 <https://arxiv.org/pdf/2605.13986#page=29>`__.
 
+* `The Cost of Freezing the Logging Policy in Finite-Alphabet Policy Evaluation <https://arxiv.org/abs/2612.27533v1>`__.
+  Kourosh Shahnazari (arXiv preprint).
+  Cites the scikit-uplift mirror of the Hillstrom email experiment. `Hillstrom v1 reference, p. 27 <https://arxiv.org/pdf/2612.27533v1#page=27>`__.
+
 * `UpliftBench: Revealing Outcome-Regime and Objective Mismatch in Uplift Evaluation <https://doi.org/10.48550/arxiv.2608.00915>`__.
   Binshuang Li (arXiv preprint).
   Compares AUUC definitions and cites both the repository and dataset documentation. `References, p. 9 <https://arxiv.org/pdf/2608.00915#page=9>`__.
+
+* `Експертна система аналізу даних користувачів онлайн бібліотеки <https://dglib.nubip.edu.ua/items/9e00ece0-9b3a-4bc3-8cbf-9f959b7ca99d>`__.
+  Володимир Грегуль (master’s thesis, National University of Life and Environmental Sciences of Ukraine).
+  Cites the documentation when describing scikit-uplift’s estimators and Qini curve. `Software comparison, p. 30 <https://dglib.nubip.edu.ua/server/api/core/bitstreams/7e6e703d-1b47-4f88-88ac-b8dd2c988b75/content#page=30>`__.
 
 * `Оптимизация CRM-стратегии банка на основе результатов uplift-моделирования <https://www.hse.ru/edu/vkr/1159676489>`__.
   Павел Романов (student thesis, HSE University).
@@ -154,6 +176,11 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
   Min Xiong and Yingxuan Li (Applied Mathematics and Nonlinear Sciences).
   Uses the MegaFon dataset from scikit-uplift to evaluate marketing response. `Section 5.2.2 <https://amns.sciendo.com/2/v2/download/article/10.2478/amns-2024-1735.pdf#page=16>`__.
 
+* `Active learning for treatment effects <https://doi.org/10.26116/tsb.19835607>`__.
+  Zoltán Puha (doctoral thesis, Tilburg University).
+  Describes how the ``asbe`` package uses ``qini_auc_score`` to evaluate active learning simulations.
+  `Section 4.3.5, PDF p. 97 <https://repository.tilburguniversity.edu/server/api/core/bitstreams/ca047f89-9c53-45bd-aa8d-99255a350401/content#page=97>`__.
+
 * `Benchmarking for Deep Uplift Modeling in Online Marketing <https://arxiv.org/abs/2406.00335>`__.
   Dugang Liu et al. (arXiv preprint).
   Uses scikit-uplift to calculate metrics for a deep uplift modeling benchmark. `Footnote 3, p. 5 <https://arxiv.org/pdf/2406.00335#page=5>`__.
@@ -162,13 +189,28 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
   Théo Verhelst (doctoral thesis, Université libre de Bruxelles).
   Links to the project’s Lenta dataset documentation. `Footnote 2, p. 68 <https://theoverhelst.com/assets/documents/theo_verhelst_phd_thesis.pdf#page=86>`__.
 
+* `Detecting critical treatment effect bias in small subgroups <https://proceedings.mlr.press/v244/de-bartolomeis24a.html>`__.
+  Piersilvio De Bartolomeis et al. (UAI).
+  The authors’ `data loader <https://github.com/jaabmar/kernel-test-bias/blob/ace0fc2928f041778b4d874225c5baec57f13395/src/datasets/hillstrom.py#L8-L30>`__
+  calls ``fetch_hillstrom`` for their semi-synthetic experiments.
+
 * `Effectiveness of Uplift Modeling When Multiple Treatments are Tested in Fashion E-Commerce Campaigns <https://norma.ncirl.ie/8582/>`__.
   Prajwal Keshav Kongi (master’s thesis, National College of Ireland).
   Uses the two-model and class transformation approaches to compare campaign treatments. `Implementation, PDF p. 14 <https://norma.ncirl.ie/8582/1/prajwalkeshavkongi.pdf#page=14>`__.
 
+* `End-To-End Causal Effect Estimation from Unstructured Natural Language Data <https://proceedings.neurips.cc/paper_files/paper/2024/hash/8d2aad53fa148791ffd004a7c9cce5ad-Abstract-Conference.html>`__.
+  Nikita Dhawan et al. (NeurIPS).
+  The authors’ code uses scikit-uplift to load the `Hillstrom <https://github.com/nikitadhawan/natural/blob/a5f275a3dbeeadf4c161291a1b2f836b0e7343d3/causality_llm/datasets/hillstrom.py#L117-L127>`__
+  and `X5 RetailHero <https://github.com/nikitadhawan/natural/blob/a5f275a3dbeeadf4c161291a1b2f836b0e7343d3/causality_llm/datasets/retail_hero.py#L91-L98>`__ datasets.
+
 * `Fairness testing for uplift models <https://doi.org/10.1057/s41270-024-00339-6>`__.
   Victor S. Y. Lo et al. (Journal of Marketing Analytics, published online in 2024).
   Builds transformation, solo and two-model estimators with scikit-uplift for a fairness evaluation. `Uplift modeling section <https://link.springer.com/article/10.1057/s41270-024-00339-6>`__.
+
+* `Hidden yet quantifiable: A lower bound for confounding strength using randomized trials <https://proceedings.mlr.press/v238/de-bartolomeis24a.html>`__.
+  Piersilvio De Bartolomeis et al. (AISTATS).
+  The authors’ `data loader <https://github.com/jaabmar/confounder-lower-bound/blob/d8517178ce6c1ae1adcd282752935e21ed6b5d36/src/test_confounding/datasets/semi_synthetic/fetch_hillstrom.py#L7-L36>`__
+  calls ``fetch_hillstrom`` for their study of hidden confounding.
 
 * `Optimizing Campaigns with Uplift Modeling: An Empirical Study in Turkish Financial Sector <https://avesis.bogazici.edu.tr/advisingtheses/showdocument/308c2c08-0085-4e0d-8551-6b6b080459ba>`__.
   Mert Güneş (master’s thesis, Boğaziçi University).
@@ -190,6 +232,11 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
 2023
 ----
 
+* `A Non-parametric Bayesian Approach for Uplift Discretization and Feature Selection <https://doi.org/10.1007/978-3-031-26419-1_15>`__.
+  Mina Rafla et al. (ECML PKDD 2022, proceedings published in 2023).
+  The authors’ `feature selection experiments <https://github.com/MinaWagdi/UMODL/blob/953e21963bfb11fee4f54c936936cab245ee289b/FeatureSelectionExperimentalProtocol.py#L125-L139>`__
+  use ``qini_auc_score`` to evaluate the difference between treatment and control predictions.
+
 * `Activity-Oriented Causal Process Mining: An End-to-End Approach Utilizing Ylearn <https://hdl.handle.net/10062/93829>`__.
   Lukas Baltramaitis (master’s thesis, University of Tartu).
   Compares scikit-uplift with other causal inference tools when selecting software.
@@ -198,6 +245,16 @@ or `open an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ with 
 * `Explicit Feature Interaction-aware Uplift Network for Online Marketing <https://doi.org/10.1145/3580305.3599820>`__.
   Dugang Liu et al. (KDD).
   Computes ``LIFT@30``, AUUC, QINI and weighted average uplift with scikit-uplift. `Evaluation metrics, p. 6 <https://arxiv.org/pdf/2306.00315#page=6>`__.
+
+* `Modeling Uplift from Observational Time-Series in Continual Scenarios <https://proceedings.mlr.press/v208/kim23a.html>`__.
+  Sanghyun Kim et al. (AAAI Bridge Program on Continual Causality).
+  The authors’ `evaluation code <https://github.com/nannullna/ts4uplift/blob/43924d9438a07d0b08b2d057f6c44871f1913e49/train.py#L210-L223>`__
+  uses scikit-uplift to plot uplift and Qini curves and calculate their areas on the Backend-TS dataset.
+
+* `Parameter-Free Bayesian Decision Trees for Uplift Modeling <https://doi.org/10.1007/978-3-031-33377-4_24>`__.
+  Mina Rafla et al. (PAKDD).
+  The authors’ `evaluation script <https://github.com/MinaWagdi/UB-DT/blob/65eb4aa72a54044e0a8467983c0b5a7e5bf372e9/Experiments.py#L277-L293>`__
+  calls ``qini_auc_score`` for both their uplift tree and a causal forest baseline.
 
 * `Retargeting Customers Using Uplift Modeling <https://www.iki.bas.bg/Journals/EconomicStudies/2023/2023-2/2023-02_bodytext.pdf#page=78>`__.
   Todor Krastevich (Economic Studies).
@@ -246,6 +303,11 @@ Courses and seminars
   In module 4, learners fit separate models for the treatment and control groups on email campaign data
   using scikit-uplift in Google Colab. They use a Qini curve to decide which customers should receive an offer.
 
+* `Causal Decision Making <https://causaldm.github.io/Causal-Decision-Making/Overview.html>`__.
+  Causal Decision Making Team (online tutorial).
+  The `example on quantile optimal treatment regimes <https://causaldm.github.io/Causal-Decision-Making/4_Causal_Policy_Learning/Scenario1/Quantile/QuantileOTR_test.html#demo-on-real-dataset>`__
+  calls ``fetch_hillstrom`` with customer spending as the outcome.
+
 * `Machine Learning <https://www.hse.ru/edu/courses/1048921618>`__.
   HSE University (Artificial Intelligence master’s program).
   Slides 8 and 11 of the `2025–26 lecture <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Lesson15_Uplift/UPLIFT-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.pdf>`__
@@ -254,6 +316,16 @@ Courses and seminars
   `2024–25 <https://github.com/Murcha1990/ML_AI24/blob/17feb92085107ef3ce35ad5f999f7b7d72c2e425/Hometasks/Base/AI_HW6_uplift.ipynb>`__
   and `2025–26 <https://github.com/Murcha1990/ML_AI25/blob/93bf9c51bf6cbbf6c4b7c72f5a8eeba0d6497d2a/Hometasks/Base/AI_HW6_uplift.ipynb>`__
   both award two points for using scikit-uplift pipelines.
+
+* `ML-инженер с опытом <https://practicum.yandex.com/machine-learning/#Curriculum>`__.
+  Yandex Practicum (Russian-language course).
+  Module 6 lists scikit-uplift among the tools for uplift modeling. Students choose a campaign audience and estimate the financial impact.
+
+* `Uplift-моделирование <https://github.com/VShilovich/uplift-modeling-hse/blob/b4cd6b4ea3c608ab2dd2c6ce363e7830a93293da/README.md?plain=1#L1-L22>`__.
+  Вадим Шилович, Вадим Козлов, Максим Каверин and Даниил Смирнов (HSE University master’s project).
+  The team combines `two logistic regression models <https://github.com/VShilovich/uplift-modeling-hse/blob/b4cd6b4ea3c608ab2dd2c6ce363e7830a93293da/Classic-ml-models/extractors/models_extraction.py#L143-L152>`__
+  with ``TwoModels``. It uses `scikit-uplift metrics <https://github.com/VShilovich/uplift-modeling-hse/blob/b4cd6b4ea3c608ab2dd2c6ce363e7830a93293da/DL-ml-models/helpers/metrics.py#L206-L215>`__
+  to compare models by AUUC, Qini and uplift at several targeting thresholds.
 
 .. _books-and-talks:
 
@@ -264,13 +336,28 @@ Books, talks and tools
   Hajime Takeda (online book, 2026).
   Uses ``sklift`` for uplift and Qini curves and their areas. `References and further reading <https://marketing-science-in-python.com/appendix/further-reading.html>`__.
 
+* `Uplift-археология: как откопать эффект в слоях шума <https://habr.com/ru/companies/magnit/articles/1104886/>`__.
+  Александр Мистергазе (Magnit Tech Night talk, 2026 write-up).
+  In “Какие алгоритмы сработали у нас”, the author describes how the team used scikit-uplift and CausalML
+  to fit meta-learners and calculate AUUC and Qini across about 20 loyalty campaigns.
+
 * `Causal AI in Business Practices <https://www.niss.org/sites/default/files/news_attachments/Victor%20Lo%20Slides%20-%20Causal%20AI%20in%20Business%20Practices%2001.24.25.pdf>`__.
   Victor S. Y. Lo (National Institute of Statistical Sciences talk, 2025).
   Lists the single-model, two-model and transformed-outcome approaches available in scikit-uplift. `Slide 28 <https://www.niss.org/sites/default/files/news_attachments/Victor%20Lo%20Slides%20-%20Causal%20AI%20in%20Business%20Practices%2001.24.25.pdf#page=28>`__.
 
+* `Models Demystified <https://m-clark.github.io/book-of-models/>`__.
+  Michael Clark and Seth Berry (online book, 2025).
+  The `uplift modeling section <https://m-clark.github.io/book-of-models/causal.html#sec-causal-uplift>`__
+  points readers to the scikit-uplift tutorials and documentation.
+
 * `Introduction to Causal Inference with Machine Learning <https://doi.org/10.25080/tufy8474>`__.
   Hajime Takeda (SciPy talk, 2024).
   Shows how to fetch the Criteo dataset with ``sklift``. `Slide 51 <https://zenodo.org/records/13942325/files/Hajime%20Takeda%20-%20Introduction%20to%20Causal%20Inference%20with%20Machine%20Learning.pdf#page=51>`__.
+
+* `Pythonで学ぶ効果検証入門 <https://www.ohmsha.co.jp/book/9784274231162.html>`__.
+  伊藤 寛武 and 金子 雄祐, supervised by 安井 翔太 (Ohmsha, 2024).
+  The `companion repository <https://github.com/HirotakeIto/intro_to_impact_evaluation_with_python/blob/bf89985465b0bda95d8596b4496f33ffb93b464d/README.md?plain=1#L63-L66>`__
+  credits scikit-uplift as the source of the Lenta dataset used in the book.
 
 * `Causal Inference and Discovery in Python <https://www.packtpub.com/en-us/product/causal-inference-and-discovery-in-python-9781804611739>`__.
   Aleksander Molak (Packt, 2023).
@@ -286,3 +373,25 @@ Books, talks and tools
   Includes scikit-uplift in the tutorial’s overview of software packages. `Slide 46 <https://upliftworkshop.ipipan.waw.pl/pdf/01_methods1.pdf#page=46>`__.
 
 * `Automatic Uplift Framework (AUF) <https://github.com/Alfa-Advanced-Analytics/auf>`__ uses scikit-uplift’s ``qini_auc_score``.
+
+* `CausalML <https://github.com/uber/causalml>`__ from Uber lists scikit-uplift’s ``fetch_criteo`` and ``fetch_hillstrom`` in its
+  `guide to benchmark datasets <https://github.com/uber/causalml/blob/79de11398a8c39f472ae8d7693c3227ddfeb59c2/docs/datasets.rst#L132-L142>`__.
+
+* `libuplift <https://github.com/jszymon/libuplift>`__ by Szymon Jaroszewicz and Krzysztof Rudaś credits scikit-uplift
+  for its versions of the `MegaFon <https://github.com/jszymon/libuplift/blob/b757834ee67e04d1f1dbec67efc836c33d77087f/libuplift/datasets/Megafon.py#L1-L4>`__
+  and `Lenta <https://github.com/jszymon/libuplift/blob/b757834ee67e04d1f1dbec67efc836c33d77087f/libuplift/datasets/Lenta.py#L1-L4>`__ datasets.
+
+* `ModelEvo <https://github.com/QFIN-tech/model-evo>`__ from QFIN-tech uses ``uplift_curve`` and ``uplift_auc_score``
+  in its `uplift model tuning script <https://github.com/QFIN-tech/model-evo/blob/27b1693607af033ab4806a1cc8b55a9cf60bf41d/model-skills/uplift-model-tuning/scripts/run.py#L1146-L1155>`__.
+
+Library directories
+===================
+
+* `Awesome Causal Inference <https://github.com/matteocourthoud/awesome-causal-inference/blob/ded3e4a6ff4daafb5205c5ef6bc712a926fb50e7/src/libraries.md?plain=1#L100>`__
+  by Matteo Courthoud lists scikit-uplift among Python libraries for causal inference.
+
+* `awesome-causality-algorithms <https://github.com/rguo12/awesome-causality-algorithms/blob/20acc98e658e430c833682659f125814e6ac5382/README.md?plain=1#L42-L50>`__
+  by Ruocheng Guo and contributors links to the documentation and User Guide under “Treatment Effect Estimation / Uplift Modeling”.
+
+* `Awesome Python Data Science <https://github.com/krzjoa/awesome-python-data-science/blob/e40543c759d59e9d0b7684fb8c6536bdfa75e912/README.md?plain=1#L101>`__
+  by Krzysztof Joachimiak lists scikit-uplift under “General Purpose Machine Learning”.

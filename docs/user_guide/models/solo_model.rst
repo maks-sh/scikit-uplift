@@ -1,45 +1,88 @@
 .. _SoloModel:
+.. _single-model-approaches:
 
-*********************************
-Single model approaches
-*********************************
+************************
+S-learner (single model)
+************************
 
 .. meta::
     :description:
         An S-learner predicts a customer's outcome with and without treatment. See how
-        SoloModel estimates uplift from the difference between those predictions.
+        SLearner estimates uplift from the difference between those predictions.
 
-:class:`.SoloModel` implements the S-learner. It trains one model on both groups
-and uses a feature to record who received treatment.
+Would a coupon change a customer's decision to buy? An **S-learner** estimates the
+chance of a purchase with and without the coupon using a single model. Sharing data
+across groups helps when one group is small, but the model may ignore a weak
+treatment signal.
 
 Single model with treatment as feature
 ========================================
 
-The treatment flag is ``1`` for customers in the treatment group and ``0`` for those in the control group.
-To estimate uplift for a customer, predict their outcome twice, first with the flag set to ``1``
-and then with it set to ``0``. Subtract the prediction without treatment from the prediction with treatment.
+**Fit.** Pool both groups. Use the customer's pre-treatment features :math:`X` and
+a flag :math:`W` (1 for a coupon, 0 for control) to predict the outcome :math:`Y`.
+In a randomized experiment, customers with similar features should have a chance
+of receiving either assignment.
+
+**Predict.** Keep the features fixed and change only the flag. Subtract the control
+prediction from the treatment prediction. If the predicted probabilities are 20% with
+a coupon and 15% without, the estimated uplift is 5 percentage points.
+
+.. math::
+    \hat{\tau}(x) = \hat{m}(x, 1) - \hat{m}(x, 0)
 
 .. image:: ../../_static/images/SoloModel.png
     :align: center
-    :alt: Solo model dummy method
+    :alt: The S-learner changes the treatment flag and subtracts the two predictions.
 
-.. hint::
-    In sklift this approach corresponds to the  :class:`.SoloModel` class and the **dummy** method.
+:doc:`SLearner </api/models/SLearner>` adds the flag for you. Pass the assignments
+separately from the features as in the :ref:`model inputs example <model-inputs>`.
 
-Treatment interaction
-=========================
+.. code-block:: python
 
-The single model approach has various modifications. For instance, we can update the number of attributes in the training set by adding
-the product of each attribute and the treatment flag:
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import SLearner
+
+    model = SLearner(LogisticRegression()).fit(X, y, treatment)
+    uplift = model.predict(X_test)[:, 0]
+
+.. _treatment-interaction:
+
+Single model with treatment interactions
+========================================
+
+With a flag alone, a linear regression gives everyone the same treatment effect.
+In logistic regression, the change is constant on the log-odds scale. To let each
+feature have a different coefficient in each group, use ``method="treatment_interaction"``
+with numeric features. ``SLearner`` multiplies each feature by the flag and adds
+the products automatically. They are zero for controls and equal the original
+features for treated customers.
 
 .. image:: ../../_static/images/SoloModel_treatment_intercation.png
     :align: center
-    :alt: Solo model treatment interaction method
+    :alt: The S-learner adds products of the features and the treatment flag.
 
-.. hint::
-    In sklift this approach corresponds to the :class:`.SoloModel` class and the **treatment_interaction** method.
+.. _multiple-treatments:
 
+Single model with multiple treatments
+=====================================
 
+For two offers A and B, train on two flags. Control customers have (0, 0), A has
+(1, 0) and B has (0, 1). Predict all three outcomes for each customer and compare
+each offer with the same control prediction. A regressor can estimate changes in
+spending in the same way.
+
+.. image:: ../../_static/images/SoloModel_multiple_treatments.png
+    :align: center
+    :alt: One model uses flags (0, 0) for control, (1, 0) for A and (0, 1) for B. Both uplift estimates use the same control prediction.
+
+.. _solo-model-migration:
+.. _migrating-from-solomodel:
+
+In older scikit-uplift examples, you may see our original S-learner, ``SoloModel``.
+In 0.8.0, we introduced ``SLearner`` to match the name used in the causal inference
+literature. It still fits a single model, even when you compare several offers.
+
+:ref:`Migrating from SoloModel to SLearner <migrate-to-slearner>`
 
 References
 ==========
@@ -51,11 +94,14 @@ References
 Examples
 ========
 
-:doc:`Explain a SoloModel uplift prediction with SHAP </tutorials/uplift-model-shap-values>`.
+:doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`
+    Compare how SLearner and four other models rank customers by predicted uplift in the X5
+    RetailHero campaign.
 
-**Compare uplift models on X5 RetailHero**
+:doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`
+    Fit one model to all three groups in the Hillstrom experiment and compare each email with no
+    email.
 
-Train an S-learner and compare it with other uplift approaches in a retail SMS campaign.
-
-:doc:`Read in English </tutorials/retailhero-uplift-models>` ·
-:doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`.
+:doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
+    Use SHAP to see how much past spending and other features contribute to the uplift predicted by
+    SLearner.

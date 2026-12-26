@@ -1,0 +1,78 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/introduction/cate.rst
+msgid "Causal Inference: Basics"
+msgstr "因果推断基础"
+
+#: user_guide/introduction/cate.rst
+msgid "The conditional average treatment effect (CATE) is the average effect of a treatment for people with the same measured characteristics. See how it relates to uplift."
+msgstr "条件平均处理效应（CATE）指干预对观测特征相同的一组人产生的平均影响。本节介绍它与增量的关系。"
+
+#: user_guide/introduction/cate.rst
+msgid "Joke about Schrodinger's cat"
+msgstr "一则关于薛定谔的猫的笑话"
+
+#: user_guide/introduction/cate.rst
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/introduction/cate.rst
+msgid "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
+msgstr "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
+
+#: user_guide/introduction/cate.rst
+msgid "In the :doc:`coffee promotion <comparison>`, what would the same customer do with and without a text message? We can observe only one of these two **potential outcomes**."
+msgstr "在 :doc:`咖啡促销活动 <comparison>` 中，同一位顾客收到短信和没有收到短信时分别会怎样做？我们只能观察到这两个 **潜在结果** 中的一个。"
+
+#: user_guide/introduction/cate.rst
+msgid "For customer :math:`i`, let :math:`Y_i^1` record whether they would buy coffee if sent a message and :math:`Y_i^0` whether they would buy it without a message. The difference is the individual :guilabel:`causal effect`."
+msgstr "对于顾客 :math:`i`，用 :math:`Y_i^1` 表示发短信时是否会购买咖啡，用 :math:`Y_i^0` 表示不发短信时是否会购买。两者之差就是个体的 :guilabel:`因果效应`。"
+
+#: user_guide/introduction/cate.rst
+msgid "\\tau_i = Y_i^1 - Y_i^0\n\n"
+msgstr "\\tau_i = Y_i^1 - Y_i^0\n\n"
+
+#: user_guide/introduction/cate.rst
+msgid "The assignment indicator :math:`W_i \\in \\{0, 1\\}` records whether we sent a message (1 for treatment, 0 for control). It determines which outcome we observe."
+msgstr "分组标记 :math:`W_i \\in \\{0, 1\\}` 记录是否发送了短信，1 表示干预组，0 表示对照组。它决定了我们能观察到哪一个结果。"
+
+#: user_guide/introduction/cate.rst
+msgid "Y_i = W_i Y_i^1 + (1 - W_i) Y_i^0\n\n"
+msgstr "Y_i = W_i Y_i^1 + (1 - W_i) Y_i^0\n\n"
+
+#: user_guide/introduction/cate.rst
+msgid "Instead of trying to recover an individual's missing outcome, we estimate the average effect for customers who share features :math:`X_i=x` measured before assignment, such as past coffee purchases. This is the **conditional average treatment effect** (CATE)."
+msgstr "我们可以估计干预前特征 :math:`X_i=x` 相同的一组顾客的平均效应，例如以往购买咖啡的次数相同的顾客。这个量称为 **条件平均处理效应** （CATE）。"
+
+#: user_guide/introduction/cate.rst
+msgid "\\mathrm{CATE}(x) = E[Y_i^1 - Y_i^0 \\mid X_i = x]\n\n"
+msgstr "\\mathrm{CATE}(x) = E[Y_i^1 - Y_i^0 \\mid X_i = x]\n\n"
+
+#: user_guide/introduction/cate.rst
+msgid "In a randomized experiment we can compare the purchase rates of treated and control customers with these features."
+msgstr "在随机实验中，我们可以比较具有这些特征的干预组和对照组顾客的购买率。"
+
+#: user_guide/introduction/cate.rst
+msgid "\\mathrm{CATE}(x) = E[Y_i \\mid X_i = x, W_i = 1] - E[Y_i \\mid X_i = x, W_i = 0]\n\n"
+msgstr "\\mathrm{CATE}(x) = E[Y_i \\mid X_i = x, W_i = 1] - E[Y_i \\mid X_i = x, W_i = 0]\n\n"
+
+#: user_guide/introduction/cate.rst
+msgid "This comparison assumes **conditional independence** (also called *unconfoundedness*). Given :math:`X_i`, assignment must be independent of both potential outcomes. Random assignment ensures this condition."
+msgstr "上述比较依赖 **条件独立假设** （也称为 *无混杂假设* ）。给定 :math:`X_i` 后，分组必须与两个潜在结果组成的向量独立。随机分组可以保证这一点。"
+
+#: user_guide/introduction/cate.rst
+msgid "(Y_i^0, Y_i^1) \\perp \\!\\!\\! \\perp W_i \\mid X_i\n\n"
+msgstr "(Y_i^0, Y_i^1) \\perp \\!\\!\\! \\perp W_i \\mid X_i\n\n"
+
+#: user_guide/introduction/cate.rst
+msgid "We also need **overlap**. The :guilabel:`propensity score` :math:`p(x) = P(W_i=1 \\mid X_i=x)` is the chance of receiving treatment. It must lie strictly between zero and one so that customers with these features can appear in both groups."
+msgstr "我们还需要满足 **重叠性** 条件。:guilabel:`倾向得分` :math:`p(x) = P(W_i=1 \\mid X_i=x)` 是接受干预的概率。它必须严格介于 0 和 1 之间，这样两组中才都有可能出现具有这些特征的顾客。"

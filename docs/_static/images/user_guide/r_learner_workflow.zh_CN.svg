@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="414" viewBox="0 0 500 414"
+     lang="zh-CN" role="img" aria-labelledby="title desc"
+     font-family="'Times New Roman', 'Liberation Serif', 'Songti SC', 'Noto Serif CJK SC', serif"
+     font-size="20" text-anchor="middle" fill="#181818">
+  <title id="title">R-learner 的训练与预测</title>
+  <desc id="desc">比较邮件 A 组和对照组 C。用折外预测计算结果残差和分组残差。如果已知分配概率，可直接使用。以残差之比为目标训练加权回归模型，再仅用新顾客的特征预测增量。</desc>
+  <rect width="500" height="414" fill="white"/>
+  <text x="250" y="24" font-weight="bold">训练 · 邮件 A 组与对照组 C</text>
+  <text x="250" y="52">X, y, W (A = 1, C = 0)</text>
+  <g stroke="#454f59" stroke-width="2" fill="none">
+    <path d="M250 61v10H125v20m-6-7 6 7 6-7 M250 71h125v20m-6-7 6 7 6-7"/>
+    <path d="M125 200v22h250v-22 M250 222v20m-6-7 6 7 6-7"/>
+    <path d="M250 309v24m-6-7 6 7 6-7"/>
+  </g>
+  <rect x="4" y="101" width="242" height="94" fill="#f1f4f8"/>
+  <rect x="254" y="101" width="242" height="94" fill="#f1f4f8"/>
+  <g fill="#3464bd">
+    <text x="125" y="126">访问概率 m(X)</text>
+    <text x="125" y="152">交叉拟合</text>
+  </g>
+  <g fill="#965d00">
+    <text x="375" y="126">分配邮件的概率 e(X)</text>
+    <text x="375" y="152">已知或通过交叉拟合估计</text>
+  </g>
+  <g font-style="italic" font-size="22">
+    <text x="125" y="182">u = y − m(X)</text>
+    <text x="375" y="182">v = W − e(X)</text>
+  </g>
+  <text x="250" y="268" font-weight="bold" fill="#347521">用特征 X 训练效应模型</text>
+  <text x="250" y="295">目标值 = u / v · 样本权重 = v²</text>
+  <text x="250" y="360" font-weight="bold">预测 · 新顾客</text>
+  <text x="250" y="394" font-style="italic" font-size="23">predict(X<tspan dy="5" font-size="16">test</tspan><tspan dy="-5">) → </tspan><tspan fill="#347521">增量</tspan><tspan dy="5" font-size="16" fill="#347521">A−C</tspan></text>
+</svg>

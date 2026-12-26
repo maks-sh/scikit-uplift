@@ -134,6 +134,38 @@ confidence interval.
     :func:`.plot_uplift_by_percentile` plots the bands. ``total=True`` in the
     table reports full-audience uplift, rather than a sum of band uplifts.
 
+.. _uplift-calibration-plot:
+
+Plotting uplift calibration
+---------------------------
+
+Doubling every predicted uplift leaves the ranking unchanged. To check the
+size of the effects, compare the mean prediction in each score band with
+the estimated uplift for the same customers on a randomized holdout.
+
+.. figure:: ../../_static/images/user_guide/ug_uplift_calibration.png
+    :name: uplift-calibration-bands
+    :align: center
+    :width: 480px
+    :alt: Five score bands. The lowest scores fall below the diagonal and the
+        highest scores lie above it.
+
+    Each point represents one band. On the dashed line, prediction and estimate
+    agree. In the highest-scoring band, the model predicts an increase of
+    **8 percentage points** in the purchase rate. The estimate is **13 points**.
+
+The model predicts effects too close to zero at both ends in this example.
+Look for a pattern across bands, since sampling noise can move any one point.
+
+The :download:`Python example <../../_examples/uplift_calibration.py>` fixes
+the predictions before simulating purchases. Each customer has a 50% chance
+of receiving an email. :doc:`policy_calibration_table </api/metrics/policy_calibration_table>`
+uses these assignment probabilities to estimate uplift by
+:doc:`inverse propensity scoring (IPS) <validation>`.
+
+.. literalinclude:: ../../_examples/uplift_calibration.py
+    :language: python
+
 .. _uplift-auc:
 
 Area Under Uplift Curve
@@ -168,6 +200,12 @@ not reveal any customer's unobserved outcome. When the denominator is nonzero,
 0 matches the random reference area and 1 matches the perfect reference
 area. A negative score means less area than the random reference. If the
 perfect and random reference areas coincide, the normalized score is undefined.
+
+The perfect AUUC reference maximizes trapezoidal area, including rankings with
+tied scores. It puts treated responders and control nonresponders first, then
+compares the two orders of the remaining categories: treated nonresponders
+and control responders. Each category forms a tied score group. The order
+with the larger area is used; equal areas retain the historical order.
 
 .. hint::
     In sklift, the normalized area corresponds to :func:`.uplift_auc_score`.
@@ -218,9 +256,16 @@ fixed campaign budget, also inspect :ref:`uplift@k <uplift-at-k>`.
     In sklift, the Qini coefficient corresponds to :func:`.qini_auc_score`.
     The curve values are available through :func:`.qini_curve`.
 
-    ``negative_effect=True`` allows negative treatment effects in the perfect
-    reference. Setting it to ``False`` changes that reference and the
-    normalization, so compare scores calculated with the same setting.
+    With ``negative_effect=True`` (the default), the reference maximizes
+    trapezoidal area over rankings of the observed sample, including tied
+    scores. When many control customers respond, ranking treated
+    non-responders last can increase that area. Earlier versions always
+    ranked control responders last for signed labels. Compare scores using
+    the same version and setting.
+
+    With ``negative_effect=False``, the reference assumes no negative
+    effects. For a positive net gain it rises to that gain and then stays
+    flat. This theoretical reference can give a coefficient above 1.
 
 .. _weighted-average-uplift:
 
@@ -267,6 +312,10 @@ Worked example
 to calculate these metrics and read their plots. See the
 :doc:`metrics API </api/metrics/index>` for function parameters and the
 :doc:`visualization API </api/viz/index>` for plotting options.
+
+You can now :doc:`compare models at a fixed budget and across the full ranking
+</tutorials/compare-uplift-models-with-qini>`. Next, use a :doc:`treatment policy
+<../policies/index>` to decide which action to take for each customer.
 
 References
 ==========

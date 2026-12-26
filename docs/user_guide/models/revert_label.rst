@@ -9,75 +9,75 @@ Class Transformation
         See how class transformation flips binary outcomes in the control group and turns a
         classifier's output into an uplift estimate in a randomized 50/50 experiment.
 
-.. warning::
-    This approach is only suitable for classification problem
+Suppose a shop runs a randomized experiment. Each customer has a 50% chance of receiving an email.
+Can we estimate how much the email changes the chance of a visit? Class transformation
+uses one classifier trained on both groups.
 
-Simple yet powerful and mathematically proven uplift modeling method, presented in 2012.
-The main idea is to predict a slightly changed target :math:`Z_i`:
+Training on flipped labels
+===========================
 
-.. math::
-    Z_i = Y_i \cdot W_i + (1 - Y_i) \cdot (1 - W_i),
-
-* :math:`Z_i` - a new target for the :math:`i` customer;
-
-* :math:`Y_i` - a previous target for the :math:`i` customer;
-
-* :math:`W_i` - treatment flag assigned to the :math:`i` customer.
-
-In other words, the new target equals 1 if a response in the treatment group is as good as a response in the control group and equals 0 otherwise:
+Let :math:`W_i=1` if the shop sends the email and :math:`W_i=0` otherwise.
+The outcome :math:`Y_i` is 1 for a visit and 0 for no visit.
+Keep the outcome for customers who received the email and flip it for controls.
 
 .. math::
     Z_i = \begin{cases}
-        1, & \mbox{if } W_i = 1 \mbox{ and } Y_i = 1 \\
-        1, & \mbox{if } W_i = 0 \mbox{ and } Y_i = 0 \\
-        0, & \mbox{otherwise}
-       \end{cases}
+        Y_i, & W_i=1, \\
+        1-Y_i, & W_i=0.
+    \end{cases}
 
-Let's go deeper and estimate the conditional probability of the target variable:
+Fit a classifier to predict :math:`Z_i` from features recorded before assignment.
+A visit after an email and no visit in the control group both count as positive examples.
 
-.. math::
-    P(Z=1|X = x) = \\
-    = P(Z=1|X = x, W = 1) \cdot P(W = 1|X = x) + \\
-    + P(Z=1|X = x, W = 0) \cdot P(W = 0|X = x) = \\
-    = P(Y=1|X = x, W = 1) \cdot P(W = 1|X = x) + \\
-    + P(Y=0|X = x, W = 0) \cdot P(W = 0|X = x).
+=========  =========  =========
+Email (W)  Visit (Y)  Label (Z)
+=========  =========  =========
+1          1          1
+1          0          0
+0          1          0
+0          0          1
+=========  =========  =========
 
-We assume that :math:`W` is independent of :math:`X = x` by design.
-Thus we have: :math:`P(W | X = x) = P(W)` and
+Predicting uplift
+=================
 
-.. math::
-    P(Z=1|X = x) = \\
-    = P^T(Y=1|X = x) \cdot P(W = 1) + \\
-    + P^C(Y=0|X = x) \cdot P(W = 0)
-
-Also, we assume that :math:`P(W = 1) = P(W = 0) = \frac{1}{2}`, which means that during the experiment the control and the treatment groups
-were divided in equal proportions. Then we get the following:
-
-.. math::
-    P(Z=1|X = x) = \\
-    = P^T(Y=1|X = x) \cdot \frac{1}{2} + P^C(Y=0|X = x) \cdot \frac{1}{2} \Rightarrow \\
-
-    2 \cdot P(Z=1|X = x) = \\
-    = P^T(Y=1|X = x) + P^C(Y=0|X = x) = \\
-    = P^T(Y=1|X = x) + 1 - P^C(Y=1|X = x) \Rightarrow \\
-    \Rightarrow P^T(Y=1|X = x) - P^C(Y=1|X = x) = \\
-     = uplift = 2 \cdot P(Z=1|X = x) - 1
-
-.. image:: ../../_static/images/user_guide/ug_revert_label_mem.png
-    :align: center
-    :alt: Mem about class transformation approach for uplift modeling
-
-Thus, by doubling the estimate of the new target :math:`Z` and subtracting one we will get an estimation of the uplift:
+For new customers with features :math:`x`, the classifier estimates the probability
+:math:`q(x)` of a positive label. Let :math:`p_1(x)` and :math:`p_0(x)` be the visit
+probabilities with and without the email. With 50/50 random assignment, the two groups
+have equal weight.
 
 .. math::
-    uplift = 2 \cdot P(Z=1) - 1
+    q(x) = P(Z=1 \mid X=x) = \tfrac12 p_1(x) + \tfrac12 (1-p_0(x)).
 
+Rearranging gives the change in visit probability.
 
-This approach is based on the assumption: :math:`P(W = 1) = P(W = 0) = \frac{1}{2}`. That is the reason that it has to be used
-only in cases where the number of treated customers (communication) is equal to the number of control customers (no communication).
+.. math::
+    \mathrm{uplift}(x) = p_1(x)-p_0(x) = 2q(x)-1.
 
-.. hint::
-    In sklift this approach corresponds to the :class:`.ClassTransformation` class.
+For example, :math:`q(x)=0.53` means the email increases the estimated visit rate
+by **6 percentage points**. :doc:`ClassTransformation </api/models/ClassTransformation>`
+performs this conversion in ``predict``.
+
+All 200 customers have the same features. Of the 100 who received an email,
+26 visited (26%). Of the 100 controls, 20 visited (20%).
+
+.. code-block:: python
+
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import ClassTransformation
+
+    X_train = np.zeros((200, 1))
+    treatment_train = [1] * 100 + [0] * 100
+    y_train = [1] * 26 + [0] * 74 + [1] * 20 + [0] * 80
+
+    model = ClassTransformation(LogisticRegression())
+    model.fit(X_train, y_train, treatment_train)
+    uplift = model.predict([[0]])  # ≈ 0.06
+
+The observed group sizes can differ by chance. If the assignment probabilities
+are unequal, the formula can even rank customers incorrectly. In that case,
+consider the :doc:`transformed outcome method <transformed_outcome>`.
 
 References
 ==========

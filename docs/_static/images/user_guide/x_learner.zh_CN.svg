@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="324" viewBox="0 0 460 324"
+     lang="zh-CN" role="img" aria-labelledby="title desc"
+     font-family="'Times New Roman', 'Liberation Serif', 'Songti SC', 'Noto Serif CJK SC', serif"
+     font-size="20" text-anchor="middle" fill="#181818">
+  <title id="title">用两组顾客分别估计邮件 A 的效果</title>
+  <desc id="desc">每个访问概率模型为另一组顾客预测缺失的结果。对照组中一位访客的目标值为 −0.4，A 组中一位访客的目标值为 0.8。两个回归模型分别学习对照组和 A 组中相似顾客的平均增量。</desc>
+  <rect width="460" height="324" fill="white"/>
+  <g font-weight="bold">
+    <text x="112" y="24">对照组（C）</text>
+    <text x="348" y="24">邮件 A 组</text>
+  </g>
+  <text x="112" y="51" fill="#3464bd">拟合访问概率模型 C</text>
+  <text x="348" y="51" fill="#965d00">拟合访问概率模型 A</text>
+  <g stroke-width="2.5" fill="none">
+    <path d="M112 61 L344 128" stroke="#3464bd"/>
+    <path d="M348 61 L116 128" stroke="white" stroke-width="10"/>
+    <path d="M348 61 L116 128" stroke="#965d00"/>
+  </g>
+  <path d="M349 130 L333 119 L330 131 Z" fill="#3464bd"/>
+  <path d="M111 130 L127 119 L130 131 Z" fill="#965d00"/>
+  <rect x="4" y="139" width="216" height="94" fill="#f1f4f8"/>
+  <rect x="240" y="139" width="216" height="94" fill="#f1f4f8"/>
+  <g font-weight="bold">
+    <text x="112" y="164">C 组的一位访客</text>
+    <text x="348" y="164">A 组的一位访客</text>
+  </g>
+  <text x="112" y="192"><tspan fill="#965d00">模型 A 的预测值</tspan> − 1</text>
+  <text x="348" y="192">1 − <tspan fill="#3464bd">模型 C 的预测值</tspan></text>
+  <text x="112" y="220"><tspan fill="#965d00">0.6</tspan> − 1 = −0.4</text>
+  <text x="348" y="220">1 − <tspan fill="#3464bd">0.2</tspan> = 0.8</text>
+  <path d="M112 240v24m-6-7 6 7 6-7 M348 240v24m-6-7 6 7 6-7"
+        stroke="#454f59" stroke-width="2" fill="none"/>
+  <g fill="#347521">
+    <text x="112" y="289">用 C 组全部数据</text>
+    <text x="112" y="313">拟合增量回归模型</text>
+    <text x="348" y="289">用 A 组全部数据</text>
+    <text x="348" y="313">拟合增量回归模型</text>
+  </g>
+</svg>
