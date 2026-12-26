@@ -20,7 +20,7 @@ numpy<2
 scipy
 # Newer BaseEstimator releases inject metadata-routing methods into archived
 # model classes, changing their rendered API even though sklift is unchanged.
-scikit-learn==1.2.2
+scikit-learn==1.5.0
 pandas
 matplotlib
 requests
