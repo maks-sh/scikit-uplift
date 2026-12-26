@@ -17,6 +17,18 @@ Uplift models estimate how the expected outcome changes under a treatment compar
 control. For a purchase, the difference is in probabilities. For spending, it is in units
 of money.
 
+One way to organize uplift methods is by the kind of training they require. **Model-agnostic**
+approaches use existing supervised learning models. They can model outcomes, transform outcomes,
+or estimate effects in several stages. **Uplift-specific** algorithms instead change the learning
+objective or training procedure itself, such as the split criterion of an uplift tree.
+This is a practical grouping, not a strict mathematical taxonomy.
+
+.. figure:: ../../_static/images/user_guide/uplift_approaches.svg
+    :name: uplift-approaches-map
+    :align: center
+    :width: 760px
+    :alt: Model-agnostic approaches: outcome modeling (S and T), outcome transformation (class transformation and transformed outcome), and multi-stage effects (X, R and DR). Uplift-specific algorithms include uplift trees, forests and specialized boosting, which are not yet implemented in scikit-uplift.
+
 .. _model-inputs:
 
 Model inputs
@@ -46,15 +58,20 @@ affects purchases, keep one row per customer and align these three inputs to ``f
     uplift = model.predict(X_test)[:, 0]
 
 For a customer with two previous visits, ``predict`` estimates the purchase probability with a
-coupon minus the probability without one. These eight rows illustrate the input format. Use a
+coupon minus the probability without one. With several treatments, each active treatment has one
+uplift column relative to the same control. These eight rows illustrate the input format. Use a
 larger experiment and a held-out sample to :doc:`evaluate the model <../metrics/index>`.
 
 How do the five meta-learners estimate uplift?
 ==============================================
 
-All five learners compare one or more treatments with a shared control. Set ``control`` if its
-label differs from 0. Each column of ``predict(X)`` corresponds to one active treatment in
-``treatment_labels_`` order. With one treatment, ``[:, 0]`` selects the single uplift column.
+A **meta-learner** is a recipe for estimating treatment effects using ordinary supervised
+learning models, such as logistic regression or decision trees. It is called a meta-learner
+because it specifies how to train and combine base learners, rather than introducing a new
+base learning algorithm. Outcome transformation methods also fit this broad definition.
+
+Here we compare five named meta-learners, S, T, X, R and DR. Some have specific requirements:
+for example, the R-learner needs an effect regressor that supports weighted fitting.
 
 .. list-table::
    :class: uplift-model-comparison
@@ -88,21 +105,7 @@ S- and T-learners support binary outcomes and regression. The dependent variants
 DR-learners require binary outcomes (0/1) and known or estimated assignment probabilities.
 
 .. _how-does-an-s-learner-differ-from-a-t-learner:
-
-S-learner vs T-learner
-======================
-
-In the coupon experiment, the :doc:`S-learner <solo_model>` trains one model on both
-groups. For the same customer, it predicts the chance of buying first with the
-coupon flag set to 1 and then with the flag set to 0.
-
-The :doc:`T-learner <two_models>` trains a separate model for each group. It uses
-one model to predict the customer's chance of buying with a coupon and the other
-to predict it without a coupon.
-
-Both learners subtract the second probability from the first. For example, if the
-predictions are 20% with a coupon and 15% without one, the estimated uplift is
-5 percentage points.
+.. _s-learner-vs-t-learner:
 
 An S-learner can share information across groups, which helps when one group is
 small. A T-learner can learn different patterns in each group, but it needs enough
@@ -113,15 +116,12 @@ data in both groups to fit two models.
 Other uplift modeling approaches
 ================================
 
-For one treatment and a control, two more methods turn uplift estimation into a
-classification or regression problem by transforming the outcome.
-
 .. _data-preprocessing:
 
-**Data preprocessing**
+**Outcome transformations**
 
-An :doc:`S-learner <solo_model>` changes the features by adding treatment indicators.
-The following two methods change the target instead.
+For one treatment and a control, the following two methods turn uplift estimation into a
+classification or regression problem by transforming the outcome.
 
 :doc:`Class transformation <revert_label>` flips the binary outcome for controls and fits
 one classifier. Converting its predicted probability to uplift assumes a randomized 50/50
@@ -132,17 +132,21 @@ to construct a regression target. It also works with unequal allocation probabil
 
 .. _data-processing:
 
-**Data processing**
+**Uplift-specific algorithms**
 
-Indirect methods combine predictions from separate models. A :doc:`T-learner <two_models>`,
-for example, predicts outcomes in each group and takes the difference. Direct methods
-change the learning objective. An uplift tree can split a node to separate groups with
-different treatment effects.
+An uplift tree, for example, can split a node to separate groups with different treatment effects
+rather than to improve outcome prediction alone. Uplift trees, uplift forests and specialized
+boosting are not yet implemented in scikit-uplift. A model-agnostic method can still estimate an
+effect directly in its final step, as the R-learner does; it need not modify the base algorithm.
 
 References
 ==========
 
 1️⃣ Devriendt, Floris, Tias Guns and Wouter Verbeke. “Learning to rank for uplift modeling.” ArXiv abs/2002.05897 (2020): n. pag.
+
+2️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`__.
+
+3️⃣ Curth and van der Schaar (2021). `Nonparametric estimation of heterogeneous treatment effects: From theory to learning algorithms <https://proceedings.mlr.press/v130/curth21a.html>`__.
 
 .. toctree::
    :maxdepth: 1

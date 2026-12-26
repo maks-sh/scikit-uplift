@@ -251,8 +251,13 @@ def check_pages(en, zh, templates, complete=False):
         model_dir = site / "user_guide/models"
         models = read_html(model_dir / "index.html")
         chapters = [a["href"] for a in models.select('[role="main"] .toctree-wrapper a')]
-        assert chapters and models.select_one("#s-learner-vs-t-learner > h2"), site
-        assert models.select_one("#s-learner-vs-t-learner #how-does-an-s-learner-differ-from-a-t-learner"), site
+        assert chapters, site
+        meta = models.select_one("#how-do-the-five-meta-learners-estimate-uplift")
+        assert meta and meta.select_one("#s-learner-vs-t-learner"), site
+        assert meta.select_one("#how-does-an-s-learner-differ-from-a-t-learner"), site
+        diagram = models.select_one("#uplift-approaches-map img")
+        expected_diagram = "uplift_approaches.zh_CN.svg" if site == zh else "uplift_approaches.svg"
+        assert diagram and diagram["src"].endswith(expected_diagram) and diagram.get("alt"), site
         for page in ["index.html", *chapters]:
             menu = read_html(model_dir / page).select(".wy-menu-vertical .toctree-l2.current .toctree-l3 > a")
             assert [page if a["href"] == "#" else a["href"] for a in menu] == chapters, (site, page)
