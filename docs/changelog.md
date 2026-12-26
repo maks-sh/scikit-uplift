@@ -1,3 +1,8 @@
+---
+myst:
+  enable_extensions: [attrs_block]
+---
+
 # Release History
 
 ## Legend for changelogs
@@ -7,6 +12,61 @@
 * 📝 a miscellaneous minor improvement.
 * 🔨 something that previously didn’t work as documented – or according to reasonable expectations – should now work.
 * ❗️ you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
+
+## Version 0.8.0
+
+{#v0-8-0-sklift-models}
+### [sklift.models](api/models/index.rst)
+
+* 🔥 Add [`SLearner`](api/models/SLearner.rst) and [`TLearner`](api/models/TLearner.rst) for binary and multiple treatments with a shared control, supporting classification, regression and sample weights. The control label defaults to `0`. The T-learner supports separate estimators and fit options for each arm; `ddr_control` and `ddr_treatment` remain binary-only. [#294](https://github.com/maks-sh/scikit-uplift/pull/294), [#320](https://github.com/maks-sh/scikit-uplift/pull/320), [#322](https://github.com/maks-sh/scikit-uplift/pull/322), [#323](https://github.com/maks-sh/scikit-uplift/pull/323), [#327](https://github.com/maks-sh/scikit-uplift/pull/327).
+* 🔥 Add three meta-learners for binary outcomes, supporting one or more treatments against a shared control and known or estimated assignment probabilities:
+  * [`XLearner`](api/models/XLearner.rst) imputes unobserved outcomes and combines two effect estimates for each treatment-control pair. [#308](https://github.com/maks-sh/scikit-uplift/pull/308).
+  * [`RLearner`](api/models/RLearner.rst) learns effects by weighted regression using residualized outcomes and treatment assignments. [#325](https://github.com/maks-sh/scikit-uplift/pull/325).
+  * [`DRLearner`](api/models/DRLearner.rst) learns effects from doubly robust pseudo-outcomes constructed with out-of-fold predictions. [#298](https://github.com/maks-sh/scikit-uplift/pull/298).
+* ❗️ [`SoloModel`](api/models/SoloModel.rst) and [`TwoModels`](api/models/TwoModels.rst) are deprecated and will be removed in 1.0.0. Their `fit` methods emit a `FutureWarning`. Use `SLearner` and `TLearner` instead; the new learners return predictions with shape `(n_samples, n_active_treatments)`, even for binary treatment. Legacy signatures and one-dimensional predictions remain available until removal; see the [migration guide](migration.rst). [#326](https://github.com/maks-sh/scikit-uplift/pull/326), [#328](https://github.com/maks-sh/scikit-uplift/pull/328).
+* 🔨 Fix weighted S- and T-learner fits with scikit-learn metadata routing, fitted-state checks in pipelines ending in `ClassTransformationReg`, and input handling for estimators that modify features in place. Accept assignment probabilities that sum to one within `float32` rounding error. [#332](https://github.com/maks-sh/scikit-uplift/pull/332), [#336](https://github.com/maks-sh/scikit-uplift/pull/336), [#337](https://github.com/maks-sh/scikit-uplift/pull/337).
+* 🔨 Reject misaligned pandas row indexes in `SoloModel.fit` and compare numeric IDs, feature names and policy column labels exactly, including regression indexes in [`ClassTransformationReg`](api/models/ClassTransformationReg.rst). [#317](https://github.com/maks-sh/scikit-uplift/pull/317) by [@Egbertjing](https://github.com/Egbertjing), [#340](https://github.com/maks-sh/scikit-uplift/pull/340), [#346](https://github.com/maks-sh/scikit-uplift/pull/346), [#347](https://github.com/maks-sh/scikit-uplift/pull/347).
+
+{#v0-8-0-sklift-metrics}
+### [sklift.metrics](api/metrics/index.rst)
+
+* 🔥 Add [`recommend_treatment`](api/metrics/recommend_treatment.rst) to select the eligible treatment with the highest positive uplift (or control), and [`evaluate_policy`](api/metrics/evaluate_policy.rst) to estimate policy value and gain on a holdout sample using IPS or DR estimation, bootstrap confidence intervals and paired comparisons with a fixed reference policy. [#295](https://github.com/maks-sh/scikit-uplift/pull/295), [#297](https://github.com/maks-sh/scikit-uplift/pull/297), [#313](https://github.com/maks-sh/scikit-uplift/pull/313) by [@davidcelekli](https://github.com/davidcelekli).
+* 🔥 Add [`treatment_policy_at_budget`](api/metrics/treatment_policy_at_budget.rst) and [`multi_treatment_qini_curve`](api/metrics/multi_treatment_qini_curve.rst) to allocate a shared budget and compare policies at the same expected spend. Both handle ties in marginal returns consistently; Qini requires propensity columns only for actions used. [#296](https://github.com/maks-sh/scikit-uplift/pull/296), [#301](https://github.com/maks-sh/scikit-uplift/pull/301), [#339](https://github.com/maks-sh/scikit-uplift/pull/339).
+* 💥 Add [`make_policy_scorer`](api/metrics/make_policy_scorer.rst) for scikit-learn cross-validation and [`policy_calibration_table`](api/metrics/policy_calibration_table.rst) to compare predicted and estimated uplift by treatment and score band. [#297](https://github.com/maks-sh/scikit-uplift/pull/297), [#336](https://github.com/maks-sh/scikit-uplift/pull/336).
+* 🔨 Correct the reference area of [`uplift_auc_score`](api/metrics/uplift_auc_score.rst) and the default [perfect Qini curve](api/metrics/perfect_qini_curve.rst) for imbalanced groups and unsigned labels. AUUC and Qini scores can differ from earlier releases; compare models using the same version. [#293](https://github.com/maks-sh/scikit-uplift/pull/293), [#339](https://github.com/maks-sh/scikit-uplift/pull/339), [#345](https://github.com/maks-sh/scikit-uplift/pull/345).
+* ❗️ With `negative_effect=False`, the perfect Qini curve and [`qini_auc_score`](api/metrics/qini_auc_score.rst) now raise `ValueError` for negative observed net gain. Qini AUC also rejects a zero theoretical reference area in this mode. The theoretical reference is otherwise unchanged. [#347](https://github.com/maks-sh/scikit-uplift/pull/347).
+* 🔨 Binary uplift metrics accept single-column predictions. Correct total-row standard errors in [`uplift_by_percentile`](api/metrics/uplift_by_percentile.rst) using the full sample. [#300](https://github.com/maks-sh/scikit-uplift/pull/300), [#303](https://github.com/maks-sh/scikit-uplift/pull/303) by [@davidcelekli](https://github.com/davidcelekli).
+
+{#v0-8-0-sklift-datasets}
+### [sklift.datasets](api/datasets/index.rst)
+
+* 💥 Add [`make_uplift_classification`](api/datasets/make_uplift_classification.rst) to generate synthetic randomized experiments with binary outcomes and known treatment effects, without downloading data. [#291](https://github.com/maks-sh/scikit-uplift/pull/291).
+
+{#v0-8-0-sklift-viz}
+### [sklift.viz](api/viz/index.rst)
+
+* 🔥 Add [`plot_multi_treatment_qini`](api/viz/plot_multi_treatment_qini.rst) to compare multiple-treatment policies as campaign spend increases. [#296](https://github.com/maks-sh/scikit-uplift/pull/296).
+* 🔨 Fix the weighted average in the title of [`plot_uplift_by_percentile`](api/viz/plot_uplift_by_percentile.rst): each bin is weighted by its treated observations, and the average is undefined if any bin lacks either group. [#346](https://github.com/maks-sh/scikit-uplift/pull/346).
+
+{#v0-8-0-user-guide}
+### [User Guide](user_guide/index.rst)
+
+* 🔥 Add a Simplified Chinese User Guide and runnable tutorials with localized navigation, search and notebook downloads. [#288](https://github.com/maks-sh/scikit-uplift/pull/288), [#338](https://github.com/maks-sh/scikit-uplift/pull/338).
+* 📝 Rework the [Quick Start](quick_start.rst), README and [model guide](user_guide/models/index.rst) with runnable examples, a map of uplift approaches and explanations of all five named meta-learners and both outcome transformations. [#341](https://github.com/maks-sh/scikit-uplift/pull/341), [#343](https://github.com/maks-sh/scikit-uplift/pull/343).
+* 💥 Add an illustrated [Treatment policies](user_guide/policies/index.rst) section on decisions, budget allocation, evaluation, calibration and A/B testing. [#284](https://github.com/maks-sh/scikit-uplift/pull/284), [#295](https://github.com/maks-sh/scikit-uplift/pull/295), [#296](https://github.com/maks-sh/scikit-uplift/pull/296), [#297](https://github.com/maks-sh/scikit-uplift/pull/297), [#311](https://github.com/maks-sh/scikit-uplift/pull/311).
+* 📝 Compare treatment assignment, outcomes and data terms across [all nine datasets](user_guide/datasets/index.rst), with links to loaders and worked examples in English and Simplified Chinese. [#266](https://github.com/maks-sh/scikit-uplift/pull/266) by [@NginxL](https://github.com/NginxL), [#289](https://github.com/maks-sh/scikit-uplift/pull/289) by [@lyn1dev](https://github.com/lyn1dev), [#318](https://github.com/maks-sh/scikit-uplift/pull/318), [#342](https://github.com/maks-sh/scikit-uplift/pull/342).
+
+{#v0-8-0-tutorials}
+### [Tutorials](tutorials.rst)
+
+* 🔥 Add worked examples of all five named meta-learners and treatment policy evaluation on Hillstrom, plus synthetic data with known treatment effects. [#291](https://github.com/maks-sh/scikit-uplift/pull/291), [#294](https://github.com/maks-sh/scikit-uplift/pull/294), [#298](https://github.com/maks-sh/scikit-uplift/pull/298), [#302](https://github.com/maks-sh/scikit-uplift/pull/302), [#308](https://github.com/maks-sh/scikit-uplift/pull/308), [#325](https://github.com/maks-sh/scikit-uplift/pull/325).
+* 📝 Refresh EDA and model tutorials, including the RetailHero split for pandas PyArrow string IDs, while preserving published tutorial URLs and section links. [#287](https://github.com/maks-sh/scikit-uplift/pull/287), [#318](https://github.com/maks-sh/scikit-uplift/pull/318), [#334](https://github.com/maks-sh/scikit-uplift/pull/334), [#341](https://github.com/maks-sh/scikit-uplift/pull/341).
+
+{#v0-8-0-miscellaneous}
+### Miscellaneous
+
+* 📝 Improve documentation navigation, versioned archives, offline HTML downloads and release verification. Add contributor and release guides. [#286](https://github.com/maks-sh/scikit-uplift/pull/286), [#292](https://github.com/maks-sh/scikit-uplift/pull/292), [#305](https://github.com/maks-sh/scikit-uplift/pull/305), [#310](https://github.com/maks-sh/scikit-uplift/pull/310), [#312](https://github.com/maks-sh/scikit-uplift/pull/312), [#315](https://github.com/maks-sh/scikit-uplift/pull/315), [#316](https://github.com/maks-sh/scikit-uplift/pull/316), [#319](https://github.com/maks-sh/scikit-uplift/pull/319).
+* 📝 Add 24 research, teaching and software references to the [Hall of Fame](hall_of_fame.rst) in English and Simplified Chinese. [#333](https://github.com/maks-sh/scikit-uplift/pull/333).
 
 ## Version 0.7.1
 
