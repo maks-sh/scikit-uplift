@@ -363,6 +363,35 @@ def test_twomodels_rejects_mismatched_y_and_treatment(method):
     assert not hasattr(model.estimator_trmnt, "coef_")
 
 
+def test_twomodels_failed_refit_keeps_predictions():
+    X = np.array([[0.], [1.], [2.], [3.]])
+    treatment = pd.Series([0, 0, 1, 1])
+    model = TwoModels(LogisticRegression(), LogisticRegression())
+    expected = model.fit(X, pd.Series([0, 1, 1, 0]), treatment).predict(X)
+
+    with pytest.raises(ValueError, match="Pandas indices must match in the same order"):
+        model.fit(X, pd.Series([0, 1, 2, 0], index=[3, 2, 1, 0]), treatment)
+    np.testing.assert_allclose(model.predict(X), expected)
+
+
+@pytest.mark.parametrize("method", ["vanilla", "ddr_control", "ddr_treatment"])
+@pytest.mark.parametrize("list_input", ["y", "treatment", "both"])
+@pytest.mark.parametrize("X", [
+    np.array([[0.], [1.], [2.], [3.]]),
+    pd.DataFrame({"a": [0., 1., 2., 3.]}, index=[3, 1, 0, 2]),
+], ids=["array", "dataframe"])
+def test_twomodels_list_inputs(X, list_input, method):
+    y, treatment = np.array([0, 1, 1, 0]), np.array([0, 0, 1, 1])
+    model = TwoModels(LogisticRegression(), LogisticRegression(), method=method)
+    expected = clone(model).fit(X, y, treatment).predict(X)
+
+    if list_input in ("y", "both"):
+        y = y.tolist()
+    if list_input in ("treatment", "both"):
+        treatment = treatment.tolist()
+    np.testing.assert_allclose(model.fit(X, y, treatment).predict(X), expected)
+
+
 @pytest.mark.parametrize("model", [
     SoloModel(LogisticRegression()),
     SoloModel(LogisticRegression(), method="treatment_interaction"),
