@@ -6,8 +6,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from packaging.version import Version
-
 
 def shared_paths(ref):
     """List the shared HTML targets from a release without executing its code."""
@@ -39,6 +37,8 @@ def release_tags(*args):
 
 def is_backport_tag(deployed):
     """Older and equal tags do not advance docs-release after publication."""
+    from packaging.version import Version
+
     if os.environ.get("GITHUB_REF_TYPE") != "tag":
         return False
     current = release_tags("--points-at", deployed)
@@ -113,6 +113,7 @@ def check_published_paths(en, zh):
 def check_release(site, latest, language, version):
     from check_tutorial_links import read_html
 
+    assert not (site / "pages.xml").exists(), site
     root = f"https://www.uplift-modeling.com/{language}/"
     files = {page.relative_to(site).as_posix() for page in site.rglob("*.html")}
     assert {"index.html", "404.html", "user_guide/introduction/comparison.html"} <= files

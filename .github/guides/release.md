@@ -134,8 +134,17 @@ exact destination, including any fragment, followed by HTTP 200.
 Once the translation project is linked and both builds are live, open the same guide
 and tutorial in English and Simplified Chinese on the public domain. Confirm HTTP 200
 and a canonical URL in the page's own language. Check that any `hreflang` links are
-reciprocal and point to the matching published pages. Only add language links for
-translations that are already available.
+reciprocal and point to the matching published pages.
+
+For releases with page sitemaps, the checker compares both maps and their language
+links with the sources at the deployed tag. Wait for both projects to finish and the
+check to pass before submitting these URLs once in Google Search Console.
+
+* [English pages and Russian tutorials](https://www.uplift-modeling.com/en/latest/pages.xml)
+* [Simplified Chinese pages](https://www.uplift-modeling.com/zh-cn/latest/pages.xml)
+
+Keep the Read the Docs version sitemap at `/sitemap.xml`. Later releases refresh the
+two page sitemaps at the same URLs.
 
 Before reporting success, the checker verifies the public notebook again and reads
 the current `docs-release` commit from the remote. If either check cannot confirm

@@ -61,7 +61,7 @@ outputs are in that revision. A build with uncommitted changes is useful for a l
 ```sh
 python -m pip install . -r docs/requirements.txt
 export READTHEDOCS_GIT_COMMIT_HASH="$(git rev-parse HEAD)"
-export READTHEDOCS_CANONICAL_URL="https://docs.example.org/en/test-version/"
+export READTHEDOCS_CANONICAL_URL="https://www.uplift-modeling.com/en/latest/"
 html_dir="$(mktemp -d)"
 python -m sphinx -W -b html docs "$html_dir"
 python docs/tests/check_tutorial_links.py "$html_dir" "$READTHEDOCS_GIT_COMMIT_HASH"
@@ -127,14 +127,18 @@ Read the Docs with `zh-cn`. Use separate output directories for English and Chin
 zh_dir="$(mktemp -d)"
 zh_archive="$(mktemp -d)"
 (
-  export READTHEDOCS=True READTHEDOCS_LANGUAGE=zh-cn READTHEDOCS_VERSION=test-version
-  export READTHEDOCS_CANONICAL_URL=https://docs.example.org/zh-cn/test-version/
+  export READTHEDOCS=True READTHEDOCS_LANGUAGE=zh-cn READTHEDOCS_VERSION=latest
+  export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/zh-cn/latest/
   python -m sphinx -W -b html docs "$zh_dir"
   python -m sphinx -W -b singlehtml -d "$zh_dir/.doctrees" docs "$zh_archive"
 )
 python docs/tests/check_zh_cn.py "$html_dir" "$zh_dir" "$gettext_dir" --complete --archive "$zh_archive"
 python docs/tests/check_internal_links.py "$html_dir" "$zh_dir"
+python docs/tests/check_sitemaps.py "$html_dir" "$zh_dir"
 ```
+
+`check_sitemaps.py` compares both `pages.xml` files with the sources at `HEAD` and the
+rendered pages. Commit added or removed pages and translation registry changes before this check.
 
 [check_zh_cn.py](tests/check_zh_cn.py) checks current messages for missing, empty or fuzzy
 translations. It also checks search, anchors, code, math and tutorial downloads. Review the
