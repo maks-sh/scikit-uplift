@@ -573,6 +573,25 @@ def test_binary_object_series_can_mix_booleans_and_numbers():
     pd.testing.assert_frame_equal(table, expected, check_exact=True)
 
 
+@pytest.mark.parametrize("ones, zeros", [
+    ([np.True_] * 2, [np.False_] * 2),
+    ([np.True_] * 2, [0] * 2),
+    ([np.int8(1)] * 128, [np.int8(0)] * 128),
+])
+def test_boxed_numpy_scalars_in_numeric_and_binary_samples(ones, zeros):
+    y = np.array(ones + zeros, dtype=object)
+    scores = np.arange(len(y))
+    groups = [1] * len(ones) + [0] * len(zeros)
+    # Numeric mode must handle object columns even on a 0/1 subset.
+    numeric = uplift_by_percentile(y, scores, groups, bins=1, std=True, outcome_type="continuous")
+    assert numeric.mean_outcome_treatment.item() == 1
+    assert numeric.std_uplift.item() == 0
+    # The guide uses a regular numeric array for known binary indicators.
+    binary = uplift_by_percentile(np.asarray(y, dtype=np.int64), scores, groups, bins=1, std=True)
+    assert binary.response_rate_treatment.item() == 1
+    assert binary.uplift.item() == numeric.uplift.item() == 1
+
+
 def test_outcome_type_uses_full_sample_and_can_be_fixed():
     scores = [4, 3, 2, 1]
     treatment = [1, 0, 1, 0]
