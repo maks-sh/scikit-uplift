@@ -1,7 +1,7 @@
 {
-  "sha256": "fe820d1c6816fdb5372d14948df788d6e683107db67a70c852df63be98fc516e",
+  "sha256": "c7b12b4edfa59b392499b5d773a2aa458accd735e36176a889d58beb721fa141",
   "markdown": {
-    "0": "# X-learner 如何合并两个增量估计？\n\n简体中文 ([GitHub](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/x_learner_hillstrom_ZH.ipynb)) · English ([GitHub](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/x_learner_hillstrom.ipynb))\n\n应该给顾客发哪种邮件？先用 Hillstrom 实验中的一位顾客核对 X-learner 的计算，再将它的选择与 T-learner、DR-learner 和两条固定策略进行比较。\n\n## 准备运行环境\n\n本例需要 scikit-uplift 0.8.0 或更高版本。",
+    "0": "# X-learner 如何合并两个增量估计？\n\n简体中文 ([GitHub](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/x_learner_hillstrom_ZH.ipynb)) · English ([GitHub](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/x_learner_hillstrom.ipynb))\n\n应该给顾客发哪种邮件？先用 Hillstrom 实验中的一位顾客核对 X-learner 的计算，再将它的选择与 T-learner、DR-learner 和两条固定策略进行比较。\n\n## 准备运行环境\n\n本例需要 Python 3.11+ 和 scikit-uplift 0.8.0+。",
     "2": "## 用同一批测试集顾客评估所有策略\n\n64,000 位顾客中，每人收到男装邮件、收到女装邮件或不收邮件的概率各为三分之一。两周内访问网站记为 1。我们留出 30% 的顾客用于测试，再将训练集按组排序，把对照组放在最后。五个干预前特征、访问记录和分组标签都按相同的行索引取值。\n\n先不看测试集的访问记录。选择训练集中访问率较高的那封邮件，作为固定发送的邮件。",
     "4": "## 用 X-learner 合并两个增量估计\n\n没收到邮件的顾客能提供什么信息？对每封邮件，**X-learner** 都拟合两个线性回归模型。在对照组中，目标值是发这封邮件时预测的访问概率减去实际访问结果。在收到这封邮件的组中，目标值是实际访问结果减去不发邮件时预测的访问概率。每次预测都用另一组顾客训练的访问概率模型。两封邮件共用同一个对照组模型。\n\n将全部组的分配概率传给 `fit`。以男装邮件为例，在对照组上拟合的增量模型权重为 ⅓ / (⅓ + ⅓) = **½**，在收件人上拟合的模型权重为剩下的 **½**。假如另一个实验把两种邮件各发给 25% 的顾客，留下 50% 作为对照，这两个权重就会变为 **⅓ 和 ⅔**。这里仍然使用原实验的等概率分配。\n\n[X-learner 用户指南](https://www.uplift-modeling.com/en/latest/user_guide/models/x_learner.html)介绍了这些权重所依赖的假设，以及如何为每位顾客传入不同的分配概率。",
     "6": "## 选择正增量最大的行动\n\n对顾客 33042，X-learner 估计男装邮件能让访问概率提高 **6.74 个百分点**。我们将它与 T-learner 做比较。T-learner 用两个预测访问概率之差估计增量。DR-learner 利用折外预测和已知的分配概率拟合增量。\n\n我们用 `treatment_labels_` 标出每列对应的邮件。每个模型选择预测增量较大的邮件，如果两种增量都不为正，就不发。两条固定策略分别是所有人都不收邮件或所有人都收男装邮件。",
