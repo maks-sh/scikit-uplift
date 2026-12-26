@@ -1,26 +1,28 @@
 # Documentation version menu
 
-The version menu opens the selected version's homepage. It does not append the
-current filename: a tutorial added recently may not exist in an older release,
-and old API indexes use different paths. The destination is explicit before a
-reader follows, copies or opens a link in another tab.
+On English project pages the language and version selectors sit above search.
+On narrow screens the language selector is also in the top bar.
+Choose **English → 简体中文** to open the matching Chinese page. An untranslated
+page such as `api/models/index.html` opens the Chinese homepage. Tutorials with
+a Russian edition also offer **Русский** in that list. The Chinese project keeps its own navigation.
 
-The menu uses the documented Read the Docs Addons data. It keeps same-origin
-language homepages supplied by the linked translation projects, and HTML, PDF
-and EPUB downloads actually offered for the current version. It does not add
-unavailable download formats or infer translation paths from the current page.
-The code is scoped to the main `scikit-uplift` RTD project; translated RTD
-projects keep their existing menus and settings.
+The English build bundles the same reviewed paths as the Chinese sitemap in
+`_static/js/version-menu.js`. The menu recognizes directory indexes and the
+`-ru.html` tutorials. It uses an exact path match within the selected release.
+It never probes the server for missing pages. Only the linked Chinese
+`latest` homepage gets these page links. Other languages use the homepages
+provided by Read the Docs.
 
-Native `details`, `summary` and anchor elements provide keyboard operation.
-Repeated Addons events do not replace focused elements when the data is
-unchanged. Missing or invalid Addons data leaves the documentation intact.
-Local/offline builds without RTD data do not show a host-dependent menu.
+The version selector always opens the chosen release's homepage. The download
+icon links directly to a single available file or opens a list of formats.
+All destinations are same-origin links. Use Tab to move between controls,
+Enter to open a list and Escape to close it.
 
 ## Independent installation
 
-`docs/_static/js/version-menu.js` is a standalone, self-installing script. It has
-no dependency on an archive rebuild overlay, HTML postprocessor or other PR.
+Sphinx renders [the script template](../../docs/_static/js/version-menu.js_t)
+with [the menu implementation](../../docs/_templates/version-menu.js). Use the
+built script for archives. It runs independently of the archive rebuild overlay.
 
 New Sphinx builds include it as a deferred asset. The template requests Addons
 API version 1. Before publication, review the generated menu in a preview and
@@ -46,17 +48,18 @@ this PR:
    The currently published RTD client uses API 1 by default; its public `data()`
    accessor still requires this tag. The archive regression fixture includes
    that check. New builds declare the API version before Addons starts.
-4. Verify a current tutorial and an old flat API page. Follow a version link,
-   switch language, download an available archive, and use the menu on a narrow
-   screen with the keyboard.
+4. After both languages are published, try a translated tutorial, an old flat
+   API page and v0.8.0, which already embeds the earlier menu. Check for a
+   single menu above search, verify the Chinese destinations, follow a version
+   link, download an archive and test the narrow layout with the keyboard.
 5. Only after those checks, disable the standard RTD flyout for the main project
    so its filename-preserving version links are not exposed alongside the new
    menu. Other Addons and translation-project settings remain independent.
 
-The public script URL must exist before activation. A URL under `latest` follows
-future published updates; a versioned asset URL fixes the installed copy until
-the setting is changed. Loading the script both from Sphinx and Custom Script
-creates one menu and one data listener.
+Use the script under `latest` to keep the embedded translation list current.
+A pinned script must be updated when the translated paths change. The new
+script replaces the visible v0.8.0 menu. Subsequent loads refresh the list
+without adding another menu or registering duplicate event handlers.
 
 ## Rollback
 
@@ -90,11 +93,12 @@ predictable fallback that preserves the reader's chosen release.
 node --test .github/tests/*.test.cjs docs/tests/*.test.cjs
 ```
 
-Follow `docs/AGENTS.md` for the Sphinx build and tutorial checks. For a browser
-review using that HTML, start the local-only fixture server:
+Follow `docs/AGENTS.md` for the Sphinx build and tutorial checks. If you edit only
+the menu templates, pass `-a` to Sphinx so it refreshes the static assets.
+For a browser review using that HTML, start the local fixture server.
 
 ```sh
-python docs/tests/serve_version_menu_fixture.py --html-root /tmp/docs-html \
+python docs/tests/serve_version_menu_fixture.py --html-root /tmp/docs-html --zh-html-root /tmp/docs-zh \
   --archive-html-root v0.1.2=/tmp/docs-v0.1.2 \
   --request-log /tmp/version-menu-requests.jsonl
 ```
@@ -105,10 +109,10 @@ the standalone archive installer, and `?data=missing` exercises unavailable
 Addons data. `/__fixture/mobile?data=event` wraps the real documentation in an
 iframe whose own viewport is 375px wide; `?page=archive&api=missing` uses the
 configured old flat API page in that frame. The fixture
-uses real Sphinx page markup and local assets, but supplies controlled RTD data
-with version homepages, a linked Chinese homepage and three download formats.
-The Chinese homepage may use the English layout as a navigation fixture; it is
-not a translation-content check. Pass `--zh-html-root` to use a Chinese build.
+uses the built English script and controlled RTD data. Pass `--zh-html-root`
+with a Chinese build to test translated content. The v0.1.2 fixture offers
+three download formats. Add `--archive-html-root v0.8.0=/tmp/docs-v0.8.0`
+to test upgrading the earlier menu in place.
 
 The server records requests and statuses, so the reviewer can confirm that
 version selection requests only the selected homepage. It does not contact RTD

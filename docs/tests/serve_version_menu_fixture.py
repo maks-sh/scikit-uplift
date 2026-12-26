@@ -12,18 +12,19 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 
 
-VERSIONS = ['latest', 'stable', 'v0.7.1', 'v0.7.0', 'v0.6.0', 'v0.5.1', 'v0.5.0',
+VERSIONS = ['latest', 'stable', 'v0.8.0', 'v0.7.1', 'v0.7.0', 'v0.6.0', 'v0.5.1', 'v0.5.0',
             'v0.4.1', 'v0.4.0', 'v0.3.2', 'v0.3.1', 'v0.3.0', 'v0.2.0', 'v0.1.2', 'v0.1.1', 'v0.1.0']
-SCRIPT = Path(__file__).resolve().parents[1] / '_static/js/version-menu.js'
 
 
 def addons(origin, language, current):
     other_language = 'zh-cn' if language == 'en' else 'en'
     names = {'en': 'English', 'zh-cn': '简体中文'}
+    formats = ('htmlzip', 'pdf', 'epub') if current == 'v0.1.2' else ('htmlzip',)
     return {
         'api_version': '1',
         'projects': {
-            'current': {'slug': 'scikit-uplift', 'language': {'code': language, 'name': names[language]},
+            'current': {'slug': 'scikit-uplift' if language == 'en' else 'scikit-uplift-zh-cn',
+                        'language': {'code': language, 'name': names[language]},
                         'urls': {'documentation': f'{origin}/{language}/latest/'}},
             'translations': [{'slug': 'translation-fixture',
                               'language': {'code': other_language, 'name': names[other_language]},
@@ -31,7 +32,7 @@ def addons(origin, language, current):
         },
         'versions': {
             'current': {'slug': current, 'downloads': {
-                kind: f'{origin}/_/downloads/{language}/{current}/{kind}/' for kind in ('htmlzip', 'pdf', 'epub')}},
+                kind: f'{origin}/_/downloads/{language}/{current}/{kind}/' for kind in formats}},
             'active': [{'slug': slug, 'active': True, 'built': True, 'hidden': False,
                         'urls': {'documentation': f'{origin}/{language}/{slug}/'}} for slug in VERSIONS],
         },
@@ -100,18 +101,19 @@ def main():
             if not match or match[2] not in VERSIONS:
                 return self.send(404, b'Unknown fixture route', 'text/plain')
             language, version, filename = match.groups()
-            if filename == '_static/js/version-menu.js':
-                return self.send(200, SCRIPT.read_bytes(), 'text/javascript; charset=utf-8')
             root = archives.get(version, html_root) if language == 'en' else (args.zh_html_root or html_root).resolve()
-            if filename and version not in ('latest', 'stable', 'v0.7.1') and version not in archives and not filename.startswith('_static/'):
+            if filename and version not in ('latest', 'stable', 'v0.8.0', 'v0.7.1') and version not in archives and not filename.startswith('_static/'):
                 return self.send(404, b'No such page in this old-version fixture', 'text/plain')
+            if filename.endswith('/'):
+                filename += 'index.html'
             target = (root / (filename or 'index.html')).resolve()
             if not target.is_relative_to(root) or not target.is_file():
                 return self.send(404, b'No such fixture page', 'text/plain')
             if target.suffix != '.html':
                 return self.send(200, target.read_bytes(), mimetypes.guess_type(target.name)[0] or 'application/octet-stream')
             text = target.read_text(encoding='utf-8')
-            text = re.sub(r'<script\b[^>]*src=[\'\"][^\'\"]*version-menu\.js[^\'\"]*[\'\"][^>]*>\s*</script>', '', text, flags=re.I)
+            if version not in archives:
+                text = re.sub(r'<script\b[^>]*src=[\'\"][^\'\"]*version-menu\.js[^\'\"]*[\'\"][^>]*>\s*</script>', '', text, flags=re.I)
             origin = f'http://127.0.0.1:{self.server.server_port}'
             fixture = json.dumps(addons(origin, language, version), ensure_ascii=True)
             mode = parse_qs(request.query).get('data', ['cached'])[0]
@@ -128,7 +130,8 @@ def main():
                 data_script = '// Addons unavailable in this fixture.'
             else:
                 data_script = f'window.ReadTheDocsEventData = {provider};'
-            injection = f'<script>{data_script}</script><script defer src="/{language}/{version}/_static/js/version-menu.js"></script>'
+            # A supplied archive can already contain the older v0.8.0 script.
+            injection = f'<script>{data_script}</script><script defer src="/en/latest/_static/js/version-menu.js"></script>'
             text = text.replace('</head>', injection + '</head>', 1)
             return self.send(200, text.encode('utf-8'), 'text/html; charset=utf-8')
 

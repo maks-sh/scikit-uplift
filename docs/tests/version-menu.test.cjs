@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {menuData, install} = require('../_static/js/version-menu.js');
+const {menuData, install} = require('../_templates/version-menu.js');
 
 const origin = 'https://www.uplift-modeling.com';
 function version(slug, changes = {}) {
@@ -107,7 +107,11 @@ class Element {
         replacement.parent = this.parent;
         this.parent.children[index] = replacement;
     }
-    querySelector(tag) { return this.find(node => node.tagName === tag); }
+    remove() { this.parent.children.splice(this.parent.children.indexOf(this), 1); }
+    querySelector(selector) {
+        const [tag, kind] = selector.split('.');
+        return this.find(node => node.tagName === tag && (!kind || node.className === kind));
+    }
     find(predicate) {
         for (const child of this.children) {
             if (predicate(child)) return child;
@@ -149,8 +153,8 @@ test('late-loaded Custom Script renders native homepage anchors and safe downloa
     const menu = fixture.window.document.getElementById('sklift-version-menu');
     assert(menu);
     assert.equal(menu.attributes['aria-label'], 'Documentation versions, languages and downloads');
-    assert.equal(menu.querySelector('summary').textContent, 'Versions: latest');
-    assert.equal(menu.querySelector('p').textContent, 'Open version homepage');
+    assert.equal(menu.querySelector('summary').textContent, 'latest');
+    assert.equal(menu.querySelector('p').textContent, 'Version homepage');
     const anchors = menu.all('a');
     assert.equal(anchors.length, 5);
     assert.equal(anchors[0].attributes['aria-current'], 'true');
@@ -183,9 +187,10 @@ test('renders language links and every available safe download as native anchors
     install(fixture.window);
     const links = fixture.root.all('a');
     assert.equal(links.length, 9);
-    assert.equal(links[5].href, `${origin}/zh-cn/latest/`);
-    assert.equal(links[5].hreflang, 'zh-cn');
-    assert.equal(links[5].attributes['aria-label'], '简体中文: open language homepage');
+    assert.deepEqual(fixture.root.all('summary').map(x => x.textContent), ['English', 'latest', undefined]);
+    assert.equal(links[1].href, `${origin}/zh-cn/latest/`);
+    assert.equal(links[1].hreflang, 'zh-cn');
+    assert.equal(links[1].textContent, '简体中文');
     assert.equal(links[7].textContent, 'PDF');
     assert.equal(links[8].textContent, 'EPUB');
 });
@@ -228,7 +233,7 @@ test('renders current downloads when no versions are eligible for the switcher',
         const fixture = browserFixture({data: () => data});
         install(fixture.window);
         const navigation = fixture.window.document.getElementById('sklift-version-menu');
-        assert.equal(navigation.querySelector('summary').textContent, 'Documentation: preview-42');
+        assert.equal(navigation.querySelector('summary').title, 'Downloads for preview-42');
         assert.deepEqual(navigation.all('a').map(link => link.href), Object.values(data.versions.current.downloads));
         assert.deepEqual(navigation.all('p').map(paragraph => paragraph.textContent), ['Downloads for preview-42']);
         assert.equal(navigation.all('ul').length, 1);
@@ -244,10 +249,10 @@ test('renders language homepages without requiring eligible versions or download
     const fixture = browserFixture({data: () => data});
     install(fixture.window);
     const navigation = fixture.window.document.getElementById('sklift-version-menu');
-    assert.equal(navigation.querySelector('summary').textContent, 'Documentation: preview-42');
+    assert.equal(navigation.querySelector('summary').textContent, 'English');
     assert.deepEqual(navigation.all('a').map(link => link.href),
         [`${origin}/en/latest/`, `${origin}/zh-cn/latest/`]);
-    assert.deepEqual(navigation.all('p').map(paragraph => paragraph.textContent), ['Open language homepage']);
+    assert.deepEqual(navigation.all('p').map(paragraph => paragraph.textContent), ['Language']);
     assert.equal(navigation.all('ul').length, 1);
 });
 
@@ -275,7 +280,7 @@ test('duplicate script loading and repeated data events keep one menu and its op
     assert.equal(fixture.root.all('nav').length, 1);
     assert.equal(fixture.root.all('style').length, 1);
     assert.equal(fixture.listeners['readthedocs-addons-data-ready'].length, 1);
-    assert.equal(document.getElementById('sklift-version-menu').querySelector('summary').textContent, 'Versions: v0.6.0');
+    assert.equal(document.getElementById('sklift-version-menu').querySelector('summary').textContent, 'v0.6.0');
     assert(document.getElementById('sklift-version-menu').querySelector('details').open);
     assert.equal(document.getElementById('sklift-version-menu').all('a').length, 4);
 });
@@ -301,4 +306,88 @@ test('data arriving before the body is parsed waits for DOMContentLoaded', () =>
     fixture.window.document.body = body;
     fixture.listeners.DOMContentLoaded[0]();
     assert.equal(fixture.root.all('nav').length, 1);
+});
+
+function linkedProject() {
+    const data = config();
+    data.projects.translations = [{language: {code: 'zh-cn', name: 'Simplified Chinese'},
+        urls: {documentation: `${origin}/zh-cn/latest/`}}];
+    return data;
+}
+
+test('language links follow reviewed pages, including directory and Russian tutorial URLs', () => {
+    const pages = new Set(['user_guide/index.html', 'tutorials/demo.html']);
+    for (const [page, expected] of [
+        ['user_guide/', 'user_guide/index.html'],
+        ['user_guide/index.html', 'user_guide/index.html'],
+        ['tutorials/demo.html', 'tutorials/demo.html'],
+        ['tutorials/demo-ru.html', 'tutorials/demo.html'],
+        ['api/models/', ''], ['api/metrics.html', ''], ['404.html', ''], ['search.html', ''],
+    ]) {
+        const data = linkedProject();
+        const menu = menuData(data, origin, '/en/latest/' + page, pages);
+        assert.equal(menu.languages[1].href, origin + '/zh-cn/latest/' + expected, page);
+        assert.equal(menu.versions[2].href, origin + '/en/v0.6.0/');
+    }
+});
+
+test('the translation list cannot override a different language, release or origin', () => {
+    const data = linkedProject();
+    const pages = new Set(['guide.html']);
+    const languages = () => menuData(data, origin, '/en/latest/guide.html', pages).languages;
+    data.projects.translations[0].urls.documentation = origin + '/zh-cn/stable/';
+    assert.equal(languages()[1].href, origin + '/zh-cn/stable/');
+    data.projects.translations[0].urls.documentation = 'https://example.org/zh-cn/latest/';
+    assert.equal(languages().length, 1);
+    data.projects.current.slug = 'scikit-uplift-zh-cn';
+    assert.equal(menuData(data, origin), null);
+});
+
+test('upgrades the v0.8.0 menu once and exposes the translation in the mobile header', () => {
+    const fixture = browserFixture({data: linkedProject});
+    const {window, sidebar, root} = fixture;
+    const mobile = new Element('nav');
+    const previous = new Element('nav');
+    previous.id = 'sklift-version-menu';
+    sidebar.append(previous);
+    window.skliftVersionMenuInstalled = true;
+    window.location.pathname = '/en/latest/guide.html';
+    window.document.body.append(mobile);
+    const query = window.document.querySelector;
+    window.document.querySelector = s => s === '.wy-nav-top' ? mobile : query(s);
+    const pages = new Set(['guide.html']);
+    install(window, pages);
+    install(window, pages);
+    assert.equal(sidebar.all('nav').length, 1);
+    assert.notEqual(sidebar.all('nav')[0], previous);
+    assert.deepEqual(mobile.all('summary').map(s => s.textContent), ['English']);
+    for (const node of [mobile, sidebar]) {
+        assert.equal(node.all('a')[1].href, origin + '/zh-cn/latest/guide.html');
+    }
+    assert.equal(root.all('style').length, 1);
+});
+
+test('only paired tutorials offer Russian, and each language goes to the matching notebook', () => {
+    const data = linkedProject();
+    const pages = new Set(['tutorials/demo.html']);
+    const english = '/en/latest/tutorials/demo.html';
+    const russian = '/en/latest/tutorials/demo-ru.html';
+    for (const page of [english, russian]) {
+        const menu = menuData(data, origin, page, pages, true);
+        assert.equal(menu.currentLanguage, page === english ? 'en' : 'ru');
+        assert.deepEqual(menu.languages.map(item => item.href), [
+            origin + english, origin + '/zh-cn/latest/tutorials/demo.html', origin + russian,
+        ]);
+    }
+    assert.equal(menuData(data, origin, english, pages).languages.length, 2);
+});
+
+test('a newer script can refresh the translations embedded in a frozen release', () => {
+    const fixture = browserFixture({data: linkedProject});
+    fixture.window.location.pathname = '/en/latest/guide.html';
+    install(fixture.window, new Set());
+    assert.equal(fixture.sidebar.all('a')[1].href, origin + '/zh-cn/latest/');
+    install(fixture.window, new Set(['guide.html']));
+    assert.equal(fixture.sidebar.all('a')[1].href, origin + '/zh-cn/latest/guide.html');
+    assert.equal(fixture.listeners['readthedocs-addons-data-ready'].length, 1);
 });
