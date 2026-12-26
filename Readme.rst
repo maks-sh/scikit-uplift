@@ -172,12 +172,13 @@ is assigned at random with probability 0.5 for every customer.
     comparison.fit(X_train, y_train, treatment_train)
     comparison_scores = comparison.predict(X_val)
 
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(8, 5))
     plot_qini_curve(y_val, scores, treatment_val, name="S-learner", ax=ax)
     plot_qini_curve(
         y_val, comparison_scores, treatment_val, name="Class transformation",
         random=False, perfect=False, ax=ax
     )
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
     fig.tight_layout()
     plt.show()
 
