@@ -6,6 +6,7 @@ import re
 from importlib import import_module
 from shutil import copyfile
 from collections import Counter
+from functools import partial
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -21,6 +22,7 @@ from sphinx.util.nodes import traverse_parent
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
+from page_sitemaps import write_sitemap
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -645,6 +647,7 @@ def setup(app):
     app.connect("html-page-context", set_release_canonical, priority=400)
     app.connect("html-page-context", set_tutorial_language)
     app.connect("build-finished", copy_notebook_image_aliases)
+    app.connect("build-finished", partial(write_sitemap, chinese_pages=CHINESE_PAGES))
     if "notfound.extension" in app.extensions:
         app.connect("doctree-resolved", resolve_404_links)
 

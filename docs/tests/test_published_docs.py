@@ -154,7 +154,7 @@ class PublishedDocsTest(unittest.TestCase):
         checks.main()
         self.assertEqual([call.args[1] for call in notebook.call_args_list], ["commit", "commit"])
         git.assert_any_call("ls-tree", "--name-only", "commit", "docs/locale/zh_CN/tutorials.json",
-                            "docs/user_guide/models/classification.rst")
+                            "docs/user_guide/models/classification.rst", "docs/_ext/page_sitemaps.py")
         git.assert_called_with("ls-remote", "--exit-code", "origin", "refs/heads/docs-release")
         self.assertEqual(site.call_args.args[1:], ("v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))
 
@@ -187,6 +187,38 @@ class PublishedDocsTest(unittest.TestCase):
         self.assertEqual(pages["/en/stable/" + checks.COMPARISON], latest)
         self.assertEqual(pages["/en/v0.8.0/" + checks.COMPARISON], latest)
         self.assertIn("/zh-cn/latest/" + checks.METRICS, pages)
+
+    @patch("check_sitemaps.source_pages", return_value={("en", "index.html"), ("zh-cn", "index.html")})
+    @patch.object(checks.time, "monotonic", return_value=0)
+    @patch.object(checks.time, "sleep")
+    @patch("builtins.print")
+    def test_sitemaps_retry_until_both_match_the_deployed_tag(self, _print, sleep, _time, sources):
+        old = checks.site_checks(self.session, "v0.7.1", set())
+        self.assertNotIn(checks.check_sitemaps, [probe.func for probe in old])
+        files = {checks.SITEMAP_SOURCE, checks.CHINESE_REGISTRY}
+        probes = checks.site_checks(self.session, "v0.8.0", files)
+        check, = [probe for probe in probes if probe.func == checks.check_sitemaps]
+        en = checks.ORIGIN + "/en/latest/index.html"
+        zh = checks.ORIGIN + "/zh-cn/latest/index.html"
+        template = f"""
+            <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+              <url><loc>{{}}</loc>
+                <xhtml:link rel="alternate" hreflang="en" href="{en}"/>
+                <xhtml:link rel="alternate" hreflang="zh-CN" href="{zh}"/>
+              </url>
+            </urlset>"""
+        english = response(body=template.format(en))
+        chinese = response(body=template.format(zh))
+        stale = response(body=template.format(zh).replace(en, en.replace("latest", "stable")))
+        missing = response(body=template.split("<url>")[0] + "</urlset>")
+        extra = response(body=template.format(zh).replace("</url>", "<link/></url>"))
+        attempts = [response(404), response(body="<urlset>"), stale, missing, extra, chinese]
+        self.session.get.side_effect = [result for attempt in attempts for result in (english, attempt)]
+        self.assertEqual(checks.verify([check], 900), 1)
+        self.assertEqual(sleep.call_count, len(attempts) - 1)
+        sources.assert_called_with("refs/tags/v0.8.0")
+        urls = [call.args[0] for call in self.session.get.call_args_list]
+        self.assertEqual(urls, [url.replace("index.html", "pages.xml") for url in (en, zh)] * len(attempts))
 
     def test_model_redirects_follow_the_deployed_source_tree(self):
         def redirects(files):

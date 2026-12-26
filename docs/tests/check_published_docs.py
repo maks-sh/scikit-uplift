@@ -11,6 +11,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from check_archived_releases import ORIGIN, load
+from check_sitemaps import validate_sitemaps
 
 
 COMPARISON = "user_guide/introduction/comparison.html"
@@ -18,6 +19,7 @@ METRICS = "tutorials/uplift-metrics.html"
 RETAIL = "tutorials/retailhero-uplift-models"
 REDIRECTS = Path(__file__).with_name("published_redirects.txt")
 CHINESE_REGISTRY = "docs/locale/zh_CN/tutorials.json"
+SITEMAP_SOURCE = "docs/_ext/page_sitemaps.py"
 CLASSIFICATION_SOURCE = "docs/user_guide/models/classification.rst"
 CLASSIFICATION_REDIRECTS = {
     "/en/latest/user_guide/models/classification.html",
@@ -113,9 +115,20 @@ def check_redirect(session, source, target):
         require(html.find(id=anchor) or html.find("a", attrs={"name": anchor}), f"{source}: missing {target}")
 
 
+def check_sitemaps(session, tag):
+    maps = {lang: fetch(session, f"/{lang}/latest/pages.xml", 200).content for lang in ("en", "zh-cn")}
+    try:
+        validate_sitemaps(maps, f"refs/tags/{tag}")
+    except ValueError as error:
+        # The two projects can finish publishing at different times.
+        raise CheckError(str(error)) from error
+
+
 def site_checks(session, tag, deployed_files):
     chinese = CHINESE_REGISTRY in deployed_files
     version = tag[1:]
+    if SITEMAP_SOURCE in deployed_files:
+        yield partial(check_sitemaps, session, tag)
     for language in (["en", "zh-cn"] if chinese else ["en"]):
         root = f"/{language}/latest/"
         for name in ("index.html", "quick_start.html", COMPARISON, "tutorials.html"):
@@ -199,7 +212,8 @@ def main():
     parser.add_argument("--wait-seconds", type=int, default=0)
     args = parser.parse_args()
     commit, tag = deployed_release()
-    deployed_files = set(git("ls-tree", "--name-only", commit, CHINESE_REGISTRY, CLASSIFICATION_SOURCE).splitlines())
+    sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE)
+    deployed_files = set(git("ls-tree", "--name-only", commit, *sources).splitlines())
     print(f"Checking {ORIGIN} for {tag} ({commit})", flush=True)
     with requests.Session() as session:
         session.headers["User-Agent"] = "scikit-uplift published documentation check"
