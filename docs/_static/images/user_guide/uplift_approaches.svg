@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="264" viewBox="0 0 1000 264" role="img" lang="en" aria-labelledby="title desc" text-anchor="middle" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title id="title">Uplift modeling approaches</title>
+  <desc id="desc">Model-agnostic approaches reuse standard supervised models: outcome modeling with S- and T-learners, outcome transformation with class transformation and transformed outcome, and multi-stage estimation with X-, R- and DR-learners. Uplift-specific algorithms change the learning objective or split criterion, such as uplift trees, forests and specialized boosting. These algorithms are not implemented in scikit-uplift.</desc>
+  <rect width="1000" height="264" rx="12" fill="#FFFFFF"/>
+  <text x="500" y="35" font-size="28" font-weight="bold" fill="#203B54">Uplift modeling</text>
+  <path d="M500 45V54H375V67M500 54H870V67" fill="none" stroke="#9AAAB9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="15" y="67" width="720" height="186" rx="12" fill="#EDF3FC"/>
+  <rect x="751" y="67" width="234" height="186" rx="12" fill="#EBF5EC"/>
+  <text x="375" y="98" font-size="24" font-weight="bold" fill="#23598B">Model-agnostic</text>
+  <text x="375" y="122" font-size="18" fill="#283B4C">Reuse standard models</text>
+  <text x="868" y="98" font-size="24" font-weight="bold" fill="#366D48">Uplift-specific</text>
+  <text x="868" y="122" font-size="18" fill="#283B4C">Change the learning rule</text>
+  <path d="M43 135H707M255 146V230M495 146V230M773 135H963" stroke="#B2C1D0" stroke-width="1.4" fill="none"/>
+  <text x="135" y="158" font-size="18.5" font-weight="bold" fill="#23598B">Outcome modeling</text>
+  <text x="135" y="191" dy="0" font-size="20" fill="#283B4C">S-learner · T-learner</text>
+  <text x="375" y="158" font-size="18.5" font-weight="bold" fill="#23598B">Outcome transformation</text>
+  <text x="375" y="191" dy="0" font-size="20" fill="#283B4C">Class transformation</text>
+  <text x="375" y="191" dy="26" font-size="20" fill="#283B4C">Transformed outcome</text>
+  <text x="615" y="158" font-size="18.5" font-weight="bold" fill="#23598B">Multi-stage effects</text>
+  <text x="615" y="191" dy="0" font-size="20" fill="#283B4C">X-learner · R-learner</text>
+  <text x="615" y="191" dy="26" font-size="20" fill="#283B4C">DR-learner</text>
+  <text x="868" y="167" font-size="20" fill="#283B4C">Uplift trees · forests</text>
+  <text x="868" y="193" font-size="20" fill="#283B4C">Specialized boosting</text>
+  <text x="868" y="231" font-size="17" font-weight="bold" fill="#366D48">Not yet in sklift</text>
+</svg>

@@ -9,11 +9,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/index.rst:19
+#: user_guide/index.rst:33
+msgid "Models"
+msgstr "模型"
+
+#: user_guide/index.rst:33
 msgid "Datasets"
 msgstr "数据集"
 
-#: user_guide/index.rst:19
+#: user_guide/index.rst:33
 msgid "Contents"
 msgstr "目录"
 
@@ -22,57 +26,101 @@ msgid "User Guide"
 msgstr "用户指南"
 
 #: user_guide/index.rst:7
-msgid "Learn how to collect campaign data and train uplift models in Python with scikit-uplift, then evaluate targeting with uplift@k, AUUC and Qini curves."
-msgstr "学习如何收集营销活动数据，在 Python 中用 scikit-uplift 训练增量模型，再用 uplift@k、AUUC 和 Qini 曲线评估目标顾客的选择效果。"
+msgid "Learn to design an experiment, compare uplift models in Python, evaluate their predictions and choose a treatment policy with scikit-uplift."
+msgstr "学习如何设计实验，用 Python 和 scikit-uplift 比较增量模型、评估预测结果并选择干预策略。"
 
 #: user_guide/index.rst
 msgid "Cover of User Guide for uplift modeling and causal inference"
 msgstr "《增量建模与因果推断用户指南》封面"
 
-#: user_guide/index.rst:15
-msgid "Some customers would buy even without a message. Uplift modeling estimates how much the message changes the chance of a purchase. This helps you choose the customers whose purchase probability is likely to increase the most."
-msgstr "有些顾客即使没收到消息也可能购买。增量建模估计的是发消息会让购买概率改变多少，从而帮助你找出购买概率可能提高最多的顾客。"
+#: user_guide/index.rst:16
+msgid "About this guide"
+msgstr "关于本指南"
+
+#: user_guide/index.rst:17
+msgid "Start with a causal question and design an experiment to answer it. Diagrams, formulas and worked examples show how to compare S-, T-, X-, R- and DR-learners, evaluate uplift predictions and choose a treatment policy."
+msgstr "本指南先介绍如何提出因果问题和设计实验。通过图解、公式和分步示例，你将学会如何比较 S-learner、T-learner、X-learner、R-learner 和 DR-learner，评估增量预测结果并选择干预策略。"
+
+#: user_guide/index.rst:22
+msgid "Why study uplift modeling?"
+msgstr "为什么要学习增量建模？"
+
+#: user_guide/index.rst:23
+msgid "Who is likely to buy, and who is more likely to buy because of a discount? When the assumptions for causal inference hold, uplift estimates can help you choose actions and allocate budgets in marketing campaigns, product experiments and public health programs."
+msgstr "哪些顾客可能会购买，哪些顾客的购买概率会因折扣而提高？在满足因果推断所需假设的前提下，增量估计可以帮助你在营销活动、产品实验和公共卫生项目中选择干预方式、分配预算。"
 
 #: user_guide/index.rst:29
+msgid "What you need to know"
+msgstr "你需要哪些基础知识？"
+
+#: user_guide/index.rst:30
+msgid "You need a basic understanding of Python, scikit-learn, supervised learning, probability and statistics. The guide introduces causal inference as you go."
+msgstr "你需要熟悉 Python 和 scikit-learn 的基本用法，并了解监督学习、概率和统计的基础知识。无需提前学习因果推断，本指南会逐步介绍相关概念。"
+
+#: user_guide/index.rst:34
+msgid "How to use this guide"
+msgstr "如何使用本指南"
+
+#: user_guide/index.rst:35
+msgid ":doc:`Introduction <introduction/index>` — Define the outcome and set up treatment and control groups."
+msgstr ":doc:`入门 <introduction/index>` — 定义结果变量，设置干预组和对照组。"
+
+#: user_guide/index.rst:37
+msgid ":doc:`Models <models/index>` — Estimate how each treatment changes a customer's expected outcome."
+msgstr ":doc:`模型 <models/index>` — 估计不同干预方式对顾客预期结果的影响。"
+
+#: user_guide/index.rst:39
+msgid ":doc:`Metrics <metrics/index>` — Test a ranking on customers held out of training."
+msgstr ":doc:`增量评估指标 <metrics/index>` — 用未参与训练的顾客数据检验排序效果。"
+
+#: user_guide/index.rst:40
+msgid ":doc:`Policies <policies/index>` — Choose a treatment or no treatment for each customer within a budget."
+msgstr ":doc:`干预策略 <policies/index>` — 在预算限制下为每位顾客选择干预方式，或决定不干预。"
+
+#: user_guide/index.rst:42
+msgid ":doc:`Datasets <datasets/index>` — Find an experiment with the treatments and outcomes you want to study."
+msgstr ":doc:`数据集 <datasets/index>` — 找到包含所需干预方式和结果变量的实验数据。"
+
+#: user_guide/index.rst:44
 msgid "Credits"
 msgstr "作者与致谢"
 
-#: user_guide/index.rst:31
+#: user_guide/index.rst:46
 msgid "**Authors:**"
 msgstr "**作者**"
 
-#: user_guide/index.rst:33
+#: user_guide/index.rst:48
 msgid "`Irina Elisova <https://github.com/ElisovaIra>`_"
 msgstr "`Irina Elisova <https://github.com/ElisovaIra>`_"
 
-#: user_guide/index.rst:34
+#: user_guide/index.rst:49
 msgid "`Maksim Shevchenko <https://github.com/maks-sh>`_"
 msgstr "`Maksim Shevchenko <https://github.com/maks-sh>`_"
 
-#: user_guide/index.rst:36
+#: user_guide/index.rst:51
 msgid "**Acknowledgements:**"
 msgstr "**致谢**"
 
-#: user_guide/index.rst:38
+#: user_guide/index.rst:53
 msgid "`Kirill Liksakov <https://github.com/kirrlix1994>`_ - uplift metrics research"
 msgstr "`Kirill Liksakov <https://github.com/kirrlix1994>`_ 研究了增量模型的评估指标。"
 
-#: user_guide/index.rst:39
+#: user_guide/index.rst:54
 msgid "`Alina Zhukova <https://www.linkedin.com/in/alina-zhukova-a307b677/>`_ - artwork: User Guide cover and key pictures"
 msgstr "`Alina Zhukova <https://www.linkedin.com/in/alina-zhukova-a307b677/>`_ 绘制了用户指南的封面和主要插图。"
 
-#: user_guide/index.rst:42
+#: user_guide/index.rst:57
 msgid "Citations"
 msgstr "如何引用"
 
-#: user_guide/index.rst:44
+#: user_guide/index.rst:59
 msgid "If this guide helps with your research, we'd love it if you cited our work. Your citations help others discover the project and give credit to the people who build it."
 msgstr "如果本指南对你的研究有帮助，欢迎在论文中引用。这样既能让更多人了解本项目，也能让贡献者的工作得到认可。"
 
-#: user_guide/index.rst:48
+#: user_guide/index.rst:63
 msgid "Share a link to your publication by `opening an issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ or emailing `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__, and we'll add it to our :doc:`Hall of Fame <../hall_of_fame>`!"
 msgstr "你可以通过 `提交 Issue <https://github.com/maks-sh/scikit-uplift/issues/new>`__ 或发邮件至 `team@uplift-modeling.com <mailto:team@uplift-modeling.com>`__ 分享论文链接。我们会把你的论文列入 :doc:`项目荣誉榜 <../hall_of_fame>`。"
 
-#: user_guide/index.rst:57
+#: user_guide/index.rst:72
 msgid "If you also use the scikit-uplift library, you can cite it separately. See the :ref:`Citation section <citation>` for the library entry and a download of both BibTeX entries."
 msgstr "如果你也使用了 scikit-uplift 库，可以单独引用它。请参阅 :ref:`如何引用 <citation>`，查看库的引用信息并下载两条 BibTeX 引用记录。"

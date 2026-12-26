@@ -69,12 +69,12 @@
     {{ super() }}
     {% if language == 'zh-CN' %}
     <ul class="english-references">
-      <li class="toctree-l1"><a class="reference" href="https://www.uplift-modeling.com/en/latest/api/index.html">API 参考（英文）</a></li>
       <li class="toctree-l1"><a class="reference" href="https://www.uplift-modeling.com/en/latest/changelog.html">版本历史（英文）</a></li>
     </ul>
     {% endif %}
   {% endblock %}
 
-{%- if pagename in ("user_guide/datasets/index", "api/datasets/index") or pagename.startswith("api/datasets/fetch_") %}
+{%- if pagename in ("user_guide/datasets/index", "user_guide/models/index",
+                     "user_guide/introduction/cate", "api/datasets/index") or pagename.startswith("api/datasets/fetch_") %}
   {%- set docstitle = project %}
 {%- endif %}

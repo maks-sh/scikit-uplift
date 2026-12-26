@@ -137,6 +137,17 @@ class InternalLinksTest(unittest.TestCase):
         self.assertEqual(self.check(published={("en", "api/old.html")}),
                          ["en/api/old.html: published page removed"])
 
+    def test_published_move_requires_real_target_and_direct_links(self):
+        old = "user_guide/models/classification.html"
+        published = {("en", old)}
+        self.write("user_guide/models/index.html", "", "zh-cn")
+        self.assertEqual(self.check(published=published), [f"en/{old}: published page removed"])
+        self.write("user_guide/models/index.html", "")
+        self.assertEqual(self.check(published=published), [])
+        self.write("index.html", f'<a href="/en/latest/{old}"></a>')
+        self.assertEqual(self.check(published=published),
+                         [f"en/index.html: /en/latest/{old} (missing HTML page)"])
+
     @patch.object(links, "source_pages", return_value={("en", "api/models/index.html")})
     def test_archive_must_match_the_page_and_fragment(self, source_pages):
         prefix = "/en/v0.5.0/api/"

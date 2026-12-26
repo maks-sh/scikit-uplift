@@ -1,13 +1,13 @@
 .. meta::
-    :description lang=en:
-        scikit-uplift (sklift) api reference for modeling uplift and evaluate the causal effect of a treatment
-        in scikit-learn style in python
+    :description:
+        Browse the scikit-uplift Python API for models, metrics, plots and datasets,
+        and learn how to migrate to SLearner and TLearner.
 
 ************
 API sklift
 ************
 
-This is the modules reference of scikit-uplift.
+Browse the scikit-uplift modules or follow the migration guide for S- and T-learners.
 
 .. toctree::
    :maxdepth: 3
@@ -16,3 +16,4 @@ This is the modules reference of scikit-uplift.
    ./metrics/index
    ./viz/index
    ./datasets/index
+   ../migration

@@ -17,6 +17,12 @@ COMPARISON = "user_guide/introduction/comparison.html"
 METRICS = "tutorials/uplift-metrics.html"
 RETAIL = "tutorials/retailhero-uplift-models"
 REDIRECTS = Path(__file__).with_name("published_redirects.txt")
+CHINESE_REGISTRY = "docs/locale/zh_CN/tutorials.json"
+CLASSIFICATION_SOURCE = "docs/user_guide/models/classification.rst"
+CLASSIFICATION_REDIRECTS = {
+    "/en/latest/user_guide/models/classification.html",
+    "/en/stable/user_guide/models/classification.html",
+}
 
 
 class CheckError(Exception):
@@ -107,7 +113,8 @@ def check_redirect(session, source, target):
         require(html.find(id=anchor) or html.find("a", attrs={"name": anchor}), f"{source}: missing {target}")
 
 
-def site_checks(session, tag, chinese):
+def site_checks(session, tag, deployed_files):
+    chinese = CHINESE_REGISTRY in deployed_files
     version = tag[1:]
     for language in (["en", "zh-cn"] if chinese else ["en"]):
         root = f"/{language}/latest/"
@@ -137,6 +144,9 @@ def site_checks(session, tag, chinese):
     yield partial(check_404, session, f"/en/{tag}/")
     for line in REDIRECTS.read_text(encoding="utf-8").splitlines():
         source, target = line.split()
+        # The default branch can contain the move before docs-release publishes it.
+        if source in CLASSIFICATION_REDIRECTS and CLASSIFICATION_SOURCE in deployed_files:
+            continue
         yield partial(check_redirect, session, source, target)
 
 
@@ -189,14 +199,14 @@ def main():
     parser.add_argument("--wait-seconds", type=int, default=0)
     args = parser.parse_args()
     commit, tag = deployed_release()
-    chinese = bool(git("ls-tree", commit, "docs/locale/zh_CN/tutorials.json"))
+    deployed_files = set(git("ls-tree", "--name-only", commit, CHINESE_REGISTRY, CLASSIFICATION_SOURCE).splitlines())
     print(f"Checking {ORIGIN} for {tag} ({commit})", flush=True)
     with requests.Session() as session:
         session.headers["User-Agent"] = "scikit-uplift published documentation check"
         deadline = time.monotonic() + args.wait_seconds
         # Wait for the exact revision before testing URLs that can also pass on the old site.
         total = verify([partial(check_notebook, session, commit)], deadline)
-        total += verify(site_checks(session, tag, chinese), deadline)
+        total += verify(site_checks(session, tag, deployed_files), deadline)
         confirm_revision(session, commit)
         print(f"All {total} published documentation checks passed.")
 

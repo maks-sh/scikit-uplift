@@ -75,47 +75,52 @@ is assigned at random with probability 0.5 for every customer.
     comparison.fit(X_train, y_train, treatment_train)
     comparison_scores = comparison.predict(X_val)
 
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(8, 5))
     plot_qini_curve(y_val, scores, treatment_val, name="S-learner", ax=ax)
     plot_qini_curve(
         y_val, comparison_scores, treatment_val, name="Class transformation",
         random=False, perfect=False, ax=ax
     )
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
     fig.tight_layout()
     plt.show()
 
-The plots below illustrate the same methods on a different sample.
-
 .. image:: _static/images/quick_start_qini.png
-    :alt: Qini curves for two models, a perfect ranking and a random ranking
+    :target: _static/images/quick_start_qini.svg
+    :alt: Qini curves for the S-learner and class transformation (both AUCs round to 0.11), with random and perfect rankings
 
 .. code-block:: python
     :linenos:
 
     from sklift.viz import plot_uplift_curve
 
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(8, 5))
     plot_uplift_curve(y_val, scores, treatment_val, name="S-learner", ax=ax)
     plot_uplift_curve(
         y_val, comparison_scores, treatment_val, name="Class transformation",
         random=False, perfect=False, ax=ax
     )
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
     fig.tight_layout()
     plt.show()
 
 .. image:: _static/images/quick_start_uplift.png
-    :alt: Uplift curves for two models, a perfect ranking and a random ranking
+    :target: _static/images/quick_start_uplift.svg
+    :alt: Uplift curves for the S-learner and class transformation (both AUCs round to 0.13), with random and perfect rankings
 
 .. code-block:: python
     :linenos:
 
     from sklift.viz import plot_uplift_by_percentile
 
-    plot_uplift_by_percentile(y_val, scores, treatment_val, kind="bar")
+    axes = plot_uplift_by_percentile(y_val, scores, treatment_val, kind="bar")
+    axes[1].legend(loc="upper right", ncol=2)
+    plt.subplots_adjust(bottom=0.15)
     plt.show()
 
 .. image:: _static/images/quick_start_wau.png
-    :alt: Uplift by percentile visualization
+    :target: _static/images/quick_start_wau.svg
+    :alt: Uplift and response rates by S-learner score decile, with a weighted average uplift of 0.0571
 
 See the API for :doc:`sklift.models <api/models/index>`, :doc:`sklift.metrics <api/metrics/index>`
 and :doc:`sklift.viz <api/viz/index>`.

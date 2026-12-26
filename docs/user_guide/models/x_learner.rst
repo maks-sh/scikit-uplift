@@ -69,55 +69,34 @@ positive uplift will send A.
 Which probabilities should I supply?
 =====================================
 
-Use the assignment probabilities from the experiment. Give
-:doc:`XLearner </api/models/XLearner>`
-the full allocation, including control. It calculates the weights for
-each pair. For a common allocation, pass a dictionary to ``fit``.
+The weights depend on how the shop assigns emails. If every customer
+has the same chances, give :doc:`XLearner </api/models/XLearner>`
+the experiment's allocation, including control, during training.
 
-The default control label is ``0``. With one active treatment, ``predict(X)``
-returns a matrix of shape ``(n_samples, 1)``. Use ``model.predict(X)[:, 0]``
-for a one-dimensional array.
+Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value.
 
-.. code-block:: python
+.. literalinclude:: ../../_examples/email_experiment.py
+    :language: python
+    :prepend: from sklearn.linear_model import LinearRegression, LogisticRegression
+              from sklift.models import XLearner
+    :append: model = XLearner(LogisticRegression(), LinearRegression(), control="C")
+             model.fit(X_train, y_train, treatment_train, propensity=allocation)
+             uplift = model.predict(X_test).round(2)  # [[0.30, -0.10]]
 
-    from sklearn.linear_model import LinearRegression, LogisticRegression
-    from sklift.models import XLearner
+If probabilities vary by customer, omit ``propensity`` in ``fit``. At prediction
+time, pass a DataFrame with one column per group, including control, to
+``model.predict(X_test, propensity=p_test)``. For :doc:`cross-validation
+<../metrics/validation>`, supply the probabilities for each held-out fold.
+``make_policy_scorer`` calls ``predict(X)`` without them. If probabilities
+are unknown, a classifier can learn them from pre-assignment features.
 
-    model = XLearner(
-        LogisticRegression(), LinearRegression(), control="C"
-    )
-    model.fit(X_train, y_train, treatment_train,
-              propensity={"A": 0.25, "B": 0.25, "C": 0.50})
-    uplift = model.predict(X_test)  # Columns follow model.treatment_labels_
+For a causal interpretation, assignment must be random given the
+pre-assignment features, and every customer must have a chance of
+receiving each option. If very few customers receive B, the visit
+model for B may be unreliable even with a large control group.
 
-If probabilities vary by customer, leave them out of ``fit`` and call
-``model.predict(X_test, propensity=p_test)``. Use a DataFrame with one
-column per group and one row per **test customer**, in the same order
-as the features. If ``X_test`` is a DataFrame, ``p_test`` must also have
-the same index. If the probabilities are unknown, set
-``propensity_estimator`` to a classifier with ``predict_proba``. It learns
-the assignment from the training features and predicts it for new rows.
-
-For :doc:`cross-validation <../metrics/validation>` with
-``make_policy_scorer``, pass a common allocation to ``fit`` or use a
-propensity classifier. The scorer calls ``predict(X)`` and uses its own
-assignment probabilities to evaluate the choices. If you supply external
-probabilities per customer, split the data manually. On each fold, call
-``model.predict(X_valid, propensity=p_valid)`` with the probabilities for
-that fold's validation rows. For pandas inputs, preserve the same index
-and row order in ``X_valid`` and ``p_valid``.
-
-Use features measured before assignment. Each training group needs
-both visitors and non-visitors. A causal interpretation requires that
-assignment be random given those features and that each action be
-possible for every customer. A model for assignment cannot account
-for unmeasured factors that affect both assignment and visits.
-
-The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>`
-compares the X-learner, T-learner and :doc:`DR-learner <dr_learner>`
-on the same test customers. The X-learner returns uplift. For doubly
-robust :doc:`policy evaluation <../metrics/policy>`, the tutorial uses
-separate visit probabilities from the T-learner.
+The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares
+the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers.
 
 References
 ==========

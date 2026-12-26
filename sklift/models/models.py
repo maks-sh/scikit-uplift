@@ -24,7 +24,7 @@ class SoloModel(BaseEstimator):
     """aka Treatment Dummy approach, or Single model approach, or S-Learner.
 
     .. deprecated:: 0.8.0
-        SoloModel will be removed in 1.0.0. See :ref:`Migrating to SLearner <solo-model-migration>`.
+        SoloModel will be removed in 1.0.0. See :ref:`Migrating to SLearner <migrate-to-slearner>`.
 
     Fit solo model on whole dataset with 'treatment' as an additional feature.
 
@@ -48,17 +48,14 @@ class SoloModel(BaseEstimator):
         trmnt_preds_ (array-like, shape (n_samples, )): Estimator predictions on samples when treatment.
         ctrl_preds_ (array-like, shape (n_samples, )): Estimator predictions on samples when control.
 
-    Example::
+    For new code with control 0 and treatment 1, use :class:`~sklift.models.SLearner`::
 
-        # import approach
-        from sklift.models import SoloModel
-        # import any estimator adheres to scikit-learn conventions
         from catboost import CatBoostClassifier
+        from sklift.models import SLearner
 
-
-        sm = SoloModel(CatBoostClassifier(verbose=100, random_state=777))  # define approach
-        sm = sm.fit(X_train, y_train, treat_train, estimator_fit_params={'plot': True})  # fit the model
-        uplift_sm = sm.predict(X_val)  # predict uplift
+        model = SLearner(CatBoostClassifier(silent=True, random_state=42))
+        model.fit(X_train, y_train, treat_train)
+        uplift = model.predict(X_val)[:, 0]
 
     References:
         Lo, Victor. (2002). The True Lift Model - A Novel Data Mining Approach to Response Modeling
@@ -70,7 +67,7 @@ class SoloModel(BaseEstimator):
 
         * :class:`.ClassTransformation`: Class Variable Transformation approach.
         * :class:`.ClassTransformationReg`: Transformed Outcome approach.
-        * :class:`.TwoModels`: Double classifier approach.
+        * :class:`~sklift.models.TLearner`: One model per group.
 
         **Other:**
 
@@ -250,8 +247,8 @@ class ClassTransformation(BaseEstimator):
         **Other approaches:**
 
         * :class:`.ClassTransformationReg`: Transformed Outcome approach.
-        * :class:`.SoloModel`: Single model approach.
-        * :class:`.TwoModels`: Double classifier approach.
+        * :class:`~sklift.models.SLearner`: One model with treatment indicators.
+        * :class:`~sklift.models.TLearner`: One model per group.
     """
 
     def __init__(self, estimator):
@@ -302,23 +299,16 @@ class ClassTransformation(BaseEstimator):
 
 
 class ClassTransformationReg(BaseEstimator):
-    """aka CATE-generating (Conditional Average Treatment Effect) Transformation of the Outcome.
+    """Estimate uplift by regressing a transformed outcome on pre-treatment features.
 
-    Redefine target variable, which indicates that treatment make some impact on target or
-    did target is negative without treatment: ``Z = Y * (W - p)/(p * (1 - p))``,
-    
-    where ``Y`` - target vector, ``W`` - vector of binary communication flags, and ``p`` is a propensity score
-    (the probabilty that each y_i is assigned to the treatment group.).
+    The training target is ``Z = Y * (W - p) / (p * (1 - p))``, where ``Y`` is
+    the observed outcome, ``W`` is the treatment indicator and ``p`` is the
+    probability of treatment given the features. Use a known constant
+    probability or estimate it with a classifier. Probabilities must lie
+    strictly between zero and one.
 
-    Then, train a regressor on ``Z`` to predict uplift.
-
-    Returns uplift predictions and optionally propensity predictions.
-
-    The propensity score can be a scalar value (e.g. p = 0.5), which would mean that every subject has identical
-    probability of being assigned to the treatment group.
-
-    Alternatively, the propensity can be learned using a Classifier model.
-    In this case, the model predicts the probability that a given subject would be assigned to the treatment group.
+    ``predict(X)`` returns uplift. Use ``predict_propensity(X)`` separately
+    to retrieve the constant probability or the classifier's predictions.
 
     Read more in the :ref:`User Guide <ClassTransformationReg>`.
 
@@ -351,8 +341,8 @@ class ClassTransformationReg(BaseEstimator):
 
         **Other approaches:**
 
-        * :class:`.SoloModel`: Single model approach.
-        * :class:`.TwoModels`: Double classifier approach.
+        * :class:`~sklift.models.SLearner`: One model with treatment indicators.
+        * :class:`~sklift.models.TLearner`: One model per group.
         * :class:`.ClassTransformation`: Binary classifier transformation approach.
     """
 
@@ -428,7 +418,7 @@ class ClassTransformationReg(BaseEstimator):
                 and n_features is the number of features.
 
         Returns:
-            array (shape (n_samples,)): propensity
+            float or array of shape (n_samples,): The supplied constant or one probability per row.
         """
 
         if self.propensity_estimator is not None:
@@ -455,7 +445,7 @@ class TwoModels(BaseEstimator):
     """aka naïve approach, or difference score method, or double classifier approach.
 
     .. deprecated:: 0.8.0
-        TwoModels will be removed in 1.0.0. See :ref:`Migrating to TLearner <two-models-migration>`.
+        TwoModels will be removed in 1.0.0. See :ref:`Migrating to TLearner <migrate-to-tlearner>`.
 
     Fit two separate models: on the treatment data and on the control data.
 
@@ -477,31 +467,14 @@ class TwoModels(BaseEstimator):
         trmnt_preds_ (array-like, shape (n_samples, )): Estimator predictions on samples when treatment.
         ctrl_preds_ (array-like, shape (n_samples, )): Estimator predictions on samples when control.
 
-    Example::
+    For new code with control 0 and treatment 1, use :class:`~sklift.models.TLearner`::
 
-        # import approach
-        from sklift.models import TwoModels
-        # import any estimator adheres to scikit-learn conventions
         from catboost import CatBoostClassifier
+        from sklift.models import TLearner
 
-
-        estimator_trmnt = CatBoostClassifier(silent=True, thread_count=2, random_state=42)
-        estimator_ctrl = CatBoostClassifier(silent=True, thread_count=2, random_state=42)
-
-        # define approach
-        tm_ctrl = TwoModels(
-            estimator_trmnt=estimator_trmnt,
-            estimator_ctrl=estimator_ctrl,
-            method='ddr_control'
-        )
-
-        # fit the models
-        tm_ctrl = tm_ctrl.fit(
-            X_train, y_train, treat_train,
-            estimator_trmnt_fit_params={'cat_features': cat_features},
-            estimator_ctrl_fit_params={'cat_features': cat_features}
-        )
-        uplift_tm_ctrl = tm_ctrl.predict(X_val)  # predict uplift
+        model = TLearner(CatBoostClassifier(silent=True, random_state=42), method="ddr_control")
+        model.fit(X_train, y_train, treat_train)
+        uplift = model.predict(X_val)[:, 0]
 
     References
         Betlei, Artem & Diemert, Eustache & Amini, Massih-Reza. (2018).
@@ -517,7 +490,7 @@ class TwoModels(BaseEstimator):
 
         **Other approaches:**
 
-        * :class:`.SoloModel`: Single model approach.
+        * :class:`~sklift.models.SLearner`: One model with treatment indicators.
         * :class:`.ClassTransformation`: Class Variable Transformation approach.
         * :class:`.ClassTransformationReg`: Transformed Outcome approach.
 

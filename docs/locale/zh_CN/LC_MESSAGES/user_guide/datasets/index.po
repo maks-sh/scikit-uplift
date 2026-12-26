@@ -74,193 +74,148 @@ msgid "Scale and data terms"
 msgstr "数据规模与使用条款"
 
 #: user_guide/datasets/index.rst:62
-msgid ":ref:`Hillstrom / MineThatData <#hillstrom>`"
-msgstr ":ref:`Hillstrom / MineThatData <#hillstrom>`"
+msgid "**Hillstrom / MineThatData**"
+msgstr "**Hillstrom / MineThatData**"
 
 #: user_guide/datasets/index.rst:64
-msgid ":doc:`Hillstrom loader </api/datasets/fetch_hillstrom>` · :doc:`Email campaign analysis </tutorials/hillstrom-email-data-analysis>`"
-msgstr ":doc:`加载 Hillstrom 数据 </api/datasets/fetch_hillstrom>` · :doc:`邮件营销分析 </tutorials/hillstrom-email-data-analysis>`"
-
-#: user_guide/datasets/index.rst:66
-#: user_guide/datasets/index.rst:78
-msgid "`Visits by email group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Hillstrom_dataset.ipynb>`__ · `hillstrom-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/hillstrom-v1>`__"
-msgstr "`各邮件组的访问人数（英文笔记本） <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Hillstrom_dataset.ipynb>`__ · `hillstrom-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/hillstrom-v1>`__"
+msgid ":doc:`Python loader </api/datasets/fetch_hillstrom>` · :doc:`Analysis notebook </tutorials/hillstrom-email-data-analysis>`"
+msgstr ":doc:`Python 加载函数 </api/datasets/fetch_hillstrom>` · :doc:`分析笔记本 </tutorials/hillstrom-email-data-analysis>`"
 
 #: user_guide/datasets/index.rst:80
 msgid "Customers were randomly assigned to a men's email, a women's email or no email, with about a third in each group. Over two weeks, 14.68% visited the website (``visit``) and 578 customers made a purchase (0.90%, ``conversion``). You can also compare ``spend``."
 msgstr "顾客被随机分为三组，分别收到男士商品推广邮件、女士商品推广邮件或不收邮件，每组约占三分之一。两周内，14.68% 的顾客访问了网站（``visit``），578 名顾客购买了商品（0.90%，``conversion``）。还可以比较各组的消费金额（``spend``）。"
 
 #: user_guide/datasets/index.rst:68
-msgid "64,000 customers · 443 kB. Hillstrom invited readers to analyze the data. The `original challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__ gives no explicit reuse license."
-msgstr "64,000 名顾客 · 443 kB。Hillstrom 邀请读者分析数据，但 `最初的挑战赛说明 <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__ 未明确给出数据再利用许可。"
+msgid "64,000 customers · 443 kB (`hillstrom-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/hillstrom-v1>`__). Hillstrom invited readers to analyze the data. The `original challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__ gives no explicit reuse license."
+msgstr "64,000 名顾客 · 443 kB（`hillstrom-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/hillstrom-v1>`__）。Hillstrom 邀请读者分析数据，但 `最初的挑战赛说明 <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__ 未明确给出数据再利用许可。"
 
 #: user_guide/datasets/index.rst:74
-msgid ":ref:`Lenta BigTarget <#lenta>`"
-msgstr ":ref:`Lenta BigTarget <#lenta>`"
+msgid "**Lenta BigTarget**"
+msgstr "**Lenta BigTarget**"
 
 #: user_guide/datasets/index.rst:76
-msgid ":doc:`Lenta loader </api/datasets/fetch_lenta>` · :doc:`Store visit analysis </tutorials/lenta-uplift-data-analysis>`"
-msgstr ":doc:`加载 Lenta 数据 </api/datasets/fetch_lenta>` · :doc:`到店分析 </tutorials/lenta-uplift-data-analysis>`"
-
-#: user_guide/datasets/index.rst:78
-#: user_guide/datasets/index.rst:95
-msgid "`Store visits by group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lenta_dataset.ipynb>`__ · `lenta-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lenta-v1>`__"
-msgstr "`各组到店人数（英文笔记本） <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lenta_dataset.ipynb>`__ · `lenta-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lenta-v1>`__"
+msgid ":doc:`Python loader </api/datasets/fetch_lenta>` · :doc:`Analysis notebook </tutorials/lenta-uplift-data-analysis>`"
+msgstr ":doc:`Python 加载函数 </api/datasets/fetch_lenta>` · :doc:`分析笔记本 </tutorials/lenta-uplift-data-analysis>`"
 
 #: user_guide/datasets/index.rst:97
 msgid "The campaign group (``group=\"test\"``) included 75.09% of customers. The public description does not say how customers were assigned. Across both groups, 10.82% visited the store (``response_att``)."
 msgstr "营销活动组（``group=\"test\"``）占顾客总数的 75.09%。公开资料未说明具体的分组规则。两组合计有 10.82% 的顾客到店（``response_att``）。"
 
 #: user_guide/datasets/index.rst:81
-msgid "687,029 customers · 145 MB. The `organizers' announcement <https://habr.com/ru/companies/microsoft/articles/506960/>`__ describes participant access without specifying a reuse license."
-msgstr "687,029 名顾客 · 145 MB。 `主办方公告 <https://habr.com/ru/companies/microsoft/articles/506960/>`__ 说明了参赛者如何获取数据，但未明确给出数据再利用许可。"
+msgid "687,029 customers · 145 MB (`lenta-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lenta-v1>`__). The `organizers' announcement <https://habr.com/ru/companies/microsoft/articles/506960/>`__ describes participant access without specifying a reuse license."
+msgstr "687,029 名顾客 · 145 MB（`lenta-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lenta-v1>`__）。 `主办方公告 <https://habr.com/ru/companies/microsoft/articles/506960/>`__ 说明了参赛者如何获取数据，但未明确给出数据再利用许可。"
 
 #: user_guide/datasets/index.rst:86
-msgid ":ref:`X5 RetailHero <#x5-retailhero>`"
-msgstr ":ref:`X5 RetailHero <#x5-retailhero>`"
+msgid "**X5 RetailHero**"
+msgstr "**X5 RetailHero**"
 
 #: user_guide/datasets/index.rst:88
-msgid ":doc:`RetailHero loader </api/datasets/fetch_x5>` · :doc:`RetailHero purchase analysis </tutorials/x5-retailhero-data-analysis>`"
-msgstr ":doc:`加载 RetailHero 数据 </api/datasets/fetch_x5>` · :doc:`RetailHero 购买行为分析 </tutorials/x5-retailhero-data-analysis>`"
-
-#: user_guide/datasets/index.rst:90
-#: user_guide/datasets/index.rst:110
-msgid "`Buyers by SMS group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_X5_dataset.ipynb>`__ · `x5-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/x5-v1>`__"
-msgstr "`短信组和对照组的购买人数（英文笔记本） <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_X5_dataset.ipynb>`__ · `x5-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/x5-v1>`__"
+msgid ":doc:`Python loader </api/datasets/fetch_x5>` · :doc:`Analysis notebook </tutorials/x5-retailhero-data-analysis>`"
+msgstr ":doc:`Python 加载函数 </api/datasets/fetch_x5>` · :doc:`分析笔记本 </tutorials/x5-retailhero-data-analysis>`"
 
 #: user_guide/datasets/index.rst:112
 msgid "In the labeled training file (``uplift_train.csv.gz``), 49.98% of customers were assigned an SMS (``treatment_flg``). Across both groups, 61.99% made a purchase after the campaign (``target``). Use earlier receipts to build features."
 msgstr "在有标签的训练文件（``uplift_train.csv.gz``）中，49.98% 的顾客被分到短信组（``treatment_flg``）。两组合计有 61.99% 的顾客在活动后购买了商品（``target``）。请用活动前的购物记录构建特征。"
 
 #: user_guide/datasets/index.rst:92
-msgid "200,039 labeled customers · 620 MB across three files, including purchase history. Consult the `RetailHero competition materials <https://ods.ai/competitions/x5-retailhero-uplift-modeling/data>`__ for reuse terms."
-msgstr "200,039 名有标签的顾客 · 包含购买历史在内的三个文件共 620 MB。数据再利用条款见 `RetailHero 竞赛资料 <https://ods.ai/competitions/x5-retailhero-uplift-modeling/data>`__。"
+msgid "200,039 labeled customers · 620 MB across three files, including purchase history (`x5-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/x5-v1>`__). Consult the `RetailHero competition materials <https://ods.ai/competitions/x5-retailhero-uplift-modeling/data>`__ for reuse terms."
+msgstr "200,039 名有标签的顾客 · 包含购买历史在内的三个文件共 620 MB（`x5-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/x5-v1>`__）。数据再利用条款见 `RetailHero 竞赛资料 <https://ods.ai/competitions/x5-retailhero-uplift-modeling/data>`__。"
 
 #: user_guide/datasets/index.rst:98
-msgid ":ref:`MegaFon Uplift Competition <#megafon>`"
-msgstr ":ref:`MegaFon Uplift Competition <#megafon>`"
+msgid "**MegaFon Uplift Competition**"
+msgstr "**MegaFon Uplift Competition**"
 
 #: user_guide/datasets/index.rst:100
-msgid ":doc:`MegaFon loader </api/datasets/fetch_megafon>` · :doc:`MegaFon conversion analysis </tutorials/megafon-uplift-data-analysis>`"
-msgstr ":doc:`加载 MegaFon 数据 </api/datasets/fetch_megafon>` · :doc:`MegaFon 转化分析 </tutorials/megafon-uplift-data-analysis>`"
-
-#: user_guide/datasets/index.rst:102
-#: user_guide/datasets/index.rst:126
-msgid "`Purchases by group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Megafon_dataset.ipynb>`__ · `megafon-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/megafon-v1>`__"
-msgstr "`各组购买人数（英文笔记本） <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Megafon_dataset.ipynb>`__ · `megafon-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/megafon-v1>`__"
+msgid ":doc:`Python loader </api/datasets/fetch_megafon>` · :doc:`Analysis notebook </tutorials/megafon-uplift-data-analysis>`"
+msgstr ":doc:`Python 加载函数 </api/datasets/fetch_megafon>` · :doc:`分析笔记本 </tutorials/megafon-uplift-data-analysis>`"
 
 #: user_guide/datasets/index.rst:128
 msgid "In this synthetic dataset, 50.06% of customers were in the treatment group. The overall purchase rate (``conversion``) was 20.42%. Rank customers by how much a message is expected to increase their purchase probability."
 msgstr "在这份合成数据中，50.06% 的顾客属于干预组。总体购买率（``conversion``）为 20.42%。可以按发消息预计能带来的购买概率增量给顾客排序。"
 
 #: user_guide/datasets/index.rst:105
-msgid "600,000 records · 276 MB. Consult the `MegaFon competition materials <https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data>`__ for reuse terms."
-msgstr "600,000 条记录 · 276 MB。数据再利用条款见 `MegaFon 竞赛资料 <https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data>`__。"
+msgid "600,000 records · 276 MB (`megafon-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/megafon-v1>`__). Consult the `MegaFon competition materials <https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data>`__ for reuse terms."
+msgstr "600,000 条记录 · 276 MB（`megafon-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/megafon-v1>`__）。数据再利用条款见 `MegaFon 竞赛资料 <https://ods.ai/tracks/df21-megafon/competitions/megafon-df21-comp/data>`__。"
 
 #: user_guide/datasets/index.rst:110
-msgid ":ref:`Criteo Uplift Prediction <#criteo-uplift>`"
-msgstr ":ref:`Criteo Uplift Prediction <#criteo-uplift>`"
+msgid "**Criteo Uplift Prediction**"
+msgstr "**Criteo Uplift Prediction**"
 
 #: user_guide/datasets/index.rst:112
-msgid ":doc:`Criteo Uplift loader </api/datasets/fetch_criteo>` · :doc:`Advertising incrementality analysis </tutorials/criteo-uplift-data-analysis>`"
-msgstr ":doc:`加载 Criteo Uplift 数据 </api/datasets/fetch_criteo>` · :doc:`广告增量效果分析 </tutorials/criteo-uplift-data-analysis>`"
-
-#: user_guide/datasets/index.rst:114
-#: user_guide/datasets/index.rst:141
-msgid "`Assignment and ad delivery (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_dataset.ipynb>`__ · `criteo-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-v1>`__"
-msgstr "`分组和广告展示情况（英文笔记本） <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_dataset.ipynb>`__ · `criteo-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-v1>`__"
+msgid ":doc:`Python loader </api/datasets/fetch_criteo>` · :doc:`Analysis notebook </tutorials/criteo-uplift-data-analysis>`"
+msgstr ":doc:`Python 加载函数 </api/datasets/fetch_criteo>` · :doc:`分析笔记本 </tutorials/criteo-uplift-data-analysis>`"
 
 #: user_guide/datasets/index.rst:143
 msgid "In the full release (``percent10=False``), random assignment made 85% of users eligible for bidding (``treatment``). The ``exposure`` field records actual ad delivery. The `dataset description <https://github.com/maks-sh/scikit-uplift/blob/dev/sklift/datasets/descr/criteo.rst>`__ reports 4.6992% for ``visit`` and 0.292% for ``conversion`` across all users."
 msgstr "在完整数据集（``percent10=False``）中，85% 的用户被随机分到可参与广告竞价的组（``treatment``）。``exposure`` 记录用户是否实际看到了广告。 `数据集说明 <https://github.com/maks-sh/scikit-uplift/blob/dev/sklift/datasets/descr/criteo.rst>`__ 中报告的总体访问率（``visit``）为 4.6992%，总体转化率（``conversion``）为 0.292%。"
 
 #: user_guide/datasets/index.rst:117
-msgid "13,979,592 users · 311 MB. The 10% sample is 32 MB (``percent10=True``). `Criteo AI Lab (CC BY-NC-SA 4.0) <https://ailab.criteo.com/criteo-uplift-prediction-dataset/>`__."
-msgstr "13,979,592 名用户 · 311 MB。抽取 10% 的样本（``percent10=True``）后为 32 MB。 `Criteo AI Lab（CC BY-NC-SA 4.0） <https://ailab.criteo.com/criteo-uplift-prediction-dataset/>`__。"
+msgid "13,979,592 users · 311 MB. The 10% sample is 32 MB (``percent10=True``) (`criteo-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-v1>`__). `Criteo AI Lab (CC BY-NC-SA 4.0) <https://ailab.criteo.com/criteo-uplift-prediction-dataset/>`__."
+msgstr "13,979,592 名用户 · 311 MB。抽取 10% 的样本（``percent10=True``）后为 32 MB（`criteo-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-v1>`__）。 `Criteo AI Lab（CC BY-NC-SA 4.0） <https://ailab.criteo.com/criteo-uplift-prediction-dataset/>`__。"
 
 #: user_guide/datasets/index.rst:122
-msgid ":ref:`Lazada vouchers <#lazada>`"
-msgstr ":ref:`Lazada 优惠券 <#lazada>`"
+msgid "**Lazada vouchers**"
+msgstr "**Lazada 优惠券**"
 
 #: user_guide/datasets/index.rst:124
-msgid "`Lazada loader <../../api/datasets/fetch_lazada.html>`__ · `Voucher targeting analysis <../../tutorials/lazada-vouchers-data-analysis.html>`__"
-msgstr "`加载 Lazada 数据 <../../api/datasets/fetch_lazada.html>`__ · `定向发券分析 <../../tutorials/lazada-vouchers-data-analysis.html>`__"
-
-#: user_guide/datasets/index.rst:126
-#: user_guide/datasets/index.rst:157
-msgid "`Responses by split and group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__ · `lazada-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lazada-v1>`__"
-msgstr "`训练集和测试集的分组响应率（英文笔记本） <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Lazada_dataset.ipynb>`__ · `lazada-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lazada-v1>`__"
+msgid "`Python loader <../../api/datasets/fetch_lazada.html>`__ · `Analysis notebook <../../tutorials/lazada-vouchers-data-analysis.html>`__"
+msgstr "`Python 加载函数 <../../api/datasets/fetch_lazada.html>`__ · `分析笔记本 <../../tutorials/lazada-vouchers-data-analysis.html>`__"
 
 #: user_guide/datasets/index.rst:159
 msgid "Use the randomized test split to evaluate a ranking. In this split, 52.12% were assigned a voucher (``is_treat``). The response rate (``label``) was 3.52% overall, 3.70% with a voucher and 3.33% without one. In the training split, the targeting policy assigned vouchers to 22.17% of customers."
 msgstr "用随机分组的测试集评估排序效果。测试集中，52.12% 的顾客被分到发券组（``is_treat``）。总体响应率（``label``）为 3.52%，发券组为 3.70%，不发券组为 3.33%。训练集使用定向发券策略，发券比例为 22.17%。"
 
 #: user_guide/datasets/index.rst:128
-msgid "926,669 training and 181,669 test records · 102 MB together. `DESCN data and two-clause BSD-style license <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__."
-msgstr "训练集 926,669 条记录，测试集 181,669 条记录 · 共 102 MB。 `DESCN 数据及其许可协议（采用 BSD 两条款格式） <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__。"
+msgid "926,669 training and 181,669 test records · 102 MB together (`lazada-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lazada-v1>`__). `DESCN data and two-clause BSD-style license <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__."
+msgstr "训练集 926,669 条记录，测试集 181,669 条记录 · 共 102 MB（`lazada-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/lazada-v1>`__）。 `DESCN 数据及其许可协议（采用 BSD 两条款格式） <https://github.com/kailiang-zhong/DESCN/tree/main/data/Lazada_dataset>`__。"
 
 #: user_guide/datasets/index.rst:132
-msgid ":ref:`Orange Belgium churn <#orange-belgium>`"
-msgstr ":ref:`Orange Belgium 顾客流失 <#orange-belgium>`"
+msgid "**Orange Belgium churn**"
+msgstr "**Orange Belgium 顾客流失**"
 
 #: user_guide/datasets/index.rst:134
-msgid "`Orange loader <../../api/datasets/fetch_orange.html>`__ · `Orange Belgium churn uplift analysis <../../tutorials/orange-churn-data-analysis.html>`__"
-msgstr "`加载 Orange 数据 <../../api/datasets/fetch_orange.html>`__ · `Orange Belgium 顾客挽留增量分析 <../../tutorials/orange-churn-data-analysis.html>`__"
-
-#: user_guide/datasets/index.rst:136
-#: user_guide/datasets/index.rst:172
-msgid "`Churn by call assignment (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__ · `orange-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/orange-v1>`__"
-msgstr "`按电话名单分组的流失率（英文笔记本） <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Orange_dataset.ipynb>`__ · `orange-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/orange-v1>`__"
+msgid "`Python loader <../../api/datasets/fetch_orange.html>`__ · `Analysis notebook <../../tutorials/orange-churn-data-analysis.html>`__"
+msgstr "`Python 加载函数 <../../api/datasets/fetch_orange.html>`__ · `分析笔记本 <../../tutorials/orange-churn-data-analysis.html>`__"
 
 #: user_guide/datasets/index.rst:174
 msgid "Of the high-risk customers, 75.74% were randomly assigned to the call list (``t``). Two-month churn (``y``) was 3.43% overall, 3.36% in the call group and 3.64% in the control group. Use ``1 - dataset.target`` for retention."
 msgstr "流失风险较高的顾客中，75.74% 被随机列入挽留电话名单（``t``）。两个月内的总体流失率（``y``）为 3.43%，电话组为 3.36%，对照组为 3.64%。用 ``1 - dataset.target`` 表示是否留存。"
 
 #: user_guide/datasets/index.rst:138
-msgid "11,896 customers · 16.5 MB. `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__."
-msgstr "11,896 名顾客 · 16.5 MB。 `OpenML（CC BY-NC-ND，版本未注明） <https://www.openml.org/d/45580>`__。"
+msgid "11,896 customers · 16.5 MB (`orange-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/orange-v1>`__). `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__."
+msgstr "11,896 名顾客 · 16.5 MB（`orange-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/orange-v1>`__）。 `OpenML（CC BY-NC-ND，版本未注明） <https://www.openml.org/d/45580>`__。"
 
 #: user_guide/datasets/index.rst:142
-msgid ":ref:`Gym attendance incentives <#gym>`"
-msgstr ":ref:`Gym 健身房到访激励 <#gym>`"
+msgid "**Gym attendance incentives**"
+msgstr "**Gym 健身房到访激励**"
 
 #: user_guide/datasets/index.rst:144
-msgid "`Gym loader <../../api/datasets/fetch_gym.html>`__ · `Gym incentive analysis <../../tutorials/gym-incentives-data-analysis.html>`__"
-msgstr "`加载 Gym 数据 <../../api/datasets/fetch_gym.html>`__ · `健身激励措施分析 <../../tutorials/gym-incentives-data-analysis.html>`__"
-
-#: user_guide/datasets/index.rst:146
-#: user_guide/datasets/index.rst:186
-msgid "`Visits by incentive group (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__ · `gym-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/gym-v1>`__"
-msgstr "`各激励组的到访次数（英文笔记本） <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Gym_dataset.ipynb>`__ · `gym-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/gym-v1>`__"
+msgid "`Python loader <../../api/datasets/fetch_gym.html>`__ · `Analysis notebook <../../tutorials/gym-incentives-data-analysis.html>`__"
+msgstr "`Python 加载函数 <../../api/datasets/fetch_gym.html>`__ · `分析笔记本 <../../tutorials/gym-incentives-data-analysis.html>`__"
 
 #: user_guide/datasets/index.rst:188
 msgid "Compare mean visits per participant over three weeks (``total_visits_exp``). In experiment 1, the means were 2.04 for green (45 participants), 2.85 for red (52), 2.98 for yellow (50) and 4.08 for aqua (49). Experiment 2 compared grey (49 participants, 3.49 visits) with the same green reference group."
 msgstr "比较三周内的人均到访次数（``total_visits_exp``）。实验 1 中，green 组（45 人）人均到访 2.04 次，red 组（52 人）为 2.85 次，yellow 组（50 人）为 2.98 次，aqua 组（49 人）为 4.08 次。实验 2 将 grey 组（49 人，人均 3.49 次）与同一个 green 参照组进行比较。"
 
 #: user_guide/datasets/index.rst:148
-msgid "196 and 94 participants across the two experiments, 245 distinct · 9.7 kB. `Authors' data on Zenodo (CC BY 4.0) <https://doi.org/10.5281/zenodo.18866086>`__."
-msgstr "两个实验分别有 196 人和 94 人参加，去重后共 245 人 · 9.7 kB。 `作者在 Zenodo 上发布的数据（CC BY 4.0） <https://doi.org/10.5281/zenodo.18866086>`__。"
+msgid "196 and 94 participants across the two experiments, 245 distinct · 9.7 kB (`gym-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/gym-v1>`__). `Authors' data on Zenodo (CC BY 4.0) <https://doi.org/10.5281/zenodo.18866086>`__."
+msgstr "两个实验分别有 196 人和 94 人参加，去重后共 245 人 · 9.7 kB（`gym-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/gym-v1>`__）。 `作者在 Zenodo 上发布的数据（CC BY 4.0） <https://doi.org/10.5281/zenodo.18866086>`__。"
 
 #: user_guide/datasets/index.rst:152
-msgid ":ref:`Criteo UVET <#criteo-uvet>`"
-msgstr ":ref:`Criteo UVET <#criteo-uvet>`"
+msgid "**Criteo UVET**"
+msgstr "**Criteo UVET**"
 
 #: user_guide/datasets/index.rst:154
-msgid "`UVET loader <../../api/datasets/fetch_criteo_uvet.html>`__ · `Bid multiplier and budget analysis <../../tutorials/criteo-uvet-data-analysis.html>`__"
-msgstr "`加载 UVET 数据 <../../api/datasets/fetch_criteo_uvet.html>`__ · `出价倍数与预算分析 <../../tutorials/criteo-uvet-data-analysis.html>`__"
-
-#: user_guide/datasets/index.rst:156
-#: user_guide/datasets/index.rst:201
-msgid "`Totals by bid multiplier (EDA) <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__ · `criteo-uvet-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-uvet-v1>`__"
-msgstr "`各出价倍数的价值和支出总额（英文笔记本） <https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/EDA_Criteo_UVET_dataset.ipynb>`__ · `criteo-uvet-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-uvet-v1>`__"
+msgid "`Python loader <../../api/datasets/fetch_criteo_uvet.html>`__ · `Analysis notebook <../../tutorials/criteo-uvet-data-analysis.html>`__"
+msgstr "`Python 加载函数 <../../api/datasets/fetch_criteo_uvet.html>`__ · `分析笔记本 <../../tutorials/criteo-uvet-data-analysis.html>`__"
 
 #: user_guide/datasets/index.rst:203
 msgid "Criteo randomized the bid multiplier (``policy``). In training, the `share of won impressions <https://huggingface.co/datasets/criteo/uvet-benchmark#treatment-levels>`__ was 8.5% at 0.8, 9.2% at 0.9, 60.2% at 1.0, 10.7% at 1.1 and 11.3% at 1.2. These shares differ from assignment probabilities. Compare totals within the same split or part. Per-row means are not comparable across groups, and the scaled amounts cannot be read as currency. In test part 5, the 1.1 group reached 101.23% of the 1.0 group's total ``value`` and 111.40% of its total ``spend``."
 msgstr "Criteo 随机分配出价倍数（``policy``）。在训练集中，0.8、0.9、1.0、1.1 和 1.2 倍组的 `竞价成功展示次数占比 <https://huggingface.co/datasets/criteo/uvet-benchmark#treatment-levels>`__ 分别为 8.5%、9.2%、60.2%、10.7% 和 11.3%。这些占比并不代表随机分组的概率。请在同一数据划分或分卷内比较各组总额。不同组的每次展示均值不可直接比较，缩放后的数值也不能解读为实际金额。在测试集第 5 个分卷中，1.1 倍组的总价值（``value``）和总支出（``spend``）分别为 1.0 倍参照组的 101.23% 和 111.40%。"
 
 #: user_guide/datasets/index.rst:159
-msgid "86,708,561 won impressions · 5.49 GB across 19 parts. The worked example uses 212 MB across validation and test. `Criteo dataset card (CC BY-NC-SA 4.0) <https://huggingface.co/datasets/criteo/uvet-benchmark>`__."
-msgstr "竞价成功的广告展示共 86,708,561 次 · 19 个分卷共 5.49 GB。示例使用的验证集和测试集合计 212 MB。 `Criteo 数据集说明（CC BY-NC-SA 4.0） <https://huggingface.co/datasets/criteo/uvet-benchmark>`__。"
+msgid "86,708,561 won impressions · 5.49 GB across 19 parts. The worked example uses 212 MB across validation and test (`criteo-uvet-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-uvet-v1>`__). `Criteo dataset card (CC BY-NC-SA 4.0) <https://huggingface.co/datasets/criteo/uvet-benchmark>`__."
+msgstr "竞价成功的广告展示共 86,708,561 次 · 19 个分卷共 5.49 GB。示例使用的验证集和测试集合计 212 MB（`criteo-uvet-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-uvet-v1>`__）。 `Criteo 数据集说明（CC BY-NC-SA 4.0） <https://huggingface.co/datasets/criteo/uvet-benchmark>`__。"
 
 #: user_guide/datasets/index.rst:164
 msgid "Load a dataset in Python"

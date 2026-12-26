@@ -233,8 +233,8 @@ def check_archive(site):
         if "document-" + target in html_anchors(page):
             assert link.get_text(strip=True) == link["href"], link["href"]
 
-    # Several tutorials have a "Results and limits" heading. Both RetailHero
-    # translations link to the X5 analysis, not the first heading on the page.
+    # In the combined archive both RetailHero links must reach the feature
+    # timing warning in the X5 analysis.
     x5 = html.find(id="document-tutorials/x5-retailhero-data-analysis").find_next("section")
     labels = {"X5 feature timing", "Даты в данных X5"}
     links = {label: a["href"] for a in html.select("a[href]")

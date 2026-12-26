@@ -18,5 +18,17 @@ msgid "Introduction"
 msgstr "入门"
 
 #: user_guide/introduction/index.rst:5
-msgid "Explore the basics of uplift modeling through a marketing campaign. Compare targeting methods, learn why you need a control group and see how customers can respond."
-msgstr "通过一次营销活动了解增量建模的基础知识。比较几种选择目标顾客的方法，了解为什么需要对照组，以及顾客可能有哪些不同的反应。"
+msgid "Learn how uplift modeling uses treatment and control groups to estimate causal effects and choose who might benefit from an intervention."
+msgstr "了解增量建模如何利用干预组和对照组估计因果效应，判断哪些人可能从干预中受益。"
+
+#: user_guide/introduction/index.rst:10
+msgid "A prediction model estimates how likely someone is to buy a product. **Uplift modeling** uses causal inference to estimate how much sending a coupon changes that probability. The effect can vary from one customer to another."
+msgstr "预测模型可以估计顾客购买商品的概率。**增量建模** 利用因果推断，估计发券会使这一概率改变多少。同一种干预对不同顾客的影响可能不同。"
+
+#: user_guide/introduction/index.rst:14
+msgid "Use uplift modeling when you can choose among actions, including no treatment. In a field experiment, for example, a city could compare a letter and a text reminder with no reminder to learn which option increases recycling participation for different households."
+msgstr "如果可以在多种行动之间选择，也可以不采取任何干预，就可以考虑增量建模。例如，一座城市可以开展实地实验，比较寄信、发短信和不提醒三种方式，了解哪种方式能提高不同家庭参与垃圾回收的概率。"
+
+#: user_guide/introduction/index.rst:18
+msgid "Start with :doc:`uplift versus response <comparison>` and the :doc:`conditional average treatment effect (CATE) <cate>`. Explore :doc:`types of customers <clients>` and learn to :doc:`collect experimental data <data_collection>` from treatment and control groups. Then compare :doc:`models <../models/index>`, :doc:`evaluate predictions <../metrics/index>` and :doc:`choose a treatment <../policies/index>`."
+msgstr "先了解 :doc:`增量与响应的区别 <comparison>` 和 :doc:`条件平均处理效应（CATE） <cate>`，再认识 :doc:`不同类型的顾客 <clients>`，学习如何从干预组和对照组 :doc:`收集实验数据 <data_collection>`。接着比较 :doc:`模型 <../models/index>`，:doc:`评估预测结果 <../metrics/index>`，并 :doc:`选择干预方式 <../policies/index>`。"
