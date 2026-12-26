@@ -150,12 +150,13 @@ class PublishedDocsTest(unittest.TestCase):
             checks.main()
         site.assert_not_called()
         notebook.reset_mock(side_effect=True)
-        git.side_effect = ["translation registry", "commit\trefs/heads/docs-release"]
+        git.side_effect = ["docs/locale/zh_CN/tutorials.json", "commit\trefs/heads/docs-release"]
         checks.main()
         self.assertEqual([call.args[1] for call in notebook.call_args_list], ["commit", "commit"])
-        git.assert_any_call("ls-tree", "commit", "docs/locale/zh_CN/tutorials.json")
+        git.assert_any_call("ls-tree", "--name-only", "commit", "docs/locale/zh_CN/tutorials.json",
+                            "docs/user_guide/models/classification.rst")
         git.assert_called_with("ls-remote", "--exit-code", "origin", "refs/heads/docs-release")
-        self.assertEqual(site.call_args.args[1:], ("v0.8.0", True))
+        self.assertEqual(site.call_args.args[1:], ("v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))
 
     @patch.object(checks, "deployed_release", return_value=("original", "v0.8.0"))
     @patch.object(checks, "git")
@@ -180,12 +181,31 @@ class PublishedDocsTest(unittest.TestCase):
                 self.assertFalse(any("checks passed" in str(call) for call in output.call_args_list))
 
     def test_new_release_checks_stable_and_chinese_pages(self):
-        probes = list(checks.site_checks(self.session, "v0.8.0", True))
+        probes = list(checks.site_checks(self.session, "v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))
         pages = {probe.args[1]: probe.args[2] for probe in probes if probe.func == checks.page}
         latest = "/en/latest/" + checks.COMPARISON
         self.assertEqual(pages["/en/stable/" + checks.COMPARISON], latest)
         self.assertEqual(pages["/en/v0.8.0/" + checks.COMPARISON], latest)
         self.assertIn("/zh-cn/latest/" + checks.METRICS, pages)
+
+    def test_model_redirects_follow_the_deployed_source_tree(self):
+        def redirects(files):
+            return {probe.args[1]: probe for probe in checks.site_checks(self.session, "v0.7.1", files)
+                    if probe.func == checks.check_redirect}
+
+        before = redirects({"docs/user_guide/models/classification.rst"})
+        after = redirects(set())
+        moved = {f"/en/{alias}/user_guide/models/classification.html" for alias in ("latest", "stable")}
+        inventory = {line.split()[0] for line in checks.REDIRECTS.read_text().splitlines()}
+        self.assertEqual(before.keys(), inventory - moved)
+        self.assertEqual(after.keys(), inventory)
+        for source in moved:
+            target = source.replace("classification.html", "index.html")
+            self.session.get.side_effect = [response(301, Location=target), response()]
+            after[source]()
+            self.session.get.side_effect = [response()]
+            with self.assertRaisesRegex(checks.CheckError, "expected HTTP 301"):
+                after[source]()
 
     def test_redirect_list_is_unique_and_local(self):
         pairs = [line.split() for line in checks.REDIRECTS.read_text().splitlines()]

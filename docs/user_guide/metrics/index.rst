@@ -313,6 +313,10 @@ to calculate these metrics and read their plots. See the
 :doc:`metrics API </api/metrics/index>` for function parameters and the
 :doc:`visualization API </api/viz/index>` for plotting options.
 
+You can now :doc:`compare models at a fixed budget and across the full ranking
+</tutorials/compare-uplift-models-with-qini>`. Next, use a :doc:`treatment policy
+<../policies/index>` to decide which action to take for each customer.
+
 References
 ==========
 

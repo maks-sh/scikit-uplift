@@ -45,21 +45,17 @@ msgstr "结果可视化"
 msgid "Compare the S-learner with ``ClassTransformation`` on the same validation set. Class transformation works here because the outcome is binary and treatment is assigned at random with probability 0.5 for every customer."
 msgstr "在同一个验证集上比较 S-learner 和 ``ClassTransformation``。这个例子适合用标签变换法，因为结果是二元变量，且每位顾客都以 0.5 的概率随机接受干预。"
 
-#: quick_start.rst:85
-msgid "The plots below illustrate the same methods on a different sample."
-msgstr "下图用另一份样本展示了相同方法的效果。"
+#: quick_start.rst
+msgid "Qini curves for the S-learner and class transformation (both AUCs round to 0.11), with random and perfect rankings"
+msgstr "S-learner 和标签变换法的 Qini 曲线，以及随机排序和理想排序的参考线。两个模型的 AUC 保留两位小数后均为 0.11。"
 
 #: quick_start.rst
-msgid "Qini curves for two models, a perfect ranking and a random ranking"
-msgstr "两个模型的 Qini 曲线，以及理想排序和随机排序对应的 Qini 曲线"
+msgid "Uplift curves for the S-learner and class transformation (both AUCs round to 0.13), with random and perfect rankings"
+msgstr "S-learner 和标签变换法的增量曲线，以及随机排序和理想排序的参考线。两个模型的 AUC 保留两位小数后均为 0.13。"
 
 #: quick_start.rst
-msgid "Uplift curves for two models, a perfect ranking and a random ranking"
-msgstr "两个模型的增量曲线，以及理想排序和随机排序对应的增量曲线"
-
-#: quick_start.rst
-msgid "Uplift by percentile visualization"
-msgstr "按预测分数的百分位数分组后，各组的增量对比"
+msgid "Uplift and response rates by S-learner score decile, with a weighted average uplift of 0.0571"
+msgstr "按 S-learner 的预测分数从高到低分成十组，展示各组的增量和响应率。加权平均增量为 0.0571。"
 
 #: quick_start.rst:118
 msgid "See the API for :doc:`sklift.models <api/models/index>`, :doc:`sklift.metrics <api/metrics/index>` and :doc:`sklift.viz <api/viz/index>`."

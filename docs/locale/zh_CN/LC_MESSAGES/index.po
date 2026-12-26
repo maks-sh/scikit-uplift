@@ -41,9 +41,13 @@ msgstr ":doc:`训练第一个增量模型 <quick_start>` · :doc:`了解增量�
 msgid "Why sklift"
 msgstr "为什么用 sklift"
 
-#: index.rst:30
-msgid ":doc:`Choose an uplift model <user_guide/models/classification>`. One approach trains a single model with a feature that records who received the message. Another trains two models, one for customers who received it and one for those who did not. Both work with scikit-learn estimators."
-msgstr ":doc:`选择增量模型 <user_guide/models/classification>`。可以只训练一个模型，把顾客是否收到消息作为一个特征。也可以把收到消息和没收到消息的顾客分成两组，分别训练模型。两种方法都能使用 scikit-learn 的估计器。"
+#: index.rst
+msgid ":doc:`A practical User Guide <user_guide/index>` — learn uplift modeling through clear explanations, diagrams, and worked examples."
+msgstr ":doc:`实用用户指南 <user_guide/index>` 通过清晰的讲解、图示和分步示例，帮助你学习增量建模。"
+
+#: index.rst:32
+msgid ":doc:`Choose an uplift model <user_guide/models/index>`. One approach trains a single model with a feature that records who received the message. Another trains two models, one for customers who received it and one for those who did not. Both work with scikit-learn estimators."
+msgstr ":doc:`选择增量模型 <user_guide/models/index>`。可以只训练一个模型，把顾客是否收到消息作为一个特征。也可以把收到消息和没收到消息的顾客分成两组，分别训练模型。两种方法都能使用 scikit-learn 的估计器。"
 
 #: index.rst:34
 msgid ":doc:`Evaluate an uplift model with uplift@k and Qini curves <tutorials/uplift-metrics>`. If you can contact only 10% of your customers, use uplift@10% to estimate the effect among the customers your model ranks highest. A Qini curve shows how the ranking performs as you contact a larger share."
@@ -81,13 +85,17 @@ msgstr ":doc:`RLearner <user_guide/models/r_learner>` 从结果模型和干预�
 msgid ":doc:`DRLearner <user_guide/models/dr_learner>` combines outcome predictions with treatment probabilities."
 msgstr ":doc:`DRLearner <user_guide/models/dr_learner>` 结合预测的结果和干预分配概率来估计干预效应。"
 
-#: index.rst:54
-msgid "You can also use :ref:`class transformation <ClassTransformation>` or :ref:`transformed outcomes <ClassTransformationReg>`."
-msgstr "也可以使用 :ref:`标签变换法 <ClassTransformation>` 或 :ref:`结果变换法 <ClassTransformationReg>`。"
+#: index.rst:53
+msgid ":ref:`Class transformation <ClassTransformation>` flips binary labels for controls and trains a classifier under 50/50 random assignment."
+msgstr ":ref:`标签变换法 <ClassTransformation>` 在等概率随机分组的实验中，先将对照组的二元标签翻转，再训练分类器。"
+
+#: index.rst:55
+msgid ":ref:`Transformed outcome <ClassTransformationReg>` fits a regressor to outcomes scaled by inverse assignment probabilities and negated for controls."
+msgstr ":ref:`结果变换法 <ClassTransformationReg>` 将每个观测结果除以分到所在组的概率，对照组再取相反数，然后训练回归模型。"
 
 #: index.rst:57
-msgid "Upgrading to 0.8? See how to :ref:`migrate from SoloModel to SLearner <solo-model-migration>` or :ref:`from TwoModels to TLearner <two-models-migration>`."
-msgstr "升级到 0.8 时，请参阅 :ref:`从 SoloModel 迁移到 SLearner <solo-model-migration>` 或 :ref:`从 TwoModels 迁移到 TLearner <two-models-migration>`。"
+msgid "Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner <migrate-to-slearner>` or :ref:`from TwoModels to TLearner <migrate-to-tlearner>`."
+msgstr "升级到 0.8 或更高版本时，请参阅 :ref:`从 SoloModel 迁移到 SLearner <migrate-to-slearner>` 或 :ref:`从 TwoModels 迁移到 TLearner <migrate-to-tlearner>`。"
 
 #: index.rst:61
 msgid "**Ranking metrics**"
@@ -109,9 +117,25 @@ msgstr ":ref:`Qini 曲线下面积 <qini-auc>`"
 msgid ":ref:`Weighted average uplift <weighted-average-uplift>`"
 msgstr ":ref:`加权平均增量 <weighted-average-uplift>`"
 
-#: index.rst:59
-msgid "Uplift modeling can also help you choose who receives a retention offer or an app promotion. The User Guide explains :doc:`how to collect training data from treatment and control groups <user_guide/introduction/data_collection>`."
-msgstr "在挽留顾客或推广应用时，也可以用增量模型来选择向哪些人发放优惠或推送消息。用户指南介绍了 :doc:`如何从干预组和对照组收集训练数据 <user_guide/introduction/data_collection>`。"
+#: index.rst:70
+msgid "**Treatment policies**"
+msgstr "**干预策略**"
+
+#: index.rst:72
+msgid ":doc:`Choose a treatment <user_guide/policies/index>` for each customer, including the option of no treatment."
+msgstr ":doc:`为每位顾客选择干预方式 <user_guide/policies/index>`，也可以不干预。"
+
+#: index.rst:73
+msgid ":ref:`Share a budget <multi-treatment-budget>` across customers when treatments have different costs."
+msgstr "当不同干预的成本不同时，在顾客之间 :ref:`分配预算 <multi-treatment-budget>`。"
+
+#: index.rst:74
+msgid ":ref:`Estimate policy value <treatment-policy>` on a randomized test sample using inverse propensity scoring (IPS) or doubly robust estimation (DR)."
+msgstr "在随机试验的测试集上，用逆倾向评分法（IPS）或双重稳健估计法（DR） :ref:`估计策略价值 <treatment-policy>`。"
+
+#: index.rst:77
+msgid "The User Guide explains :doc:`how to collect training data from treatment and control groups <user_guide/introduction/data_collection>`."
+msgstr "用户指南介绍了 :doc:`如何从干预组和对照组收集训练数据 <user_guide/introduction/data_collection>`。"
 
 #: index.rst:63
 msgid "Read the three-part introduction on Habr in Russian (`Part 1 <https://habr.com/ru/company/ru_mts/blog/485980/>`__, `Part 2 <https://habr.com/ru/company/ru_mts/blog/485976/>`__ and `Part 3 <https://habr.com/ru/company/ru_mts/blog/538934/>`__)."

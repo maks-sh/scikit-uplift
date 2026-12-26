@@ -9,14 +9,190 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/models/index.rst:12
+#: user_guide/models/index.rst
 msgid "Contents"
 msgstr "目录"
 
-#: user_guide/models/index.rst:3
-msgid "Explore single-model and two-model approaches, class transformation and transformed outcomes in scikit-uplift. Follow the links to Python examples."
-msgstr "了解 scikit-uplift 中的单模型法、双模型法、标签变换法和结果变换法，并查看相应的 Python 示例。"
+#: user_guide/models/index.rst
+msgid "Compare S-learner, T-learner, X-learner, R-learner and DR-learner for uplift modeling in Python. Learn how each method estimates treatment effects."
+msgstr "比较 Python 增量建模中的 S-learner、T-learner、X-learner、R-learner 和 DR-learner，了解每种方法如何估计干预效应。"
 
-#: user_guide/models/index.rst:10
-msgid "Models"
-msgstr "模型"
+#: user_guide/models/index.rst
+msgid "Uplift modeling approaches"
+msgstr "增量建模方法"
+
+#: user_guide/models/index.rst
+msgid "**Data processing**"
+msgstr "**数据处理**"
+
+#: user_guide/models/index.rst
+msgid "A shop randomly assigns customers to receive a coupon or no coupon. To estimate how the coupon affects purchases, keep one row per customer and align these three inputs to ``fit``."
+msgstr "一家商店随机给部分顾客发放优惠券，其余顾客不发券。要估计发券对购买行为的影响，每位顾客占一行，传给 ``fit`` 的三项输入要逐行对应。"
+
+#: user_guide/models/index.rst
+msgid "``X`` contains features measured **before assignment**, such as visits last month."
+msgstr "``X`` 包含 **分组前** 测得的特征，例如上个月的到店次数。"
+
+#: user_guide/models/index.rst
+msgid "``treatment`` records assignment, with 1 for a coupon and 0 for control. Pass it separately from ``X``, even if a customer never redeems the coupon."
+msgstr "``treatment`` 记录分组，1 表示发券，0 表示对照组。即使顾客没有用券，分组也不变。请将它和 ``X`` 分开传入。"
+
+#: user_guide/models/index.rst
+msgid "``y`` records the outcome over the same period in both groups, here 1 for a purchase within a week and 0 otherwise."
+msgstr "``y`` 记录两组在相同观察期内的结果。本例中，一周内购买记为 1，未购买记为 0。"
+
+#: user_guide/models/index.rst
+msgid "For a customer with two previous visits, ``predict`` estimates the purchase probability with a coupon minus the probability without one. These eight rows illustrate the input format. Use a larger experiment and a held-out sample to :doc:`evaluate the model <../metrics/index>`."
+msgstr "对于上个月到店两次的顾客，``predict`` 估计发券与不发券时购买概率之差。这八行数据仅用于说明输入格式。请使用更大规模的实验数据，并在留出样本上 :doc:`评估模型 <../metrics/index>`。"
+
+#: user_guide/models/index.rst
+msgid "How do the five meta-learners estimate uplift?"
+msgstr "五种元学习器如何估计增量？"
+
+#: user_guide/models/index.rst
+msgid "All five learners compare one or more treatments with a shared control. Set ``control`` if its label differs from 0. Each column of ``predict(X)`` corresponds to one active treatment in ``treatment_labels_`` order. With one treatment, ``[:, 0]`` selects the single uplift column."
+msgstr "五种元学习器都能将一种或多种干预与同一个对照组比较。如果对照组标签不是 0，请设置 ``control``。``predict(X)`` 按 ``treatment_labels_`` 的顺序为每种干预返回一列增量。只有一种干预时，用 ``[:, 0]`` 取出这一列。"
+
+#: user_guide/models/index.rst
+msgid "Learner"
+msgstr "元学习器"
+
+#: user_guide/models/index.rst
+msgid "What it fits"
+msgstr "训练内容"
+
+#: user_guide/models/index.rst
+msgid "How it estimates uplift"
+msgstr "增量估计方法"
+
+#: user_guide/models/index.rst
+msgid "One outcome model with a flag for each active treatment."
+msgstr "用一个模型预测结果，每种干预对应一个标记。"
+
+#: user_guide/models/index.rst
+msgid "Change the flags for the same customer and subtract the control prediction."
+msgstr "对同一位顾客切换干预标记，用干预时的预测值减去对照组预测值。"
+
+#: user_guide/models/index.rst
+msgid "One outcome model per group, independent by default."
+msgstr "每组训练一个结果模型，默认相互独立。"
+
+#: user_guide/models/index.rst
+msgid "Subtract the control model’s prediction from each treatment model’s prediction."
+msgstr "用各干预组模型的预测值减去对照组模型的预测值。"
+
+#: user_guide/models/index.rst
+msgid "Outcome models fill in missing outcomes. Two regressors learn effects for each treatment–control pair."
+msgstr "用结果模型补全未观测到的结果，再为每个干预组与对照组的组合训练两个效应回归模型。"
+
+#: user_guide/models/index.rst
+msgid "Combine the two effect predictions using assignment probabilities within the pair."
+msgstr "根据这两个组内的分配概率，对两个效应预测值加权求和。"
+
+#: user_guide/models/index.rst
+msgid "Within each pair, a weighted regressor relates outcome residuals to assignment residuals using out-of-fold predictions."
+msgstr "对每个干预组和对照组的组合，用折外预测计算结果残差和分组残差，再用加权回归估计两者的关系。"
+
+#: user_guide/models/index.rst
+msgid "The regressor predicts the effect for that pair directly."
+msgstr "回归模型直接预测该干预相对于对照组的效应。"
+
+#: user_guide/models/index.rst
+msgid "One regressor per treatment learns from out-of-fold outcome differences corrected for prediction errors using assignment probabilities."
+msgstr "为每种干预训练一个回归模型。目标是折外预测的结果之差，并根据分配概率对预测误差进行校正。"
+
+#: user_guide/models/index.rst
+msgid "Each regressor predicts the effect of its treatment relative to control."
+msgstr "每个回归模型直接预测相应干预相对于对照组的效应。"
+
+#: user_guide/models/index.rst
+msgid "S- and T-learners support binary outcomes and regression. The dependent variants of the :doc:`T-learner <two_models>` require a single active treatment. In scikit-uplift, X-, R- and DR-learners require binary outcomes (0/1) and known or estimated assignment probabilities."
+msgstr "S-learner 和 T-learner 支持二元结果和回归。:doc:`T-learner <two_models>` 的依赖式变体只支持一种干预。在 scikit-uplift 中，X、R 和 DR 三种元学习器要求结果为二元值（0 或 1），并需要已知或估计的分配概率。"
+
+#: user_guide/models/index.rst
+msgid "**Data preprocessing**"
+msgstr "**数据预处理**"
+
+#: user_guide/models/index.rst
+msgid ":doc:`Class transformation <revert_label>` flips the binary outcome for controls and fits one classifier. Converting its predicted probability to uplift assumes a randomized 50/50 assignment to one treatment or control."
+msgstr ":doc:`标签变换法 <revert_label>` 将对照组的二元结果翻转，再训练一个分类器。要将预测概率换算为增量，需以相等的概率把顾客随机分到一个干预组或对照组。"
+
+#: user_guide/models/index.rst
+msgid "References"
+msgstr "参考文献"
+
+#: user_guide/models/index.rst
+msgid "1️⃣ Devriendt, Floris, Tias Guns and Wouter Verbeke. “Learning to rank for uplift modeling.” ArXiv abs/2002.05897 (2020): n. pag."
+msgstr "1️⃣ Devriendt, Floris, Tias Guns and Wouter Verbeke. “Learning to rank for uplift modeling.” ArXiv abs/2002.05897 (2020): n. pag."
+
+#: user_guide/models/index.rst
+msgid ":doc:`SLearner <solo_model>`"
+msgstr ":doc:`SLearner <solo_model>`"
+
+#: user_guide/models/index.rst
+msgid ":doc:`TLearner <two_models>`"
+msgstr ":doc:`TLearner <two_models>`"
+
+#: user_guide/models/index.rst
+msgid ":doc:`XLearner <x_learner>`"
+msgstr ":doc:`XLearner <x_learner>`"
+
+#: user_guide/models/index.rst
+msgid ":doc:`RLearner <r_learner>`"
+msgstr ":doc:`RLearner <r_learner>`"
+
+#: user_guide/models/index.rst
+msgid ":doc:`DRLearner <dr_learner>`"
+msgstr ":doc:`DRLearner <dr_learner>`"
+
+#: user_guide/models/index.rst
+msgid "Model inputs"
+msgstr "模型输入"
+
+#: user_guide/models/index.rst
+msgid "Uplift models estimate how the expected outcome changes under a treatment compared with control. For a purchase, the difference is in probabilities. For spending, it is in units of money."
+msgstr "增量模型估计与对照组相比，干预会使预期结果发生多大变化。对于是否购买，增量是概率之差。对于消费金额，增量以货币为单位。"
+
+#: user_guide/models/index.rst
+msgid "For one treatment and a control, two more methods turn uplift estimation into a classification or regression problem by transforming the outcome."
+msgstr "只有一个干预组和一个对照组时，还可以用以下两种方法变换结果，将增量估计转化为分类或回归问题。"
+
+#: user_guide/models/index.rst
+msgid "An :doc:`S-learner <solo_model>` changes the features by adding treatment indicators. The following two methods change the target instead."
+msgstr ":doc:`S-learner <solo_model>` 在特征中加入干预标记。下面两种方法则改变训练目标。"
+
+#: user_guide/models/index.rst
+msgid "The :doc:`transformed outcome method <transformed_outcome>` uses assignment probabilities to construct a regression target. It also works with unequal allocation probabilities."
+msgstr ":doc:`结果变换法 <transformed_outcome>` 根据分配概率构造回归目标，适用于干预组和对照组分配概率不等的情况。"
+
+#: user_guide/models/index.rst
+msgid "Indirect methods combine predictions from separate models. A :doc:`T-learner <two_models>`, for example, predicts outcomes in each group and takes the difference. Direct methods change the learning objective. An uplift tree can split a node to separate groups with different treatment effects."
+msgstr "间接估计法结合多个模型的预测结果。例如，:doc:`T-learner <two_models>` 分别预测各组结果，再计算差值。直接估计法会改变学习目标。例如，增量树可以通过划分节点来区分干预效应不同的人群。"
+
+#: user_guide/models/index.rst
+msgid "S-learner vs T-learner"
+msgstr "S-learner 与 T-learner 的区别"
+
+#: user_guide/models/index.rst
+msgid "In the coupon experiment, the :doc:`S-learner <solo_model>` trains one model on both groups. For the same customer, it predicts the chance of buying first with the coupon flag set to 1 and then with the flag set to 0."
+msgstr "在优惠券实验中，:doc:`S-learner <solo_model>` 用两组数据训练一个模型。它对同一位顾客的购买概率预测两次，一次把发券标记设为 1，另一次设为 0。"
+
+#: user_guide/models/index.rst
+msgid "The :doc:`T-learner <two_models>` trains a separate model for each group. It uses one model to predict the customer's chance of buying with a coupon and the other to predict it without a coupon."
+msgstr ":doc:`T-learner <two_models>` 为每组分别训练一个模型。一个模型预测这位顾客在发券时的购买概率，另一个预测不发券时的购买概率。"
+
+#: user_guide/models/index.rst
+msgid "Both learners subtract the second probability from the first. For example, if the predictions are 20% with a coupon and 15% without one, the estimated uplift is 5 percentage points."
+msgstr "两种方法都用第一个概率减去第二个概率。例如，如果发券时的预测购买概率为 20%，不发券时为 15%，那么估计的增量就是 5 个百分点。"
+
+#: user_guide/models/index.rst
+msgid "An S-learner can share information across groups, which helps when one group is small. A T-learner can learn different patterns in each group, but it needs enough data in both groups to fit two models."
+msgstr "S-learner 可以在两组之间共享信息，这在其中一组样本较少时很有帮助。T-learner 可以分别学习两组的不同规律，但每组都需要足够的数据来训练各自的模型。"
+
+#: user_guide/models/index.rst
+msgid "Other uplift modeling approaches"
+msgstr "其他增量建模方法"
+
+#: user_guide/models/index.rst:159
+msgid "You can now choose a learner for your experiment and interpret its predictions. Try :doc:`fitting a model in a scikit-learn pipeline </tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics <../metrics/index>` to check how well it ranks customers."
+msgstr "现在你可以根据实验设计选择合适的学习器，并解读预测结果。试着 :doc:`用 scikit-learn 流水线训练模型 </tutorials/scikit-learn-uplift-pipeline>`，再用 :doc:`增量评估指标 <../metrics/index>` 检验模型对顾客的排序效果。"

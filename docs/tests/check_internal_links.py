@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 from check_archived_releases import ORIGIN, archive_targets
-from check_release_canonicals import is_backport_tag, release_tags
+from check_release_canonicals import is_backport_tag, latest_page_moves, release_tags
 
 
 HOSTS = {"www.uplift-modeling.com", "uplift-modeling.com", "scikit-uplift.readthedocs.io",
@@ -117,8 +117,10 @@ def check_site(sites, tags, archived, published, *, backport=False):
     pages = {(lang, path.relative_to(root).as_posix()): Page(path)
              for lang, root in sites.items() for path in root.rglob("*.html")
              if ".doctrees" not in path.relative_to(root).parts}
+    moves = latest_page_moves()
     errors = [f"{lang}/{name}: published page removed"
-              for lang, name in sorted(published - pages.keys())]
+              for lang, name in sorted(published - pages.keys())
+              if (lang, moves.get((lang, name))) not in pages]
     for lang in sites:
         if (lang, "index.html") not in pages:
             errors.append(f"{lang}: missing site index")

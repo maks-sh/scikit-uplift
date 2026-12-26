@@ -22,6 +22,21 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    unconstrained `scikit-uplift` requirement with `%pip install --upgrade scikit-uplift`.
    Record what was reviewed and resolve findings before merge.
 
+### Configure the model guide redirects
+
+Before releasing 0.8.0, configure two [Exact redirects](https://docs.readthedocs.com/platform/stable/user-defined-redirects.html#exact-redirects)
+in the English Read the Docs project, using HTTP 301 for both.
+
+| From | To |
+| --- | --- |
+| `/en/latest/user_guide/models/classification.html` | `/en/latest/user_guide/models/index.html` |
+| `/en/stable/user_guide/models/classification.html` | `/en/stable/user_guide/models/index.html` |
+
+Leave numbered releases unchanged. Adding the entries to the [redirect list](../../docs/tests/published_redirects.txt)
+does not configure Read the Docs. The [published site check](#check-the-published-site) starts
+requiring these two redirects when the commit on `docs-release` no longer contains
+`docs/user_guide/models/classification.rst`.
+
 ### Check Simplified Chinese hosting
 
 If this release introduces Chinese documentation, confirm that the English Read the Docs
@@ -112,7 +127,7 @@ The checker reads the release tag at `origin/docs-release`, including after a ba
 It first checks the commit in the metrics tutorial's Colab link and compares the public
 notebook download to the file at that commit. It then samples the guide, API, translated
 tutorials, archive canonicals and nested 404 navigation. It expects Chinese pages when
-the deployed commit includes the Chinese tutorial registry. Each entry in the
+the deployed commit includes the Chinese tutorial registry. Each active entry in the
 [redirect list](../../docs/tests/published_redirects.txt) must send one HTTP 301 to the
 exact destination, including any fragment, followed by HTTP 200.
 

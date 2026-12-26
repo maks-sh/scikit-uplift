@@ -144,7 +144,7 @@ Check titles, descriptions, figures and same-language canonical URLs in the HTML
 `check_internal_links.py` compares page paths with `origin/docs-release` by default.
 In a fork, fetch the upstream release branch and tags and pass
 `--published upstream/docs-release`. The check protects source-backed page paths
-from the common ancestor with the published branch. Keep the old page when moving content.
+from the common ancestor with the published branch. Keep the old page or [declare a direct redirect](tests/published_redirects.txt) and configure it on Read the Docs.
 
 For tags older than or equal to the deployed release,
 the check lists links to `latest` and `stable` for [manual verification](../.github/guides/release.md#tag-the-verified-master-commit).

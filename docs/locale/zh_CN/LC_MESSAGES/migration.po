@@ -1,0 +1,118 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: migration.rst
+msgid "With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment. Store the assignments in a pandas Series with the same index as the outcomes and use ``(treatment != model.control_).astype(int)`` for these metrics. Keep the original labels for ``fit`` and :doc:`make_policy_scorer </api/metrics/make_policy_scorer>`."
+msgstr "只有一种干预时，二元增量指标要求对照组编码为 0、干预组编码为 1。用与结果变量索引相同的 pandas Series 保存分组标签，计算这些指标时使用 ``(treatment != model.control_).astype(int)``。调用 ``fit`` 和 :doc:`make_policy_scorer </api/metrics/make_policy_scorer>` 时仍使用原始标签。"
+
+#: migration.rst
+msgid "For weighted fits, the final predictor must declare ``sample_weight`` in ``fit``. Accepting only ``**kwargs`` is insufficient. With metadata routing off, weights pass through ``Pipeline`` and ``TransformedTargetRegressor``, including its default ``LinearRegression``. With routing on, supply a predictor that requests weights inside either wrapper. Routing weights through ``TransformedTargetRegressor`` requires scikit-learn 1.6 or later. A predictor can consume weights itself and route fit events to callbacks, as ``LogisticRegression`` does in scikit-learn 1.10. In this mode the learner rejects other routers, including ``RANSACRegressor``, even if an inner model requests weights for ``fit``. A router can send weights to ``score`` alone."
+msgstr "加权拟合时，最终预测器的 ``fit`` 必须显式声明 ``sample_weight`` 参数。仅接受 ``**kwargs`` 并不足够。关闭元数据路由时，权重可通过 ``Pipeline`` 和 ``TransformedTargetRegressor`` 传给预测器，包括后者默认使用的 ``LinearRegression``。启用路由时，请在这两种封装中使用主动请求权重的预测器。通过 ``TransformedTargetRegressor`` 路由权重需要 scikit-learn 1.6 或更高版本。预测器可以自行使用权重，同时将拟合事件转发给回调函数，例如 scikit-learn 1.10 中的 ``LogisticRegression``。在此模式下，即使内部模型为 ``fit`` 请求了权重，学习器也会拒绝其他路由器（如 ``RANSACRegressor``），因为路由器可能只将权重传给 ``score``。"
+
+#: migration.rst
+msgid "With metadata routing enabled, call ``model.set_fit_request(treatment=True, sample_weight=True)`` before passing the learner to cross-validation or parameter search. This lets the outer router pass both the assignments and the weights to the learner."
+msgstr "启用元数据路由时，将学习器传给交叉验证或参数搜索之前，请调用 ``model.set_fit_request(treatment=True, sample_weight=True)``。这样，外层路由器就能将干预分配和样本权重一并传给学习器。"
+
+#: migration.rst
+msgid "With ``dummy``, a DataFrame keeps its named and categorical columns. A single flag is named ``treatment``. For several treatments the flags are ``treatment_0``, ``treatment_1``, and so on, in ``treatment_labels_`` order. Interactions require numeric features. For each flag, the model inserts a block of products such as ``age_treatment_interaction`` or ``age_treatment_0_interaction`` between the original features and the flags. Reserve these names for the model."
+msgstr "使用 ``dummy`` 时，DataFrame 保留列名和分类列。单个标记称为 ``treatment``。有多种干预时，按 ``treatment_labels_`` 的顺序将标记命名为 ``treatment_0``、``treatment_1`` 等。交互项要求特征为数值型。模型在原始特征和标记之间为每个标记依次插入一组乘积列，例如 ``age_treatment_interaction`` 或 ``age_treatment_0_interaction``。原始特征应避开这些列名。"
+
+#: migration.rst
+msgid "For weighted fits with metadata routing, put parameter search around the learner. A nested search may send weights only to a transformer, so the learner rejects it."
+msgstr "启用元数据路由并使用权重时，请在学习器外层搜索参数。内层搜索可能只把权重传给转换器，因此学习器会拒绝这种用法。"
+
+#: migration.rst
+msgid "Migrating from SoloModel"
+msgstr "从 SoloModel 迁移"
+
+#: migration.rst
+msgid "SoloModel will be removed in 1.0.0. Use SLearner for new models."
+msgstr "SoloModel 将在 1.0.0 版中移除。新模型请使用 SLearner。"
+
+#: migration.rst
+msgid "For control 0 and treatment 1, replace ``SoloModel(estimator)`` with :doc:`SLearner </api/models/SLearner>` using the same estimator. Both default to ``method=\"dummy\"``. If you used interactions, pass ``method=\"treatment_interaction\"`` by name. Move any row weights out of ``estimator_fit_params`` and into ``sample_weight``. Keep the same row index and order across pandas inputs."
+msgstr "当对照组为 0、干预组为 1 时，用 :doc:`SLearner </api/models/SLearner>` 替换 ``SoloModel(estimator)``，并沿用原来的估计器。两者都默认使用 ``method=\"dummy\"``。如果原来使用了交互项，请按名称传入 ``method=\"treatment_interaction\"``。将各行的权重从 ``estimator_fit_params`` 中取出，改用 ``sample_weight`` 传入。所有 pandas 输入的行索引和顺序必须一致。"
+
+#: migration.rst
+msgid "If your binary labels differ from 0 and 1, as in ``{-1, 1}`` or ``{1, 2}``, map ``old_model.estimator.classes_[1]`` to 1 and the other label to 0 to preserve the sign of uplift. Use the same mapping for the keys of any ``class_weight`` dictionary. Here the second class was ``\"yes\"``."
+msgstr "如果二分类标签不是 0 和 1，例如 ``{-1, 1}`` 或 ``{1, 2}``，请将 ``old_model.estimator.classes_[1]`` 映射为 1，另一类映射为 0，以保持增量的正负方向。如果使用了 ``class_weight`` 字典，请按相同的规则转换字典的键。本例中的第二个类别是 ``\"yes\"``。"
+
+#: migration.rst
+msgid "The single uplift column has shape ``(n_samples, 1)``. Selecting ``[:, 0]`` gives the old one-dimensional result, ``treated - control``. The two outcome columns replace ``ctrl_preds_`` and ``trmnt_preds_``. Inspect the fitted clone in ``model.estimator_``. The estimator passed to the constructor stays unchanged."
+msgstr "增量预测只有一列，形状为 ``(n_samples, 1)``。取 ``[:, 0]`` 即可得到与原来相同的一维结果 ``treated - control``。两列结果预测分别对应原来的 ``ctrl_preds_`` 和 ``trmnt_preds_``。可通过 ``model.estimator_`` 查看拟合后的克隆对象，传入构造函数的估计器保持不变。"
+
+#: migration.rst
+msgid "For a continuous outcome such as spending, fit ``SLearner(Ridge())`` on the original amounts. The binary Qini and AUUC metrics, :func:`.qini_auc_score` and :func:`.uplift_auc_score`, require outcomes coded 0 and 1."
+msgstr "对于消费金额等连续结果，使用原始金额拟合 ``SLearner(Ridge())``。二元结果的 Qini 和 AUUC 指标 :func:`.qini_auc_score` 和 :func:`.uplift_auc_score` 要求结果编码为 0 和 1。"
+
+#: migration.rst
+msgid "For CatBoost with ``dummy``, convert an object array to a DataFrame with the same column names and order at training and prediction time. Pass fixed options to ``fit``, for example ``estimator_fit_params={\"cat_features\": [\"region\"]}``. For interactions, encode categorical features as numbers first."
+msgstr "使用 CatBoost 和 ``dummy`` 时，请将对象数组转换为 DataFrame，训练和预测时保持列名和列顺序一致。将固定选项传给 ``fit``，例如 ``estimator_fit_params={\"cat_features\": [\"region\"]}``。使用交互项时，请先将分类特征编码为数值。"
+
+#: migration.rst
+msgid "Pass a dense NumPy array or a pandas DataFrame as ``X``. With ``method=\"dummy\"``, you can pass a DataFrame with categorical columns and put a sparse encoder inside the base estimator's pipeline, as in the :ref:`TLearner migration example <migrate-to-tlearner>`. With ``method=\"treatment_interaction\"``, encode categories before passing ``X`` to ``SLearner``. It needs dense, finite numeric features to compute interactions before it calls the base estimator."
+msgstr "``X`` 应为稠密 NumPy 数组或 pandas DataFrame。使用 ``method=\"dummy\"`` 时，可以传入含有分类特征的 DataFrame，并将输出稀疏矩阵的编码器放在基估计器的流水线中，参见 :ref:`TLearner 迁移示例 <migrate-to-tlearner>`。使用 ``method=\"treatment_interaction\"`` 时，请先对分类特征进行编码，再将 ``X`` 传给 ``SLearner``。它在调用基估计器之前就要计算交互项，因此输入必须是稠密的数值型特征，且所有值都必须有限。"
+
+#: migration.rst
+msgid "With metadata routing enabled, passing weights through a ``Pipeline`` inside the learner requires scikit-learn 1.4 or later."
+msgstr "启用元数据路由时，通过学习器内部的 ``Pipeline`` 路由权重需要 scikit-learn 1.4 或更高版本。"
+
+#: migration.rst
+msgid "Use classifiers for all groups or regressors for all groups. With a shared estimator, tune parameters such as ``estimator__max_depth``. With a dictionary, search over complete dictionaries via ``estimator``. Scikit-learn does not expose individual keys as parameters."
+msgstr "所有组应统一使用分类器或统一使用回归器。共用估计器模板时，可以调整 ``estimator__max_depth`` 等参数。使用字典时，应通过 ``estimator`` 搜索一组完整的候选字典。scikit-learn 不会将各个键暴露为单独的参数。"
+
+#: migration.rst
+msgid "For regression, the extra feature is the first model's numeric prediction. For both tasks it is the last column, named ``ddr_control`` or ``ddr_treatment`` in a DataFrame. Rename any existing column with that name. If the second model uses a column selector, include the extra feature. For CatBoost, keep the original categorical columns in ``cat_features`` for both groups."
+msgstr "回归时，额外特征是第一个模型预测的数值。无论分类还是回归，该特征都追加在最后一列，在 DataFrame 中名为 ``ddr_control`` 或 ``ddr_treatment``。如果已有同名列，请先重命名。若第二个模型按列选择特征，请包含这个额外特征。使用 CatBoost 时，两组的 ``cat_features`` 都应保留原有的类别特征列。"
+
+#: migration.rst
+msgid "Migrating from TwoModels"
+msgstr "从 TwoModels 迁移"
+
+#: migration.rst
+msgid "TwoModels will be removed in 1.0.0. Use TLearner for new models."
+msgstr "TwoModels 将在 1.0.0 版本中移除。新模型请使用 TLearner。"
+
+#: migration.rst
+msgid "Replace ``TwoModels(treated, ctrl, method=method)`` with ``TLearner({0: ctrl, 1: treated}, method=method)``. Both default to ``\"vanilla\"``. Keep ``\"ddr_control\"`` or ``\"ddr_treatment\"`` for one treatment and one control group. With multiple active treatments, DDR raises a ``ValueError``. Use ``method=\"vanilla\"``."
+msgstr "将 ``TwoModels(treated, ctrl, method=method)`` 替换为 ``TLearner({0: ctrl, 1: treated}, method=method)``。两者都默认使用 ``\"vanilla\"``。只有一个干预组和一个对照组时，可以保留 ``\"ddr_control\"`` 或 ``\"ddr_treatment\"``。有多个干预组时，DDR 会引发 ``ValueError``，请使用 ``method=\"vanilla\"``。"
+
+#: migration.rst
+msgid "For classification, both groups need outcomes 0 and 1 with positive weight. Check that ``classes_[1]`` denotes the same outcome in both fitted classifiers. Map that class to 1 and the other to 0. Apply the same mapping to any ``class_weight`` keys. For regression, keep the original numeric outcomes."
+msgstr "分类时，每组都必须有权重为正的类别 0 和类别 1 样本。请确认两个已拟合的分类器的 ``classes_[1]`` 对应同一类别。将该类别映射为 1，另一类别映射为 0。若使用了 ``class_weight`` 字典，也要相应修改键。回归时，保留原始数值结果。"
+
+#: migration.rst
+msgid "Move fixed options from ``estimator_ctrl_fit_params`` and ``estimator_trmnt_fit_params`` to ``fit_params_by_arm={0: ctrl_options, 1: treated_options}``. Remove row weights from both dictionaries and pass one full ``sample_weight`` vector in training row order. Align pandas indices before fitting. With custom labels, set ``control`` explicitly and use the group labels as keys in ``estimator``, ``fit_params_by_arm`` and ``estimators_``."
+msgstr "将 ``estimator_ctrl_fit_params`` 和 ``estimator_trmnt_fit_params`` 中的固定参数移至 ``fit_params_by_arm={0: ctrl_options, 1: treated_options}``。从两个字典中移除样本权重，按训练数据的行顺序传入完整的 ``sample_weight`` 向量。拟合前请对齐 pandas 索引。使用自定义组标签时，请显式设置 ``control``，并在 ``estimator``、``fit_params_by_arm`` 和 ``estimators_`` 中使用实际组标签作为键。"
+
+#: migration.rst
+msgid "Selecting ``[:, 0]`` gives the old one-dimensional uplift, ``offer - control``. The two outcome columns replace ``ctrl_preds_`` and ``trmnt_preds_``, in that order. ``TLearner`` fits clones. In this example, ``model.estimators_[0]`` and ``model.estimators_[1]`` hold the fitted control and treatment models."
+msgstr "选择 ``[:, 0]`` 即可得到原来的一维增量 ``offer - control``。两列结果依次对应原来的 ``ctrl_preds_`` 和 ``trmnt_preds_``。``TLearner`` 拟合的是克隆的估计器。在本例中，``model.estimators_[0]`` 和 ``model.estimators_[1]`` 分别是拟合后的对照组和干预组模型。"
+
+#: migration.rst
+msgid "``TLearner`` requires a dense NumPy array or a pandas DataFrame as ``X``. If ``OneHotEncoder`` passed a sparse matrix to ``TwoModels``, move it inside the base estimator's pipeline. Each group fits its own encoder and the encoded features stay sparse. For example, if all features are categorical, use the following pipeline."
+msgstr "``TLearner`` 要求 ``X`` 为稠密 NumPy 数组或 pandas DataFrame。如果以前用 ``OneHotEncoder`` 向 ``TwoModels`` 传入稀疏矩阵，请把编码器移到基估计器的流水线中。每组分别拟合编码器，编码后的特征仍为稀疏矩阵。如果所有特征都是类别特征，可使用以下流水线。"
+
+#: migration.rst
+msgid "S- and T-learner migration"
+msgstr "S-learner 和 T-learner 迁移指南"
+
+#: migration.rst
+msgid "Migrate from SoloModel and TwoModels to SLearner and TLearner in scikit-uplift 0.8. Keep treatment labels, weights and uplift predictions consistent."
+msgstr "从 scikit-uplift 0.8 开始，将 SoloModel 和 TwoModels 迁移到 SLearner 和 TLearner，并正确处理分组标签、权重和增量预测。"
+
+#: migration.rst
+msgid "For one treatment and a control group, use ``model.predict(X)[:, 0]`` to get the one-dimensional scores expected by binary uplift metrics. With several treatments, each column corresponds to one label in ``model.treatment_labels_``."
+msgstr "当只有一种干预和一个对照组时，用 ``model.predict(X)[:, 0]`` 取出二元增量指标所需的一维分数。有多种干预时，每列对应 ``model.treatment_labels_`` 中的一个标签。"
+
+#: migration.rst
+msgid "Weights and cross-validation"
+msgstr "权重与交叉验证"

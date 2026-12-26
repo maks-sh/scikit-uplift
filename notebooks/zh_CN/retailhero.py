@@ -15,8 +15,14 @@ import nbformat as nb
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / 'RetailHero_EN.ipynb'
 TARGET = HERE.parent / 'RetailHero_ZH.ipynb'
-SOURCE_SHA256 = 'f3d94b1afd7edf4bec0f5a7fe02d367921f635238018b8ae6e54712fb99f4fde'
-PLOTS = {11: 'SoloModel', 17: 'TwoModels', 19: 'TwoModels_ddr_control', 21: 'TwoModels_ddr_treatment'}
+SOURCE_SHA256 = 'ff684c0961419d536d3f4d5423ed183d4a72b14d3a33db8e28bd7d39e8f21906'
+# Keep published image filenames independent of the estimator labels.
+PLOTS = {
+    11: ('solomodel', 'SLearner'),
+    17: ('twomodels', 'TLearner'),
+    19: ('twomodels_ddr_control', 'TLearner_ddr_control'),
+    21: ('twomodels_ddr_treatment', 'TLearner_ddr_treatment'),
+}
 ALT = ('{model} 在验证集上的三幅直方图。从左到右依次是发短信时的预测购买概率、不发短信时的预测购买概率，'
        '以及每位顾客这两个概率之差。纵轴表示各区间内的顾客人数。')
 
@@ -29,10 +35,7 @@ COMMENTS = {
     ],
     11: [
         '安装说明：https://github.com/maks-sh/scikit-uplift\n# 使用文档：https://www.uplift-modeling.com/en/latest/',
-        '这里用 CatBoost 作为基础分类器，也可以换用符合 scikit-learn 接口规范的估计器。',
-        '为验证集中的每位顾客预测发短信时的购买概率。',
-        '对同一批顾客预测不发短信时的购买概率。',
-        '绘制两种购买概率及其差值的分布。',
+        '把 cat_features 传给 fit，便于 scikit-learn 克隆 CatBoost 分类器。',
     ],
 }
 PRINT_LABELS = ['数据集类型', '顾客表（clients）的形状', '训练表（train）的形状',
@@ -101,8 +104,8 @@ def clean_outputs(i, outputs):
                 continue
             out.metadata = {}
             if 'image/png' in out.data:
-                model = PLOTS[i]
-                out.metadata = {'filename': f'retailhero-{model.lower()}-zh.png', 'alt': ALT.format(model=model)}
+                slug, model = PLOTS[i]
+                out.metadata = {'filename': f'retailhero-{slug}-zh.png', 'alt': ALT.format(model=model)}
         yield out
 
 

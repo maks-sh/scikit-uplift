@@ -47,7 +47,7 @@
     }
 }
 
-.rst-content .wy-table-responsive table.uplift-dataset-comparison :is(th, td) {
+.rst-content .wy-table-responsive table:is(.uplift-dataset-comparison, .uplift-model-comparison) :is(th, td) {
     white-space: normal;
     vertical-align: top;
 }
@@ -87,18 +87,18 @@ html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
     line-height: 1.55;
 }
 
-/* Stack the three comparison cells so a full dataset fits on a phone. */
+/* Stack the three cells of each comparison row on a phone. */
 @media (max-width: 600px) {
     html[lang="zh-CN"] .rst-content table.docutils:not(.uplift-dataset-comparison) :is(th, td) {
         padding: .4rem;
     }
 
-    .rst-content table.uplift-dataset-comparison,
-    .rst-content table.uplift-dataset-comparison :is(tbody, tr, td) {
+    .rst-content table:is(.uplift-dataset-comparison, .uplift-model-comparison),
+    .rst-content table:is(.uplift-dataset-comparison, .uplift-model-comparison) :is(tbody, tr, td) {
         display: block;
     }
 
-    .rst-content table.uplift-dataset-comparison thead {
+    .rst-content table:is(.uplift-dataset-comparison, .uplift-model-comparison) thead {
         position: absolute;
         clip-path: inset(50%);
         width: 1px;
@@ -106,12 +106,12 @@ html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
         overflow: hidden;
     }
 
-    .rst-content .wy-table-responsive table.uplift-dataset-comparison td {
+    .rst-content .wy-table-responsive table:is(.uplift-dataset-comparison, .uplift-model-comparison) td {
         border: 0;
         padding: .4rem .75rem;
     }
 
-    .rst-content table.uplift-dataset-comparison tbody tr {
+    .rst-content table:is(.uplift-dataset-comparison, .uplift-model-comparison) tbody tr {
         border-bottom: 1px solid #e1e4e5;
         padding: .4rem 0;
     }

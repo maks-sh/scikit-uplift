@@ -30,7 +30,7 @@ Each of the three models below offers a different way to choose those 100 custom
   can use those customers as negative examples during training, even if some
   installations are missing from the records.
 - :guilabel:`The Response model` asks *“Who is likely to buy after a text?”*
-  It estimates each customer's **propensity to buy** after receiving the message.
+  It estimates each customer's **chance of buying** after receiving the message.
   Sending the text is the *treatment*, the action the store is testing.
   To train the model, the store
   uses data from customers who got a text in an earlier campaign.

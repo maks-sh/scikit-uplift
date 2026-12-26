@@ -15,7 +15,7 @@
   "scikit-learn-uplift-pipeline-ru": "Постройте uplift pipeline на Hillstrom: кодирование категорий, передача treatment в ClassTransformation и оценка uplift при бюджете 30%.",
   "r-learner-weights": "Fit an R-learner with sample weights in a scikit-learn pipeline. Compare the effect of sending either Hillstrom email with the effect of each email separately.",
   "uplift-metrics": "Evaluate Lenta uplift predictions at a fixed contact budget, compare score bands and interpret Qini and uplift curves on held-out customers.",
-  "compare-uplift-models-with-qini": "Compare ClassTransformation and TwoModels on Lenta using uplift at different contact budgets and Qini curves on the same validation set.",
+  "compare-uplift-models-with-qini": "Compare ClassTransformation and TLearner on Lenta using uplift at different contact budgets and Qini curves on the same validation set.",
   "uplift-model-cross-validation": "Cross-validate a MegaFon uplift model with treatment-aware scoring and compare its held-out Qini curve with random and perfect rankings.",
   "uplift-model-shap-values": "Explain a customer’s predicted uplift with SHAP, compare treatment and control contributions, and inspect feature importance across four models.",
   "uplift-model-shap-values-ru": "Объясните прогноз uplift с SHAP: вклады признаков для одного клиента, прогнозы treatment и control и важность признаков четырёх моделей.",

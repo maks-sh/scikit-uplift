@@ -6,25 +6,51 @@ User Guide
 
 .. meta::
     :description:
-        Learn how to collect campaign data and train uplift models in Python with
-        scikit-uplift, then evaluate targeting with uplift@k, AUUC and Qini curves.
+        Learn to design an experiment, compare uplift models in Python, evaluate
+        their predictions and choose a treatment policy with scikit-uplift.
 
 .. image:: https://habrastorage.org/webt/hf/7i/nu/hf7inuu3agtnwl1yo0g--mznzno.jpeg
    :alt: Cover of User Guide for uplift modeling and causal inference
 
-Some customers would buy even without a message. Uplift modeling estimates how
-much the message changes the chance of a purchase. This helps you choose the
-customers whose purchase probability is likely to increase the most.
+.. rubric:: About this guide
+
+Start with a causal question and design an experiment to answer it. Diagrams,
+formulas and worked examples show how to compare S-, T-, X-, R- and DR-learners,
+evaluate uplift predictions and choose a treatment policy.
+
+.. rubric:: Why study uplift modeling?
+
+Who is likely to buy, and who is more likely to buy because of a discount? When
+the assumptions for causal inference hold, uplift estimates can help you choose
+actions and allocate budgets in marketing campaigns, product experiments and
+public health programs.
+
+.. rubric:: What you need to know
+
+You need a basic understanding of Python, scikit-learn, supervised learning,
+probability and statistics. The guide introduces causal inference as you go.
+
+.. rubric:: How to use this guide
+
+* :doc:`Introduction <introduction/index>` — Define the outcome and set up treatment
+  and control groups.
+* :doc:`Models <models/index>` — Estimate how each treatment changes a customer's
+  expected outcome.
+* :doc:`Metrics <metrics/index>` — Test a ranking on customers held out of training.
+* :doc:`Policies <policies/index>` — Choose a treatment or no treatment for each
+  customer within a budget.
+* :doc:`Datasets <datasets/index>` — Find an experiment with the treatments and
+  outcomes you want to study.
 
 .. toctree::
    :maxdepth: 3
    :caption: Contents
 
    ./introduction/index
-   Datasets <./datasets/index>
-   ./models/index
+   Models <./models/index>
    ./metrics/index
    ./policies/index
+   Datasets <./datasets/index>
 
 Credits
 --------

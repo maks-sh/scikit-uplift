@@ -84,10 +84,9 @@ is assigned at random with probability 0.5 for every customer.
     fig.tight_layout()
     plt.show()
 
-The plots below illustrate the same methods on a different sample.
-
 .. image:: _static/images/quick_start_qini.png
-    :alt: Qini curves for two models, a perfect ranking and a random ranking
+    :target: _static/images/quick_start_qini.svg
+    :alt: Qini curves for the S-learner and class transformation (both AUCs round to 0.11), with random and perfect rankings
 
 .. code-block:: python
     :linenos:
@@ -104,18 +103,22 @@ The plots below illustrate the same methods on a different sample.
     plt.show()
 
 .. image:: _static/images/quick_start_uplift.png
-    :alt: Uplift curves for two models, a perfect ranking and a random ranking
+    :target: _static/images/quick_start_uplift.svg
+    :alt: Uplift curves for the S-learner and class transformation (both AUCs round to 0.13), with random and perfect rankings
 
 .. code-block:: python
     :linenos:
 
     from sklift.viz import plot_uplift_by_percentile
 
-    plot_uplift_by_percentile(y_val, scores, treatment_val, kind="bar")
+    axes = plot_uplift_by_percentile(y_val, scores, treatment_val, kind="bar")
+    axes[1].legend(loc="upper right", ncol=2)
+    plt.subplots_adjust(bottom=0.15)
     plt.show()
 
 .. image:: _static/images/quick_start_wau.png
-    :alt: Uplift by percentile visualization
+    :target: _static/images/quick_start_wau.svg
+    :alt: Uplift and response rates by S-learner score decile, with a weighted average uplift of 0.0571
 
 See the API for :doc:`sklift.models <api/models/index>`, :doc:`sklift.metrics <api/metrics/index>`
 and :doc:`sklift.viz <api/viz/index>`.
