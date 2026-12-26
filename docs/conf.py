@@ -696,7 +696,7 @@ html_theme_options = {
 }
 
 if (
-    os.environ.get('READTHEDOCS_PROJECT') == 'scikit-uplift'
+    os.environ.get('READTHEDOCS_PROJECT') in ('scikit-uplift', 'scikit-uplift-zh-cn')
     and os.environ.get('READTHEDOCS_VERSION_TYPE') in ('branch', 'tag')
 ):
     html_theme_options['analytics_id'] = 'G-FGKE2YFGYT'
