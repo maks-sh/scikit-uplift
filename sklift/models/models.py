@@ -7,7 +7,7 @@ from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_consistent_length
 
 from ..utils import check_is_binary
-from ..utils._validation import _same_index
+from ..utils._validation import _check_indices, _same_index
 
 
 def _stringify_integer_columns(X):
@@ -94,9 +94,9 @@ class SoloModel(BaseEstimator):
 
         Return delta of predictions for each example.
 
-        Keep X, y and treatment in the same row order. If X is a
-        pandas DataFrame and treatment is a pandas Series, their row indexes
-        must match.
+        Keep ``X``, ``y`` and ``treatment`` in the same row order. Any pandas
+        Series or DataFrames among them must have matching row indexes.
+        Lists and NumPy arrays are matched by position.
 
         Args:
             X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of
@@ -109,8 +109,7 @@ class SoloModel(BaseEstimator):
             object: self
 
         Raises:
-            ValueError: If a DataFrame X and a Series treatment have different row labels
-                or a different row order.
+            ValueError: If pandas inputs have different row labels or a different row order.
         """
 
         if not getattr(self, "_deprecation_warned", False):
@@ -133,6 +132,7 @@ class SoloModel(BaseEstimator):
         if (isinstance(X, pd.DataFrame) and isinstance(treatment, pd.Series)
                 and not _same_index(X.index, treatment.index)):
             raise ValueError("X and treatment must have the same pandas index in the same order.")
+        _check_indices(X, y, treatment)
 
         X = _stringify_integer_columns(X)
         if self.method == 'dummy':
@@ -258,6 +258,10 @@ class ClassTransformation(BaseEstimator):
     def fit(self, X, y, treatment, estimator_fit_params=None):
         """Fit the model according to the given training data.
 
+        Keep ``X``, ``y`` and ``treatment`` in the same row order. Any pandas
+        Series or DataFrames among them must have matching row indexes.
+        Lists and NumPy arrays are matched by position.
+
         Args:
             X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of samples and
                 n_features is the number of features.
@@ -267,9 +271,13 @@ class ClassTransformation(BaseEstimator):
 
         Returns:
             object: self
+
+        Raises:
+            ValueError: If pandas inputs have different row labels or a different row order.
         """
 
         check_consistent_length(X, y, treatment)
+        _check_indices(X, y, treatment)
         check_is_binary(treatment)
         self._type_of_target = type_of_target(y)
 
@@ -523,6 +531,11 @@ class TwoModels(BaseEstimator):
 
         Return delta of predictions for each example.
 
+        Keep ``X``, ``y`` and ``treatment`` in the same row order. If ``X`` is a
+        pandas DataFrame, a Series ``y`` or ``treatment`` with another index is
+        matched by position with a warning. Other pandas inputs must have matching
+        row indexes.
+
         Args:
             X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number
                 of samples and n_features is the number of features.
@@ -535,6 +548,10 @@ class TwoModels(BaseEstimator):
 
         Returns:
             object: self
+
+        Raises:
+            ValueError: If ``y`` and ``treatment`` have different pandas indexes and ``X`` is a NumPy array,
+                or if a DataFrame ``y`` or ``treatment`` does not match the index of ``X``.
         """
 
         if not getattr(self, "_deprecation_warned", False):
@@ -548,17 +565,20 @@ class TwoModels(BaseEstimator):
             self._deprecation_warned = True
         check_consistent_length(X, y, treatment)
         check_is_binary(treatment)
-        self._type_of_target = type_of_target(y)
 
-        y_copy = y.copy()
-        treatment_copy = treatment.copy()
+        # Lists do not support the boolean masks below.
+        y_copy = np.asarray(y) if isinstance(y, (list, tuple)) else y.copy()
+        treatment_copy = np.asarray(treatment) if isinstance(treatment, (list, tuple)) else treatment.copy()
 
-        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(y_copy, pd.Series) and not X.index.equals(y_copy.index):
+        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(y_copy, pd.Series) and not _same_index(X.index, y_copy.index):
             y_copy.index = X.index
             warnings.warn("Target indexes do not match data indexes, re-indexing has been performed")
-        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(treatment_copy, pd.Series) and not X.index.equals(treatment_copy.index):
+        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(treatment_copy, pd.Series) and not _same_index(X.index, treatment_copy.index):
             treatment_copy.index = X.index
             warnings.warn("Treatment indexes do not match data indexes, re-indexing has been performed")
+        # Boolean masks select rows of y by index, not by position.
+        _check_indices(X, y_copy, treatment_copy)
+        self._type_of_target = type_of_target(y)
 
         X_ctrl, y_ctrl = X[treatment_copy == 0], y_copy[treatment_copy == 0]
         X_trmnt, y_trmnt = X[treatment_copy == 1], y_copy[treatment_copy == 1]
