@@ -13,6 +13,15 @@ myst:
 * 🔨 something that previously didn’t work as documented – or according to reasonable expectations – should now work.
 * ❗️ you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
+## Version 0.9.0 (unreleased)
+
+{#v0-9-0-sklift-metrics}
+### [sklift.metrics](api/metrics/index.rst)
+
+* 💥 Evaluate {ref}`continuous outcomes and counts <continuous-outcome-metrics>` with `uplift_at_k`, `weighted_average_uplift`, `average_squared_deviation` and percentile tables and plots. [`make_uplift_scorer`](api/metrics/make_uplift_scorer.rst) supports numeric outcomes for `uplift_at_k` and `weighted_average_uplift` in cross-validation. In percentile tables and plots, use `outcome_type="continuous"` for sample standard errors even if a subset contains only zeros and ones. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
+* 🔨 Fix overflow and truncated response rates when summing NumPy integers and booleans in `object` arrays. Binary groups containing only integers and booleans now use `float64` means, as for regular integer and boolean arrays. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
+* 🔨 Check pandas row alignment in these metrics and validation IDs in `make_uplift_scorer`. [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) now rejects nonbinary outcomes and treatment labels. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
+
 ## Version 0.8.0
 
 {#v0-8-0-sklift-models}

@@ -21,15 +21,18 @@ control groups. The comparisons below assume random treatment assignment with
 the same assignment probability across the evaluation population. See
 :doc:`how to collect treatment and control data </user_guide/introduction/data_collection>`.
 
-The metrics on this page use the same information:
+Each metric uses three inputs.
 
-* observed binary outcomes, such as a purchase or no purchase;
-* predicted uplift scores, where higher values rank customers as more likely
-  to benefit from treatment;
-* treatment assignment, identifying the treatment and control groups.
+* Observed outcomes, such as a purchase indicator or net revenue.
+* Predicted uplift scores. Higher scores indicate a larger expected benefit.
+* Treatment assignments, with 1 for treatment and 0 for control.
 
 Keep outcomes, scores and treatment labels in the same row order. Use
 predictions for customers whose outcomes were not used to fit the model.
+For binary outcomes, the mean is the response rate. Uplift@k, uplift by
+percentile and weighted average uplift also accept
+:ref:`continuous outcomes and counts <continuous-outcome-metrics>`.
+The uplift and Qini curves on this page require binary outcomes.
 
 .. list-table:: Choose a metric for the decision
    :header-rows: 1
@@ -40,10 +43,10 @@ predictions for customers whose outcomes were not used to fit the model.
      - Scale
    * - :ref:`Uplift@k <uplift-at-k>`
      - The treatment effect among the highest-ranked customers at a chosen budget
-     - Difference in response rates
+     - Difference in mean outcomes
    * - :ref:`Uplift by percentile <uplift-by-percentile>`
      - Treatment effects in separate score bands
-     - Difference in response rates
+     - Difference in mean outcomes
    * - :ref:`Area Under Uplift Curve <uplift-auc>`
      - Ranking quality across audience sizes, using an uplift curve
      - Normalized area
@@ -51,8 +54,8 @@ predictions for customers whose outcomes were not used to fit the model.
      - Ranking quality across audience sizes, using a Qini curve
      - Normalized area
    * - :ref:`Weighted average uplift <weighted-average-uplift>`
-     - The average of response-rate differences in score bands
-     - Difference in response rates
+     - The average of band uplifts weighted by treatment-group size
+     - Difference in mean outcomes
 
 .. _uplift-at-k:
 
@@ -61,9 +64,9 @@ Uplift@k
 
 Use uplift@k when you know how many customers you can contact. Sort all
 evaluation customers by predicted uplift and select the top fraction or number
-of customers. In that selected audience, count treatment customers
-(:math:`N_T`), control customers (:math:`N_C`) and their positive outcomes
-(:math:`R_T` and :math:`R_C`). Then compute:
+of customers. In that audience, count treatment customers (:math:`N_T`) and
+control customers (:math:`N_C`). Sum their outcomes separately to get
+:math:`R_T` and :math:`R_C`. Subtract the control mean from the treatment mean.
 
 .. math::
 
@@ -79,8 +82,8 @@ The two selected groups can then have different score thresholds. Keep the
 selection rule and budget fixed when comparing models.
 
 Both selected groups need observations. If an audience contains no customers
-from one arm, its response-rate difference cannot be calculated. Choose a
-larger audience before interpreting its treatment effect.
+from one arm, its uplift cannot be calculated. Choose a larger audience
+before interpreting its treatment effect.
 
 .. hint::
     In sklift, this metric corresponds to :func:`.uplift_at_k`.
@@ -133,6 +136,47 @@ confidence interval.
     In sklift, use :func:`.uplift_by_percentile` with ``bins`` and ``std=True``.
     :func:`.plot_uplift_by_percentile` plots the bands. ``total=True`` in the
     table reports full-audience uplift, rather than a sum of band uplifts.
+
+.. _continuous-outcome-metrics:
+
+Continuous outcomes and counts
+------------------------------
+
+Should the store message the top half of its customers to increase net
+revenue? Measure revenue in pounds per customer over the next seven days.
+Include customers who spent nothing. Refunds can make revenue negative.
+
+.. code-block:: python
+
+    from sklift.metrics import uplift_at_k, uplift_by_percentile
+
+    revenue = [10, 6, 12, 10, -2, 4, 0, 2]
+    scores = [8, 7, 6, 5, 4, 3, 2, 1]
+    message = [1, 0, 1, 0, 1, 0, 1, 0]
+    print(uplift_at_k(revenue, scores, message, strategy="overall", k=0.5))
+    print(uplift_by_percentile(revenue, scores, message, bins=2, std=True).T)
+
+In the top half, customers who received a message averaged £11 and controls
+averaged £8. The estimated gain is **£3 per customer**. In the lower half,
+the estimate is −£4. These small groups give little evidence for a decision.
+
+The table reports ``mean_outcome_treatment`` and ``mean_outcome_control``.
+With independent observations, each group's mean has estimated variance
+:math:`s^2/n`, where :math:`s^2` is the sample variance and :math:`n` is the
+group size. The ``std_*`` columns show standard errors. In the top half,
+the two means have standard errors of £1 and £2. The standard error of
+uplift is :math:`\sqrt{1^2 + 2^2}`, about £2.24.
+
+With one observation, the group mean is available but its standard error
+and the standard error of uplift are ``NaN``. With no observations, the
+group mean and uplift are also ``NaN``. The total row uses all observations
+in each group to estimate its mean and standard error.
+
+By default, the table, plot and :func:`.response_rate_by_percentile` use
+binary response rates if all outcomes in the sample are 0 or 1, even as
+floats. For counts such as orders per customer, set ``outcome_type="continuous"``
+to keep the mean outcome columns and sample variance calculation across
+samples.
 
 .. _uplift-calibration-plot:
 
@@ -272,10 +316,10 @@ fixed campaign budget, also inspect :ref:`uplift@k <uplift-at-k>`.
 Weighted average uplift
 =======================
 
-Weighted average uplift summarizes differences in response rates across
-score bands. Sort customers by predicted uplift, split them into bands, and
-calculate treatment-minus-control response rates in each band. These bands
-are separate audiences, rather than cumulative prefixes.
+Weighted average uplift summarizes the differences in mean outcomes across
+score bands. Sort customers by predicted uplift and split them into
+non-overlapping bands. Within each band, subtract the control mean from
+the treatment mean.
 
 If band :math:`b` has uplift :math:`\Delta_b` and :math:`N_{T,b}` treatment
 customers, the result is:
@@ -285,11 +329,14 @@ customers, the result is:
     \operatorname{weighted\ average\ uplift} =
     \frac{\sum_b N_{T,b}\Delta_b}{\sum_b N_{T,b}}.
 
-The weights are treatment-group counts. For example, 0.02 is a weighted
-average response-rate difference of **2 percentage points**.
+The weights are treatment-group counts. For binary outcomes, a result of
+0.02 means a weighted average response-rate difference of **2 percentage
+points**. In the :ref:`revenue example
+<continuous-outcome-metrics>`, each band has two treated customers.
+The weighted average is (2 × £3 + 2 × (−£4)) / 4 = **−£0.50 per customer**.
 
-Every band needs treatment and control observations to estimate a response-rate
-difference. Use fewer bands when the evaluation sample is too small.
+Every band needs treatment and control observations to estimate uplift.
+Use fewer bands when the evaluation sample is too small.
 
 The number of bands and the grouping rule can change the result. Keep them
 fixed when comparing models, and inspect the individual bands to understand
@@ -304,6 +351,15 @@ a particular contact budget.
 
     The function raises ``ValueError`` if any band is missing an arm.
     Use :func:`.uplift_by_percentile` to inspect the individual bands.
+
+For cross-validation, :func:`.make_uplift_scorer` accepts both
+``"weighted_average_uplift"`` and ``"uplift_at_k"`` for numeric outcomes.
+Keep the same unique customer IDs on the outcome and treatment Series.
+
+To check stability, :func:`.average_squared_deviation` averages the squared
+differences in band uplift between training and validation data. For
+revenue in pounds, the result is in pounds squared. Sampling variation
+alone can increase this metric, so a high value does not establish overfitting.
 
 Worked example
 ==============

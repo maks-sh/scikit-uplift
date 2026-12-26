@@ -1,4 +1,5 @@
 import itertools
+from inspect import signature
 
 import pytest
 
@@ -8,6 +9,7 @@ import pandas as pd
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import auc
+from sklearn.model_selection import cross_validate
 from ..models import SLearner, TLearner, SoloModel
 
 from sklearn.utils._testing import assert_array_almost_equal
@@ -525,6 +527,296 @@ def test_qini_auc_score_error():
 	treatment = [0, 1]
 	with pytest.raises(TypeError):
 		qini_auc_score(y_true, uplift, treatment, negative_effect=5)        
+
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+def test_numeric_outcome_percentiles_and_total(strategy):
+    y = [10, 6, 12, 10, -2, 4, 0, 2]
+    scores = np.arange(8, 0, -1)
+    treatment = [1, 0] * 4
+    table = uplift_by_percentile(y, scores[:, None], treatment, strategy, bins=2, std=True, total=True)
+    assert table.columns.tolist() == [
+        "n_treatment", "n_control", "mean_outcome_treatment", "mean_outcome_control",
+        "uplift", "std_treatment", "std_control", "std_uplift",
+    ]
+    np.testing.assert_array_equal(table["mean_outcome_treatment"], [11, -1, 5])
+    np.testing.assert_array_equal(table["mean_outcome_control"], [8, 3, 5.5])
+    np.testing.assert_array_equal(table["uplift"], [3, -4, -.5])
+    # Full-group sums of squared deviations are 148 and 35, each with n=4.
+    np.testing.assert_allclose(table["std_treatment"], np.sqrt([1, 1, 148 / 12]))
+    np.testing.assert_allclose(table["std_control"], np.sqrt([4, 1, 35 / 12]))
+    np.testing.assert_allclose(table["std_uplift"], np.sqrt([5, 2, 183 / 12]))
+    np.testing.assert_allclose(response_rate_by_percentile(
+        y, scores, treatment, "control", strategy, bins=2), [[8, 3], [4, 1], [2, 2]])
+    assert uplift_at_k(y, scores, treatment, strategy, .5) == 3
+    assert weighted_average_uplift(y, scores, treatment, strategy, bins=2) == -.5
+
+
+def test_numeric_weighting_and_squared_deviation():
+    # The two differences are 2 and -3 with three and one treated rows.
+    y = np.array([4, 3, 6, 5, 1, 2, 4, 6], dtype=float)
+    scores = np.arange(8, 0, -1)
+    treatment = [1, 0, 1, 1, 1, 0, 0, 0]
+    assert weighted_average_uplift(y, scores, treatment, bins=2) == .75
+    assert weighted_average_uplift(y / 2 - 7, scores, treatment, bins=2) == .375
+    asd = average_squared_deviation(y, scores, treatment, np.zeros(8), scores, treatment, bins=2)
+    assert asd == pytest.approx((4 + 9) / 2)
+
+
+def test_binary_object_series_can_mix_booleans_and_numbers():
+    y = pd.Series([1, False, 0, True], dtype=object)
+    treatment = pd.Series([True, 0, 1, False], dtype=object)
+    scores = [4, 3, 2, 1]
+    table = uplift_by_percentile(y, scores, treatment, bins=1, std=True, total=True)
+    expected = uplift_by_percentile(y.astype(int), scores, treatment.astype(int), bins=1,
+                                    std=True, total=True)
+    pd.testing.assert_frame_equal(table, expected, check_exact=True)
+
+
+@pytest.mark.parametrize("ones, zeros", [
+    ([np.True_] * 2, [np.False_] * 2),
+    ([np.True_] * 2, [0] * 2),
+    ([np.int8(1)] * 128, [np.int8(0)] * 128),
+])
+def test_boxed_numpy_scalars_in_numeric_and_binary_samples(ones, zeros):
+    y = np.array(ones + zeros, dtype=object)
+    scores = np.arange(len(y))
+    groups = [1] * len(ones) + [0] * len(zeros)
+    # Numeric mode must handle object columns even on a 0/1 subset.
+    numeric = uplift_by_percentile(y, scores, groups, bins=1, std=True, outcome_type="continuous")
+    assert numeric.mean_outcome_treatment.item() == 1
+    assert numeric.std_uplift.item() == 0
+    binary = uplift_by_percentile(y, scores, groups, bins=1, std=True, total=True)
+    expected = uplift_by_percentile(y.astype(int), scores, groups, bins=1, std=True, total=True)
+    pd.testing.assert_frame_equal(binary, expected, check_exact=True)
+    assert binary.iloc[0].uplift == numeric.uplift.item() == 1
+    assert uplift_at_k(y, scores, groups, "by_group", k=len(ones)) == 1
+    assert weighted_average_uplift(y, scores, groups, bins=1) == 1
+
+
+@pytest.mark.parametrize("scalar", [np.bool_, np.int8, np.uint64])
+def test_boxed_binary_values_retain_fractional_means(scalar):
+    y = np.array([scalar(v) for v in [1, 0, 0, 1, 0, 1]], dtype=object)
+    scores, treatment = np.arange(6), [1, 0] * 3
+    means, variance, counts = response_rate_by_percentile(y, scores, treatment, "treatment", bins=1)
+    assert counts.item() == 3
+    assert means.item() == 1 / 3
+    assert variance.item() == pytest.approx(2 / 27)
+    assert weighted_average_uplift(y, scores, treatment, bins=1) == -1 / 3
+
+
+@pytest.mark.parametrize("dtype, middle", [
+    (np.float16, np.float16), (np.float32, np.float32),
+    (np.float16, np.int8), (np.float32, np.bool_),
+])
+def test_boxed_floating_point_means_keep_binary_precision(dtype, middle):
+    y = np.array([dtype(1), dtype(0), middle(0), middle(1), dtype(0), dtype(1)], dtype=object)
+    table = uplift_by_percentile(y, np.arange(6), [1, 0] * 3, bins=1)
+    assert table.uplift.dtype == dtype
+    assert table.uplift.item() == dtype(1 / 3) - dtype(2 / 3)
+
+
+def test_outcome_type_uses_full_sample_and_can_be_fixed():
+    scores = [4, 3, 2, 1]
+    treatment = [1, 0, 1, 0]
+    args = ([1., 1., 0., 0.], scores, treatment)
+    binary = uplift_by_percentile(*args, bins=1, std=True)
+    fixed = uplift_by_percentile(*args, bins=1, std=True, outcome_type="binary")
+    pd.testing.assert_frame_equal(binary, fixed, check_exact=True)
+    assert binary["response_rate_treatment"].item() == .5
+    assert binary["std_treatment"].item() == np.sqrt(1 / 8)
+    numeric = uplift_by_percentile(*args, bins=1, std=True, outcome_type="continuous")
+    assert numeric["mean_outcome_treatment"].item() == .5
+    assert numeric["std_treatment"].item() == pytest.approx(.5)
+    np.testing.assert_allclose(response_rate_by_percentile(
+        *args, "control", bins=1, outcome_type="continuous"), [[.5], [.25], [2]])
+    # A 0/1 band inside a continuous sample still uses sample variance.
+    mixed = ([1, 0, 0, 1, 4, -1, 3, 2], np.arange(8, 0, -1), treatment * 2)
+    assert uplift_by_percentile(*mixed, bins=2, std=True).iloc[0].std_control == pytest.approx(.5)
+    for mode in ["binary", "unknown"]:
+        with pytest.raises(ValueError):
+            uplift_by_percentile(*mixed, bins=2, outcome_type=mode)
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32])
+def test_empty_band_preserves_binary_precision(dtype):
+    y = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 1], dtype=dtype)
+    args = (y, np.arange(10, 0, -1), [1, 1, 1] + [0] * 7)
+    table = uplift_by_percentile(*args, bins=2, std=True, total=True)
+    expected = np.array([1 / 3, np.nan, 1 / 3], dtype=dtype)
+    assert table["response_rate_treatment"].dtype == dtype
+    np.testing.assert_array_equal(table["response_rate_treatment"], expected)
+    np.testing.assert_array_equal(table["std_treatment"], np.sqrt(expected * ((1 - expected) / np.array([3, 1, 3]))))
+
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+def test_numeric_missing_and_singleton_groups(strategy):
+    y = [3, 5, 1, 0, 7, 2]
+    scores = np.arange(6, 0, -1)
+    treatment = [1, 0, 0, 0, 0, 0]
+    table = uplift_by_percentile(y, scores, treatment, strategy, bins=2, std=True, total=True)
+    assert table.iloc[0].mean_outcome_treatment == 3
+    assert np.isfinite(table.iloc[0].uplift)
+    assert table.iloc[1].n_treatment == 0
+    assert np.isnan(table.iloc[1].mean_outcome_treatment)
+    assert np.isnan(table.iloc[1].uplift)
+    assert table["std_treatment"].isna().all() and table["std_uplift"].isna().all()
+    with pytest.raises(ValueError, match="Bin 2"):
+        weighted_average_uplift(y, scores, treatment, strategy, bins=2)
+    assert np.isnan(average_squared_deviation(y, scores, treatment, y, scores, treatment, strategy, 2))
+    with pytest.raises(ValueError, match="top-k"):
+        uplift_at_k(y, scores, treatment, strategy, k=.2)
+
+
+def test_numeric_ties_follow_reverse_input_order():
+    args = ([7.5, 2., 0., -3.], np.ones(4), [1, 0, 1, 0])
+    assert uplift_at_k(*args, "by_group", k=1) == 3
+    assert uplift_at_k(*args, "overall", k=2) == 3
+    np.testing.assert_array_equal(uplift_by_percentile(*args, bins=2).uplift, [3, 5.5])
+
+
+def test_binary_fractional_cutoff_preserves_numpy_count_promotion():
+    y = [0] * 12 + [1, 0] + [0] * 6
+    args = (y, np.arange(20, 0, -1), [1, 0] * 10)
+    # NumPy multiplies a group count by float32(.7) just below 7.
+    assert uplift_at_k(*args, "by_group", k=np.float32(.7)) == 0
+    assert np.isnan(uplift_at_k(*args, "by_group", k=.01))
+
+
+@pytest.mark.parametrize("y", [
+    [0., np.inf, 1., 2.], [np.nan, 0, 1, 2], [1, 0, 2, "3"], [0, 1, 2, 3j],
+    np.ones((4, 1)), np.ma.array([1, 0, 2, 3], mask=[0, 0, 0, 1]),
+])
+def test_reject_invalid_numeric_outcomes(y):
+    with pytest.raises(ValueError, match="y_true"):
+        uplift_by_percentile(y, [4, 3, 2, 1], [1, 0] * 2, bins=1)
+
+
+@pytest.mark.parametrize("treatment", [[0, 2, 1, 0], [0] * 4, np.ones((4, 1))])
+def test_numeric_outcomes_still_require_binary_treatment(treatment):
+    with pytest.raises(ValueError, match="treatment"):
+        uplift_at_k([2, 3, 4, 5], [4, 3, 2, 1], treatment, "overall", 2)
+
+
+def test_numeric_metrics_keep_pandas_row_identity():
+    index = [2**53 + 1, 5, 7, 9]
+    y = pd.Series([7., -2., 0., 3.], index=index)
+    treatment = pd.Series([1, 0, 1, 0], index=index)
+    scores = pd.DataFrame({"score": [4, 3, 2, 1]}, index=index)
+    assert uplift_at_k(y, scores, treatment.to_numpy(), "overall", 2) == 9
+    with pytest.raises(ValueError, match="indices"):
+        weighted_average_uplift(y, scores.iloc[::-1], treatment, bins=2)
+    with pytest.raises(ValueError, match="indices"):
+        average_squared_deviation(y, scores, treatment, y, scores.iloc[::-1], treatment, bins=2)
+    treatment.index = np.array(index, dtype=float)
+    with pytest.raises(ValueError, match="indices"):
+        uplift_by_percentile(y, scores.to_numpy(), treatment, bins=2)
+
+
+def test_numeric_scores_in_regression_cross_validation():
+    # Each fold has an effect of 5 for segment 1 and -2 for segment 0.
+    index = [31, 7, 11, 45, 3, 74, 66, 8]
+    X = pd.DataFrame({"segment": [1, 1, 0, 0] * 2}, index=index)
+    treatment = pd.Series([1, 0, 1, 0] * 2, index=index)
+    y = pd.Series([7.5, 2.5, -3., -1.] * 2, index=index)
+    scores = {
+        "top": make_uplift_scorer("uplift_at_k", treatment.iloc[::-1], strategy="overall", k=.5),
+        "weighted": make_uplift_scorer("weighted_average_uplift", treatment.iloc[::-1], bins=2),
+    }
+    key = "params" if "params" in signature(cross_validate).parameters else "fit_params"
+    results = cross_validate(TLearner(LinearRegression()), X, y, cv=2, scoring=scores,
+                             error_score="raise", **{key: {"treatment": treatment}})
+    np.testing.assert_allclose(results["test_top"], [5, 5])
+    np.testing.assert_allclose(results["test_weighted"], [1.5, 1.5])
+
+
+def test_numeric_scorer_looks_up_exact_unique_ids():
+    model = LinearRegression().fit([[0], [1]], [0, 1])
+    labels = pd.Series([0, 1], index=[True, False])
+    score = make_uplift_scorer("weighted_average_uplift", labels, bins=1)
+    assert score(model, [[1], [0]], pd.Series([7, 2], index=[False, True])) == 5
+    with pytest.raises(ValueError, match="unique"):
+        score(model, [[1], [0]], pd.Series([7, 2], index=[True, True]))
+    with pytest.raises(ValueError, match="validation IDs"):
+        score(model, [[1], [0]], pd.Series([7, 2], index=["a", "b"]))
+    with pytest.raises(ValueError, match="unique"):
+        make_uplift_scorer("uplift_at_k", pd.Series([0, 1], index=[8, 8]))
+    score = make_uplift_scorer("weighted_average_uplift", pd.Series([0, 1], index=[2**53 + 1, 7]), bins=1)
+    with pytest.raises(ValueError, match="indices|validation IDs"):
+        score(model, [[1], [0]], pd.Series([7, 2], index=[float(2**53), 7.]))
+
+
+@pytest.mark.parametrize("y", [
+    [2**63 + 1, 2**63, 2**63 + 1, 2**63, -1, -1],
+    np.array([2**64 - 1, 2**64 - 2] * 3, dtype=np.uint64),
+    np.array([1e16, 1e16, 1e16 + 2, 1e16, 0, 0]),
+])
+def test_numeric_means_preserve_small_differences(y):
+    args = (y, np.arange(6, 0, -1), [1, 0] * 3)
+    assert uplift_at_k(*args, "overall", 4) == 1
+    assert uplift_by_percentile(*args, bins=3).iloc[1].uplift == int(y[2]) - int(y[3])
+
+
+@pytest.mark.parametrize("y", [
+    [2**53 + 1, 2**53, float(2**53), float(2**53)],
+    np.array([np.float32(1.5), np.float32(.5), np.float32(.5), np.float32(.5)], dtype=object),
+])
+def test_mixed_numeric_objects_preserve_variation(y):
+    table = uplift_by_percentile(y, [4, 3, 2, 1], [1, 0] * 2, bins=1, std=True)
+    assert table.uplift.item() == .5
+    assert table.std_treatment.item() == pytest.approx(.5)
+
+
+def test_numeric_extremes_do_not_overflow_intermediate_sums():
+    scores = [4, 3, 2, 1]
+    t = [1, 0] * 2
+    limit = np.finfo(float).max
+    assert weighted_average_uplift(np.array([limit, 0.] * 2), scores, t, bins=1) == limit
+    y = np.array([1e16, 0., 1., 0., -1e16, 0.])
+    assert weighted_average_uplift(y, np.arange(6), [1, 0] * 3, bins=3) == 1 / 3
+    half = np.array([6e4, -6e4, 6e4, -6e4], dtype=np.float16)
+    assert uplift_at_k(half, scores, t, "overall", 2) == 120000
+    table = uplift_by_percentile([limit, 0., -limit, 0.], scores, t, std=True, bins=1)
+    assert table.std_treatment.item() == pytest.approx(limit)
+    assert table.uplift.item() == 0
+    assert average_squared_deviation([1.5e154, 0., 0., 0.], scores, t,
+                                     [0.] * 4, scores, t, bins=2) == pytest.approx(1.125e308)
+    with pytest.raises(ValueError, match="Rescale"):
+        uplift_at_k([limit, -limit, 2., 3.], scores, t, "overall", 2)
+    with pytest.raises(ValueError, match="Rescale"):
+        response_rate_by_percentile([limit, 0., -limit, 0.], scores, t, "treatment", bins=1)
+    with pytest.raises(ValueError, match="Rescale"):
+        uplift_by_percentile([limit, limit, -limit, -limit], scores, t, bins=1, std=True)
+    with pytest.raises(ValueError, match="Rescale"):
+        average_squared_deviation([limit, 0.] * 2, scores, t, [0.] * 4, scores, t, bins=1)
+
+
+@pytest.mark.parametrize("scores", [
+    [np.inf, 2, 1, 0], [4, 3, 2, -np.inf], np.array([np.inf, 2, 1, -np.inf], dtype=object),
+])
+def test_infinite_scores_keep_their_rank(scores):
+    y, treatment = [1, 0, 0, 1], [1, 0, 1, 0]
+    assert uplift_at_k(y, scores, treatment, "overall", k=2) == 1
+    table = uplift_by_percentile(y, scores, treatment, bins=2, std=True)
+    expected = uplift_by_percentile(y, [4, 3, 2, 1], treatment, bins=2, std=True)
+    pd.testing.assert_frame_equal(table, expected, check_exact=True)
+    assert weighted_average_uplift(y, scores, treatment, bins=2) == 0
+
+
+@pytest.mark.parametrize("scores", [
+    [1., 3., np.nan, 2.], np.ma.array([1, 3, 4, 2], mask=[0, 1, 0, 0]),
+])
+def test_numeric_scores_must_be_observed(scores):
+    with pytest.raises(ValueError, match="uplift"):
+        uplift_at_k([7, 1, 3, -2], scores, [1, 0, 1, 0], "overall", 2)
+
+
+@pytest.mark.parametrize("name", ["outcome", "offer"])
+def test_max_prof_uplift_rejects_nonbinary_values(name):
+    ranked = pd.DataFrame({"offer": [1, 0], "outcome": [0, 0]})
+    ranked.loc[0, name] = 2
+    with pytest.raises(ValueError, match=f"binary.*{name}"):
+        max_prof_uplift(ranked, "offer", "outcome", 1, 10, 2, 1)
 
 
 def test_uplift_at_k():
