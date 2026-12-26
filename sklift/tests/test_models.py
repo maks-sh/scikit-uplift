@@ -266,6 +266,24 @@ def test_classtransformation_reg_rejects_mismatched_indexes(x_index, y_index, tr
     assert not hasattr(model.estimator, 'coef_')
 
 
+@pytest.mark.parametrize("rounded_input", ["y", "treatment"])
+def test_classtransformation_reg_rejects_rounded_indexes(rounded_input):
+    index = pd.Index([2**53 + 1, 1, 2, 3], dtype="int64")
+    rounded = pd.Index([float(2**53), 1., 2., 3.], dtype="float64")
+    X = pd.DataFrame({"x": [0., 1., 2., 3.]}, index=index)
+    y = pd.Series([0., 1., 2., 3.], index=rounded if rounded_input == "y" else index)
+    treatment = pd.Series([0, 1, 0, 1], index=rounded if rounded_input == "treatment" else index)
+    model = ClassTransformationReg(LinearRegression(), propensity_estimator=LogisticRegression())
+    with pytest.raises(ValueError, match=f"X and {rounded_input} must have the same pandas index"):
+        model.fit(X, y, treatment)
+    assert not hasattr(model.propensity_estimator, "classes_")
+    assert not hasattr(model.estimator, "coef_")
+
+    # The same large ID must remain usable when all inputs match exactly.
+    y.index = treatment.index = index
+    assert np.isfinite(model.fit(X, y, treatment).predict(X)).all()
+
+
 def test_classtransformation_reg_pipeline_predict():
     X = np.array([[0.], [1.]])
     model = ClassTransformationReg(LinearRegression(), propensity_val=0.5)
