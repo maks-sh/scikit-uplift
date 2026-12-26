@@ -8,17 +8,20 @@ ORIGIN = "https://www.uplift-modeling.com"
 
 
 def write_sitemap(app, exception, chinese_pages):
+    if app.builder.name not in {"html", "singlehtml"}:
+        return
+
+    # A failed rebuild or a different HTML output must not retain the old map.
+    output = Path(app.outdir, "pages.xml")
+    output.unlink(missing_ok=True)
     if exception or app.builder.name != "html":
         return
 
-    output = Path(app.outdir, "pages.xml")
     chinese = app.config.language == "zh_CN"
     edition = "zh-cn" if chinese else "en"
     base = f"{ORIGIN}/{edition}/latest/"
     if (app.config.html_baseurl.rstrip("/") != base.rstrip("/")
             or os.environ.get("READTHEDOCS_VERSION", "latest") != "latest"):
-        # An output directory may have been reused for a different version.
-        output.unlink(missing_ok=True)
         return
 
     # Each RTD build sees only its own HTML. Use the same reviewed sources

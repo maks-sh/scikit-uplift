@@ -10,6 +10,7 @@ from docs._ext.page_sitemaps import write_sitemap
 
 
 BASE = "https://www.uplift-modeling.com/en/latest/"
+CHINESE = "https://www.uplift-modeling.com/zh-cn/latest/"
 
 
 @patch.dict("os.environ", READTHEDOCS_VERSION="latest")
@@ -48,10 +49,29 @@ class PageSitemapsTest(unittest.TestCase):
         self.assertFalse(ET.parse(self.output).findall(".//{*}link"))
         write_sitemap(self.app, None, ["index"])
         links = ET.parse(self.output).findall(".//{*}link")
-        self.assertCountEqual([link.get("hreflang") for link in links], ["en", "zh-CN"])
+        self.assertCountEqual([(a.get("hreflang"), a.get("href")) for a in links], [
+            ("en", BASE + "index.html"), ("zh-CN", CHINESE + "index.html"),
+        ])
         catalog.unlink()
         write_sitemap(self.app, None, ["index"])
         self.assertFalse(ET.parse(self.output).findall(".//{*}link"))
+
+    def test_chinese_map_finds_russian_tutorial_in_english_sources(self):
+        self.app.config.language = "zh_CN"
+        self.app.config.html_baseurl = CHINESE
+        self.app.config.chinese_tutorials = {"tutorials/demo": {}}
+        self.app.env.found_docs = {"tutorials/demo"}
+        (self.app.srcdir / "tutorials").mkdir()
+        (self.app.srcdir / "tutorials/demo-ru.nblink").touch()
+        (self.app.outdir / "tutorials").mkdir()
+        (self.app.outdir / "tutorials/demo.html").touch()
+        write_sitemap(self.app, None, [])
+        row, = ET.parse(self.output).getroot()
+        self.assertEqual(row.findtext("{*}loc"), CHINESE + "tutorials/demo.html")
+        self.assertCountEqual([(a.get("hreflang"), a.get("href")) for a in row.findall("{*}link")], [
+            ("en", BASE + "tutorials/demo.html"), ("zh-CN", CHINESE + "tutorials/demo.html"),
+            ("ru", BASE + "tutorials/demo-ru.html"),
+        ])
 
     def test_removing_a_tutorial_translation_preserves_the_other_pair(self):
         (self.app.srcdir / "tutorials").mkdir()
@@ -76,9 +96,17 @@ class PageSitemapsTest(unittest.TestCase):
                 self.assertFalse(self.output.exists())
 
     def test_incomplete_build_cannot_publish_a_map(self):
+        write_sitemap(self.app, None, [])
         write_sitemap(self.app, RuntimeError(), [])
         self.assertFalse(self.output.exists())
+        write_sitemap(self.app, None, [])
         self.app.env.found_docs.add("missing")
         with self.assertRaisesRegex(FileNotFoundError, "missing.html"):
             write_sitemap(self.app, None, [])
+        self.assertFalse(self.output.exists())
+
+    def test_singlehtml_drops_previous_map(self):
+        write_sitemap(self.app, None, [])
+        self.app.builder.name = "singlehtml"
+        write_sitemap(self.app, None, [])
         self.assertFalse(self.output.exists())
