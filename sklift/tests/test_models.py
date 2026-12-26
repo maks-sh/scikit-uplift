@@ -321,6 +321,68 @@ def test_solomodel_matching_treatment_index(method):
     np.testing.assert_allclose(actual, expected)
 
 
+@pytest.mark.parametrize("model", [
+    SoloModel(LogisticRegression()),
+    SoloModel(LogisticRegression(), method="treatment_interaction"),
+    ClassTransformation(LogisticRegression()),
+], ids=["dummy", "treatment_interaction", "class_transformation"])
+@pytest.mark.parametrize("x_index,y_index,treatment_index", [
+    ([0, 1, 2, 3], [3, 2, 1, 0], None),
+    ([0, 1, 2, 3], [3, 2, 1, 0], [0, 1, 2, 3]),
+    ([0, 1, 2, 3], [10, 11, 12, 13], None),
+    ([0, 1, 2, 3], None, [3, 2, 1, 0]),
+    (None, [0, 1, 2, 3], [3, 2, 1, 0]),
+])
+def test_models_reject_mismatched_indexes(model, x_index, y_index, treatment_index):
+    X = np.array([[0.], [1.], [2.], [3.]])
+    y = np.array([0, 1, 1, 0])
+    treatment = np.array([0, 0, 1, 1])
+    model = clone(model)
+    if x_index is not None:
+        X = pd.DataFrame(X, columns=["a"], index=x_index)
+    if y_index is not None:
+        y = pd.Series(y, index=y_index)
+    if treatment_index is not None:
+        treatment = pd.Series(treatment, index=treatment_index)
+
+    with pytest.raises(ValueError, match="(?i)pandas ind.* in the same order"):
+        model.fit(X, y, treatment)
+    assert not hasattr(model.estimator, "coef_")
+
+
+@pytest.mark.parametrize("method", ["vanilla", "ddr_control", "ddr_treatment"])
+def test_twomodels_rejects_mismatched_y_and_treatment(method):
+    X = np.array([[0.], [1.], [2.], [3.]])
+    y = pd.Series([0., 1., 5., 7.], index=[3, 2, 1, 0])
+    treatment = pd.Series([0, 1, 0, 1])
+    model = TwoModels(LinearRegression(), LinearRegression(), method=method)
+
+    with pytest.raises(ValueError, match="Pandas indices must match in the same order"):
+        model.fit(X, y, treatment)
+    assert not hasattr(model.estimator_ctrl, "coef_")
+    assert not hasattr(model.estimator_trmnt, "coef_")
+
+
+@pytest.mark.parametrize("model", [
+    SoloModel(LogisticRegression()),
+    SoloModel(LogisticRegression(), method="treatment_interaction"),
+    ClassTransformation(LogisticRegression()),
+    TwoModels(LogisticRegression(), LogisticRegression()),
+], ids=["dummy", "treatment_interaction", "class_transformation", "two_models"])
+def test_models_accept_matching_indexes(model):
+    index = pd.Index([3, 1, 1, 0, 7, 5, 2, 4])
+    X = np.array([[0.], [1.], [2.], [3.], [4.], [5.], [6.], [7.]])
+    y = np.array([0, 1, 1, 0, 0, 1, 1, 0])
+    treatment = np.array([0, 0, 1, 1, 0, 1, 0, 1])
+    expected = clone(model).fit(X, y, treatment).predict(X)
+
+    y_series, treatment_series = pd.Series(y, index=index), pd.Series(treatment, index=index)
+    X_df = pd.DataFrame(X, columns=["a"], index=index)
+    np.testing.assert_allclose(clone(model).fit(X_df, y_series, treatment_series).predict(X_df), expected)
+    np.testing.assert_allclose(clone(model).fit(X, y_series, treatment_series).predict(X), expected)
+    np.testing.assert_allclose(clone(model).fit(X_df, y, treatment).predict(X_df), expected)
+
+
 @pytest.mark.parametrize("options", [
     {},
     {"propensity_val": 0.4, "propensity_estimator": LogisticRegression()},
