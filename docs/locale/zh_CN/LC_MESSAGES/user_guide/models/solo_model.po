@@ -90,6 +90,10 @@ msgid "For two offers A and B, train on two flags. Control customers have (0, 0)
 msgstr "比较优惠方案 A 和 B 时，用两个标记训练模型。对照组为 (0, 0)，A 组为 (1, 0)，B 组为 (0, 1)。为每位顾客预测三种结果，再分别减去同一个对照预测值。同样的方法也可用回归模型估计消费金额的变化。"
 
 #: user_guide/models/solo_model.rst
+msgid "In older scikit-uplift examples, you may see our original S-learner, ``SoloModel``. In 0.8.0, we introduced ``SLearner`` to match the name used in the causal inference literature. It still fits a single model, even when you compare several offers."
+msgstr "在早期的 scikit-uplift 示例中，你可能会看到我们最初实现的 S-learner，名为 ``SoloModel``。为了与因果推断文献中的术语保持一致，我们在 0.8.0 版中引入了 ``SLearner``。即使要比较多种优惠方案，它也只拟合一个模型。"
+
+#: user_guide/models/solo_model.rst
 msgid ":ref:`Migrating from SoloModel to SLearner <migrate-to-slearner>`"
 msgstr ":ref:`从 SoloModel 迁移到 SLearner <migrate-to-slearner>`"
 

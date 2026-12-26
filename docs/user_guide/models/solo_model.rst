@@ -78,6 +78,10 @@ spending in the same way.
 .. _solo-model-migration:
 .. _migrating-from-solomodel:
 
+In older scikit-uplift examples, you may see our original S-learner, ``SoloModel``.
+In 0.8.0, we introduced ``SLearner`` to match the name used in the causal inference
+literature. It still fits a single model, even when you compare several offers.
+
 :ref:`Migrating from SoloModel to SLearner <migrate-to-slearner>`
 
 References

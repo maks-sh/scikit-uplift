@@ -81,6 +81,12 @@ share information across groups.
 .. _two-models-migration:
 .. _migrating-from-twomodels:
 
+We called our original T-learner ``TwoModels`` because it fit one model for the
+treatment group and one for the control group. That name no longer fits the
+example above, where two offers and a control group require three models.
+In scikit-uplift 0.8.0, we introduced ``TLearner`` to match the name used in
+the causal inference literature.
+
 :ref:`Migrating from TwoModels to TLearner <migrate-to-tlearner>`
 
 References

@@ -118,6 +118,10 @@ msgid "For two offers A and B and control C, train three independent models. App
 msgstr "对于两种优惠方案 A、B 和对照组 C，训练三个独立的模型。为每位顾客做三次预测，分别从 A 和 B 的预测值中减去 C 的预测值。如果某组样本较少，可考虑使用 :doc:`S-learner <solo_model>` 在各组之间共享信息。"
 
 #: user_guide/models/two_models.rst
+msgid "We called our original T-learner ``TwoModels`` because it fit one model for the treatment group and one for the control group. That name no longer fits the example above, where two offers and a control group require three models. In scikit-uplift 0.8.0, we introduced ``TLearner`` to match the name used in the causal inference literature."
+msgstr "我们最初将 T-learner 命名为 ``TwoModels``，因为它为干预组和对照组各拟合一个模型。在上面的例子中，两种优惠方案加上一个对照组需要三个模型，这个名称就不再合适了。为了与因果推断文献中的术语保持一致，我们在 scikit-uplift 0.8.0 版中引入了 ``TLearner``。"
+
+#: user_guide/models/two_models.rst
 msgid ":ref:`Migrating from TwoModels to TLearner <migrate-to-tlearner>`"
 msgstr ":ref:`从 TwoModels 迁移到 TLearner <migrate-to-tlearner>`"
 
