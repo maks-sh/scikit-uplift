@@ -468,6 +468,15 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
     return auc_score_actual / auc_score_perfect
 
 
+def _check_metric_vector(values, name):
+    if values.ndim == 1 and values.dtype.kind == 'O':
+        # Pandas classifies an object column of 0/1 mixed with booleans
+        # as nonnumeric. Normalize booleans for validation only.
+        values = np.array([int(v) if isinstance(v, (bool, np.bool_)) else v
+                           for v in values], dtype=object)
+    _numeric(values, name, 1)
+
+
 def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
     """Validate before dropping row IDs and keep the historical tie order."""
     check_consistent_length(y_true, uplift, treatment)
@@ -475,9 +484,11 @@ def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
     scores = _binary_uplift_scores(uplift)
     if np.ma.is_masked(uplift):
         raise ValueError("uplift cannot contain masked scores.")
-    _numeric(scores, 'uplift', 1)
-    _numeric(treatment, 'treatment', 1)
+    _check_metric_vector(scores, 'uplift')
+    if np.ma.is_masked(treatment):
+        raise ValueError("treatment cannot contain masked labels.")
     groups = np.asarray(treatment)
+    _check_metric_vector(groups, 'treatment')
     if not np.array_equal(np.unique(groups), [0, 1]):
         raise ValueError("treatment must contain both 0 and 1 and no other values.")
     # Preserve the original precision of binary responses and integer counts.
@@ -487,7 +498,7 @@ def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
         y = np.asarray(y_true, dtype=object)
     if np.ma.is_masked(y_true):
         raise ValueError("y_true cannot contain masked outcomes.")
-    _numeric(y, 'y_true', 1)
+    _check_metric_vector(y, 'y_true')
     if outcome_type not in ('auto', 'binary', 'continuous'):
         raise ValueError("outcome_type must be 'auto', 'binary' or 'continuous'.")
     binary = outcome_type != 'continuous' and np.all((y == 0) | (y == 1))

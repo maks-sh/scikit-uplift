@@ -563,6 +563,16 @@ def test_numeric_weighting_and_squared_deviation():
     assert asd == pytest.approx((4 + 9) / 2)
 
 
+def test_binary_object_series_can_mix_booleans_and_numbers():
+    y = pd.Series([1, False, 0, True], dtype=object)
+    treatment = pd.Series([True, 0, 1, False], dtype=object)
+    scores = [4, 3, 2, 1]
+    table = uplift_by_percentile(y, scores, treatment, bins=1, std=True, total=True)
+    expected = uplift_by_percentile(y.astype(int), scores, treatment.astype(int), bins=1,
+                                    std=True, total=True)
+    pd.testing.assert_frame_equal(table, expected, check_exact=True)
+
+
 def test_outcome_type_uses_full_sample_and_can_be_fixed():
     scores = [4, 3, 2, 1]
     treatment = [1, 0, 1, 0]
