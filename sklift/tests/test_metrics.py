@@ -420,6 +420,39 @@ def test_qini_without_negative_effect_keeps_theoretical_reference():
     assert score == pytest.approx(16 / 3)
 
 
+def test_qini_without_negative_effect_rejects_negative_net_gain():
+    y = [1, 1, 0, 0]
+    treatment = [0, 0, 1, 1]
+    with pytest.raises(ValueError, match="negative_effect=False requires non-negative observed net gain"):
+        perfect_qini_curve(y, treatment, negative_effect=False)
+    with pytest.raises(ValueError, match="negative_effect=False requires non-negative observed net gain"):
+        qini_auc_score(y, [0, 0, 0, 0], treatment, negative_effect=False)
+    assert qini_auc_score(y, [0, 0, 0, 0], treatment) == pytest.approx(0.)
+
+
+@pytest.mark.parametrize("scores", [[0, 0, 0, 0], [1, 0, 2, 3]])
+def test_qini_without_negative_effect_rejects_zero_reference_area(scores):
+    y = [1, 0, 0, 1]
+    treatment = [0, 0, 1, 1]
+    curve = perfect_qini_curve(y, treatment, negative_effect=False)
+    np.testing.assert_array_equal(curve, [[0, 0, 4], [0, 0, 0]])
+    with pytest.raises(ValueError, match="nonzero theoretical reference area above random"):
+        qini_auc_score(y, scores, treatment, negative_effect=False)
+    assert np.isfinite(qini_auc_score(y, scores, treatment))
+
+
+def test_qini_without_negative_effect_accepts_small_positive_net_gain():
+    # Both arms have one response; a one-row difference in arm sizes gives
+    # a strictly positive gain of 1 / 10001, not zero.
+    treatment = np.repeat([0, 1], [10001, 10000])
+    y = np.zeros(treatment.size, dtype=np.uint8)
+    y[[0, 10001]] = 1
+    _, gain = perfect_qini_curve(y, treatment, negative_effect=False)
+    assert gain[-1] == pytest.approx(1 / 10001)
+    assert qini_auc_score(y, np.zeros(treatment.size), treatment,
+                          negative_effect=False) == pytest.approx(0., abs=1e-9)
+
+
 def test_perfect_qini_curve_hard():
     with pytest.raises(Exception):
         y_true, uplift, treatment = make_predictions(binary=True)
