@@ -468,12 +468,18 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
     return auc_score_actual / auc_score_perfect
 
 
-def _check_metric_vector(values, name):
+def _check_metric_vector(values, name, *, allow_infinite=False):
     if values.ndim == 1 and values.dtype.kind == 'O':
         # Pandas classifies an object column of 0/1 mixed with booleans
         # as nonnumeric. Normalize booleans for validation only.
         values = np.array([int(v) if isinstance(v, (bool, np.bool_)) else v
                            for v in values], dtype=object)
+    if allow_infinite and values.dtype.kind in 'fO':
+        # Infinite scores have a defined rank. Exempt them from the
+        # finiteness check without changing the values used for sorting.
+        if pd.isna(values).any():
+            raise ValueError(f"{name} cannot contain missing scores.")
+        values = np.where(np.isin(values, [-np.inf, np.inf]), 0, values)
     _numeric(values, name, 1)
 
 
@@ -484,7 +490,7 @@ def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
     scores = _binary_uplift_scores(uplift)
     if np.ma.is_masked(uplift):
         raise ValueError("uplift cannot contain masked scores.")
-    _check_metric_vector(scores, 'uplift')
+    _check_metric_vector(scores, 'uplift', allow_infinite=True)
     if np.ma.is_masked(treatment):
         raise ValueError("treatment cannot contain masked labels.")
     groups = np.asarray(treatment)
@@ -558,7 +564,7 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
         y_true (1D array-like): Finite real outcomes, including binary responses.
         uplift (array-like): Predicted scores of shape (n_samples,) or
             (n_samples, 1). Higher scores come first, with ties in reverse
-            input order.
+            input order. Infinite scores are allowed. Missing scores are invalid.
         treatment (1D array-like): Treatment (1) and control (0) labels.
             All pandas inputs must share the same row order and index.
         strategy (str): Select the top k rows from the pooled ranking
@@ -741,6 +747,7 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         y_true (1D array-like): Finite real outcomes, including binary responses.
         uplift (array-like): Predicted scores of shape (n_samples,) or
             (n_samples, 1). Tied scores are taken in reverse input order.
+            Infinite scores are allowed. Missing scores are invalid.
         treatment (1D array-like): Treatment (1) and control (0) labels.
             All pandas inputs must share the same row order and index.
         strategy (str): Split the pooled ranking (``'overall'``, default)

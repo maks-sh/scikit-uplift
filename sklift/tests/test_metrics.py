@@ -749,6 +749,18 @@ def test_numeric_extremes_do_not_overflow_intermediate_sums():
 
 
 @pytest.mark.parametrize("scores", [
+    [np.inf, 2, 1, 0], [4, 3, 2, -np.inf], np.array([np.inf, 2, 1, -np.inf], dtype=object),
+])
+def test_infinite_scores_keep_their_rank(scores):
+    y, treatment = [1, 0, 0, 1], [1, 0, 1, 0]
+    assert uplift_at_k(y, scores, treatment, "overall", k=2) == 1
+    table = uplift_by_percentile(y, scores, treatment, bins=2, std=True)
+    expected = uplift_by_percentile(y, [4, 3, 2, 1], treatment, bins=2, std=True)
+    pd.testing.assert_frame_equal(table, expected, check_exact=True)
+    assert weighted_average_uplift(y, scores, treatment, bins=2) == 0
+
+
+@pytest.mark.parametrize("scores", [
     [1., 3., np.nan, 2.], np.ma.array([1, 3, 4, 2], mask=[0, 1, 0, 0]),
 ])
 def test_numeric_scores_must_be_observed(scores):
