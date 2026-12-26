@@ -1,6 +1,11 @@
 const menuId = 'sklift-version-menu';
 const styleId = `${menuId}-style`;
 const downloadLabels = {htmlzip: 'HTML archive', pdf: 'PDF', epub: 'EPUB'};
+const iconPaths = {
+    languages: 'M2.5 12h19M12 2.4c-6 5-6 14.2 0 19.2 6-5 6-14.2 0-19.2Z',
+    versions: 'M2.5 3h9L22 13.5 13 22 2.5 11.5Z',
+    downloads: 'M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5',
+};
 
 function safeURL(value, origin, pathname) {
     if (typeof value !== 'string') return null;
@@ -16,10 +21,11 @@ function safeURL(value, origin, pathname) {
 }
 
 function menuData(config, origin, pathname = '', translatedPaths = new Set(), hasRussian = false) {
-    if (config?.projects?.current?.slug !== 'scikit-uplift') return null;
-    const project = config.projects.current;
-    const language = project.language?.code;
-    if (typeof language !== 'string' || !/^[a-z][a-z0-9-]*$/.test(language)) return null;
+    const project = config?.projects?.current;
+    const language = project?.language?.code;
+    const englishProject = project?.slug === 'scikit-uplift' && language === 'en';
+    const chinese = project?.slug === 'scikit-uplift-zh-cn' && language === 'zh-cn';
+    if (!englishProject && !chinese) return null;
     const slugIsSafe = slug => typeof slug === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(slug);
     const versions = [];
     const seen = new Set();
@@ -39,7 +45,7 @@ function menuData(config, origin, pathname = '', translatedPaths = new Set(), ha
         for (const [format, label] of Object.entries(downloadLabels)) {
             const href = safeURL(current.downloads?.[format], origin,
                 `/_/downloads/${language}/${currentSlug}/${format}/`);
-            if (href) downloads.push({label, href});
+            if (href) downloads.push({label: chinese && format === 'htmlzip' ? 'HTML 压缩包' : label, href});
         }
     }
     const prefix = `/${language}/${currentSlug}/`;
@@ -63,9 +69,10 @@ function menuData(config, origin, pathname = '', translatedPaths = new Set(), ha
                 if (code === language && currentSlug && pathname.startsWith(prefix)) {
                     href = safeURL(origin + pathname, origin, pathname) || href;
                 }
-                // Only the linked latest Chinese edition has a reviewed page inventory.
-                // The language homepage remains the fallback even on old flat API pages.
-                if (code === 'zh-cn' && parts[2] === 'latest' && translatedPaths.has(page)) {
+                // Both builds use the same reviewed set of English–Chinese pairs.
+                // Untranslated pages and other target releases keep the language homepage.
+                const counterpart = chinese ? 'en' : 'zh-cn';
+                if (code === counterpart && parts[2] === 'latest' && translatedPaths.has(page)) {
                     href = safeURL(href + page, origin, url.pathname + page) || href;
                 }
                 languages.push({code, label: code === 'zh-cn' ? '简体中文' : translation.language.name || code, href});
@@ -77,7 +84,7 @@ function menuData(config, origin, pathname = '', translatedPaths = new Set(), ha
     }
     // Russian tutorials are paired within the English project, not a separate RTD edition.
     let currentLanguage = language;
-    if (language === 'en' && hasRussian && /^tutorials\/[a-z0-9-]+\.html$/.test(page)) {
+    if (englishProject && hasRussian && /^tutorials\/[a-z0-9-]+\.html$/.test(page)) {
         const english = languages.find(item => item.code === 'en');
         if (english && !seenLanguages.has('ru')) {
             english.href = origin + prefix + page;
@@ -90,6 +97,23 @@ function menuData(config, origin, pathname = '', translatedPaths = new Set(), ha
 }
 
 function render(document, data) {
+    const chinese = data.currentLanguage === 'zh-cn';
+    function icon(kind) {
+        function svgElement(tag, attributes) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+            return node;
+        }
+        const svg = svgElement('svg', {
+            'aria-hidden': 'true', width: 17, height: 17, viewBox: '0 0 24 24',
+            fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7,
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        });
+        if (kind === 'languages') svg.append(svgElement('circle', {cx: 12, cy: 12, r: 9.6}));
+        svg.append(svgElement('path', {d: iconPaths[kind]}));
+        if (kind === 'versions') svg.append(svgElement('circle', {cx: 7.6, cy: 7.8, r: 1.2}));
+        return svg;
+    }
     function element(tag, text) {
         const node = document.createElement(tag);
         if (text) node.textContent = text;
@@ -100,6 +124,7 @@ function render(document, data) {
         details.className = kind;
         details.setAttribute('name', menuId);
         const summary = element('summary', label);
+        summary.prepend(icon(kind));
         summary.setAttribute('aria-label', label ? title + ' · ' + label : title);
         summary.title = title;
         const list = element('ul');
@@ -113,7 +138,7 @@ function render(document, data) {
                 if (entry.code === data.currentLanguage) link.setAttribute('aria-current', 'true');
             }
             if (entry.slug) {
-                link.setAttribute('aria-label', `${entry.slug}: open version homepage`);
+                link.setAttribute('aria-label', entry.slug + (chinese ? '：打开版本首页' : ': open version homepage'));
                 if (entry.slug === data.currentSlug) link.setAttribute('aria-current', 'true');
             }
             item.append(link);
@@ -128,13 +153,14 @@ function render(document, data) {
     const menu = element('nav');
     menu.id = menuId;
     menu.className = 'sklift-menu';
-    menu.setAttribute('aria-label', 'Documentation versions, languages and downloads');
+    menu.setAttribute('aria-label', chinese ? '文档版本、语言和下载' : 'Documentation versions, languages and downloads');
     const mobile = document.querySelector('.wy-nav-top');
     const mobileId = menuId + '-mobile';
     const oldMobile = document.getElementById(mobileId);
     if (data.languages.length > 1) {
         const language = data.languages.find(item => item.code === data.currentLanguage);
-        const selector = () => dropdown('languages', language?.label || 'Language', 'Language', data.languages);
+        const title = chinese ? '语言' : 'Language';
+        const selector = () => dropdown('languages', language?.label || title, title, data.languages);
         menu.append(selector());
         if (mobile) {
             const shortcut = element('div');
@@ -148,18 +174,20 @@ function render(document, data) {
         oldMobile?.remove();
     }
     if (data.versions.length) {
-        menu.append(dropdown('versions', data.currentSlug || 'Versions', 'Version homepage', data.versions));
+        menu.append(dropdown('versions', data.currentSlug || (chinese ? '版本' : 'Versions'),
+            chinese ? '版本首页' : 'Version homepage', data.versions));
     }
     if (data.downloads.length === 1) {
         const file = data.downloads[0];
         const link = element('a');
         link.className = 'downloads';
         link.href = file.href;
-        link.title = 'Download ' + file.label;
+        link.title = (chinese ? '下载 ' : 'Download ') + file.label;
         link.setAttribute('aria-label', link.title);
+        link.append(icon('downloads'));
         menu.append(link);
     } else if (data.downloads.length) {
-        menu.append(dropdown('downloads', '', 'Downloads for ' + data.currentSlug, data.downloads));
+        menu.append(dropdown('downloads', '', (chinese ? '下载 ' : 'Downloads for ') + data.currentSlug, data.downloads));
     }
 
     const previous = document.getElementById(menuId);
@@ -186,31 +214,36 @@ function render(document, data) {
             position:sticky; top:var(--menu-offset, auto); z-index:10;
         }
         .wy-side-scroll:has(#sklift-version-menu) {scroll-padding-top:100px}
-        .wy-side-nav-search:has(#sklift-version-menu) > a {margin-bottom:0}
+        .wy-side-nav-search:has(#sklift-version-menu) > a {margin-bottom:2px}
         .wy-side-nav-search:has(#sklift-version-menu .versions) > .version {display:none}
         #sklift-version-menu-mobile {position:absolute; right:10px; top:50%; transform:translateY(-50%)}
         .wy-nav-top:has(#sklift-version-menu-mobile) {text-align:left; z-index:5}
         .wy-nav-top:has(#sklift-version-menu-mobile) > a {margin-left:16px}
         .sklift-menu :is(summary, a.downloads) {
             cursor:pointer; display:flex; align-items:center; gap:7px; justify-content:center;
-            min-height:38px; padding:0 9px; color:white; border-radius:5px; font-weight:600;
+            min-height:36px; padding:0 9px; color:white; border-radius:5px; font-weight:600; font-size:14px;
+        }
+        .sklift-menu svg {flex:none}
+        @media(max-width:768px) {
+            .sklift-menu :is(summary, a.downloads) {min-height:42px}
+        }
+        @media(max-width:360px) {
+            #sklift-version-menu :is(summary, a.downloads) {gap:5px; padding:0 5px}
         }
         #sklift-version-menu .versions summary {
             max-width:8em; overflow-wrap:anywhere;
         }
-        #sklift-version-menu .languages + details::before {
-            content:""; position:absolute; top:25%; height:50%; border-left:1px solid #ffffff50;
+        #sklift-version-menu .languages + .versions {margin-left:11px}
+        #sklift-version-menu .languages + .versions::before {
+            content:""; position:absolute; top:calc(50% - 8px); margin-left:-8px; height:16px;
+            border-left:1px solid #ffffff51;
         }
         .sklift-menu summary::-webkit-details-marker {display:none}
         .sklift-menu summary::after {
             content:""; width:6px; height:6px; border:solid currentColor;
-            border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin:0 2px 4px 2px;
+            border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin:0 1px 4px 3px;
         }
-        .sklift-menu [open] summary::after {transform:rotate(225deg); margin-top:7px}
-        .sklift-menu summary::before,
-        #sklift-version-menu a.downloads::before {font:16px FontAwesome; content:"\\f0ac"}
-        #sklift-version-menu .versions summary::before {content:"\\f02b"}
-        #sklift-version-menu .downloads summary::before, #sklift-version-menu a.downloads::before {content:"\\f019"}
+        .sklift-menu [open] summary::after {transform:rotate(225deg); margin-top:6px}
         .sklift-menu :is(summary:hover, [open] summary, a.downloads:hover) {background:#ffffff22}
         .sklift-menu details > div {
             position:absolute; z-index:10; top:calc(100% + 3px); right:0; min-width:190px;
@@ -218,7 +251,8 @@ function render(document, data) {
             color:#253b4d; border-radius:7px; padding:5px; box-shadow:0 5px 22px #0f263844;
             border:1px solid #d6dfe6;
         }
-        #sklift-version-menu .languages > div {left:0; right:auto}
+        #sklift-version-menu .languages > div {left:2px; right:auto}
+        #sklift-version-menu .versions > div {right:8px}
         .sklift-menu p {
             margin:0; padding:8px 11px 6px; font-size:12px; color:#58697b; font-weight:600;
         }

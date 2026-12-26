@@ -61,7 +61,8 @@ def validate_sitemaps(maps, ref, sites=None):
 
     if sites:
         translated_paths = {filename for filename, _, _ in pages["zh-cn"].values()}
-        check_menu_paths(sites["en"] / "_static/js/version-menu.js", translated_paths)
+        for site in sites.values():
+            check_menu_paths(site / "_static/js/version-menu.js", translated_paths)
 
 
 def check_menu_paths(path, expected):

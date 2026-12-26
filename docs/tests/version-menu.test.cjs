@@ -37,11 +37,37 @@ test('new built versions work without guessed filenames or a hardcoded release l
     assert.equal(menuData(data, origin).versions.at(-1).href, `${origin}/en/v1.4.0/`);
 });
 
-test('same-origin version roots remain valid in another documentation language', () => {
-    const data = config();
-    data.projects.current.language.code = 'zh-cn';
+function chineseProject() {
+    const data = linkedProject();
+    const [translation] = data.projects.translations;
+    data.projects.translations = [data.projects.current];
+    data.projects.current = {...translation, slug: 'scikit-uplift-zh-cn'};
     data.versions.active = [version('latest', {urls: {documentation: `${origin}/zh-cn/latest/`}})];
-    assert.equal(menuData(data, origin).versions[0].href, `${origin}/zh-cn/latest/`);
+    data.versions.current.downloads.htmlzip = origin + '/_/downloads/zh-cn/latest/htmlzip/';
+    return data;
+}
+
+test('Chinese pages link back to English using the same reviewed inventory', () => {
+    const pages = new Set(['user_guide/index.html', 'tutorials/demo.html']);
+    const data = chineseProject();
+    for (const [page, target] of [
+        ['user_guide/', 'user_guide/index.html'], ['tutorials/demo.html', 'tutorials/demo.html'],
+        ['search.html', ''], ['404.html', ''], ['unknown.html', ''],
+    ]) {
+        const menu = menuData(data, origin, '/zh-cn/latest/' + page, pages);
+        assert.equal(menu.currentLanguage, 'zh-cn');
+        assert.deepEqual(menu.languages, [
+            {code: 'zh-cn', label: '简体中文', href: origin + '/zh-cn/latest/' + page},
+            {code: 'en', label: 'English', href: origin + '/en/latest/' + target},
+        ]);
+        assert.deepEqual(menu.versions.map(v => v.href), [origin + '/zh-cn/latest/']);
+        assert.equal(menu.downloads[0].href, origin + '/_/downloads/zh-cn/latest/htmlzip/');
+    }
+    data.projects.translations[0].urls.documentation = origin + '/en/stable/';
+    const links = () => menuData(data, origin, '/zh-cn/latest/tutorials/demo.html', pages).languages;
+    assert.equal(links()[1].href, origin + '/en/stable/');
+    data.projects.translations[0].urls.documentation = 'https://example.org/en/latest/';
+    assert.equal(links().length, 1);
 });
 
 test('unbuilt, inactive, hidden, duplicate and malformed versions do not become links', () => {
@@ -101,6 +127,7 @@ test('invalid or unrelated Addons data is ignored', () => {
 class Element {
     constructor(tag) { this.tagName = tag; this.children = []; this.attributes = {}; this.open = false; }
     append(...children) { for (const child of children) { child.parent = this; this.children.push(child); } }
+    prepend(child) { child.parent = this; this.children.unshift(child); }
     setAttribute(name, value) { this.attributes[name] = value; }
     replaceWith(replacement) {
         const index = this.parent.children.indexOf(this);
@@ -131,6 +158,7 @@ function browserFixture(provider) {
     const listeners = {};
     const document = {
         head, body, readyState: 'complete', createElement: tag => new Element(tag),
+        createElementNS: (ns, tag) => new Element(tag),
         getElementById: id => root.find(node => node.id === id),
         querySelector: selector => {
             if (selector === '.wy-side-nav-search') return sidebar;
@@ -341,6 +369,29 @@ test('the translation list cannot override a different language, release or orig
     assert.equal(languages().length, 1);
     data.projects.current.slug = 'scikit-uplift-zh-cn';
     assert.equal(menuData(data, origin), null);
+});
+
+test('the sidebar and mobile bar offer English on Chinese pages with inline icons', () => {
+    const fixture = browserFixture();
+    const {window, sidebar} = fixture;
+    const mobile = new Element('nav');
+    window.document.body.append(mobile);
+    const query = window.document.querySelector;
+    window.document.querySelector = s => s === '.wy-nav-top' ? mobile : query(s);
+    window.location.pathname = '/zh-cn/latest/guide.html';
+    install(window, new Set(['guide.html']));
+    fixture.emit({data: chineseProject});
+    for (const node of [sidebar, mobile]) {
+        const languages = node.querySelector('details.languages');
+        assert.equal(languages.querySelector('summary').textContent, '简体中文');
+        assert.equal(languages.querySelector('p').textContent, '语言');
+        assert.equal(languages.all('a')[0].attributes['aria-current'], 'true');
+        assert.equal(languages.all('a')[1].href, origin + '/en/latest/guide.html');
+        assert.equal(languages.all('a')[1].hreflang, 'en');
+        assert.equal(languages.querySelector('svg').attributes['aria-hidden'], 'true');
+    }
+    assert.equal(sidebar.all('svg').length, 3);
+    assert.equal(sidebar.all('a').at(-1).title, '下载 HTML 压缩包');
 });
 
 test('upgrades the v0.8.0 menu once and exposes the translation in the mobile header', () => {

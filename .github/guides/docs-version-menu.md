@@ -1,18 +1,18 @@
 # Documentation version menu
 
-On English project pages the language and version selectors sit above search.
+Both the English and Chinese sites show language and version selectors above search.
 On narrow screens the language selector is also in the top bar.
-Choose **English → 简体中文** to open the matching Chinese page. An untranslated
-page such as `api/models/index.html` opens the Chinese homepage. Tutorials with
-a Russian edition also offer **Русский** in that list. The Chinese project
-keeps its own navigation.
+Choose **English → 简体中文** to open the matching Chinese page and
+**简体中文 → English** to return to its English edition. An untranslated page
+such as `api/models/index.html` opens the Chinese homepage. English tutorials
+with a Russian edition also offer **Русский** in that list.
 
-The English build bundles the same reviewed paths as the Chinese sitemap in
+Both builds bundle the same reviewed paths as the Chinese sitemap in
 `_static/js/version-menu.js`. The menu recognizes directory indexes and the
 `-ru.html` tutorials. It uses an exact path match within the selected release.
-It never probes the server for missing pages. Only the linked Chinese
-`latest` homepage gets these page links. Other languages use the homepages
-provided by Read the Docs.
+It never probes the server for missing pages. The menu uses a matching path
+only when the target is the English or Chinese `latest` edition. For other
+destinations it uses the homepage provided by Read the Docs.
 
 The version selector always opens the chosen release's homepage. The download
 icon links directly to a single available file or opens a list of formats.
@@ -51,7 +51,7 @@ this PR:
    that check. New builds declare the API version before Addons starts.
 4. After both languages are published, try a translated tutorial, an old flat
    API page and v0.8.0, which already embeds the earlier menu. Check for a
-   single menu above search, verify the Chinese destinations, follow a version
+   single menu above search, switch languages in both directions, follow a version
    link, download an archive and test the narrow layout with the keyboard.
 5. Only after those checks, disable the standard RTD flyout for the main project
    so its filename-preserving version links are not exposed alongside the new
@@ -117,8 +117,8 @@ Open the printed local tutorial URL. `?data=event` exercises data arriving after
 the script, `?api=missing` removes the original API meta declaration to exercise
 the standalone archive installer, and `?data=missing` exercises unavailable
 Addons data. `/__fixture/mobile?data=event` wraps the real documentation in an
-iframe with a 375px viewport. The fixture uses the built English script and
-controlled RTD data.
+iframe with a 375px viewport. Use `/__fixture/mobile?page=zh-cn` to start in
+Chinese. The fixture loads each language's own script with controlled RTD data.
 
 To test an archive, add `--archive-html-root VERSION=PATH` to the server command.
 Use the directory containing that release's built `index.html`. With `v0.1.2`,

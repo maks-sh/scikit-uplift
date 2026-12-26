@@ -14,19 +14,21 @@ from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 
 VERSIONS = ['latest', 'stable', 'v0.8.0', 'v0.7.1', 'v0.7.0', 'v0.6.0', 'v0.5.1', 'v0.5.0',
             'v0.4.1', 'v0.4.0', 'v0.3.2', 'v0.3.1', 'v0.3.0', 'v0.2.0', 'v0.1.2', 'v0.1.1', 'v0.1.0']
+PROJECT_VERSIONS = {'en': VERSIONS, 'zh-cn': ['latest']}
 
 
 def addons(origin, language, current):
     other_language = 'zh-cn' if language == 'en' else 'en'
-    names = {'en': 'English', 'zh-cn': '简体中文'}
+    names = {'en': 'English', 'zh-cn': 'Simplified Chinese'}
+    slugs = {'en': 'scikit-uplift', 'zh-cn': 'scikit-uplift-zh-cn'}
     formats = ('htmlzip', 'pdf', 'epub') if current == 'v0.1.2' else ('htmlzip',)
     return {
         'api_version': '1',
         'projects': {
-            'current': {'slug': 'scikit-uplift' if language == 'en' else 'scikit-uplift-zh-cn',
+            'current': {'slug': slugs[language],
                         'language': {'code': language, 'name': names[language]},
                         'urls': {'documentation': f'{origin}/{language}/latest/'}},
-            'translations': [{'slug': 'translation-fixture',
+            'translations': [{'slug': slugs[other_language],
                               'language': {'code': other_language, 'name': names[other_language]},
                               'urls': {'documentation': f'{origin}/{other_language}/latest/'}}],
         },
@@ -34,7 +36,8 @@ def addons(origin, language, current):
             'current': {'slug': current, 'downloads': {
                 kind: f'{origin}/_/downloads/{language}/{current}/{kind}/' for kind in formats}},
             'active': [{'slug': slug, 'active': True, 'built': True, 'hidden': False,
-                        'urls': {'documentation': f'{origin}/{language}/{slug}/'}} for slug in VERSIONS],
+                        'urls': {'documentation': f'{origin}/{language}/{slug}/'}}
+                       for slug in PROJECT_VERSIONS[language]],
         },
     }
 
@@ -79,8 +82,11 @@ def main():
             path = unquote(request.path)
             if path == '/__fixture/mobile':
                 options = {key: values[0] for key, values in parse_qs(request.query).items()}
-                archive = options.pop('page', '') == 'archive' and 'v0.1.2' in archives
-                page = '/en/v0.1.2/api/metrics.html' if archive else '/en/latest/tutorials/retailhero-uplift-models.html'
+                target = options.pop('page', '')
+                language = 'zh-cn' if target == 'zh-cn' else 'en'
+                page = f'/{language}/latest/tutorials/retailhero-uplift-models.html'
+                if target == 'archive' and 'v0.1.2' in archives:
+                    page = '/en/v0.1.2/api/metrics.html'
                 source = page + ('?' + urlencode(options) if options else '')
                 body = ('<!DOCTYPE html><html><head><title>375px menu review</title></head><body>'
                         '<p>Documentation iframe with a 375px viewport.</p>'
@@ -98,7 +104,7 @@ def main():
                     body, content_type = data.getvalue(), 'application/zip'
                 return self.send(200, body, content_type, 'menu-fixture.' + ('zip' if kind == 'htmlzip' else kind))
             match = re.fullmatch(r'/(en|zh-cn)/([^/]+)/(.*)', path)
-            if not match or match[2] not in VERSIONS:
+            if not match or match[2] not in PROJECT_VERSIONS[match[1]]:
                 return self.send(404, b'Unknown fixture route', 'text/plain')
             language, version, filename = match.groups()
             root = archives.get(version, html_root) if language == 'en' else (args.zh_html_root or html_root).resolve()
@@ -131,7 +137,8 @@ def main():
             else:
                 data_script = f'window.ReadTheDocsEventData = {provider};'
             # A supplied archive can already contain the older v0.8.0 script.
-            injection = f'<script>{data_script}</script><script defer src="/en/latest/_static/js/version-menu.js"></script>'
+            injection = (f'<script>{data_script}</script>'
+                         f'<script defer src="/{language}/latest/_static/js/version-menu.js"></script>')
             text = text.replace('</head>', injection + '</head>', 1)
             return self.send(200, text.encode('utf-8'), 'text/html; charset=utf-8')
 
