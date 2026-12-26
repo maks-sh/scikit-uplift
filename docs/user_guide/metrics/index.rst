@@ -178,11 +178,6 @@ floats. For counts such as orders per customer, set ``outcome_type="continuous"`
 to keep the mean outcome columns and sample variance calculation across
 samples.
 
-.. tip::
-    Only for known binary outcomes, convert an ``object`` array to a numeric
-    array with ``np.asarray(y, dtype=np.int64)``. When summed as objects,
-    NumPy booleans can combine as logical OR and narrow integers can overflow.
-
 .. _uplift-calibration-plot:
 
 Plotting uplift calibration

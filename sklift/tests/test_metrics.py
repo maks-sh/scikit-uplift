@@ -586,10 +586,34 @@ def test_boxed_numpy_scalars_in_numeric_and_binary_samples(ones, zeros):
     numeric = uplift_by_percentile(y, scores, groups, bins=1, std=True, outcome_type="continuous")
     assert numeric.mean_outcome_treatment.item() == 1
     assert numeric.std_uplift.item() == 0
-    # The guide uses a regular numeric array for known binary indicators.
-    binary = uplift_by_percentile(np.asarray(y, dtype=np.int64), scores, groups, bins=1, std=True)
-    assert binary.response_rate_treatment.item() == 1
-    assert binary.uplift.item() == numeric.uplift.item() == 1
+    binary = uplift_by_percentile(y, scores, groups, bins=1, std=True, total=True)
+    expected = uplift_by_percentile(y.astype(int), scores, groups, bins=1, std=True, total=True)
+    pd.testing.assert_frame_equal(binary, expected, check_exact=True)
+    assert binary.iloc[0].uplift == numeric.uplift.item() == 1
+    assert uplift_at_k(y, scores, groups, "by_group", k=len(ones)) == 1
+    assert weighted_average_uplift(y, scores, groups, bins=1) == 1
+
+
+@pytest.mark.parametrize("scalar", [np.bool_, np.int8, np.uint64])
+def test_boxed_binary_values_retain_fractional_means(scalar):
+    y = np.array([scalar(v) for v in [1, 0, 0, 1, 0, 1]], dtype=object)
+    scores, treatment = np.arange(6), [1, 0] * 3
+    means, variance, counts = response_rate_by_percentile(y, scores, treatment, "treatment", bins=1)
+    assert counts.item() == 3
+    assert means.item() == 1 / 3
+    assert variance.item() == pytest.approx(2 / 27)
+    assert weighted_average_uplift(y, scores, treatment, bins=1) == -1 / 3
+
+
+@pytest.mark.parametrize("dtype, middle", [
+    (np.float16, np.float16), (np.float32, np.float32),
+    (np.float16, np.int8), (np.float32, np.bool_),
+])
+def test_boxed_floating_point_means_keep_binary_precision(dtype, middle):
+    y = np.array([dtype(1), dtype(0), middle(0), middle(1), dtype(0), dtype(1)], dtype=object)
+    table = uplift_by_percentile(y, np.arange(6), [1, 0] * 3, bins=1)
+    assert table.uplift.dtype == dtype
+    assert table.uplift.item() == dtype(1 / 3) - dtype(2 / 3)
 
 
 def test_outcome_type_uses_full_sample_and_can_be_fixed():

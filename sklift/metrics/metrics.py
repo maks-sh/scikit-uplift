@@ -523,6 +523,10 @@ def _mean_outcome(values, binary):
         # A float64 NaN would upcast all the other binary bands too.
         return values.dtype.type(np.nan) if binary and values.dtype.kind == 'f' else np.nan
     if binary:
+        # On object arrays NumPy can reduce booleans with logical OR or
+        # accumulate and divide in a boxed integer's narrow dtype.
+        if values.dtype.kind == 'O' and all(isinstance(v, (int, np.integer, np.bool_)) for v in values):
+            return values.mean(dtype=np.float64)
         return values.mean()
     # Delay rounding until after subtracting means. A large common offset
     # can otherwise hide a small effect, even with float64 accumulation.
