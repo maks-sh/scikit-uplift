@@ -276,6 +276,7 @@ function install(window, translatedPaths) {
             details.querySelector('summary').focus();
         }
     });
+    let lastProvider;
     let latest;
     let rendered;
     const update = provider => {
@@ -284,6 +285,7 @@ function install(window, translatedPaths) {
             const hasRussian = !!document.querySelector('link[rel="alternate"][hreflang="ru"]');
             const data = menuData(provider?.data?.(), origin, pathname, translatedPaths, hasRussian);
             if (!data) return;
+            lastProvider = provider;
             latest = data;
             const identity = JSON.stringify(data);
             if (document.body && identity !== rendered) {
@@ -298,7 +300,7 @@ function install(window, translatedPaths) {
     window.skliftVersionMenuInstalled = {
         refresh(paths) {
             translatedPaths = paths;
-            update(window.ReadTheDocsEventData);
+            update(lastProvider ?? window.ReadTheDocsEventData);
         }
     };
     document.addEventListener('readthedocs-addons-data-ready', event => update(event.detail));

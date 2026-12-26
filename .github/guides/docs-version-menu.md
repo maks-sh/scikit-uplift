@@ -94,29 +94,38 @@ predictable fallback that preserves the reader's chosen release.
 node --test .github/tests/*.test.cjs docs/tests/*.test.cjs
 ```
 
-Follow `docs/AGENTS.md` for the Sphinx build and tutorial checks. If you edit only
-the menu templates, pass `-a` to Sphinx so it refreshes the static assets.
-For a browser review using that HTML, start the local fixture server.
+Install Pandoc and the [documentation dependencies](../../docs/AGENTS.md#check-the-built-site).
+From the repository root, build both languages and start the local server in
+the same shell. Use `-a` to refresh the static assets after editing menu templates.
 
 ```sh
-python docs/tests/serve_version_menu_fixture.py --html-root /tmp/docs-html --zh-html-root /tmp/docs-zh \
-  --archive-html-root v0.1.2=/tmp/docs-v0.1.2 \
-  --request-log /tmp/version-menu-requests.jsonl
+preview_dir="$(mktemp -d)"
+export READTHEDOCS_GIT_COMMIT_HASH="$(git rev-parse HEAD)"
+export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/en/latest/
+python -m sphinx -W -a -b html docs "$preview_dir/en"
+(
+  export READTHEDOCS=True READTHEDOCS_LANGUAGE=zh-cn READTHEDOCS_VERSION=latest
+  export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/zh-cn/latest/
+  python -m sphinx -W -a -b html docs "$preview_dir/zh-cn"
+)
+python docs/tests/serve_version_menu_fixture.py \
+  --html-root "$preview_dir/en" --zh-html-root "$preview_dir/zh-cn" \
+  --request-log "$preview_dir/requests.jsonl"
 ```
 
 Open the printed local tutorial URL. `?data=event` exercises data arriving after
 the script, `?api=missing` removes the original API meta declaration to exercise
 the standalone archive installer, and `?data=missing` exercises unavailable
 Addons data. `/__fixture/mobile?data=event` wraps the real documentation in an
-iframe whose own viewport is 375px wide; `?page=archive&api=missing` uses the
-configured old flat API page in that frame. The fixture
-uses the built English script and controlled RTD data. Pass `--zh-html-root`
-with a Chinese build to test translated content. The v0.1.2 fixture offers
-three download formats. Add `--archive-html-root v0.8.0=/tmp/docs-v0.8.0`
-to test upgrading the earlier menu in place.
+iframe with a 375px viewport. The fixture uses the built English script and
+controlled RTD data.
 
-The server records requests and statuses, so the reviewer can confirm that
-version selection requests only the selected homepage. It does not contact RTD
-or mutate published documentation. An optional old-version HTML root lets the
-reviewer also start from a real old flat API page.
+To test an archive, add `--archive-html-root VERSION=PATH` to the server command.
+Use the directory containing that release's built `index.html`. With `v0.1.2`,
+open `/__fixture/mobile?page=archive&api=missing` to check the old flat API page
+and three download formats. Use `v0.8.0` to test upgrading its menu in place.
+
+The server records requests and statuses in `$preview_dir/requests.jsonl`.
+Check that selecting a version requests only its homepage. The server does
+not contact RTD or change published documentation.
 

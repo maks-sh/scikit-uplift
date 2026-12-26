@@ -410,3 +410,19 @@ test('a newer script can refresh the translations embedded in a frozen release',
     assert.equal(fixture.sidebar.all('a')[1].href, origin + '/zh-cn/latest/guide.html');
     assert.equal(fixture.listeners['readthedocs-addons-data-ready'].length, 1);
 });
+
+test('translation refresh uses the last valid Addons event when the global is missing or stale', () => {
+    for (const provider of [undefined, {data: config}]) {
+        const fixture = browserFixture(provider);
+        fixture.window.location.pathname = '/en/latest/guide.html';
+        install(fixture.window, new Set());
+        fixture.emit({data: linkedProject});
+        assert.equal(fixture.sidebar.all('a')[1].href, origin + '/zh-cn/latest/');
+
+        fixture.emit({data: () => null});
+        install(fixture.window, new Set(['guide.html']));
+        assert.equal(fixture.sidebar.all('a')[1].href, origin + '/zh-cn/latest/guide.html');
+        assert.equal(fixture.sidebar.all('nav').length, 1);
+        assert.equal(fixture.listeners['readthedocs-addons-data-ready'].length, 1);
+    }
+});
