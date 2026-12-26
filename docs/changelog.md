@@ -13,6 +13,14 @@ myst:
 * 🔨 something that previously didn’t work as documented – or according to reasonable expectations – should now work.
 * ❗️ you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
+## Version 0.9.0 (unreleased)
+
+{#v0-9-0-sklift-metrics}
+### [sklift.metrics](api/metrics/index.rst)
+
+* 💥 Evaluate {ref}`continuous outcomes and counts <continuous-outcome-metrics>` with `uplift_at_k`, `weighted_average_uplift`, `average_squared_deviation` and percentile tables and plots. Use `outcome_type="continuous"` for sample standard errors even if a subset contains only zeros and ones.
+* 🔨 Check pandas row alignment in these metrics and validation IDs in `make_uplift_scorer`. [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) now rejects nonbinary outcomes and treatment labels.
+
 ## Version 0.8.0
 
 {#v0-8-0-sklift-models}
