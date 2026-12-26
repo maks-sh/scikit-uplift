@@ -23,8 +23,8 @@ msgid "An uplift model ranks customers by how much a treatment is expected to ch
 msgstr "增量模型按预测的干预效应从高到低对顾客排序。假设一家商店只能给 10% 的顾客发消息，它需要知道发消息对选出的这部分顾客有多大作用。商店可能还想比较不同模型在多种发送规模下的表现。"
 
 #: user_guide/metrics/index.rst:18
-msgid "We cannot observe the same customer's outcome both with and without a message. Instead, evaluate predictions on a held-out experiment with treatment and control groups. The comparisons below assume random assignment. For :ref:`cumulative gain <cumulative-gain>`, the known assignment probabilities can vary by customer. The other metrics assume a common probability. See :doc:`how to collect treatment and control data </user_guide/introduction/data_collection>`."
-msgstr "我们无法同时观察同一名顾客收到消息和未收到消息时的结果。因此，应使用包含干预组和对照组的留出实验数据来评估预测。以下比较假设采用随机分配。计算 :ref:`累计增益 <cumulative-gain>` 时，已知的分配概率可以因人而异。其他指标假设分配概率相同。参见 :doc:`如何收集干预组和对照组的数据 </user_guide/introduction/data_collection>`。"
+msgid "We cannot observe the same customer's outcome both with and without a message. Instead, evaluate predictions on a held-out experiment with treatment and control groups. The comparisons below assume random assignment. For :ref:`cumulative gain <cumulative-gain>`, the known assignment probabilities can vary by customer. Other metrics in the table assume a common probability. See :doc:`how to collect treatment and control data </user_guide/introduction/data_collection>`."
+msgstr "我们无法同时观察同一名顾客收到消息和未收到消息时的结果。因此，应使用包含干预组和对照组的留出实验数据来评估预测。以下比较假设采用随机分配。计算 :ref:`累计增益 <cumulative-gain>` 时，已知的分配概率可以因人而异。表中的其他指标假设分配概率相同。参见 :doc:`如何收集干预组和对照组的数据 </user_guide/introduction/data_collection>`。"
 
 #: user_guide/metrics/index.rst:25
 msgid "All metrics use the following inputs."

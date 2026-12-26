@@ -19,7 +19,7 @@ We cannot observe the same customer's outcome both with and without a message.
 Instead, evaluate predictions on a held-out experiment with treatment and
 control groups. The comparisons below assume random assignment.
 For :ref:`cumulative gain <cumulative-gain>`, the known assignment probabilities
-can vary by customer. The other metrics assume a common probability. See
+can vary by customer. Other metrics in the table assume a common probability. See
 :doc:`how to collect treatment and control data </user_guide/introduction/data_collection>`.
 
 All metrics use the following inputs.
