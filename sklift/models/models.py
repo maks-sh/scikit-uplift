@@ -594,14 +594,13 @@ class TwoModels(BaseEstimator):
         check_is_binary(treatment)
 
         # Lists do not support the boolean masks below.
-        y_copy = y.copy() if isinstance(y, (pd.Series, pd.DataFrame)) else np.asarray(y)
-        treatment_copy = (treatment.copy() if isinstance(treatment, (pd.Series, pd.DataFrame))
-                          else np.asarray(treatment))
+        y_copy = np.asarray(y) if isinstance(y, (list, tuple)) else y.copy()
+        treatment_copy = np.asarray(treatment) if isinstance(treatment, (list, tuple)) else treatment.copy()
 
-        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(y_copy, pd.Series) and not X.index.equals(y_copy.index):
+        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(y_copy, pd.Series) and not _same_index(X.index, y_copy.index):
             y_copy.index = X.index
             warnings.warn("Target indexes do not match data indexes, re-indexing has been performed")
-        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(treatment_copy, pd.Series) and not X.index.equals(treatment_copy.index):
+        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(treatment_copy, pd.Series) and not _same_index(X.index, treatment_copy.index):
             treatment_copy.index = X.index
             warnings.warn("Treatment indexes do not match data indexes, re-indexing has been performed")
         # Boolean masks select rows of y by index, not by position.

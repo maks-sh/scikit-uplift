@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import csr_matrix
 from sklearn.base import clone
-from sklearn.dummy import DummyClassifier
+from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -363,6 +363,34 @@ def test_twomodels_rejects_mismatched_y_and_treatment(method):
     assert not hasattr(model.estimator_trmnt, "coef_")
 
 
+@pytest.mark.parametrize("rounded_input,message", [("y", "Target indexes"), ("treatment", "Treatment indexes")])
+def test_twomodels_warns_about_rounded_indexes(rounded_input, message):
+    index = pd.Index([2**53 + 1, 1, 2, 3], dtype="int64")
+    rounded = pd.Index([float(2**53), 1., 2., 3.], dtype="float64")
+    X = pd.DataFrame({"a": [0., 1., 2., 3.]}, index=index)
+    y = pd.Series([0., 1., 5., 7.], index=rounded if rounded_input == "y" else index)
+    treatment = pd.Series([0, 0, 1, 1], index=rounded if rounded_input == "treatment" else index)
+    model = TwoModels(LinearRegression(), LinearRegression())
+    expected = clone(model).fit(X, y.to_numpy(), treatment.to_numpy()).predict(X)
+
+    with pytest.warns(UserWarning, match=message):
+        model.fit(X, y, treatment)
+    np.testing.assert_allclose(model.predict(X), expected)
+
+
+def test_twomodels_keeps_target_mask():
+    class MaskedMean(DummyRegressor):
+        def fit(self, X, y):
+            assert isinstance(y, np.ma.MaskedArray)
+            keep = ~np.ma.getmaskarray(y)
+            return super().fit(X[keep], y.data[keep])
+
+    X = np.zeros((6, 1))
+    y = np.ma.array([1., 3., 100., 5., 9., 100.], mask=[0, 0, 1, 0, 0, 1])
+    model = TwoModels(MaskedMean(), MaskedMean()).fit(X, y, np.array([0, 0, 0, 1, 1, 1]))
+    np.testing.assert_allclose(model.predict(X), 5.)
+
+
 def test_twomodels_failed_refit_keeps_predictions():
     X = np.array([[0.], [1.], [2.], [3.]])
     treatment = pd.Series([0, 0, 1, 1])
@@ -380,15 +408,16 @@ def test_twomodels_failed_refit_keeps_predictions():
     np.array([[0.], [1.], [2.], [3.]]),
     pd.DataFrame({"a": [0., 1., 2., 3.]}, index=[3, 1, 0, 2]),
 ], ids=["array", "dataframe"])
-def test_twomodels_list_inputs(X, list_input, method):
+@pytest.mark.parametrize("array_type", [list, tuple])
+def test_twomodels_list_inputs(array_type, X, list_input, method):
     y, treatment = np.array([0, 1, 1, 0]), np.array([0, 0, 1, 1])
     model = TwoModels(LogisticRegression(), LogisticRegression(), method=method)
     expected = clone(model).fit(X, y, treatment).predict(X)
 
     if list_input in ("y", "both"):
-        y = y.tolist()
+        y = array_type(y.tolist())
     if list_input in ("treatment", "both"):
-        treatment = treatment.tolist()
+        treatment = array_type(treatment.tolist())
     np.testing.assert_allclose(model.fit(X, y, treatment).predict(X), expected)
 
 
