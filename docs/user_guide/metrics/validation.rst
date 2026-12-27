@@ -88,10 +88,20 @@ points**. One band can differ from the prediction by chance. Look for
 a pattern across bands. These averages cannot tell us how any one
 customer would have responded to a different email.
 
+On the :doc:`calibration plot </api/viz/plot_policy_calibration>`, this band
+appears at **(0.06, 0.04)**. It lies below the diagonal because the
+prediction exceeds the IPS estimate by 2 percentage points. Compare each
+email with the diagonal. The highest band for email B can contain different
+customers from the highest band for A.
+
 Both the email and control must have had a positive assignment probability
 for every customer. Even then, a small band may have no matches on one
 side. The table marks the estimate as undefined (NaN). A customer who
 received the email and never visited still counts as a match.
+
+The plot skips bands with undefined estimates and warns you. If none
+remain, try fewer bands or a larger test sample. See the
+:ref:`worked example <uplift-calibration-plot>` for a simulated campaign.
 
 The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks
 through these checks for a real email campaign.

@@ -22,6 +22,11 @@ myst:
 * 🔨 Fix overflow and truncated response rates when summing NumPy integers and booleans in `object` arrays. Binary groups containing only integers and booleans now use `float64` means, as for regular integer and boolean arrays. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
 * 🔨 Check pandas row alignment in these metrics and validation IDs in `make_uplift_scorer`. [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) now rejects nonbinary outcomes and treatment labels. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
 
+{#v0-9-0-sklift-viz}
+### [sklift.viz](api/viz/index.rst)
+
+* 💥 Compare mean predicted uplift with the estimated effect in each score band for one or more treatments using [`plot_policy_calibration`](api/viz/plot_policy_calibration.rst). Thanks to [@andreitsev](https://github.com/andreitsev) for the idea in [#94](https://github.com/maks-sh/scikit-uplift/pull/94).
+
 ## Version 0.8.0
 
 {#v0-8-0-sklift-models}
