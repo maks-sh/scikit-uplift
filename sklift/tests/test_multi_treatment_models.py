@@ -304,6 +304,50 @@ def test_invalid_treatment(sample, labels, message):
         TLearner(LogisticRegression(), control="none").fit(X, y, labels)
 
 
+@pytest.mark.parametrize("dtype", [bool, np.int8, np.int64, np.uint64])
+def test_binary_outcome_is_a_private_integer_vector(sample, dtype):
+    class WritesLabels(DecisionTreeClassifier):
+        def fit(self, X, y):
+            self.labels_ = y.copy()
+            super().fit(X, y)
+            y[:] = 0
+            return self
+
+    X, y, treatment = sample
+    labels = y.astype(dtype)[::-1]
+    labels.flags.writeable = False
+    model = SLearner(WritesLabels(random_state=0), control="none")
+    model.fit(X, labels, treatment)
+    assert model.estimator_.labels_.dtype == np.dtype(int)
+    np.testing.assert_array_equal(model.estimator_.labels_, y[::-1])
+    np.testing.assert_array_equal(labels, y[::-1])
+
+
+@pytest.mark.parametrize("dtype, value", [
+    (np.int64, np.iinfo(np.int64).min),
+    (np.uint64, np.iinfo(np.uint64).max),
+    (float, 0.5),
+])
+def test_binary_outcome_rejects_other_values_before_cast(sample, dtype, value):
+    X, y, treatment = sample
+    labels = y.astype(dtype)
+    labels[0] = value
+    model = TLearner(DecisionTreeClassifier(), control="none")
+    with pytest.raises(ValueError, match="y must contain both 0 and 1"):
+        model.fit(X, labels, treatment)
+
+
+def test_binary_outcome_keeps_masks_and_error_order(sample):
+    X, y, treatment = sample
+    model = SLearner(DecisionTreeClassifier(), control="none")
+    with pytest.raises(ValueError, match="masked labels"):
+        model.fit(X, np.ma.array(y, mask=y == 1), treatment)
+    with pytest.raises(ValueError, match="inconsistent"):
+        model.fit(X, np.zeros(len(y), dtype=bool), treatment[:-1])
+    with pytest.raises(ValueError, match="y must contain both 0 and 1"):
+        model.fit(X, np.ones(len(y), dtype=bool), treatment)
+
+
 def test_invalid_training_data(sample):
     X, y, treatment = sample
     model = TLearner(LogisticRegression(), control="none")

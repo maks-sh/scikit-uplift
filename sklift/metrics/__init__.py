@@ -1,4 +1,5 @@
 from .metrics import (
+    gain_curve, gain_auc_score,
     uplift_curve, perfect_uplift_curve, uplift_auc_score,
     qini_curve, perfect_qini_curve, qini_auc_score,
     uplift_at_k, response_rate_by_percentile,
@@ -11,6 +12,7 @@ from .policy import evaluate_policy, recommend_treatment
 from .scoring import make_policy_scorer
 
 __all__ = [
+    'gain_curve', 'gain_auc_score',
     'uplift_curve', 'perfect_uplift_curve', 'uplift_auc_score',
     'qini_curve', 'perfect_qini_curve', 'qini_auc_score',
     'uplift_at_k', 'response_rate_by_percentile',

@@ -4,6 +4,7 @@
 
 .. autofunction:: sklift.metrics.calibration.policy_calibration_table
 
+Plot these bands with :doc:`plot_policy_calibration </api/viz/plot_policy_calibration>`.
 See :doc:`Validating a treatment policy </user_guide/metrics/validation>` or
 :ref:`check the uplift for each email </tutorials/multi-treatment-uplift.nblink#check-the-uplift-for-each-email>`
 in the Hillstrom tutorial.

@@ -6,8 +6,10 @@ from ..utils import check_is_binary, check_matplotlib_support
 from ..metrics import (
     uplift_curve, perfect_uplift_curve, uplift_auc_score,
     qini_curve, perfect_qini_curve, qini_auc_score,
-    treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve
+    treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve,
+    policy_calibration_table
 )
+from ..metrics.metrics import _weighted_uplift
 
 
 def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
@@ -286,106 +288,92 @@ def plot_uplift_curve(y_true, uplift, treatment,
 
 
 def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
-                              kind='line', bins=10, string_percentiles=True):
-    """Plot uplift score, treatment response rate and control response rate at each percentile.
+                              kind='line', bins=10, string_percentiles=True, *,
+                              outcome_type='auto'):
+    """Plot group means and their difference by predicted uplift percentile.
 
-    Treatment response rate is a target mean in the treatment group.
-    Control response rate is a target mean in the control group.
-    Uplift score is a difference between treatment response rate and control response rate.
-    The title shows the average of the bin uplifts weighted by treatment-group size.
-    If a bin lacks either group, the plot marks the average as undefined.
+    Error bars show one standard error from
+    :func:`~sklift.metrics.metrics.uplift_by_percentile`.
+    For continuous outcomes, groups with one observation have a mean but
+    no error bar. If a bin lacks either group, its uplift and the average
+    weighted by treatment-group size in the title are undefined.
 
     Args:
-        y_true (1d array-like): Correct (true) binary target values.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
-        treatment (1d array-like): Treatment labels.
-        strategy (string, ['overall', 'by_group']): Determines the calculating strategy. Default is 'overall'.
-
-            * ``'overall'``:
-                The first step is taking the first k observations of all test data ordered by uplift prediction
-                (overall both groups - control and treatment) and conversions in treatment and control groups
-                calculated only on them. Then the difference between these conversions is calculated.
-            * ``'by_group'``:
-                Separately calculates conversions in top k observations in each group (control and treatment)
-                sorted by uplift predictions. Then the difference between these conversions is calculated.
-
-        kind (string, ['line', 'bar']): The type of plot to draw. Default is 'line'.
-
-            * ``'line'``:
-                Generates a line plot.
-            * ``'bar'``:
-                Generates a traditional bar-style plot.
-
-        bins (int): Determines а number of bins (and the relative percentile) in the test data. Default is 10.
-        string_percentiles (bool): type of xticks: float or string to plot. Default is True (string).
+        y_true (1d array-like): Finite real outcomes.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
+        treatment (1d array-like): Treatment (1) or control (0) labels.
+        strategy (str): Rank samples together (``overall``) or separately
+            within each group (``by_group``). Default is ``overall``.
+        kind (str): Draw a ``line`` or ``bar`` plot. Default is ``line``.
+        bins (int): Number of percentile bins. Default is 10.
+        string_percentiles (bool): Label bins by ranges instead of upper
+            endpoints. Default is True.
+        outcome_type (str): By default, ``auto`` shows response rates when
+            all outcomes are 0 or 1 and mean outcomes otherwise. Set
+            ``continuous`` to use sample standard errors even on a 0/1
+            subset, or ``binary`` to require 0/1 outcomes.
 
     Returns:
-        Object that stores computed values.
+        matplotlib.axes.Axes or numpy.ndarray: A single axis for a line plot
+        or two axes for a bar plot (uplift above group means).
+
+    Raises:
+        ValueError: If inputs, bin settings or the plot kind are invalid.
     """
-
-    strategy_methods = ['overall', 'by_group']
     kind_methods = ['line', 'bar']
-
-    check_consistent_length(y_true, uplift, treatment)
-    check_is_binary(treatment)
-    check_is_binary(y_true)
-    n_samples = len(y_true)
-
-    if strategy not in strategy_methods:
-        raise ValueError(f'Response rate supports only calculating methods in {strategy_methods},'
-                         f' got {strategy}.')
-
     if kind not in kind_methods:
         raise ValueError(f'Function supports only types of plots in {kind_methods},'
                          f' got {kind}.')
-
-    if not isinstance(bins, int) or bins <= 0:
-        raise ValueError(
-            f'Bins should be positive integer. Invalid value bins: {bins}')
-
-    if bins >= n_samples:
-        raise ValueError(
-            f'Number of bins = {bins} should be smaller than the length of y_true {n_samples}')
 
     if not isinstance(string_percentiles, bool):
         raise ValueError(f'string_percentiles flag should be bool: True or False.'
                          f' Invalid value string_percentiles: {string_percentiles}')
 
     df = uplift_by_percentile(y_true, uplift, treatment, strategy=strategy,
-                              std=True, total=False, bins=bins, string_percentiles=False)
+                              std=True, bins=bins, string_percentiles=False,
+                              outcome_type=outcome_type)
 
     percentiles = df.index.values.astype(float)
 
-    response_rate_trmnt = df['response_rate_treatment'].values
+    binary = 'response_rate_treatment' in df
+    column = 'response_rate' if binary else 'mean_outcome'
+    label = 'response rate' if binary else 'mean outcome'
+    ylabel = f'Uplift = treatment {label} - control {label}'
+
+    mean_trmnt = df[f'{column}_treatment'].values
     std_trmnt = df['std_treatment'].values
 
-    response_rate_ctrl = df['response_rate_control'].values
+    mean_ctrl = df[f'{column}_control'].values
     std_ctrl = df['std_control'].values
 
     uplift_score = df['uplift'].values
     std_uplift = df['std_uplift'].values
 
     n_treatment = df['n_treatment'].values
-    weighted_avg = np.dot(n_treatment, uplift_score) / np.sum(n_treatment)
-    average_label = f'{weighted_avg:.4f}' if np.isfinite(weighted_avg) else 'undefined'
+    weighted_avg = _weighted_uplift(n_treatment, uplift_score, binary)
+    if not np.isfinite(weighted_avg):
+        average_label = 'undefined'
+    elif not binary and (0 < abs(weighted_avg) < 0.00005 or abs(weighted_avg) > 1e8):
+        average_label = f'{weighted_avg:.4e}'
+    else:
+        average_label = f'{weighted_avg:.4f}'
     title = f'Uplift by percentile\nweighted average uplift = {average_label}'
 
-    check_consistent_length(percentiles, response_rate_trmnt,
-                            response_rate_ctrl, uplift_score,
-                            std_trmnt, std_ctrl, std_uplift)
-
     if kind == 'line':
-        _, axes = plt.subplots(ncols=1, nrows=1, figsize=(8, 6))
-        axes.errorbar(percentiles, response_rate_trmnt, yerr=std_trmnt,
-                      linewidth=2, color='forestgreen', label='treatment\nresponse rate')
-        axes.errorbar(percentiles, response_rate_ctrl, yerr=std_ctrl,
-                      linewidth=2, color='orange', label='control\nresponse rate')
+        fig, axes = plt.subplots(ncols=1, nrows=1, figsize=(8, 6))
+        # Isolated means with no estimable error have no line segment.
+        marker = None if binary else 'o'
+        axes.errorbar(percentiles, mean_trmnt, yerr=std_trmnt,
+                      marker=marker, linewidth=2, color='forestgreen', label=f'treatment\n{label}')
+        axes.errorbar(percentiles, mean_ctrl, yerr=std_ctrl,
+                      marker=marker, linewidth=2, color='orange', label=f'control\n{label}')
         axes.errorbar(percentiles, uplift_score, yerr=std_uplift,
-                      linewidth=2, color='red', label='uplift')
-        axes.fill_between(percentiles, response_rate_trmnt,
-                          response_rate_ctrl, alpha=0.1, color='red')
+                      marker=marker, linewidth=2, color='red', label='uplift')
+        axes.fill_between(percentiles, mean_trmnt, mean_ctrl, alpha=0.1, color='red')
 
-        if np.amin(uplift_score) < 0:
+        minimum = np.amin(uplift_score) if binary else np.fmin.reduce(uplift_score)
+        if minimum < 0:
             axes.axhline(y=0, color='black', linewidth=1)
 
         if string_percentiles:  # string percentiles for plotting
@@ -399,19 +387,17 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         axes.legend(loc='upper right')
         axes.set_title(title)
         axes.set_xlabel('Percentile')
-        axes.set_ylabel(
-            'Uplift = treatment response rate - control response rate')
+        axes.set_ylabel(ylabel)
 
     else:  # kind == 'bar'
         delta = percentiles[0]
         fig, axes = plt.subplots(ncols=1, nrows=2, figsize=(8, 6), sharex=True, sharey=True)
-        fig.text(0.04, 0.5, 'Uplift = treatment response rate - control response rate',
-                 va='center', ha='center', rotation='vertical')
+        fig.text(0.04, 0.5, ylabel, va='center', ha='center', rotation='vertical')
 
-        axes[1].bar(np.array(percentiles) - delta / 6, response_rate_trmnt, delta / 3,
-                    yerr=std_trmnt, color='forestgreen', label='treatment\nresponse rate')
-        axes[1].bar(np.array(percentiles) + delta / 6, response_rate_ctrl, delta / 3,
-                    yerr=std_ctrl, color='orange', label='control\nresponse rate')
+        axes[1].bar(np.array(percentiles) - delta / 6, mean_trmnt, delta / 3,
+                    yerr=std_trmnt, color='forestgreen', label=f'treatment\n{label}')
+        axes[1].bar(np.array(percentiles) + delta / 6, mean_ctrl, delta / 3,
+                    yerr=std_ctrl, color='orange', label=f'control\n{label}')
         axes[0].bar(np.array(percentiles), uplift_score, delta / 1.5,
                     yerr=std_uplift, color='red', label='uplift')
 
@@ -432,8 +418,11 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         axes[1].legend(loc='upper right')
         axes[1].axhline(y=0, color='black', linewidth=1)
         axes[1].set_xlabel('Percentile')
-        axes[1].set_title('Response rate by percentile')
+        axes[1].set_title(f'{label.capitalize()} by percentile')
 
+    if not binary:
+        # Leave room for rotated ticks and the bar plot's shared y label.
+        fig.tight_layout(rect=(0.08 if kind == 'bar' else 0, 0, 1, 1))
     return axes
 
 
@@ -514,4 +503,83 @@ def plot_multi_treatment_qini(y_true, uplift, treatment, *, control, propensity,
         kwargs.setdefault('marker', 'o')
     ax.plot(spend, gain, **kwargs)
     ax.set(xlabel='Total spend', ylabel='Mean gain vs. control')
+    return ax
+
+
+def plot_policy_calibration(y_true, uplift, treatment, *, control, propensity,
+                            treatment_labels=None, bins=10, ax=None):
+    """Compare mean predicted uplift with estimated uplift on a randomized holdout.
+
+    Each point represents one score band from
+    :func:`~sklift.metrics.calibration.policy_calibration_table`. The horizontal
+    coordinate is the mean prediction. The vertical coordinate is the inverse
+    propensity scoring (IPS) estimate for the same customers. Both use the
+    outcome's units. Points above the diagonal have a larger estimate than
+    prediction.
+
+    Args:
+        y_true (1D array-like): Numeric outcomes on the holdout.
+        uplift (2D array-like): Predictions made without the holdout outcomes,
+            one column per active treatment relative to control.
+        treatment (1D array-like): Actions assigned in the experiment.
+        control (str or number): Reference action.
+        propensity (dict or DataFrame): Assignment probabilities by action,
+            common to all customers or one row per customer. Control and each
+            active treatment need positive probability on every row.
+        treatment_labels (1D array-like, optional): Active labels in column
+            order. Defaults to the columns of an uplift DataFrame.
+        bins (int): Maximum number of bands per treatment. Each treatment
+            ranks the full holdout separately and keeps equal scores together.
+            Defaults to 10.
+        ax (matplotlib.axes.Axes, optional): Axes to draw on. By default,
+            create a new figure and axes.
+
+    Returns:
+        matplotlib.axes.Axes: Points for each treatment and the diagonal of
+        perfect calibration.
+
+    Raises:
+        ValueError: If the table inputs are invalid or no band has both
+            treatment and control matches.
+
+    Warns:
+        UserWarning: If a band has no treatment or control matches. The plot
+            omits bands with undefined estimates.
+    """
+    table = policy_calibration_table(
+        y_true, uplift, treatment, control=control, propensity=propensity,
+        treatment_labels=treatment_labels, bins=bins,
+    )
+    bands = table.dropna(subset=['estimated_uplift'])
+    if bands.empty:
+        raise ValueError("No score bands have both treatment and control matches. "
+                         "Check the assignment counts in policy_calibration_table.")
+
+    if ax is None:
+        _, ax = plt.subplots()
+
+    markers = 'os^DvPX<>'
+    start = sum(getattr(artist, '_sklift_calibration', False) for artist in ax.collections)
+    for i, (_, group) in enumerate(bands.groupby('treatment', sort=False), start=start):
+        # Pandas may round large integer labels in a mixed numeric group index.
+        action = group['treatment'].iloc[0]
+        points = ax.scatter(group['predicted_uplift'], group['estimated_uplift'],
+                            marker=markers[i % len(markers)],
+                            label=f'Treatment {action!s} vs {control!s}')
+        points._sklift_calibration = True
+
+    # Include both coordinates on both axes, even for a single point.
+    ax.update_datalim(bands[['estimated_uplift', 'predicted_uplift']].to_numpy())
+    if not any(getattr(line, '_sklift_reference', None) == 'Perfect calibration' for line in ax.lines):
+        low = bands['predicted_uplift'].min()
+        line = ax.axline((low, low), slope=1, linestyle='--', color='0.5',
+                         zorder=0, label='Perfect calibration')
+        line._sklift_reference = 'Perfect calibration'
+    ax.set(xlabel='Mean predicted uplift', ylabel='Estimated uplift (IPS)', aspect='equal')
+    # Treat prices like "$5 vs $0" literally without changing other legend entries.
+    handles, labels = ax.get_legend_handles_labels()
+    legend = ax.legend(handles, labels)
+    for artist, text in zip(handles, legend.get_texts()):
+        if getattr(artist, '_sklift_calibration', False):
+            text.set_parse_math(False)
     return ax

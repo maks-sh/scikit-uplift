@@ -22,7 +22,8 @@ from sphinx.util.nodes import traverse_parent
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
-from page_sitemaps import translated_documents, write_sitemap
+from docs._ext.dev_docs import dev_home, is_dev_build, set_dev_context
+from docs._ext.page_sitemaps import ORIGIN, translated_documents, write_sitemap
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -49,6 +50,7 @@ copyright = "{}, {}".format(datetime.datetime.now().year, author)
 
 # The full version, including alpha/beta/rc tags
 release = __version__
+dev_docs = is_dev_build(os.environ)
 
 locale_dirs = ['locale']
 gettext_compact = False
@@ -441,7 +443,7 @@ def load_chinese_tutorials(app):
     return result
 
 
-ENGLISH_DOCS = "https://www.uplift-modeling.com/en/latest/"
+ENGLISH_DOCS = f"{ORIGIN}/en/latest/"
 
 
 def read_chinese_tutorial(app, docname, source):
@@ -530,6 +532,7 @@ def chinese_archive_context(app, pagename, templatename, context, doctree):
 
 def localize_original_links(app, doctree, docname):
     """Label references to the original English and Russian pages."""
+    destination = dev_home(app, "en") if dev_docs else ENGLISH_DOCS
     for link in doctree.findall(nodes.reference):
         uri = link.get('refuri', '')
         if app.builder.name == 'singlehtml' and 'source_doc' in link:
@@ -552,7 +555,7 @@ def localize_original_links(app, doctree, docname):
                 # A partial catalog must not send readers to an unreviewed notebook.
                 link.replace_self(nodes.Text(link.astext()))
                 continue
-        link['refuri'] = urljoin(ENGLISH_DOCS, page)
+        link['refuri'] = urljoin(destination, page)
         if '英文' not in link.astext() and '俄文' not in link.astext():
             link += nodes.Text('（俄文）' if page.endswith('-ru.html') else '（英文）')
 
@@ -648,6 +651,8 @@ def setup(app):
     app.connect("html-page-context", set_campaign_diagrams)
     # Build hreflang links from the canonical page URL.
     app.connect("html-page-context", set_release_canonical, priority=400)
+    if dev_docs:
+        app.connect("html-page-context", set_dev_context, priority=450)
     app.connect("html-page-context", set_tutorial_language)
     app.connect("build-finished", copy_notebook_image_aliases)
     app.connect("build-finished", partial(write_sitemap, chinese_pages=CHINESE_PAGES))
@@ -680,10 +685,20 @@ if html_baseurl:
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
+# RTD serves the domain's robots.txt from the English default version.
+if (html_baseurl.rstrip('/') == f'{ORIGIN}/en/latest'
+        and os.getenv('READTHEDOCS_PROJECT', 'scikit-uplift') == 'scikit-uplift'
+        and os.getenv('READTHEDOCS_VERSION', 'latest') == 'latest'
+        and os.getenv('READTHEDOCS_LANGUAGE', 'en') == 'en'):
+    html_extra_path = ['_extra/robots.txt']
+
 html_static_path = ['_static']
 html_css_files = [
     'css/custom.css',
 ]
+if dev_docs:
+    html_copy_source = False
+    html_css_files.append('css/dev-notice.css')
 html_js_files = [
     'https://buttons.github.io/buttons.js',
     ('js/external-links.js', {'defer': 'defer'}),
@@ -699,7 +714,8 @@ html_theme_options = {
 }
 
 if (
-    os.environ.get('READTHEDOCS_PROJECT') == 'scikit-uplift'
+    not dev_docs
+    and os.environ.get('READTHEDOCS_PROJECT') in ('scikit-uplift', 'scikit-uplift-zh-cn')
     and os.environ.get('READTHEDOCS_VERSION_TYPE') in ('branch', 'tag')
 ):
     html_theme_options['analytics_id'] = 'G-FGKE2YFGYT'

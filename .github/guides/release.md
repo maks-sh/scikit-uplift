@@ -20,7 +20,17 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    tables and notebook downloads as applicable. For changed tutorials, confirm the
    [reader's setup cell](../../notebooks/AGENTS.md#setup-and-package-verification) upgrades the
    unconstrained `scikit-uplift` requirement with `%pip install --upgrade scikit-uplift`.
+   In each language, replace temporary wheel instructions with the required package version.
    Record what was reviewed and resolve findings before merge.
+
+### Check the crawl policy
+
+Immediately before pushing the tag, [check the hidden versions](dev-docs.md#review-the-crawl-policy)
+in both Read the Docs projects. Stop on any mismatch. Coordinate with RTD operators
+to keep visibility and activation rules unchanged through the live check. The tag
+workflow advances `docs-release` automatically and does not query RTD.
+After deployment, repeat the check with `--live` before changing any settings.
+The [development documentation rollout](dev-docs.md#activate-dev) requires separate approval.
 
 ### Configure the model guide redirects
 
@@ -135,6 +145,11 @@ Once the translation project is linked and both builds are live, open the same g
 and tutorial in English and Simplified Chinese on the public domain. Confirm HTTP 200
 and a canonical URL in the page's own language. Check that any `hreflang` links are
 reciprocal and point to the matching published pages.
+
+For tags containing `docs/_extra/robots.txt`, the checker verifies both public
+copies against that tag and rechecks the active hidden versions in both projects.
+It accepts prefixes reserved by the tag for inactive versions. Investigate failures
+before sharing any development URLs or changing visibility.
 
 For releases with page sitemaps, the checker compares both maps and their language
 links with the sources at the deployed tag. Wait for both projects to finish and the

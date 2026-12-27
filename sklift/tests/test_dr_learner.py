@@ -230,15 +230,15 @@ def test_bad_dr_inputs(sample, kwargs, propensity, error):
         learner(**kwargs).fit(*sample, propensity=propensity)
 
 
-def test_dr_rejects_regressor_with_predict_proba(sample):
-    class DualRegressor(DummyRegressor):
-        def predict_proba(self, X):
-            return np.tile([.1, .9], (len(X), 1))
-
-    # The fold means from predict are in [0, 1] but are not the probabilities above.
-    model = learner().set_params(outcome_estimator=DualRegressor())
-    with pytest.raises(TypeError, match="classifier with predict_proba"):
-        model.fit(*sample, propensity=dict.fromkeys("ABC", 1/3))
+def test_regression_corrects_the_shared_control_with_held_out_means():
+    X = np.arange(6)[:, None]
+    groups = np.repeat(["B", "C", "A"], 2)
+    y = [-2.5, -2.5, 3., 7., 11., 11.]
+    model = learner().set_params(outcome_estimator=DummyRegressor())
+    model.fit(X, y, groups, propensity={"A": .25, "B": .25, "C": .5})
+    # Each control row uses the other control's outcome as its prediction.
+    # The corrected control means are 7 + (3 - 7)/.5 = -1 and 3 + (7 - 3)/.5 = 11.
+    np.testing.assert_allclose(model.predict(X[2:4]), [[12, -1.5], [0, -13.5]])
 
 
 def test_estimators_must_support_their_roles(sample):
@@ -249,7 +249,7 @@ def test_estimators_must_support_their_roles(sample):
     with pytest.raises(TypeError, match="predict_proba"):
         learner(propensity_estimator=DummyRegressor()).fit(*sample)
     with pytest.raises(TypeError, match="predict_proba"):
-        learner().set_params(outcome_estimator=DummyRegressor()).fit(
+        learner().set_params(outcome_estimator=KMeans(n_clusters=3)).fit(
             *sample, propensity=dict.fromkeys("ABC", 1/3))
 
 

@@ -93,9 +93,29 @@ msgstr "为每种干预训练一个回归模型。目标是折外预测的结果
 msgid "Each regressor predicts the effect of its treatment relative to control."
 msgstr "每个回归模型直接预测相应干预相对于对照组的效应。"
 
-#: user_guide/models/index.rst
-msgid "S- and T-learners support binary outcomes and regression. The dependent variants of the :doc:`T-learner <two_models>` require a single active treatment. In scikit-uplift, X-, R- and DR-learners require binary outcomes (0/1) and known or estimated assignment probabilities."
-msgstr "S-learner 和 T-learner 支持二元结果和回归。:doc:`T-learner <two_models>` 的依赖式变体只支持一种干预。在 scikit-uplift 中，X、R 和 DR 三种元学习器要求结果为二元值（0 或 1），并需要已知或估计的分配概率。"
+#: user_guide/models/index.rst:103
+msgid "All five learners support binary outcomes and regression. The dependent variants of the :doc:`T-learner <two_models>` require a single active treatment. X-, R- and DR-learners also need known or estimated assignment probabilities."
+msgstr "这五种元学习器都支持二元结果和回归。:doc:`T-learner <two_models>` 的依赖式变体只支持一种干预。X、R 和 DR 三种元学习器还需要已知或估计的分配概率。"
+
+#: user_guide/models/index.rst:117
+msgid "How much does each email change spending?"
+msgstr "每封邮件能让顾客的消费金额改变多少？"
+
+#: user_guide/models/index.rst:119
+msgid "In the :doc:`Hillstrom experiment </api/datasets/fetch_hillstrom>`, each customer had a one-third chance of receiving each email or no email. To estimate the change in dollars spent over the next two weeks, keep customers who spent nothing. Use only features measured before assignment."
+msgstr "在 :doc:`Hillstrom 实验 </api/datasets/fetch_hillstrom>` 中，每位顾客收到男装邮件、收到女装邮件或不收到邮件的概率各为三分之一。要估计接下来两周内消费金额的变化（以美元计），请保留消费金额为零的顾客，并且只使用分组前测得的特征。"
+
+#: user_guide/models/index.rst:124
+msgid "For X-, R- and DR-learners, choose the outcome model through ``outcome_estimator``. A classifier uses ``predict_proba`` for a binary outcome (0 or 1). A scikit-learn regressor uses ``predict`` even if it also offers ``predict_proba``. Give it a one-dimensional array of finite numbers. To estimate assignment probabilities from data, use a classifier in either case."
+msgstr "使用 X、R 和 DR 三种元学习器时，通过 ``outcome_estimator`` 选择结果模型。对于二元结果（0 或 1），分类器使用 ``predict_proba``。即使 scikit-learn 回归模型也提供 ``predict_proba``，元学习器仍会调用它的 ``predict`` 方法。回归的结果变量应为仅含有限数值的一维数组。如果需要从数据中估计分配概率，两种情况下都应使用分类器。"
+
+#: user_guide/models/index.rst:147
+msgid "Averaged over 16,000 held-out customers, the model predicts **$0.90** more spending per customer for the men's email and **$0.42** more for the women's email, each compared with no email. These are predictions. To check them, compare the :ref:`mean outcomes <continuous-outcome-metrics>` in each randomized email group with those in the control group on the held-out data."
+msgstr "模型对留出的 16,000 位顾客的预测表明，与不发邮件相比，发送男装邮件平均每人多消费 **0.90 美元**，发送女装邮件则多消费 **0.42 美元**。要检验这些预测，请在留出的数据中，将随机分配的两个邮件干预组的 :ref:`平均消费金额 <continuous-outcome-metrics>` 分别与对照组进行比较。"
+
+#: user_guide/models/index.rst:154
+msgid "Regression uses floating-point outcomes. Above ``2**53``, consecutive integers can round to the same ``float64`` value. If small differences matter, subtract a common baseline before converting to floating point."
+msgstr "回归使用浮点数表示结果。当数值超过 ``2**53`` 时，相邻的整数可能会舍入为同一个 ``float64`` 值。如果需要保留细微差异，请先减去一个共同的基准值，再转换为浮点数。"
 
 #: user_guide/models/index.rst
 msgid ":doc:`Class transformation <revert_label>` flips the binary outcome for controls and fits one classifier. Converting its predicted probability to uplift assumes a randomized 50/50 assignment to one treatment or control."
@@ -149,7 +169,7 @@ msgstr "S-learner 可以在两组之间共享信息，这在其中一组样本�
 msgid "Other uplift modeling approaches"
 msgstr "其他增量建模方法"
 
-#: user_guide/models/index.rst:159
+#: user_guide/models/index.rst:207
 msgid "You can now choose a learner for your experiment and interpret its predictions. Try :doc:`fitting a model in a scikit-learn pipeline </tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics <../metrics/index>` to check how well it ranks customers."
 msgstr "现在你可以根据实验设计选择合适的学习器，并解读预测结果。试着 :doc:`用 scikit-learn 流水线训练模型 </tutorials/scikit-learn-uplift-pipeline>`，再用 :doc:`增量评估指标 <../metrics/index>` 检验模型对顾客的排序效果。"
 

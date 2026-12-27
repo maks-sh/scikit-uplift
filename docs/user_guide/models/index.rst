@@ -100,9 +100,9 @@ for example, the R-learner needs an effect regressor that supports weighted fitt
        for prediction errors using assignment probabilities.
      - Each regressor predicts the effect of its treatment relative to control.
 
-S- and T-learners support binary outcomes and regression. The dependent variants of the
-:doc:`T-learner <two_models>` require a single active treatment. In scikit-uplift, X-, R- and
-DR-learners require binary outcomes (0/1) and known or estimated assignment probabilities.
+All five learners support binary outcomes and regression. The dependent variants of the
+:doc:`T-learner <two_models>` require a single active treatment. X-, R- and DR-learners
+also need known or estimated assignment probabilities.
 
 .. _how-does-an-s-learner-differ-from-a-t-learner:
 .. _s-learner-vs-t-learner:
@@ -110,6 +110,50 @@ DR-learners require binary outcomes (0/1) and known or estimated assignment prob
 An S-learner can share information across groups, which helps when one group is
 small. A T-learner can learn different patterns in each group, but it needs enough
 data in both groups to fit two models.
+
+.. _hillstrom-spend-models:
+
+How much does each email change spending?
+============================================
+
+In the :doc:`Hillstrom experiment </api/datasets/fetch_hillstrom>`, each customer
+had a one-third chance of receiving each email or no email. To estimate the change
+in dollars spent over the next two weeks, keep customers who spent nothing.
+Use only features measured before assignment.
+
+For X-, R- and DR-learners, choose the outcome model through ``outcome_estimator``.
+A classifier uses ``predict_proba`` for a binary outcome (0 or 1). A scikit-learn
+regressor uses ``predict`` even if it also offers ``predict_proba``. Give it a
+one-dimensional array of finite numbers. To estimate assignment probabilities
+from data, use a classifier in either case.
+
+.. code-block:: python
+
+    from sklearn.linear_model import LinearRegression
+    from sklearn.model_selection import train_test_split
+    from sklift.datasets import fetch_hillstrom
+    from sklift.models import XLearner
+
+    data, spend, group = fetch_hillstrom(target_col="spend", return_X_y_t=True)
+    X = data[["recency", "history", "mens", "womens", "newbie"]]
+    train, test = train_test_split(X.index, stratify=group, random_state=42)
+    allocation = {label: 1 / 3 for label in group.unique()}
+    model = XLearner(LinearRegression(), LinearRegression(), control="No E-Mail")
+    model.fit(X.loc[train], spend.loc[train], group.loc[train], propensity=allocation)
+    effects = model.predict(X.loc[test])
+    for label, amount in zip(model.treatment_labels_, effects.mean(axis=0)):
+        print(label, round(float(amount), 2))
+
+Averaged over 16,000 held-out customers, the model predicts **$0.90** more
+spending per customer for the men's email and **$0.42** more for the women's
+email, each compared with no email. These are predictions. To check them,
+compare the :ref:`mean outcomes <continuous-outcome-metrics>` in each
+randomized email group with those in the control group on the held-out data.
+
+.. note::
+    Regression uses floating-point outcomes. Above ``2**53``, consecutive
+    integers can round to the same ``float64`` value. If small differences
+    matter, subtract a common baseline before converting to floating point.
 
 .. _approach-classification:
 

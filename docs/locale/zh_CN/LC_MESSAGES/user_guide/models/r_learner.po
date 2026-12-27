@@ -114,14 +114,18 @@ msgid "Use features measured before assignment. For a causal interpretation, ass
 msgstr "只使用分组前已知的特征。要把估计值解释为因果效应，给定这些特征后，分组必须是随机的，而且每种分组都有可能。如果顾客几乎肯定会被分到某一组，我们就很难判断把他们分到另一组会怎样。"
 
 #: user_guide/models/r_learner.rst:123
+msgid "For :ref:`spending <hillstrom-spend-models>`, a regressor predicts mean spending within each pair. The outcome residual is in dollars and the weight stays **v²**. Regression splits the folds by assignment alone and needs at least ``cv`` rows per group. Classification needs at least ``cv`` rows of each outcome in each group."
+msgstr "以 :ref:`消费金额 <hillstrom-spend-models>` 为结果时，回归模型在每个干预组与对照组组成的样本中预测平均消费金额。结果残差以美元计，权重仍为 **v²**。回归时只按分组进行分层划分，每组至少需要 ``cv`` 行数据。分类时，每组的每种结果都至少需要 ``cv`` 行数据。"
+
+#: user_guide/models/r_learner.rst:129
 msgid "The effect regressor must use the R-loss weights. The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to pass them through a pipeline and how they change when we pool both emails into a single treatment."
 msgstr "增量回归模型必须使用 R 损失中的权重。:doc:`Hillstrom 教程 </tutorials/r-learner-weights>` 展示了如何通过流水线传递权重，以及把两封邮件合并为一种干预后权重会怎样变化。"
 
-#: user_guide/models/r_learner.rst:129
+#: user_guide/models/r_learner.rst:135
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/r_learner.rst:131
+#: user_guide/models/r_learner.rst:137
 msgid "Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://arxiv.org/abs/1712.04912>`_. We apply the binary R-loss in equation (4) separately to each treatment and control. See also the discussion of the binarized R-learner in Appendix C of `Acharki et al. (2023) <https://proceedings.mlr.press/v202/acharki23a.html>`_."
 msgstr "Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://arxiv.org/abs/1712.04912>`_。我们将每种干预分别与对照组配对，对每一对应用公式（4）中的二元 R 损失。另见 `Acharki 等人（2023） <https://proceedings.mlr.press/v202/acharki23a.html>`_ 在附录 C 中对二元化 R-learner 的讨论。"
 

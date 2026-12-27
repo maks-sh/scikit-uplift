@@ -170,6 +170,60 @@ def test_percentile_plot_weighted_average(kind, string_percentiles, strategy, tr
     assert_allclose(values, bands)
 
 
+@pytest.mark.parametrize("kind", ["line", "bar"])
+def test_percentile_plot_shows_mean_outcomes_and_standard_errors(kind):
+    y = [10, 12, 14, -1, 5, -2, 2, 4, 6, 8]
+    scores = np.arange(10, 0, -1)[:, None]
+    treatment = [1, 1, 1, 0, 0, 1, 1, 0, 0, 0]
+    axes = plot_uplift_by_percentile(y, scores, treatment, bins=2, kind=kind)
+    ylabel = "Uplift = treatment mean outcome - control mean outcome"
+    if kind == "line":
+        top = bottom = axes
+        assert axes.get_ylabel() == ylabel
+        assert_allclose([line.get_ydata() for line in axes.lines[:3]], [[12, 0], [2, 6], [10, -6]])
+        assert_allclose(axes.lines[-1].get_ydata(), [0, 0])
+    else:
+        top, bottom = axes
+        assert top.figure.texts[0].get_text() == ylabel
+        assert bottom.get_title() == "Mean outcome by percentile"
+        assert_allclose([bar.get_height() for bar in bottom.patches], [12, 0, 2, 6])
+        assert_allclose([bar.get_height() for bar in top.patches], [10, -6])
+
+    assert bottom.get_xlabel() == "Percentile"
+    assert bottom.get_legend_handles_labels()[1][:2] == ["treatment\nmean outcome", "control\nmean outcome"]
+    # Treatment counts are 3 and 2. The pooled difference is 7.2 - 4.4 = 2.8.
+    assert top.get_title() == "Uplift by percentile\nweighted average uplift = 3.6000"
+    errors = [c for c in top.collections if isinstance(c, mpl.collections.LineCollection)]
+    endpoints = np.array(errors[-1].get_segments())[:, :, 1]
+    se = np.sqrt([4 / 3 + 9, 4 + 4 / 3])
+    assert_allclose(endpoints, np.array([[10], [-6]]) + np.column_stack((-se, se)))
+
+
+@pytest.mark.parametrize("effect", [1e-9, -1e12])
+def test_percentile_plot_title_keeps_small_and_large_effects_readable(effect):
+    ax = plot_uplift_by_percentile([effect, 0, effect, 0], [4, 3, 2, 1], [1, 0, 1, 0], bins=1)
+    assert ax.get_title().endswith(f"weighted average uplift = {effect:.4e}")
+
+
+def test_percentile_plot_continuous_mode_on_binary_subset():
+    ax = plot_uplift_by_percentile(
+        [0., 1., 0., 0.], [1] * 4, [1, 1, 0, 0], bins=1, outcome_type="continuous",
+    )
+    assert ax.get_ylabel() == "Uplift = treatment mean outcome - control mean outcome"
+    # The treated observations have mean 0.5 and sample standard error 0.5.
+    assert_allclose(ax.collections[0].get_segments()[0][:, 1], [0, 1])
+
+
+def test_percentile_plot_missing_continuous_means_and_errors():
+    ax = plot_uplift_by_percentile([2, 4, 4, 8], [4, 3, 2, 1], [1, 0, 0, 0], bins=2)
+    assert ax.get_title().endswith("weighted average uplift = undefined")
+    assert_allclose(ax.lines[2].get_ydata(), [-2, np.nan])
+    assert ax.lines[2].get_marker() == "o"
+    assert_allclose(ax.lines[-1].get_ydata(), [0, 0])
+    # Neither the singleton nor the empty treatment group has an error bar.
+    assert all(segment.size == 0 for segment in ax.collections[0].get_segments())
+
+
 @pytest.mark.filterwarnings("ignore:Mean of empty slice:RuntimeWarning")
 def test_percentile_plot_marks_average_undefined_when_a_group_is_missing():
     with np.errstate(invalid="ignore"):

@@ -24,7 +24,8 @@ class InternalLinksTest(unittest.TestCase):
 
     def check(self, **kwargs):
         return links.check_site(self.sites, {"v0.5.0"}, kwargs.get("archived", set()),
-                                kwargs.get("published", set()), backport=kwargs.get("backport", False))
+                                kwargs.get("published", set()), backport=kwargs.get("backport", False),
+                                dev=kwargs.get("dev", False))
 
     def test_nested_page_and_cross_language_links(self):
         self.write("guide/demo.html", """
@@ -35,6 +36,11 @@ class InternalLinksTest(unittest.TestCase):
             <img src="data:image/png;base64,AA=="><a href="mailto:user@example.net"></a>
         """)
         self.assertEqual(self.check(), [])
+
+    def test_dev_links_require_an_explicit_preview_and_real_destinations(self):
+        self.write("guide.html", '<a href="/zh-cn/dev/#示例"></a><a href="/en/dev/#missing"></a>')
+        self.assertEqual(sum("unknown documentation version" in error for error in self.check()), 2)
+        self.assertEqual(self.check(dev=True), ["en/guide.html: /en/dev/#missing (missing anchor)"])
 
     def test_missing_links_include_source_and_target(self):
         self.write("api/demo.html", """

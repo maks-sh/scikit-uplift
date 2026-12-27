@@ -95,6 +95,12 @@ pre-assignment features, and every customer must have a chance of
 receiving each option. If very few customers receive B, the visit
 model for B may be unreliable even with a large control group.
 
+For :ref:`spending <hillstrom-spend-models>`, fit a regressor in each
+group. If a customer spent $10 after receiving A and the control model
+predicts $7, the target is **$3**. The same assignment probabilities
+weight the two effect estimates. Regression needs at least one row per
+group. Classification needs both outcomes in each group.
+
 The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares
 the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers.
 
