@@ -18,7 +18,7 @@ myst:
 {#v0-9-0-sklift-datasets}
 ### [sklift.datasets](api/datasets/index.rst)
 
-* 💥 [`fetch_michigan`](api/datasets/fetch_michigan.rst) loads the 2006 Michigan experiment with separate household and geographic block identifiers for grouped evaluation.
+* 💥 [`fetch_michigan`](api/datasets/fetch_michigan.rst) loads the 2006 Michigan experiment with separate household and geographic block identifiers for grouped evaluation. [#361](https://github.com/maks-sh/scikit-uplift/pull/361).
 
 {#v0-9-0-sklift-metrics}
 ### [sklift.metrics](api/metrics/index.rst)
