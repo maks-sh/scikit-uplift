@@ -29,11 +29,11 @@ All metrics use the following inputs.
 * Treatment assignments, with 1 for treatment and 0 for control.
 
 Keep outcomes, scores and treatment labels in the same row order. Use
-predictions for customers whose outcomes were not used to fit the model.
-For binary outcomes, the mean is the response rate. Uplift@k, uplift by
-percentile and weighted average uplift also accept
-:ref:`continuous outcomes and counts <continuous-outcome-metrics>`.
-The uplift and Qini curves on this page require binary outcomes.
+predictions for customers whose outcomes were not used to fit the model. For
+binary outcomes, the mean is the response rate. Uplift@k, uplift by percentile
+and weighted average uplift also accept :ref:`continuous outcomes and counts
+<continuous-outcome-metrics>`. The uplift and Qini curves on this page require
+binary outcomes. For a regression example, see :ref:`hillstrom-spend-ranking`.
 
 .. list-table:: Choose a metric for the decision
    :header-rows: 1
@@ -317,6 +317,134 @@ account for shared household assignments, model training or selection
 on the test data. See the :doc:`paired email example
 </tutorials/compare-targeting-policies>` and the
 `RATE study by Yadlowsky et al. <https://arxiv.org/abs/2111.07966>`_.
+
+.. _hillstrom-spend-ranking:
+
+Who should get the men's email?
+===============================
+
+A store can email 10,000 of 64,000 customers. Should it start with
+those who spent the most last year or those who bought most recently?
+Use the `Hillstrom experiment
+<https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__
+to compare the two rankings. The outcome is **dollars spent over the next
+two weeks**. It includes no adjustment for costs or later purchases.
+
+Keep customers who spent nothing
+--------------------------------
+
+In the full experiment, 267 of 21,307 customers assigned the men's email
+bought something, compared with 122 of 21,306 assigned no email.
+Mean spending per assigned customer was $1.423 versus $0.653, a difference
+of **+$0.77**. Among buyers alone the averages were $113.53 and $114.00.
+The email can change who buys. Dropping nonbuyers breaks the randomized
+comparison and can even reverse the sign.
+
+The loader keeps cents. Dropping the cents from **each** amount with
+``np.floor`` reproduces the $1.41 and $0.65 means in
+`Radcliffe's analysis, Tables 1, 2, 7 and 10
+<https://www.stochasticsolutions.com/pdf/HillstromChallenge.pdf#page=12>`__.
+Below we keep the cents. Just 46 customers spent over $200 in the
+men's email group. They account for nearly half its spending.
+
+Set the rankings before evaluation
+----------------------------------
+
+Of the three randomized groups, keep only the men's email and no email.
+Within these two groups each assignment had probability 0.5.
+Both priorities use only past purchases. Negate months since the last
+purchase so that a higher score always gets priority. This example
+requires scikit-uplift 0.9.0 or later.
+
+.. literalinclude:: ../../_examples/hillstrom_spend.py
+    :language: python
+    :start-at: import matplotlib.pyplot
+    :end-at: means = model.predict
+
+The regression on assignment alone learns two means from 8,522 customers.
+They supply baseline predictions for :doc:`doubly robust estimation <policy>`.
+They do not determine the order. Compare both rankings on the same
+**34,091 other customers**. To try the :ref:`Hillstrom uplift model
+<hillstrom-spend-models>`, refit it outside this test set. Replace one
+priority with its predictions for the men's email versus no email on
+these same customers in the same order. Good ranking alone does not
+tell you whether the predicted dollar amounts are accurate. Check
+:ref:`calibration <uplift-calibration-plot>` separately.
+
+Read the curve at the mailing limit
+-----------------------------------
+
+Transfer the original **fraction** 10,000 / 64,000 to the holdout.
+For illustration, also check 20%. Use :func:`.gain_curve` for spending.
+The classic Qini and uplift curves require a binary outcome.
+
+.. literalinclude:: ../../_examples/hillstrom_spend.py
+    :language: python
+    :start-at: def evaluation
+    :end-at: plt.legend()
+
+.. figure:: ../../_static/images/user_guide/hillstrom_gain.svg
+    :align: center
+    :width: 640px
+    :alt: Extra spending per eligible customer against the fraction emailed.
+        At 20%, past spending gives $0.222, recency $0.196 and random selection $0.157.
+
+    At 20%, targeting by past spending adds an estimated $0.222
+    per eligible customer compared with sending no email. Randomly emailing
+    the same fraction adds $0.157. The advantage over random selection is
+    therefore about **6.5 cents per eligible customer**.
+
+Only 12 recency scores occur. The first group reaches 13.9%.
+Including the next group would reach 25.9%. Between these points,
+``np.interp`` gives the expected gain when choosing uniformly within the tie.
+
+.. list-table:: Extra dollars per eligible customer. Differences subtract recency from past spending.
+    :header-rows: 1
+
+    * - Emailed
+      - Past spending
+      - Recency
+      - Difference
+      - Paired standard error
+    * - 15.625%
+      - 0.147
+      - 0.165
+      - −0.018
+      - 0.079
+    * - 20%
+      - 0.222
+      - 0.196
+      - +0.026
+      - 0.086
+
+At the original limit, recency leads by 1.8 cents per customer with a
+standard error of 7.9 cents. At 20%, past spending leads by 2.6 cents.
+Neither comparison gives a clear winner.
+
+The :download:`complete Python example
+<../../_examples/hillstrom_spend.py>` draws 500 random halves of the
+holdout without replacement. In each half it finds both cutoffs again
+and subtracts the two gains at each coverage. The standard deviation
+of these paired differences estimates the error at that coverage.
+This assumes independent customers and keeps the fitted means fixed.
+
+Compare across mailing limits
+-----------------------------
+
+.. literalinclude:: ../../_examples/hillstrom_spend.py
+    :language: python
+    :start-at: for priority in (past, recent)
+    :end-at: print("Area difference
+
+The areas above random selection are $0.073 and $0.038. The paired
+QINI difference is **+$0.035** with a standard error of **$0.057**.
+That error applies to the area difference across all mailing limits.
+Use the table above for uncertainty at 20%.
+
+Only 314 customers in the holdout bought anything. Neither the original
+budget nor the full ranking gives convincing evidence for switching rules.
+The second budget is exploratory. If you choose a cutoff after
+seeing the curve, evaluate it on a fresh randomized holdout.
 
 .. _uplift-auc:
 
