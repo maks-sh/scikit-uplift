@@ -1,4 +1,5 @@
 """Check both latest page sitemaps against the sources at the expected revision."""
+import json
 import re
 import sys
 from collections import defaultdict
@@ -57,6 +58,23 @@ def validate_sitemaps(maps, ref, sites=None):
                 check_html(sites[edition] / filename, url, language, variants)
         if seen != expected.keys():
             raise ValueError(f"Missing sitemap entries: {sorted(expected.keys() - seen)}")
+
+    if sites:
+        translated_paths = {filename for filename, _, _ in pages["zh-cn"].values()}
+        for site in sites.values():
+            check_menu_paths(site / "_static/js/version-menu.js", translated_paths)
+
+
+def check_menu_paths(path, expected):
+    """Compare the standalone menu's embedded JSON list with the Chinese sitemap."""
+    source = path.read_text(encoding="utf-8")
+    match = re.search(r"\binstall\s*\(\s*window\s*,\s*new\s+Set\s*\(\s*(\[.*?\])\s*\)", source, re.DOTALL)
+    if not match:
+        raise ValueError(f"{path}: missing translation list")
+    actual = set(json.loads(match.group(1)))
+    if actual != expected:
+        raise ValueError(f"{path}: missing translations {sorted(expected - actual)}, "
+                         f"unexpected translations {sorted(actual - expected)}")
 
 
 def check_html(path, url, language, variants):

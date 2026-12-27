@@ -7,6 +7,14 @@ from xml.etree import ElementTree as ET
 ORIGIN = "https://www.uplift-modeling.com"
 
 
+def translated_documents(srcdir, chinese_pages, tutorials):
+    """Reviewed translations shared by the sitemap and the language selector."""
+    catalogs = Path(srcdir, "locale/zh_CN/LC_MESSAGES")
+    translated = {"tutorials", *tutorials}
+    translated.update(name for name in chinese_pages if (catalogs / (name + ".po")).is_file())
+    return translated - {"404"}
+
+
 def write_sitemap(app, exception, chinese_pages):
     if app.builder.name not in {"html", "singlehtml"}:
         return
@@ -27,9 +35,7 @@ def write_sitemap(app, exception, chinese_pages):
     # Each RTD build sees only its own HTML. Use the same reviewed sources
     # as the Chinese builder and the same Russian pairs as the HTML links.
     docs = app.env.found_docs - {"404"}
-    translated = {"tutorials", *app.config.chinese_tutorials}
-    catalogs = Path(app.srcdir, "locale/zh_CN/LC_MESSAGES")
-    translated.update(name for name in chinese_pages if (catalogs / (name + ".po")).is_file())
+    translated = translated_documents(app.srcdir, chinese_pages, app.config.chinese_tutorials)
     root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9",
                       attrib={"xmlns:xhtml": "http://www.w3.org/1999/xhtml"})
     for name in sorted(docs):

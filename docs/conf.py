@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
 from docs._ext.dev_docs import dev_home, is_dev_build, set_dev_context
-from docs._ext.page_sitemaps import ORIGIN, write_sitemap
+from docs._ext.page_sitemaps import ORIGIN, translated_documents, write_sitemap
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -373,6 +373,7 @@ def set_tutorial_language(app, pagename, templatename, context, doctree):
         return
 
     context["language"] = "ru" if pagename == russian else "en"
+    context["has_russian_tutorial"] = True
     if context["pageurl"]:
         context["tutorial_alternates"] = {
             language: urljoin(context["pageurl"], app.builder.get_relative_uri(pagename, page))
@@ -596,6 +597,9 @@ def configure_chinese_docs(app, config):
     if config.language.lower() == 'zh-cn':
         raise ConfigError('Use -D language=zh_CN for the Sphinx translation catalogs.')
     config.chinese_tutorials = load_chinese_tutorials(app)
+    # Include the reviewed paths in the standalone script used on frozen releases.
+    translated = translated_documents(app.srcdir, CHINESE_PAGES, config.chinese_tutorials)
+    config.html_context["translated_paths"] = sorted(name + ".html" for name in translated)
     if config.language == 'zh_CN':
         config.include_patterns = [page + ('.md' if page == 'contributing' else '.rst')
                                    for page in CHINESE_PAGES]

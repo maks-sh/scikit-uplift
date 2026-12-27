@@ -178,9 +178,8 @@ for this repository. Select Simplified Chinese (``zh-cn``), use the same
 **Translations** in the English project. Enable only versions that include
 the Chinese catalogs and build settings.
 
-After publication, check **Languages** in the
-`Read the Docs flyout <https://docs.readthedocs.com/platform/latest/flyout-menu.html>`_
-on each published version. Try a shared tutorial and an English-only API page.
-Verify the destination and the link back to the Chinese home page if a
-translation is missing. Check canonical URLs, hosted search and a Chinese
-notebook download on the live domain.
+After both builds are live, use the language selector above search to open
+a tutorial in Chinese and switch back to the same tutorial in English.
+Repeat the check from the top bar on a narrow screen. An English-only API
+page should open the Chinese homepage. Check canonical URLs, hosted search
+and a Chinese notebook download on the live domain.

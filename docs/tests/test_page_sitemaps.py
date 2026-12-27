@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
+from check_sitemaps import check_menu_paths
 from docs._ext.page_sitemaps import write_sitemap
 
 
@@ -28,6 +29,12 @@ class PageSitemapsTest(unittest.TestCase):
         self.app.outdir.mkdir()
         (self.app.outdir / "index.html").touch()
         self.output = self.app.outdir / "pages.xml"
+
+    def test_menu_rejects_missing_and_untranslated_pages(self):
+        menu = self.app.outdir / "version-menu.js"
+        menu.write_text('install(window, new Set(["404.html"]));', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r"missing translations .*index\.html.*unexpected .*404\.html"):
+            check_menu_paths(menu, {"index.html"})
 
     def test_incremental_build_ignores_leftover_html(self):
         write_sitemap(self.app, None, [])
