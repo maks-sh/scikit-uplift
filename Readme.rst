@@ -110,8 +110,9 @@ Quick Start
 This example requires scikit-uplift 0.8.0 or later.
 
 Follow the **RetailHero tutorial** in
-`English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__
-or `Russian <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html>`__
+`English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__,
+`Russian <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html>`__
+or `Simplified Chinese <https://www.uplift-modeling.com/zh-cn/latest/tutorials/retailhero-uplift-models.html>`__
 for a worked example.
 
 **Train an uplift model and make predictions**

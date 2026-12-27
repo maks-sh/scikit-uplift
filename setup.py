@@ -6,13 +6,13 @@ from setuptools import Command, find_packages, setup
 
 # Package meta-data.
 NAME = "scikit-uplift"
-DESCRIPTION = "Classic approaches of Uplift modelling in scikit-learn style in python"
+DESCRIPTION = "Uplift modeling and treatment effect estimation with scikit-learn"
 MAINTAINER = 'Maksim Shevchenko'
 URL = "https://github.com/maks-sh/scikit-uplift"
 
 here = os.path.abspath(os.path.dirname(__file__))
 
-with open(os.path.join(here, 'Readme.rst'), encoding="utf-8") as f:
+with open(os.path.join(here, 'PYPI.md'), encoding="utf-8") as f:
     LONG_DESCRIPTION = f.read()
 
 # What packages are required for this module to be executed?
@@ -65,9 +65,16 @@ setup(
     use_scm_version=True,
     description=DESCRIPTION,
     long_description=LONG_DESCRIPTION,
-    long_description_content_type="text/x-rst",
+    long_description_content_type="text/markdown",
     maintainer=MAINTAINER,
     url=URL,
+    project_urls={
+        "Documentation": "https://www.uplift-modeling.com/en/latest/",
+        "中文文档": "https://www.uplift-modeling.com/zh-cn/latest/",
+        "Tutorials": "https://www.uplift-modeling.com/en/latest/tutorials.html",
+        "Changelog": "https://www.uplift-modeling.com/en/latest/changelog.html",
+        "Issues": f"{URL}/issues",
+    },
     packages=find_packages(exclude=["tests", "docs", "images"]),
     include_package_data=True,
     python_requires=">=3.11",
