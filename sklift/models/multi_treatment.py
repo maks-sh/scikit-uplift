@@ -537,6 +537,9 @@ class SLearner(BaseEstimator):
                 raise ValueError("Both 0 and 1 need positive sample_weight.")
         indicators = treatment[:, None] == labels
         design = _design_matrix(_prepare_features(X, self.method), indicators, self.method)
+        # A target transformer can modify the original float64 outcomes in place.
+        if regression:
+            y = y.copy()
         self.estimator_ = _fit_outcome(self.estimator, design, y, weights, estimator_fit_params)
         self.method_ = self.method
         _set_fit_attributes(self, X, control, labels)

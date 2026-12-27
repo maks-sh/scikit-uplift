@@ -19,6 +19,26 @@ from sklift.models import DRLearner, RLearner, SLearner, TLearner, XLearner, Sol
 LEARNERS = [TLearner, SLearner]
 
 
+@pytest.mark.parametrize("indexed", [False, True])
+def test_s_inplace_target_transform_preserves_outcomes(indexed):
+    X = np.zeros((8, 1))
+    y = np.arange(1., 9.)
+    treatment = np.arange(8) % 2
+    if indexed:
+        X = pd.DataFrame(X, index=np.arange(8)[::-1])
+        y = pd.Series(y, index=X.index)
+    original = y.copy()
+    reg = TransformedTargetRegressor(transformer=StandardScaler(copy=False))
+    pipe = make_pipeline(StandardScaler(), SLearner(reg))
+    pipe.fit(X, y, slearner__treatment=treatment)
+
+    np.testing.assert_array_equal(y, original)
+    np.testing.assert_allclose(pipe.predict(X), np.ones((8, 1)))
+    # A second model trained on the same outcomes must still predict in the original units.
+    other = TLearner(LinearRegression()).fit(X, y, treatment)
+    np.testing.assert_allclose(other.predict(X), pipe.predict(X))
+
+
 @pytest.mark.parametrize("learner", LEARNERS)
 @pytest.mark.parametrize("dtype", [int, bool])
 def test_default_control_and_binary_prediction(learner, dtype):
