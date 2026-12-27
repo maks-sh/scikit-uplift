@@ -21,9 +21,9 @@ msgstr "从干预方式、结果变量、实验设计、数据规模和许可协
 msgid "Which customers are most likely to change their behavior because of an intervention? Seven datasets support this uplift ranking task with a binary outcome. Choose from :ref:`Hillstrom <#hillstrom>`, :ref:`Lenta BigTarget <#lenta>`, :ref:`X5 RetailHero <#x5-retailhero>`, :ref:`MegaFon <#megafon>`, :ref:`Criteo Uplift Prediction <#criteo-uplift>`, :ref:`Lazada <#lazada>` and :ref:`Orange Belgium <#orange-belgium>`."
 msgstr "哪些顾客最有可能因为干预而改变行为？以下七个数据集都可以用来根据二元结果估计增量，并按预测增量对顾客排序。你可以选择 :ref:`Hillstrom <#hillstrom>`、:ref:`Lenta BigTarget <#lenta>`、:ref:`X5 RetailHero <#x5-retailhero>`、:ref:`MegaFon <#megafon>`、:ref:`Criteo Uplift Prediction <#criteo-uplift>`、:ref:`Lazada <#lazada>` 或 :ref:`Orange Belgium <#orange-belgium>`。"
 
-#: user_guide/datasets/index.rst:16
-msgid "Two datasets in the catalog address related questions. :ref:`Gym <#gym>` measures how attendance varies across incentive groups. :ref:`Criteo UVET <#criteo-uvet>` asks which bid multiplier to use to maximize total advertising value within a budget."
-msgstr "目录中还有两个数据集可以用来研究相关问题。 :ref:`Gym <#gym>` 用于比较不同激励措施下的健身房到访次数。 :ref:`Criteo UVET <#criteo-uvet>` 用于研究在预算有限的情况下，采用哪种出价倍数能让广告总价值最大。"
+#: user_guide/datasets/index.rst:21
+msgid "Three datasets address related questions. :ref:`Michigan <#michigan>` records individual outcomes after households were randomized. :ref:`Gym <#gym>` measures how attendance varies across incentive groups. :ref:`Criteo UVET <#criteo-uvet>` asks which bid multiplier to use to maximize total advertising value within a budget."
+msgstr "另外三个数据集可用于研究相关问题。 :ref:`Michigan <#michigan>` 按家庭随机分组，记录个人的结果。 :ref:`Gym <#gym>` 用于比较不同激励措施下的健身房到访次数。 :ref:`Criteo UVET <#criteo-uvet>` 用于研究在预算有限的情况下，采用哪种出价倍数能让广告总价值最大。"
 
 #: user_guide/datasets/index.rst:20
 msgid ":ref:`Try a first uplift model with Hillstrom <#hillstrom>`. Compare one email campaign with the no-email group and use a visit or purchase as the binary outcome."
@@ -57,9 +57,13 @@ msgstr "数据集对比"
 msgid "The linked exploratory data analysis (EDA) notebooks show the results by group. Unless a group or split is named, rates cover the full release. Filtering the data can change both the treatment share and the outcome rate."
 msgstr "下表链接的探索性数据分析（EDA）笔记本展示了各组的结果。除非明确指定某个组或数据划分，否则比例按完整发布数据计算。筛选数据可能会改变干预组占比和结果发生率。"
 
-#: user_guide/datasets/index.rst:44
-msgid "Download sizes are rounded, compressed sizes from the `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__. Rows refer to the unit used for evaluation. Follow the publisher link in the last column for the source and reuse terms."
-msgstr "下载大小为 `各版本发布的数据文件 <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__ 压缩后的近似值。记录数按评估时使用的单位统计。数据来源和再利用条款见最后一列中的发布方链接。"
+#: user_guide/datasets/index.rst:56
+msgid "Download sizes are rounded, compressed sizes from the `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__. Rows refer to the unit used for evaluation."
+msgstr "下载大小为 `各版本发布的数据文件 <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__ 压缩后的近似值。记录数按评估时使用的单位统计。"
+
+#: user_guide/datasets/index.rst:63
+msgid "The library's `MIT license <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__ covers its software. Each dataset retains its provider's terms. Check the source in the last column before reusing the data."
+msgstr "本库的 `MIT 许可证 <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__ 适用于软件。各数据集仍受提供方条款约束。再次使用数据前，请查阅表格最后一列中的原始来源。"
 
 #: user_guide/datasets/index.rst:57
 msgid "Dataset and Python resources"
@@ -184,6 +188,22 @@ msgstr "流失风险较高的顾客中，75.74% 被随机列入挽留电话名�
 #: user_guide/datasets/index.rst:138
 msgid "11,896 customers · 16.5 MB (`orange-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/orange-v1>`__). `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__."
 msgstr "11,896 名顾客 · 16.5 MB（`orange-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/orange-v1>`__）。 `OpenML（CC BY-NC-ND，版本未注明） <https://www.openml.org/d/45580>`__。"
+
+#: user_guide/datasets/index.rst:162
+msgid "**Michigan household experiment**"
+msgstr "**密歇根州家庭随机实验**"
+
+#: user_guide/datasets/index.rst:164
+msgid "`Python loader <../../api/datasets/fetch_michigan.html>`__ · `Analysis notebook <../../tutorials/michigan-household-experiment.html>`__"
+msgstr "`Python 加载函数 <../../api/datasets/fetch_michigan.html>`__ · `分析笔记本 <../../tutorials/michigan-household-experiment.html>`__"
+
+#: user_guide/datasets/index.rst:166
+msgid "Households received one of four mailings or no mailing (control). Overall, 31.59% of registered voters participated in the August 2006 primary (``voted``). Keep geographic blocks together when splitting the data. Rows from the same household share one assignment."
+msgstr "每户家庭随机收到四种信件中的一种，或不收信（对照组）。2006 年 8 月的初选中，登记选民的总体投票率为 31.59%（``voted``）。划分数据时，应将同一地理区组的记录放在同一子集中。同一家庭的成员属于同一实验组。"
+
+#: user_guide/datasets/index.rst:170
+msgid "344,084 people in 180,002 households and 10,000 blocks · 2.3 MB (`michigan-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/michigan-v1>`__). `Yale Dataverse, V2.0, file 42238 (CC0 1.0) <https://doi.org/10.60600/YU/CGMWNW>`__."
+msgstr "344,084 人，来自 180,002 户家庭，分布在 10,000 个区组中 · 2.3 MB（`michigan-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/michigan-v1>`__）。 `耶鲁大学 Dataverse，V2.0，文件 42238（CC0 1.0） <https://doi.org/10.60600/YU/CGMWNW>`__。"
 
 #: user_guide/datasets/index.rst:142
 msgid "**Gym attendance incentives**"

@@ -1,0 +1,21 @@
+{
+  "sha256": "2c68e3ff65843240c8796ebce1d3e0208ecf313a6af9ad5acb5af5ce8de976a6",
+  "markdown": {
+    "0": "# 核对密歇根州实验中的家庭随机分组\n\n数据共有 344,084 行。研究人员实际随机分配了多少个单位？我们先统计各组的家庭数，核对按地理位置划分的区组，再选择合适的分母比较各组的观测结果。\n\n[GitHub](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Michigan_dataset_ZH.ipynb) · [English](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Michigan_dataset.ipynb)",
+    "1": "## 加载完整数据\n\n[fetch_michigan](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_michigan.html) 需要 Python 3.11 或更高版本，以及 scikit-uplift 0.9.0 或更高版本。\n\n首次调用会将 [Michigan v1 压缩包](https://github.com/maks-sh/scikit-uplift-data/releases/tag/michigan-v1)（2.3 MB）缓存到本地。压缩包保留了 [Gerber、Green 和 Larimer 实验数据](https://doi.org/10.60600/YU/CGMWNW)（Yale Dataverse 版本 2.0，文件 42238，CC0 1.0）的全部 16 列。请将文件保留在本地，只分享汇总结果。",
+    "4": "## 先统计家庭数，再核对分组\n\n每行代表一名登记选民。研究人员以家庭为单位随机分组，四个干预组分别收到不同的信件，对照组不收信。二元结果变量 `voted` 表示该选民是否参加了 2006 年 8 月的初选。\n\n先确认同一家庭的成员属于同一个实验组和地理区组，再检查每户人数是否与 `hh_size` 一致。保留 `hh_id` 的原始值。其中两个编号带小数，转成整数会把不同家庭合并。",
+    "6": "## 核对各区组的构成\n\n按实验设计，每个区组有 18 户，其中对照组 10 户，四个干预组各 2 户。每户只计一次。下表每行列出各实验组的户数组合，最后一列是符合该组合的区组数。",
+    "8": "10,000 个区组中有 3 个与设计不符。其中 2 个区组各有 19 户，另一个虽有 18 户，各实验组的户数却与设计不同。仅凭这些计数无法确定这 3 个区组中的分配概率。\n\n## 比较各组的观测比例\n\n根据[数据字典](https://dataverse.yale.edu/api/access/datafile/42238/metadata)，0 为对照组，1 至 4 分别为 Hawthorne、Civic Duty、Neighbors 和 Self 组。先用 2004 年初选的参与率（`p2004`）检查基线是否均衡，再比较 2006 年初选的参与率（`voted`）。两个百分比都以**该组总人数**为分母，因此人数较多的家庭贡献的观测也更多。",
+    "10": "## 分组方式对评估有什么影响？\n\n2004 年各组参与率的最大差距不到 1 个百分点。2006 年各组参与率在 29.66% 至 37.79% 之间。这些描述性统计覆盖 344,084 人，但随机分组的单位是 180,002 个家庭。把每行都当作独立观测可能低估不确定性。\n\n划分训练集和测试集时，按完整的地理区组划分，这样同一家庭的成员就会留在同一集合。家庭和区组编号仅用于核对实验设计和划分数据。估计不确定性时，还应考虑区组内的分配方式以及家庭之间可能存在的相互影响。\n\n其他实验设计见[数据集指南](https://www.uplift-modeling.com/en/latest/user_guide/datasets/index.html)。"
+  },
+  "alt": [],
+  "replace": {
+    "People:": "人数：",
+    "Missing values:": "缺失值总数：",
+    "Households:": "家庭数：",
+    "Blocks:": "区组数：",
+    "\"Blocks\"": "\"区组数\"",
+    "\"Households\"": "\"家庭数\"",
+    "\"People\"": "\"人数\""
+  }
+}
