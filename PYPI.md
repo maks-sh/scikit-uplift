@@ -7,6 +7,15 @@ a message changes a customer's chance of buying.
 [API reference](https://www.uplift-modeling.com/en/latest/api/index.html) ·
 [中文文档](https://www.uplift-modeling.com/zh-cn/latest/)
 
+## Why sklift
+
+- [Compare uplift models](https://www.uplift-modeling.com/en/latest/user_guide/models/index.html).
+  Try an S-learner and a T-learner with the same `fit` and `predict` methods.
+- [Reuse your scikit-learn pipeline](https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline.html).
+  Keep your preprocessing steps and fit an uplift model as the final step.
+- [Choose among multiple treatments](https://www.uplift-modeling.com/en/latest/user_guide/metrics/budget.html).
+  With a fixed budget, decide who gets a call, a postcard or neither.
+
 ## Installation
 
 ```bash
