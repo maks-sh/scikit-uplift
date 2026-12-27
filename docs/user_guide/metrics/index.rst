@@ -402,23 +402,23 @@ Including the next group would reach 25.9%. Between these points,
     :header-rows: 1
 
     * - Emailed
-      - Past spending
-      - Recency
-      - Difference
-      - Paired standard error
-    * - 15.625%
+      - 15.625%
+      - 20%
+    * - Past spend
       - 0.147
-      - 0.165
-      - −0.018
-      - 0.079
-    * - 20%
       - 0.222
+    * - Recency
+      - 0.165
       - 0.196
+    * - Difference
+      - −0.018
       - +0.026
+    * - Paired SE
+      - 0.079
       - 0.086
 
-At the original limit, recency leads by 1.8 cents per customer with a
-standard error of 7.9 cents. At 20%, past spending leads by 2.6 cents.
+At the original limit, recency leads by 1.8 cents per customer with a paired
+standard error (SE) of 7.9 cents. At 20%, past spending leads by 2.6 cents.
 Neither comparison gives a clear winner.
 
 The :download:`complete Python example

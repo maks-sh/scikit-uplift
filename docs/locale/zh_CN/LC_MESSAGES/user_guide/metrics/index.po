@@ -375,64 +375,64 @@ msgid "Emailed"
 msgstr "发送比例"
 
 #: user_guide/metrics/index.rst:405
-msgid "Past spending"
-msgstr "过去消费额"
-
-#: user_guide/metrics/index.rst:406
-msgid "Recency"
-msgstr "最近一次购买时间"
-
-#: user_guide/metrics/index.rst:407
-msgid "Difference"
-msgstr "差值"
-
-#: user_guide/metrics/index.rst:408
-msgid "Paired standard error"
-msgstr "配对标准误"
-
-#: user_guide/metrics/index.rst:409
 msgid "15.625%"
 msgstr "15.625%"
 
-#: user_guide/metrics/index.rst:410
+#: user_guide/metrics/index.rst:406
+msgid "20%"
+msgstr "20%"
+
+#: user_guide/metrics/index.rst:407
+msgid "Past spend"
+msgstr "过去消费额"
+
+#: user_guide/metrics/index.rst:408
 msgid "0.147"
 msgstr "0.147"
+
+#: user_guide/metrics/index.rst:409
+msgid "0.222"
+msgstr "0.222"
+
+#: user_guide/metrics/index.rst:410
+msgid "Recency"
+msgstr "最近一次购买时间"
 
 #: user_guide/metrics/index.rst:411
 msgid "0.165"
 msgstr "0.165"
 
 #: user_guide/metrics/index.rst:412
-msgid "−0.018"
-msgstr "−0.018"
-
-#: user_guide/metrics/index.rst:413
-msgid "0.079"
-msgstr "0.079"
-
-#: user_guide/metrics/index.rst:414
-msgid "20%"
-msgstr "20%"
-
-#: user_guide/metrics/index.rst:415
-msgid "0.222"
-msgstr "0.222"
-
-#: user_guide/metrics/index.rst:416
 msgid "0.196"
 msgstr "0.196"
 
-#: user_guide/metrics/index.rst:417
+#: user_guide/metrics/index.rst:413
+msgid "Difference"
+msgstr "差值"
+
+#: user_guide/metrics/index.rst:414
+msgid "−0.018"
+msgstr "−0.018"
+
+#: user_guide/metrics/index.rst:415
 msgid "+0.026"
 msgstr "+0.026"
+
+#: user_guide/metrics/index.rst:416
+msgid "Paired SE"
+msgstr "配对标准误"
+
+#: user_guide/metrics/index.rst:417
+msgid "0.079"
+msgstr "0.079"
 
 #: user_guide/metrics/index.rst:418
 msgid "0.086"
 msgstr "0.086"
 
 #: user_guide/metrics/index.rst:420
-msgid "At the original limit, recency leads by 1.8 cents per customer with a standard error of 7.9 cents. At 20%, past spending leads by 2.6 cents. Neither comparison gives a clear winner."
-msgstr "在原定发送上限下，按最近一次购买时间排序的人均增益高出 1.8 美分，标准误为 7.9 美分。当覆盖率为 20% 时，按过去消费额排序的人均增益高出 2.6 美分。两次比较都不足以判断哪种排序更好。"
+msgid "At the original limit, recency leads by 1.8 cents per customer with a paired standard error (SE) of 7.9 cents. At 20%, past spending leads by 2.6 cents. Neither comparison gives a clear winner."
+msgstr "在原定发送上限下，按最近一次购买时间排序的人均增益高出 1.8 美分，配对标准误（SE）为 7.9 美分。当覆盖率为 20% 时，按过去消费额排序的人均增益高出 2.6 美分。两次比较都不足以判断哪种排序更好。"
 
 #: user_guide/metrics/index.rst:424
 msgid "The :download:`complete Python example <../../_examples/hillstrom_spend.py>` draws 500 random halves of the holdout without replacement. In each half it finds both cutoffs again and subtracts the two gains at each coverage. The standard deviation of these paired differences estimates the error at that coverage. This assumes independent customers and keeps the fitted means fixed."
