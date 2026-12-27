@@ -129,6 +129,7 @@ def check_sitemaps(session, tag):
 
 def check_dev(session, language, revision):
     root = f"/{language}/dev/"
+    missing = [root + "pages.xml", root + RETAIL + ".ipynb", f"/_/downloads/{language}/dev/htmlzip/"]
     for name in ("", "api/index.html", "search.html", RETAIL + ".html"):
         path = root + name
         html = BeautifulSoup(fetch(session, path, 200).content, "html.parser", from_encoding="utf-8")
@@ -138,29 +139,26 @@ def check_dev(session, language, revision):
                 f"{path}: missing dev robots directives")
         require(not html.select_one('link[rel~="canonical" i], link[hreflang]'),
                 f"{path}: unexpected canonical or hreflang")
-        require(html.select_one(f'aside.dev-notice[data-revision="{revision}"]'),
+        notices = html.select("aside.dev-notice")
+        require(len(notices) == 1 and notices[0].get("data-revision") == revision,
                 f"{path}: expected dev revision {revision}")
         require(not html.select_one('a[href*="_downloads/"]'), f"{path}: public download link")
         if name == RETAIL + ".html":
-            require(html.select_one('a[download$=".ipynb"][href^="data:application/octet-stream;base64,"]'),
-                    f"{path}: missing embedded notebook")
-
-    # Probe both generated notebook URLs, even if neither is linked from the dev page.
-    # Read the Sphinx download path from the release instead of guessing its hash.
-    tutorial = f"/{language}/latest/{RETAIL}.html"
-    release = BeautifulSoup(fetch(session, tutorial, 200).content, "html.parser", from_encoding="utf-8")
-    link = release.select_one('a[download][href$=".ipynb"]')
-    require(link, f"{tutorial}: missing notebook download")
-    prefix = re.escape(ORIGIN + f"/{language}/latest/")
-    url = urljoin(ORIGIN + tutorial, link["href"])
-    download = re.fullmatch(prefix + r"(_downloads/[a-f0-9]+/[\w.-]+\.ipynb)", url)
-    require(download, f"{tutorial}: unexpected download path")
-    for path in (root + "pages.xml", root + RETAIL + ".ipynb", root + download[1],
-                 f"/_/downloads/{language}/dev/htmlzip/"):
+            # The release can use a different notebook. Only probe a local path
+            # under this edition using the ID and filename from its own build.
+            links = html.select('a[download$=".ipynb"]')
+            require(len(links) == 1 and links[0].get("href", "").startswith("data:application/octet-stream;base64,"),
+                    f"{path}: expected one embedded notebook")
+            directory = links[0].get("data-sphinx-dir", "")
+            filename = links[0]["download"]
+            require(re.fullmatch(r"[a-f0-9]{32}", directory) and re.fullmatch(r"[\w.-]+\.ipynb", filename),
+                    f"{path}: invalid Sphinx download path")
+            missing.append(f"{root}_downloads/{directory}/{filename}")
+    for path in missing:
         fetch(session, path, 404)
 
 
-def check_robots(session, tag):
+def check_robots(tag):
     # Use the deployed tag, including its reviewed rules for still-inactive versions.
     policy = subprocess.check_output(["git", "show", f"refs/tags/{tag}:{ROBOTS_SOURCE}"], timeout=30)
     try:
@@ -171,23 +169,35 @@ def check_robots(session, tag):
         check_rtd_robots.check_live(policy)
     except (KeyError, TypeError, ValueError) as error:
         raise CheckError(f"Read the Docs crawl policy: {error}") from error
+    return [language for language, inventory in versions.items() if "dev" in inventory]
 
-    # Activation is independent. On each retry compare all active editions to one branch tip.
-    active = [language for language, inventory in versions.items() if "dev" in inventory]
-    if active:
-        require(b"/dev/" not in fetch(session, "/sitemap.xml", 200).content, "dev found in the version sitemap")
-        try:
-            tip = git("ls-remote", "--exit-code", "origin", "refs/heads/dev")
-        except subprocess.SubprocessError as error:
-            raise CheckError(f"Could not confirm the dev revision: {error}") from error
-        require(re.fullmatch(r"[0-9a-f]{40}\trefs/heads/dev", tip), "Expected a single dev branch tip")
-        for language in active:
-            check_dev(session, language, tip.split()[0])
+
+def dev_revision():
+    try:
+        tip = git("ls-remote", "--exit-code", "origin", "refs/heads/dev")
+    except subprocess.SubprocessError as error:
+        raise CheckError(f"Could not confirm the dev revision: {error}") from error
+    require(re.fullmatch(r"[0-9a-f]{40}\trefs/heads/dev", tip), "Expected a single dev branch tip")
+    return tip.split()[0]
+
+
+def check_dev_editions(session, tag):
+    """Retry all active languages together if the branch moves during verification."""
+    active = check_robots(tag)
+    if not active:
+        print("Skipping dev checks. Neither dev edition is active.")
+        return
+    revision = dev_revision()
+    require(b"/dev/" not in fetch(session, "/sitemap.xml", 200).content, "dev found in the version sitemap")
+    for language in active:
+        check_dev(session, language, revision)
+    require(dev_revision() == revision, f"dev moved during verification of {revision}")
+    print(f"Verified dev at {revision} ({', '.join(active)}).")
 
 
 def site_checks(session, tag, deployed_files):
     if ROBOTS_SOURCE in deployed_files:
-        yield partial(check_robots, session, tag)
+        yield partial(check_robots, tag)
     chinese = CHINESE_REGISTRY in deployed_files
     version = tag[1:]
     if SITEMAP_SOURCE in deployed_files:
@@ -272,15 +282,23 @@ def confirm_revision(session, commit):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=("release", "dev"), default="release")
     parser.add_argument("--wait-seconds", type=int, default=0)
     args = parser.parse_args()
     commit, tag = deployed_release()
     sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE, ROBOTS_SOURCE)
     deployed_files = set(git("ls-tree", "--name-only", commit, *sources).splitlines())
-    print(f"Checking {ORIGIN} for {tag} ({commit})", flush=True)
     with requests.Session() as session:
         session.headers["User-Agent"] = "scikit-uplift published documentation check"
         deadline = time.monotonic() + args.wait_seconds
+        if args.target == "dev":
+            if ROBOTS_SOURCE not in deployed_files:
+                print(f"Skipping dev checks. {tag} predates the crawl policy.")
+                return
+            verify([partial(check_dev_editions, session, tag)], deadline)
+            return
+
+        print(f"Checking {ORIGIN} for {tag} ({commit})", flush=True)
         # Wait for the exact revision before testing URLs that can also pass on the old site.
         total = verify([partial(check_notebook, session, commit)], deadline)
         total += verify(site_checks(session, tag, deployed_files), deadline)

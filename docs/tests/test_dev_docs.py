@@ -66,14 +66,23 @@ class DevDocsTest(unittest.TestCase):
     def test_download_keeps_filename_and_original_bytes_without_a_public_url(self):
         source = self.html.parent / "demo.ipynb"
         source.write_bytes(b"{}")
-        link = '<a download="demo.ipynb" href="data:application/octet-stream;base64,e30=">Download</a>'
+        directory = "a" * 32
+        link = (f'<a download="demo.ipynb" data-sphinx-dir="{directory}" '
+                'href="data:application/octet-stream;base64,e30=">Download</a>')
+        copy = self.archive / "_downloads" / directory / source.name
+        copy.parent.mkdir(parents=True)
+        copy.write_bytes(source.read_bytes())
 
         def check(download):
             (self.html / "lesson.html").write_text(PAGE.replace("</body>", download + "</body>"), encoding="utf-8")
-            return checks.check_output(self.html, "zh-cn", SHA, VERSION, sources={"lesson.html": source})
+            return checks.check_output(self.html, "zh-cn", SHA, VERSION, sources={"lesson.html": source},
+                                       offline=self.archive)
 
         self.assertEqual(check(link), 4)
+        with self.assertRaisesRegex(ValueError, "offline copy"):
+            check(link.replace(directory, "b" * 32))
         for bad in ("", link * 2, link.replace("demo", "other"), link.replace("e30=", "e10="),
+                    link.replace("data-sphinx-dir", "other"), link.replace(directory, "../other"),
                     link + '<a href="../_downloads/hash/demo.ipynb">Copy</a>'):
             with self.subTest(link=bad), self.assertRaisesRegex(ValueError, "lesson.html"):
                 check(bad)

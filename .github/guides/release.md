@@ -130,8 +130,10 @@ reconcile them on `master` and publish a new release from that history.
 
 The [Published documentation workflow](../workflows/published-docs.yml) runs after a
 successful tag workflow and every Friday at 07:17 UTC. For a manual check, select
-**Actions → Published documentation → Run workflow** on `master`. The check runs
-separately from package publication. A failure here does not undo an upload to PyPI.
+**Actions → Published documentation → Run workflow** on `master`. The workflow
+reports separate results for `release` and `dev`. Use **Check published release
+documentation** to verify the release. A delayed dev build can turn the workflow
+red while the release check passes. Neither job changes the package on PyPI.
 
 The checker reads the release tag at `origin/docs-release`, including after a backport.
 It first checks the commit in the metrics tutorial's Colab link and compares the public
@@ -148,15 +150,14 @@ reciprocal and point to the matching published pages.
 
 For tags containing `docs/_extra/robots.txt`, the checker verifies both public
 copies against that tag and rechecks the active hidden versions in both projects.
-It accepts prefixes reserved by the tag for inactive versions. For each active
-`dev` edition it checks the branch revision, indexing directives, embedded
-notebook and absence of public notebook copies, a ZIP and sitemap entries.
-Investigate failures before [sharing development URLs](dev-docs.md#verify-both-editions)
-or changing visibility.
+It accepts prefixes reserved by the tag for inactive versions. The separate
+[`dev` job](dev-docs.md#verify-both-editions) checks the active development
+builds against their own branch. Investigate dev failures before sharing
+development URLs or changing visibility.
 
 For releases with page sitemaps, the checker compares both maps and their language
-links with the sources at the deployed tag. Wait for both projects to finish and the
-check to pass before submitting these URLs once in Google Search Console.
+links with the sources at the deployed tag. Wait for both release builds to finish
+and the release check to pass before submitting these URLs once in Google Search Console.
 
 * [English pages and Russian tutorials](https://www.uplift-modeling.com/en/latest/pages.xml)
 * [Simplified Chinese pages](https://www.uplift-modeling.com/zh-cn/latest/pages.xml)
@@ -179,7 +180,7 @@ To run the same checks locally, use a full checkout with release tags, the proje
 
 ```sh
 git fetch origin docs-release --tags
-python docs/tests/check_published_docs.py
+python docs/tests/check_published_docs.py --target release
 ```
 
 ## Publish the GitHub Release
