@@ -7,8 +7,6 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
-import yaml
-
 import check_dev_docs as checks
 
 
@@ -115,8 +113,8 @@ class DevDocsTest(unittest.TestCase):
             self.check()
 
     def test_rtd_post_build_only_withholds_validated_dev_archives(self):
-        config = yaml.safe_load((checks.PROJECT / ".readthedocs.yml").read_text(encoding="utf-8"))
-        commands = config["build"]["jobs"]["post_build"]
+        job = Path(__file__).with_name("prepare_dev_upload.sh").resolve()
+        self.assertIn(f"- sh docs/tests/{job.name}", (checks.PROJECT / ".readthedocs.yml").read_text(encoding="utf-8"))
         root = self.html.parent
         output = root / "output"
         bundle = output / "htmlzip" / "docs.zip"
@@ -129,7 +127,7 @@ class DevDocsTest(unittest.TestCase):
 
         def run(version):
             env = dict(os.environ, READTHEDOCS_VERSION=version, READTHEDOCS_OUTPUT=str(output), TMPDIR=str(root))
-            return subprocess.run(["sh", "-c", "\n".join(commands)], cwd=root, env=env).returncode
+            return subprocess.run(["sh", job], cwd=root, env=env).returncode
 
         for version in ("latest", "stable", "v0.8.0"):
             self.assertEqual(run(version), 0)

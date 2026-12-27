@@ -3,6 +3,7 @@ import sys
 import datetime
 import json
 import re
+from base64 import b64encode
 from importlib import import_module
 from shutil import copyfile
 from collections import Counter
@@ -18,11 +19,12 @@ from sphinx.util.nodes import explicit_title_re
 from sphinx.util.osutil import relative_uri
 from sphinx import addnodes, util
 from sphinx.util.nodes import traverse_parent
+from sphinx.writers.html5 import HTML5Translator
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
-from docs._ext.dev_docs import DevHTMLTranslator, dev_home, is_dev_build, remove_dev_downloads, set_dev_context
+from docs._ext.dev_docs import dev_home, is_dev_build, remove_dev_downloads, set_dev_context
 from docs._ext.page_sitemaps import ORIGIN, translated_documents, write_sitemap
 
 # Configuration file for the Sphinx documentation builder.
@@ -460,6 +462,21 @@ def read_chinese_tutorial(app, docname, source):
         source[0] = '\n'.join(lines)
     elif docname in lessons:
         source[0] = json.dumps({'path': '../../notebooks/' + lessons[docname]['file']})
+
+
+class DevHTMLTranslator(HTML5Translator):
+    """Keep the original download button and filename without a public file URL."""
+
+    def visit_download_reference(self, node):
+        if "filename" not in node:
+            return super().visit_download_reference(node)
+        _, source = self.builder.env.relfn2path(node["reftarget"], self.builder.current_docname)
+        path = Path(source)
+        data = b64encode(path.read_bytes()).decode("ascii")
+        attrs = {"class": "reference download internal", "download": path.name,
+                 "href": "data:application/octet-stream;base64," + data}
+        self.body.append(self.starttag(node, "a", "", **attrs))
+        self.context.append("</a>")
 
 
 class TranslatedTocTree(TocTree):
