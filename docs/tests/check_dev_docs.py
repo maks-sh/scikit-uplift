@@ -37,7 +37,7 @@ def download_sources(language):
     return sources
 
 
-def check_page(name, text, language, revision, version, archive, source=None):
+def check_page(name, text, language, revision, version, archive, source=None, offline=None):
     # Avoid building a DOM for the large notebook outputs in singlehtml.
     tags = SoupStrainer(["head", "meta", "link", "aside", "a"])
     page = BeautifulSoup(text, "html.parser", parse_only=tags)
@@ -59,6 +59,12 @@ def check_page(name, text, language, revision, version, archive, source=None):
             expected = "data:application/octet-stream;base64," + b64encode(source.read_bytes()).decode("ascii")
             if downloads[0]["download"] != source.name or downloads[0].get("href") != expected:
                 raise ValueError(f"{name}: incorrect embedded download for {source.name}")
+            if source.suffix == ".ipynb":
+                directory = downloads[0].get("data-sphinx-dir", "")
+                if not re.fullmatch(r"[a-f0-9]{32}", directory):
+                    raise ValueError(f"{name}: missing Sphinx download directory ID")
+                if offline is not None and not (offline / "_downloads" / directory / source.name).is_file():
+                    raise ValueError(f"{name}: Sphinx download path differs from the offline copy")
 
     notices = page.select("aside.dev-notice")
     if (len(notices) != 1 or notices[0].get("data-revision") != revision
@@ -105,7 +111,7 @@ def documents(root, archive):
                 yield path.relative_to(root), path.read_text(encoding="utf-8")
 
 
-def check_output(root, language, revision, version, archive=False, sources=None):
+def check_output(root, language, revision, version, archive=False, sources=None, offline=None):
     required = {"index.html"} if archive else {"index.html", "404.html", "search.html"}
     if not archive:
         check_images(root, language)
@@ -113,7 +119,7 @@ def check_output(root, language, revision, version, archive=False, sources=None)
     required.update(sources)
     count = 0
     for name, text in documents(root, archive):
-        check_page(name, text, language, revision, version, archive, sources.get(name.as_posix()))
+        check_page(name, text, language, revision, version, archive, sources.get(name.as_posix()), offline)
         required.discard(name.name if archive else name.as_posix())
         count += 1
     if required:
@@ -150,9 +156,11 @@ def check_build(html, htmlzip):
     check_version(version, revision, description)
     if version != sklift.__version__:
         raise ValueError(f"Invalid scikit-uplift version {version} (imported {sklift.__version__})")
-    pages = check_output(html, language, revision, version, sources=download_sources(language))
-    offline = check_output(htmlzip, language, revision, version, archive=True)
-    print(f"{language}/dev {revision} ({version}): checked {pages} HTML and {offline} archive pages")
+    # CI keeps the unpacked Sphinx files. RTD can supply a ZIP instead.
+    unpacked = None if any(htmlzip.glob("*.zip")) else htmlzip
+    pages = check_output(html, language, revision, version, sources=download_sources(language), offline=unpacked)
+    archive_pages = check_output(htmlzip, language, revision, version, archive=True)
+    print(f"{language}/dev {revision} ({version}): checked {pages} HTML and {archive_pages} archive pages")
 
 
 def check_deployed_images(html, language, ref):

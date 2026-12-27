@@ -475,6 +475,10 @@ class DevHTMLTranslator(HTML5Translator):
         data = b64encode(path.read_bytes()).decode("ascii")
         attrs = {"class": "reference download internal", "download": path.name,
                  "href": "data:application/octet-stream;base64," + data}
+        # Retain Sphinx's directory ID so the live check can probe the removed copy
+        # from this build without publishing a link or guessing the release filename.
+        if path.suffix == ".ipynb":
+            attrs["data-sphinx-dir"] = Path(node["filename"]).parent.name
         self.body.append(self.starttag(node, "a", "", **attrs))
         self.context.append("</a>")
 

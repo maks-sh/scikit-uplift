@@ -18,7 +18,11 @@ concurrency:
 
 jobs:
   check:
-    name: Check the public documentation
+    name: Check published ${{ matrix.target }} documentation
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [release, dev]
     if: >-
       github.repository == 'maks-sh/scikit-uplift' &&
       (github.event_name != 'workflow_run' ||
@@ -37,7 +41,7 @@ jobs:
           python-version: '3.11'
       - name: Install checker dependencies
         run: python -m pip install beautifulsoup4 requests
-      - name: Verify the release served by Read the Docs
+      - name: Verify ${{ matrix.target }} documentation served by Read the Docs
         env:
           WAIT_SECONDS: ${{ github.event_name == 'workflow_run' && '900' || '120' }}
-        run: python docs/tests/check_published_docs.py --wait-seconds "$WAIT_SECONDS"
+        run: python docs/tests/check_published_docs.py --target "${{ matrix.target }}" --wait-seconds "$WAIT_SECONDS"
