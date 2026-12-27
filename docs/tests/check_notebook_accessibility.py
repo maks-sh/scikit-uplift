@@ -22,7 +22,9 @@ def check_setup(source, path):
         shlex.split(command.replace('\\\n', ""), comments=True)
         for command in re.findall(r"^%pip install ((?:[^\n]*\\\n)*[^\n]*)", source, re.M)
     )
-    assert any("scikit-uplift" in args and ("--upgrade" in args or "-U" in args) for args in commands), (
+    requirement = re.compile(r"scikit-uplift(?:>=[0-9]+\.[0-9]+\.[0-9]+)?")
+    assert any(("--upgrade" in args or "-U" in args) and any(map(requirement.fullmatch, args))
+               for args in commands), (
         path, "The command installing scikit-uplift must request an upgrade"
     )
 
