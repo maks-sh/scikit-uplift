@@ -12,8 +12,8 @@ Causal Inference: Basics
 In the :doc:`coffee promotion <comparison>`, what would the same customer do with and
 without a text message? We can observe only one of these two **potential outcomes**.
 
-.. image:: https://habrastorage.org/webt/fl/fi/dz/flfidz416o7of5j0nmgdjqqkzfe.jpeg
-   :alt: Joke about Schrodinger's cat
+.. image:: ../../_static/images/user_guide/coffee_cate.svg
+   :alt: One customer bought coffee within a week of a text. Whether they would have bought without it is unknown. Within each buyer type, 100 people were randomly selected to receive a text and 100 received none. Purchase rates without and with a text were 79% and 80% for regular buyers (+1 percentage point), and 10% and 20% for occasional buyers (+10 percentage points).
    :align: center
 
 For customer :math:`i`, let :math:`Y_i^1` record whether they would buy coffee if

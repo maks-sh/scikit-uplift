@@ -18,8 +18,8 @@ msgid "The conditional average treatment effect (CATE) is the average effect of 
 msgstr "条件平均处理效应（CATE）指干预对观测特征相同的一组人产生的平均影响。本节介绍它与增量的关系。"
 
 #: user_guide/introduction/cate.rst
-msgid "Joke about Schrodinger's cat"
-msgstr "一则关于薛定谔的猫的笑话"
+msgid "One customer bought coffee within a week of a text. Whether they would have bought without it is unknown. Within each buyer type, 100 people were randomly selected to receive a text and 100 received none. Purchase rates without and with a text were 79% and 80% for regular buyers (+1 percentage point), and 10% and 20% for occasional buyers (+10 percentage points)."
+msgstr "一位顾客收到短信后一周内买了咖啡。若没收到短信，这位顾客是否会买，我们无从得知。在每类顾客中，随机选出 100 人发短信，另 100 人不发。经常买咖啡的顾客中，未收到和收到短信的两组一周内的购买率分别为 79% 和 80%（相差 1 个百分点）；偶尔买咖啡的顾客中，分别为 10% 和 20%（相差 10 个百分点）。"
 
 #: user_guide/introduction/cate.rst
 msgid "References"
