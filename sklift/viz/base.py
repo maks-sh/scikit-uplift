@@ -6,7 +6,8 @@ from ..utils import check_is_binary, check_matplotlib_support
 from ..metrics import (
     uplift_curve, perfect_uplift_curve, uplift_auc_score,
     qini_curve, perfect_qini_curve, qini_auc_score,
-    treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve
+    treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve,
+    policy_calibration_table
 )
 from ..metrics.metrics import _weighted_uplift
 
@@ -502,4 +503,83 @@ def plot_multi_treatment_qini(y_true, uplift, treatment, *, control, propensity,
         kwargs.setdefault('marker', 'o')
     ax.plot(spend, gain, **kwargs)
     ax.set(xlabel='Total spend', ylabel='Mean gain vs. control')
+    return ax
+
+
+def plot_policy_calibration(y_true, uplift, treatment, *, control, propensity,
+                            treatment_labels=None, bins=10, ax=None):
+    """Compare mean predicted uplift with estimated uplift on a randomized holdout.
+
+    Each point represents one score band from
+    :func:`~sklift.metrics.calibration.policy_calibration_table`. The horizontal
+    coordinate is the mean prediction. The vertical coordinate is the inverse
+    propensity scoring (IPS) estimate for the same customers. Both use the
+    outcome's units. Points above the diagonal have a larger estimate than
+    prediction.
+
+    Args:
+        y_true (1D array-like): Numeric outcomes on the holdout.
+        uplift (2D array-like): Predictions made without the holdout outcomes,
+            one column per active treatment relative to control.
+        treatment (1D array-like): Actions assigned in the experiment.
+        control (str or number): Reference action.
+        propensity (dict or DataFrame): Assignment probabilities by action,
+            common to all customers or one row per customer. Control and each
+            active treatment need positive probability on every row.
+        treatment_labels (1D array-like, optional): Active labels in column
+            order. Defaults to the columns of an uplift DataFrame.
+        bins (int): Maximum number of bands per treatment. Each treatment
+            ranks the full holdout separately and keeps equal scores together.
+            Defaults to 10.
+        ax (matplotlib.axes.Axes, optional): Axes to draw on. By default,
+            create a new figure and axes.
+
+    Returns:
+        matplotlib.axes.Axes: Points for each treatment and the diagonal of
+        perfect calibration.
+
+    Raises:
+        ValueError: If the table inputs are invalid or no band has both
+            treatment and control matches.
+
+    Warns:
+        UserWarning: If a band has no treatment or control matches. The plot
+            omits bands with undefined estimates.
+    """
+    table = policy_calibration_table(
+        y_true, uplift, treatment, control=control, propensity=propensity,
+        treatment_labels=treatment_labels, bins=bins,
+    )
+    bands = table.dropna(subset=['estimated_uplift'])
+    if bands.empty:
+        raise ValueError("No score bands have both treatment and control matches. "
+                         "Check the assignment counts in policy_calibration_table.")
+
+    if ax is None:
+        _, ax = plt.subplots()
+
+    markers = 'os^DvPX<>'
+    start = sum(getattr(artist, '_sklift_calibration', False) for artist in ax.collections)
+    for i, (_, group) in enumerate(bands.groupby('treatment', sort=False), start=start):
+        # Pandas may round large integer labels in a mixed numeric group index.
+        action = group['treatment'].iloc[0]
+        points = ax.scatter(group['predicted_uplift'], group['estimated_uplift'],
+                            marker=markers[i % len(markers)],
+                            label=f'Treatment {action!s} vs {control!s}')
+        points._sklift_calibration = True
+
+    # Include both coordinates on both axes, even for a single point.
+    ax.update_datalim(bands[['estimated_uplift', 'predicted_uplift']].to_numpy())
+    if not any(getattr(line, '_sklift_reference', None) == 'Perfect calibration' for line in ax.lines):
+        low = bands['predicted_uplift'].min()
+        line = ax.axline((low, low), slope=1, linestyle='--', color='0.5',
+                         zorder=0, label='Perfect calibration')
+        line._sklift_reference = 'Perfect calibration'
+    ax.set(xlabel='Mean predicted uplift', ylabel='Estimated uplift (IPS)', aspect='equal')
+    # Treat prices like "$5 vs $0" literally without changing other legend entries.
+    handles, labels = ax.get_legend_handles_labels()
+    legend = ax.legend(handles, labels)
+    for artist, text in zip(handles, legend.get_texts()):
+        if getattr(artist, '_sklift_calibration', False):
+            text.set_parse_math(False)
     return ax
