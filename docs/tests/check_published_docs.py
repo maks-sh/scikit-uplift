@@ -169,29 +169,35 @@ def check_robots(tag):
         check_rtd_robots.check_live(policy)
     except (KeyError, TypeError, ValueError) as error:
         raise CheckError(f"Read the Docs crawl policy: {error}") from error
-    return [language for language, inventory in versions.items() if "dev" in inventory]
+    return sorted(language for language, inventory in versions.items() if "dev" in inventory)
 
 
-def dev_revision():
+def dev_revision(release_commit):
+    """Read both branch tips together so the checked crawl policy still applies."""
     try:
-        tip = git("ls-remote", "--exit-code", "origin", "refs/heads/dev")
+        tips = git("ls-remote", "--exit-code", "origin", "refs/heads/dev", "refs/heads/docs-release").splitlines()
     except subprocess.SubprocessError as error:
-        raise CheckError(f"Could not confirm the dev revision: {error}") from error
-    require(re.fullmatch(r"[0-9a-f]{40}\trefs/heads/dev", tip), "Expected a single dev branch tip")
-    return tip.split()[0]
+        raise CheckError(f"Could not confirm the documentation revisions: {error}") from error
+    release = f"{release_commit}\trefs/heads/docs-release"
+    require(release in tips, f"docs-release no longer points to {release_commit}. Rerun with a fresh checkout.")
+    tips.remove(release)
+    require(len(tips) == 1 and re.fullmatch(r"[0-9a-f]{40}\trefs/heads/dev", tips[0]),
+            "Expected a single dev branch tip")
+    return tips[0].split()[0]
 
 
-def check_dev_editions(session, tag):
+def check_dev_editions(session, tag, release_commit):
     """Retry all active languages together if the branch moves during verification."""
     active = check_robots(tag)
     if not active:
         print("Skipping dev checks. Neither dev edition is active.")
         return
-    revision = dev_revision()
+    revision = dev_revision(release_commit)
     require(b"/dev/" not in fetch(session, "/sitemap.xml", 200).content, "dev found in the version sitemap")
     for language in active:
         check_dev(session, language, revision)
-    require(dev_revision() == revision, f"dev moved during verification of {revision}")
+    require(check_robots(tag) == active, "Active dev editions changed during verification")
+    require(dev_revision(release_commit) == revision, f"dev moved during verification of {revision}")
     print(f"Verified dev at {revision} ({', '.join(active)}).")
 
 
@@ -295,7 +301,7 @@ def main():
             if ROBOTS_SOURCE not in deployed_files:
                 print(f"Skipping dev checks. {tag} predates the crawl policy.")
                 return
-            verify([partial(check_dev_editions, session, tag)], deadline)
+            verify([partial(check_dev_editions, session, tag, commit)], deadline)
             return
 
         print(f"Checking {ORIGIN} for {tag} ({commit})", flush=True)

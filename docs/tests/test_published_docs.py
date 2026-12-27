@@ -248,20 +248,38 @@ class PublishedDocsTest(unittest.TestCase):
         policy.return_value = checks.check_rtd_robots.ROBOTS.read_bytes()
         branch = {"dev": {"hidden": True, "type": "branch", "identifier": "dev"}}
         revision = "a" * 40
-        git.return_value = f"{revision}\trefs/heads/dev"
+        git.return_value = f"{revision}\trefs/heads/dev\nrelease\trefs/heads/docs-release"
         inventory.return_value = {"en": branch, "zh-cn": {}}
         self.session.get.return_value = response(body="<urlset/>")
-        checks.check_dev_editions(self.session, "v0.9.0")
+        checks.check_dev_editions(self.session, "v0.9.0", "release")
         dev.assert_called_once_with(self.session, "en", revision)
         inventory.return_value["zh-cn"] = branch
         dev.reset_mock()
         git.reset_mock()
-        checks.check_dev_editions(self.session, "v0.9.0")
-        self.assertEqual(git.call_args_list, [call("ls-remote", "--exit-code", "origin", "refs/heads/dev")] * 2)
+        checks.check_dev_editions(self.session, "v0.9.0", "release")
+        read_tips = call("ls-remote", "--exit-code", "origin", "refs/heads/dev", "refs/heads/docs-release")
+        self.assertEqual(git.call_args_list, [read_tips, read_tips])
         self.assertEqual([call.args[1:] for call in dev.call_args_list], [("en", revision), ("zh-cn", revision)])
         self.session.get.return_value = response(body="<loc>https://www.uplift-modeling.com/en/dev/</loc>")
         with self.assertRaisesRegex(checks.CheckError, "version sitemap"):
-            checks.check_dev_editions(self.session, "v0.9.0")
+            checks.check_dev_editions(self.session, "v0.9.0", "release")
+
+    @patch.object(checks, "check_robots")
+    @patch.object(checks, "git")
+    @patch.object(checks, "check_dev")
+    @patch("builtins.print")
+    def test_dev_rejects_a_change_of_policy_owner_or_active_languages(self, output, _dev, git, policy):
+        tips = "release\trefs/heads/docs-release\n" + "a" * 40 + "\trefs/heads/dev"
+        self.session.get.return_value = response(body="<urlset/>")
+        policy.return_value = ["en"]
+        git.side_effect = [tips, tips.replace("release\t", "successor\t")]
+        with self.assertRaisesRegex(checks.CheckError, "docs-release"):
+            checks.check_dev_editions(self.session, "v0.9.0", "release")
+        git.side_effect = [tips]
+        policy.side_effect = [["en"], ["en", "zh-cn"]]
+        with self.assertRaisesRegex(checks.CheckError, "Active dev editions"):
+            checks.check_dev_editions(self.session, "v0.9.0", "release")
+        output.assert_not_called()
 
     @patch.object(checks, "check_robots", return_value=["en", "zh-cn"])
     @patch.object(checks, "dev_revision", side_effect=["old", "new", "new", "new"])
@@ -270,7 +288,8 @@ class PublishedDocsTest(unittest.TestCase):
     @patch("builtins.print")
     def test_push_during_dev_check_retries_both_languages(self, output, sleep, dev, *_):
         self.session.get.return_value = response(body="<urlset/>")
-        checks.verify([lambda: checks.check_dev_editions(self.session, "v0.9.0")], checks.time.monotonic() + 900)
+        checks.verify([lambda: checks.check_dev_editions(self.session, "v0.9.0", "release")],
+                      checks.time.monotonic() + 900)
         sleep.assert_called_once_with(60)
         self.assertEqual([probe.args[1:] for probe in dev.call_args_list], [
             ("en", "old"), ("zh-cn", "old"), ("en", "new"), ("zh-cn", "new")

@@ -106,9 +106,11 @@ Allow time for both projects to finish building.
 python docs/tests/check_published_docs.py --target dev --wait-seconds 900
 ```
 
-The checker reads the remote `dev` commit before and after checking the pages.
-If it changes, the next attempt checks all active languages again. Before
-sharing links, confirm that the result lists both `en` and `zh-cn`.
+The checker reads the remote `dev` commit and active languages before and after
+checking the pages. If either changes, the next attempt checks all active
+languages again. If `docs-release` moves, rerun from a fresh checkout to check
+the new release's crawl policy. Before sharing links, confirm that the result
+lists both `en` and `zh-cn`.
 
 - Repeat the live crawl check. Inspect raw HTML and HTTP headers on each dev home,
   tutorial, API entry and search page. Expect `noindex,follow,noimageindex`, no canonical or
