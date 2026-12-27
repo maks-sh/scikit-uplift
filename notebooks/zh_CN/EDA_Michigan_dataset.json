@@ -1,5 +1,5 @@
 {
-  "sha256": "adbb7af428c0dd59f351cc1a523743236fb54cd0c05ff95f04e2ef154cbf9dc8",
+  "sha256": "2c68e3ff65843240c8796ebce1d3e0208ecf313a6af9ad5acb5af5ce8de976a6",
   "markdown": {
     "0": "# 核对密歇根州实验中的家庭随机分组\n\n数据共有 344,084 行。研究人员实际随机分配了多少个单位？我们先统计各组的家庭数，核对按地理位置划分的区组，再选择合适的分母比较各组的观测结果。\n\n[GitHub](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Michigan_dataset_ZH.ipynb) · [English](https://github.com/maks-sh/scikit-uplift/blob/master/notebooks/EDA_Michigan_dataset.ipynb)",
     "1": "## 加载完整数据\n\n[fetch_michigan](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_michigan.html) 需要 Python 3.11 或更高版本，以及 scikit-uplift 0.9.0 或更高版本。\n\n首次调用会将 [Michigan v1 压缩包](https://github.com/maks-sh/scikit-uplift-data/releases/tag/michigan-v1)（2.3 MB）缓存到本地。压缩包保留了 [Gerber、Green 和 Larimer 实验数据](https://doi.org/10.60600/YU/CGMWNW)（Yale Dataverse 版本 2.0，文件 42238，CC0 1.0）的全部 16 列。请将文件保留在本地，只分享汇总结果。",
