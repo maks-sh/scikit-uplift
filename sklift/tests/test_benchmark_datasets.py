@@ -108,19 +108,21 @@ _MICHIGAN = (
     b"7\t42\t2\t0\t1\t1\t1\t0\t1\t1\t1982\t2\t0.5\t1\t4\t0\n"
     b"8\t42.5\t1\t1\t1\t1\t0\t0\t0\t0\t1984\t1\t0\t1\t0\t1\n"
 )
-_MICHIGAN_NAME = "michigan-42238.tab"
+_MICHIGAN_NAME = "michigan-42238.tab.gz"
 
 
 def test_michigan_assignment_groups_and_cache(tmp_path, monkeypatch):
     from sklift.datasets import datasets
 
+    contents = gzip.compress(_MICHIGAN, mtime=0)
+
     def download(url, dest_path, *args):
-        assert url == "https://dataverse.yale.edu/api/access/datafile/42238"
-        Path(dest_path).write_bytes(_MICHIGAN)
+        assert url == f"https://github.com/maks-sh/scikit-uplift-data/releases/download/michigan-v1/{_MICHIGAN_NAME}"
+        Path(dest_path).write_bytes(contents)
 
     monkeypatch.setattr(datasets, "_download", download)
     monkeypatch.setattr(_benchmarks, "_MICHIGAN_ROWS", 3)
-    monkeypatch.setitem(_benchmarks._CHECKSUMS, _MICHIGAN_NAME, hashlib.sha256(_MICHIGAN).hexdigest())
+    monkeypatch.setitem(_benchmarks._CHECKSUMS, _MICHIGAN_NAME, hashlib.sha256(contents).hexdigest())
     study = fetch_michigan(data_home=tmp_path, dest_subdir="study")
     assert study.feature_names == ["g2000", "g2002", "g2004", "p2000", "p2002", "p2004", "hh_size"]
     assert study.data.columns.tolist() == study.feature_names
@@ -131,6 +133,8 @@ def test_michigan_assignment_groups_and_cache(tmp_path, monkeypatch):
     assert study.hh_id.tolist() == ["42", "42", "42.5"]
     assert study.cluster.tolist() == [7, 7, 8]
     assert "10.60600/YU/CGMWNW" in study.DESCR
+    assert "michigan-v1" in study.DESCR
+    assert (tmp_path / "study" / _MICHIGAN_NAME).read_bytes() == contents
     for series in (study.target, study.treatment, study.hh_id, study.cluster):
         pd.testing.assert_index_equal(study.data.index, series.index)
 
@@ -163,9 +167,7 @@ def test_michigan_missing_and_corrupt_files(tmp_path, monkeypatch):
     (3, _MICHIGAN.replace(b"42.5", b"")),
 ])
 def test_michigan_invalid_schema(tmp_path, monkeypatch, rows, contents):
-    path = tmp_path / _MICHIGAN_NAME
-    path.write_bytes(contents)
+    cache_file(tmp_path, _MICHIGAN_NAME, contents.decode(), monkeypatch)
     monkeypatch.setattr(_benchmarks, "_MICHIGAN_ROWS", rows)
-    monkeypatch.setitem(_benchmarks._CHECKSUMS, path.name, hashlib.sha256(contents).hexdigest())
     with pytest.raises(ValueError, match="Unexpected rows|Usecols"):
         fetch_michigan(data_home=tmp_path, download_if_missing=False)

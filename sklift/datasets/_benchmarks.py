@@ -63,7 +63,7 @@ def fetch_michigan(data_home=None, dest_subdir=None, download_if_missing=True, r
     Args:
         data_home (str): Cache directory. Defaults to the scikit-uplift data directory.
         dest_subdir (str): Optional cache subdirectory.
-        download_if_missing (bool): Download Yale Dataverse file 42238 on a cache miss.
+        download_if_missing (bool): Download the compressed TAB from the Michigan v1 mirror on a cache miss.
         return_X_y_t (bool): Return only (features, turnout, assignment), without group keys.
 
     Returns:
@@ -76,9 +76,7 @@ def fetch_michigan(data_home=None, dest_subdir=None, download_if_missing=True, r
         OSError: The file is missing and downloading is disabled.
         ValueError: The checksum or the data do not match the expected release.
     """
-    name = "michigan-42238.tab"
-    path = _get_data(data_home, "https://dataverse.yale.edu/api/access/datafile/42238",
-                     dest_subdir, name, download_if_missing, desc=name, sha256=_CHECKSUMS[name])
+    path = _asset("michigan-v1", "michigan-42238.tab.gz", data_home, dest_subdir, download_if_missing)
     features = ["g2000", "g2002", "g2004", "p2000", "p2002", "p2004", "hh_size"]
     # Two household identifiers are fractional. Integer conversion would merge households.
     frame = pd.read_csv(path, sep="\t", dtype={"hh_id": str},

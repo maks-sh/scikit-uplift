@@ -58,8 +58,8 @@ msgid "The linked exploratory data analysis (EDA) notebooks show the results by 
 msgstr "下表链接的探索性数据分析（EDA）笔记本展示了各组的结果。除非明确指定某个组或数据划分，否则比例按完整发布数据计算。筛选数据可能会改变干预组占比和结果发生率。"
 
 #: user_guide/datasets/index.rst:56
-msgid "For Michigan, the download size refers to the uncompressed file from Yale. Other sizes are rounded, compressed sizes from the `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__. Rows refer to the unit used for evaluation."
-msgstr "Michigan 的下载大小为耶鲁大学提供的未压缩文件大小。其余数据集的下载大小为 `各版本发布的数据文件 <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__ 压缩后的近似值。记录数按评估时使用的单位统计。"
+msgid "Download sizes are rounded, compressed sizes from the `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__. Rows refer to the unit used for evaluation."
+msgstr "下载大小为 `各版本发布的数据文件 <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__ 压缩后的近似值。记录数按评估时使用的单位统计。"
 
 #: user_guide/datasets/index.rst:63
 msgid "The library's `MIT license <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__ covers its software. Each dataset retains its provider's terms. Check the source in the last column before reusing the data."
@@ -202,8 +202,8 @@ msgid "Households received one of four mailings or no mailing (control). Overall
 msgstr "每户家庭随机收到四种信件中的一种，或不收信（对照组）。2006 年 8 月的初选中，登记选民的总体投票率为 31.59%（``voted``）。划分数据时，应将同一地理区组的记录放在同一子集中。同一家庭的成员属于同一实验组。"
 
 #: user_guide/datasets/index.rst:170
-msgid "344,084 people in 180,002 households and 10,000 blocks · 20.1 MB. `Yale Dataverse, V2.0, file 42238 (CC0 1.0) <https://doi.org/10.60600/YU/CGMWNW>`__."
-msgstr "344,084 人，来自 180,002 户家庭，分布在 10,000 个区组中 · 20.1 MB。 `耶鲁大学 Dataverse，V2.0，文件 42238（CC0 1.0） <https://doi.org/10.60600/YU/CGMWNW>`__。"
+msgid "344,084 people in 180,002 households and 10,000 blocks · 2.3 MB (`michigan-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/michigan-v1>`__). `Yale Dataverse, V2.0, file 42238 (CC0 1.0) <https://doi.org/10.60600/YU/CGMWNW>`__."
+msgstr "344,084 人，来自 180,002 户家庭，分布在 10,000 个区组中 · 2.3 MB（`michigan-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/michigan-v1>`__）。 `耶鲁大学 Dataverse，V2.0，文件 42238（CC0 1.0） <https://doi.org/10.60600/YU/CGMWNW>`__。"
 
 #: user_guide/datasets/index.rst:142
 msgid "**Gym attendance incentives**"

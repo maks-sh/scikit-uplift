@@ -53,8 +53,7 @@ The linked exploratory data analysis (EDA) notebooks show the results by group.
 Unless a group or split is named, rates cover the full release. Filtering the
 data can change both the treatment share and the outcome rate.
 
-For Michigan, the download size refers to the uncompressed file from Yale.
-Other sizes are rounded, compressed sizes from the
+Download sizes are rounded, compressed sizes from the
 `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__.
 Rows refer to the unit used for evaluation.
 
@@ -172,7 +171,8 @@ Rows refer to the unit used for evaluation.
        Overall, 31.59% of registered voters participated in the August 2006
        primary (``voted``). Keep geographic blocks together when splitting
        the data. Rows from the same household share one assignment.
-     - 344,084 people in 180,002 households and 10,000 blocks · 20.1 MB.
+     - 344,084 people in 180,002 households and 10,000 blocks · 2.3 MB
+       (`michigan-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/michigan-v1>`__).
        `Yale Dataverse, V2.0, file 42238 (CC0 1.0) <https://doi.org/10.60600/YU/CGMWNW>`__.
    * - .. _#gym:
 

@@ -24,10 +24,17 @@ returned columns. The loader excludes sex, birth year and mailing-specific
 fields. It preserves household IDs as text because two have fractional
 values. Use both IDs only for grouping.
 
-The cache holds the original file, including the omitted columns. Use a
-private cache and report aggregate statistics. The Yale Dataverse V2.0
-dataset is dedicated to the public domain under CC0 1.0. This dedication
-does not waive other people's privacy rights.
+The `Michigan v1 mirror <https://github.com/maks-sh/scikit-uplift-data/releases/tag/michigan-v1>`_
+stores Yale Dataverse V2.0 file 42238 as a 2.3 MB gzip archive. Decompression
+reproduces the complete 20.1 MB TAB, including the header and all 16 columns
+in their original order. The loader verifies the archive's SHA-256 on download
+and cache reuse.
+
+Keep the cache private and report aggregate statistics. The source dataset
+is dedicated to the public domain under CC0 1.0. This dedication does not
+waive other people's privacy rights. Follow the
+`Yale Dataverse terms <https://researchdata.yale.edu/yale-dataverse-terms-of-use>`_
+and do not attempt re-identification.
 
 `Dataset and design <https://doi.org/10.60600/YU/CGMWNW>`_ ·
 `File 42238 dictionary <https://dataverse.yale.edu/api/access/datafile/42238/metadata>`_ ·
