@@ -23,21 +23,24 @@ def download_sources(language):
     """Resolve each download from its source, independently of the HTML links."""
     docs = PROJECT / "docs"
     sources = {
-        "index.html": PROJECT / "CITATION.bib",
-        "user_guide/metrics/index.html": docs / "_examples/uplift_calibration.py",
+        "index.html": (PROJECT / "CITATION.bib",),
+        "user_guide/metrics/index.html": (
+            docs / "_examples/uplift_calibration.py",
+            docs / "_examples/hillstrom_spend.py",
+        ),
     }
     if language == "zh-cn":
         lessons = json.loads((docs / "locale/zh_CN/tutorials.json").read_text(encoding="utf-8"))
         for slug, lesson in lessons.items():
-            sources[f"tutorials/{slug}.html"] = PROJECT / "notebooks" / lesson["file"]
+            sources[f"tutorials/{slug}.html"] = (PROJECT / "notebooks" / lesson["file"],)
     else:
         for link in (docs / "tutorials").glob("*.nblink"):
             target = json.loads(link.read_text(encoding="utf-8"))["path"]
-            sources[f"tutorials/{link.stem}.html"] = link.parent / target
+            sources[f"tutorials/{link.stem}.html"] = (link.parent / target,)
     return sources
 
 
-def check_page(name, text, language, revision, version, archive, source=None, offline=None):
+def check_page(name, text, language, revision, version, archive, sources=(), offline=None):
     # Avoid building a DOM for the large notebook outputs in singlehtml.
     tags = SoupStrainer(["head", "meta", "link", "aside", "a"])
     page = BeautifulSoup(text, "html.parser", parse_only=tags)
@@ -52,15 +55,14 @@ def check_page(name, text, language, revision, version, archive, source=None, of
 
     if not archive:
         downloads = page.select("a[download]")
-        expected_count = 0 if source is None else 1
-        if page.select_one('a[href*="_downloads/"]') or len(downloads) != expected_count:
+        if page.select_one('a[href*="_downloads/"]') or len(downloads) != len(sources):
             raise ValueError(f"{name}: unexpected dev download links")
-        if source is not None:
+        for download, source in zip(downloads, sources):
             expected = "data:application/octet-stream;base64," + b64encode(source.read_bytes()).decode("ascii")
-            if downloads[0]["download"] != source.name or downloads[0].get("href") != expected:
+            if download["download"] != source.name or download.get("href") != expected:
                 raise ValueError(f"{name}: incorrect embedded download for {source.name}")
             if source.suffix == ".ipynb":
-                directory = downloads[0].get("data-sphinx-dir", "")
+                directory = download.get("data-sphinx-dir", "")
                 if not re.fullmatch(r"[a-f0-9]{32}", directory):
                     raise ValueError(f"{name}: missing Sphinx download directory ID")
                 if offline is not None and not (offline / "_downloads" / directory / source.name).is_file():
@@ -119,7 +121,7 @@ def check_output(root, language, revision, version, archive=False, sources=None,
     required.update(sources)
     count = 0
     for name, text in documents(root, archive):
-        check_page(name, text, language, revision, version, archive, sources.get(name.as_posix()), offline)
+        check_page(name, text, language, revision, version, archive, sources.get(name.as_posix(), ()), offline)
         required.discard(name.name if archive else name.as_posix())
         count += 1
     if required:

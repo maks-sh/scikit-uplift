@@ -328,7 +328,7 @@ msgstr "在完整实验中，分到男装邮件组的 21,307 名顾客中有 267
 
 #: user_guide/metrics/index.rst:343
 msgid "The loader keeps cents. Dropping the cents from **each** amount with ``np.floor`` reproduces the $1.41 and $0.65 means in `Radcliffe's analysis, Tables 1, 2, 7 and 10 <https://www.stochasticsolutions.com/pdf/HillstromChallenge.pdf#page=12>`__. Below we keep the cents. Just 46 customers spent over $200 in the men's email group. They account for nearly half its spending."
-msgstr "加载器将金额保留到美分。用 ``np.floor`` 舍去 **每位顾客** 消费额中不足一美元的部分，就能复现 `Radcliffe 分析报告（表 1、2、7 和 10）<https://www.stochasticsolutions.com/pdf/HillstromChallenge.pdf#page=12>`__ 中的均值 1.41 和 0.65 美元。下面使用保留美分的原始金额。在男装邮件组，消费超过 200 美元的顾客只有 46 人，却贡献了该组近一半的消费额。"
+msgstr "加载器将金额保留到美分。用 ``np.floor`` 舍去 **每位顾客** 消费额中不足一美元的部分，就能复现 `Radcliffe 分析报告（表 1、2、7 和 10） <https://www.stochasticsolutions.com/pdf/HillstromChallenge.pdf#page=12>`__ 中的均值 1.41 和 0.65 美元。下面使用保留美分的原始金额。在男装邮件组，消费超过 200 美元的顾客只有 46 人，却贡献了该组近一半的消费额。"
 
 #: user_guide/metrics/index.rst:351
 msgid "Set the rankings before evaluation"

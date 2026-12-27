@@ -75,7 +75,7 @@ class DevDocsTest(unittest.TestCase):
 
         def check(download):
             (self.html / "lesson.html").write_text(PAGE.replace("</body>", download + "</body>"), encoding="utf-8")
-            return checks.check_output(self.html, "zh-cn", SHA, VERSION, sources={"lesson.html": source},
+            return checks.check_output(self.html, "zh-cn", SHA, VERSION, sources={"lesson.html": (source,)},
                                        offline=self.archive)
 
         self.assertEqual(check(link), 4)
@@ -85,6 +85,22 @@ class DevDocsTest(unittest.TestCase):
                     link.replace("data-sphinx-dir", "other"), link.replace(directory, "../other"),
                     link + '<a href="../_downloads/hash/demo.ipynb">Copy</a>'):
             with self.subTest(link=bad), self.assertRaisesRegex(ValueError, "lesson.html"):
+                check(bad)
+
+    def test_each_metrics_download_must_match_its_source(self):
+        first, second = self.html.parent / "a.py", self.html.parent / "b.py"
+        first.write_bytes(b"a")
+        second.write_bytes(b"b")
+        a = '<a download="a.py" href="data:application/octet-stream;base64,YQ==">A</a>'
+        b = '<a download="b.py" href="data:application/octet-stream;base64,Yg==">B</a>'
+
+        def check(links):
+            page = PAGE.replace("</body>", links + "</body>")
+            checks.check_page("metrics.html", page, "zh-cn", SHA, VERSION, archive=False, sources=(first, second))
+
+        check(a + b)
+        for bad in (a, a + a, a + b + b, a + b.replace("Yg==", "YQ==")):
+            with self.subTest(links=bad), self.assertRaisesRegex(ValueError, "metrics.html"):
                 check(bad)
 
     @patch.object(checks.subprocess, "check_output")
