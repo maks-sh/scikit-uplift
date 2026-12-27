@@ -1,0 +1,19 @@
+<aside class="dev-notice" role="note" data-revision="{{ dev_sha|e }}" data-version="{{ release|e }}">
+  <strong>{{ _('Development version · unreleased')|e }}</strong>
+  <span>{{ release|e }} · <a href="https://github.com/maks-sh/scikit-uplift/commit/{{ dev_sha|e }}">{{ dev_sha[:8]|e }}</a></span>
+  <p>{{ _('The guide and notebooks install the PyPI release. Some APIs may be missing.')|e }}</p>
+  <nav aria-label="{{ _('Documentation editions')|e }}">
+    <a href="{{ dev_release|e }}">{{ _('Released docs home')|e }}</a>
+    {% if language == "zh-CN" %}
+    <a lang="en" href="{{ dev_english|e }}">English · dev</a>
+    {% else %}
+    <a lang="zh-CN" href="{{ dev_chinese|e }}">简体中文 · 开发版</a>
+    {% endif %}
+  </nav>
+  {% if pagename in (root_doc, 'install') %}
+  <details>
+    <summary>{{ _('Install this development build in a fresh environment')|e }}</summary>
+    <code>python -m pip install "git+https://github.com/maks-sh/scikit-uplift.git@{{ dev_sha|e }}"</code>
+  </details>
+  {% endif %}
+</aside>

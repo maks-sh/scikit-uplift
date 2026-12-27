@@ -95,5 +95,7 @@ def policy_calibration_table(y_true, uplift, treatment, *, control, propensity,
     table.insert(0, 'treatment', pd.Series(labels, dtype=object))
     if table.estimated_uplift.isna().any():
         warnings.warn("At least one band has no treatment or control matches. "
-                      "Try fewer bins or a larger holdout.", UserWarning, stacklevel=2)
+                      "Try fewer bins if both groups are present in the holdout. "
+                      "Otherwise use a holdout with observations in both groups.",
+                      UserWarning, stacklevel=2)
     return table

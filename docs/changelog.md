@@ -15,12 +15,24 @@ myst:
 
 ## Version 0.9.0 (unreleased)
 
+{#v0-9-0-sklift-models}
+### [sklift.models](api/models/index.rst)
+
+* 💥 Estimate effects on {ref}`spending and other numeric outcomes <hillstrom-spend-models>` with [`XLearner`](api/models/XLearner.rst), [`RLearner`](api/models/RLearner.rst) and [`DRLearner`](api/models/DRLearner.rst) by passing a regressor as `outcome_estimator`. All three learners use `predict` for estimators that scikit-learn identifies as regressors, even when `y` contains only zeros and ones. [#364](https://github.com/maks-sh/scikit-uplift/pull/364).
+* ❗️ Refitting `XLearner` or `RLearner` with an outcome regressor that also provides `predict_proba` can change the estimated effects. Both learners now use the regressor’s `predict` method. For binary class probabilities, pass a classifier as `outcome_estimator`. [#364](https://github.com/maks-sh/scikit-uplift/pull/364).
+
 {#v0-9-0-sklift-metrics}
 ### [sklift.metrics](api/metrics/index.rst)
 
+* 💥 Compare rankings for numeric or binary outcomes with [`gain_curve`](api/metrics/gain_curve.rst) and [`gain_auc_score`](api/metrics/gain_auc_score.rst), using assignment probabilities to estimate {ref}`gain per eligible customer <cumulative-gain>` and its area above random selection. [#357](https://github.com/maks-sh/scikit-uplift/pull/357).
 * 💥 Evaluate {ref}`continuous outcomes and counts <continuous-outcome-metrics>` with `uplift_at_k`, `weighted_average_uplift`, `average_squared_deviation` and percentile tables and plots. [`make_uplift_scorer`](api/metrics/make_uplift_scorer.rst) supports numeric outcomes for `uplift_at_k` and `weighted_average_uplift` in cross-validation. In percentile tables and plots, use `outcome_type="continuous"` for sample standard errors even if a subset contains only zeros and ones. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
 * 🔨 Fix overflow and truncated response rates when summing NumPy integers and booleans in `object` arrays. Binary groups containing only integers and booleans now use `float64` means, as for regular integer and boolean arrays. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
 * 🔨 Check pandas row alignment in these metrics and validation IDs in `make_uplift_scorer`. [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) now rejects nonbinary outcomes and treatment labels. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
+
+{#v0-9-0-sklift-viz}
+### [sklift.viz](api/viz/index.rst)
+
+* 💥 Compare mean predicted uplift with the estimated effect in each score band for one or more treatments using [`plot_policy_calibration`](api/viz/plot_policy_calibration.rst). [#359](https://github.com/maks-sh/scikit-uplift/pull/359). Thanks to [@andreitsev](https://github.com/andreitsev) for the idea in [#94](https://github.com/maks-sh/scikit-uplift/pull/94).
 
 ## Version 0.8.0
 

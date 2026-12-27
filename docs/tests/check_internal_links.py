@@ -64,7 +64,7 @@ def source_pages(ref):
     return pages
 
 
-def check_target(source, href, sites, pages, tags, archived, deferred):
+def check_target(source, href, sites, pages, tags, archived, deferred, *, dev=False):
     lang, filename = source
     href = href.strip()
     url = urlsplit(urljoin(f"https://docs.example.org/{lang}/test-version/{filename}", href))
@@ -96,7 +96,7 @@ def check_target(source, href, sites, pages, tags, archived, deferred):
         elif target not in archived and key not in source_pages("refs/tags/" + version):
             return "page missing from release tag"
         return
-    if version not in {"test-version", "latest", "stable"}:
+    if version not in {"test-version", "latest", "stable"} and not (dev and version == "dev"):
         return "unknown documentation version"
     if version in {"latest", "stable"} and deferred is not None:
         # A backport cannot tell us which anchors exist on the deployed site.
@@ -112,7 +112,7 @@ def check_target(source, href, sites, pages, tags, archived, deferred):
         return "missing resource"
 
 
-def check_site(sites, tags, archived, published, *, backport=False):
+def check_site(sites, tags, archived, published, *, backport=False, dev=False):
     deferred = set() if backport else None
     pages = {(lang, path.relative_to(root).as_posix()): Page(path)
              for lang, root in sites.items() for path in root.rglob("*.html")
@@ -127,7 +127,7 @@ def check_site(sites, tags, archived, published, *, backport=False):
     for source, page in sorted(pages.items()):
         for href in sorted(page.links):
             try:
-                problem = check_target(source, href, sites, pages, tags, archived, deferred)
+                problem = check_target(source, href, sites, pages, tags, archived, deferred, dev=dev)
             except ValueError:
                 problem = "malformed URL"
             if problem:
@@ -151,10 +151,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("english", type=Path)
     parser.add_argument("chinese", type=Path)
+    parser.add_argument("--dev", action="store_true", help="Resolve /LANG/dev/ against these preview builds.")
     parser.add_argument("--published", default="refs/remotes/origin/docs-release")
     args = parser.parse_args()
     problems = check_site({"en": args.english, "zh-cn": args.chinese}, set(release_tags()),
                           archive_targets(), published_pages(args.published),
-                          backport=is_backport_tag(args.published))
+                          backport=is_backport_tag(args.published), dev=args.dev)
     if problems:
         raise SystemExit("\n".join(problems))
