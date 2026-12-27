@@ -86,14 +86,18 @@ msgid "For a causal interpretation, assignment must be random given the pre-assi
 msgstr "要把估计值解释为因果效应，给定分组前的特征后，分组必须是随机的，而且每位顾客都有机会被分到任一组。如果收到 B 的顾客很少，即使对照组很大，B 组的访问概率模型也可能不可靠。"
 
 #: user_guide/models/x_learner.rst:98
+msgid "For :ref:`spending <hillstrom-spend-models>`, fit a regressor in each group. If a customer spent $10 after receiving A and the control model predicts $7, the target is **$3**. The same assignment probabilities weight the two effect estimates. Regression needs at least one row per group. Classification needs both outcomes in each group."
+msgstr "以 :ref:`消费金额 <hillstrom-spend-models>` 为结果时，为每组分别拟合一个回归模型。假设一位顾客收到邮件 A 后消费了 10 美元，而对照组模型预测其消费金额为 7 美元，训练目标就是 **3 美元**。两个效应估计值仍按相同的分配概率加权。回归要求每组至少有一行数据，分类则要求每组都出现两种结果。"
+
+#: user_guide/models/x_learner.rst:104
 msgid "The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers."
 msgstr ":doc:`Hillstrom 教程 </tutorials/x-learner-hillstrom>` 用同一批测试顾客比较 X-learner、T-learner 和 :doc:`DR-learner <dr_learner>`。"
 
-#: user_guide/models/x_learner.rst:102
+#: user_guide/models/x_learner.rst:108
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/x_learner.rst:104
+#: user_guide/models/x_learner.rst:110
 msgid "Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`_. We apply Algorithm 3 separately to each treatment and the shared control."
 msgstr "Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`_。我们把每种干预分别与同一对照组配对，对每一对应用论文中的算法 3。"
 
