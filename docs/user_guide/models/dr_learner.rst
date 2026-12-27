@@ -88,8 +88,17 @@ Which data do we need?
 ======================
 
 Use one row per customer and features measured before assignment.
-Each group needs at least one visitor and one non-visitor per fold.
-The split keeps their proportions similar across folds.
+For classification, each group needs at least ``cv`` visitors and ``cv``
+non-visitors. The split keeps their proportions similar across folds.
+For regression, the split balances assignments alone and each group
+needs at least ``cv`` observations.
+
+For :ref:`spending <hillstrom-spend-models>`, each group model predicts
+mean spending. As above, half the customers are in the control group.
+If a control customer spent $10 and the model predicted $7, the
+corrected control score is **$7 + ($10 − $7) / 0.5 = $13**.
+Subtract this score from each predicted email amount to get the two
+training targets in dollars.
 
 Use the experiment's assignment probabilities when available. Otherwise,
 estimate them within each training fold. Fit any preprocessing that

@@ -15,6 +15,11 @@ myst:
 
 ## Version 0.9.0 (unreleased)
 
+{#v0-9-0-sklift-models}
+### [sklift.models](api/models/index.rst)
+
+* 💥 Estimate effects on {ref}`spending and other numeric outcomes <hillstrom-spend-models>` with [`XLearner`](api/models/XLearner.rst), [`RLearner`](api/models/RLearner.rst) and [`DRLearner`](api/models/DRLearner.rst) by passing a regressor as `outcome_estimator`. All three learners use `predict` for estimators that scikit-learn identifies as regressors, even when `y` contains only zeros and ones. Previously, `XLearner` and `RLearner` could call `predict_proba` if the regressor provided both methods.
+
 {#v0-9-0-sklift-metrics}
 ### [sklift.metrics](api/metrics/index.rst)
 

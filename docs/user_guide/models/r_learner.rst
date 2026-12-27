@@ -120,6 +120,12 @@ assignment must be random given those features and every option must
 be possible. If one assignment is almost certain, we have little
 evidence about the alternative.
 
+For :ref:`spending <hillstrom-spend-models>`, a regressor predicts mean
+spending within each pair. The outcome residual is in dollars and the
+weight stays **v²**. Regression splits the folds by assignment alone and
+needs at least ``cv`` rows per group. Classification needs at least ``cv``
+rows of each outcome in each group.
+
 The effect regressor must use the R-loss weights. The
 :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to
 pass them through a pipeline and how they change when we pool both emails
