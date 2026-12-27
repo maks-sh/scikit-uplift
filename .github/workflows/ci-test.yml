@@ -107,6 +107,9 @@ jobs:
       - name: Check page sitemaps against both HTML builds
         run: |
           python -m unittest discover -s docs/tests -p test_page_sitemaps.py
+          python -m unittest discover -s docs/tests -p test_rtd_robots.py
+          cmp docs/_extra/robots.txt "$RUNNER_TEMP/docs/robots.txt"
+          test ! -e "$RUNNER_TEMP/docs-zh/robots.txt"
           python docs/tests/check_sitemaps.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh"
           test ! -e "$RUNNER_TEMP/docs-zh-archive/pages.xml"
       - name: Test the published documentation checker offline
@@ -156,3 +159,17 @@ jobs:
           export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/zh-cn/stable/
           READTHEDOCS_LANGUAGE=zh-cn python -m sphinx -W -b html -d "$RUNNER_TEMP/docs-zh/.doctrees" docs "$RUNNER_TEMP/stable"
           python docs/tests/check_release_canonicals.py "$RUNNER_TEMP"
+          for site in stable stable-en tag; do test ! -e "$RUNNER_TEMP/$site/robots.txt"; done
+      - name: Check development editions before publication
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev'
+        run: |
+          python -m unittest discover -s docs/tests -p 'test_dev*.py'
+          bash docs/tests/build_dev_docs.sh "$RUNNER_TEMP"
+      - name: Save the two development editions for review
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dev-docs-${{ github.sha }}
+          path: ${{ runner.temp }}/dev/
+          if-no-files-found: error
+          retention-days: 7

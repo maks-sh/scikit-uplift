@@ -1,0 +1,6 @@
+# Maintained in docs/_extra/robots.txt. Review both RTD projects before hiding a version.
+# Keep dev crawlable so search engines can read its HTML noindex directive.
+User-agent: *
+Disallow: /en/docs-navigation-preview/
+
+Sitemap: https://www.uplift-modeling.com/sitemap.xml

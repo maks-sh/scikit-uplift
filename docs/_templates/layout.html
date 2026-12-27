@@ -1,5 +1,6 @@
 {% extends "!layout.html" %}
   {% block document %}
+    {% if dev_docs %}{% include "dev-notice.html" %}{% endif %}
     {% if builder == "singlehtml" and language == "zh-CN" %}<span id="document-{{ root_doc|e }}"></span>{% endif %}
     {{ super() }}
   {% endblock %}
@@ -12,7 +13,7 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
-    {%- if pagename == '404' %}
+    {%- if dev_docs or pagename == '404' %}
     <meta name="robots" content="noindex,follow" />
     {%- endif %}
     <meta name="readthedocs-addons-api-version" content="1" />
@@ -69,7 +70,7 @@
     {{ super() }}
     {% if language == 'zh-CN' %}
     <ul class="english-references">
-      <li class="toctree-l1"><a class="reference" href="https://www.uplift-modeling.com/en/latest/changelog.html">版本历史（英文）</a></li>
+      <li class="toctree-l1"><a class="reference" href="{{ dev_english|default('https://www.uplift-modeling.com/en/latest/') }}changelog.html">版本历史（英文）</a></li>
     </ul>
     {% endif %}
   {% endblock %}

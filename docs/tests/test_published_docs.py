@@ -1,5 +1,6 @@
 """Exercise the live checker without contacting the documentation host."""
 import unittest
+from http.client import IncompleteRead
 from unittest.mock import Mock, patch
 
 import requests
@@ -154,7 +155,8 @@ class PublishedDocsTest(unittest.TestCase):
         checks.main()
         self.assertEqual([call.args[1] for call in notebook.call_args_list], ["commit", "commit"])
         git.assert_any_call("ls-tree", "--name-only", "commit", "docs/locale/zh_CN/tutorials.json",
-                            "docs/user_guide/models/classification.rst", "docs/_ext/page_sitemaps.py")
+                            "docs/user_guide/models/classification.rst", "docs/_ext/page_sitemaps.py",
+                            "docs/_extra/robots.txt")
         git.assert_called_with("ls-remote", "--exit-code", "origin", "refs/heads/docs-release")
         self.assertEqual(site.call_args.args[1:], ("v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))
 
@@ -179,6 +181,40 @@ class PublishedDocsTest(unittest.TestCase):
                     checks.main()
                 self.assertEqual(navigation.call_count, 2)
                 self.assertFalse(any("checks passed" in str(call) for call in output.call_args_list))
+
+    @patch.object(checks.check_rtd_robots, "fetch")
+    @patch.object(checks.check_rtd_robots, "active_versions")
+    @patch.object(checks.subprocess, "check_output")
+    def test_crawl_policy_matches_the_tag_and_both_live_projects(self, git, inventory, fetch):
+        old = checks.site_checks(self.session, "v0.8.0", set())
+        self.assertNotIn(checks.check_robots, [probe.func for probe in old])
+        probes = checks.site_checks(self.session, "v0.9.0", {checks.ROBOTS_SOURCE})
+        check, = [probe for probe in probes if probe.func == checks.check_robots]
+        # The deployed tag has a rule for a planned branch absent from RTD.
+        policy = checks.check_rtd_robots.ROBOTS.read_bytes().replace(
+            b"Sitemap:", b"Disallow: /zh-cn/preview/\nSitemap:")
+        git.return_value = policy
+        inventory.return_value = {"latest": {"hidden": False}}
+        fetch.side_effect = [policy, b"stale", policy, policy]
+        with self.assertRaisesRegex(checks.CheckError, "robots.txt differs"):
+            check()
+        check()
+        git.assert_called_with(["git", "show", "refs/tags/v0.9.0:docs/_extra/robots.txt"], timeout=30)
+        inventory.side_effect = [{}, {"unplanned": {"hidden": True}}]
+        with self.assertRaisesRegex(checks.CheckError, "/zh-cn/unplanned/"):
+            check()
+
+    @patch.object(checks.check_rtd_robots, "urlopen")
+    @patch.object(checks.subprocess, "check_output")
+    def test_crawl_policy_network_errors_are_retryable(self, git, urlopen):
+        git.return_value = checks.check_rtd_robots.ROBOTS.read_bytes()
+        response = urlopen.return_value.__enter__.return_value
+        response.status = 200
+        response.geturl.side_effect = lambda: urlopen.call_args.args[0].full_url
+        for error in (TimeoutError("read timeout"), IncompleteRead(b"partial")):
+            response.read.side_effect = error
+            with self.subTest(error=error), self.assertRaisesRegex(checks.CheckError, "readthedocs.org"):
+                checks.check_robots("v0.9.0")
 
     def test_new_release_checks_stable_and_chinese_pages(self):
         probes = list(checks.site_checks(self.session, "v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))
