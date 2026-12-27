@@ -1,6 +1,8 @@
 """Exercise the operator preflight without contacting RTD."""
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import check_rtd_robots as checks
@@ -30,6 +32,35 @@ class RobotsTest(unittest.TestCase):
             self.check(self.policy.replace("Disallow:", "Disallow: /en/dev/\nDisallow:"))
         with self.assertRaises(ValueError):
             self.check(self.policy.replace("/en/docs-navigation-preview/", "/"))
+
+    def test_image_rules_are_required_and_limited_to_dev(self):
+        for lang in ("en", "zh-cn"):
+            for path in ("_images/", "_static/*.png", "_static/*.svg"):
+                rule = f"Disallow: /{lang}/dev/{path}"
+                self.assertIn(rule, self.policy)
+                for replacement in ("", rule.replace("dev/", "latest/"), f"Disallow: /{lang}/dev/_static/"):
+                    with self.subTest(rule=rule, replacement=replacement), self.assertRaises(ValueError):
+                        self.check(self.policy.replace(rule, replacement))
+            with self.assertRaisesRegex(ValueError, "Unsafe Disallow"):
+                self.check(self.policy, [f"/{lang}/dev/_images/"])
+
+    def test_dev_images_are_blocked_but_pages_and_theme_code_are_crawlable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("index.html", "_images/plot.png", "_static/logo.webp", "_static/css/fonts/icon.svg",
+                         "_static/js/menu.js", "_static/css/theme.css"):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            for lang in ("en", "zh-cn"):
+                checks.check_images(root, lang)
+                for name in ("logo.webp", "_static/plot.PNG", "_images/chapter.html", "_static/chart.png.js"):
+                    with self.subTest(name=name, lang=lang):
+                        path = root / name
+                        path.touch()
+                        with self.assertRaisesRegex(ValueError, name):
+                            checks.check_images(root, lang)
+                        path.unlink()
 
     def test_new_chinese_version_needs_a_rule_before_activation(self):
         path = "/zh-cn/preview/"

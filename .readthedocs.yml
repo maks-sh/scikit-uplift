@@ -27,10 +27,7 @@ build:
           git describe --tags --match 'v[0-9]*' --long HEAD
         fi
     post_build:
-      - |
-        if [ "$READTHEDOCS_VERSION" = dev ]; then
-          python docs/tests/check_dev_docs.py "$READTHEDOCS_OUTPUT/html" "$READTHEDOCS_OUTPUT/htmlzip"
-        fi
+      - sh docs/tests/prepare_dev_upload.sh
 
 # Build documentation in the docs/ directory with Sphinx
 sphinx:

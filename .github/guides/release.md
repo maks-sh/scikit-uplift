@@ -148,8 +148,11 @@ reciprocal and point to the matching published pages.
 
 For tags containing `docs/_extra/robots.txt`, the checker verifies both public
 copies against that tag and rechecks the active hidden versions in both projects.
-It accepts prefixes reserved by the tag for inactive versions. Investigate failures
-before sharing any development URLs or changing visibility.
+It accepts prefixes reserved by the tag for inactive versions. For each active
+`dev` edition it checks the branch revision, indexing directives, embedded
+notebook and absence of public notebook copies, a ZIP and sitemap entries.
+Investigate failures before [sharing development URLs](dev-docs.md#verify-both-editions)
+or changing visibility.
 
 For releases with page sitemaps, the checker compares both maps and their language
 links with the sources at the deployed tag. Wait for both projects to finish and the

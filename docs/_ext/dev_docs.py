@@ -1,4 +1,5 @@
-"""Identify the development edition independently of the package version."""
+"""Keep development pages and their downloads out of release search results."""
+from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
@@ -35,3 +36,16 @@ def set_dev_context(app, pagename, templatename, context, doctree):
     context.update(pageurl="", dev_docs=True, dev_sha=app.config.notebook_revision,
                    dev_release=f"{ORIGIN}/{language}/latest/", dev_english=dev_home(app, "en"),
                    dev_chinese=dev_home(app, "zh-cn"))
+
+
+def remove_dev_downloads(app, exception):
+    """Sphinx copies downloads and nbsphinx also writes a notebook beside each tutorial."""
+    if exception or app.builder.name != "html":
+        return
+    root = Path(app.outdir).resolve()
+    copies = [root / "_downloads" / dest for _, dest in app.env.dlfiles.values()]
+    copies.extend(root / dest for dest in app.env.nbsphinx_notebooks.values())
+    for path in copies:
+        if not path.resolve().is_relative_to(root):
+            raise ValueError(f"Download outside the development build: {path}")
+        path.unlink(missing_ok=True)

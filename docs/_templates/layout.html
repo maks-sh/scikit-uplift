@@ -13,7 +13,9 @@
   {%- endblock %}
   {%- block extrahead %}
     {{ super() }}
-    {%- if dev_docs or pagename == '404' %}
+    {%- if dev_docs %}
+    <meta name="robots" content="noindex,follow,noimageindex" />
+    {%- elif pagename == '404' %}
     <meta name="robots" content="noindex,follow" />
     {%- endif %}
     {%- if dev_docs and has_russian_tutorial %}
