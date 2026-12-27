@@ -15,6 +15,135 @@ chance of a purchase with and without the coupon using a single model. Sharing d
 across groups helps when one group is small, but the model may ignore a weak
 treatment signal.
 
+.. container:: learner-example learner-s
+
+    .. carousel::
+        :local:
+
+        .. _s-learner-step-1:
+
+        How can one model compare emails?
+        ==================================
+
+        Which coupon brings more visitors in seven days? In this synthetic
+        trial, 80 customers are randomly assigned to no email (C, 50% chance),
+        10% off (A, 25%) or 5% off (B, 25%).
+
+        .. container:: lesson-plate lesson-sample
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Assignment
+                  - Visits
+                  - Visit rate
+                * - **C** · No email
+                  - 8 / 40
+                  - 20%
+                * - **A** · 10% off
+                  - 10 / 20
+                  - 50%
+                * - **B** · 5% off
+                  - 2 / 20
+                  - 10%
+
+            One dot per customer. Filled dots show who visited.
+
+        All customers have the same recorded history before assignment. For
+        each, we see one outcome under the assigned option, a visit (1) or no
+        visit (0).
+
+        .. _s-learner-step-2:
+
+        Teach one model about all three options
+        ========================================
+
+        Train one decision tree to predict visits from history and two flags. A flag is 1
+        if the shop assigned that email and 0 otherwise.
+
+        .. container:: lesson-plate lesson-flags
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Rows
+                  - A flag
+                  - B flag
+                  - Visits
+                * - **C** · 40
+                  - 0
+                  - 0
+                  - 8 / 40
+                * - **A** · 20
+                  - 1
+                  - 0
+                  - 10 / 20
+                * - **B** · 20
+                  - 0
+                  - 1
+                  - 2 / 20
+
+            All 80 rows train the same tree.
+
+        This tree uses both flags to separate the groups. It predicts the visit rate in
+        each group. For spending, we could use a regression tree to predict the mean
+        amount instead.
+
+        .. _s-learner-step-3:
+
+        What changes for the same customer?
+        ====================================
+
+        Keep a new customer’s history fixed. Run the same tree three times. Change only
+        the flags, starting with both set to zero for control.
+
+        .. container:: lesson-plate lesson-compare
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Email
+                  - Visit chance − control
+                  - Uplift
+                * - **A**
+                  - 50% − 20%
+                  - **+30**
+                * - **B**
+                  - 10% − 20%
+                  - **−10**
+
+            Uplift is the change in visit probability, in percentage points.
+
+        If the model ignores both flags, all three predictions are identical. It would
+        estimate zero uplift even if an email really helped.
+
+        .. _s-learner-step-4:
+
+        How close is the tree to the truth?
+        ====================================
+
+        We know the true effects in this example. For A the true change is 45% − 20% = 25
+        percentage points.
+
+        .. container:: lesson-plate lesson-result
+
+            .. image:: ../../_static/images/user_guide/lessons/visit-effects.svg
+                :alt: Estimated and true uplift in percentage points. A versus C, +30 estimated and +25 true. B versus C, −10 estimated and −5 true.
+
+            Uplift in percentage points. We assume true visit chances of 20% for C, 45% for A and 15% for B. The models never see them.
+
+        At equal cost, choose the **10% coupon** for more visits. Sample rates
+        vary by chance. An average effect cannot tell us who would have visited
+        anyway.
+
+Now switch from visits to purchases and compare one coupon with no coupon.
+
 Single model with treatment as feature
 ========================================
 

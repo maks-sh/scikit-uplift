@@ -5,6 +5,11 @@
     const searching = new URLSearchParams(location.search).has('highlight');
 
     function carousel(first) {
+        const lesson = first.closest('.learner-example');
+        // In the single-page book leave worked examples open for reading and search.
+        if (lesson && document.querySelector('[id^="document-user_guide/models/"]')) {
+            return;
+        }
         const steps = [first];
         let sibling = first.nextElementSibling;
         while (sibling?.matches('section.carousel-step:not(.carousel-start)')) {
@@ -41,7 +46,7 @@
             link.href = '#' + step.id;
             link.textContent = index + 1;
             link.title = title.textContent;
-            link.setAttribute('aria-label', link.title);
+            link.setAttribute('aria-label', lesson ? (index + 1) + '. ' + link.title : link.title);
             link.addEventListener('click', event => {
                 if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
@@ -75,7 +80,10 @@
         function goTo(index) {
             if (index < 0 || index >= steps.length) return;
             show(index);
-            if (reader.getBoundingClientRect().top < 0) reader.scrollIntoView();
+            const frame = reader.getBoundingClientRect();
+            if (frame.top < 0 || (lesson && frame.bottom > innerHeight)) {
+                reader.scrollIntoView();
+            }
             // Make the step shareable without filling the browser's Back history.
             history.replaceState(history.state, '', pages[index].hash);
         }

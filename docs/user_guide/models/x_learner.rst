@@ -16,6 +16,175 @@ who received A and once from customers who received no email. It then
 combines the estimates. It repeats the same steps for B, using the same
 control customers.
 
+.. container:: learner-example learner-x
+
+    .. carousel::
+        :local:
+
+        .. _x-learner-step-1:
+
+        Can one group fill a gap in another?
+        =====================================
+
+        Which coupon brings more visitors in seven days? In this synthetic
+        trial, 80 customers are randomly assigned to no email (C, 50% chance),
+        10% off (A, 25%) or 5% off (B, 25%).
+
+        .. container:: lesson-plate lesson-sample
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Assignment
+                  - Visits
+                  - Visit rate
+                * - **C** · No email
+                  - 8 / 40
+                  - 20%
+                * - **A** · 10% off
+                  - 10 / 20
+                  - 50%
+                * - **B** · 5% off
+                  - 2 / 20
+                  - 10%
+
+            One dot per customer. Filled dots show who visited.
+
+        All customers have the same recorded history before assignment. For
+        each, we see one outcome under the assigned option, a visit (1) or no
+        visit (0).
+
+        .. _x-learner-step-2:
+
+        Predict the missing outcome
+        ================================
+
+        Train one visit model per group as in the T-learner. Here each learns its group’s
+        visit rate. Apply the A model to C and the C model to A.
+
+        .. container:: lesson-plate lesson-impute
+
+            .. image:: ../../_static/images/user_guide/lessons/cross-prediction.svg
+                :alt: Model C trained on 40 controls predicts 0.20 for each of 20 in A. Model A trained on 20 recipients predicts 0.50 for each of 40 controls.
+
+        The A model estimates how often customers like those in C would visit with email
+        A. We still cannot see what any one customer would have done.
+
+        .. _x-learner-step-3:
+
+        Turn two visits into training targets
+        ======================================
+
+        Take two different visitors. Use the observed visit (1) for the assigned option
+        and the other model’s prediction for the missing option. Always subtract C from A.
+
+        .. container:: lesson-plate lesson-calc
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Visitor
+                  - A − C
+                  - Target
+                * - **C**
+                  - 0.50 − 1
+                  - **−0.50**
+                * - **A**
+                  - 1 − 0.20
+                  - **+0.80**
+
+            For a non-visitor, replace 1 with 0.
+
+        A target is a number the next model will learn to predict. A negative value on one
+        row does not show that this person was harmed.
+
+        .. _x-learner-step-4:
+
+        Learn the effect from each side
+        ================================
+
+        Fit one regression model to all C targets and another to all A targets. Each
+        learns the mean target for customers with the same history.
+
+        .. container:: lesson-plate lesson-calc
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Model
+                  - Mean target
+                  - Effect
+                * - C rows
+                  - 0.50 − 8 / 40
+                  - **+0.30**
+                * - A rows
+                  - 10 / 20 − 0.20
+                  - **+0.30**
+
+        Both models estimate A versus C. They agree here because every history is the same
+        and our visit models reproduce the sample rates. With more varied histories, the
+        estimates can differ.
+
+        .. _x-learner-step-5:
+
+        Combine the two predictions
+        ================================
+
+        For a new customer, weight the estimate from C rows by the chance of A
+        in this pair, 25% / (25% + 50%) = ⅓. Give the estimate from A rows the
+        remaining ⅔.
+
+        .. container:: lesson-plate lesson-weight
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Trained on
+                  - Weight × estimate
+                  - Contribution
+                * - C rows
+                  - ⅓ × 0.30
+                  - **+0.10**
+                * - A rows
+                  - ⅔ × 0.30
+                  - **+0.20**
+
+            Combined uplift for A = 0.10 + 0.20 = **0.30**.
+
+        Why give A rows more weight? Their targets use the larger control group’s visit
+        model, which may be more accurate. This weighting rule can help when group sizes
+        differ.
+
+        .. _x-learner-step-6:
+
+        Reuse the control model for B
+        ================================
+
+        For B versus C, both estimates give 0.10 − 0.20 = −0.10. Two emails need
+        three visit models and four effect models. For spending, use regressors
+        to predict mean amounts.
+
+        .. container:: lesson-plate lesson-result
+
+            .. image:: ../../_static/images/user_guide/lessons/visit-effects.svg
+                :alt: Estimated and true uplift in percentage points. A versus C, +30 estimated and +25 true. B versus C, −10 estimated and −5 true.
+
+            Uplift in percentage points. We assume true visit chances of 20% for C, 45% for A and 15% for B. The models never see them.
+
+        At equal cost, choose the **10% coupon** for more visits. Sample rates
+        vary by chance. An average effect cannot tell us who would have visited
+        anyway.
+
+The next example uses customers with different histories. Its predictions can differ from the group rates above.
+
 Where do the two estimates come from?
 =====================================
 

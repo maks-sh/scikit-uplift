@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="24" viewBox="0 0 240 24">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .visitor { stroke:#8ec5ff }
+      .other { stroke:#98aabd }
+    }
+  </style>
+  <g fill="none" stroke-linecap="round">
+    <g class="other" stroke="#8295a6" stroke-width="1.2">
+      <circle cx="102" cy="6" r="3.5"/><circle cx="114" cy="6" r="3.5"/><circle cx="126" cy="6" r="3.5"/><circle cx="138" cy="6" r="3.5"/><circle cx="150" cy="6" r="3.5"/><circle cx="162" cy="6" r="3.5"/><circle cx="174" cy="6" r="3.5"/><circle cx="186" cy="6" r="3.5"/><circle cx="198" cy="6" r="3.5"/><circle cx="210" cy="6" r="3.5"/><circle cx="222" cy="6" r="3.5"/><circle cx="234" cy="6" r="3.5"/><circle cx="6" cy="18" r="3.5"/><circle cx="18" cy="18" r="3.5"/><circle cx="30" cy="18" r="3.5"/><circle cx="42" cy="18" r="3.5"/><circle cx="54" cy="18" r="3.5"/><circle cx="66" cy="18" r="3.5"/><circle cx="78" cy="18" r="3.5"/><circle cx="90" cy="18" r="3.5"/><circle cx="102" cy="18" r="3.5"/><circle cx="114" cy="18" r="3.5"/><circle cx="126" cy="18" r="3.5"/><circle cx="138" cy="18" r="3.5"/><circle cx="150" cy="18" r="3.5"/><circle cx="162" cy="18" r="3.5"/><circle cx="174" cy="18" r="3.5"/><circle cx="186" cy="18" r="3.5"/><circle cx="198" cy="18" r="3.5"/><circle cx="210" cy="18" r="3.5"/><circle cx="222" cy="18" r="3.5"/><circle cx="234" cy="18" r="3.5"/>
+    </g>
+    <path class="visitor" stroke="#175897" stroke-width="9" d="M6 6h.01 M18 6h.01 M30 6h.01 M42 6h.01 M54 6h.01 M66 6h.01 M78 6h.01 M90 6h.01"/>
+  </g>
+</svg>

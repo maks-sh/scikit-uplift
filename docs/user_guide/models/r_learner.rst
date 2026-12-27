@@ -15,6 +15,177 @@ It then learns how the gap between actual and predicted visits varies
 with the email assignment. This can help when buying habits explain
 much of the variation in visits and the effect of an email is small.
 
+.. container:: learner-example learner-r
+
+    .. carousel::
+        :local:
+
+        .. _r-learner-step-1:
+
+        How likely is a visit?
+        =================================
+
+        Which coupon brings more visitors in seven days? In this synthetic
+        trial, 80 customers are randomly assigned to no email (C, 50% chance),
+        10% off (A, 25%) or 5% off (B, 25%).
+
+        .. container:: lesson-plate lesson-sample
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Assignment
+                  - Visits
+                  - Visit rate
+                * - **C** · No email
+                  - 8 / 40
+                  - 20%
+                * - **A** · 10% off
+                  - 10 / 20
+                  - 50%
+                * - **B** · 5% off
+                  - 2 / 20
+                  - 10%
+
+            One dot per customer. Filled dots show who visited.
+
+        All customers have the same recorded history before assignment. For
+        each, we see one outcome under the assigned option, a visit (1) or no
+        visit (0).
+
+        .. _r-learner-step-2:
+
+        Predict visits without using the email
+        =======================================
+
+        Use only A and C. Put 10 A customers and 20 controls in each half. Pool the groups
+        and predict visits from history alone.
+
+        .. container:: lesson-plate lesson-flow
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Train on
+                  - Predict for
+                  - Visit chance
+                * - Half 1
+                  - Half 2
+                  - 9 / 30 = **0.30**
+                * - Half 2
+                  - Half 1
+                  - 9 / 30 = **0.30**
+
+            Each half has 5 visitors from A and 4 from C.
+
+        This is **cross-fitting**. Each prediction uses a model trained on other
+        customers. The chance of A within this pair is 25% / (25% + 50%) = **⅓**.
+
+        .. _r-learner-step-3:
+
+        Subtract what we expected
+        ================================
+
+        A residual is the observed value minus its prediction. For each row, subtract 0.30
+        from the visit indicator and ⅓ from the assignment indicator (1 for A, 0 for C).
+
+        .. container:: lesson-plate lesson-slope
+
+            .. image:: ../../_static/images/user_guide/lessons/slope.svg
+                :alt: From C to A, the assignment residual rises from −⅓ to ⅔ and the mean visit residual rises from −0.10 to 0.20. The slope is 0.30.
+
+        The dots show group means. The mean visit residual rises by 0.30 as the assignment
+        residual rises by 1. The slope, **0.30**, estimates the effect for this history.
+
+        .. _r-learner-step-4:
+
+        Give each row a target and a weight
+        ====================================
+
+        Call the visit residual u and the assignment residual v. To fit the slope, use
+        weighted least squares with target u / v and weight v². For two visitors, u = 1 −
+        0.30 = 0.70.
+
+        .. container:: lesson-plate lesson-ratio
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Visitor
+                  - v
+                  - Target u / v
+                  - Weight v²
+                * - **C**
+                  - −⅓
+                  - **−2.10**
+                  - 1/9
+                * - **A**
+                  - ⅔
+                  - **+1.05**
+                  - 4/9
+
+            Both visitors have the same u. The one with v closer to zero gets a larger absolute target and a smaller weight.
+
+        The ratios can exceed 1 because they are training targets. Include non-visitors
+        too. With more varied histories, the model can learn a different slope for each
+        history.
+
+        .. _r-learner-step-5:
+
+        Fit a new slope for B
+        ================================
+
+        Repeat with B and C. Both pairs share 40 controls. The expected visit rate changes
+        because we now pool these controls with 20 customers who received B.
+
+        .. container:: lesson-plate lesson-calc
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Pair
+                  - Pooled visit rate
+                  - Fitted slope
+                * - A and C
+                  - 18 / 60 = 0.30
+                  - **+0.30**
+                * - B and C
+                  - 10 / 60 = ⅙
+                  - **−0.10**
+
+            For B the slope is (0.10 − ⅙) − (0.20 − ⅙) = −0.10.
+
+        Each effect model uses 60 rows. For visit classification, each fold
+        needs visitors and non-visitors in each group. For spending, stratify by
+        group alone.
+
+        .. _r-learner-step-6:
+
+        Use the slopes for a new customer
+        ==================================
+
+        Give the new customer’s history to both effect models. We can now predict uplift
+        directly, before assigning an email or observing a visit.
+
+        .. container:: lesson-plate lesson-result
+
+            .. image:: ../../_static/images/user_guide/lessons/visit-effects.svg
+                :alt: Estimated and true uplift in percentage points. A versus C, +30 estimated and +25 true. B versus C, −10 estimated and −5 true.
+
+            Uplift in percentage points. We assume true visit chances of 20% for C, 45% for A and 15% for B. The models never see them.
+
+        At equal cost, choose the **10% coupon** for more visits. Sample rates
+        vary by chance. An average effect cannot tell us who would have visited
+        anyway.
+
 Which customers enter each comparison?
 ========================================
 

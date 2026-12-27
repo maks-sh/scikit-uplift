@@ -25,82 +25,334 @@ msgstr "一家商店给四分之一的顾客发送邮件 A，给另外四分之�
 msgid "The **X-learner** estimates the effect of A twice, once from customers who received A and once from customers who received no email. It then combines the estimates. It repeats the same steps for B, using the same control customers."
 msgstr "**X-learner** 对邮件 A 的效果做两次估计，一次用收到 A 的顾客的数据，另一次用没收到邮件的顾客的数据，然后合并这两个估计值。估计邮件 B 的效果时，沿用同一批对照组顾客，重复上述步骤。"
 
-#: user_guide/models/x_learner.rst:20
+#: user_guide/models/x_learner.rst:27
+msgid "Can one group fill a gap in another?"
+msgstr "一组的数据能补上另一组缺少的信息吗？"
+
+#: user_guide/models/x_learner.rst:29
+#, python-format
+msgid "Which coupon brings more visitors in seven days? In this synthetic trial, 80 customers are randomly assigned to no email (C, 50% chance), 10% off (A, 25%) or 5% off (B, 25%)."
+msgstr "哪种优惠券能在七天内吸引更多顾客访问网站？在这个模拟试验中，80 名顾客随机分到三组。每人有 50% 的概率不收邮件（C），25% 的概率收到九折券（A），25% 的概率收到九五折券（B）。"
+
+#: user_guide/models/x_learner.rst:40
+msgid "Assignment"
+msgstr "分组"
+
+#: user_guide/models/x_learner.rst:41
+msgid "Visits"
+msgstr "访问人数"
+
+#: user_guide/models/x_learner.rst:42
+msgid "Visit rate"
+msgstr "访问率"
+
+#: user_guide/models/x_learner.rst:43
+msgid "**C** · No email"
+msgstr "**C** · 不发邮件"
+
+#: user_guide/models/x_learner.rst:44
+msgid "8 / 40"
+msgstr "8 / 40"
+
+#: user_guide/models/x_learner.rst:45
+msgid "20%"
+msgstr "20%"
+
+#: user_guide/models/x_learner.rst:46
+#, python-format
+msgid "**A** · 10% off"
+msgstr "**A** · 九折券"
+
+#: user_guide/models/x_learner.rst:47
+msgid "10 / 20"
+msgstr "10 / 20"
+
+#: user_guide/models/x_learner.rst:48
+msgid "50%"
+msgstr "50%"
+
+#: user_guide/models/x_learner.rst:49
+#, python-format
+msgid "**B** · 5% off"
+msgstr "**B** · 九五折券"
+
+#: user_guide/models/x_learner.rst:50
+msgid "2 / 20"
+msgstr "2 / 20"
+
+#: user_guide/models/x_learner.rst:51
+msgid "10%"
+msgstr "10%"
+
+#: user_guide/models/x_learner.rst:53
+msgid "One dot per customer. Filled dots show who visited."
+msgstr "每个圆点代表一位顾客，实心表示访问过网站。"
+
+#: user_guide/models/x_learner.rst:55
+msgid "All customers have the same recorded history before assignment. For each, we see one outcome under the assigned option, a visit (1) or no visit (0)."
+msgstr "分组前，所有顾客的历史记录都相同。对每位顾客，我们只能观察到其所在组的结果，即访问（1）或未访问（0）。"
+
+#: user_guide/models/x_learner.rst:62
+msgid "Predict the missing outcome"
+msgstr "预测另一种方案下的访问概率"
+
+#: user_guide/models/x_learner.rst:64
+msgid "Train one visit model per group as in the T-learner. Here each learns its group’s visit rate. Apply the A model to C and the C model to A."
+msgstr "与 T-learner 一样，每组各训练一个访问模型。这里模型学到的是各组的访问率。比较 A 与 C 时，用一组的模型为另一组做预测。"
+
+#: user_guide/models/x_learner.rst
+msgid "Model C trained on 40 controls predicts 0.20 for each of 20 in A. Model A trained on 20 recipients predicts 0.50 for each of 40 controls."
+msgstr "用 40 位对照组顾客训练的 C 模型为 A 组 20 人预测，概率为 0.20。用 A 组 20 人训练的 A 模型为对照组 40 人预测，概率为 0.50。"
+
+#: user_guide/models/x_learner.rst:72
+msgid "The A model estimates how often customers like those in C would visit with email A. We still cannot see what any one customer would have done."
+msgstr "A 组模型估计的是，像 C 组这样的顾客收到邮件 A 时有多大概率访问。我们仍然无法知道某一位顾客当时会怎么做。"
+
+#: user_guide/models/x_learner.rst:78
+msgid "Turn two visits into training targets"
+msgstr "两次访问怎样变成训练目标？"
+
+#: user_guide/models/x_learner.rst:80
+msgid "Take two different visitors. Use the observed visit (1) for the assigned option and the other model’s prediction for the missing option. Always subtract C from A."
+msgstr "来看两位不同的访客。实际分到的方案用观测值 1，另一种方案用模型预测值。减法的方向始终是 A 减 C。"
+
+#: user_guide/models/x_learner.rst:90
+msgid "Visitor"
+msgstr "访客"
+
+#: user_guide/models/x_learner.rst:91
+msgid "A − C"
+msgstr "A − C"
+
+#: user_guide/models/x_learner.rst:92
+msgid "Target"
+msgstr "目标值"
+
+#: user_guide/models/x_learner.rst:93
+msgid "**C**"
+msgstr "**C**"
+
+#: user_guide/models/x_learner.rst:94
+msgid "0.50 − 1"
+msgstr "0.50 − 1"
+
+#: user_guide/models/x_learner.rst:95
+msgid "**−0.50**"
+msgstr "**−0.50**"
+
+#: user_guide/models/x_learner.rst:96
+msgid "**A**"
+msgstr "**A**"
+
+#: user_guide/models/x_learner.rst:97
+msgid "1 − 0.20"
+msgstr "1 − 0.20"
+
+#: user_guide/models/x_learner.rst:98
+msgid "**+0.80**"
+msgstr "**+0.80**"
+
+#: user_guide/models/x_learner.rst:100
+msgid "For a non-visitor, replace 1 with 0."
+msgstr "对于未访问的顾客，把 1 换成 0。"
+
+#: user_guide/models/x_learner.rst:102
+msgid "A target is a number the next model will learn to predict. A negative value on one row does not show that this person was harmed."
+msgstr "目标值是下一步模型要学习预测的数。某一行的目标值为负，不能说明这位顾客受到了负面影响。"
+
+#: user_guide/models/x_learner.rst:108
+msgid "Learn the effect from each side"
+msgstr "分别从两组学习效应"
+
+#: user_guide/models/x_learner.rst:110
+msgid "Fit one regression model to all C targets and another to all A targets. Each learns the mean target for customers with the same history."
+msgstr "用 C 组和 A 组的全部目标值分别训练一个回归模型。每个模型都学习历史记录相同的顾客的目标均值。"
+
+#: user_guide/models/x_learner.rst:120
+msgid "Model"
+msgstr "模型"
+
+#: user_guide/models/x_learner.rst:121
+msgid "Mean target"
+msgstr "目标均值"
+
+#: user_guide/models/x_learner.rst:122
+msgid "Effect"
+msgstr "效应"
+
+#: user_guide/models/x_learner.rst:123
+#: user_guide/models/x_learner.rst:153
+msgid "C rows"
+msgstr "C 组"
+
+#: user_guide/models/x_learner.rst:124
+msgid "0.50 − 8 / 40"
+msgstr "0.50 − 8 / 40"
+
+#: user_guide/models/x_learner.rst:125
+#: user_guide/models/x_learner.rst:128
+msgid "**+0.30**"
+msgstr "**+0.30**"
+
+#: user_guide/models/x_learner.rst:126
+#: user_guide/models/x_learner.rst:156
+msgid "A rows"
+msgstr "A 组"
+
+#: user_guide/models/x_learner.rst:127
+msgid "10 / 20 − 0.20"
+msgstr "10 / 20 − 0.20"
+
+#: user_guide/models/x_learner.rst:130
+msgid "Both models estimate A versus C. They agree here because every history is the same and our visit models reproduce the sample rates. With more varied histories, the estimates can differ."
+msgstr "两个模型估计的都是 A 相对于 C 的效应。这里所有人的历史记录都一样，访问模型又恰好给出样本访问率，所以估计值相同。历史记录不同时，估计值就可能不同。"
+
+#: user_guide/models/x_learner.rst:137
+msgid "Combine the two predictions"
+msgstr "合并两个预测值"
+
+#: user_guide/models/x_learner.rst:139
+msgid "For a new customer, weight the estimate from C rows by the chance of A in this pair, 25% / (25% + 50%) = ⅓. Give the estimate from A rows the remaining ⅔."
+msgstr "对新顾客，用两组中分到 A 组的概率为 C 组数据得出的估计值加权，即 25% / (25% + 50%) = ⅓。A 组数据得出的估计值权重为剩下的 ⅔。"
+
+#: user_guide/models/x_learner.rst:150
+msgid "Trained on"
+msgstr "训练数据"
+
+#: user_guide/models/x_learner.rst:151
+msgid "Weight × estimate"
+msgstr "权重 × 估计值"
+
+#: user_guide/models/x_learner.rst:152
+msgid "Contribution"
+msgstr "贡献"
+
+#: user_guide/models/x_learner.rst:154
+msgid "⅓ × 0.30"
+msgstr "⅓ × 0.30"
+
+#: user_guide/models/x_learner.rst:155
+msgid "**+0.10**"
+msgstr "**+0.10**"
+
+#: user_guide/models/x_learner.rst:157
+msgid "⅔ × 0.30"
+msgstr "⅔ × 0.30"
+
+#: user_guide/models/x_learner.rst:158
+msgid "**+0.20**"
+msgstr "**+0.20**"
+
+#: user_guide/models/x_learner.rst:160
+msgid "Combined uplift for A = 0.10 + 0.20 = **0.30**."
+msgstr "邮件 A 的增量估计为 0.10 + 0.20 = **0.30**。"
+
+#: user_guide/models/x_learner.rst:162
+msgid "Why give A rows more weight? Their targets use the larger control group’s visit model, which may be more accurate. This weighting rule can help when group sizes differ."
+msgstr "为什么给 A 组更大的权重？它的目标值用到了人数更多的对照组训练出的访问模型，预测可能更准。两组人数悬殊时，这种加权方式可能有帮助。"
+
+#: user_guide/models/x_learner.rst:169
+msgid "Reuse the control model for B"
+msgstr "估计 B 的效应时复用对照组模型"
+
+#: user_guide/models/x_learner.rst:171
+msgid "For B versus C, both estimates give 0.10 − 0.20 = −0.10. Two emails need three visit models and four effect models. For spending, use regressors to predict mean amounts."
+msgstr "比较 B 与 C 时，两个估计值都是 0.10 − 0.20 = −0.10。两种邮件共需三个访问概率模型和四个效应模型。若研究消费金额，则用回归模型预测平均金额。"
+
+#: user_guide/models/x_learner.rst:-1
+msgid "Estimated and true uplift in percentage points. A versus C, +30 estimated and +25 true. B versus C, −10 estimated and −5 true."
+msgstr "增量估计值与真实值，单位为百分点。A 相对于 C 的估计值为 +30，真实值为 +25。B 相对于 C 的估计值为 −10，真实值为 −5。"
+
+#: user_guide/models/x_learner.rst:180
+#, python-format
+msgid "Uplift in percentage points. We assume true visit chances of 20% for C, 45% for A and 15% for B. The models never see them."
+msgstr "增量以百分点计。假设真实访问概率分别为 C 组 20%、A 组 45%、B 组 15%。训练时，模型看不到这些概率。"
+
+#: user_guide/models/x_learner.rst:182
+#, python-format
+msgid "At equal cost, choose the **10% coupon** for more visits. Sample rates vary by chance. An average effect cannot tell us who would have visited anyway."
+msgstr "如果成本相同，想增加访问人数就选 **九折券**。样本访问率会随机波动。平均效应无法告诉我们哪些顾客即使没收到邮件也会访问。"
+
+#: user_guide/models/x_learner.rst:186
+msgid "The next example uses customers with different histories. Its predictions can differ from the group rates above."
+msgstr "下面改用历史记录不同的顾客举例。预测值可能与上面的样本访问率不同。"
+
+#: user_guide/models/x_learner.rst:189
 msgid "Where do the two estimates come from?"
 msgstr "两个估计值是怎么得到的？"
 
-#: user_guide/models/x_learner.rst:22
+#: user_guide/models/x_learner.rst:191
 msgid "Start as in a :doc:`T-learner <two_models>`. Fit one classifier per group to predict the chance of a visit. Each customer gives us one observed outcome, either a visit (1) or no visit (0). To compare A with C, use the classifier from the **other group** to fill in the missing outcome."
 msgstr "第一步与 :doc:`T-learner <two_models>` 相同，为每组分别训练一个分类器来预测访问概率。对每位顾客只能观察到一个结果，要么访问了网站（1），要么没有访问（0）。比较 A 与 C 时，用 **另一组** 的分类器预测未观察到的结果。"
 
-#: user_guide/models/x_learner.rst:27
+#: user_guide/models/x_learner.rst:196
 msgid "A customer received A and visited. The control model gives them a 0.2 chance of visiting without an email. The training target on this row is **1 − 0.2 = 0.8**."
 msgstr "一位顾客收到 A 后访问了网站。对照组模型预测这位顾客不收邮件时的访问概率为 0.2。这一行的训练目标值为 **1 − 0.2 = 0.8**。"
 
-#: user_guide/models/x_learner.rst:30
+#: user_guide/models/x_learner.rst:199
 msgid "A customer received no email and visited. The model for A gives them a 0.6 chance of visiting with A. The target is **0.6 − 1 = −0.4**."
 msgstr "另一位顾客没收到邮件，也访问了网站。A 组模型预测这位顾客收到 A 时的访问概率为 0.6。目标值为 **0.6 − 1 = −0.4**。"
 
-#: user_guide/models/x_learner.rst:33
+#: user_guide/models/x_learner.rst:202
 msgid "Both differences measure the change from no email to A. A single target is noisy. Fit a regressor in each group to learn the average difference for customers with similar features."
 msgstr "两个差值都表示从不发邮件到发送 A 时的变化。单个目标值的噪声很大。我们在每组分别拟合一个回归模型，学习特征相似的顾客的平均差值。"
 
-#: user_guide/models/x_learner.rst:41
+#: user_guide/models/x_learner.rst:-1
 msgid "The model trained on A predicts visits for controls and the control model predicts visits for A recipients. Each group trains its own uplift regressor."
 msgstr "用 A 组训练的模型为对照组顾客预测访问概率，再用对照组模型为收到 A 的顾客做预测。分别用两组数据拟合增量回归模型。"
 
-#: user_guide/models/x_learner.rst:43
+#: user_guide/models/x_learner.rst:212
 msgid "For B, reuse the control classifier and make new targets. If the model for B predicts 0.4 for the same control customer, their target for B is **0.4 − 1 = −0.6**. With two emails we fit three visit classifiers and four uplift regressors. Each pair of regressors uses only the rows for that email and control."
 msgstr "估计 B 的效果时，复用对照组分类器，重新计算目标值。假设 B 组模型对前面那位对照组顾客预测的访问概率为 0.4，那么这位顾客对应 B 的目标值为 **0.4 − 1 = −0.6**。两封邮件共需训练三个访问概率分类器和四个增量回归模型。每封邮件对应的两个回归模型只用收到这封邮件的顾客和对照组顾客的数据。"
 
-#: user_guide/models/x_learner.rst:50
+#: user_guide/models/x_learner.rst:219
 msgid "How much weight does each estimate get?"
 msgstr "两个估计值各占多大权重？"
 
-#: user_guide/models/x_learner.rst:52
+#: user_guide/models/x_learner.rst:221
 msgid "For a new customer, both regressors predict the effect of A. The one trained on **control rows** gets the probability of A within the pair, 0.25 / (0.25 + 0.50) = **⅓**. The one trained on **A rows** gets the remaining **⅔**. We leave B out of this calculation."
 msgstr "对一位新顾客，两个回归模型都会预测 A 的效果。用 **对照组数据** 训练的回归模型，其权重是只考虑 A 和 C 时顾客被分到 A 组的概率，即 0.25 / (0.25 + 0.50) = **⅓**。用 **A 组数据** 训练的回归模型占剩下的 **⅔**。这里不计入 B 组的分配概率。"
 
-#: user_guide/models/x_learner.rst:57
+#: user_guide/models/x_learner.rst:226
 msgid "Why does the smaller group get more weight here? The targets on A rows use predictions from the control classifier. With more customers to learn from, that classifier may estimate the missing outcomes more accurately. This can help when group sizes differ and uplift follows a simpler pattern than the visit probabilities."
 msgstr "为什么这里人数较少的一组权重更大？A 组的目标值用到了对照组分类器的预测。这个分类器有更多顾客的数据可用，因此可能更准确地估计缺失的结果。当两组人数相差较大，且增量的变化规律比访问概率更简单时，这种方法尤其有用。"
 
-#: user_guide/models/x_learner.rst:63
+#: user_guide/models/x_learner.rst:232
 msgid "Suppose the two regressors predict increases of 3 and 9 percentage points on the same customer. The combined estimate for A is **⅓ × 3 + ⅔ × 9 = 7 percentage points**. Compute the estimate for B in the same way. If it is negative, a rule that chooses the largest positive uplift will send A."
 msgstr "假设两个回归模型分别预测同一位顾客的访问概率会提高 3 个和 9 个百分点。合并后，A 的增量估计值为 **⅓ × 3 + ⅔ × 9 = 7 个百分点**。用同样的方法估计 B 的增量。如果结果为负，选择最大正增量的策略就会发送 A。"
 
-#: user_guide/models/x_learner.rst:70
+#: user_guide/models/x_learner.rst:239
 msgid "Which probabilities should I supply?"
 msgstr "应该传入哪些概率？"
 
-#: user_guide/models/x_learner.rst:72
+#: user_guide/models/x_learner.rst:241
 msgid "The weights depend on how the shop assigns emails. If every customer has the same chances, give :doc:`XLearner </api/models/XLearner>` the experiment's allocation, including control, during training."
 msgstr "权重取决于商店如何分配邮件。如果每位顾客的分配概率都相同，训练 :doc:`XLearner </api/models/XLearner>` 时就传入实验中各组的分配概率，包括对照组。"
 
-#: user_guide/models/x_learner.rst:86
+#: user_guide/models/x_learner.rst:245
+msgid "Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value."
+msgstr "下面沿用 :doc:`R-learner 示例 <r_learner>` 的数据，80 位顾客的特征值都相同。"
+
+#: user_guide/models/x_learner.rst:255
 msgid "If probabilities vary by customer, omit ``propensity`` in ``fit``. At prediction time, pass a DataFrame with one column per group, including control, to ``model.predict(X_test, propensity=p_test)``. For :doc:`cross-validation <../metrics/validation>`, supply the probabilities for each held-out fold. ``make_policy_scorer`` calls ``predict(X)`` without them. If probabilities are unknown, a classifier can learn them from pre-assignment features."
 msgstr "如果分配概率因人而异，调用 ``fit`` 时省略 ``propensity``。预测时，用 ``model.predict(X_test, propensity=p_test)`` 传入一个 DataFrame，每组一列，包括对照组。进行 :doc:`交叉验证 <../metrics/validation>` 时，请为每个留出折提供相应的概率。``make_policy_scorer`` 调用的 ``predict(X)`` 不会传入这些概率。如果不知道分配概率，可以用分类器根据分组前的特征来估计。"
 
-#: user_guide/models/x_learner.rst:93
+#: user_guide/models/x_learner.rst:262
 msgid "For a causal interpretation, assignment must be random given the pre-assignment features, and every customer must have a chance of receiving each option. If very few customers receive B, the visit model for B may be unreliable even with a large control group."
 msgstr "要把估计值解释为因果效应，给定分组前的特征后，分组必须是随机的，而且每位顾客都有机会被分到任一组。如果收到 B 的顾客很少，即使对照组很大，B 组的访问概率模型也可能不可靠。"
 
-#: user_guide/models/x_learner.rst:98
+#: user_guide/models/x_learner.rst:267
 msgid "For :ref:`spending <hillstrom-spend-models>`, fit a regressor in each group. If a customer spent $10 after receiving A and the control model predicts $7, the target is **$3**. The same assignment probabilities weight the two effect estimates. Regression needs at least one row per group. Classification needs both outcomes in each group."
 msgstr "以 :ref:`消费金额 <hillstrom-spend-models>` 为结果时，为每组分别拟合一个回归模型。假设一位顾客收到邮件 A 后消费了 10 美元，而对照组模型预测其消费金额为 7 美元，训练目标就是 **3 美元**。两个效应估计值仍按相同的分配概率加权。回归要求每组至少有一行数据，分类则要求每组都出现两种结果。"
 
-#: user_guide/models/x_learner.rst:104
+#: user_guide/models/x_learner.rst:273
 msgid "The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers."
 msgstr ":doc:`Hillstrom 教程 </tutorials/x-learner-hillstrom>` 用同一批测试顾客比较 X-learner、T-learner 和 :doc:`DR-learner <dr_learner>`。"
 
-#: user_guide/models/x_learner.rst:108
+#: user_guide/models/x_learner.rst:277
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/x_learner.rst:110
+#: user_guide/models/x_learner.rst:279
 msgid "Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`_. We apply Algorithm 3 separately to each treatment and the shared control."
 msgstr "Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`_。我们把每种干预分别与同一对照组配对，对每一对应用论文中的算法 3。"
-
-#: user_guide/models/x_learner.rst
-msgid "Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value."
-msgstr "下面沿用 :doc:`R-learner 示例 <r_learner>` 的数据，80 位顾客的特征值都相同。"

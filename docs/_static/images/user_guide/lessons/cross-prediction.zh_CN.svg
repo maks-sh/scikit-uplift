@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="165" viewBox="0 0 380 165"
+     lang="zh-CN" role="img" aria-labelledby="title desc" fill="#192f40"
+     font-family="Noto Sans, Segoe UI, Noto Sans CJK SC, sans-serif" font-size="16">
+  <title id="title">为另一组预测访问概率</title>
+  <desc id="desc">用 40 位对照组顾客训练的 C 模型为 A 组 20 人预测，概率为 0.20。用 A 组 20 人训练的 A 模型为对照组 40 人预测，概率为 0.50。</desc>
+  <style>
+    .estimate { color: #00665e }
+    .truth { color: #455e6e }
+    .control { color: #175897 }
+    .email { color: #974705 }
+    .axis { stroke: #9eacb8 }
+    @media (prefers-color-scheme: dark) {
+      svg { fill: #e7eef7 }
+      .estimate { color: #71dace }
+      .truth { color: #b2c3cf }
+      .control { color: #8ec5ff }
+      .email { color: #ffbb79 }
+      .axis { stroke: #768c9c }
+    }
+  </style>
+  <g text-anchor="middle">
+    <g class="control" fill="currentColor">
+      <text x="85" y="21" font-weight="700">模型 C</text>
+      <text x="85" y="44">对照组 40 人</text>
+      <path stroke="currentColor" stroke-width="2.5" fill="none" d="M85 54C85 80 295 84 295 110m-5 -7 5 7 5 -7"/>
+      <text x="295" y="136" font-weight="700" font-size="21">0.20</text>
+    </g>
+    <g class="email" fill="currentColor">
+      <text x="295" y="21" font-weight="700">模型 A</text>
+      <text x="295" y="44">A 组 20 人</text>
+      <path stroke="currentColor" stroke-width="2.5" fill="none" d="M295 54C295 80 85 84 85 110m-5 -7 5 7 5 -7"/>
+      <text x="85" y="136" font-weight="700" font-size="21">0.50</text>
+    </g>
+    <text x="85" y="159">C 组若收到 A</text>
+    <text x="295" y="159">A 组若不收邮件</text>
+  </g>
+</svg>

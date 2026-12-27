@@ -15,6 +15,221 @@ with email B and with no email (control C). The **doubly robust learner**
 (DR-learner) also uses the gap between what the model predicted and what
 actually happened.
 
+.. container:: learner-example learner-dr
+
+    .. carousel::
+        :local:
+
+        .. _dr-learner-step-1:
+
+        What can a single visit tell us?
+        =================================
+
+        Which coupon brings more visitors in seven days? In this synthetic
+        trial, 80 customers are randomly assigned to no email (C, 50% chance),
+        10% off (A, 25%) or 5% off (B, 25%).
+
+        .. container:: lesson-plate lesson-sample
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Assignment
+                  - Visits
+                  - Visit rate
+                * - **C** · No email
+                  - 8 / 40
+                  - 20%
+                * - **A** · 10% off
+                  - 10 / 20
+                  - 50%
+                * - **B** · 5% off
+                  - 2 / 20
+                  - 10%
+
+            One dot per customer. Filled dots show who visited.
+
+        All customers have the same recorded history before assignment. For
+        each, we see one outcome under the assigned option, a visit (1) or no
+        visit (0).
+
+        .. _dr-learner-step-2:
+
+        Predict all three options for each row
+        =======================================
+
+        Split the 80 rows into two halves. Each has 20 controls, 10 in A and 10 in B.
+        Train one visit model per group on one half. Predict all three visit chances for
+        the other half, then swap.
+
+        .. container:: lesson-plate lesson-cross
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Train → predict
+                  - C
+                  - A
+                  - B
+                * - Half 1 → 2
+                  - 0.20
+                  - 0.50
+                  - 0.10
+                * - Half 2 → 1
+                  - 0.20
+                  - 0.50
+                  - 0.10
+
+            Each half has 4 visitors in C, 5 in A and 1 in B.
+
+        This is **cross-fitting**. All three models leave out the same half
+        before predicting for it. In this visit example, each half needs
+        visitors and non-visitors in each group.
+
+        .. _dr-learner-step-3:
+
+        Correct the score for a control visitor
+        ========================================
+
+        A customer in C visited. The prediction missed by 1 − 0.20 = 0.80. Only half the
+        customers show us a control outcome. Divide this error by 0.50 and add it to the C
+        prediction.
+
+        .. container:: lesson-plate lesson-calc
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Score
+                  - Calculation
+                  - Value
+                * - **C**
+                  - 0.20 + 0.80 / 0.50
+                  - **1.80**
+                * - **A** − C
+                  - 0.50 − 1.80
+                  - **−1.30**
+                * - **B** − C
+                  - 0.10 − 1.80
+                  - **−1.70**
+
+        Correct only C. Subtract its score from A and B to get two training targets. These
+        numbers can fall outside 0 to 1.
+
+        .. _dr-learner-step-4:
+
+        What if the visitor received A?
+        ================================
+
+        Now take a different visitor, assigned A. Use A’s probability in the full
+        experiment, 0.25. Correct only A. The scores for C and B stay at 0.20 and 0.10.
+
+        .. container:: lesson-plate lesson-calc
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Score
+                  - Calculation
+                  - Value
+                * - **A**
+                  - 0.50 + (1 − 0.50) / 0.25
+                  - **2.50**
+                * - **A** − C
+                  - 2.50 − 0.20
+                  - **+2.30**
+                * - **B** − C
+                  - 0.10 − 0.20
+                  - **−0.10**
+
+        Each row provides two targets. Do the same for B recipients. For anyone who did
+        not visit, use 0 as the outcome.
+
+        .. _dr-learner-step-5:
+
+        Learn from all 80 customers
+        ================================
+
+        Train one regression model per email. Each learns to predict its target from
+        customer history. Here all histories match, so each prediction is the mean of its
+        target column.
+
+        .. container:: lesson-plate lesson-flow
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+                :header-rows: 1
+
+                * - Training data
+                  - Target
+                  - Mean
+                * - All 80 rows
+                  - A − C
+                  - **+0.30**
+                * - All 80 rows
+                  - B − C
+                  - **−0.10**
+
+            Within each group the positive and negative corrections cancel here.
+
+        For a new customer, only these two effect models are needed. Each predicts an
+        average change in visit probability for customers with that history.
+
+        .. _dr-learner-step-6:
+
+        What does “doubly robust” mean?
+        ================================
+
+        Assume well-defined options, no spillovers, no unmeasured confounding given the
+        recorded history, and a positive chance of each option. Then either condition
+        below is enough.
+
+        .. container:: lesson-plate lesson-either
+
+            .. list-table::
+                :widths: auto
+                :stub-columns: 1
+
+                * - Correct visit probabilities for the email and control
+                  - In the population, errors average to zero for each history and group.
+                * - Correct assignment probabilities
+                  - On average, the weighted errors correct a biased visit prediction.
+
+        In either case, the expected target for a given history equals the average effect
+        for that history. Small assignment probabilities can amplify noise, and the final
+        model can still make errors.
+
+        .. _dr-learner-step-7:
+
+        Check the DR predictions
+        ================================
+
+        The assignment probabilities are known in this experiment. Even so, a sample of 80
+        customers gives noisy estimates. A doubly robust model can still miss the true
+        effects.
+
+        .. container:: lesson-plate lesson-result
+
+            .. image:: ../../_static/images/user_guide/lessons/visit-effects.svg
+                :alt: Estimated and true uplift in percentage points. A versus C, +30 estimated and +25 true. B versus C, −10 estimated and −5 true.
+
+            Uplift in percentage points. We assume true visit chances of 20% for C, 45% for A and 15% for B. The models never see them.
+
+        At equal cost, choose the **10% coupon** for more visits. Sample rates
+        vary by chance. An average effect cannot tell us who would have visited
+        anyway.
+
+Now consider a larger experiment with different customer histories and visit predictions.
+
 How does cross-fitting work?
 ============================
 

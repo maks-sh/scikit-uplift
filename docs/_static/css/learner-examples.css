@@ -1,0 +1,364 @@
+/* Worked examples in Models. Tables and captions stay readable without JS. */
+.learner-example {
+    --paper: #fff;
+    --text: #192f40;
+    --muted: #455e6e;
+    --rule: #cdd8de;
+    --control: #175897;
+    --email: #974705;
+    --effect: #00665e;
+    --inset: 0px;
+    container-type: inline-size;
+    color-scheme: light;
+    color: var(--text);
+    margin-block: 1.6rem;
+    font-family: "Segoe UI", "Noto Sans", "Noto Sans CJK SC", sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+@media screen {
+    .learner-example .guide-carousel {
+        --inset: 0px;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: var(--paper);
+        scroll-margin-top: 0;
+    }
+
+    .learner-example .carousel-controls {
+        top: 0;
+        margin: 0;
+        border: 0;
+        border-block: 1px solid var(--rule);
+        border-radius: 0;
+        background: var(--paper);
+        padding: .28rem 0;
+        row-gap: 0;
+        column-gap: .2rem;
+    }
+
+    .learner-example .carousel-controls :is(button, a) {
+        margin: 0;
+        min-width: 2.35rem;
+        min-height: 2.55rem;
+        padding: .25rem;
+        border-radius: 0;
+        border: none;
+        background: none;
+        font-size: .94rem;
+        line-height: 1.3;
+        font-weight: 600;
+        font-family: inherit;
+        color: var(--muted);
+        text-decoration: none;
+    }
+
+    .learner-example .carousel-controls :is(.carousel-back, .carousel-next) {
+        color: var(--control);
+        min-width: 6.7rem;
+    }
+
+    .learner-example .carousel-controls a[aria-current],
+    .learner-example .carousel-controls :is(a, button:enabled):hover {
+        color: var(--control);
+        background: transparent;
+        box-shadow: inset 0 -3px var(--control);
+    }
+
+    .learner-example .carousel-controls :focus-visible {
+        outline: 2px solid var(--control);
+        outline-offset: -2px;
+    }
+
+    .learner-example .carousel-controls .carousel-mode {
+        font-weight: 500;
+        font-size: .9rem;
+    }
+
+    .learner-example .guide-carousel:not(.carousel-all) > section:not(.carousel-current) {
+        display: none;
+    }
+
+    .learner-example .guide-carousel:not(.carousel-all) > section.carousel-current {
+        display: block;
+        grid-row: 2;
+    }
+
+    @container (max-width: 680px) {
+        .learner-example .carousel-controls :is(.carousel-back, .carousel-next) {
+            font-size: 0;
+            gap: 0;
+            min-width: 2.25rem;
+        }
+    }
+
+    @container (max-width: 510px) {
+        .learner-example .carousel-controls :is(a, button) {
+            min-width: 0;
+            flex: 1 1 0;
+            padding: 0;
+        }
+
+        .learner-example .carousel-controls :is(.carousel-back, .carousel-next) {
+            min-width: 0;
+        }
+
+        .learner-example .carousel-controls .carousel-mode {
+            flex-basis: 100%;
+            min-height: 2rem;
+        }
+    }
+}
+
+.learner-example .carousel-step {
+    padding: 1.35rem 0 1.6rem;
+    border-bottom: 1px solid var(--rule);
+    break-inside: avoid;
+}
+
+.learner-example .carousel-step > :is(h2,h3,h4,h5,h6) {
+    color: var(--text);
+    font: 600 clamp(1.4rem, 4cqi, 1.9rem)/1.22 Georgia, "Liberation Serif", "Noto Serif CJK SC", serif;
+    margin: 0 0 .7rem;
+    text-wrap: balance;
+}
+
+.learner-example .carousel-step > p {
+    margin: 0;
+    font: inherit;
+    line-height: 1.58;
+    text-wrap: pretty;
+}
+
+.learner-example .carousel-step > p:last-child {
+    color: var(--muted);
+}
+
+.learner-example .lesson-plate {
+    margin: 1.3rem auto;
+    width: 100%;
+    line-height: 1.4;
+    break-inside: avoid;
+}
+
+.learner-example .lesson-plate > p {
+    color: var(--muted);
+    margin: .65rem 0 0;
+    font: inherit;
+    font-size: .91rem;
+    line-height: 1.5;
+}
+
+.learner-example .lesson-plate strong {
+    font-weight: 650;
+    color: var(--effect);
+}
+
+.learner-example .lesson-plate .wy-table-responsive {
+    margin: 0;
+    overflow: visible;
+}
+
+.learner-example .lesson-plate table {
+    margin: 0;
+    border: 0;
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font: inherit;
+    background: transparent;
+}
+
+.learner-example .lesson-plate table tr > :is(th, td) {
+    padding: .62rem .3rem;
+    color: var(--text);
+    text-align: center;
+    white-space: normal;
+    font: inherit;
+    vertical-align: middle;
+}
+
+.learner-example .lesson-plate table tr > :first-child {
+    padding-left: 0;
+    text-align: left;
+}
+
+.learner-example .lesson-plate table tr > :last-child {
+    padding-right: 0;
+    text-align: right;
+}
+
+.learner-example .lesson-plate table thead tr > th {
+    padding-block: 0 .45rem;
+    color: var(--muted);
+    font-size: .86rem;
+    font-weight: 600;
+}
+
+/* Override the host theme’s cell borders and zebra stripes only in these tables. */
+.learner-example .lesson-plate table.docutils tr:nth-child(n) > :is(th,td) {
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+}
+
+.learner-example .lesson-plate table tr {
+    background: transparent;
+}
+
+.learner-example .lesson-plate table.docutils tr > :is(th,td) p {
+    font: inherit;
+    margin: 0;
+    padding: 0;
+}
+
+.learner-example .lesson-plate tbody tr > td strong,
+.learner-example .lesson-sample tbody tr > td:last-child {
+    font-size: 1.23em;
+    font-weight: 650;
+    color: var(--effect);
+}
+
+.learner-example .lesson-sample tbody th strong,
+.learner-example .lesson-flags tbody th strong,
+.learner-t .lesson-flow tbody th strong {
+    color: var(--email);
+}
+
+.learner-example :is(.lesson-sample, .lesson-flags) tbody tr:first-child th strong,
+.learner-t .lesson-flow tbody tr:first-child th strong {
+    color: var(--control);
+}
+
+/* Each row shows the same counts as the accessible text beside it. */
+.learner-example .lesson-sample tbody th p {
+    display: flex;
+    align-items: center;
+    white-space: pre;
+    gap: .12em;
+}
+
+.learner-example .lesson-sample tbody th p::after {
+    content: "";
+    width: min(32cqi, 16rem);
+    margin: 0 2cqi 0 auto;
+    aspect-ratio: 10;
+    background: url("../images/user_guide/lessons/control.svg") left center / 100% auto no-repeat;
+}
+
+.learner-example .lesson-sample tbody tr:nth-child(2) th p::after {
+    background-image: url("../images/user_guide/lessons/offer-a.svg");
+}
+
+.learner-example .lesson-sample tbody tr:nth-child(3) th p::after {
+    background-image: url("../images/user_guide/lessons/offer-b.svg");
+}
+
+.learner-example .lesson-weight > p strong {
+    font-size: 1.28rem;
+}
+
+.learner-example .lesson-weight > p {
+    text-align: right;
+    font-size: 1rem;
+}
+
+.learner-example .lesson-flow tbody tr > td {
+    position: relative;
+}
+
+.learner-example .lesson-flow tbody td::before {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    content: "⟶" / "";
+    color: var(--muted);
+}
+
+.learner-example .lesson-plate.lesson-either table tbody tr > :is(th,td):last-child,
+.learner-example .lesson-plate.lesson-either table tbody tr > th {
+    width: 50%;
+    text-align: left;
+}
+
+.learner-example .lesson-plate.lesson-either table tbody tr > th {
+    font-weight: 600;
+    color: var(--effect);
+    padding-right: 1rem;
+}
+
+.learner-example .lesson-plate img {
+    display: block;
+    max-width: 100%;
+    width: min(100%, 26rem);
+    margin: 0 auto;
+    background: none;
+    filter: none;
+    opacity: 1;
+}
+
+@container (max-width: 510px) {
+    .learner-example .carousel-step {
+        padding-block: .9rem 1.1rem;
+    }
+
+    .learner-example .carousel-step > p {
+        font-size: .96rem;
+        line-height: 1.47;
+    }
+
+    .learner-example .lesson-plate {
+        font-size: .89rem;
+        margin: 1rem auto;
+    }
+
+    .learner-example .lesson-plate table tr > :is(th,td) {
+        padding: .52rem .14rem;
+    }
+
+    .learner-example .lesson-plate table thead tr > th,
+    .learner-example .lesson-plate > p {
+        font-size: .82rem;
+    }
+
+    .learner-example .lesson-sample tbody th p {
+        display: block;
+    }
+
+    .learner-example .lesson-sample tbody th p::after {
+        display: block;
+        width: min(46cqi, 12rem);
+        margin: .3rem 0 0;
+    }
+
+    .learner-example .lesson-plate.lesson-result img {
+        width: min(100%, 20rem);
+    }
+
+    .learner-example .lesson-flow tbody td::before {
+        content: "";
+    }
+}
+
+@media print {
+    .learner-example .carousel-step {
+        display: block;
+        padding: .8rem 0;
+    }
+
+    .learner-example .lesson-sample > p,
+    .learner-example .lesson-sample tbody th p::after {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .learner-example, .learner-example * {
+        scroll-behavior: auto;
+        transition: none;
+        animation: none;
+    }
+}

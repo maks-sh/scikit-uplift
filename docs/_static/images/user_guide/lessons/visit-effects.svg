@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="145" viewBox="0 0 380 145"
+     lang="en" role="img" aria-labelledby="title desc" fill="#192f40"
+     font-family="Noto Sans, Segoe UI, Noto Sans CJK SC, sans-serif" font-size="16">
+  <title id="title">Change in visit rate, percentage points</title>
+  <desc id="desc">Email A versus no email, estimated +30, true +25. Email B, estimated −10, true −5.</desc>
+  <style>
+    .estimate { color: #00665e }
+    .truth { color: #455e6e }
+    .control { color: #175897 }
+    .email { color: #974705 }
+    .axis { stroke: #9eacb8 }
+    @media (prefers-color-scheme: dark) {
+      svg { fill: #e7eef7 }
+      .estimate { color: #71dace }
+      .truth { color: #b2c3cf }
+      .control { color: #8ec5ff }
+      .email { color: #ffbb79 }
+      .axis { stroke: #768c9c }
+    }
+  </style>
+  <path class="axis" d="M148 33V141"/>
+  <text x="148" y="26" text-anchor="middle" font-size="14">0</text>
+  <g font-weight="600">
+    <text x="2" y="65">A − C</text>
+    <text x="2" y="123">B − C</text>
+  </g>
+  <g class="estimate" fill="currentColor">
+    <path d="M8 15H30 M148 48H298 M148 106H98" stroke="currentColor" stroke-width="4"/>
+    <circle cx="30" cy="15" r="5"/><circle cx="298" cy="48" r="5"/><circle cx="98" cy="106" r="5"/>
+    <text x="42" y="20">Estimate</text>
+    <text x="310" y="54" font-weight="700">+30</text>
+    <text x="88" y="112" font-weight="700" text-anchor="end">−10</text>
+  </g>
+  <g class="truth" fill="currentColor">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M191 15H209 M148 72H269 M148 130H127"/>
+      <rect x="209" y="11" width="8" height="8"/><rect x="269" y="68" width="8" height="8"/>
+      <rect x="119" y="126" width="8" height="8"/>
+    </g>
+    <text x="227" y="20">True effect</text>
+    <text x="285" y="78">+25</text>
+    <text x="111" y="136" text-anchor="end">−5</text>
+  </g>
+</svg>
