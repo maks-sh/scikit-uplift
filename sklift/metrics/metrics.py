@@ -499,20 +499,37 @@ def _check_metric_vector(values, name, *, allow_infinite=False):
     _numeric(values, name, 1)
 
 
-def _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outcome_labels):
-    _check_indices(y_true, uplift, treatment, propensity, outcome_predictions)
+def _gain_order(uplift, n):
+    """Return decreasing priority order and the end of each tied block."""
     if np.ma.is_masked(uplift):
         raise ValueError("uplift cannot contain masked scores.")
     # Keep large integer ranks distinct even in a list with floating-point scores.
     if isinstance(uplift, (list, tuple)):
         uplift = np.asarray(uplift, dtype=object)
     scores = _binary_uplift_scores(uplift)
-    check_consistent_length(y_true, scores, treatment)
-    n = len(scores)
+    if len(scores) != n:
+        raise ValueError("Expected one uplift score for each outcome.")
+    _check_metric_vector(scores, 'uplift')
+    if scores.dtype.kind == 'O':
+        # Avoid implicit rounding when comparing Python and NumPy scalars.
+        scores = _exact_index(scores).to_numpy()
+    order = np.argsort(scores, kind='mergesort')[::-1]
+    ranked = scores[order]
+    return order, np.r_[ranked[1:] != ranked[:-1], True]
+
+
+def _gain_inputs(y_true, uplift, treatment, propensity, outcome_predictions, outcome_labels,
+                 reference_uplift=None):
+    """Validate before dropping row IDs and compute the IPS or DR contrast once."""
+    _check_indices(y_true, uplift, treatment, propensity, outcome_predictions, reference_uplift)
+    check_consistent_length(y_true, treatment)
+    n = len(y_true)
     rows = np.arange(n)
     try:
         with np.errstate(over='raise', invalid='raise', divide='raise'):
-            _check_metric_vector(scores, 'uplift')
+            orders = [_gain_order(uplift, n)]
+            if reference_uplift is not None:
+                orders.append(_gain_order(reference_uplift, n))
             logged, columns, contribution = _policy_scores(
                 y_true, treatment, propensity, outcome_predictions, outcome_labels)
             if set(columns) != {0, 1} or np.all(logged == logged[0]):
@@ -522,13 +539,14 @@ def _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outc
     except (FloatingPointError, OverflowError) as exc:
         raise ValueError("Inputs or gain exceed the floating-point range. "
                          "Check propensity and rescale the data.") from exc
+    return effect, orders
 
-    if scores.dtype.kind == 'O':
-        # Avoid implicit rounding when comparing Python and NumPy scalars.
-        scores = _exact_index(scores).to_numpy()
-    order = np.argsort(scores, kind='mergesort')[::-1]
-    ranked = scores[order]
-    ends = np.r_[ranked[1:] != ranked[:-1], True]
+
+def _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outcome_labels):
+    effect, orders = _gain_inputs(y_true, uplift, treatment, propensity,
+                                  outcome_predictions, outcome_labels)
+    order, ends = orders[0]
+    n = len(effect)
     # Float denominators are powers of two. A common denominator lets us
     # accumulate exact sums of the computed contributions, even when a tie
     # contains large cancelling values. Round only the reported coordinates.

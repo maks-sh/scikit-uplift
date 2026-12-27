@@ -8,6 +8,7 @@
    ./uplift_at_k
    ./gain_curve
    ./gain_auc_score
+   ./rank_average_treatment_effect
    ./uplift_curve
    ./perfect_uplift_curve
    ./uplift_auc_score

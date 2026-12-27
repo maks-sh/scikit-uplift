@@ -12,7 +12,10 @@ from .policy import _assignment_probabilities, evaluate_policy, recommend_treatm
 def _check_row_ids(series, name):
     if not isinstance(series, pd.Series):
         raise TypeError(f"{name} must be a pandas Series indexed by sample ID.")
-    index = series.index
+    _check_sample_ids(series.index, name)
+
+
+def _check_sample_ids(index, name):
     missing = (any((codes == -1).any() for codes in index.codes)
                if isinstance(index, pd.MultiIndex) else index.hasnans)
     if not index.is_unique or missing:
