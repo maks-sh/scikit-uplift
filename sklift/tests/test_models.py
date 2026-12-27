@@ -6,6 +6,7 @@ import pandas as pd
 from scipy.sparse import csr_matrix
 from sklearn.base import clone
 from sklearn.dummy import DummyClassifier, DummyRegressor
+from sklearn.exceptions import NotFittedError
 from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -509,6 +510,32 @@ def test_transformed_outcome_preserves_constant_precision(dtype, p):
     model = ClassTransformationReg(DummyRegressor(), propensity_val=np.float64(p))
     model.fit([[0], [0]], [0, 1], np.array([0, 1], dtype=dtype))
     np.testing.assert_allclose(model.predict([[0]]), .5 / p)
+
+
+@pytest.mark.skipif(np.finfo(np.longdouble).eps == np.finfo(float).eps, reason="No extended precision")
+def test_transformed_outcome_extended_precision_constant():
+    p = np.longdouble(1) - np.finfo(np.longdouble).eps
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=p)
+    model.fit([[0], [0]], [0, 1], [0, 1])
+    assert model.predict_propensity([[0]]) == p
+    np.testing.assert_allclose(model.predict([[0]]), .5 / p)
+
+
+def test_transformed_outcome_failed_refit_invalidates_predictions():
+    X = np.zeros((2, 1))
+    propensity = FixedPropensity([[.5, .5], [.5, .5]])
+    model = ClassTransformationReg(DummyRegressor(), propensity_estimator=propensity)
+    model.fit(X, [0, 1], [0, 1])
+    propensity.probabilities = [[.5, .4], [.5, .5]]
+    with pytest.raises(ValueError, match="sum to one"):
+        model.fit(X, [1, 0], [1, 0])
+    propensity.probabilities = [[.3, .7], [.3, .7]]
+    for predict in (model.predict, model.predict_propensity):
+        with pytest.raises(NotFittedError):
+            predict(X)
+    model.fit(X, [0, 1], [0, 1])
+    np.testing.assert_allclose(model.predict_propensity(X), .3)
+    np.testing.assert_allclose(model.predict(X), .5 / .3)
 
 
 def test_transformed_outcome_uses_treatment_class():

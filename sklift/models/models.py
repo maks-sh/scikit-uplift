@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator
 from sklearn.utils.multiclass import type_of_target
-from sklearn.utils.validation import check_consistent_length
+from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
 from ..utils import check_is_binary
 from ..utils._validation import _check_indices, _numeric, _same_index
@@ -369,8 +369,11 @@ class ClassTransformationReg(BaseEstimator):
 
     def _propensity(self, X, *indexed_inputs):
         if self.propensity_val is not None:
-            # Keep a NumPy scalar so float16 assignments cannot round p to one.
             p = _numeric(self.propensity_val, "propensity_val", 0)[()]
+            # A valid extended-precision probability may round to 0 or 1 in float64.
+            original = np.asarray(self.propensity_val)[()]
+            if isinstance(original, np.longdouble):
+                p = original
             if not 0 < p < 1:
                 raise ValueError("propensity_val must be strictly between zero and one.")
             return p
@@ -428,11 +431,16 @@ class ClassTransformationReg(BaseEstimator):
         # set_params can change the source after construction. Each pipeline
         # needs the original features even when a transformer works in place.
         self._check_propensity_source()
+        # A failed refit must not pair a new classifier with the old regressor.
+        if hasattr(self, "is_fitted_"):
+            del self.is_fitted_
         if self.propensity_estimator is not None:
             self.propensity_estimator.fit(deepcopy(X), treatment)
         p = self._propensity(X, y, treatment)
 
-        y_mod = np.asarray(y) * ((np.asarray(treatment) - p) / (p * (1 - p)))
+        # NumPy 1.x can otherwise round a scalar p to the assignment array's dtype.
+        assigned = np.asarray(treatment, dtype=np.asarray(p).dtype)
+        y_mod = np.asarray(y) * ((assigned - p) / (p * (1 - p)))
 
         if estimator_fit_params is None:
             estimator_fit_params = {}
@@ -457,6 +465,8 @@ class ClassTransformationReg(BaseEstimator):
         """
 
         self._check_propensity_source()
+        if self.propensity_estimator is not None:
+            check_is_fitted(self, "is_fitted_")
         return self._propensity(X)
 
     def predict(self, X):
@@ -470,6 +480,7 @@ class ClassTransformationReg(BaseEstimator):
             array (shape (n_samples,)): uplift
         """
 
+        check_is_fitted(self, "is_fitted_")
         return self.estimator.predict(deepcopy(X))
 
 
