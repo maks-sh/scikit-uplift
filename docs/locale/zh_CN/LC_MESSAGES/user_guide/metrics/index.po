@@ -287,27 +287,51 @@ msgid "Try the :doc:`email profit example </tutorials/compare-targeting-policies
 msgstr "请尝试 :doc:`邮件营销利润示例 </tutorials/compare-targeting-policies>`。进行交叉验证时，向 :func:`.make_uplift_scorer` 传入实验分配概率，并设置 ``metric_name=\"gain_auc_score\"``。每行的分配概率以及独立训练得到的结果预测应与干预分配 Series 使用相同的索引和顺序。"
 
 #: user_guide/metrics/index.rst:275
+msgid "Comparing two rankings"
+msgstr "比较两种排序"
+
+#: user_guide/metrics/index.rst:277
+msgid "Suppose the store currently divides customers into two priority groups. Would sorting them by the model's scores help across campaign sizes? Fix both rankings before looking at the same eight test outcomes. The rank-weighted average treatment effect (RATE) compares each ranking with random selection. Subtract the current ranking's RATE from the model's RATE to measure the change."
+msgstr "假设商店目前按优先级将顾客分成两组。改用模型得分排序，在不同的营销规模下是否更有效？先确定两种排序，再查看同一批八名顾客的测试结果。秩加权平均干预效应（RATE）衡量一种排序相对于随机选择的优势。用模型排序的 RATE 减去现有排序的 RATE，即可估计改用模型后的变化。"
+
+#: user_guide/metrics/index.rst:284
+msgid "By default, :func:`.rank_average_treatment_effect` uses QINI, the :ref:`cumulative gain <cumulative-gain>` area above random selection. It has the same units as revenue per eligible customer. It differs from the normalized binary Qini score."
+msgstr ":func:`.rank_average_treatment_effect` 默认的 QINI 指标使用 :ref:`累计增益 <cumulative-gain>` 曲线与随机选择基线之间的有符号面积，单位与每名符合条件的顾客带来的收入相同。它不同于针对二元结果的归一化 Qini 得分。"
+
+#: user_guide/metrics/index.rst:299
+msgid "The estimated advantage is £0.59 per eligible customer. Its standard error is about £1.05. With just eight customers, this gives little reason to switch. Each random half contains the same customers for both rankings. Recompute the ranks and average over ties in each half. The sample standard deviation of the paired differences estimates the sampling uncertainty for these fixed rankings."
+msgstr "估计的优势为每名符合条件的顾客 0.59 英镑，标准误约为 1.05 英镑。仅凭这八名顾客，很难判断是否值得更换排序方式。每次随机抽取一半顾客，两种排序都使用这批顾客。在每个子样本中重新计算排名，并对并列名次取平均。配对差值的样本标准差用于估计这两种固定排序下的抽样不确定性。"
+
+#: user_guide/metrics/index.rst:306
+msgid "Choose the target before evaluating the rankings. If the first few customers matter most, consider ``target=\"autoc\"``. At each fraction :math:`q=k/n`, subtract the overall mean effect from the mean effect among the top fraction. This difference is the targeting operator characteristic (TOC). AUTOC averages these differences for :math:`k=1,\\ldots,n`, giving more relative weight to small audiences."
+msgstr "评估前先选定指标。如果最优先触达的顾客尤为重要，可以考虑 ``target=\"autoc\"``。对于每个覆盖比例 :math:`q=k/n`，用排名前列、占比为该比例的顾客的平均干预效应减去总体平均干预效应。这个差值称为定向算子特征（TOC）。AUTOC 对 :math:`k=1,\\ldots,n` 的这些差值取平均，因此小规模受众的相对权重更大。"
+
+#: user_guide/metrics/index.rst:313
+msgid "Use independent customers with known assignment probabilities. A small probability can leave very few treated customers near the top. Even a small reported error can then be misleading. This calculation cannot account for shared household assignments, model training or selection on the test data. See the :doc:`paired email example </tutorials/compare-targeting-policies>` and the `RATE study by Yadlowsky et al. <https://arxiv.org/abs/2111.07966>`_."
+msgstr "请使用相互独立的顾客和已知的分配概率。分配到干预组的概率很小时，排名靠前的顾客中可能只有极少数接受了干预。此时即使标准误很小也可能产生误导。该计算无法反映按家庭统一分配干预、训练模型或利用测试数据选择模型所带来的不确定性。参见 :doc:`邮件营销配对示例 </tutorials/compare-targeting-policies>` 和 `Yadlowsky 等人关于 RATE 的研究 <https://arxiv.org/abs/2111.07966>`_。"
+
+#: user_guide/metrics/index.rst:324
 msgid "Area Under Uplift Curve"
 msgstr "增量曲线下面积"
 
-#: user_guide/metrics/index.rst:277
+#: user_guide/metrics/index.rst:326
 msgid "Use the area under the uplift curve to summarize a ranking across audience sizes. For each prefix of the ranked audience, the uplift curve multiplies the treatment-minus-control response rate by the number of selected customers. For a prefix containing both arms, its height is:"
 msgstr "增量曲线下面积（AUUC）可以概括不同入选人数下的整体排序效果。从排名第一的顾客开始，逐步扩大入选范围。每一步都用入选顾客总数乘以干预组与对照组的响应率之差。只要入选人群中两组都有顾客，增量曲线在该点的高度就可以按下式计算。"
 
-#: user_guide/metrics/index.rst:282
+#: user_guide/metrics/index.rst:331
 #, python-brace-format
 msgid "U(n) = n\\left(\\frac{R_T(n)}{N_T(n)} - \\frac{R_C(n)}{N_C(n)}\\right)."
 msgstr "U(n) = n\\left(\\frac{R_T(n)}{N_T(n)} - \\frac{R_C(n)}{N_C(n)}\\right)."
 
-#: user_guide/metrics/index.rst:286
+#: user_guide/metrics/index.rst:335
 msgid "Here, :math:`n` is the total number of selected customers; the counts in parentheses use only those customers. A higher curve indicates more estimated extra responses if an audience like that prefix receives treatment."
 msgstr "其中，:math:`n` 是入选顾客总数，括号内的各项计数都只统计这些顾客。入选人数相同时，曲线越高，表明对类似人群实施干预预计能带来更多额外响应。"
 
-#: user_guide/metrics/index.rst:290
+#: user_guide/metrics/index.rst:339
 msgid "scikit-uplift reports a **normalized** area under this curve, rather than its raw area. It subtracts the area under the random-targeting line and divides by the corresponding area for a perfect reference:"
 msgstr "scikit-uplift 给出的是 **归一化** 后的增量曲线下面积。先从模型的曲线下面积中减去随机选择顾客时的基准面积，再除以理想曲线下面积与同一基准面积之差。"
 
-#: user_guide/metrics/index.rst:294
+#: user_guide/metrics/index.rst:343
 msgid ""
 "\\operatorname{AUUC}_{\\mathrm{normalized}} =\n"
 "\\frac{A_{\\mathrm{model}} - A_{\\mathrm{random}}}\n"
@@ -317,83 +341,83 @@ msgstr ""
 "\\frac{A_{\\mathrm{model}} - A_{\\mathrm{random}}}\n"
 "     {A_{\\mathrm{perfect}} - A_{\\mathrm{random}}}."
 
-#: user_guide/metrics/index.rst:300
+#: user_guide/metrics/index.rst:349
 msgid "The random line connects the origin to the full-audience endpoint. The perfect reference is constructed from observed outcomes and treatment labels; it does not reveal any customer's unobserved outcome. When the denominator is nonzero, 0 matches the random reference area and 1 matches the perfect reference area. A negative score means less area than the random reference. If the perfect and random reference areas coincide, the normalized score is undefined."
 msgstr "随机基准线连接原点和全体顾客入选时的终点。理想曲线根据观测结果和干预标记构造，无法据此得知任何顾客在另一种干预条件下未被观测到的结果。当分母不为零时，得分为 0 表示模型的曲线下面积与随机基准相同，得分为 1 表示与理想曲线相同，负分则表示低于随机基准。若理想曲线与随机基准的面积相等，归一化得分就没有定义。"
 
-#: user_guide/metrics/index.rst:307
+#: user_guide/metrics/index.rst:356
 msgid "The perfect AUUC reference maximizes trapezoidal area, including rankings with tied scores. It puts treated responders and control nonresponders first, then compares the two orders of the remaining categories: treated nonresponders and control responders. Each category forms a tied score group. The order with the larger area is used; equal areas retain the historical order."
 msgstr "理想 AUUC 参考曲线使梯形积分面积达到最大值，其中也考虑了预测得分相同的排序。它先排列干预组中有响应的样本和对照组中无响应的样本，然后比较其余两类样本的两种排列顺序：干预组中无响应的样本和对照组中有响应的样本。每类样本使用相同的得分。选择面积更大的顺序；如果两种顺序的面积相等，则保留原有顺序。"
 
-#: user_guide/metrics/index.rst:314
+#: user_guide/metrics/index.rst:363
 msgid "In sklift, the normalized area corresponds to :func:`.uplift_auc_score`. The curve values are available through :func:`.uplift_curve`."
 msgstr "在 sklift 中，用 :func:`.uplift_auc_score` 计算归一化面积，用 :func:`.uplift_curve` 获取增量曲线上各点的数值。"
 
-#: user_guide/metrics/index.rst:317
+#: user_guide/metrics/index.rst:366
 msgid "A model with a higher AUUC can still have a lower uplift at your particular contact budget. Check :ref:`uplift@k <uplift-at-k>` for that budget as well."
 msgstr "即使一个模型的 AUUC 更高，在你实际能联系的顾客人数下，它的增量仍可能更低。因此，还要查看该预算对应的 :ref:`uplift@k <uplift-at-k>`。"
 
-#: user_guide/metrics/index.rst:323
+#: user_guide/metrics/index.rst:372
 msgid "Area Under Qini Curve"
 msgstr "Qini 曲线下面积"
 
-#: user_guide/metrics/index.rst:325
+#: user_guide/metrics/index.rst:374
 msgid "The **Qini coefficient** is another summary of the whole ranking. For a prefix containing both arms, the Qini curve subtracts control responses scaled to the treatment-group size from the observed treatment responses:"
 msgstr "**Qini 系数** 也可以衡量整体排序效果。当入选人群同时包含干预组和对照组时，先将对照组的响应人数按干预组人数等比例折算，再从干预组实际观测到的响应人数中减去这个折算值，就得到 Qini 曲线在该点的高度。"
 
-#: user_guide/metrics/index.rst:329
+#: user_guide/metrics/index.rst:378
 #, python-brace-format
 msgid "Q(n) = R_T(n) - R_C(n)\\frac{N_T(n)}{N_C(n)}."
 msgstr "Q(n) = R_T(n) - R_C(n)\\frac{N_T(n)}{N_C(n)}."
 
-#: user_guide/metrics/index.rst:333
+#: user_guide/metrics/index.rst:382
 msgid "The Qini curve therefore scales the response-rate difference by the number of treated customers in the prefix. The uplift curve scales it by the total number of customers. The two curves can differ as the treatment share varies along the ranking."
 msgstr "因此，Qini 曲线用两组响应率之差乘以入选顾客中的干预组人数，增量曲线则乘以入选顾客总数。随着入选范围扩大，如果干预组所占比例发生变化，两条曲线的形状也可能不同。"
 
-#: user_guide/metrics/index.rst:338
+#: user_guide/metrics/index.rst:387
 msgid "The Qini coefficient uses the same area normalization described above: subtract the random reference area, then divide by the perfect reference area above random. It also needs a nonzero denominator. Its values describe ranking quality, rather than a response-rate difference or a number of purchases."
 msgstr "Qini 系数沿用上述面积归一化方法。先减去随机基准面积，再除以理想曲线下面积与随机基准面积之差。这里也要求分母不为零。Qini 系数衡量的是排序质量，不能把它解读为响应率之差或购买次数。"
 
-#: user_guide/metrics/index.rst:349
+#: user_guide/metrics/index.rst:398
 msgid ""
 "Qini diagram with a blue model curve, red perfect curve, black random\n"
 "baseline and normalized coefficient S1 divided by S2."
 msgstr "Qini 曲线示意图。蓝色为模型曲线，红色为理想曲线，黑色为随机基准线。归一化 Qini 系数为 S1 除以 S2。"
 
-#: user_guide/metrics/index.rst:349
+#: user_guide/metrics/index.rst:398
 msgid "Original illustration from our metrics article. Blue is the model, red is the perfect reference and black is random targeting. :math:`S_1` is the area between the model and random curves. :math:`S_2` is the entire area between the perfect and random curves, including the part covered by :math:`S_1`. Their ratio is the normalized Qini coefficient."
 msgstr "原图出自我们介绍评估指标的文章。蓝色代表模型，红色代表理想排序，黑色代表随机选择顾客。:math:`S_1` 是模型曲线与随机基准线之间的面积。:math:`S_2` 是理想曲线与随机基准线之间的全部面积，其中包含 :math:`S_1` 所覆盖的部分。两者的比值就是归一化 Qini 系数。"
 
-#: user_guide/metrics/index.rst:355
+#: user_guide/metrics/index.rst:404
 msgid "Keep the perfect-reference definition fixed when comparing scores. For a fixed campaign budget, also inspect :ref:`uplift@k <uplift-at-k>`."
 msgstr "比较得分时，请使用相同的理想曲线定义。如果营销预算已确定，还要查看 :ref:`uplift@k <uplift-at-k>`。"
 
-#: user_guide/metrics/index.rst:359
+#: user_guide/metrics/index.rst:408
 msgid "In sklift, the Qini coefficient corresponds to :func:`.qini_auc_score`. The curve values are available through :func:`.qini_curve`."
 msgstr "在 sklift 中，用 :func:`.qini_auc_score` 计算 Qini 系数，用 :func:`.qini_curve` 获取 Qini 曲线上各点的数值。"
 
-#: user_guide/metrics/index.rst:362
+#: user_guide/metrics/index.rst:411
 msgid "With ``negative_effect=True`` (the default), the reference maximizes trapezoidal area over rankings of the observed sample, including tied scores. When many control customers respond, ranking treated non-responders last can increase that area. Earlier versions always ranked control responders last for signed labels. Compare scores using the same version and setting."
 msgstr "默认设置 ``negative_effect=True`` 下，理想曲线在观测样本的所有排序中取得最大的梯形积分面积，包括存在并列得分的排序。当对照组中响应的顾客较多时，把干预组中未响应的顾客排在最后可能会增大面积。早期版本使用有符号标签时，总是把对照组中响应的顾客排在最后。比较得分时，请使用相同的版本和设置。"
 
-#: user_guide/metrics/index.rst:369
+#: user_guide/metrics/index.rst:418
 msgid "With ``negative_effect=False``, the reference assumes no negative effects. For a positive net gain it rises to that gain and then stays flat. This theoretical reference can give a coefficient above 1."
 msgstr "设置 ``negative_effect=False`` 时，理想曲线假设干预没有负面效应。净增量为正时，曲线上升到净增量后保持水平。采用这一理论基准时，Qini 系数可能大于 1。"
 
-#: user_guide/metrics/index.rst:376
+#: user_guide/metrics/index.rst:425
 msgid "Weighted average uplift"
 msgstr "加权平均增量"
 
-#: user_guide/metrics/index.rst:378
+#: user_guide/metrics/index.rst:427
 msgid "Weighted average uplift summarizes the differences in mean outcomes across score bands. Sort customers by predicted uplift and split them into non-overlapping bands. Within each band, subtract the control mean from the treatment mean."
 msgstr "加权平均增量汇总了各得分区间内两组结果的均值之差。先按预测增量对顾客排序，再划分为互不重叠的区间。在每个区间内，用干预组均值减去对照组均值。"
 
-#: user_guide/metrics/index.rst:383
+#: user_guide/metrics/index.rst:432
 #, python-brace-format
 msgid "If band :math:`b` has uplift :math:`\\Delta_b` and :math:`N_{T,b}` treatment customers, the result is:"
 msgstr "如果区间 :math:`b` 的增量为 :math:`\\Delta_b`，干预组人数为 :math:`N_{T,b}`，则加权平均增量为"
 
-#: user_guide/metrics/index.rst:386
+#: user_guide/metrics/index.rst:435
 msgid ""
 "\\operatorname{weighted\\ average\\ uplift} =\n"
 "\\frac{\\sum_b N_{T,b}\\Delta_b}{\\sum_b N_{T,b}}."
@@ -401,54 +425,57 @@ msgstr ""
 "\\operatorname{weighted\\ average\\ uplift} =\n"
 "\\frac{\\sum_b N_{T,b}\\Delta_b}{\\sum_b N_{T,b}}."
 
-#: user_guide/metrics/index.rst:391
+#: user_guide/metrics/index.rst:440
 msgid "The weights are treatment-group counts. For binary outcomes, a result of 0.02 means a weighted average response-rate difference of **2 percentage points**. In the :ref:`revenue example <continuous-outcome-metrics>`, each band has two treated customers. The weighted average is (2 × £3 + 2 × (−£4)) / 4 = **−£0.50 per customer**."
 msgstr "每个区间都以该区间的干预组人数为权重。对于二元结果，0.02 表示两组响应率之差的加权平均值为 **2 个百分点**。在 :ref:`净收入示例 <continuous-outcome-metrics>` 中，两个区间的干预组各有两位顾客。加权平均增量为 (2 × 3 + 2 × (−4)) / 4 = **每位顾客 −0.50 英镑**。"
 
-#: user_guide/metrics/index.rst:397
+#: user_guide/metrics/index.rst:446
 msgid "Every band needs treatment and control observations to estimate uplift. Use fewer bands when the evaluation sample is too small."
 msgstr "每个区间都需要同时包含干预组和对照组的样本，才能估计增量。如果评估样本太少，请减少区间数。"
 
-#: user_guide/metrics/index.rst:400
+#: user_guide/metrics/index.rst:449
 msgid "The number of bands and the grouping rule can change the result. Keep them fixed when comparing models, and inspect the individual bands to understand which ones drive the average. This average does not isolate the audience at a particular contact budget."
 msgstr "区间数和划分规则都可能影响结果。比较模型时，请保持这两项设置一致，并逐个查看各区间的结果，了解哪些区间对平均值影响较大。这个平均值无法单独反映特定预算下入选人群的增量。"
 
-#: user_guide/metrics/index.rst:406
+#: user_guide/metrics/index.rst:455
 msgid "In sklift, this metric corresponds to :func:`.weighted_average_uplift`. Set the number of bands with ``bins``. The ``strategy=\"overall\"`` option splits the pooled ranking; ``strategy=\"by_group\"`` splits each arm separately and compares corresponding bands."
 msgstr "在 sklift 中，用 :func:`.weighted_average_uplift` 计算该指标，用 ``bins`` 设置区间数。``strategy=\"overall\"`` 先将两组合并排序，再划分区间。``strategy=\"by_group\"`` 在两组内分别排序和划分区间，再比较两组中对应的区间。"
 
-#: user_guide/metrics/index.rst:411
+#: user_guide/metrics/index.rst:460
 msgid "The function raises ``ValueError`` if any band is missing an arm. Use :func:`.uplift_by_percentile` to inspect the individual bands."
 msgstr "如果任一区间缺少干预组或对照组的样本，函数会抛出 ``ValueError``。可以用 :func:`.uplift_by_percentile` 查看各区间的结果。"
 
-#: user_guide/metrics/index.rst:414
+#: user_guide/metrics/index.rst:463
 msgid "For cross-validation, :func:`.make_uplift_scorer` also accepts ``\"weighted_average_uplift\"`` and ``\"uplift_at_k\"`` for numeric outcomes. Keep the same unique customer IDs on the outcome and treatment Series."
 msgstr "进行交叉验证时，:func:`.make_uplift_scorer` 还支持对数值型结果使用 ``\"weighted_average_uplift\"`` 和 ``\"uplift_at_k\"``。请为结果和干预分配的 Series 保留相同且唯一的顾客 ID。"
 
-#: user_guide/metrics/index.rst:418
+#: user_guide/metrics/index.rst:467
 msgid "To check stability, :func:`.average_squared_deviation` averages the squared differences in band uplift between training and validation data. For revenue in pounds, the result is in pounds squared. Sampling variation alone can increase this metric, so a high value does not establish overfitting."
 msgstr "要检查稳定性，可以用 :func:`.average_squared_deviation` 计算训练集和验证集中各对应区间的增量之差，分别平方后再求平均值。如果净收入以英镑计，结果的单位就是英镑的平方。仅抽样波动就可能使这个指标增大，因此数值较高并不能证明模型过拟合。"
 
-#: user_guide/metrics/index.rst:424
+#: user_guide/metrics/index.rst:473
 msgid "Worked example"
 msgstr "实例分析"
 
-#: user_guide/metrics/index.rst:426
+#: user_guide/metrics/index.rst:475
 msgid ":doc:`Evaluate an uplift model on the Lenta campaign </tutorials/uplift-metrics>` to calculate these metrics and read their plots. See the :doc:`metrics API </api/metrics/index>` for function parameters and the :doc:`visualization API </api/viz/index>` for plotting options."
 msgstr "通过 :doc:`评估 Lenta 营销活动中的增量模型 </tutorials/uplift-metrics>`，了解如何计算这些指标并解读图表。函数参数见 :doc:`评估指标 API </api/metrics/index>`，绘图选项见 :doc:`可视化 API </api/viz/index>`。"
 
-#: user_guide/metrics/index.rst:431
+#: user_guide/metrics/index.rst:480
 msgid "You can now :doc:`compare models at a fixed budget and across the full ranking </tutorials/compare-uplift-models-with-qini>`. Next, use a :doc:`treatment policy <../policies/index>` to decide which action to take for each customer."
 msgstr "现在你可以 :doc:`比较不同模型在固定预算下的表现和整体排序效果 </tutorials/compare-uplift-models-with-qini>`。接下来，用 :doc:`干预策略 <../policies/index>` 决定对每位顾客采取什么行动。"
 
-#: user_guide/metrics/index.rst:436
+#: user_guide/metrics/index.rst:485
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/metrics/index.rst:438
+#: user_guide/metrics/index.rst:487
 msgid "Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager. `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_, Example 3. Journal of the American Statistical Association, 2025."
 msgstr "Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager. `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_, 例 3。 Journal of the American Statistical Association, 2025."
 
-#: user_guide/metrics/index.rst:443
+#: user_guide/metrics/index.rst:492
 msgid "`Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`_. Irina Elisova and Maksim Shevchenko, 2021."
 msgstr "`Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`_. Irina Elisova and Maksim Shevchenko, 2021."
+
+#~ msgid "The default QINI target uses the :ref:`cumulative gain <cumulative-gain>` area above random selection. It has the same units as revenue per eligible customer. It differs from the normalized binary Qini score."
+#~ msgstr ""

@@ -269,6 +269,55 @@ For cross-validation, pass the design to :func:`.make_uplift_scorer` with
 ``metric_name="gain_auc_score"``. Keep row-specific probabilities and any
 independently fitted outcome predictions indexed like the treatment Series.
 
+.. _rank-average-treatment-effect:
+
+Comparing two rankings
+======================
+
+Suppose the store currently divides customers into two priority groups.
+Would sorting them by the model's scores help across campaign sizes?
+Fix both rankings before looking at the same eight test outcomes. The
+rank-weighted average treatment effect (RATE) compares each ranking
+with random selection. Subtract the current ranking's RATE from the
+model's RATE to measure the change.
+
+By default, :func:`.rank_average_treatment_effect` uses QINI, the
+:ref:`cumulative gain <cumulative-gain>`
+area above random selection. It has the same units as revenue per
+eligible customer. It differs from the normalized binary Qini score.
+
+.. code-block:: python
+
+    from sklift.metrics import rank_average_treatment_effect
+
+    current = [1, 1, 1, 1, 0, 0, 0, 0]
+    result = rank_average_treatment_effect(
+        revenue, scores, message, propensity=design,
+        reference_uplift=current, random_state=7)
+    print(round(result.estimate, 2), round(result.standard_error, 2))  # 0.59 1.05
+
+The estimated advantage is £0.59 per eligible customer. Its standard
+error is about £1.05. With just eight customers, this gives little
+reason to switch. Each random half contains the same customers for both
+rankings. Recompute the ranks and average over ties in each half. The
+sample standard deviation of the paired differences estimates the
+sampling uncertainty for these fixed rankings.
+
+Choose the target before evaluating the rankings. If the first few
+customers matter most, consider ``target="autoc"``. At each fraction
+:math:`q=k/n`, subtract the overall mean effect from the mean effect
+among the top fraction. This difference is the targeting operator
+characteristic (TOC). AUTOC averages these differences for
+:math:`k=1,\ldots,n`, giving more relative weight to small audiences.
+
+Use independent customers with known assignment probabilities. A small
+probability can leave very few treated customers near the top. Even a
+small reported error can then be misleading. This calculation cannot
+account for shared household assignments, model training or selection
+on the test data. See the :doc:`paired email example
+</tutorials/compare-targeting-policies>` and the
+`RATE study by Yadlowsky et al. <https://arxiv.org/abs/2111.07966>`_.
+
 .. _uplift-auc:
 
 Area Under Uplift Curve
