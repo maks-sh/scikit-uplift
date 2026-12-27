@@ -154,7 +154,9 @@ def rank_average_treatment_effect(y_true, uplift, treatment, *, propensity,
     """
     if not isinstance(target, str) or target not in ('qini', 'autoc'):
         raise ValueError("target must be 'qini' or 'autoc'.")
-    if not isinstance(n_resamples, (int, np.integer)) or n_resamples < 2:
+    # NumPy time intervals also inherit from np.integer.
+    if (not isinstance(n_resamples, (int, np.integer))
+            or isinstance(n_resamples, np.timedelta64) or n_resamples < 2):
         raise ValueError("n_resamples must be an integer of at least two.")
     rng = check_random_state(random_state)
     for data in (y_true, uplift, treatment, propensity, outcome_predictions, reference_uplift):

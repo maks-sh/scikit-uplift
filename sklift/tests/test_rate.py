@@ -98,6 +98,13 @@ def test_rate_cancels_before_rounding_points_and_replicates(target, delta, se):
     assert result.standard_error == pytest.approx(se)
 
 
+def test_paired_rate_outside_float_range():
+    # Each AUTOC is representable, but the difference is 7/6 of float64 max.
+    x = np.finfo(float).max / 2
+    with pytest.raises(ValueError, match='floating-point range'):
+        rate(y_true=[x, -x, -x, x], reference_uplift=[0, 0, 1, 1], target='autoc')
+
+
 @pytest.mark.parametrize('scores', [
     [np.uint64(2**63 + 1), np.uint64(2**63), 1, 0],
     [2**53 + 1, float(2**53), 1, 0],
@@ -115,6 +122,7 @@ def test_paired_row_ids(index):
 
 @pytest.mark.parametrize('bad', [
     dict(target='other'), dict(n_resamples=1), dict(n_resamples=3.5),
+    dict(n_resamples=np.timedelta64(3, 'D')), dict(n_resamples=np.timedelta64(3, 'ns')),
     dict(reference_uplift=np.zeros((4, 2))), dict(reference_uplift=[1, 3]),
     dict(reference_uplift=[0, np.inf, 0, 1]), dict(treatment=[1] * 4),
     dict(propensity={0: 1., 1: 0.}), dict(propensity={1: 1.}),
