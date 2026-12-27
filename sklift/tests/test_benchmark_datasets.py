@@ -6,7 +6,7 @@ from zipfile import ZipFile
 import pandas as pd
 import pytest
 
-from sklift.datasets import fetch_criteo_uvet, fetch_gym, fetch_lazada, fetch_orange
+from sklift.datasets import fetch_criteo_uvet, fetch_gym, fetch_lazada, fetch_michigan, fetch_orange
 from sklift.datasets import _benchmarks
 
 
@@ -98,3 +98,74 @@ def test_uvet_parts_split_and_outcome_selection(tmp_path, monkeypatch):
 def test_invalid_selections_fail_before_download(tmp_path, fetch, kwargs):
     with pytest.raises(ValueError):
         fetch(data_home=tmp_path, download_if_missing=False, **kwargs)
+
+
+# Artificial records, including distinct household keys with the same integer part.
+_MICHIGAN = (
+    b"cluster\thh_id\thh_size\tg2000\tg2002\tg2004\tp2000\tp2002\tp2004\tsex\tyob\t"
+    b"numberofnames\tp2004_mean\tg2004_mean\ttreatment\tvoted\n"
+    b"7\t42\t2\t1\t0\t1\t0\t1\t0\t0\t1980\t2\t0.5\t1\t4\t1\n"
+    b"7\t42\t2\t0\t1\t1\t1\t0\t1\t1\t1982\t2\t0.5\t1\t4\t0\n"
+    b"8\t42.5\t1\t1\t1\t1\t0\t0\t0\t0\t1984\t1\t0\t1\t0\t1\n"
+)
+_MICHIGAN_NAME = "michigan-42238.tab"
+
+
+def test_michigan_assignment_groups_and_cache(tmp_path, monkeypatch):
+    from sklift.datasets import datasets
+
+    def download(url, dest_path, *args):
+        assert url == "https://dataverse.yale.edu/api/access/datafile/42238"
+        Path(dest_path).write_bytes(_MICHIGAN)
+
+    monkeypatch.setattr(datasets, "_download", download)
+    monkeypatch.setattr(_benchmarks, "_MICHIGAN_ROWS", 3)
+    monkeypatch.setitem(_benchmarks._CHECKSUMS, _MICHIGAN_NAME, hashlib.sha256(_MICHIGAN).hexdigest())
+    study = fetch_michigan(data_home=tmp_path, dest_subdir="study")
+    assert study.feature_names == ["g2000", "g2002", "g2004", "p2000", "p2002", "p2004", "hh_size"]
+    assert study.data.columns.tolist() == study.feature_names
+    assert study.data.values.tolist() == [[1, 0, 1, 0, 1, 0, 2], [0, 1, 1, 1, 0, 1, 2], [1, 1, 1, 0, 0, 0, 1]]
+    assert (study.target_name, study.treatment_name) == ("voted", "treatment")
+    assert study.target.tolist() == [1, 0, 1]
+    assert study.treatment.tolist() == [4, 4, 0]
+    assert study.hh_id.tolist() == ["42", "42", "42.5"]
+    assert study.cluster.tolist() == [7, 7, 8]
+    assert "10.60600/YU/CGMWNW" in study.DESCR
+    for series in (study.target, study.treatment, study.hh_id, study.cluster):
+        pd.testing.assert_index_equal(study.data.index, series.index)
+
+    X, y, t = fetch_michigan(data_home=tmp_path / "study", download_if_missing=False, return_X_y_t=True)
+    pd.testing.assert_frame_equal(X, study.data)
+    pd.testing.assert_series_equal(y, study.target)
+    pd.testing.assert_series_equal(t, study.treatment)
+
+
+def test_michigan_missing_and_corrupt_files(tmp_path, monkeypatch):
+    from sklift.datasets import datasets
+
+    with pytest.raises(OSError, match="Dataset missing"):
+        fetch_michigan(data_home=tmp_path, download_if_missing=False)
+    monkeypatch.setattr(datasets, "_download", lambda url, path, *args: Path(path).write_bytes(b"truncated"))
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        fetch_michigan(data_home=tmp_path)
+    path = tmp_path / _MICHIGAN_NAME
+    assert not path.exists()
+    path.write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        fetch_michigan(data_home=tmp_path, download_if_missing=False)
+
+
+@pytest.mark.parametrize("rows, contents", [
+    (4, _MICHIGAN),
+    (3, _MICHIGAN.replace(b"voted", b"missing")),
+    (3, _MICHIGAN.replace(b"4\t1\n", b"5\t1\n")),
+    (3, _MICHIGAN.replace(b"4\t1\n", b"4\t2\n")),
+    (3, _MICHIGAN.replace(b"42.5", b"")),
+])
+def test_michigan_invalid_schema(tmp_path, monkeypatch, rows, contents):
+    path = tmp_path / _MICHIGAN_NAME
+    path.write_bytes(contents)
+    monkeypatch.setattr(_benchmarks, "_MICHIGAN_ROWS", rows)
+    monkeypatch.setitem(_benchmarks._CHECKSUMS, path.name, hashlib.sha256(contents).hexdigest())
+    with pytest.raises(ValueError, match="Unexpected rows|Usecols"):
+        fetch_michigan(data_home=tmp_path, download_if_missing=False)

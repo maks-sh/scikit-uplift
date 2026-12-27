@@ -113,6 +113,12 @@
     "title": "Gym 健身激励措施分析",
     "description": "比较两项健身房激励实验中各组的人均到访次数，用线性回归调整实验前的到访次数，并了解为什么两项实验要分开分析。"
   },
+  "michigan-household-experiment": {
+    "file": "EDA_Michigan_dataset_ZH.ipynb",
+    "section": "数据探索",
+    "title": "密歇根州实验中的家庭随机分组",
+    "description": "核对密歇根州实验中各地理区组的家庭分配情况，按人数比较各组的观测比例，了解为什么评估时要把同一家庭的成员留在同一集合。"
+  },
   "criteo-uvet-data-analysis": {
     "file": "EDA_Criteo_UVET_dataset_ZH.ipynb",
     "section": "数据探索",

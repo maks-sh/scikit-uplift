@@ -67,7 +67,7 @@ Why sklift
   customer, share a budget across customers and estimate policy value on a
   randomized test sample.
 
-- **Experiment with nine uplift datasets.** Explore different treatment settings,
+- **Experiment with ten uplift datasets.** Explore different treatment settings,
   compare modeling approaches, and benchmark new methods for uplift research.
 
 Build scikit-learn pipelines and compare uplift models with cross-validation.

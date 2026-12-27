@@ -18,7 +18,8 @@ Seven datasets support this uplift ranking task with a binary outcome. Choose fr
 :ref:`Criteo Uplift Prediction <#criteo-uplift>`, :ref:`Lazada <#lazada>`
 and :ref:`Orange Belgium <#orange-belgium>`.
 
-Two datasets in the catalog address related questions. :ref:`Gym <#gym>` measures
+Three datasets address related questions. :ref:`Michigan <#michigan>` records individual
+outcomes after households were randomized. :ref:`Gym <#gym>` measures
 how attendance varies across incentive groups. :ref:`Criteo UVET <#criteo-uvet>`
 asks which bid multiplier to use to maximize total advertising value within a budget.
 
@@ -52,7 +53,8 @@ The linked exploratory data analysis (EDA) notebooks show the results by group.
 Unless a group or split is named, rates cover the full release. Filtering the
 data can change both the treatment share and the outcome rate.
 
-Download sizes are rounded, compressed sizes from the
+For Michigan, the download size refers to the uncompressed file from Yale.
+Other sizes are rounded, compressed sizes from the
 `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__.
 Rows refer to the unit used for evaluation. Follow the publisher link in the
 last column for the source and reuse terms.
@@ -155,6 +157,18 @@ last column for the source and reuse terms.
        and 3.64% in the control group. Use ``1 - dataset.target`` for retention.
      - 11,896 customers · 16.5 MB (`orange-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/orange-v1>`__).
        `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__.
+   * - .. _#michigan:
+
+       **Michigan household experiment**
+
+       `Python loader <../../api/datasets/fetch_michigan.html>`__ ·
+       `Analysis notebook <../../tutorials/michigan-household-experiment.html>`__
+     - Households received one of four mailings or no mailing (control).
+       Overall, 31.59% of registered voters participated in the August 2006
+       primary (``voted``). Keep geographic blocks together when splitting
+       the data. Rows from the same household share one assignment.
+     - 344,084 people in 180,002 households and 10,000 blocks · 20.1 MB.
+       `Yale Dataverse, V2.0, file 42238 (CC0 1.0) <https://doi.org/10.60600/YU/CGMWNW>`__.
    * - .. _#gym:
 
        **Gym attendance incentives**

@@ -23,5 +23,6 @@ outcome, size and reuse terms, then choose a loader below.
    ./fetch_megafon
    ./fetch_lazada
    ./fetch_orange
+   ./fetch_michigan
    ./fetch_gym
    ./fetch_criteo_uvet

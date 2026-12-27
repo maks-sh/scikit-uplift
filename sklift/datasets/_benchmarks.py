@@ -9,6 +9,7 @@ from sklearn.utils import Bunch
 from .datasets import _DATASET_RELEASES, _get_data
 
 
+_MICHIGAN_ROWS = 344_084
 _DIRECTORY = Path(__file__).parent
 _CHECKSUMS = json.loads((_DIRECTORY / "release_checksums.json").read_text(encoding="utf-8"))
 
@@ -50,6 +51,46 @@ def fetch_lazada(split="train", data_home=None, dest_subdir=None, download_if_mi
     target = data.pop("label")
     treatment = data.pop("is_treat")
     return _result("lazada", data, target, treatment, return_X_y_t)
+
+
+def fetch_michigan(data_home=None, dest_subdir=None, download_if_missing=True, return_X_y_t=False):
+    """Load the Michigan 2006 household-randomized experiment.
+
+    Each row describes one registered voter. Keep households and geographic
+    blocks intact when splitting the data. Use the default Bunch to get both
+    grouping keys. The full source file is cached locally.
+
+    Args:
+        data_home (str): Cache directory. Defaults to the scikit-uplift data directory.
+        dest_subdir (str): Optional cache subdirectory.
+        download_if_missing (bool): Download Yale Dataverse file 42238 on a cache miss.
+        return_X_y_t (bool): Return only (features, turnout, assignment), without group keys.
+
+    Returns:
+        Bunch or tuple: Seven baseline features (344084, 7), binary ``voted``
+        and ``treatment`` (0 for control, 1 to 4 for mailings), each of length
+        344084. The Bunch also contains aligned ``hh_id`` (text) and ``cluster``
+        Series for household and geographic block membership.
+
+    Raises:
+        OSError: The file is missing and downloading is disabled.
+        ValueError: The checksum or the data do not match the expected release.
+    """
+    name = "michigan-42238.tab"
+    path = _get_data(data_home, "https://dataverse.yale.edu/api/access/datafile/42238",
+                     dest_subdir, name, download_if_missing, desc=name, sha256=_CHECKSUMS[name])
+    features = ["g2000", "g2002", "g2004", "p2000", "p2002", "p2004", "hh_size"]
+    # Two household identifiers are fractional. Integer conversion would merge households.
+    frame = pd.read_csv(path, sep="\t", dtype={"hh_id": str},
+                        usecols=[*features, "treatment", "voted", "hh_id", "cluster"])
+    if (len(frame) != _MICHIGAN_ROWS or frame.isna().any().any()
+            or not frame["voted"].isin([0, 1]).all() or not frame["treatment"].isin(range(5)).all()):
+        raise ValueError("Unexpected rows, missing values or invalid labels in Michigan file 42238")
+    result = _result("michigan", frame[features], frame["voted"], frame["treatment"], return_X_y_t)
+    if not return_X_y_t:
+        result.hh_id = frame["hh_id"]
+        result.cluster = frame["cluster"]
+    return result
 
 
 def fetch_orange(data_home=None, dest_subdir=None, download_if_missing=True, return_X_y_t=False):

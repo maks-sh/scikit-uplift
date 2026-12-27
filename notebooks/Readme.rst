@@ -70,4 +70,5 @@ Explore treatment assignment, outcomes and baseline models for the bundled datas
 * `Lazada voucher experiment <https://www.uplift-modeling.com/en/latest/tutorials/lazada-vouchers-data-analysis.html>`__.
 * `Orange Belgium retention campaign <https://www.uplift-modeling.com/en/latest/tutorials/orange-churn-data-analysis.html>`__.
 * `Gym attendance experiments <https://www.uplift-modeling.com/en/latest/tutorials/gym-incentives-data-analysis.html>`__.
+* `Michigan household randomization <https://www.uplift-modeling.com/en/latest/tutorials/michigan-household-experiment.html>`__.
 * `Criteo UVET bidding experiment <https://www.uplift-modeling.com/en/latest/tutorials/criteo-uvet-data-analysis.html>`__.
