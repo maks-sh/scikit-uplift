@@ -56,8 +56,13 @@ data can change both the treatment share and the outcome rate.
 For Michigan, the download size refers to the uncompressed file from Yale.
 Other sizes are rounded, compressed sizes from the
 `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__.
-Rows refer to the unit used for evaluation. Follow the publisher link in the
-last column for the source and reuse terms.
+Rows refer to the unit used for evaluation.
+
+.. note::
+
+   The library's `MIT license <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__
+   covers its software. Each dataset retains its provider's terms. Check the
+   source in the last column before reusing the data.
 
 .. Prefix row labels with # to keep their Sphinx names distinct from the API
    labels while preserving short HTML fragments such as #hillstrom.

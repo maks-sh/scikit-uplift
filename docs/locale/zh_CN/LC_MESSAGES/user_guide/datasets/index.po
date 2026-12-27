@@ -58,8 +58,12 @@ msgid "The linked exploratory data analysis (EDA) notebooks show the results by 
 msgstr "下表链接的探索性数据分析（EDA）笔记本展示了各组的结果。除非明确指定某个组或数据划分，否则比例按完整发布数据计算。筛选数据可能会改变干预组占比和结果发生率。"
 
 #: user_guide/datasets/index.rst:56
-msgid "For Michigan, the download size refers to the uncompressed file from Yale. Other sizes are rounded, compressed sizes from the `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__. Rows refer to the unit used for evaluation. Follow the publisher link in the last column for the source and reuse terms."
-msgstr "Michigan 的下载大小为耶鲁大学提供的未压缩文件大小。其余数据集的下载大小为 `各版本发布的数据文件 <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__ 压缩后的近似值。记录数按评估时使用的单位统计。数据来源和再利用条款见最后一列中的发布方链接。"
+msgid "For Michigan, the download size refers to the uncompressed file from Yale. Other sizes are rounded, compressed sizes from the `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__. Rows refer to the unit used for evaluation."
+msgstr "Michigan 的下载大小为耶鲁大学提供的未压缩文件大小。其余数据集的下载大小为 `各版本发布的数据文件 <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__ 压缩后的近似值。记录数按评估时使用的单位统计。"
+
+#: user_guide/datasets/index.rst:63
+msgid "The library's `MIT license <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__ covers its software. Each dataset retains its provider's terms. Check the source in the last column before reusing the data."
+msgstr "本库的 `MIT 许可证 <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__ 适用于软件。各数据集仍受提供方条款约束。再次使用数据前，请查阅表格最后一列中的原始来源。"
 
 #: user_guide/datasets/index.rst:57
 msgid "Dataset and Python resources"
