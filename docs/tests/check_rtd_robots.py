@@ -1,7 +1,9 @@
 """Check the static crawl policy against both public RTD projects using GET only."""
 import argparse
 import json
+import mimetypes
 import re
+from fnmatch import fnmatchcase
 from http.client import HTTPException
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -10,6 +12,26 @@ from urllib.request import Request, urlopen
 ORIGIN = "https://www.uplift-modeling.com"
 ROBOTS = Path(__file__).resolve().parents[1] / "_extra" / "robots.txt"
 PROJECTS = {"en": "scikit-uplift", "zh-cn": "scikit-uplift-zh-cn"}
+IMAGE_SUFFIXES = (".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp")
+IMAGE_PATHS = {f"/{lang}/dev/_images/" for lang in PROJECTS} | {
+    f"/{lang}/dev/_static/*{suffix}" for lang in PROJECTS for suffix in IMAGE_SUFFIXES
+}
+
+
+def check_images(root, language, rules=IMAGE_PATHS):
+    """Verify the image rules cover the generated files without hiding HTML or theme code."""
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        url = f"/{language}/dev/{path.relative_to(root).as_posix()}"
+        # Our rules use only case-sensitive prefixes and '*' (including across '/').
+        blocked = any(fnmatchcase(url, rule + "*") for rule in rules)
+        mime = mimetypes.guess_type(path.name)[0] or ""
+        image = path.suffix.lower() in IMAGE_SUFFIXES or mime.startswith("image/")
+        if image and not blocked:
+            raise ValueError(f"Missing robots.txt rule for dev image {url}")
+        if blocked and not image:
+            raise ValueError(f"Image rule blocks a non-image file: {url}")
 
 
 def fetch(url):
@@ -42,11 +64,17 @@ def active_versions(project):
             raise ValueError(f"{project}: empty page before end of inventory")
 
 
-def check(policy, planned=()):
-    """Accept only our single wildcard group, exact version prefixes and root sitemap."""
+def inventory():
+    return {language: active_versions(project) for language, project in PROJECTS.items()}
+
+
+def check(policy, planned=(), *, versions=None):
+    """Accept only reviewed dev image rules, exact hidden versions and the root sitemap."""
+    if versions is None:
+        versions = inventory()
     blocked = {"/en/docs-navigation-preview/", *planned}
     for language, project in PROJECTS.items():
-        for slug, version in active_versions(project).items():
+        for slug, version in versions[language].items():
             path = f"/{language}/{slug}/"
             if slug == "dev":
                 if not version["hidden"] or version["type"] != "branch" or version["identifier"] != "dev":
@@ -59,6 +87,7 @@ def check(policy, planned=()):
         if (not re.fullmatch(r"/(en|zh-cn)/[a-z0-9][a-z0-9._-]*/", path)
                 or path.split("/")[2] in {"dev", "latest", "stable"}):
             raise ValueError(f"Unsafe Disallow path: {path!r}")
+    blocked.update(IMAGE_PATHS)
     rules = [line.strip() for line in policy.splitlines() if line.strip() and not line.lstrip().startswith("#")]
     expected = ["User-agent: *", *(f"Disallow: {path}" for path in sorted(blocked)),
                 f"Sitemap: {ORIGIN}/sitemap.xml"]

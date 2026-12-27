@@ -13,6 +13,6 @@ for lang in en zh-cn; do
   cache="$out/dev-doctrees/$lang"
   python -m sphinx -W -b html -d "$cache" docs "$html"
   python -m sphinx -W -b singlehtml -d "$cache" docs "$archive"
-  python docs/tests/check_dev_docs.py "$html" "$archive"
+  python docs/tests/check_dev_docs.py "$html" "$archive" refs/remotes/origin/docs-release
 done
 python docs/tests/check_internal_links.py --dev "$out/dev/en/dev" "$out/dev/zh-cn/dev"

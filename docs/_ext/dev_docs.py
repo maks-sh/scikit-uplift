@@ -1,6 +1,10 @@
-"""Identify the development edition independently of the package version."""
+"""Keep development pages and their downloads out of release search results."""
+from base64 import b64encode
+from pathlib import Path
 import re
 from urllib.parse import urlsplit
+
+from sphinx.writers.html5 import HTML5Translator
 
 from .page_sitemaps import ORIGIN
 
@@ -35,3 +39,31 @@ def set_dev_context(app, pagename, templatename, context, doctree):
     context.update(pageurl="", dev_docs=True, dev_sha=app.config.notebook_revision,
                    dev_release=f"{ORIGIN}/{language}/latest/", dev_english=dev_home(app, "en"),
                    dev_chinese=dev_home(app, "zh-cn"))
+
+
+class DevHTMLTranslator(HTML5Translator):
+    """Keep the original download button and filename without a public file URL."""
+
+    def visit_download_reference(self, node):
+        if "filename" not in node:
+            return super().visit_download_reference(node)
+        _, source = self.builder.env.relfn2path(node["reftarget"], self.builder.current_docname)
+        path = Path(source)
+        data = b64encode(path.read_bytes()).decode("ascii")
+        attrs = {"class": "reference download internal", "download": path.name,
+                 "href": "data:application/octet-stream;base64," + data}
+        self.body.append(self.starttag(node, "a", "", **attrs))
+        self.context.append("</a>")
+
+
+def remove_dev_downloads(app, exception):
+    """Sphinx copies downloads and nbsphinx also writes a notebook beside each tutorial."""
+    if exception or app.builder.name != "html":
+        return
+    root = Path(app.outdir).resolve()
+    copies = [root / "_downloads" / dest for _, dest in app.env.dlfiles.values()]
+    copies.extend(root / dest for dest in app.env.nbsphinx_notebooks.values())
+    for path in copies:
+        if not path.resolve().is_relative_to(root):
+            raise ValueError(f"Download outside the development build: {path}")
+        path.unlink(missing_ok=True)

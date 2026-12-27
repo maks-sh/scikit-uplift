@@ -1,6 +1,21 @@
 # Maintained in docs/_extra/robots.txt. Review both RTD projects before hiding a version.
-# Keep dev crawlable so search engines can read its HTML noindex directive.
+# Keep dev pages, scripts and styles crawlable so search engines can read noindex.
+# Image patterns also cover nested paths and URLs with a query string.
 User-agent: *
+Disallow: /en/dev/_images/
+Disallow: /en/dev/_static/*.gif
+Disallow: /en/dev/_static/*.jpeg
+Disallow: /en/dev/_static/*.jpg
+Disallow: /en/dev/_static/*.png
+Disallow: /en/dev/_static/*.svg
+Disallow: /en/dev/_static/*.webp
 Disallow: /en/docs-navigation-preview/
+Disallow: /zh-cn/dev/_images/
+Disallow: /zh-cn/dev/_static/*.gif
+Disallow: /zh-cn/dev/_static/*.jpeg
+Disallow: /zh-cn/dev/_static/*.jpg
+Disallow: /zh-cn/dev/_static/*.png
+Disallow: /zh-cn/dev/_static/*.svg
+Disallow: /zh-cn/dev/_static/*.webp
 
 Sitemap: https://www.uplift-modeling.com/sitemap.xml

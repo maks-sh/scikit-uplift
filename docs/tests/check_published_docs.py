@@ -66,7 +66,8 @@ def page(session, path, canonical, *, version=None, anchor=None, alternates=None
         directives = [response.headers.get("X-Robots-Tag", "")]
         robots = html.select('meta[name="robots" i], meta[name="googlebot" i]')
         directives.extend(meta.get("content", "") for meta in robots)
-        require(not re.search(r"\b(noindex|none)\b", ",".join(directives), re.I), f"{path}: blocked by robots")
+        require(not re.search(r"\b(noindex|noimageindex|none)\b", ",".join(directives), re.I),
+                f"{path}: blocked by robots")
     title = html.title.get_text(strip=True) if html.title else ""
     require(title and "404 Page Not Found" not in title and ".dev" not in title, f"{path}: invalid title {title!r}")
     if version:
@@ -126,21 +127,67 @@ def check_sitemaps(session, tag):
         raise CheckError(str(error)) from error
 
 
-def check_robots(tag):
+def check_dev(session, language, revision):
+    root = f"/{language}/dev/"
+    for name in ("", "api/index.html", "search.html", RETAIL + ".html"):
+        path = root + name
+        html = BeautifulSoup(fetch(session, path, 200).content, "html.parser", from_encoding="utf-8")
+        robots = html.select('meta[name="robots" i]')
+        require(len(robots) == 1 and robots[0].find_parent("head")
+                and robots[0].get("content", "").lower().replace(" ", "") == "noindex,follow,noimageindex",
+                f"{path}: missing dev robots directives")
+        require(not html.select_one('link[rel~="canonical" i], link[hreflang]'),
+                f"{path}: unexpected canonical or hreflang")
+        require(html.select_one(f'aside.dev-notice[data-revision="{revision}"]'),
+                f"{path}: expected dev revision {revision}")
+        require(not html.select_one('a[href*="_downloads/"]'), f"{path}: public download link")
+        if name == RETAIL + ".html":
+            require(html.select_one('a[download$=".ipynb"][href^="data:application/octet-stream;base64,"]'),
+                    f"{path}: missing embedded notebook")
+
+    # Probe both generated notebook URLs, even if neither is linked from the dev page.
+    # Read the Sphinx download path from the release instead of guessing its hash.
+    tutorial = f"/{language}/latest/{RETAIL}.html"
+    release = BeautifulSoup(fetch(session, tutorial, 200).content, "html.parser", from_encoding="utf-8")
+    link = release.select_one('a[download][href$=".ipynb"]')
+    require(link, f"{tutorial}: missing notebook download")
+    prefix = re.escape(ORIGIN + f"/{language}/latest/")
+    url = urljoin(ORIGIN + tutorial, link["href"])
+    download = re.fullmatch(prefix + r"(_downloads/[a-f0-9]+/[\w.-]+\.ipynb)", url)
+    require(download, f"{tutorial}: unexpected download path")
+    for path in (root + "pages.xml", root + RETAIL + ".ipynb", root + download[1],
+                 f"/_/downloads/{language}/dev/htmlzip/"):
+        fetch(session, path, 404)
+
+
+def check_robots(session, tag):
     # Use the deployed tag, including its reviewed rules for still-inactive versions.
     policy = subprocess.check_output(["git", "show", f"refs/tags/{tag}:{ROBOTS_SOURCE}"], timeout=30)
     try:
         text = policy.decode("utf-8")
-        reserved = re.findall(r"^Disallow: (\S+)$", text, re.MULTILINE)
-        check_rtd_robots.check(text, reserved)
+        reserved = re.findall(r"^Disallow: (/[^/\s]+/[^/\s]+/)$", text, re.MULTILINE)
+        versions = check_rtd_robots.inventory()
+        check_rtd_robots.check(text, reserved, versions=versions)
         check_rtd_robots.check_live(policy)
     except (KeyError, TypeError, ValueError) as error:
         raise CheckError(f"Read the Docs crawl policy: {error}") from error
 
+    # Activation is independent. On each retry compare all active editions to one branch tip.
+    active = [language for language, inventory in versions.items() if "dev" in inventory]
+    if active:
+        require(b"/dev/" not in fetch(session, "/sitemap.xml", 200).content, "dev found in the version sitemap")
+        try:
+            tip = git("ls-remote", "--exit-code", "origin", "refs/heads/dev")
+        except subprocess.SubprocessError as error:
+            raise CheckError(f"Could not confirm the dev revision: {error}") from error
+        require(re.fullmatch(r"[0-9a-f]{40}\trefs/heads/dev", tip), "Expected a single dev branch tip")
+        for language in active:
+            check_dev(session, language, tip.split()[0])
+
 
 def site_checks(session, tag, deployed_files):
     if ROBOTS_SOURCE in deployed_files:
-        yield partial(check_robots, tag)
+        yield partial(check_robots, session, tag)
     chinese = CHINESE_REGISTRY in deployed_files
     version = tag[1:]
     if SITEMAP_SOURCE in deployed_files:

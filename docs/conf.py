@@ -22,7 +22,7 @@ from sphinx.util.nodes import traverse_parent
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
-from docs._ext.dev_docs import dev_home, is_dev_build, set_dev_context
+from docs._ext.dev_docs import DevHTMLTranslator, dev_home, is_dev_build, remove_dev_downloads, set_dev_context
 from docs._ext.page_sitemaps import ORIGIN, translated_documents, write_sitemap
 
 # Configuration file for the Sphinx documentation builder.
@@ -653,7 +653,9 @@ def setup(app):
     # Build hreflang links from the canonical page URL.
     app.connect("html-page-context", set_release_canonical, priority=400)
     if dev_docs:
+        app.set_translator("html", DevHTMLTranslator)
         app.connect("html-page-context", set_dev_context, priority=450)
+        app.connect("build-finished", remove_dev_downloads)
     app.connect("html-page-context", set_tutorial_language)
     app.connect("build-finished", copy_notebook_image_aliases)
     app.connect("build-finished", partial(write_sitemap, chinese_pages=CHINESE_PAGES))

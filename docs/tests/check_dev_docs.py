@@ -1,8 +1,10 @@
-"""Check both dev documentation formats before Read the Docs uploads them."""
+"""Check the public dev HTML and the offline copy before separating them."""
+import argparse
+import json
 import os
 import re
 import subprocess
-import sys
+from base64 import b64encode
 from importlib import metadata
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -12,22 +14,51 @@ from bs4 import BeautifulSoup, SoupStrainer
 from packaging.version import Version
 
 import sklift
-from check_archived_releases import ORIGIN
+from check_archived_releases import ORIGIN, PROJECT
 from check_internal_links import HOSTS
+from check_rtd_robots import check_images
 
 
-def check_page(name, text, language, revision, version, archive):
+def download_sources(language):
+    """Resolve each download from its source, independently of the HTML links."""
+    docs = PROJECT / "docs"
+    sources = {
+        "index.html": PROJECT / "CITATION.bib",
+        "user_guide/metrics/index.html": docs / "_examples/uplift_calibration.py",
+    }
+    if language == "zh-cn":
+        lessons = json.loads((docs / "locale/zh_CN/tutorials.json").read_text(encoding="utf-8"))
+        for slug, lesson in lessons.items():
+            sources[f"tutorials/{slug}.html"] = PROJECT / "notebooks" / lesson["file"]
+    else:
+        for link in (docs / "tutorials").glob("*.nblink"):
+            target = json.loads(link.read_text(encoding="utf-8"))["path"]
+            sources[f"tutorials/{link.stem}.html"] = link.parent / target
+    return sources
+
+
+def check_page(name, text, language, revision, version, archive, source=None):
     # Avoid building a DOM for the large notebook outputs in singlehtml.
     tags = SoupStrainer(["head", "meta", "link", "aside", "a"])
     page = BeautifulSoup(text, "html.parser", parse_only=tags)
     robots = page.select('meta[name="robots" i]')
     if (len(robots) != 1 or not robots[0].find_parent("head")
-            or robots[0].get("content", "").lower().replace(" ", "") != "noindex,follow"):
-        raise ValueError(f"{name}: expected one robots noindex,follow in head")
+            or robots[0].get("content", "").lower().replace(" ", "") != "noindex,follow,noimageindex"):
+        raise ValueError(f"{name}: expected one robots noindex,follow,noimageindex in head")
     if page.select_one('link[rel~="canonical" i], link[hreflang]'):
         raise ValueError(f"{name}: unexpected canonical or hreflang")
     if "G-FGKE2YFGYT" in text:
         raise ValueError(f"{name}: release analytics enabled")
+
+    if not archive:
+        downloads = page.select("a[download]")
+        expected_count = 0 if source is None else 1
+        if page.select_one('a[href*="_downloads/"]') or len(downloads) != expected_count:
+            raise ValueError(f"{name}: unexpected dev download links")
+        if source is not None:
+            expected = "data:application/octet-stream;base64," + b64encode(source.read_bytes()).decode("ascii")
+            if downloads[0]["download"] != source.name or downloads[0].get("href") != expected:
+                raise ValueError(f"{name}: incorrect embedded download for {source.name}")
 
     notices = page.select("aside.dev-notice")
     if (len(notices) != 1 or notices[0].get("data-revision") != revision
@@ -53,6 +84,10 @@ def documents(root, archive):
     def is_html(name):
         if name.name in {"pages.xml", "sitemap.xml", "robots.txt"}:
             raise ValueError(f"Unexpected dev file: {name}")
+        if not archive and ("_downloads" in name.parts or name.suffix.lower() in {
+            ".ipynb", ".py", ".bib", ".zip", ".pdf", ".epub"
+        }):
+            raise ValueError(f"Unexpected standalone dev download: {name}")
         return name.suffix.lower() == ".html"
 
     zips = list(root.glob("*.zip")) if archive else []
@@ -66,15 +101,19 @@ def documents(root, archive):
                     yield name, bundle.read(entry).decode("utf-8")
     else:
         for path in root.rglob("*"):
-            if is_html(path):
+            if path.is_file() and is_html(path.relative_to(root)):
                 yield path.relative_to(root), path.read_text(encoding="utf-8")
 
 
-def check_output(root, language, revision, version, archive=False):
+def check_output(root, language, revision, version, archive=False, sources=None):
     required = {"index.html"} if archive else {"index.html", "404.html", "search.html"}
+    if not archive:
+        check_images(root, language)
+    sources = sources or {}
+    required.update(sources)
     count = 0
     for name, text in documents(root, archive):
-        check_page(name, text, language, revision, version, archive)
+        check_page(name, text, language, revision, version, archive, sources.get(name.as_posix()))
         required.discard(name.name if archive else name.as_posix())
         count += 1
     if required:
@@ -111,10 +150,27 @@ def check_build(html, htmlzip):
     check_version(version, revision, description)
     if version != sklift.__version__:
         raise ValueError(f"Invalid scikit-uplift version {version} (imported {sklift.__version__})")
-    pages = check_output(html, language, revision, version)
+    pages = check_output(html, language, revision, version, sources=download_sources(language))
     offline = check_output(htmlzip, language, revision, version, archive=True)
     print(f"{language}/dev {revision} ({version}): checked {pages} HTML and {offline} archive pages")
 
 
+def check_deployed_images(html, language, ref):
+    # CI has the release branch. RTD only checks out dev. Before the first
+    # tagged policy, dev must stay inactive and only the candidate can be checked.
+    path = "docs/_extra/robots.txt"
+    if subprocess.check_output(["git", "ls-tree", "--name-only", ref, path]):
+        policy = subprocess.check_output(["git", "show", f"{ref}:{path}"], text=True)
+        rules = re.findall(r"^Disallow: (/(?:en|zh-cn)/dev/\S+)$", policy, re.MULTILINE)
+        check_images(html, language, rules)
+
+
 if __name__ == "__main__":
-    check_build(*map(Path, sys.argv[1:]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("html", type=Path)
+    parser.add_argument("htmlzip", type=Path)
+    parser.add_argument("published", nargs="?", help="Also check image coverage in this release ref.")
+    args = parser.parse_args()
+    check_build(args.html, args.htmlzip)
+    if args.published:
+        check_deployed_images(args.html, os.environ["READTHEDOCS_LANGUAGE"], args.published)
