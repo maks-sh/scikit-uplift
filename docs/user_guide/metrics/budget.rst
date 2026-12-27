@@ -94,6 +94,46 @@ In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`,
 :doc:`plot the curve </api/viz/plot_multi_treatment_qini>` to see how
 the estimated gain in visit rate changes as the shop sends more emails.
 
+Who gets the only call?
+=======================
+
+The shop now has £6 but time for only one call. For two new customers,
+the model predicts £8 and £7 in extra sales this week from a call,
+compared with £4 and £1 from a postcard.
+
+Both calls fit the budget. Calling customer 1 and sending customer 2 a card
+gives £9 in predicted extra sales. But switching from a card to
+a call adds £4 for customer 1 and £6 for customer 2. **Call customer 2**
+and send customer 1 a card. We spend £4 and expect £11 in extra sales.
+
+``treatment_policy_at_budget`` has no separate limit on calls. We can
+check all nine pairs here. Use 0 for no contact, 1 for a card and 2 for
+a call. We rank feasible pairs by total predicted gain.
+
+.. code-block:: python
+
+    from itertools import product
+    from sklift.metrics import treatment_policy_at_budget
+
+    gain = [[0, 4, 8], [0, 1, 7]]
+    cost = [0, 1, 3]
+    budget = 6
+    plan = treatment_policy_at_budget(
+        [row[1:] for row in gain], [1, 2], control=0,
+        costs=cost[1:], budget=budget
+    )
+    assert plan.tolist() == [2, 2]
+
+    best = max((gain[0][a] + gain[1][b], a, b)
+               for a, b in product(range(3), repeat=2)
+               if cost[a] + cost[b] <= budget and (a, b).count(2) <= 1)
+    assert best == (11, 1, 2)
+
+With £3, calling customer 1 alone gives the highest predicted gain (£8).
+In a simulation we can specify the true effects. On a separate randomized
+holdout, :doc:`IPS and DR <policy>` estimate mean extra sales per customer
+over no contact. These estimates have sampling uncertainty.
+
 References
 ==========
 
