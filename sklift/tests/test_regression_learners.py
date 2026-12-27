@@ -37,14 +37,15 @@ class LegacyRegressor:
 @pytest.mark.parametrize("outcome", [DualRegressor(), LegacyRegressor()])
 @pytest.mark.parametrize("values, expected", [
     ([0, 1], 1.),
+    ([-2.50, 7.75], 10.25),
     ([-2.5, -2.5], 0.),
     (np.array([60000, 0], dtype=np.uint16), -60000.),
 ])
 def test_outcome_estimator_selects_regression(learner, outcome, values, expected):
-    X = np.arange(8)[:, None]
+    X = np.arange(80)[:, None]
     model = clone(learner(outcome, DummyRegressor()))
-    model.fit(X, np.tile(values, 4), np.tile([0, 1], 4), propensity={0: .5, 1: .5})
-    np.testing.assert_allclose(model.predict(X[:1]), [[expected]])
+    model.fit(X, np.tile(values, 40), np.tile([0, 7], 40), propensity={0: .5, 7: .5})
+    np.testing.assert_array_equal(model.predict(X[:1]), [[expected]])
 
 
 @pytest.mark.parametrize("learner", [RLearner, DRLearner])
