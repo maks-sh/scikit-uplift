@@ -1,0 +1,16 @@
+.dev-notice {
+    margin-bottom: 1.5rem;
+    padding: .75rem 1rem;
+    border-left: 4px solid #cb7a13;
+    background: #fff5df;
+    color: #513817;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.dev-notice span { display: inline-block; font-size: .875rem; }
+.dev-notice p { margin: .25rem 0; font-size: .95rem; }
+.dev-notice nav { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
+.dev-notice a, .dev-notice a:visited { color: #155c8b; text-decoration: underline; }
+.dev-notice summary { margin-top: .375rem; cursor: pointer; }
+.dev-notice code { white-space: normal; word-break: break-all; }

@@ -22,6 +22,12 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    unconstrained `scikit-uplift` requirement with `%pip install --upgrade scikit-uplift`.
    Record what was reviewed and resolve findings before merge.
 
+### Check the crawl policy
+
+Before advancing `docs-release`, [check the hidden versions](dev-docs.md#review-the-crawl-policy)
+in both Read the Docs projects. After deployment, repeat the check with `--live`.
+The [development documentation rollout](dev-docs.md#activate-dev) requires separate approval.
+
 ### Configure the model guide redirects
 
 Before releasing 0.8.0, configure two [Exact redirects](https://docs.readthedocs.com/platform/stable/user-defined-redirects.html#exact-redirects)
