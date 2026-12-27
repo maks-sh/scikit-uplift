@@ -18,8 +18,8 @@ msgid "Learn how the R-learner estimates uplift from outcome and assignment resi
 msgstr "以两封邮件和同一个对照组为例，了解 R-learner 如何利用结果残差和分组残差来估计增量。"
 
 #: user_guide/models/r_learner.rst:10
-msgid "Regular customers may visit a shop's website every week. How much does an email add to the visits we would already expect?"
-msgstr "有些老顾客每周都会访问商店的网站。给他们发一封邮件，能在原本就会有的访问量上再增加多少？"
+msgid "Regular customers may visit a shop's website every week. How much does sending an email increase the probability of a visit?"
+msgstr "有些老顾客每周都会访问商店的网站。发一封邮件，能让这些顾客访问网站的概率提高多少？"
 
 #: user_guide/models/r_learner.rst:13
 msgid "The **R-learner** first predicts visits from customer features alone. It then learns how the gap between actual and predicted visits varies with the email assignment. This can help when buying habits explain much of the variation in visits and the effect of an email is small."

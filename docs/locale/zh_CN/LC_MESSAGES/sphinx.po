@@ -73,3 +73,16 @@ msgstr "正式版文档首页"
 #: _templates/dev-notice.html:15
 msgid "Install this development build in a fresh environment"
 msgstr "在新环境中安装此开发版本"
+
+# These labels come from sphinx_rtd_theme, outside the project's gettext extraction.
+msgid "Navigation menu"
+msgstr "导航菜单"
+
+msgid "Mobile navigation menu"
+msgstr "移动端导航菜单"
+
+msgid "Page navigation"
+msgstr "页面导航"
+
+msgid "Footer"
+msgstr "页脚"

@@ -188,6 +188,16 @@ def check_templates(sites):
             assert bool(noindex) == (filename == "404.html"), (locale, filename)
             author, = html.select('footer [role="contentinfo"] a[href="https://uk.linkedin.com/in/maks-sh"]')
             assert author.get_text(strip=True) == "Maksim Shevchenko", (locale, filename)
+            if filename == "user_guide/models/r_learner.html":
+                for selector, en_label, zh_label in (
+                    (".wy-menu[role='navigation']", "Navigation menu", "导航菜单"),
+                    ("nav.wy-nav-top", "Mobile navigation menu", "移动端导航菜单"),
+                    ("[role='navigation']:has(> .wy-breadcrumbs)", "Page navigation", "页面导航"),
+                    ("footer [role='navigation']", "Footer", "页脚"),
+                ):
+                    label = zh_label if locale == "zh-cn" else en_label
+                    landmark, = html.select(selector)
+                    assert landmark.get("aria-label") == label, (locale, selector)
             cards = html.select(".translation-feedback")
             if locale == "zh-cn":
                 card, = cards

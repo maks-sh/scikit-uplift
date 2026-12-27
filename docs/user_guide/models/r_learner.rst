@@ -8,7 +8,7 @@ R-learner for one or more treatments
         residuals, with a worked example for two emails and a shared control.
 
 Regular customers may visit a shop's website every week. How much
-does an email add to the visits we would already expect?
+does sending an email increase the probability of a visit?
 
 The **R-learner** first predicts visits from customer features alone.
 It then learns how the gap between actual and predicted visits varies
