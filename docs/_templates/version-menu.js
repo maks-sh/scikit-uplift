@@ -69,11 +69,13 @@ function menuData(config, origin, pathname = '', translatedPaths = new Set(), ha
                 if (code === language && currentSlug && pathname.startsWith(prefix)) {
                     href = safeURL(origin + pathname, origin, pathname) || href;
                 }
-                // Both builds use the same reviewed set of English–Chinese pairs.
-                // Untranslated pages and other target releases keep the language homepage.
-                const counterpart = chinese ? 'en' : 'zh-cn';
-                if (code === counterpart && parts[2] === 'latest' && translatedPaths.has(page)) {
-                    href = safeURL(href + page, origin, url.pathname + page) || href;
+                // RTD mirrors the current slug even for unpublished translations.
+                // Only latest has a shared inventory. The two dev builds can update separately.
+                if (code === (chinese ? 'en' : 'zh-cn')) {
+                    const dev = currentSlug === 'dev';
+                    const home = `/${code}/${dev ? 'dev' : 'latest'}/`;
+                    const target = !dev && translatedPaths.has(page) ? home + page : home;
+                    href = safeURL(target, origin, target) || origin + home;
                 }
                 languages.push({code, label: code === 'zh-cn' ? '简体中文' : translation.language.name || code, href});
                 seenLanguages.add(code);

@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 
 VERSIONS = ['latest', 'stable', 'v0.8.0', 'v0.7.1', 'v0.7.0', 'v0.6.0', 'v0.5.1', 'v0.5.0',
             'v0.4.1', 'v0.4.0', 'v0.3.2', 'v0.3.1', 'v0.3.0', 'v0.2.0', 'v0.1.2', 'v0.1.1', 'v0.1.0']
-PROJECT_VERSIONS = {'en': VERSIONS, 'zh-cn': ['latest']}
+PROJECT_VERSIONS = {'en': VERSIONS, 'zh-cn': ['latest', 'stable', 'v0.8.0']}
 
 
 def addons(origin, language, current):
@@ -25,15 +25,16 @@ def addons(origin, language, current):
     return {
         'api_version': '1',
         'projects': {
-            'current': {'slug': slugs[language],
+            'current': {'slug': slugs[language], 'default_version': 'latest',
                         'language': {'code': language, 'name': names[language]},
-                        'urls': {'documentation': f'{origin}/{language}/latest/'}},
-            'translations': [{'slug': slugs[other_language],
+                        'urls': {'documentation': f'{origin}/{language}/{current}/'}},
+            # Addons repeats the current slug even when the translation is not built.
+            'translations': [{'slug': slugs[other_language], 'default_version': 'latest',
                               'language': {'code': other_language, 'name': names[other_language]},
-                              'urls': {'documentation': f'{origin}/{other_language}/latest/'}}],
+                              'urls': {'documentation': f'{origin}/{other_language}/{current}/'}}],
         },
         'versions': {
-            'current': {'slug': current, 'downloads': {
+            'current': {'slug': current, 'hidden': current == 'dev', 'downloads': {
                 kind: f'{origin}/_/downloads/{language}/{current}/{kind}/' for kind in formats}},
             'active': [{'slug': slug, 'active': True, 'built': True, 'hidden': False,
                         'urls': {'documentation': f'{origin}/{language}/{slug}/'}}
@@ -104,11 +105,11 @@ def main():
                     body, content_type = data.getvalue(), 'application/zip'
                 return self.send(200, body, content_type, 'menu-fixture.' + ('zip' if kind == 'htmlzip' else kind))
             match = re.fullmatch(r'/(en|zh-cn)/([^/]+)/(.*)', path)
-            if not match or match[2] not in PROJECT_VERSIONS[match[1]]:
+            if not match or (match[2] != 'dev' and match[2] not in PROJECT_VERSIONS[match[1]]):
                 return self.send(404, b'Unknown fixture route', 'text/plain')
             language, version, filename = match.groups()
             root = archives.get(version, html_root) if language == 'en' else (args.zh_html_root or html_root).resolve()
-            if filename and version not in ('latest', 'stable', 'v0.8.0', 'v0.7.1') and version not in archives and not filename.startswith('_static/'):
+            if filename and version not in ('dev', 'latest', 'stable', 'v0.8.0', 'v0.7.1') and version not in archives and not filename.startswith('_static/'):
                 return self.send(404, b'No such page in this old-version fixture', 'text/plain')
             if filename.endswith('/'):
                 filename += 'index.html'

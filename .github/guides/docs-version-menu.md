@@ -9,10 +9,12 @@ with a Russian edition also offer **Русский** in that list.
 
 Both builds bundle the same reviewed paths as the Chinese sitemap in
 `_static/js/version-menu.js`. The menu recognizes directory indexes and the
-`-ru.html` tutorials. It uses an exact path match within the selected release.
-It never probes the server for missing pages. The menu uses a matching path
-only when the target is the English or Chinese `latest` edition. For other
-destinations it uses the homepage provided by Read the Docs.
+`-ru.html` tutorials. Read the Docs can return the current version in a
+translation URL even if that language has no such build. Switching between
+English and Chinese from `stable` or an archive therefore opens the matching
+`latest` page, or its language homepage if the path is missing. The menu
+never probes the server. On `dev`, it opens the other language's `dev` homepage
+because the two development builds can finish at different times.
 
 The version selector always opens the chosen release's homepage. The download
 icon links directly to a single available file or opens a list of formats.
@@ -119,6 +121,11 @@ the standalone archive installer, and `?data=missing` exercises unavailable
 Addons data. `/__fixture/mobile?data=event` wraps the real documentation in an
 iframe with a 375px viewport. Use `/__fixture/mobile?page=zh-cn` to start in
 Chinese. The fixture loads each language's own script with controlled RTD data.
+Switch between `latest`, `stable` and `v0.8.0` in the Chinese version menu.
+Each link should open the selected Chinese homepage and mark that version as current.
+Try `/en/stable/user_guide/introduction/comparison.html` and the same path
+under `/en/v0.8.0/`. Both should open the Chinese chapter under `/zh-cn/latest/`.
+The fixture also simulates both hidden `dev` routes using the local HTML.
 
 To test an archive, add `--archive-html-root VERSION=PATH` to the server command.
 Use the directory containing that release's built `index.html`. With `v0.1.2`,

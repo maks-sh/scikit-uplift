@@ -42,7 +42,8 @@ function chineseProject() {
     const [translation] = data.projects.translations;
     data.projects.translations = [data.projects.current];
     data.projects.current = {...translation, slug: 'scikit-uplift-zh-cn'};
-    data.versions.active = [version('latest', {urls: {documentation: `${origin}/zh-cn/latest/`}})];
+    data.versions.active = ['latest', 'stable', 'v0.8.0'].map(slug =>
+        version(slug, {urls: {documentation: `${origin}/zh-cn/${slug}/`}}));
     data.versions.current.downloads.htmlzip = origin + '/_/downloads/zh-cn/latest/htmlzip/';
     return data;
 }
@@ -60,14 +61,25 @@ test('Chinese pages link back to English using the same reviewed inventory', () 
             {code: 'zh-cn', label: '简体中文', href: origin + '/zh-cn/latest/' + page},
             {code: 'en', label: 'English', href: origin + '/en/latest/' + target},
         ]);
-        assert.deepEqual(menu.versions.map(v => v.href), [origin + '/zh-cn/latest/']);
         assert.equal(menu.downloads[0].href, origin + '/_/downloads/zh-cn/latest/htmlzip/');
     }
     data.projects.translations[0].urls.documentation = origin + '/en/stable/';
     const links = () => menuData(data, origin, '/zh-cn/latest/tutorials/demo.html', pages).languages;
-    assert.equal(links()[1].href, origin + '/en/stable/');
+    assert.equal(links()[1].href, origin + '/en/latest/tutorials/demo.html');
     data.projects.translations[0].urls.documentation = 'https://example.org/en/latest/';
     assert.equal(links().length, 1);
+});
+
+test('Chinese version links stay in Chinese and mark the current release', () => {
+    const data = chineseProject();
+    for (const current of data.versions.active) {
+        data.versions.current = current;
+        const menu = menuData(data, origin, `/zh-cn/${current.slug}/guide.html`, new Set(['guide.html']));
+        assert.equal(menu.currentSlug, current.slug);
+        assert.deepEqual(menu.versions.map(v => v.href),
+            ['latest', 'stable', 'v0.8.0'].map(slug => `${origin}/zh-cn/${slug}/`));
+        assert.equal(menu.languages[1].href, origin + '/en/latest/guide.html');
+    }
 });
 
 test('unbuilt, inactive, hidden, duplicate and malformed versions do not become links', () => {
@@ -359,12 +371,50 @@ test('language links follow reviewed pages, including directory and Russian tuto
     }
 });
 
-test('the translation list cannot override a different language, release or origin', () => {
+test('language links use the reviewed latest pages when RTD repeats the source version', () => {
+    const pages = new Set(['guide.html', 'tutorials/demo.html']);
+    for (const slug of ['stable', 'v0.8.0', 'v0.1.2', 'docs-navigation-preview']) {
+        const data = linkedProject();
+        data.versions.current = version(slug);
+        data.projects.translations[0].urls.documentation = origin + '/zh-cn/' + slug + '/';
+        for (const [page, target] of [
+            ['guide.html', 'guide.html'], ['tutorials/demo-ru.html', 'tutorials/demo.html'],
+            ['api/metrics.html', ''], ['missing/section.html', ''],
+        ]) {
+            const path = '/en/' + slug + '/' + page;
+            const menu = menuData(data, origin, path, pages);
+            assert.equal(menu.languages[0].href, origin + path);
+            assert.equal(menu.languages[1].href, origin + '/zh-cn/latest/' + target);
+        }
+    }
+});
+
+test('dev switches between dev homepages without exposing the hidden branch in release menus', () => {
+    for (const data of [linkedProject(), chineseProject()]) {
+        const language = data.projects.current.language.code;
+        const [other] = data.projects.translations;
+        const home = origin + '/' + other.language.code + '/dev/';
+        other.urls.documentation = home;
+        const pages = new Set(['guide.html']);
+        const links = slug => menuData(data, origin, '/' + language + '/' + slug + '/guide.html', pages);
+        assert.equal(links('latest').languages[1].href, origin + '/' + other.language.code + '/latest/guide.html');
+        data.versions.current = {slug: 'dev', hidden: true};
+        data.versions.active.push(version('dev', {hidden: true, urls: {documentation: origin + '/' + language + '/dev/'}}));
+        const dev = links('dev');
+        assert.equal(dev.languages[1].href, home);
+        assert(!dev.versions.some(entry => entry.slug === 'dev'));
+    }
+});
+
+test('translation routing still checks the language, project and origin', () => {
     const data = linkedProject();
     const pages = new Set(['guide.html']);
     const languages = () => menuData(data, origin, '/en/latest/guide.html', pages).languages;
-    data.projects.translations[0].urls.documentation = origin + '/zh-cn/stable/';
-    assert.equal(languages()[1].href, origin + '/zh-cn/stable/');
+    data.projects.translations[0].urls.documentation = origin + '/fr/latest/';
+    assert.equal(languages().length, 1);
+    data.projects.translations.push({language: {code: 'fr'}, urls: {documentation: origin + '/fr/stable/'}});
+    assert.equal(languages()[1].href, origin + '/fr/stable/');
+    data.projects.translations.pop();
     data.projects.translations[0].urls.documentation = 'https://example.org/zh-cn/latest/';
     assert.equal(languages().length, 1);
     data.projects.current.slug = 'scikit-uplift-zh-cn';
