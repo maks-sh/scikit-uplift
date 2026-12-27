@@ -102,26 +102,78 @@ msgid "Use the experiment's assignment probabilities when available. Otherwise, 
 msgstr "如果知道实验的分配概率，就直接使用。否则，在每个训练折内估计分配概率。依赖访问结果的预处理步骤（例如特征筛选）也应在该训练折内拟合。"
 
 #: user_guide/models/dr_learner.rst:108
+msgid "Why hold out the whole fold?"
+msgstr "为什么要留出整折数据？"
+
+#: user_guide/models/dr_learner.rst:110
+msgid "Consider one email (T) and a control (C) with ``cv=3``. After splitting, call the control rows in fold 1 **C1** and the email rows **T1**. The same naming rule applies to folds 2 and 3."
+msgstr "假设只有一个邮件干预组（T）和一个对照组（C），并设 ``cv=3``。划分好三折后，把第 1 折中的对照组数据记作 **C1**，邮件干预组数据记作 **T1**。第 2 折和第 3 折的记法相同。"
+
+#: user_guide/models/dr_learner.rst:117
+msgid "Held-out rows"
+msgstr "留出用于预测的行"
+
+#: user_guide/models/dr_learner.rst:118
+msgid "Rows available for training"
+msgstr "可用于训练的行"
+
+#: user_guide/models/dr_learner.rst:119
+msgid "C1, T1"
+msgstr "C1, T1"
+
+#: user_guide/models/dr_learner.rst:120
+msgid "C2, C3, T2, T3"
+msgstr "C2, C3, T2, T3"
+
+#: user_guide/models/dr_learner.rst:121
+msgid "C2, T2"
+msgstr "C2, T2"
+
+#: user_guide/models/dr_learner.rst:122
+msgid "C1, C3, T1, T3"
+msgstr "C1, C3, T1, T3"
+
+#: user_guide/models/dr_learner.rst:123
+msgid "C3, T3"
+msgstr "C3, T3"
+
+#: user_guide/models/dr_learner.rst:124
+msgid "C1, C2, T1, T2"
+msgstr "C1, C2, T1, T2"
+
+#: user_guide/models/dr_learner.rst:126
+msgid "To predict for T3, fit the control model on C1 and C2, the email model on T1 and T2, and the assignment model, if needed, on all four blocks."
+msgstr "要为 T3 中的顾客做预测，用 C1 和 C2 训练对照组模型，用 T1 和 T2 训练邮件干预组模型。如果还需要估计分配概率，就用这四块数据一起训练分配概率模型。"
+
+#: user_guide/models/dr_learner.rst:129
+msgid "Why leave out C3 too? Adding C3 only for predictions on T3 would make the choice of control model depend on who received the email. Holding out the whole fold leaves fewer training rows per prediction, but everyone in that fold gets predictions from the same fitted models."
+msgstr "为什么还要留出 C3？如果只在为 T3 做预测时把 C3 加入训练集，那么用哪个对照组模型就取决于顾客是否收到了邮件。留出整折数据会减少每次预测可用的训练样本，但同一折中所有顾客的预测都来自同一组训练好的模型。"
+
+#: user_guide/models/dr_learner.rst:134
+msgid "C3 helps train the models for folds 1 and 2. Each C3 customer also gets predictions from the third pass. We combine them with the observed outcome to form a training target (a **pseudo-outcome**) for the final effect regressor."
+msgstr "为第 1 折和第 2 折做预测时，C3 都参与模型训练。在第 3 轮中，C3 的每位顾客也都得到了自己的预测值。将这些预测值与实际观测到的结果相结合，就能得到用于训练最终效应回归模型的目标值（即 **伪结果**）。"
+
+#: user_guide/models/dr_learner.rst:140
 msgid "Why doubly robust?"
 msgstr "为什么称为双重稳健？"
 
-#: user_guide/models/dr_learner.rst:110
+#: user_guide/models/dr_learner.rst:142
 msgid "Suppose assignment is random given the recorded features and every action is possible. For customers with the same features, the expected target equals the average effect if either the visit probabilities or the assignment probabilities are correct. The regressors still have to learn those averages."
 msgstr "假设在给定已记录特征后，分组是随机的，而且每种分组都有可能。此时，只要访问概率或分配概率中有一项估计正确，对于具有相同特征的顾客，目标值的期望就等于平均干预效应。回归模型仍然需要学出这些平均值。"
 
-#: user_guide/models/dr_learner.rst:116
+#: user_guide/models/dr_learner.rst:148
 msgid "Very small assignment probabilities can still make the correction large and the estimates noisy. To compare policies on an independent test set, doubly robust :doc:`policy evaluation <../metrics/policy>` also needs separate visit probabilities for each option. See the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`."
 msgstr "如果分配概率很小，修正值仍然可能很大，导致估计结果波动较大。在独立测试集上使用双重稳健估计法 :doc:`评估策略 <../metrics/policy>` 时，还需另行预测每种行动下的访问概率。详见 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>`。"
 
-#: user_guide/models/dr_learner.rst:123
+#: user_guide/models/dr_learner.rst:155
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/dr_learner.rst:125
+#: user_guide/models/dr_learner.rst:157
 msgid "1️⃣ Acharki, Naoufal & Lugo, Ramiro & Bertoncello, Antoine & Garnier, Josselin. (2023). `Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects <https://proceedings.mlr.press/v202/acharki23a.html>`_. Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132."
 msgstr "1️⃣ Acharki, Naoufal & Lugo, Ramiro & Bertoncello, Antoine & Garnier, Josselin. (2023). `Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects <https://proceedings.mlr.press/v202/acharki23a.html>`_. Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132."
 
-#: user_guide/models/dr_learner.rst:127
+#: user_guide/models/dr_learner.rst:159
 msgid "We use the DR targets from Section 4.2 with cross-fitting. The paper fits the first stage on the full sample."
 msgstr "我们用交叉拟合计算第 4.2 节中的双重稳健目标值。论文则用全部样本拟合第一阶段的模型。"
 

@@ -104,6 +104,38 @@ Use the experiment's assignment probabilities when available. Otherwise,
 estimate them within each training fold. Fit any preprocessing that
 uses outcomes, such as feature selection, within that fold too.
 
+Why hold out the whole fold?
+=============================
+
+Consider one email (T) and a control (C) with ``cv=3``. After splitting,
+call the control rows in fold 1 **C1** and the email rows **T1**.
+The same naming rule applies to folds 2 and 3.
+
+.. list-table::
+    :header-rows: 1
+
+    * - Held-out rows
+      - Rows available for training
+    * - C1, T1
+      - C2, C3, T2, T3
+    * - C2, T2
+      - C1, C3, T1, T3
+    * - C3, T3
+      - C1, C2, T1, T2
+
+To predict for T3, fit the control model on C1 and C2, the email model
+on T1 and T2, and the assignment model, if needed, on all four blocks.
+
+Why leave out C3 too? Adding C3 only for predictions on T3 would make
+the choice of control model depend on who received the email. Holding
+out the whole fold leaves fewer training rows per prediction, but
+everyone in that fold gets predictions from the same fitted models.
+
+C3 helps train the models for folds 1 and 2. Each C3 customer also gets
+predictions from the third pass. We combine them with the observed
+outcome to form a training target (a **pseudo-outcome**) for the
+final effect regressor.
+
 Why doubly robust?
 ==================
 
