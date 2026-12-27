@@ -364,12 +364,7 @@ requires scikit-uplift 0.9.0 or later.
 The regression on assignment alone learns two means from 8,522 customers.
 They supply baseline predictions for :doc:`doubly robust estimation <policy>`.
 They do not determine the order. Compare both rankings on the same
-**34,091 other customers**. To try the :ref:`Hillstrom uplift model
-<hillstrom-spend-models>`, refit it outside this test set. Replace one
-priority with its predictions for the men's email versus no email on
-these same customers in the same order. Good ranking alone does not
-tell you whether the predicted dollar amounts are accurate. Check
-:ref:`calibration <uplift-calibration-plot>` separately.
+**34,091 other customers**.
 
 Read the curve at the mailing limit
 -----------------------------------
@@ -445,6 +440,20 @@ Only 314 customers in the holdout bought anything. Neither the original
 budget nor the full ranking gives convincing evidence for switching rules.
 The second budget is exploratory. If you choose a cutoff after
 seeing the curve, evaluate it on a fresh randomized holdout.
+
+To try the :ref:`Hillstrom uplift model <hillstrom-spend-models>`, select
+its five features from ``X.loc[keep]``. Apply ``.iloc[train]`` to these
+features, ``spend.loc[keep]`` and ``group.loc[keep]``. Refit with assignment
+probability 0.5 for each of the two groups. Apply ``.iloc[test]`` to the
+filtered features to predict in test order. The single column of
+``effects`` compares the men's email with no email.
+
+The indices in ``test`` refer to all 42,613 rows. To use the 34,091
+predictions, create ``scores = np.full(len(y), np.nan)`` and set
+``scores[test] = effects[:, 0]``. Use ``scores`` in place of ``past`` and
+update the plot label. Good ranking alone does not tell you whether
+the predicted dollar amounts are accurate. Check
+:ref:`calibration <uplift-calibration-plot>` separately.
 
 .. _uplift-auc:
 
