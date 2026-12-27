@@ -17,11 +17,12 @@ want to compare models across several possible campaign sizes.
 
 We cannot observe the same customer's outcome both with and without a message.
 Instead, evaluate predictions on a held-out experiment with treatment and
-control groups. The comparisons below assume random treatment assignment with
-the same assignment probability across the evaluation population. See
+control groups. The comparisons below assume random assignment.
+For :ref:`cumulative gain <cumulative-gain>`, the known assignment probabilities
+can vary by customer. Other metrics in the table assume a common probability. See
 :doc:`how to collect treatment and control data </user_guide/introduction/data_collection>`.
 
-Each metric uses three inputs.
+All metrics use the following inputs.
 
 * Observed outcomes, such as a purchase indicator or net revenue.
 * Predicted uplift scores. Higher scores indicate a larger expected benefit.
@@ -47,6 +48,9 @@ The uplift and Qini curves on this page require binary outcomes.
    * - :ref:`Uplift by percentile <uplift-by-percentile>`
      - Treatment effects in separate score bands
      - Difference in mean outcomes
+   * - :ref:`Cumulative gain <cumulative-gain>`
+     - Extra outcome relative to treating nobody, at each coverage level
+     - Outcome units per eligible customer
    * - :ref:`Area Under Uplift Curve <uplift-auc>`
      - Ranking quality across audience sizes, using an uplift curve
      - Normalized area
@@ -210,6 +214,61 @@ uses these assignment probabilities to estimate uplift by
 .. literalinclude:: ../../_examples/uplift_calibration.py
     :language: python
 
+.. _cumulative-gain:
+
+Cumulative gain
+===============
+
+How much extra revenue would the store earn per eligible customer by
+messaging the top half instead of nobody? Keep the eight customers and
+seven-day outcomes from the :ref:`revenue example <continuous-outcome-metrics>`.
+Suppose each customer had a 50% chance of receiving a message.
+
+In the top half, recipients spent £22 in total and controls spent £16.
+Each observed outcome represents two customers because the probability
+of either assignment was one half. The estimated extra revenue is
+:math:`2(22-16) = 12` pounds. Divide by **all eight** eligible customers.
+The gain is £1.50 per customer. Uplift@k gave £3 per selected customer.
+
+.. code-block:: python
+
+    from sklift.metrics import gain_auc_score, gain_curve
+
+    design = {0: 0.5, 1: 0.5}
+    fraction, gain = gain_curve(revenue, scores, message, propensity=design)
+    print(gain[fraction == 0.5])  # [1.5]
+    print(gain_auc_score(revenue, scores, message, propensity=design))  # 1.46875
+
+At coverage :math:`q`, :func:`.gain_curve` adds up the estimated effects
+of the highest-ranked customers and divides by the sample size.
+Each score threshold includes everyone tied at that score. A straight line
+between two points gives the expected gain from selecting uniformly within
+the tied group. The curve reaches everyone, even customers with negative scores.
+
+Messaging everyone gives an estimated gain of −£0.50 per customer.
+Choosing half at random would give half that amount, −£0.25.
+At half coverage the ranking improves on random selection by £1.75.
+To compare messaging half with messaging nobody, use **£1.50**.
+
+To compare rankings across all coverage levels, :func:`.gain_auc_score`
+integrates the gap between gain :math:`G(q)` and the random line
+:math:`q G(1)` by trapezoids. In this example the signed area is about
+£1.47 per eligible customer. It can exceed one or be negative. It needs
+no perfect ranking and remains defined at zero average effect.
+
+Use the assignment probabilities from the experiment. When these vary,
+pass one row of probabilities per customer. Both actions need positive
+probability for every customer. Inverse propensity scoring weights each
+observed outcome by the reciprocal of its assignment probability. This
+works even if a small top group has no controls, but the estimate can be
+noisy. For doubly robust estimation, also supply held-out predictions
+of the outcome under each action. See :doc:`policy` for both estimators.
+
+Try the :doc:`email profit example </tutorials/compare-targeting-policies>`.
+For cross-validation, pass the design to :func:`.make_uplift_scorer` with
+``metric_name="gain_auc_score"``. Keep row-specific probabilities and any
+independently fitted outcome predictions indexed like the treatment Series.
+
 .. _uplift-auc:
 
 Area Under Uplift Curve
@@ -352,7 +411,7 @@ a particular contact budget.
     The function raises ``ValueError`` if any band is missing an arm.
     Use :func:`.uplift_by_percentile` to inspect the individual bands.
 
-For cross-validation, :func:`.make_uplift_scorer` accepts both
+For cross-validation, :func:`.make_uplift_scorer` also accepts
 ``"weighted_average_uplift"`` and ``"uplift_at_k"`` for numeric outcomes.
 Keep the same unique customer IDs on the outcome and treatment Series.
 
@@ -375,6 +434,11 @@ You can now :doc:`compare models at a fixed budget and across the full ranking
 
 References
 ==========
+
+Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager.
+`Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects
+<https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_, Example 3.
+Journal of the American Statistical Association, 2025.
 
 `Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`_.
 Irina Elisova and Maksim Shevchenko, 2021.

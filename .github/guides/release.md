@@ -20,6 +20,7 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    tables and notebook downloads as applicable. For changed tutorials, confirm the
    [reader's setup cell](../../notebooks/AGENTS.md#setup-and-package-verification) upgrades the
    unconstrained `scikit-uplift` requirement with `%pip install --upgrade scikit-uplift`.
+   In each language, replace temporary wheel instructions with the required package version.
    Record what was reviewed and resolve findings before merge.
 
 ### Configure the model guide redirects

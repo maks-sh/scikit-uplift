@@ -9,7 +9,8 @@ from sklearn.utils.validation import check_consistent_length
 from sklearn.metrics import make_scorer
 
 from ..utils import check_is_binary
-from ..utils._validation import _check_indices, _numeric
+from ..utils._validation import _check_indices, _exact_index, _numeric
+from .policy import _policy_scores
 from .scoring import _check_row_ids
 
 
@@ -32,12 +33,15 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
     """Make uplift scorer which can be used with the same API as ``sklearn.metrics.make_scorer``.
 
     Args:
-        metric_name (str): Use ``'uplift_at_k'`` or ``'weighted_average_uplift'``
-            for numeric or binary outcomes. The scores ``'uplift_auc_score'``
-            and ``'qini_auc_score'`` require binary outcomes.
+        metric_name (str): Use ``'uplift_at_k'``, ``'weighted_average_uplift'``
+            or ``'gain_auc_score'`` for numeric or binary outcomes.
+            The scores ``'uplift_auc_score'`` and ``'qini_auc_score'`` require binary outcomes.
         treatment (pandas.Series): Assignments for all rows. Use unique,
             nonmissing sample IDs shared with the outcome Series.
         kwargs: Metric options such as ``strategy``, ``k`` or ``bins``.
+            For ``'gain_auc_score'``, supply ``propensity``. Pass row-specific
+            probabilities and any independently trained outcome predictions
+            as DataFrames in the same row order as treatment.
 
     Returns:
         scorer (callable): An uplift scorer with passed treatment variable (and kwargs, optionally) that returns a scalar score.
@@ -71,6 +75,7 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
     scikit-learn versions before 1.4, use ``fit_params`` instead of ``params``.
     """
     metrics_dict = {
+        'gain_auc_score': gain_auc_score,
         'uplift_auc_score': uplift_auc_score,
         'qini_auc_score': qini_auc_score,
         'uplift_at_k': uplift_at_k,
@@ -84,6 +89,13 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
         )
 
     _check_row_ids(treatment, 'treatment')
+    if metric_name == 'gain_auc_score':
+        if 'propensity' not in kwargs:
+            raise ValueError("gain_auc_score requires propensity.")
+        predictions = kwargs.get('outcome_predictions')
+        if predictions is not None and not isinstance(predictions, pd.DataFrame):
+            raise TypeError("Use an indexed DataFrame for outcome_predictions in cross-validation.")
+        _check_indices(treatment, kwargs['propensity'], predictions)
 
     def scorer(y_true, uplift, treatment_value, **kwargs):
         _check_row_ids(y_true, 'y_true')
@@ -93,6 +105,10 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
             raise ValueError("The treatment index must contain all validation IDs.")
         t = treatment_value.iloc[rows]
         _check_indices(y_true, t, uplift)
+        if metric_name == 'gain_auc_score':
+            for name in ('propensity', 'outcome_predictions'):
+                if isinstance(kwargs.get(name), pd.DataFrame):
+                    kwargs[name] = kwargs[name].iloc[rows]
         return metrics_dict[metric_name](y_true, uplift, t, **kwargs)
 
     return make_scorer(scorer, treatment_value=treatment, **kwargs)
@@ -481,6 +497,139 @@ def _check_metric_vector(values, name, *, allow_infinite=False):
             raise ValueError(f"{name} cannot contain missing scores.")
         values = np.where(np.isin(values, [-np.inf, np.inf]), 0, values)
     _numeric(values, name, 1)
+
+
+def _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outcome_labels):
+    _check_indices(y_true, uplift, treatment, propensity, outcome_predictions)
+    if np.ma.is_masked(uplift):
+        raise ValueError("uplift cannot contain masked scores.")
+    # Keep large integer ranks distinct even in a list with floating-point scores.
+    if isinstance(uplift, (list, tuple)):
+        uplift = np.asarray(uplift, dtype=object)
+    scores = _binary_uplift_scores(uplift)
+    check_consistent_length(y_true, scores, treatment)
+    n = len(scores)
+    rows = np.arange(n)
+    try:
+        with np.errstate(over='raise', invalid='raise', divide='raise'):
+            _check_metric_vector(scores, 'uplift')
+            logged, columns, contribution = _policy_scores(
+                y_true, treatment, propensity, outcome_predictions, outcome_labels)
+            if set(columns) != {0, 1} or np.all(logged == logged[0]):
+                raise ValueError("treatment and propensity must each contain exactly 0 and 1.")
+            effect = (contribution(rows, np.full(n, columns[1]))
+                      - contribution(rows, np.full(n, columns[0])))
+    except (FloatingPointError, OverflowError) as exc:
+        raise ValueError("Inputs or gain exceed the floating-point range. "
+                         "Check propensity and rescale the data.") from exc
+
+    if scores.dtype.kind == 'O':
+        # Avoid implicit rounding when comparing Python and NumPy scalars.
+        scores = _exact_index(scores).to_numpy()
+    order = np.argsort(scores, kind='mergesort')[::-1]
+    ranked = scores[order]
+    ends = np.r_[ranked[1:] != ranked[:-1], True]
+    # Float denominators are powers of two. A common denominator lets us
+    # accumulate exact sums of the computed contributions, even when a tie
+    # contains large cancelling values. Round only the reported coordinates.
+    scale = max(value.as_integer_ratio()[1] for value in effect)
+    gain = [0.]
+    total = previous = start = twice_area = 0
+    for k, (value, end) in enumerate(zip(effect[order], ends), 1):
+        numerator, denominator = value.as_integer_ratio()
+        total += numerator * (scale // denominator)
+        if end:
+            gain.append(total / (n * scale))
+            twice_area += (k - start) * (previous + total)
+            start, previous = k, total
+
+    # Remove the triangle under the random ranking before converting both
+    # axes from counts to fractions and gain per eligible customer.
+    area = (twice_area - n * total) / (2 * n * n * scale)
+    fraction = np.r_[0, np.flatnonzero(ends) + 1] / n
+    return fraction, np.asarray(gain), area
+
+
+def gain_curve(y_true, uplift, treatment, *, propensity, outcome_predictions=None, outcome_labels=None):
+    """Estimate cumulative gain per eligible customer as treatment coverage increases.
+
+    Rank a held-out sample by decreasing predicted uplift. At each distinct
+    score, treat everyone at or above the threshold and compare with treating
+    nobody. The curve includes negative scores and ends at the estimated
+    average treatment effect. Individual contributions use float64, as in
+    :func:`.evaluate_policy`. A straight line between points represents
+    uniform random selection within a tied group.
+
+    Args:
+        y_true (1D array-like): Finite observed outcomes, including signed
+            amounts, counts or binary outcomes.
+        uplift (array-like): Finite scores of shape (n_samples,) or
+            (n_samples, 1). Larger scores have higher priority.
+        treatment (1D array-like): Observed assignments, 0 for control and
+            1 for treatment. Both groups must occur in the sample.
+        propensity (dict or pandas.DataFrame): Positive assignment probabilities
+            for both actions, summing to one. Use a dict keyed by 0 and 1
+            for a common design, or one row per customer with columns 0 and 1.
+        outcome_predictions (2D array-like, optional): Out-of-sample expected
+            outcomes under each action, shape (n_samples, 2). Supply these
+            for doubly robust estimation. The default uses inverse propensity
+            scoring. See :func:`.evaluate_policy` for the assumptions.
+        outcome_labels (1D array-like, optional): Action labels in prediction
+            column order. Required unless predictions have DataFrame columns.
+
+    Returns:
+        tuple of ndarray: Fraction treated and estimated gain, starting at
+        (0, 0), with one more point per distinct score. Divide cumulative
+        effects by the full sample size, including customers outside the
+        selected group. Gain has the units of the observed outcome.
+
+    Raises:
+        ValueError: If inputs are invalid, pandas row indices differ, or
+            either action lacks support on any row.
+
+    Example::
+
+        from sklift.metrics import gain_curve
+
+        fraction, gain = gain_curve([4, 2, 1, 3], [1, 1, 0, 0], [1, 0, 1, 0],
+                                    propensity={0: .5, 1: .5})
+        # fraction = [0, .5, 1], gain = [0, 1, 0]
+    """
+    fraction, gain, _ = _gain_curve(y_true, uplift, treatment, propensity,
+                                    outcome_predictions, outcome_labels)
+    return fraction, gain
+
+
+def gain_auc_score(y_true, uplift, treatment, *, propensity, outcome_predictions=None,
+                   outcome_labels=None):
+    """Measure the advantage of a ranking over random selection across coverage levels.
+
+    For the gain G(q) at fraction q from :func:`.gain_curve`, integrate
+    G(q) - q G(1) from zero to one by the trapezoidal rule. Higher is better.
+    The score uses outcome units per eligible customer. It can be negative
+    and remains defined when the average treatment effect is zero.
+
+    Args:
+        y_true (1D array-like): Finite numeric or binary outcomes.
+        uplift (array-like): Held-out ranking scores, shape (n_samples,) or
+            (n_samples, 1). Equal scores share one threshold.
+        treatment (1D array-like): Observed assignments with both 0 and 1.
+        propensity (dict or pandas.DataFrame): Assignment probabilities
+            for actions 0 and 1 as in :func:`.gain_curve`.
+        outcome_predictions (2D array-like, optional): Out-of-sample means
+            for each action, shape (n_samples, 2), for doubly robust scoring.
+            The default uses inverse propensity scoring.
+        outcome_labels (1D array-like, optional): Prediction column order.
+            Defaults to the DataFrame columns.
+
+    Returns:
+        float: Signed area above the random ranking, without normalization
+        by a reference model. A constant ranking scores zero.
+
+    Raises:
+        ValueError: If any input fails the checks in :func:`.gain_curve`.
+    """
+    return _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outcome_labels)[2]
 
 
 def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):

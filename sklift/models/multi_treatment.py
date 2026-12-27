@@ -32,12 +32,22 @@ def _copy_features(X):
 def _check_training_data(X, y, treatment, control, *, regression=False):
     _check_features(X)
     _check_indices(X, y, treatment)
-    y = _numeric(y, 'y', 1) if regression else _check_labels(y, 'y')
+    integer_vector = type(y) is np.ndarray and y.ndim == 1 and y.size > 0 and y.dtype.kind in 'biu'
+    if regression:
+        y = _numeric(y, 'y', 1)
+    elif not integer_vector:
+        y = _check_labels(y, 'y')
     assignments = _check_labels(treatment, 'treatment')
     check_consistent_length(X, y, assignments)
     if not regression:
-        if not np.isin(y, [0, 1]).all() or np.unique(y).size != 2:
+        # Only integer and boolean vectors can be checked by extrema alone.
+        if integer_vector:
+            binary = y.min() == 0 and y.max() == 1
+        else:
+            binary = np.isin(y, [0, 1]).all() and np.unique(y).size == 2
+        if not binary:
             raise ValueError("y must contain both 0 and 1 and no other values.")
+        # A classifier may write to its training labels. Keep the caller's array private.
         y = y.astype(int)
     # Some pandas versions merge strings that differ after a null byte.
     groups = np.asarray(list(dict.fromkeys(assignments)), dtype=object)

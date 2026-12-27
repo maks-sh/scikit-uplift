@@ -70,16 +70,19 @@ def test_pairwise_targets_and_sample_weights(sample):
 
 
 @pytest.mark.parametrize("known", [True, False])
-def test_matches_direct_minimization_of_each_binary_r_loss(known):
+@pytest.mark.parametrize("regression", [True, False])
+def test_matches_direct_minimization_of_each_pairwise_r_loss(known, regression):
     rng = np.random.default_rng(27)
     X = rng.normal(size=(240, 3))
     test = rng.normal(size=(12, 3))
     groups = rng.permutation(np.repeat(["B", "C", "A"], [40, 120, 80]))
-    y = (X[:, 0] + (groups == "A") * X[:, 1] > X[:, 2]).astype(int)
+    signal = X[:, 0] + (groups == "A") * X[:, 1]
+    y = signal - X[:, 2] if regression else (signal > X[:, 2]).astype(int)
     p = pd.DataFrame({"B": rng.uniform(.1, .3, len(y)), "A": .3})
     p["C"] = 1 - p["A"] - p["B"]
     model = RLearner(
-        LogisticRegression(), LinearRegression(), control="C", cv=3, random_state=42,
+        LinearRegression() if regression else LogisticRegression(),
+        LinearRegression(), control="C", cv=3, random_state=42,
         propensity_estimator=None if known else LogisticRegression(),
     )
     model.fit(X, y, groups, propensity=p if known else None)
@@ -87,21 +90,24 @@ def test_matches_direct_minimization_of_each_binary_r_loss(known):
 
     for j, label in enumerate(["A", "B"]):
         pair = np.isin(groups, ["C", label])
-        features, visits = X[pair], y[pair]
+        features, outcomes = X[pair], y[pair]
         w = (groups[pair] == label).astype(int)
         cv = StratifiedKFold(3, shuffle=True, random_state=42)
-        folds = list(cv.split(features, 2 * w + visits))
+        folds = list(cv.split(features, w if regression else 2 * w + outcomes))
 
         def predict_held_out(target):
             return cross_val_predict(LogisticRegression(), features, target, cv=folds,
                                      method="predict_proba")[:, 1]
 
-        m = predict_held_out(visits)
+        if regression:
+            m = cross_val_predict(LinearRegression(), features, outcomes, cv=folds)
+        else:
+            m = predict_held_out(outcomes)
         e = (p[label] / (p[label] + p["C"])).to_numpy()[pair] if known else predict_held_out(w)
         # Solve (Y - m) = (W - e) * (intercept + X @ coefficients) directly,
         # without forming weighted targets or calling the learner's regressor.
         design = (w - e)[:, None] * np.column_stack([np.ones(len(w)), features])
-        beta = np.linalg.lstsq(design, visits - m, rcond=None)[0]
+        beta = np.linalg.lstsq(design, outcomes - m, rcond=None)[0]
         np.testing.assert_allclose(effects[:, j], beta[0] + test @ beta[1:], atol=1e-12)
 
 
@@ -227,7 +233,7 @@ def test_invalid_groups_and_estimators(sample):
     with pytest.raises(TypeError, match="sample_weight"):
         learner().set_params(effect_estimator=KNeighborsRegressor()).fit(*sample, propensity=p)
     with pytest.raises(TypeError, match="predict_proba"):
-        learner().set_params(outcome_estimator=LinearRegression()).fit(*sample, propensity=p)
+        learner().set_params(outcome_estimator=StandardScaler()).fit(*sample, propensity=p)
     with pytest.raises(TypeError, match="predict_proba"):
         learner(propensity_estimator=LinearRegression()).fit(*sample)
     y[groups == "A"] = 0
