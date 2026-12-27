@@ -14,7 +14,6 @@ myst:
 * ❗️ you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
 ## Version 0.9.0 (unreleased)
-
 {#v0-9-0-sklift-datasets}
 ### [sklift.datasets](api/datasets/index.rst)
 
