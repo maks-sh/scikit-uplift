@@ -4,6 +4,31 @@ For a local candidate, start at the repository root with a clean `dist/` directo
 Run `python -m build` and `python -m twine check --strict dist/*`. Inspect both archives for
 shipped tests and data files, and check that repository instructions are excluded.
 
+For a local build, check the source archive before switching directories.
+Keep `.coveragerc` because `pytest.ini` uses it when running tests from the source archive.
+
+```sh
+set -e
+python - <<'PY'
+import tarfile
+from pathlib import Path
+
+sdist, = Path("dist").glob("*.tar.gz")
+with tarfile.open(sdist) as archive:
+    files = {item.name.partition("/")[2] for item in archive if item.isfile()}
+
+required = {
+    "LICENSE", "CITATION.cff", "CITATION.bib", "requirements.txt", "test_requirements.txt",
+    "pytest.ini", ".coveragerc", "sklift/datasets/release_checksums.json",
+}
+excluded = {".git_archival.txt", ".gitattributes", ".gitignore", ".coderabbit.yaml", ".readthedocs.yml"}
+if missing := required - files:
+    raise SystemExit(f"Missing files in {sdist}: {sorted(missing)}")
+if extra := excluded & files:
+    raise SystemExit(f"Unexpected files in {sdist}: {sorted(extra)}")
+PY
+```
+
 Run the following blocks in order in a fresh shell. For a local candidate, first set `wheel`
 to the absolute path of the built wheel. For a published release, set `version` to the exact
 PyPI version under review (without the tag's leading `v`).
