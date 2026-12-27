@@ -114,12 +114,16 @@ def test_reusing_axes_keeps_one_diagonal():
     assert sorted(labels) == ["Perfect calibration", "Treatment _email vs C", "Treatment sms vs C"]
 
 
-def test_coupon_prices_are_literal_in_saved_legend(tmp_path):
-    ax = plot_policy_calibration(
+def test_saved_legend_preserves_coupon_prices_and_existing_math(tmp_path):
+    _, ax = plt.subplots()
+    ax.plot([0, 1], [0, 1], label=r"Treatment $\Delta$")
+    plot_policy_calibration(
         [3, 1], [[2], [2]], ["Coupon $5", "Coupon $0"], control="Coupon $0",
-        treatment_labels=["Coupon $5"], propensity={"Coupon $5": .5, "Coupon $0": .5},
+        treatment_labels=["Coupon $5"], propensity={"Coupon $5": .5, "Coupon $0": .5}, ax=ax,
     )
     with plt.rc_context({"svg.fonttype": "none"}):
         ax.figure.savefig(tmp_path / "coupons.svg")
     svg = ElementTree.parse(tmp_path / "coupons.svg")
-    assert "Treatment Coupon $5 vs Coupon $0" in svg.getroot().itertext()
+    text = "".join(svg.getroot().itertext())
+    assert "Treatment Coupon $5 vs Coupon $0" in text
+    assert "Δ" in text

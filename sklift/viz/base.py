@@ -559,12 +559,14 @@ def plot_policy_calibration(y_true, uplift, treatment, *, control, propensity,
         _, ax = plt.subplots()
 
     markers = 'os^DvPX<>'
-    for _, group in bands.groupby('treatment', sort=False):
+    start = sum(getattr(artist, '_sklift_calibration', False) for artist in ax.collections)
+    for i, (_, group) in enumerate(bands.groupby('treatment', sort=False), start=start):
         # Pandas may round large integer labels in a mixed numeric group index.
         action = group['treatment'].iloc[0]
-        marker = markers[len(ax.collections) % len(markers)]
-        ax.scatter(group['predicted_uplift'], group['estimated_uplift'],
-                   marker=marker, label=f'Treatment {action!s} vs {control!s}')
+        points = ax.scatter(group['predicted_uplift'], group['estimated_uplift'],
+                            marker=markers[i % len(markers)],
+                            label=f'Treatment {action!s} vs {control!s}')
+        points._sklift_calibration = True
 
     # Include both coordinates on both axes, even for a single point.
     ax.update_datalim(bands[['estimated_uplift', 'predicted_uplift']].to_numpy())
@@ -574,8 +576,10 @@ def plot_policy_calibration(y_true, uplift, treatment, *, control, propensity,
                          zorder=0, label='Perfect calibration')
         line._sklift_reference = 'Perfect calibration'
     ax.set(xlabel='Mean predicted uplift', ylabel='Estimated uplift (IPS)', aspect='equal')
-    # Treatment names can contain prices such as "$5 vs $0".
-    for text in ax.legend().get_texts():
-        if text.get_text().startswith('Treatment '):
+    # Treat prices like "$5 vs $0" literally without changing other legend entries.
+    handles, labels = ax.get_legend_handles_labels()
+    legend = ax.legend(handles, labels)
+    for artist, text in zip(handles, legend.get_texts()):
+        if getattr(artist, '_sklift_calibration', False):
             text.set_parse_math(False)
     return ax
