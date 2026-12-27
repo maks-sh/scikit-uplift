@@ -2,8 +2,8 @@
 import argparse
 import json
 import re
+from http.client import HTTPException
 from pathlib import Path
-from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 
@@ -19,7 +19,7 @@ def fetch(url):
             if response.status != 200 or response.geturl() != url:
                 raise ValueError(f"Expected a direct HTTP 200 from {url}")
             return response.read()
-    except URLError as error:
+    except (OSError, HTTPException) as error:
         raise ValueError(f"{url}: {error}") from error
 
 

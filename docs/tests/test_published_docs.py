@@ -1,5 +1,6 @@
 """Exercise the live checker without contacting the documentation host."""
 import unittest
+from http.client import IncompleteRead
 from unittest.mock import Mock, patch
 
 import requests
@@ -202,6 +203,18 @@ class PublishedDocsTest(unittest.TestCase):
         inventory.side_effect = [{}, {"unplanned": {"hidden": True}}]
         with self.assertRaisesRegex(checks.CheckError, "/zh-cn/unplanned/"):
             check()
+
+    @patch.object(checks.check_rtd_robots, "urlopen")
+    @patch.object(checks.subprocess, "check_output")
+    def test_crawl_policy_network_errors_are_retryable(self, git, urlopen):
+        git.return_value = checks.check_rtd_robots.ROBOTS.read_bytes()
+        response = urlopen.return_value.__enter__.return_value
+        response.status = 200
+        response.geturl.side_effect = lambda: urlopen.call_args.args[0].full_url
+        for error in (TimeoutError("read timeout"), IncompleteRead(b"partial")):
+            response.read.side_effect = error
+            with self.subTest(error=error), self.assertRaisesRegex(checks.CheckError, "readthedocs.org"):
+                checks.check_robots("v0.9.0")
 
     def test_new_release_checks_stable_and_chinese_pages(self):
         probes = list(checks.site_checks(self.session, "v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))
