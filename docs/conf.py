@@ -373,6 +373,7 @@ def set_tutorial_language(app, pagename, templatename, context, doctree):
         return
 
     context["language"] = "ru" if pagename == russian else "en"
+    context["has_russian_tutorial"] = True
     if context["pageurl"]:
         context["tutorial_alternates"] = {
             language: urljoin(context["pageurl"], app.builder.get_relative_uri(pagename, page))

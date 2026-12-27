@@ -174,9 +174,8 @@ function browserFixture(provider) {
         getElementById: id => root.find(node => node.id === id),
         querySelector: selector => {
             if (selector === '.wy-side-nav-search') return sidebar;
-            if (selector === 'meta[name="readthedocs-addons-api-version"]') {
-                return root.find(node => node.tagName === 'meta' && node.attributes.name === 'readthedocs-addons-api-version');
-            }
+            const meta = selector.match(/^meta\[name="([^"]+)"\]$/);
+            if (meta) return head.find(node => node.tagName === 'meta' && node.attributes.name === meta[1]);
             return null;
         },
         addEventListener: (event, handler) => { (listeners[event] ||= []).push(handler); },
@@ -526,6 +525,24 @@ test('only paired tutorials offer Russian, and each language goes to the matchin
         ]);
     }
     assert.equal(menuData(data, origin, english, pages).languages.length, 2);
+});
+
+test('dev switches between paired English and Russian tutorials without alternate links', () => {
+    const data = linkedProject();
+    data.versions.current = {slug: 'dev', hidden: true};
+    const base = '/en/dev/tutorials/demo';
+    for (const [suffix, current] of [['.html', 'en'], ['-ru.html', 'ru']]) {
+        const {window, sidebar} = browserFixture({data: () => data});
+        window.location.pathname = base + suffix;
+        const marker = window.document.createElement('meta');
+        marker.setAttribute('name', 'sklift-russian-tutorial');
+        window.document.head.append(marker);
+        install(window);
+        const links = sidebar.querySelector('details.languages').all('a');
+        assert.equal(links.find(link => link.attributes['aria-current']).lang, current);
+        assert.deepEqual(links.map(link => link.href),
+            [origin + base + '.html', origin + '/zh-cn/dev/', origin + base + '-ru.html']);
+    }
 });
 
 test('a newer script can refresh the translations embedded in a frozen release', () => {

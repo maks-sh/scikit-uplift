@@ -16,6 +16,9 @@
     {%- if dev_docs or pagename == '404' %}
     <meta name="robots" content="noindex,follow" />
     {%- endif %}
+    {%- if dev_docs and has_russian_tutorial %}
+    <meta name="sklift-russian-tutorial" content="true" />
+    {%- endif %}
     <meta name="readthedocs-addons-api-version" content="1" />
     {%- if has_campaign_diagrams %}
     <link rel="stylesheet" href="{{ pathto('_static/css/campaign-diagrams.css', 1) }}" />

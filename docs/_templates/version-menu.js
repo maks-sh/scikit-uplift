@@ -326,7 +326,9 @@ function install(window, translatedPaths) {
     const update = provider => {
         try {
             const {origin, pathname} = window.location;
-            const hasRussian = !!document.querySelector('link[rel="alternate"][hreflang="ru"]');
+            // Dev pages omit hreflang but still have paired English and Russian notebooks.
+            const hasRussian = !!document.querySelector('link[rel="alternate"][hreflang="ru"]') ||
+                !!document.querySelector('meta[name="sklift-russian-tutorial"]');
             const data = menuData(provider?.data?.(), origin, pathname, translatedPaths, hasRussian);
             if (!data) return;
             lastProvider = provider;
