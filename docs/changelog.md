@@ -24,7 +24,7 @@ myst:
 {#v0-9-0-sklift-metrics}
 ### [sklift.metrics](api/metrics/index.rst)
 
-* 💥 Estimate the advantage of one fixed ranking over another and its paired standard error with [`rank_average_treatment_effect`](api/metrics/rank_average_treatment_effect.rst).
+* 💥 Estimate the advantage of one fixed ranking over another and its paired standard error with [`rank_average_treatment_effect`](api/metrics/rank_average_treatment_effect.rst). [#365](https://github.com/maks-sh/scikit-uplift/pull/365).
 * 💥 Compare rankings for numeric or binary outcomes with [`gain_curve`](api/metrics/gain_curve.rst) and [`gain_auc_score`](api/metrics/gain_auc_score.rst), using assignment probabilities to estimate {ref}`gain per eligible customer <cumulative-gain>` and its area above random selection. [#357](https://github.com/maks-sh/scikit-uplift/pull/357).
 * 💥 Evaluate {ref}`continuous outcomes and counts <continuous-outcome-metrics>` with `uplift_at_k`, `weighted_average_uplift`, `average_squared_deviation` and percentile tables and plots. [`make_uplift_scorer`](api/metrics/make_uplift_scorer.rst) supports numeric outcomes for `uplift_at_k` and `weighted_average_uplift` in cross-validation. In percentile tables and plots, use `outcome_type="continuous"` for sample standard errors even if a subset contains only zeros and ones. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
 * 🔨 Fix overflow and truncated response rates when summing NumPy integers and booleans in `object` arrays. Binary groups containing only integers and booleans now use `float64` means, as for regular integer and boolean arrays. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
