@@ -268,6 +268,7 @@ function render(document, data) {
         .sklift-menu :focus-visible {outline:2px solid currentColor; outline-offset:-2px}
     `;
     if (!document.getElementById(styleId)) document.head.append(style);
+    return menu;
 }
 
 function install(window, translatedPaths) {
@@ -315,6 +316,13 @@ function install(window, translatedPaths) {
     let lastProvider;
     let latest;
     let rendered;
+    function renderLatest() {
+        if (!latest || !document.body) return;
+        const identity = JSON.stringify(latest);
+        // The embedded v0.8.0 listener can replace our sidebar on the same Addons event.
+        if (rendered && rendered.identity === identity && document.getElementById(menuId) === rendered.menu) return;
+        rendered = {identity, menu: render(document, latest)};
+    }
     const update = provider => {
         try {
             const {origin, pathname} = window.location;
@@ -323,11 +331,7 @@ function install(window, translatedPaths) {
             if (!data) return;
             lastProvider = provider;
             latest = data;
-            const identity = JSON.stringify(data);
-            if (document.body && identity !== rendered) {
-                render(document, latest);
-                rendered = identity;
-            }
+            renderLatest();
         } catch (_) {
             // An unavailable Addons response must not break documentation navigation.
         }
@@ -343,10 +347,7 @@ function install(window, translatedPaths) {
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             watchSidebar();
-            if (latest && JSON.stringify(latest) !== rendered) {
-                render(document, latest);
-                rendered = JSON.stringify(latest);
-            }
+            renderLatest();
         }, {once: true});
     } else watchSidebar();
     update(window.ReadTheDocsEventData);

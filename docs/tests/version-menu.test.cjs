@@ -469,6 +469,32 @@ test('upgrades the v0.8.0 menu once and exposes the translation in the mobile he
     assert.equal(root.all('style').length, 1);
 });
 
+test('the new menu survives a v0.8.0 sidebar replacement with unchanged Addons data', () => {
+    const fixture = browserFixture();
+    const {window, sidebar} = fixture;
+    const {document} = window;
+    const data = linkedProject();
+    data.versions.current = version('v0.8.0');
+    window.location.pathname = '/en/v0.8.0/guide.html';
+    // The embedded script registered first, before the Addons cache was populated.
+    window.skliftVersionMenuInstalled = true;
+    document.addEventListener('readthedocs-addons-data-ready', () => {
+        const legacy = new Element('nav');
+        legacy.id = 'sklift-version-menu';
+        const summary = new Element('summary');
+        summary.textContent = 'Versions: v0.8.0';
+        legacy.append(summary);
+        document.getElementById(legacy.id).replaceWith(legacy);
+    });
+    const provider = {data: () => data};
+    window.ReadTheDocsEventData = provider;
+    install(window, new Set(['guide.html']));
+    fixture.emit(provider);
+    assert.equal(sidebar.all('nav').length, 1);
+    assert.deepEqual(sidebar.all('summary').map(node => node.textContent), ['English', 'v0.8.0']);
+    assert.equal(sidebar.all('a')[1].href, origin + '/zh-cn/latest/guide.html');
+});
+
 test('the pinned menu follows the logo height as the sidebar loads', () => {
     const {window, sidebar} = browserFixture({data: linkedProject});
     let resized;

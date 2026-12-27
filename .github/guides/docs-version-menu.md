@@ -37,12 +37,16 @@ can load the same file at serve time without rebuilding those versions. This is
 an optional later activation step, not something performed by opening or merging
 this PR:
 
-1. Publish a reviewed copy of the script, then verify that
+1. Before publishing, record the current **Addons → Custom Script** URL and
+   **Flyout** setting. If the URL points to `latest`, publishing a new release
+   also changes the script on archives. Keep a verified, versioned URL for
+   the previous script if you need to restore it. If the script includes
+   other features, keep them in the new entry point and preserve the original.
+2. Publish a reviewed copy of the script, then verify that
    `https://www.uplift-modeling.com/en/latest/_static/js/version-menu.js` serves
    that copy. For a pinned asset, use its published version URL instead.
-2. Record the current **Addons → Custom Script** URL and **Flyout** setting.
-   If a custom script already exists, integrate the installers in a reviewed
-   entry point rather than replacing an unrelated script.
+   Check that both languages are live and the paths in the served script
+   match `/zh-cn/latest/pages.xml` before enabling it on archives.
 3. With explicit approval for the RTD change, set **Custom Script** to the
    verified public script URL. The standalone installer reads cached Addons
    data because serve-time scripts load after the initial data event. It also
@@ -66,14 +70,19 @@ without adding another menu or registering duplicate event handlers.
 
 ## Rollback
 
-If Flyout is disabled and the Custom Script or Addons data fails to load, no
-replacement menu appears on that page. Restore Flyout first to make the standard
-navigation available while investigating the failure.
+Enable Flyout first so readers can navigate while you restore the previous menu.
 
-Restore the recorded Flyout setting first, then restore the recorded Custom
-Script URL. This removes the serve-time installation from frozen versions.
-It does not remove a script already included in a newly built page: revert its
-Sphinx asset/template integration and republish that build if necessary.
+If Custom Script was empty, clear it. If the recorded URL still serves the
+previous file, restore that URL.
+Reusing a `latest` URL after publication keeps the new script. In that case,
+use the verified versioned URL or clear **Custom Script** if it only provided
+the menu. For a shared script, restore the entry point with the other features
+intact. Reload a frozen page. Only disable Flyout again if it was previously
+disabled and you have verified that the replacement menu works.
+
+Changing Custom Script leaves any menu bundled with the page in place.
+To roll back a bundled menu, revert its Sphinx asset or template and republish
+the affected build.
 
 No RTD setting, public build, release or merge is required to review this change.
 
