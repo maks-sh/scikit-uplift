@@ -98,9 +98,9 @@ msgid "Both the email and control must have had a positive assignment probabilit
 msgstr "每位顾客都有可能收到所比较的邮件，也都有可能被分到对照组，这两个概率都必须大于零。即便如此，人数较少的分段里仍可能有一组无人匹配。这时表中的估计值会标为未定义（NaN）。收到该邮件但没有访问网站的顾客仍算一次匹配。"
 
 #: user_guide/metrics/validation.rst:102
-msgid "The plot skips bands with undefined estimates and warns you. If none remain, try fewer bands or a larger test sample. See the :ref:`worked example <uplift-calibration-plot>` for a simulated campaign."
-msgstr "绘图时会跳过估计值未定义的分段，并发出警告。如果所有分段都无法估计增量，可以减少分段数或扩大测试样本。参见模拟营销活动的 :ref:`绘图示例 <uplift-calibration-plot>`。"
+msgid "The plot skips bands with undefined estimates and warns you. Check the assignment counts for the full test sample. If it includes both customers who received the email and customers who received no email, try fewer bands. If either group is missing, you need a test sample with both groups. See the :ref:`worked example <uplift-calibration-plot>` for a simulated campaign."
+msgstr "绘图时会跳过估计值未定义的分段，并发出警告。先查看整个测试集的分组人数。如果既有收到该邮件的顾客，也有未收到任何邮件的顾客，可以尝试减少分段数。如果缺少其中一组，就需要换用两组都有顾客的测试集。参见模拟营销活动的 :ref:`绘图示例 <uplift-calibration-plot>`。"
 
-#: user_guide/metrics/validation.rst:106
+#: user_guide/metrics/validation.rst:108
 msgid "The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks through these checks for a real email campaign."
 msgstr ":doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 用一次真实的邮件营销实验演示这些检查。"

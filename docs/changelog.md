@@ -25,7 +25,7 @@ myst:
 {#v0-9-0-sklift-viz}
 ### [sklift.viz](api/viz/index.rst)
 
-* 💥 Compare mean predicted uplift with the estimated effect in each score band for one or more treatments using [`plot_policy_calibration`](api/viz/plot_policy_calibration.rst). Thanks to [@andreitsev](https://github.com/andreitsev) for the idea in [#94](https://github.com/maks-sh/scikit-uplift/pull/94).
+* 💥 Compare mean predicted uplift with the estimated effect in each score band for one or more treatments using [`plot_policy_calibration`](api/viz/plot_policy_calibration.rst). [#359](https://github.com/maks-sh/scikit-uplift/pull/359). Thanks to [@andreitsev](https://github.com/andreitsev) for the idea in [#94](https://github.com/maks-sh/scikit-uplift/pull/94).
 
 ## Version 0.8.0
 

@@ -76,12 +76,13 @@ def test_omit_missing_bands_and_unobserved_arm_but_plot_zero():
     assert ax.get_ylim()[0] < 0 < ax.get_ylim()[1]
 
 
-def test_no_estimable_bands_raises_before_drawing():
+@pytest.mark.parametrize("treatment, bins", [([1, 0], 2), ([1, 1], 1), ([0, 0], 1)])
+def test_no_estimable_bands_raises_before_drawing(treatment, bins):
     _, ax = plt.subplots()
     with pytest.warns(UserWarning, match="matches"), pytest.raises(ValueError, match="No .*bands"):
         plot_policy_calibration(
-            [1, 0], [[.2], [.1]], [1, 0], control=0, treatment_labels=[1],
-            propensity={0: .5, 1: .5}, ax=ax,
+            [1, 0], [[.2], [.1]], treatment, control=0, treatment_labels=[1],
+            propensity={0: .5, 1: .5}, bins=bins, ax=ax,
         )
     assert not ax.has_data()
 
@@ -107,6 +108,8 @@ def test_reusing_axes_keeps_one_diagonal():
             propensity={action: .5, "C": .5}, ax=ax,
         )
     assert len(ax.lines) == 1
+    first, second = ax.collections
+    assert not np.array_equal(first.get_paths()[0].vertices, second.get_paths()[0].vertices)
     labels = [text.get_text() for text in ax.get_legend().get_texts()]
     assert sorted(labels) == ["Perfect calibration", "Treatment _email vs C", "Treatment sms vs C"]
 

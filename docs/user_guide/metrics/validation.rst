@@ -99,9 +99,11 @@ for every customer. Even then, a small band may have no matches on one
 side. The table marks the estimate as undefined (NaN). A customer who
 received the email and never visited still counts as a match.
 
-The plot skips bands with undefined estimates and warns you. If none
-remain, try fewer bands or a larger test sample. See the
-:ref:`worked example <uplift-calibration-plot>` for a simulated campaign.
+The plot skips bands with undefined estimates and warns you. Check the
+assignment counts for the full test sample. If it includes both customers
+who received the email and customers who received no email, try fewer
+bands. If either group is missing, you need a test sample with both groups.
+See the :ref:`worked example <uplift-calibration-plot>` for a simulated campaign.
 
 The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks
 through these checks for a real email campaign.

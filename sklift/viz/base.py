@@ -553,17 +553,18 @@ def plot_policy_calibration(y_true, uplift, treatment, *, control, propensity,
     bands = table.dropna(subset=['estimated_uplift'])
     if bands.empty:
         raise ValueError("No score bands have both treatment and control matches. "
-                         "Try fewer bins or a larger holdout.")
+                         "Check the assignment counts in policy_calibration_table.")
 
     if ax is None:
         _, ax = plt.subplots()
 
     markers = 'os^DvPX<>'
-    for i, (_, group) in enumerate(bands.groupby('treatment', sort=False)):
+    for _, group in bands.groupby('treatment', sort=False):
         # Pandas may round large integer labels in a mixed numeric group index.
         action = group['treatment'].iloc[0]
+        marker = markers[len(ax.collections) % len(markers)]
         ax.scatter(group['predicted_uplift'], group['estimated_uplift'],
-                   marker=markers[i % len(markers)], label=f'Treatment {action!s} vs {control!s}')
+                   marker=marker, label=f'Treatment {action!s} vs {control!s}')
 
     # Include both coordinates on both axes, even for a single point.
     ax.update_datalim(bands[['estimated_uplift', 'predicted_uplift']].to_numpy())
