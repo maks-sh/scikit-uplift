@@ -42,6 +42,13 @@ class RobotsTest(unittest.TestCase):
         self.check(updated, [path])
         self.check(updated, pages=pages)
 
+    def test_visible_branch_cannot_be_blocked_in_place(self):
+        path = "/zh-cn/preview/"
+        visible = page("latest", "preview").replace(b'"hidden": true', b'"hidden": false')
+        policy = self.policy.replace("Sitemap:", f"Disallow: {path}\nSitemap:")
+        with self.assertRaisesRegex(ValueError, "active and visible"):
+            self.check(policy, [path], pages=[self.en, visible])
+
     def test_incomplete_inventory_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "incomplete inventory"):
             self.check(self.policy, pages=[self.en, page("latest", count=2)])

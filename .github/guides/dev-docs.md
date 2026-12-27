@@ -33,14 +33,22 @@ rules. Keep `/en/docs-navigation-preview/` blocked. Allow crawlers to read both 
 editions so they can [see the HTML noindex directive](https://developers.google.com/search/docs/crawling-indexing/block-indexing).
 This does not protect raw downloads. Hidden versions remain public.
 
-Run from the candidate checkout before each release and before hiding any version.
+Run from the candidate checkout before tagging a release and before activating
+an inactive hidden version.
 
 ```sh
 python docs/tests/check_rtd_robots.py
 ```
 
-The checker reads all active versions from the public API in both projects. For a
-future hidden version other than `dev`, add its exact `Disallow` prefix in sorted
+This procedure covers inactive versions only. Keep visible versions visible.
+The checker rejects a planned block on an active visible version. Hiding it first
+would leave it crawlable and fail `--live` until the next policy deployment.
+If a visible version must be retired, obtain separate approval for the downtime
+and loss of artifacts before deactivating it. Verify the URL returns 404 before
+following the inactive-version procedure. Stop if it must remain available.
+
+The checker reads all active versions from the public API in both projects. For an
+inactive version other than `dev` to be hidden, add its exact `Disallow` prefix in sorted
 order and update the [test inventory](../../docs/tests/test_rtd_robots.py).
 Include e.g. `--plan /zh-cn/preview/` in each check until activation. Repeat for
 every planned path. Stop on missing rules, unexpected paths or incomplete API data.

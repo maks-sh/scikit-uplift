@@ -11,6 +11,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from check_archived_releases import ORIGIN, load
+import check_rtd_robots
 from check_sitemaps import validate_sitemaps
 
 
@@ -20,6 +21,7 @@ RETAIL = "tutorials/retailhero-uplift-models"
 REDIRECTS = Path(__file__).with_name("published_redirects.txt")
 CHINESE_REGISTRY = "docs/locale/zh_CN/tutorials.json"
 SITEMAP_SOURCE = "docs/_ext/page_sitemaps.py"
+ROBOTS_SOURCE = "docs/_extra/robots.txt"
 CLASSIFICATION_SOURCE = "docs/user_guide/models/classification.rst"
 CLASSIFICATION_REDIRECTS = {
     "/en/latest/user_guide/models/classification.html",
@@ -124,7 +126,21 @@ def check_sitemaps(session, tag):
         raise CheckError(str(error)) from error
 
 
+def check_robots(tag):
+    # Use the deployed tag, including its reviewed rules for still-inactive versions.
+    policy = subprocess.check_output(["git", "show", f"refs/tags/{tag}:{ROBOTS_SOURCE}"], timeout=30)
+    try:
+        text = policy.decode("utf-8")
+        reserved = re.findall(r"^Disallow: (\S+)$", text, re.MULTILINE)
+        check_rtd_robots.check(text, reserved)
+        check_rtd_robots.check_live(policy)
+    except (KeyError, TypeError, ValueError) as error:
+        raise CheckError(f"Read the Docs crawl policy: {error}") from error
+
+
 def site_checks(session, tag, deployed_files):
+    if ROBOTS_SOURCE in deployed_files:
+        yield partial(check_robots, tag)
     chinese = CHINESE_REGISTRY in deployed_files
     version = tag[1:]
     if SITEMAP_SOURCE in deployed_files:
@@ -212,7 +228,7 @@ def main():
     parser.add_argument("--wait-seconds", type=int, default=0)
     args = parser.parse_args()
     commit, tag = deployed_release()
-    sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE)
+    sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE, ROBOTS_SOURCE)
     deployed_files = set(git("ls-tree", "--name-only", commit, *sources).splitlines())
     print(f"Checking {ORIGIN} for {tag} ({commit})", flush=True)
     with requests.Session() as session:
