@@ -538,6 +538,32 @@ def test_transformed_outcome_failed_refit_invalidates_predictions():
     np.testing.assert_allclose(model.predict(X), .5 / .3)
 
 
+@pytest.mark.parametrize("dtype", [np.float16, np.float32])
+def test_transformed_outcome_rounded_probabilities(dtype):
+    X = np.zeros((2, 1))
+    probabilities = np.array([[.3, .7], [.3, .7]], dtype=dtype)
+    model = ClassTransformationReg(DummyRegressor(), propensity_estimator=FixedPropensity(probabilities))
+    model.fit(X, [0, 1], [0, 1])
+    np.testing.assert_array_equal(model.predict_propensity(X), probabilities[:, 0])
+    np.testing.assert_allclose(model.predict(X), .5 / float(probabilities[0, 0]))
+    probabilities[0, 1] = .69
+    with pytest.raises(ValueError, match="sum to one"):
+        model.predict_propensity(X)
+
+
+@pytest.mark.parametrize("column", ["y", "treatment"])
+def test_transformed_outcome_rejects_broadcasting(column):
+    y = np.array([0, 1])
+    treatment = np.array([1, 0])
+    if column == "y":
+        y = y[:, None]
+    else:
+        treatment = treatment[:, None]
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=.5)
+    with pytest.raises(ValueError, match="one-dimensional"):
+        model.fit([[0], [1]], y, treatment)
+
+
 def test_transformed_outcome_uses_treatment_class():
     X = np.zeros((4, 1))
     propensity = FixedPropensity(np.tile([.25, .75], (4, 1)))

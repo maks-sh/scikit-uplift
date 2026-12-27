@@ -383,11 +383,15 @@ class ClassTransformationReg(BaseEstimator):
         classes = np.asarray(getattr(self.propensity_estimator, "classes_", None))
         if classes.shape != (2,) or set(classes) != {0, 1}:
             raise ValueError("The propensity estimator must expose classes 0 and 1.")
+        raw = np.asarray(probabilities)
         probabilities = _numeric(probabilities, "propensity predictions", 2)
+        if raw.dtype == np.longdouble:
+            probabilities = raw
         check_consistent_length(X, probabilities)
         if probabilities.shape[1] != 2:
             raise ValueError("predict_proba must return two columns.")
-        tolerance = 2 * np.finfo(np.float32).eps
+        # Widening two rounded float16 values can reveal a small sum error.
+        tolerance = np.finfo(np.float16).eps / 2 if raw.dtype == np.float16 else 2 * np.finfo(np.float32).eps
         if (np.any((probabilities <= 0) | (probabilities >= 1))
                 or not np.allclose(probabilities.sum(axis=1), 1, rtol=tolerance, atol=0)):
             raise ValueError("Both probabilities must lie strictly between zero and one and sum to one.")
@@ -411,8 +415,9 @@ class ClassTransformationReg(BaseEstimator):
             object: self
 
         Raises:
-            ValueError: If pandas row indexes disagree, the propensity source is
-                ambiguous or missing, or assignment probabilities are invalid.
+            ValueError: If y or treatment is not one-dimensional, pandas row
+                indexes disagree, the propensity source is ambiguous or missing,
+                or assignment probabilities are invalid.
         """
 
         indexed_inputs = [
@@ -425,6 +430,9 @@ class ClassTransformationReg(BaseEstimator):
                 raise ValueError(f"{first_name} and {name} must have the same pandas index in the same order.")
 
         check_consistent_length(X, y, treatment)
+        # A column times a vector would broadcast to a square target matrix.
+        if np.ndim(y) != 1 or np.ndim(treatment) != 1:
+            raise ValueError("y and treatment must be one-dimensional.")
         check_is_binary(treatment)
         self._type_of_target = type_of_target(y)
 
