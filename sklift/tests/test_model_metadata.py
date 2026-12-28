@@ -6,9 +6,12 @@ import pytest
 from scipy.sparse import csr_matrix
 from sklearn.base import clone, is_classifier, is_regressor
 from sklearn.dummy import DummyClassifier, DummyRegressor
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.feature_extraction import FeatureHasher
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.pipeline import make_pipeline
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.utils.validation import check_is_fitted
 
 from sklift.models import (
@@ -33,6 +36,44 @@ def test_uplift_requires_an_observed_outcome(model):
         assert get_tags(model).target_tags.required
     else:
         assert model._get_tags()["requires_y"]
+
+
+def _allow_nan(model):
+    if hasattr(model, "__sklearn_tags__"):
+        from sklearn.utils import get_tags
+        return get_tags(model).input_tags.allow_nan
+    return model._get_tags()["allow_nan"]
+
+
+@pytest.mark.parametrize("method", ["vanilla", "ddr_control", "ddr_treatment"])
+def test_tlearner_nan_features(method):
+    X = np.arange(24.).reshape(8, 3)
+    dirty = X.copy()
+    dirty[0, 0] = np.nan
+    y = [0, 1, 0, 1] * 2
+    treatment = [0, 0, 1, 1] * 2
+    # Decision trees gained NaN support after the minimum sklearn version.
+    tree = DecisionTreeClassifier(max_depth=3, random_state=13)
+    assert _allow_nan(TLearner(tree, method=method)) == _allow_nan(tree)
+    template = tree if _allow_nan(tree) else HistGradientBoostingClassifier(max_iter=2)
+    model = TLearner(template, method=method)
+    assert _allow_nan(model)
+    model.fit(dirty, y, treatment)
+    assert np.isfinite(model.fit(X, y, treatment).predict(dirty)).all()
+
+
+def test_tlearner_nan_tag_follows_all_templates():
+    accepts = HistGradientBoostingClassifier()
+    rejects = LogisticRegression()
+    pipeline = make_pipeline(SimpleImputer(), rejects)
+    assert _allow_nan(TLearner(pipeline)) == _allow_nan(pipeline)
+    model = TLearner(accepts)
+    assert _allow_nan(model)
+    model.set_params(estimator={0: accepts, 1: clone(accepts)})
+    assert _allow_nan(clone(model))
+    for template in (rejects, {0: accepts, 1: rejects}, {}, {0: accepts, 1: object()}):
+        model.set_params(estimator=template)
+        assert not _allow_nan(model)
 
 
 @pytest.mark.parametrize("template", [
