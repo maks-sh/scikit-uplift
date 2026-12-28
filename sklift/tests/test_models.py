@@ -853,10 +853,26 @@ def test_transformations_load_pre_clone_fitted_state(kind):
     np.testing.assert_allclose(restored.predict(X), -expected)
 
 
-def test_class_transformation_requires_fitted_class_labels():
+def test_class_transformation_rejects_masked_class_label():
+    X = [[0], [1]]
+    classifier = FixedPropensity([[1.], [1.]])
+    classifier.classes_ = np.ma.array([1], mask=[True])
+    model = ClassTransformation(classifier).fit(X, [0, 1], [0, 1])
+    with pytest.raises(ValueError, match="classes_"):
+        model.predict(X)
+
+    model.estimator_.classes_.mask[0] = False
+    np.testing.assert_array_equal(model.predict(X), [1., 1.])
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_class_transformation_requires_fitted_class_labels(legacy):
     classifier = FixedPropensity([[.4, .6], [.6, .4]])
     del classifier.classes_
     X = [[0], [1]]
     model = ClassTransformation(classifier).fit(X, [0, 0], [0, 1])
+    if legacy:
+        model.estimator = model.__dict__.pop("estimator_")
+        model = pickle.loads(pickle.dumps(model))
     with pytest.raises(ValueError, match="classes_"):
         model.predict(X)

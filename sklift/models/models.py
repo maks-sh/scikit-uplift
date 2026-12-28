@@ -280,6 +280,9 @@ class ClassTransformation(_Transformation):
             After fitting, ``classes_`` must list the transformed labels in
             probability-column order. A single label (0 or 1) is allowed.
             Custom classifiers must expose these labels even for two columns.
+            After upgrading, test ``predict`` on saved models before deployment.
+            A model can load successfully but fail to predict if its fitted
+            classifier lacks ``classes_``.
 
     Attributes:
         estimator_: Fitted copy of the classifier. The supplied estimator remains unchanged.
@@ -381,7 +384,10 @@ class ClassTransformation(_Transformation):
         self._check_features(X)
         probabilities = self.estimator_.predict_proba(deepcopy(X))
         _check_indices(X, probabilities)
-        classes = np.asarray(getattr(self.estimator_, "classes_", None))
+        classes = getattr(self.estimator_, "classes_", None)
+        if np.ma.is_masked(classes):
+            raise ValueError("The classifier's classes_ must not contain masked labels.")
+        classes = np.asarray(classes)
         if (classes.shape not in ((1,), (2,)) or pd.isna(classes).any()
                 or not np.isin(classes.astype(object), [0, 1]).all()
                 or np.unique(classes).size != classes.size):
