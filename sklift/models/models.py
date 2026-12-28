@@ -277,6 +277,12 @@ class ClassTransformation(_Transformation):
 
     Args:
         estimator (classifier): A classifier with ``fit`` and ``predict_proba``.
+            After fitting, ``classes_`` must list the transformed labels in
+            probability-column order. A single label (0 or 1) is allowed.
+            Custom classifiers must expose these labels even for two columns.
+            After upgrading, test ``predict`` on saved models before deployment.
+            A model can load successfully but fail to predict if its fitted
+            classifier lacks ``classes_``.
 
     Attributes:
         estimator_: Fitted copy of the classifier. The supplied estimator remains unchanged.
@@ -328,11 +334,19 @@ class ClassTransformation(_Transformation):
             object: self
 
         Raises:
-            ValueError: If pandas inputs have different row labels or a different row order.
+            ValueError: If pandas row labels or order differ, or the outcome
+                and treatment are not one-dimensional vectors encoded as 0 and 1.
         """
 
         check_consistent_length(X, y, treatment)
         _check_indices(X, y, treatment)
+        # Comparing a column with a vector would create a square label matrix.
+        if np.ndim(y) != 1 or np.ndim(treatment) != 1:
+            raise ValueError("y and treatment must be one-dimensional.")
+        for name, vector in (("y", y), ("treatment", treatment)):
+            values = np.asarray(vector, dtype=object)
+            if np.ma.is_masked(vector) or pd.isna(values).any() or not np.isin(values, [0, 1]).all():
+                raise ValueError(f"Encode {name} as 0 and 1 without missing values.")
         check_is_binary(treatment)
         self._type_of_target = type_of_target(y)
 
@@ -362,11 +376,42 @@ class ClassTransformation(_Transformation):
 
         Returns:
             array (shape (n_samples,)): uplift
+
+        Raises:
+            ValueError: If the classifier returns invalid probabilities, classes or row labels.
         """
         check_is_fitted(self, "is_fitted_")
         self._check_features(X)
-        uplift = 2 * self.estimator_.predict_proba(deepcopy(X))[:, 1] - 1
-        return uplift
+        probabilities = self.estimator_.predict_proba(deepcopy(X))
+        _check_indices(X, probabilities)
+        classes = getattr(self.estimator_, "classes_", None)
+        if np.ma.is_masked(classes):
+            raise ValueError("The classifier's classes_ must not contain masked labels.")
+        classes = np.asarray(classes)
+        if (classes.shape not in ((1,), (2,)) or pd.isna(classes).any()
+                or not np.isin(classes.astype(object), [0, 1]).all()
+                or np.unique(classes).size != classes.size):
+            raise ValueError("The classifier must expose distinct transformed labels 0 or 1 in classes_.")
+        raw = np.asarray(probabilities)
+        # Some classifiers support empty batches. Still check the input row count below.
+        if raw.shape == (0, classes.size) and raw.dtype.kind in "iuf":
+            values = raw.astype(float, copy=False)
+        else:
+            values = _numeric(probabilities, "predict_proba", 2)
+        check_consistent_length(X, values)
+        if values.shape[1] != classes.size:
+            raise ValueError("predict_proba must return one column per class.")
+        tolerance = np.finfo(np.float16).eps / 2 if raw.dtype.type is np.float16 else 2 * np.finfo(np.float32).eps
+        if (np.any((values < 0) | (values > 1))
+                or not np.allclose(values.sum(axis=1), 1, rtol=tolerance, atol=0)):
+            raise ValueError("Class probabilities must be in [0, 1] and sum to one.")
+
+        # Even when both arms occur, all transformed labels can coincide.
+        if classes.size == 1:
+            return np.full(values.shape[0], 1. if classes[0] == 1 else -1.)
+        # Preserve the arithmetic of classifiers returning float32 scores.
+        scores = raw if raw.dtype.kind == "f" else values
+        return 2 * scores[:, np.flatnonzero(classes == 1)[0]] - 1
 
 
 class ClassTransformationReg(_Transformation):

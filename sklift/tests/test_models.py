@@ -506,6 +506,82 @@ class FixedPropensity:
         return self.probabilities
 
 
+@pytest.mark.parametrize("y,treatment", [
+    ([-1, 1, -1, -1], [0, 1, 0, 1]),
+    (pd.Series([0, 1, pd.NA, 0], dtype="Int64"), [0, 1, 0, 1]),
+    ([0, 1, 0, 0], [-1, 1, -1, 1]),
+    (np.array([[0], [1], [0], [0]]), [0, 1, 0, 1]),
+    ([0, 1, 0, 0], np.array([[0], [1], [0], [1]])),
+])
+def test_class_transformation_requires_binary_vectors(y, treatment):
+    with pytest.raises(ValueError):
+        ClassTransformation(DummyClassifier()).fit(np.zeros((4, 1)), y, treatment)
+
+
+@pytest.mark.parametrize("matches", [True, False])
+def test_class_transformation_single_transformed_class(matches):
+    treatment = np.array([0, 1, 0, 1])
+    y = treatment if matches else 1 - treatment
+    model = ClassTransformation(DummyClassifier()).fit(np.zeros((4, 1)), y, treatment)
+    result = model.predict([[2], [3]])
+    assert result.shape == (2,)
+    np.testing.assert_array_equal(result, [1., 1.] if matches else [-1., -1.])
+
+
+@pytest.mark.parametrize("dtype", ["<f2", ">f2"])
+def test_class_transformation_rounded_probabilities(dtype):
+    X = np.zeros((2, 1))
+    probabilities = np.array([[.3, .7], [.7, .3]], dtype=dtype)
+    model = ClassTransformation(FixedPropensity(probabilities, classes=[0, 1]))
+    result = model.fit(X, [0, 0], [0, 1]).predict(X)
+    np.testing.assert_array_equal(result, 2 * probabilities[:, 1] - 1)
+
+
+@pytest.mark.parametrize("classes", [[1], [1, 0]])
+def test_class_transformation_empty_batch(classes):
+    X = np.zeros((2, 1))
+    probabilities = np.empty((0, len(classes)), dtype=np.float32)
+    model = ClassTransformation(FixedPropensity(probabilities, classes)).fit(X, [0, 0], [0, 1])
+    scores = model.predict(X[:0])
+    assert scores.shape == (0,)
+    if len(classes) == 2:
+        assert scores.dtype == np.float32
+    with pytest.raises(ValueError):
+        model.predict(X)
+
+
+def test_class_transformation_float32_parity():
+    probabilities = np.array([[.1, .9], [.7, .3]], dtype=np.float32)
+    model = ClassTransformation(FixedPropensity(probabilities, classes=[0, 1]))
+    X = np.zeros((2, 1))
+    result = model.fit(X, [0, 0], [0, 1]).predict(X)
+    np.testing.assert_array_equal(result, 2 * probabilities[:, 1] - 1)
+
+
+def test_class_transformation_probability_order():
+    X = pd.DataFrame({"x": [0, 1]}, index=[7, 3])
+    model = ClassTransformation(FixedPropensity([[.75, .25], [0., 1.]], classes=[1, 0]))
+    model.fit(X, [0, 0], [0, 1])
+    np.testing.assert_allclose(model.predict(X), [.5, -1.])
+
+
+@pytest.mark.parametrize("classes,probabilities", [
+    ([1, 1], [[.5, .5], [.5, .5]]),
+    ([2], [[1.], [1.]]),
+    ([0, 1], [[.5, .5]]),
+    ([0, 1], [[1.], [1.]]),
+    ([0, 1], [[1., 0.], [np.nan, 1.]]),
+    ([0, 1], [[1.1, -.1], [.5, .5]]),
+    ([0, 1], [[.3, .3], [.5, .5]]),
+    ([0, 1], pd.DataFrame([[1., 0.], [0., 1.]], index=[1, 0])),
+])
+def test_class_transformation_invalid_predictions(classes, probabilities):
+    X = pd.DataFrame({"x": [0, 1]})
+    model = ClassTransformation(FixedPropensity(probabilities, classes)).fit(X, [0, 0], [0, 1])
+    with pytest.raises(ValueError):
+        model.predict(X)
+
+
 @pytest.mark.parametrize("dtype,p", [(np.float16, .9999), (np.float32, .99999999)])
 def test_transformed_outcome_preserves_constant_precision(dtype, p):
     model = ClassTransformationReg(DummyRegressor(), propensity_val=np.float64(p))
@@ -788,3 +864,28 @@ def test_transformations_load_pre_clone_fitted_state(kind):
         assert restored.propensity_estimator_ is not restored.propensity_estimator
     restored.fit(X, [1, 0, 1, 1], [0, 1, 0, 1])
     np.testing.assert_allclose(restored.predict(X), -expected)
+
+
+def test_class_transformation_rejects_masked_class_label():
+    X = [[0], [1]]
+    classifier = FixedPropensity([[1.], [1.]])
+    classifier.classes_ = np.ma.array([1], mask=[True])
+    model = ClassTransformation(classifier).fit(X, [0, 1], [0, 1])
+    with pytest.raises(ValueError, match="classes_"):
+        model.predict(X)
+
+    model.estimator_.classes_.mask[0] = False
+    np.testing.assert_array_equal(model.predict(X), [1., 1.])
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_class_transformation_requires_fitted_class_labels(legacy):
+    classifier = FixedPropensity([[.4, .6], [.6, .4]])
+    del classifier.classes_
+    X = [[0], [1]]
+    model = ClassTransformation(classifier).fit(X, [0, 0], [0, 1])
+    if legacy:
+        model.estimator = model.__dict__.pop("estimator_")
+        model = pickle.loads(pickle.dumps(model))
+    with pytest.raises(ValueError, match="classes_"):
+        model.predict(X)
