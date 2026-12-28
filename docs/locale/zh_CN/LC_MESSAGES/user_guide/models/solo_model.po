@@ -21,220 +21,19 @@ msgstr "S-learner 分别预测顾客在接受干预和未接受干预时的结�
 msgid "Would a coupon change a customer's decision to buy? An **S-learner** estimates the chance of a purchase with and without the coupon using a single model. Sharing data across groups helps when one group is small, but the model may ignore a weak treatment signal."
 msgstr "优惠券会改变顾客的购买决定吗？**S-learner** 用同一个模型估计发券和不发券时的购买概率。当某组样本较少时，共享数据有助于学习，但模型也可能忽略微弱的干预信号。"
 
-#: user_guide/models/solo_model.rst:26
-msgid "How can one model compare emails?"
-msgstr "一个模型怎样比较两封邮件？"
-
-#: user_guide/models/solo_model.rst:28
-#, python-format
-msgid "Which coupon brings more visitors in seven days? In this synthetic trial, 80 customers are randomly assigned to no email (C, 50% chance), 10% off (A, 25%) or 5% off (B, 25%)."
-msgstr "哪种优惠券能在七天内吸引更多顾客访问网站？在这个模拟试验中，80 名顾客随机分到三组。每人有 50% 的概率不收邮件（C），25% 的概率收到九折券（A），25% 的概率收到九五折券（B）。"
-
-#: user_guide/models/solo_model.rst:39
-msgid "Assignment"
-msgstr "分组"
-
-#: user_guide/models/solo_model.rst:40
-#: user_guide/models/solo_model.rst:76
-msgid "Visits"
-msgstr "访问人数"
-
-#: user_guide/models/solo_model.rst:41
-msgid "Visit rate"
-msgstr "访问率"
-
-#: user_guide/models/solo_model.rst:42
-msgid "**C** · No email"
-msgstr "**C** · 不发邮件"
-
-#: user_guide/models/solo_model.rst:43
-#: user_guide/models/solo_model.rst:80
-msgid "8 / 40"
-msgstr "8 / 40"
-
-#: user_guide/models/solo_model.rst:44
-msgid "20%"
-msgstr "20%"
-
-#: user_guide/models/solo_model.rst:45
-#, python-format
-msgid "**A** · 10% off"
-msgstr "**A** · 九折券"
-
-#: user_guide/models/solo_model.rst:46
-#: user_guide/models/solo_model.rst:84
-msgid "10 / 20"
-msgstr "10 / 20"
-
-#: user_guide/models/solo_model.rst:47
-msgid "50%"
-msgstr "50%"
-
-#: user_guide/models/solo_model.rst:48
-#, python-format
-msgid "**B** · 5% off"
-msgstr "**B** · 九五折券"
-
-#: user_guide/models/solo_model.rst:49
-#: user_guide/models/solo_model.rst:88
-msgid "2 / 20"
-msgstr "2 / 20"
-
-#: user_guide/models/solo_model.rst:50
-msgid "10%"
-msgstr "10%"
-
-#: user_guide/models/solo_model.rst:52
-msgid "One dot per customer. Filled dots show who visited."
-msgstr "每个圆点代表一位顾客，实心表示访问过网站。"
-
-#: user_guide/models/solo_model.rst:54
-msgid "All customers have the same recorded history before assignment. For each, we see one outcome under the assigned option, a visit (1) or no visit (0)."
-msgstr "分组前，所有顾客的历史记录都相同。对每位顾客，我们只能观察到其所在组的结果，即访问（1）或未访问（0）。"
-
-#: user_guide/models/solo_model.rst:61
-msgid "Teach one model about all three options"
-msgstr "用一个模型学习三种方案"
-
-#: user_guide/models/solo_model.rst:63
-msgid "Train one decision tree to predict visits from history and two flags. A flag is 1 if the shop assigned that email and 0 otherwise."
-msgstr "用一棵决策树预测顾客是否访问。输入是过去的记录和两个标记。分到某封邮件的顾客，对应标记为 1，否则为 0。"
-
-#: user_guide/models/solo_model.rst:73
-msgid "Rows"
-msgstr "训练样本"
-
-#: user_guide/models/solo_model.rst:74
-msgid "A flag"
-msgstr "A 标记"
-
-#: user_guide/models/solo_model.rst:75
-msgid "B flag"
-msgstr "B 标记"
-
-#: user_guide/models/solo_model.rst:77
-msgid "**C** · 40"
-msgstr "**C** · 40"
-
-#: user_guide/models/solo_model.rst:78
-#: user_guide/models/solo_model.rst:79
-#: user_guide/models/solo_model.rst:83
-#: user_guide/models/solo_model.rst:86
-msgid "0"
-msgstr "0"
-
-#: user_guide/models/solo_model.rst:81
-msgid "**A** · 20"
-msgstr "**A** · 20"
-
-#: user_guide/models/solo_model.rst:82
-#: user_guide/models/solo_model.rst:87
-msgid "1"
-msgstr "1"
-
-#: user_guide/models/solo_model.rst:85
-msgid "**B** · 20"
-msgstr "**B** · 20"
-
-#: user_guide/models/solo_model.rst:90
-msgid "All 80 rows train the same tree."
-msgstr "全部 80 条记录都用来训练同一棵树。"
-
-#: user_guide/models/solo_model.rst:92
-msgid "This tree uses both flags to separate the groups. It predicts the visit rate in each group. For spending, we could use a regression tree to predict the mean amount instead."
-msgstr "这棵树根据两个标记区分各组，预测的是每组的访问率。如果关心的是消费金额，则可以用回归树预测平均消费额。"
-
-#: user_guide/models/solo_model.rst:99
-msgid "What changes for the same customer?"
-msgstr "同一位顾客的访问概率如何变化？"
-
-#: user_guide/models/solo_model.rst:101
-msgid "Keep a new customer’s history fixed. Run the same tree three times. Change only the flags, starting with both set to zero for control."
-msgstr "固定一位新顾客的历史记录，让同一棵树预测三次。只改变邮件标记，先把两个标记都设为 0，得到对照组的预测。"
-
-#: user_guide/models/solo_model.rst:111
-msgid "Email"
-msgstr "邮件"
-
-#: user_guide/models/solo_model.rst:112
-msgid "Visit chance − control"
-msgstr "访问概率减去对照组概率"
-
-#: user_guide/models/solo_model.rst:113
-msgid "Uplift"
-msgstr "增量"
-
-#: user_guide/models/solo_model.rst:114
-msgid "**A**"
-msgstr "**A**"
-
-#: user_guide/models/solo_model.rst:115
-msgid "50% − 20%"
-msgstr "50% − 20%"
-
-#: user_guide/models/solo_model.rst:116
-msgid "**+30**"
-msgstr "**+30**"
-
-#: user_guide/models/solo_model.rst:117
-msgid "**B**"
-msgstr "**B**"
-
-#: user_guide/models/solo_model.rst:118
-msgid "10% − 20%"
-msgstr "10% − 20%"
-
-#: user_guide/models/solo_model.rst:119
-msgid "**−10**"
-msgstr "**−10**"
-
-#: user_guide/models/solo_model.rst:121
-msgid "Uplift is the change in visit probability, in percentage points."
-msgstr "增量指访问概率的变化，单位为百分点。"
-
-#: user_guide/models/solo_model.rst:123
-msgid "If the model ignores both flags, all three predictions are identical. It would estimate zero uplift even if an email really helped."
-msgstr "如果模型忽略了两个标记，三次预测就完全相同。即使邮件确实有效，估计的增量也会是零。"
-
-#: user_guide/models/solo_model.rst:129
-msgid "How close is the tree to the truth?"
-msgstr "这棵树的估计有多准？"
-
-#: user_guide/models/solo_model.rst:131
-msgid "We know the true effects in this example. For A the true change is 45% − 20% = 25 percentage points."
-msgstr "这个例子中，真实效应是已知的。邮件 A 的真实增量为 45% − 20%，即 25 个百分点。"
-
-#: user_guide/models/solo_model.rst:-1
-msgid "Estimated and true uplift in percentage points. A versus C, +30 estimated and +25 true. B versus C, −10 estimated and −5 true."
-msgstr "增量估计值与真实值，单位为百分点。A 相对于 C 的估计值为 +30，真实值为 +25。B 相对于 C 的估计值为 −10，真实值为 −5。"
-
-#: user_guide/models/solo_model.rst:139
-#, python-format
-msgid "Uplift in percentage points. We assume true visit chances of 20% for C, 45% for A and 15% for B. The models never see them."
-msgstr "增量以百分点计。假设真实访问概率分别为 C 组 20%、A 组 45%、B 组 15%。训练时，模型看不到这些概率。"
-
-#: user_guide/models/solo_model.rst:141
-#, python-format
-msgid "At equal cost, choose the **10% coupon** for more visits. Sample rates vary by chance. An average effect cannot tell us who would have visited anyway."
-msgstr "如果成本相同，想增加访问人数就选 **九折券**。样本访问率会随机波动。平均效应无法告诉我们哪些顾客即使没收到邮件也会访问。"
-
-#: user_guide/models/solo_model.rst:145
-msgid "Now switch from visits to purchases and compare one coupon with no coupon."
-msgstr "接下来把结果换成是否购买，只比较发券和不发券两种方案。"
-
-#: user_guide/models/solo_model.rst:148
+#: user_guide/models/solo_model.rst:19
 msgid "Single model with treatment as feature"
 msgstr "将干预标记作为特征"
 
-#: user_guide/models/solo_model.rst:150
+#: user_guide/models/solo_model.rst:21
 msgid "**Fit.** Pool both groups. Use the customer's pre-treatment features :math:`X` and a flag :math:`W` (1 for a coupon, 0 for control) to predict the outcome :math:`Y`. In a randomized experiment, customers with similar features should have a chance of receiving either assignment."
 msgstr "**训练。** 合并两组数据，用顾客在干预前的特征 :math:`X` 和分组标记 :math:`W` （发券为 1，对照为 0）预测结果 :math:`Y`。在随机实验中，特征相近的顾客应当都有机会被分到任一组。"
 
-#: user_guide/models/solo_model.rst:155
+#: user_guide/models/solo_model.rst:26
 msgid "**Predict.** Keep the features fixed and change only the flag. Subtract the control prediction from the treatment prediction. If the predicted probabilities are 20% with a coupon and 15% without, the estimated uplift is 5 percentage points."
 msgstr "**预测。** 保持特征不变，只切换分组标记。用干预时的预测值减去对照时的预测值。如果发券时的购买概率为 20%，不发券时为 15%，则估计的增量为 5 个百分点。"
 
-#: user_guide/models/solo_model.rst:159
+#: user_guide/models/solo_model.rst:30
 #, python-brace-format
 msgid ""
 "\\hat{\\tau}(x) = \\hat{m}(x, 1) - \\hat{m}(x, 0)\n"
@@ -247,15 +46,15 @@ msgstr ""
 msgid "The S-learner changes the treatment flag and subtracts the two predictions."
 msgstr "S-learner 切换干预标记，再用两次预测值相减。"
 
-#: user_guide/models/solo_model.rst:166
+#: user_guide/models/solo_model.rst:37
 msgid ":doc:`SLearner </api/models/SLearner>` adds the flag for you. Pass the assignments separately from the features as in the :ref:`model inputs example <model-inputs>`."
 msgstr ":doc:`SLearner </api/models/SLearner>` 会自动添加分组标记。请像 :ref:`模型输入示例 <model-inputs>` 中那样，将分组信息与特征分开传入。"
 
-#: user_guide/models/solo_model.rst:180
+#: user_guide/models/solo_model.rst:51
 msgid "Single model with treatment interactions"
 msgstr "单模型法中的干预交互项"
 
-#: user_guide/models/solo_model.rst:182
+#: user_guide/models/solo_model.rst:53
 msgid "With a flag alone, a linear regression gives everyone the same treatment effect. In logistic regression, the change is constant on the log-odds scale. To let each feature have a different coefficient in each group, use ``method=\"treatment_interaction\"`` with numeric features. ``SLearner`` multiplies each feature by the flag and adds the products automatically. They are zero for controls and equal the original features for treated customers."
 msgstr "只添加分组标记时，线性回归给所有人估计的干预效应相同。逻辑回归中保持不变的是对数几率的变化。要让同一数值特征在两组中有不同的系数，可使用 ``method=\"treatment_interaction\"``。``SLearner`` 会自动将特征与分组标记相乘并加入模型。这些乘积在对照组为零，在干预组等于原特征。"
 
@@ -263,11 +62,11 @@ msgstr "只添加分组标记时，线性回归给所有人估计的干预效应
 msgid "The S-learner adds products of the features and the treatment flag."
 msgstr "S-learner 将特征与干预标记的乘积作为额外特征。"
 
-#: user_guide/models/solo_model.rst:196
+#: user_guide/models/solo_model.rst:67
 msgid "Single model with multiple treatments"
 msgstr "用单个模型比较多种干预"
 
-#: user_guide/models/solo_model.rst:198
+#: user_guide/models/solo_model.rst:69
 msgid "For two offers A and B, train on two flags. Control customers have (0, 0), A has (1, 0) and B has (0, 1). Predict all three outcomes for each customer and compare each offer with the same control prediction. A regressor can estimate changes in spending in the same way."
 msgstr "比较优惠方案 A 和 B 时，用两个标记训练模型。对照组为 (0, 0)，A 组为 (1, 0)，B 组为 (0, 1)。为每位顾客预测三种结果，再分别减去同一个对照预测值。同样的方法也可用回归模型估计消费金额的变化。"
 
@@ -275,46 +74,247 @@ msgstr "比较优惠方案 A 和 B 时，用两个标记训练模型。对照组
 msgid "One model uses flags (0, 0) for control, (1, 0) for A and (0, 1) for B. Both uplift estimates use the same control prediction."
 msgstr "同一个模型用 (0, 0) 表示对照组，用 (1, 0) 表示干预 A 组，用 (0, 1) 表示干预 B 组。两种干预的增量估计都使用同一个对照组预测值。"
 
-#: user_guide/models/solo_model.rst:210
+#: user_guide/models/solo_model.rst
+msgid "Worked example · One model, two coupon flags"
+msgstr "计算示例 · 用一个模型区分两种优惠券"
+
+#: user_guide/models/solo_model.rst:88
+msgid "How can one model compare emails?"
+msgstr "一个模型怎样比较两封邮件？"
+
+#: user_guide/models/solo_model.rst:90
+#, python-format
+msgid "In a synthetic trial, 80 customers with the same history are randomly assigned to no email (C, 50% chance), 10% off (A, 25%) or 5% off (B, 25%). We record visits within seven days."
+msgstr "在这个模拟试验中，80 名历史记录相同的顾客随机分组。每人有 50% 的概率不收邮件（C），25% 的概率收到九折券（A），25% 的概率收到九五折券（B）。我们记录顾客七天内是否访问网站。"
+
+#: user_guide/models/solo_model.rst:101
+msgid "Assignment"
+msgstr "分组"
+
+#: user_guide/models/solo_model.rst:102
+#: user_guide/models/solo_model.rst:137
+msgid "Visits"
+msgstr "访问人数"
+
+#: user_guide/models/solo_model.rst:103
+msgid "Visit rate"
+msgstr "访问率"
+
+#: user_guide/models/solo_model.rst:104
+msgid "**C** · No email"
+msgstr "**C** · 不发邮件"
+
+#: user_guide/models/solo_model.rst:105
+#: user_guide/models/solo_model.rst:141
+msgid "8 / 40"
+msgstr "8 / 40"
+
+#: user_guide/models/solo_model.rst:106
+msgid "20%"
+msgstr "20%"
+
+#: user_guide/models/solo_model.rst:107
+#, python-format
+msgid "**A** · 10% off"
+msgstr "**A** · 九折券"
+
+#: user_guide/models/solo_model.rst:108
+#: user_guide/models/solo_model.rst:145
+msgid "10 / 20"
+msgstr "10 / 20"
+
+#: user_guide/models/solo_model.rst:109
+msgid "50%"
+msgstr "50%"
+
+#: user_guide/models/solo_model.rst:110
+#, python-format
+msgid "**B** · 5% off"
+msgstr "**B** · 九五折券"
+
+#: user_guide/models/solo_model.rst:111
+#: user_guide/models/solo_model.rst:149
+msgid "2 / 20"
+msgstr "2 / 20"
+
+#: user_guide/models/solo_model.rst:112
+msgid "10%"
+msgstr "10%"
+
+#: user_guide/models/solo_model.rst:114
+msgid "One dot per customer. Filled dots show who visited."
+msgstr "每个圆点代表一位顾客，实心表示访问过网站。"
+
+#: user_guide/models/solo_model.rst:116
+msgid "Here we count visits, not purchases. Can one tree use the two flags to tell the three groups apart?"
+msgstr "这个例子统计访问而非购买。一棵树能否用两个标记区分三组顾客？"
+
+#: user_guide/models/solo_model.rst:122
+msgid "Teach one model about all three options"
+msgstr "用一个模型学习三种方案"
+
+#: user_guide/models/solo_model.rst:124
+msgid "Train one decision tree to predict visits from history and two flags. A flag is 1 if the shop assigned that email and 0 otherwise."
+msgstr "用一棵决策树预测顾客是否访问。输入是过去的记录和两个标记。分到某封邮件的顾客，对应标记为 1，否则为 0。"
+
+#: user_guide/models/solo_model.rst:134
+msgid "Rows"
+msgstr "训练样本"
+
+#: user_guide/models/solo_model.rst:135
+msgid "A flag"
+msgstr "A 标记"
+
+#: user_guide/models/solo_model.rst:136
+msgid "B flag"
+msgstr "B 标记"
+
+#: user_guide/models/solo_model.rst:138
+msgid "**C** · 40"
+msgstr "**C** · 40"
+
+#: user_guide/models/solo_model.rst:139
+#: user_guide/models/solo_model.rst:140
+#: user_guide/models/solo_model.rst:144
+#: user_guide/models/solo_model.rst:147
+msgid "0"
+msgstr "0"
+
+#: user_guide/models/solo_model.rst:142
+msgid "**A** · 20"
+msgstr "**A** · 20"
+
+#: user_guide/models/solo_model.rst:143
+#: user_guide/models/solo_model.rst:148
+msgid "1"
+msgstr "1"
+
+#: user_guide/models/solo_model.rst:146
+msgid "**B** · 20"
+msgstr "**B** · 20"
+
+#: user_guide/models/solo_model.rst:151
+msgid "All 80 rows train the same tree."
+msgstr "全部 80 条记录都用来训练同一棵树。"
+
+#: user_guide/models/solo_model.rst:153
+msgid "This tree uses both flags to separate the groups. It predicts the visit rate in each group. For spending, we could use a regression tree to predict the mean amount instead."
+msgstr "这棵树根据两个标记区分各组，预测的是每组的访问率。如果关心的是消费金额，则可以用回归树预测平均消费额。"
+
+#: user_guide/models/solo_model.rst:160
+msgid "What changes for the same customer?"
+msgstr "同一位顾客的访问概率如何变化？"
+
+#: user_guide/models/solo_model.rst:162
+msgid "Keep a new customer’s history fixed. Run the same tree three times. Change only the flags, starting with both set to zero for control."
+msgstr "固定一位新顾客的历史记录，让同一棵树预测三次。只改变邮件标记，先把两个标记都设为 0，得到对照组的预测。"
+
+#: user_guide/models/solo_model.rst:172
+msgid "Email"
+msgstr "邮件"
+
+#: user_guide/models/solo_model.rst:173
+msgid "Visit chance − control"
+msgstr "访问概率减去对照组概率"
+
+#: user_guide/models/solo_model.rst:174
+msgid "Uplift"
+msgstr "增量"
+
+#: user_guide/models/solo_model.rst:175
+msgid "**A**"
+msgstr "**A**"
+
+#: user_guide/models/solo_model.rst:176
+msgid "50% − 20%"
+msgstr "50% − 20%"
+
+#: user_guide/models/solo_model.rst:177
+msgid "**+30**"
+msgstr "**+30**"
+
+#: user_guide/models/solo_model.rst:178
+msgid "**B**"
+msgstr "**B**"
+
+#: user_guide/models/solo_model.rst:179
+msgid "10% − 20%"
+msgstr "10% − 20%"
+
+#: user_guide/models/solo_model.rst:180
+msgid "**−10**"
+msgstr "**−10**"
+
+#: user_guide/models/solo_model.rst:182
+msgid "Uplift is the change in visit probability, in percentage points."
+msgstr "增量指访问概率的变化，单位为百分点。"
+
+#: user_guide/models/solo_model.rst:184
+msgid "If the model ignores both flags, all three predictions are identical. It would estimate zero uplift even if an email really helped."
+msgstr "如果模型忽略了两个标记，三次预测就完全相同。即使邮件确实有效，估计的增量也会是零。"
+
+#: user_guide/models/solo_model.rst:190
+msgid "How close is the tree to the truth?"
+msgstr "这棵树的估计有多准？"
+
+#: user_guide/models/solo_model.rst:192
+msgid "We know the true effects in this example. For A the true change is 45% − 20% = 25 percentage points."
+msgstr "这个例子中，真实效应是已知的。邮件 A 的真实增量为 45% − 20%，即 25 个百分点。"
+
+#: user_guide/models/solo_model.rst:-1
+msgid "Estimated and true uplift in percentage points. A versus C, +30 estimated and +25 true. B versus C, −10 estimated and −5 true."
+msgstr "增量估计值与真实值，单位为百分点。A 相对于 C 的估计值为 +30，真实值为 +25。B 相对于 C 的估计值为 −10，真实值为 −5。"
+
+#: user_guide/models/solo_model.rst:200
+#, python-format
+msgid "Uplift in percentage points. We assume true visit chances of 20% for C, 45% for A and 15% for B. The models never see them."
+msgstr "增量以百分点计。假设真实访问概率分别为 C 组 20%、A 组 45%、B 组 15%。训练时，模型看不到这些概率。"
+
+#: user_guide/models/solo_model.rst:202
+#, python-format
+msgid "At equal cost, choose the **10% coupon** for more visits. Sample rates vary by chance. An average effect cannot tell us who would have visited anyway."
+msgstr "如果成本相同，想增加访问人数就选 **九折券**。样本访问率会随机波动。平均效应无法告诉我们哪些顾客即使没收到邮件也会访问。"
+
+#: user_guide/models/solo_model.rst:209
 msgid "In older scikit-uplift examples, you may see our original S-learner, ``SoloModel``. In 0.8.0, we introduced ``SLearner`` to match the name used in the causal inference literature. It still fits a single model, even when you compare several offers."
 msgstr "在早期的 scikit-uplift 示例中，你可能会看到我们最初实现的 S-learner，名为 ``SoloModel``。为了与因果推断文献中的术语保持一致，我们在 0.8.0 版中引入了 ``SLearner``。即使要比较多种优惠方案，它也只拟合一个模型。"
 
-#: user_guide/models/solo_model.rst:214
+#: user_guide/models/solo_model.rst:213
 msgid ":ref:`Migrating from SoloModel to SLearner <migrate-to-slearner>`"
 msgstr ":ref:`从 SoloModel 迁移到 SLearner <migrate-to-slearner>`"
 
-#: user_guide/models/solo_model.rst:217
+#: user_guide/models/solo_model.rst:216
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/solo_model.rst:219
+#: user_guide/models/solo_model.rst:218
 msgid "1️⃣ Lo, Victor. (2002). The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
 msgstr "1️⃣ Lo, Victor. (2002). The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
 
-#: user_guide/models/solo_model.rst:224
+#: user_guide/models/solo_model.rst:223
 msgid "Examples"
 msgstr "示例"
 
-#: user_guide/models/solo_model.rst:228
+#: user_guide/models/solo_model.rst:227
 msgid ":doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`"
 msgstr ":doc:`应该给哪些顾客发送短信？ </tutorials/retailhero-uplift-models>` · :doc:`俄文版 </tutorials/retailhero-uplift-models-ru>`"
 
-#: user_guide/models/solo_model.rst:227
+#: user_guide/models/solo_model.rst:226
 msgid "Compare how SLearner and four other models rank customers by predicted uplift in the X5 RetailHero campaign."
 msgstr "在 X5 RetailHero 短信营销活动中，比较 SLearner 和其他四个模型如何根据预测增量对顾客进行排序。"
 
-#: user_guide/models/solo_model.rst:232
+#: user_guide/models/solo_model.rst:231
 msgid ":doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`"
 msgstr ":doc:`两种邮件分别对网站访问有什么影响？ </tutorials/multi-treatment-uplift>`"
 
-#: user_guide/models/solo_model.rst:231
+#: user_guide/models/solo_model.rst:230
 msgid "Fit one model to all three groups in the Hillstrom experiment and compare each email with no email."
 msgstr "用 Hillstrom 实验中三个组的数据训练一个模型，分别将两种邮件与不发邮件的情况进行比较。"
 
-#: user_guide/models/solo_model.rst:235
+#: user_guide/models/solo_model.rst:234
 msgid ":doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`"
 msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplift-model-shap-values>`"
 
-#: user_guide/models/solo_model.rst:235
+#: user_guide/models/solo_model.rst:234
 msgid "Use SHAP to see how much past spending and other features contribute to the uplift predicted by SLearner."
 msgstr "用 SHAP 查看历史消费金额等特征对 SLearner 预测的增量各有多大贡献。"

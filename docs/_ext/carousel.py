@@ -1,5 +1,7 @@
 """Keep slides as ordinary, linkable Sphinx sections in every output format."""
 
+from html import escape
+
 from docutils import nodes
 from docutils.parsers.rst import directives
 from sphinx.util.docutils import SphinxDirective
@@ -46,6 +48,18 @@ class CarouselArchiveTranslator(HTML5Translator):
             self.section_level = level
 
 
+def worked_examples(app, doctree, docname):
+    """Use a native disclosure in HTML. Keep the book and other formats expanded."""
+    if app.builder.name != 'html':
+        return
+    for group in doctree.findall(nodes.container):
+        if 'learner-example' not in group['classes'] or not isinstance(group[0], nodes.rubric):
+            continue
+        label = escape(group[0].astext())
+        group[0] = nodes.raw('', f'<details><summary>{label}</summary>', format='html')
+        group += nodes.raw('', '</details>', format='html')
+
+
 def carousel_assets(app, pagename, templatename, context, doctree):
     if doctree is None:
         return
@@ -57,5 +71,6 @@ def carousel_assets(app, pagename, templatename, context, doctree):
 def setup(app):
     app.add_directive('carousel', Carousel)
     app.set_translator('singlehtml', CarouselArchiveTranslator)
+    app.connect('doctree-resolved', worked_examples)
     app.connect('html-page-context', carousel_assets)
     return {'parallel_read_safe': True, 'parallel_write_safe': True}

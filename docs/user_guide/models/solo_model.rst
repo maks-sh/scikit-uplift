@@ -15,7 +15,69 @@ chance of a purchase with and without the coupon using a single model. Sharing d
 across groups helps when one group is small, but the model may ignore a weak
 treatment signal.
 
+Single model with treatment as feature
+========================================
+
+**Fit.** Pool both groups. Use the customer's pre-treatment features :math:`X` and
+a flag :math:`W` (1 for a coupon, 0 for control) to predict the outcome :math:`Y`.
+In a randomized experiment, customers with similar features should have a chance
+of receiving either assignment.
+
+**Predict.** Keep the features fixed and change only the flag. Subtract the control
+prediction from the treatment prediction. If the predicted probabilities are 20% with
+a coupon and 15% without, the estimated uplift is 5 percentage points.
+
+.. math::
+    \hat{\tau}(x) = \hat{m}(x, 1) - \hat{m}(x, 0)
+
+.. image:: ../../_static/images/SoloModel.png
+    :align: center
+    :alt: The S-learner changes the treatment flag and subtracts the two predictions.
+
+:doc:`SLearner </api/models/SLearner>` adds the flag for you. Pass the assignments
+separately from the features as in the :ref:`model inputs example <model-inputs>`.
+
+.. code-block:: python
+
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import SLearner
+
+    model = SLearner(LogisticRegression()).fit(X, y, treatment)
+    uplift = model.predict(X_test)[:, 0]
+
+.. _treatment-interaction:
+
+Single model with treatment interactions
+========================================
+
+With a flag alone, a linear regression gives everyone the same treatment effect.
+In logistic regression, the change is constant on the log-odds scale. To let each
+feature have a different coefficient in each group, use ``method="treatment_interaction"``
+with numeric features. ``SLearner`` multiplies each feature by the flag and adds
+the products automatically. They are zero for controls and equal the original
+features for treated customers.
+
+.. image:: ../../_static/images/SoloModel_treatment_intercation.png
+    :align: center
+    :alt: The S-learner adds products of the features and the treatment flag.
+
+.. _multiple-treatments:
+
+Single model with multiple treatments
+=====================================
+
+For two offers A and B, train on two flags. Control customers have (0, 0), A has
+(1, 0) and B has (0, 1). Predict all three outcomes for each customer and compare
+each offer with the same control prediction. A regressor can estimate changes in
+spending in the same way.
+
+.. image:: ../../_static/images/SoloModel_multiple_treatments.png
+    :align: center
+    :alt: One model uses flags (0, 0) for control, (1, 0) for A and (0, 1) for B. Both uplift estimates use the same control prediction.
+
 .. container:: learner-example learner-s
+
+    .. rubric:: Worked example · One model, two coupon flags
 
     .. carousel::
         :local:
@@ -25,9 +87,9 @@ treatment signal.
         How can one model compare emails?
         ==================================
 
-        Which coupon brings more visitors in seven days? In this synthetic
-        trial, 80 customers are randomly assigned to no email (C, 50% chance),
-        10% off (A, 25%) or 5% off (B, 25%).
+        In a synthetic trial, 80 customers with the same history are randomly
+        assigned to no email (C, 50% chance), 10% off (A, 25%) or 5% off (B,
+        25%). We record visits within seven days.
 
         .. container:: lesson-plate lesson-sample
 
@@ -51,9 +113,8 @@ treatment signal.
 
             One dot per customer. Filled dots show who visited.
 
-        All customers have the same recorded history before assignment. For
-        each, we see one outcome under the assigned option, a visit (1) or no
-        visit (0).
+        Here we count visits, not purchases. Can one tree use the two flags to
+        tell the three groups apart?
 
         .. _s-learner-step-2:
 
@@ -141,68 +202,6 @@ treatment signal.
         At equal cost, choose the **10% coupon** for more visits. Sample rates
         vary by chance. An average effect cannot tell us who would have visited
         anyway.
-
-Now switch from visits to purchases and compare one coupon with no coupon.
-
-Single model with treatment as feature
-========================================
-
-**Fit.** Pool both groups. Use the customer's pre-treatment features :math:`X` and
-a flag :math:`W` (1 for a coupon, 0 for control) to predict the outcome :math:`Y`.
-In a randomized experiment, customers with similar features should have a chance
-of receiving either assignment.
-
-**Predict.** Keep the features fixed and change only the flag. Subtract the control
-prediction from the treatment prediction. If the predicted probabilities are 20% with
-a coupon and 15% without, the estimated uplift is 5 percentage points.
-
-.. math::
-    \hat{\tau}(x) = \hat{m}(x, 1) - \hat{m}(x, 0)
-
-.. image:: ../../_static/images/SoloModel.png
-    :align: center
-    :alt: The S-learner changes the treatment flag and subtracts the two predictions.
-
-:doc:`SLearner </api/models/SLearner>` adds the flag for you. Pass the assignments
-separately from the features as in the :ref:`model inputs example <model-inputs>`.
-
-.. code-block:: python
-
-    from sklearn.linear_model import LogisticRegression
-    from sklift.models import SLearner
-
-    model = SLearner(LogisticRegression()).fit(X, y, treatment)
-    uplift = model.predict(X_test)[:, 0]
-
-.. _treatment-interaction:
-
-Single model with treatment interactions
-========================================
-
-With a flag alone, a linear regression gives everyone the same treatment effect.
-In logistic regression, the change is constant on the log-odds scale. To let each
-feature have a different coefficient in each group, use ``method="treatment_interaction"``
-with numeric features. ``SLearner`` multiplies each feature by the flag and adds
-the products automatically. They are zero for controls and equal the original
-features for treated customers.
-
-.. image:: ../../_static/images/SoloModel_treatment_intercation.png
-    :align: center
-    :alt: The S-learner adds products of the features and the treatment flag.
-
-.. _multiple-treatments:
-
-Single model with multiple treatments
-=====================================
-
-For two offers A and B, train on two flags. Control customers have (0, 0), A has
-(1, 0) and B has (0, 1). Predict all three outcomes for each customer and compare
-each offer with the same control prediction. A regressor can estimate changes in
-spending in the same way.
-
-.. image:: ../../_static/images/SoloModel_multiple_treatments.png
-    :align: center
-    :alt: One model uses flags (0, 0) for control, (1, 0) for A and (0, 1) for B. Both uplift estimates use the same control prediction.
 
 .. _solo-model-migration:
 .. _migrating-from-solomodel:

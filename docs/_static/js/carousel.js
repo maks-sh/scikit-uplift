@@ -10,6 +10,8 @@
         if (lesson && document.querySelector('[id^="document-user_guide/models/"]')) {
             return;
         }
+        const details = lesson?.querySelector('details');
+        if (details && searching) details.open = true;
         const steps = [first];
         let sibling = first.nextElementSibling;
         while (sibling?.matches('section.carousel-step:not(.carousel-start)')) {
@@ -98,6 +100,7 @@
             const target = document.getElementById(location.hash.slice(1));
             const index = steps.findIndex(step => step.contains(target));
             if (index >= 0) {
+                if (details) details.open = true;
                 show(index);
                 if (!reader.classList.contains('carousel-all')) reader.scrollIntoView();
             }
@@ -141,6 +144,16 @@
         show(0);
         setExpanded(searching);
         followLink();
+        if (details) {
+            // Initial fragment scrolling can run after the carousel is mounted.
+            window.addEventListener('load', followLink, {once: true});
+            let wasOpen;
+            window.addEventListener('beforeprint', () => {
+                wasOpen = details.open;
+                details.open = true;
+            });
+            window.addEventListener('afterprint', () => { details.open = wasOpen; });
+        }
     }
 
     document.querySelectorAll('section.carousel-start').forEach(carousel);

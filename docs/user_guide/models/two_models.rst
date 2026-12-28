@@ -15,7 +15,72 @@ A coupon may attract occasional shoppers even if regular customers buy just as o
 without it. A **T-learner** fits a separate model for each group, so the relationship
 between past visits and purchases can differ across groups.
 
+Two independent models
+==========================
+
+**Fit.** Train one model on customers assigned a coupon and another on controls.
+Each model needs enough data on customers like those you want to score.
+
+**Predict.** Give both models the same pre-treatment features. Subtract the control
+prediction from the treatment prediction. For classifiers, use purchase probabilities.
+For regressors, the difference is in the units of the outcome, such as money spent.
+
+.. math::
+    \hat{\tau}(x) = \hat{m}_1(x) - \hat{m}_0(x)
+
+.. image:: ../../_static/images/TwoModels_vanila.png
+    :align: center
+    :alt: The T-learner fits one model on treated customers and one on controls.
+
+Both models learn to predict purchases. A small effect can be hard to detect if
+their prediction errors are large compared with the difference. Check the
+`calibration of both classifiers <https://scikit-learn.org/stable/modules/calibration.html>`_.
+
+:doc:`TLearner </api/models/TLearner>` fits independent models by default. See the
+:ref:`model inputs example <model-inputs>` for the coupon experiment.
+
+Two dependent models
+========================
+
+With one treatment, **dependent data representation (DDR)** lets the second model
+use the first model's prediction as an extra feature. For example, how likely a
+customer is to buy without a coupon can help predict how they respond to one.
+
+**Fit.** Train the control model first. Predict the control outcome for each treated
+customer and add it to their features. Fit the treatment model on these extended
+features.
+
+**Predict.** Run the control model on new customers. Pass its prediction to the
+treatment model along with their original features, then subtract the control prediction.
+
+.. math::
+    \hat{\tau}(x) = \hat{m}_1(x, \hat{m}_0(x)) - \hat{m}_0(x)
+
+.. image:: ../../_static/images/TwoModels_ddr_control.png
+    :align: center
+    :alt: The treatment model uses the control model's prediction as an extra feature.
+
+You can also fit the treatment model first. In either order, uplift is the
+treatment prediction minus the control prediction.
+
+.. Keep this heading distinct from the one in solo_model in the single-page archive.
+.. |multiple-treatments-independent| replace:: Multiple treatments
+
+|multiple-treatments-independent|
+=================================
+
+For two offers A and B and control C, train three independent models. Apply all
+three to each customer. Subtract the prediction for C from each of the other two
+predictions. If one group is small, consider an :doc:`S-learner <solo_model>` to
+share information across groups.
+
+.. image:: ../../_static/images/TwoModels_multiple_treatments.png
+    :align: center
+    :alt: Train separate models for A, B and control C. For each customer, subtract the same control prediction from the predictions for A and B.
+
 .. container:: learner-example learner-t
+
+    .. rubric:: Worked example · Three trees, one customer
 
     .. carousel::
         :local:
@@ -25,35 +90,15 @@ between past visits and purchases can differ across groups.
         Which groups should we compare?
         ================================
 
-        Which coupon brings more visitors in seven days? In this synthetic
-        trial, 80 customers are randomly assigned to no email (C, 50% chance),
-        10% off (A, 25%) or 5% off (B, 25%).
+        In a synthetic trial, 80 customers with the same history are randomly
+        assigned to no email (C, 50% chance), 10% off (A, 25%) or 5% off (B,
+        25%). We record visits within seven days.
 
-        .. container:: lesson-plate lesson-sample
+        Within seven days, **8 of 40** customers in C visited, **10 of 20** in A
+        and **2 of 20** in B.
 
-            .. list-table::
-                :widths: auto
-                :stub-columns: 1
-                :header-rows: 1
-
-                * - Assignment
-                  - Visits
-                  - Visit rate
-                * - **C** · No email
-                  - 8 / 40
-                  - 20%
-                * - **A** · 10% off
-                  - 10 / 20
-                  - 50%
-                * - **B** · 5% off
-                  - 2 / 20
-                  - 10%
-
-            One dot per customer. Filled dots show who visited.
-
-        All customers have the same recorded history before assignment. For
-        each, we see one outcome under the assigned option, a visit (1) or no
-        visit (0).
+        Here the outcome is a visit rather than a purchase. We fit three
+        independent trees, then compare their predictions for the same customer.
 
         .. _t-learner-step-2:
 
@@ -135,71 +180,6 @@ between past visits and purchases can differ across groups.
         At equal cost, choose the **10% coupon** for more visits. Sample rates
         vary by chance. An average effect cannot tell us who would have visited
         anyway.
-
-Now switch from visits to purchases and compare one coupon with no coupon.
-
-Two independent models
-==========================
-
-**Fit.** Train one model on customers assigned a coupon and another on controls.
-Each model needs enough data on customers like those you want to score.
-
-**Predict.** Give both models the same pre-treatment features. Subtract the control
-prediction from the treatment prediction. For classifiers, use purchase probabilities.
-For regressors, the difference is in the units of the outcome, such as money spent.
-
-.. math::
-    \hat{\tau}(x) = \hat{m}_1(x) - \hat{m}_0(x)
-
-.. image:: ../../_static/images/TwoModels_vanila.png
-    :align: center
-    :alt: The T-learner fits one model on treated customers and one on controls.
-
-Both models learn to predict purchases. A small effect can be hard to detect if
-their prediction errors are large compared with the difference. Check the
-`calibration of both classifiers <https://scikit-learn.org/stable/modules/calibration.html>`_.
-
-:doc:`TLearner </api/models/TLearner>` fits independent models by default. See the
-:ref:`model inputs example <model-inputs>` for the coupon experiment.
-
-Two dependent models
-========================
-
-With one treatment, **dependent data representation (DDR)** lets the second model
-use the first model's prediction as an extra feature. For example, how likely a
-customer is to buy without a coupon can help predict how they respond to one.
-
-**Fit.** Train the control model first. Predict the control outcome for each treated
-customer and add it to their features. Fit the treatment model on these extended
-features.
-
-**Predict.** Run the control model on new customers. Pass its prediction to the
-treatment model along with their original features, then subtract the control prediction.
-
-.. math::
-    \hat{\tau}(x) = \hat{m}_1(x, \hat{m}_0(x)) - \hat{m}_0(x)
-
-.. image:: ../../_static/images/TwoModels_ddr_control.png
-    :align: center
-    :alt: The treatment model uses the control model's prediction as an extra feature.
-
-You can also fit the treatment model first. In either order, uplift is the
-treatment prediction minus the control prediction.
-
-.. Keep this heading distinct from the one in solo_model in the single-page archive.
-.. |multiple-treatments-independent| replace:: Multiple treatments
-
-|multiple-treatments-independent|
-=================================
-
-For two offers A and B and control C, train three independent models. Apply all
-three to each customer. Subtract the prediction for C from each of the other two
-predictions. If one group is small, consider an :doc:`S-learner <solo_model>` to
-share information across groups.
-
-.. image:: ../../_static/images/TwoModels_multiple_treatments.png
-    :align: center
-    :alt: Train separate models for A, B and control C. For each customer, subtract the same control prediction from the predictions for A and B.
 
 .. _two-models-migration:
 .. _migrating-from-twomodels:

@@ -16,7 +16,66 @@ who received A and once from customers who received no email. It then
 combines the estimates. It repeats the same steps for B, using the same
 control customers.
 
+Where do the two estimates come from?
+=====================================
+
+Start as in a :doc:`T-learner <two_models>`. Fit one classifier per group
+to predict the chance of a visit. Each customer gives us one observed
+outcome, either a visit (1) or no visit (0). To compare A with C, use
+the classifier from the **other group** to fill in the missing outcome.
+
+* A customer received A and visited. The control model gives them a
+  0.2 chance of visiting without an email. The training target on this
+  row is **1 − 0.2 = 0.8**.
+* A customer received no email and visited. The model for A gives them
+  a 0.6 chance of visiting with A. The target is **0.6 − 1 = −0.4**.
+
+Both differences measure the change from no email to A. A single target
+is noisy. Fit a regressor in each group to learn the average difference
+for customers with similar features.
+
+.. figure:: ../../_static/images/user_guide/x_learner.svg
+    :name: x-learner-imputation
+    :align: center
+    :width: 520px
+    :alt: The model trained on A predicts visits for controls and the control model predicts visits for A recipients. Each group trains its own uplift regressor.
+
+For B, reuse the control classifier and make new targets. If the model
+for B predicts 0.4 for the same control customer, their target for B is
+**0.4 − 1 = −0.6**. With two emails we fit three visit classifiers and
+four uplift regressors. Each pair of regressors uses only the rows
+for that email and control.
+
+How much weight does each estimate get?
+=======================================
+
+For a new customer, both regressors predict the effect of A. The one
+trained on **control rows** gets the probability of A within the pair,
+0.25 / (0.25 + 0.50) = **⅓**. The one trained on **A rows** gets the
+remaining **⅔**. We leave B out of this calculation.
+
+Why does the smaller group get more weight here? The targets on A rows
+use predictions from the control classifier. With more customers to
+learn from, that classifier may estimate the missing outcomes more
+accurately. This can help when group sizes differ and uplift follows
+a simpler pattern than the visit probabilities.
+
+Suppose the two regressors predict increases of 3 and 9 percentage
+points on the same customer. The combined estimate for A is
+**⅓ × 3 + ⅔ × 9 = 7 percentage points**. Compute the estimate for B
+in the same way. If it is negative, a rule that chooses the largest
+positive uplift will send A.
+
+Which probabilities should I supply?
+=====================================
+
+The weights depend on how the shop assigns emails. If every customer
+has the same chances, give :doc:`XLearner </api/models/XLearner>`
+the experiment's allocation, including control, during training.
+
 .. container:: learner-example learner-x
+
+    .. rubric:: Worked example · Combine two estimates for one email
 
     .. carousel::
         :local:
@@ -26,35 +85,16 @@ control customers.
         Can one group fill a gap in another?
         =====================================
 
-        Which coupon brings more visitors in seven days? In this synthetic
-        trial, 80 customers are randomly assigned to no email (C, 50% chance),
-        10% off (A, 25%) or 5% off (B, 25%).
+        In a synthetic trial, 80 customers with the same history are randomly
+        assigned to no email (C, 50% chance), 10% off (A, 25%) or 5% off (B,
+        25%). We record visits within seven days.
 
-        .. container:: lesson-plate lesson-sample
+        Within seven days, **8 of 40** customers in C visited, **10 of 20** in A
+        and **2 of 20** in B.
 
-            .. list-table::
-                :widths: auto
-                :stub-columns: 1
-                :header-rows: 1
-
-                * - Assignment
-                  - Visits
-                  - Visit rate
-                * - **C** · No email
-                  - 8 / 40
-                  - 20%
-                * - **A** · 10% off
-                  - 10 / 20
-                  - 50%
-                * - **B** · 5% off
-                  - 2 / 20
-                  - 10%
-
-            One dot per customer. Filled dots show who visited.
-
-        All customers have the same recorded history before assignment. For
-        each, we see one outcome under the assigned option, a visit (1) or no
-        visit (0).
+        Unlike the earlier example, everyone here has the same history. The A
+        model predicts 10 / 20 = 0.50 for everyone. The earlier 0.60 was for a
+        customer with a different history.
 
         .. _x-learner-step-2:
 
@@ -182,65 +222,6 @@ control customers.
         At equal cost, choose the **10% coupon** for more visits. Sample rates
         vary by chance. An average effect cannot tell us who would have visited
         anyway.
-
-The next example uses customers with different histories. Its predictions can differ from the group rates above.
-
-Where do the two estimates come from?
-=====================================
-
-Start as in a :doc:`T-learner <two_models>`. Fit one classifier per group
-to predict the chance of a visit. Each customer gives us one observed
-outcome, either a visit (1) or no visit (0). To compare A with C, use
-the classifier from the **other group** to fill in the missing outcome.
-
-* A customer received A and visited. The control model gives them a
-  0.2 chance of visiting without an email. The training target on this
-  row is **1 − 0.2 = 0.8**.
-* A customer received no email and visited. The model for A gives them
-  a 0.6 chance of visiting with A. The target is **0.6 − 1 = −0.4**.
-
-Both differences measure the change from no email to A. A single target
-is noisy. Fit a regressor in each group to learn the average difference
-for customers with similar features.
-
-.. figure:: ../../_static/images/user_guide/x_learner.svg
-    :name: x-learner-imputation
-    :align: center
-    :width: 520px
-    :alt: The model trained on A predicts visits for controls and the control model predicts visits for A recipients. Each group trains its own uplift regressor.
-
-For B, reuse the control classifier and make new targets. If the model
-for B predicts 0.4 for the same control customer, their target for B is
-**0.4 − 1 = −0.6**. With two emails we fit three visit classifiers and
-four uplift regressors. Each pair of regressors uses only the rows
-for that email and control.
-
-How much weight does each estimate get?
-=======================================
-
-For a new customer, both regressors predict the effect of A. The one
-trained on **control rows** gets the probability of A within the pair,
-0.25 / (0.25 + 0.50) = **⅓**. The one trained on **A rows** gets the
-remaining **⅔**. We leave B out of this calculation.
-
-Why does the smaller group get more weight here? The targets on A rows
-use predictions from the control classifier. With more customers to
-learn from, that classifier may estimate the missing outcomes more
-accurately. This can help when group sizes differ and uplift follows
-a simpler pattern than the visit probabilities.
-
-Suppose the two regressors predict increases of 3 and 9 percentage
-points on the same customer. The combined estimate for A is
-**⅓ × 3 + ⅔ × 9 = 7 percentage points**. Compute the estimate for B
-in the same way. If it is negative, a rule that chooses the largest
-positive uplift will send A.
-
-Which probabilities should I supply?
-=====================================
-
-The weights depend on how the shop assigns emails. If every customer
-has the same chances, give :doc:`XLearner </api/models/XLearner>`
-the experiment's allocation, including control, during training.
 
 Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value.
 

@@ -4,9 +4,9 @@
     --text: #192f40;
     --muted: #455e6e;
     --rule: #cdd8de;
-    --control: #175897;
-    --email: #974705;
-    --effect: #00665e;
+    --control: #3464bd;
+    --email: #965d00;
+    --effect: #347521;
     --inset: 0px;
     container-type: inline-size;
     color-scheme: light;
@@ -14,6 +14,24 @@
     margin-block: 1.6rem;
     font-family: "Segoe UI", "Noto Sans", "Noto Sans CJK SC", sans-serif;
     font-variant-numeric: tabular-nums;
+}
+
+.learner-example summary {
+    display: list-item;
+    cursor: pointer;
+    border-block: 1px solid var(--rule);
+    color: var(--control);
+    font-weight: 600;
+    line-height: 1.5;
+    padding: .75rem .25rem;
+}
+
+.learner-example summary:focus-visible {
+    outline: 2px solid currentColor;
+}
+
+.learner-example details[open] > summary {
+    border-bottom: none;
 }
 
 @media screen {
@@ -153,7 +171,7 @@
 
 .learner-example .lesson-plate strong {
     font-weight: 650;
-    color: var(--effect);
+    color: var(--text);
 }
 
 .learner-example .lesson-plate .wy-table-responsive {
@@ -218,6 +236,11 @@
 .learner-example .lesson-sample tbody tr > td:last-child {
     font-size: 1.23em;
     font-weight: 650;
+    color: var(--text);
+}
+
+.learner-example :is(.lesson-compare, .lesson-weight) table td:last-child strong,
+.learner-example .lesson-weight > p strong {
     color: var(--effect);
 }
 
@@ -286,7 +309,7 @@
 
 .learner-example .lesson-plate.lesson-either table tbody tr > th {
     font-weight: 600;
-    color: var(--effect);
+    color: var(--text);
     padding-right: 1rem;
 }
 
@@ -344,6 +367,10 @@
 }
 
 @media print {
+    .learner-example details::details-content {
+        content-visibility: visible;
+    }
+
     .learner-example .carousel-step {
         display: block;
         padding: .8rem 0;

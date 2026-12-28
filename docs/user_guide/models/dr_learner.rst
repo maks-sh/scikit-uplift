@@ -15,7 +15,68 @@ with email B and with no email (control C). The **doubly robust learner**
 (DR-learner) also uses the gap between what the model predicted and what
 actually happened.
 
+How does cross-fitting work?
+============================
+
+You need **one training set**. Suppose we have 1,000 training customers
+from one experiment. Split them into two folds of 500. Each fold contains
+customers who received A, customers who received B and controls (C).
+The number of folds is independent of the number of treatments.
+
+Fit one visit model per group on fold 1. For each customer in fold 2,
+predict the chance of a visit under A, B and C. Swap the folds for the
+second pass. Each customer's predictions now come from models trained
+on other customers.
+
+.. figure:: ../../_static/images/user_guide/dr_cross_fitting.svg
+    :name: dr-cross-fitting
+    :align: center
+    :width: 520px
+    :alt: The folds swap roles to build two target columns, one for each uplift regressor.
+
+One visit, two training targets
+===============================
+
+Suppose the shop randomly assigns half its customers to C, a quarter
+to A and a quarter to B. For one customer in fold 2, the models fitted
+on fold 1 predict visit probabilities of **0.6 under A**, **0.4 under B**
+and **0.2 under C**.
+
+We observed a visit (1) under C. The prediction error is 1 − 0.2 = 0.8.
+Only half the customers give us an observation under C, so we divide
+the error by 0.5. The corrected control score is **0.2 + 0.8 / 0.5 = 1.8**.
+This weighted score can exceed 1.
+
+We only correct the score for the assigned action. Both emails share
+the same control, so this correction changes **both** training targets.
+
+* A − C gives 0.6 − 1.8 = **−1.2**.
+* B − C gives 0.4 − 1.8 = **−1.4**.
+
+Now take another customer with the same predictions who received A and
+visited. Only A changes, to 0.6 + (1 − 0.6) / 0.25 = **2.2**. The targets
+are **2.0** for A and **0.2** for B.
+
+After both passes, fit one regressor to the A − C targets and another to
+the B − C targets, using the features of all 1,000 customers for each fit.
+Each regressor learns the average effect for customers with similar features.
+
+Predicting uplift for new customers
+===================================
+
+For a new customer, :doc:`DRLearner </api/models/DRLearner>` uses only
+the two fitted regressors. Each predicts how much sending its email
+changes the customer's chance of visiting compared with sending no email.
+
+.. figure:: ../../_static/images/user_guide/dr_predict.svg
+    :name: dr-prediction
+    :align: center
+    :width: 520px
+    :alt: Both fitted models predict from the full test matrix, giving uplift for A versus C and B versus C.
+
 .. container:: learner-example learner-dr
+
+    .. rubric:: Worked example · How one visit changes two targets
 
     .. carousel::
         :local:
@@ -25,35 +86,15 @@ actually happened.
         What can a single visit tell us?
         =================================
 
-        Which coupon brings more visitors in seven days? In this synthetic
-        trial, 80 customers are randomly assigned to no email (C, 50% chance),
-        10% off (A, 25%) or 5% off (B, 25%).
+        In a synthetic trial, 80 customers with the same history are randomly
+        assigned to no email (C, 50% chance), 10% off (A, 25%) or 5% off (B,
+        25%). We record visits within seven days.
 
-        .. container:: lesson-plate lesson-sample
+        Within seven days, **8 of 40** customers in C visited, **10 of 20** in A
+        and **2 of 20** in B.
 
-            .. list-table::
-                :widths: auto
-                :stub-columns: 1
-                :header-rows: 1
-
-                * - Assignment
-                  - Visits
-                  - Visit rate
-                * - **C** · No email
-                  - 8 / 40
-                  - 20%
-                * - **A** · 10% off
-                  - 10 / 20
-                  - 50%
-                * - **B** · 5% off
-                  - 2 / 20
-                  - 10%
-
-            One dot per customer. Filled dots show who visited.
-
-        All customers have the same recorded history before assignment. For
-        each, we see one outcome under the assigned option, a visit (1) or no
-        visit (0).
+        In this smaller trial, each customer contributes to both comparisons.
+        Only the score for the assigned option gets a correction.
 
         .. _dr-learner-step-2:
 
@@ -227,67 +268,6 @@ actually happened.
         At equal cost, choose the **10% coupon** for more visits. Sample rates
         vary by chance. An average effect cannot tell us who would have visited
         anyway.
-
-Now consider a larger experiment with different customer histories and visit predictions.
-
-How does cross-fitting work?
-============================
-
-You need **one training set**. Suppose we have 1,000 training customers
-from one experiment. Split them into two folds of 500. Each fold contains
-customers who received A, customers who received B and controls (C).
-The number of folds is independent of the number of treatments.
-
-Fit one visit model per group on fold 1. For each customer in fold 2,
-predict the chance of a visit under A, B and C. Swap the folds for the
-second pass. Each customer's predictions now come from models trained
-on other customers.
-
-.. figure:: ../../_static/images/user_guide/dr_cross_fitting.svg
-    :name: dr-cross-fitting
-    :align: center
-    :width: 520px
-    :alt: The folds swap roles to build two target columns, one for each uplift regressor.
-
-One visit, two training targets
-===============================
-
-Suppose the shop randomly assigns half its customers to C, a quarter
-to A and a quarter to B. For one customer in fold 2, the models fitted
-on fold 1 predict visit probabilities of **0.6 under A**, **0.4 under B**
-and **0.2 under C**.
-
-We observed a visit (1) under C. The prediction error is 1 − 0.2 = 0.8.
-Only half the customers give us an observation under C, so we divide
-the error by 0.5. The corrected control score is **0.2 + 0.8 / 0.5 = 1.8**.
-This weighted score can exceed 1.
-
-We only correct the score for the assigned action. Both emails share
-the same control, so this correction changes **both** training targets.
-
-* A − C gives 0.6 − 1.8 = **−1.2**.
-* B − C gives 0.4 − 1.8 = **−1.4**.
-
-Now take another customer with the same predictions who received A and
-visited. Only A changes, to 0.6 + (1 − 0.6) / 0.25 = **2.2**. The targets
-are **2.0** for A and **0.2** for B.
-
-After both passes, fit one regressor to the A − C targets and another to
-the B − C targets, using the features of all 1,000 customers for each fit.
-Each regressor learns the average effect for customers with similar features.
-
-Predicting uplift for new customers
-===================================
-
-For a new customer, :doc:`DRLearner </api/models/DRLearner>` uses only
-the two fitted regressors. Each predicts how much sending its email
-changes the customer's chance of visiting compared with sending no email.
-
-.. figure:: ../../_static/images/user_guide/dr_predict.svg
-    :name: dr-prediction
-    :align: center
-    :width: 520px
-    :alt: Both fitted models predict from the full test matrix, giving uplift for A versus C and B versus C.
 
 Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value.
 
