@@ -13,6 +13,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import auc
 from sklearn.model_selection import GridSearchCV, cross_validate
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 from ..models import SLearner, TLearner, SoloModel
 
 from sklearn.utils._testing import assert_array_almost_equal
@@ -901,6 +903,75 @@ def test_uplift_at_k_ranked_sample(strategy, k, expected):
     treatment = [1, 1, 1, 0, 1, 0, 0, 0]
     y_true = [1, 1, 0, 1, 1, 1, 0, 0]
     assert uplift_at_k(y_true, uplift, treatment, strategy, k) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("error", [TypeError, ValueError])
+def test_uplift_scorer_requires_inspectable_dispatch(monkeypatch, error):
+    def unavailable(dispatch):
+        raise error("cannot inspect dispatch")
+
+    monkeypatch.setattr("sklift.metrics.metrics.signature", unavailable)
+    with pytest.raises(RuntimeError, match="scikit-learn"):
+        make_uplift_scorer("qini_auc_score", pd.Series([0, 1]))
+
+
+@pytest.mark.parametrize("dispatch", [
+    None,
+    lambda method_caller, estimator, *, X, y_true: None,
+    lambda method_caller, estimator, y_true, X: None,
+    lambda method_caller, estimator, X, y_true, required: None,
+], ids=["missing", "keyword-only", "reordered", "extra-required"])
+def test_uplift_scorer_rejects_unknown_dispatch(monkeypatch, dispatch):
+    class Scorer:
+        pass
+
+    scorer = Scorer()
+    if dispatch is not None:
+        scorer._score = dispatch
+    monkeypatch.setattr("sklift.metrics.metrics.make_scorer", lambda *args, **kwargs: scorer)
+    with pytest.raises(RuntimeError, match="scikit-learn"):
+        make_uplift_scorer("qini_auc_score", pd.Series([0, 1]))
+
+
+def test_uplift_scorer_rejects_read_only_dispatch(monkeypatch):
+    class Scorer:
+        @property
+        def _score(self):
+            return lambda method_caller, estimator, X, y_true: None
+
+    monkeypatch.setattr("sklift.metrics.metrics.make_scorer", lambda *args, **kwargs: Scorer())
+    with pytest.raises(RuntimeError, match="scikit-learn"):
+        make_uplift_scorer("qini_auc_score", pd.Series([0, 1]))
+
+
+def test_uplift_scorer_checks_features_before_unlabelled_predictions():
+    X = pd.DataFrame({"x": [4, 3, 2, 1]}, index=[31, 7, 11, 45])
+    y = pd.Series([1, 0, 0, 1], index=X.index)
+    treatment = pd.Series([1, 0, 1, 0], index=X.index)
+    scorer = make_uplift_scorer("qini_auc_score", treatment.iloc[::-1])
+    model = LinearRegression().fit(X, X.x)
+
+    assert scorer(model, X, y) == pytest.approx(1)
+    assert scorer(model, X.iloc[::-1], y.iloc[::-1]) == pytest.approx(1)
+    with pytest.raises(ValueError, match="indices"):
+        scorer(model, X.iloc[::-1], y)
+    with pytest.raises(ValueError, match="indices"):
+        scorer(model, X, y.iloc[::-1])
+
+
+def test_uplift_scorer_checks_validation_rows_in_multimetric_pipeline():
+    # IDs can repeat across folds while remaining unique within each validation set.
+    treatment = pd.Series([1, 0, 1, 0], index=[31, 7, 11, 45])
+    X = pd.DataFrame({"x": [4, 3, 2, 1] * 2}, index=list(treatment.index) * 2)
+    y = pd.Series([1, 0, 0, 1] * 2, index=X.index)
+    model = make_pipeline(StandardScaler(), LinearRegression())
+    scoring = {name: make_uplift_scorer(name, treatment) for name in ("qini_auc_score", "uplift_auc_score")}
+    scoring = pickle.loads(pickle.dumps(scoring))
+
+    aligned = cross_validate(model, X, y, cv=2, scoring=scoring, error_score="raise")
+    assert np.isfinite(aligned["test_qini_auc_score"]).all()
+    with pytest.raises(ValueError, match="indices"):
+        cross_validate(model, X.iloc[::-1], y, cv=2, scoring=scoring, error_score="raise")
 
 
 def test_uplift_scorer_uses_validation_index_and_metric_options():
