@@ -1,13 +1,14 @@
 import warnings
+from copy import deepcopy
 
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator
 from sklearn.utils.multiclass import type_of_target
-from sklearn.utils.validation import check_consistent_length
+from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
 from ..utils import check_is_binary
-from ..utils._validation import _check_indices, _same_index
+from ..utils._validation import _check_indices, _numeric, _same_index
 
 
 def _stringify_integer_columns(X):
@@ -356,16 +357,45 @@ class ClassTransformationReg(BaseEstimator):
 
     def __init__(self, estimator, propensity_val=None, propensity_estimator=None):
 
-        if (propensity_val is None) and (propensity_estimator is None):
-            raise ValueError('`propensity_val` and `propensity_estimator` cannot both be equal to `None`. Both arguments are currently null.')
-        elif (propensity_val is not None) and (propensity_estimator is not None):
-            raise ValueError('Exactly one of (`propensity_val`, `propensity_estimator`) must be None, and the other must be defined. Both arguments are currently non-null.')
-
         self.estimator = estimator
         self.propensity_val = propensity_val
         self.propensity_estimator = propensity_estimator
-
+        self._check_propensity_source()
         self._type_of_target = None
+
+    def _check_propensity_source(self):
+        if (self.propensity_val is None) == (self.propensity_estimator is None):
+            raise ValueError("Supply exactly one of propensity_val and propensity_estimator.")
+
+    def _propensity(self, X, *indexed_inputs):
+        if self.propensity_val is not None:
+            p = _numeric(self.propensity_val, "propensity_val", 0)[()]
+            # A valid extended-precision probability may round to 0 or 1 in float64.
+            original = np.asarray(self.propensity_val)[()]
+            if isinstance(original, np.longdouble):
+                p = original
+            if not 0 < p < 1:
+                raise ValueError("propensity_val must be strictly between zero and one.")
+            return p
+
+        probabilities = self.propensity_estimator.predict_proba(deepcopy(X))
+        _check_indices(X, *indexed_inputs, probabilities)
+        classes = np.asarray(getattr(self.propensity_estimator, "classes_", None))
+        if classes.shape != (2,) or set(classes) != {0, 1}:
+            raise ValueError("The propensity estimator must expose classes 0 and 1.")
+        raw = np.asarray(probabilities)
+        probabilities = _numeric(probabilities, "propensity predictions", 2)
+        if raw.dtype == np.longdouble:
+            probabilities = raw
+        check_consistent_length(X, probabilities)
+        if probabilities.shape[1] != 2:
+            raise ValueError("predict_proba must return two columns.")
+        # Widening two rounded float16 values can reveal a small sum error.
+        tolerance = np.finfo(np.float16).eps / 2 if raw.dtype == np.float16 else 2 * np.finfo(np.float32).eps
+        if (np.any((probabilities <= 0) | (probabilities >= 1))
+                or not np.allclose(probabilities.sum(axis=1), 1, rtol=tolerance, atol=0)):
+            raise ValueError("Both probabilities must lie strictly between zero and one and sum to one.")
+        return probabilities[:, np.flatnonzero(classes == 1)[0]]
 
     def fit(self, X, y, treatment, estimator_fit_params=None):
         """Fit the model according to the given training data.
@@ -385,7 +415,9 @@ class ClassTransformationReg(BaseEstimator):
             object: self
 
         Raises:
-            ValueError: If pandas inputs have different row labels or a different row order.
+            ValueError: If y or treatment is not one-dimensional, pandas row
+                indexes disagree, the propensity source is ambiguous or missing,
+                or assignment probabilities are invalid.
         """
 
         indexed_inputs = [
@@ -398,25 +430,32 @@ class ClassTransformationReg(BaseEstimator):
                 raise ValueError(f"{first_name} and {name} must have the same pandas index in the same order.")
 
         check_consistent_length(X, y, treatment)
+        # A column times a vector would broadcast to a square target matrix.
+        if np.ndim(y) != 1 or np.ndim(treatment) != 1:
+            raise ValueError("y and treatment must be one-dimensional.")
         check_is_binary(treatment)
         self._type_of_target = type_of_target(y)
 
-        if self.propensity_val is not None:
-            p = self.propensity_val
+        # set_params can change the source after construction. Each pipeline
+        # needs the original features even when a transformer works in place.
+        self._check_propensity_source()
+        # A failed refit must not pair a new classifier with the old regressor.
+        if hasattr(self, "is_fitted_"):
+            del self.is_fitted_
+        if self.propensity_estimator is not None:
+            self.propensity_estimator.fit(deepcopy(X), treatment)
+        p = self._propensity(X, y, treatment)
 
-        elif self.propensity_estimator is not None:
-            self.propensity_estimator.fit(X, treatment)
-            p = self.propensity_estimator.predict_proba(X)[:, 1]
-
-        y_mod = np.asarray(y) * ((np.asarray(treatment) - p) / (p * (1 - p)))
+        # NumPy 1.x can otherwise round a scalar p to the assignment array's dtype.
+        assigned = np.asarray(treatment, dtype=np.asarray(p).dtype)
+        y_mod = np.asarray(y) * ((assigned - p) / (p * (1 - p)))
 
         if estimator_fit_params is None:
-                estimator_fit_params = {}
+            estimator_fit_params = {}
 
-        self.estimator.fit(X, y_mod, **estimator_fit_params)
+        self.estimator.fit(deepcopy(X), y_mod, **estimator_fit_params)
         self.is_fitted_ = True
         return self
-
 
     def predict_propensity(self, X):
         """Predict propensity values.
@@ -426,13 +465,17 @@ class ClassTransformationReg(BaseEstimator):
                 and n_features is the number of features.
 
         Returns:
-            float or array of shape (n_samples,): The supplied constant or one probability per row.
+            float or array of shape (n_samples,): The supplied constant or one
+            probability of treatment (class 1) per row.
+
+        Raises:
+            ValueError: If the propensity source, probabilities or row alignment are invalid.
         """
 
+        self._check_propensity_source()
         if self.propensity_estimator is not None:
-            return self.propensity_estimator.predict_proba(X)[:, 1]
-        else:
-            return self.propensity_val
+            check_is_fitted(self, "is_fitted_")
+        return self._propensity(X)
 
     def predict(self, X):
         """Perform uplift on samples in X.
@@ -445,8 +488,8 @@ class ClassTransformationReg(BaseEstimator):
             array (shape (n_samples,)): uplift
         """
 
-        uplift = self.estimator.predict(X)
-        return uplift
+        check_is_fitted(self, "is_fitted_")
+        return self.estimator.predict(deepcopy(X))
 
 
 class TwoModels(BaseEstimator):

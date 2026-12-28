@@ -6,6 +6,7 @@ import pandas as pd
 from scipy.sparse import csr_matrix
 from sklearn.base import clone
 from sklearn.dummy import DummyClassifier, DummyRegressor
+from sklearn.exceptions import NotFittedError
 from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -466,6 +467,154 @@ def test_models_accept_matching_indexes(model):
 def test_classtransformation_reg_requires_one_propensity_source(options):
     with pytest.raises(ValueError, match="propensity_val.*propensity_estimator"):
         ClassTransformationReg(LinearRegression(), **options)
+
+
+@pytest.mark.parametrize("indexed", [False, True])
+def test_transformed_outcome_preserves_features_across_pipelines(indexed):
+    X = np.arange(10., 18.)[:, None]
+    if indexed:
+        X = pd.DataFrame(X, index=np.arange(8)[::-1])
+    y = np.arange(1., 9.)
+    treatment = np.arange(8) % 2
+    original = X.copy()
+
+    def model(copy):
+        propensity = Pipeline([("scale", StandardScaler(copy=copy)), ("clf", LogisticRegression())])
+        regressor = Pipeline([("scale", StandardScaler(copy=copy)), ("reg", LinearRegression())])
+        return ClassTransformationReg(regressor, propensity_estimator=propensity)
+
+    expected = model(True).fit(original, y, treatment)
+    actual = model(False).fit(X, y, treatment)
+    np.testing.assert_array_equal(X, original)
+    fresh = original[:3].copy()
+    np.testing.assert_allclose(actual.predict_propensity(fresh), expected.predict_propensity(original[:3]))
+    np.testing.assert_array_equal(fresh, original[:3])
+    np.testing.assert_allclose(actual.predict(fresh), expected.predict(original[:3]))
+    np.testing.assert_array_equal(fresh, original[:3])
+
+
+class FixedPropensity:
+    def __init__(self, probabilities, classes=(1, 0)):
+        self.probabilities = probabilities
+        self.classes_ = np.asarray(classes)
+
+    def fit(self, X, treatment):
+        return self
+
+    def predict_proba(self, X):
+        return self.probabilities
+
+
+@pytest.mark.parametrize("dtype,p", [(np.float16, .9999), (np.float32, .99999999)])
+def test_transformed_outcome_preserves_constant_precision(dtype, p):
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=np.float64(p))
+    model.fit([[0], [0]], [0, 1], np.array([0, 1], dtype=dtype))
+    np.testing.assert_allclose(model.predict([[0]]), .5 / p)
+
+
+@pytest.mark.skipif(np.finfo(np.longdouble).eps == np.finfo(float).eps, reason="No extended precision")
+def test_transformed_outcome_extended_precision_constant():
+    p = np.longdouble(1) - np.finfo(np.longdouble).eps
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=p)
+    model.fit([[0], [0]], [0, 1], [0, 1])
+    assert model.predict_propensity([[0]]) == p
+    np.testing.assert_allclose(model.predict([[0]]), .5 / p)
+
+
+def test_transformed_outcome_failed_refit_invalidates_predictions():
+    X = np.zeros((2, 1))
+    propensity = FixedPropensity([[.5, .5], [.5, .5]])
+    model = ClassTransformationReg(DummyRegressor(), propensity_estimator=propensity)
+    model.fit(X, [0, 1], [0, 1])
+    propensity.probabilities = [[.5, .4], [.5, .5]]
+    with pytest.raises(ValueError, match="sum to one"):
+        model.fit(X, [1, 0], [1, 0])
+    propensity.probabilities = [[.3, .7], [.3, .7]]
+    for predict in (model.predict, model.predict_propensity):
+        with pytest.raises(NotFittedError):
+            predict(X)
+    model.fit(X, [0, 1], [0, 1])
+    np.testing.assert_allclose(model.predict_propensity(X), .3)
+    np.testing.assert_allclose(model.predict(X), .5 / .3)
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32])
+def test_transformed_outcome_rounded_probabilities(dtype):
+    X = np.zeros((2, 1))
+    probabilities = np.array([[.3, .7], [.3, .7]], dtype=dtype)
+    model = ClassTransformationReg(DummyRegressor(), propensity_estimator=FixedPropensity(probabilities))
+    model.fit(X, [0, 1], [0, 1])
+    np.testing.assert_array_equal(model.predict_propensity(X), probabilities[:, 0])
+    np.testing.assert_allclose(model.predict(X), .5 / float(probabilities[0, 0]))
+    probabilities[0, 1] = .69
+    with pytest.raises(ValueError, match="sum to one"):
+        model.predict_propensity(X)
+
+
+@pytest.mark.parametrize("column", ["y", "treatment"])
+def test_transformed_outcome_rejects_broadcasting(column):
+    y = np.array([0, 1])
+    treatment = np.array([1, 0])
+    if column == "y":
+        y = y[:, None]
+    else:
+        treatment = treatment[:, None]
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=.5)
+    with pytest.raises(ValueError, match="one-dimensional"):
+        model.fit([[0], [1]], y, treatment)
+
+
+def test_transformed_outcome_uses_treatment_class():
+    X = np.zeros((4, 1))
+    propensity = FixedPropensity(np.tile([.25, .75], (4, 1)))
+    model = ClassTransformationReg(DummyRegressor(), propensity_estimator=propensity)
+    model.fit(X, [1, 1, 1, 0], [1, 0, 0, 0])
+    np.testing.assert_allclose(model.predict_propensity(X), .25)
+    np.testing.assert_allclose(model.predict(X), 1 / 3)
+
+
+@pytest.mark.parametrize("p", [-.1, 0, 1, 1.1, np.nan, np.inf, [.5, .5]])
+def test_transformed_outcome_invalid_constant(p):
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=p)
+    with pytest.raises(ValueError, match="propensity"):
+        model.fit([[0], [1]], [0, 1], [0, 1])
+
+
+@pytest.mark.parametrize("options", [
+    {"propensity_val": None}, {"propensity_estimator": LogisticRegression()}
+])
+def test_transformed_outcome_rechecks_sources_after_set_params(options):
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=.5).set_params(**options)
+    with pytest.raises(ValueError, match="propensity_val.*propensity_estimator"):
+        model.fit([[0], [1]], [0, 1], [0, 1])
+
+
+@pytest.mark.parametrize("probabilities, classes", [
+    ([[.5, .5], [.5, .5]], None),
+    ([[.5, .5], [.5, .5]], [1, 2]),
+    ([[.5, .5], [.5, .5]], [1, 1]),
+    ([[.5, .5]], [0, 1]),
+    ([[.5], [.5]], [0, 1]),
+    ([[.5, np.nan], [.5, .5]], [0, 1]),
+    ([[0., 1.], [.5, .5]], [0, 1]),
+    ([[.5, .5], [1., 0.]], [0, 1]),
+    ([[.4, .3], [.5, .5]], [0, 1]),
+    (pd.DataFrame([[.5, .5], [.5, .5]], index=[1, 0]), [0, 1]),
+])
+def test_transformed_outcome_invalid_classifier_output(probabilities, classes):
+    X = pd.DataFrame({"x": [0, 1]})
+    propensity = FixedPropensity(np.asarray([[.5, .5], [.5, .5]]))
+    model = ClassTransformationReg(DummyRegressor(), propensity_estimator=propensity)
+    model.fit(X, [0, 1], [0, 1])
+    if classes is None:
+        del propensity.classes_
+    else:
+        propensity.classes_ = np.asarray(classes)
+    propensity.probabilities = probabilities
+    with pytest.raises(ValueError):
+        model.predict_propensity(X)
+    with pytest.raises(ValueError):
+        model.fit(X, [0, 1], [0, 1])
 
 
 def test_predict_propensity_on_new_samples():
