@@ -329,7 +329,7 @@ class ClassTransformation(BaseEstimator):
         check_consistent_length(X, values)
         if values.shape[1] != classes.size:
             raise ValueError("predict_proba must return one column per class.")
-        tolerance = np.finfo(np.float16).eps / 2 if raw.dtype == np.float16 else 2 * np.finfo(np.float32).eps
+        tolerance = np.finfo(np.float16).eps / 2 if raw.dtype.type is np.float16 else 2 * np.finfo(np.float32).eps
         if (np.any((values < 0) | (values > 1))
                 or not np.allclose(values.sum(axis=1), 1, rtol=tolerance, atol=0)):
             raise ValueError("Class probabilities must be in [0, 1] and sum to one.")

@@ -527,6 +527,15 @@ def test_class_transformation_single_transformed_class(matches):
     np.testing.assert_array_equal(result, [1., 1.] if matches else [-1., -1.])
 
 
+@pytest.mark.parametrize("dtype", ["<f2", ">f2"])
+def test_class_transformation_rounded_probabilities(dtype):
+    X = np.zeros((2, 1))
+    probabilities = np.array([[.3, .7], [.7, .3]], dtype=dtype)
+    model = ClassTransformation(FixedPropensity(probabilities, classes=[0, 1]))
+    result = model.fit(X, [0, 0], [0, 1]).predict(X)
+    np.testing.assert_array_equal(result, 2 * probabilities[:, 1] - 1)
+
+
 def test_class_transformation_float32_parity():
     probabilities = np.array([[.1, .9], [.7, .3]], dtype=np.float32)
     model = ClassTransformation(FixedPropensity(probabilities, classes=[0, 1]))
