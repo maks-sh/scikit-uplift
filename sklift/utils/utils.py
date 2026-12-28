@@ -1,5 +1,6 @@
 import numpy as np
 
+
 def check_is_binary(array):
     """Checker if array consists of int or float binary values 0 (0.) and 1 (1.)
 
@@ -17,7 +18,7 @@ def check_matplotlib_support(caller_name):
     """Raise ImportError with detailed error message if mpl is not installed.
     Plot utilities like any of the Display's plotting functions should lazily import
     matplotlib and call this helper before any computation.
-    
+
     Args:
         caller_name (str): The name of the caller that requires matplotlib.
     """

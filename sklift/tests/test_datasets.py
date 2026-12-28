@@ -207,13 +207,14 @@ def test_fetch_criteo10(
     assert data.target.shape == target_shape
     assert data.treatment.shape == treatment_shape
 
+
 @pytest.mark.parametrize(
     'target_col, treatment_col',
-    [('visit','new_trmnt'), ('new_target','treatment')]
-    )    
+    [('visit', 'new_trmnt'), ('new_target', 'treatment')]
+)
 def test_fetch_criteo_errors(target_col, treatment_col):
-	with pytest.raises(ValueError):
-		 fetch_criteo(target_col=target_col, treatment_col=treatment_col) 
+    with pytest.raises(ValueError):
+        fetch_criteo(target_col=target_col, treatment_col=treatment_col)
 
 
 @pytest.fixture
@@ -241,9 +242,10 @@ def test_fetch_hillstrom(
     assert data.target.shape == target_shape
     assert data.treatment.shape == hillstrom_dataset['treatment.shape']
 
+
 def test_fetch_hillstrom_error():
-	with pytest.raises(ValueError):
-		 fetch_hillstrom(target_col='new_target')   
+    with pytest.raises(ValueError):
+        fetch_hillstrom(target_col='new_target')
 
 
 @pytest.fixture

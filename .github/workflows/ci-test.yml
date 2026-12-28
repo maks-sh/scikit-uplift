@@ -23,6 +23,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+      - name: Check Python style
+        run: |
+          python -m pip install ruff==0.17.8
+          ruff check .
       - name: Check CI workflow guards
         run: node --test .github/tests/*.test.cjs docs/tests/*.test.cjs
       - name: Install package and test dependencies

@@ -206,7 +206,7 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
                          dest_filename=filename,
                          download_if_missing=download_if_missing,
                          desc=lenta_metadata['desc'])
-    
+
     if _get_file_hash(csv_path) != lenta_metadata['hash']:
         raise ValueError(f"The {filename} file is broken, please clean the directory "
                          f"with the clean_data_dir() function, and run the function again")
@@ -546,13 +546,13 @@ def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, downlo
         'url': f'{_DATASET_RELEASES}/hillstrom-v1/hillstorm_no_indices.csv.gz',
         'hash': 'a68a81291f53a14f4e29002629803ba3'
     }
- 
+
     filename = hillstrom_metadata['url'].split('/')[-1]
     csv_path = _get_data(data_home=data_home, url=hillstrom_metadata['url'], dest_subdir=dest_subdir,
                          dest_filename=filename,
                          download_if_missing=download_if_missing,
                          desc=hillstrom_metadata['desc'])
-    
+
     if _get_file_hash(csv_path) != hillstrom_metadata['hash']:
         raise ValueError(f"The {filename} file is broken, please clean the directory "
                          f"with the clean_data_dir() function, and run the function again")
@@ -644,11 +644,11 @@ def fetch_megafon(data_home=None, dest_subdir=None, download_if_missing=True,
                          dest_filename=filename,
                          download_if_missing=download_if_missing,
                          desc=megafon_metadata['desc'])
-    
+
     if _get_file_hash(csv_path) != megafon_metadata['hash']:
         raise ValueError(f"The {filename} file is broken, please clean the directory "
                          f"with the clean_data_dir() function, and run the function again")
-        
+
     train = pd.read_csv(csv_path)
 
     target_col = 'conversion'

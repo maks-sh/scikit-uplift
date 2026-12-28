@@ -72,8 +72,8 @@ Use temporary fixtures or package resources so they work outside the checkout.
 In a fresh Python environment, run `python -m pip install . -r test_requirements.txt` at the
 repository root. Start with the affected tests. Use `python -m pytest` for the full suite.
 Some tests download datasets. Follow the
-[Python style guide](../.github/CONTRIBUTING.md#python). [CI](../.github/workflows/ci-test.yml)
-has no separate Python lint step.
+[Python style guide](../.github/CONTRIBUTING.md#python) and run `ruff check .` from the
+repository root as in [CI](../.github/workflows/ci-test.yml).
 
 Follow the [documentation guide](../docs/AGENTS.md) when public behavior changes and the
 [wheel checks](../.github/AGENTS.md) when packaging or installed resources change.

@@ -47,8 +47,8 @@ def random_xyt_dataset_clf(request):
     X, y, treat = None, None, None
     mean_target_ctrl, mean_target_trmnt = 0, 0
     """
-    The main rule for creating a random dataset is that 
-    the average conversions in the control and experimental groups 
+    The main rule for creating a random dataset is that
+    the average conversions in the control and experimental groups
     should not be equal to 0 or 1.
     """
     while ((mean_target_ctrl == 0) or (mean_target_ctrl == 1) or
@@ -66,4 +66,3 @@ def random_xyt_dataset_clf(request):
     if dataset_type == 'numpy':
         return X, y, treat
     return pd.DataFrame(X), pd.Series(y), pd.Series(treat)
-

@@ -248,20 +248,21 @@ def test_display_without_name_or_score_omits_legend():
 
 @pytest.mark.parametrize("log", [False, True])
 def test_plot_uplift_preds(log):
-    trmnt_preds = np.array([1,1,0,1,1,1])
-    ctrl_preds = np.array([0,1,0,1,0,1])
-	 
+    trmnt_preds = np.array([1, 1, 0, 1, 1, 1])
+    ctrl_preds = np.array([0, 1, 0, 1, 0, 1])
+
     viz = plot_uplift_preds(trmnt_preds, ctrl_preds, log=log, bins=5)
-	 
+
     assert isinstance(viz[0], mpl.axes.Axes)
     assert isinstance(viz[1], mpl.axes.Axes)
     assert isinstance(viz[2], mpl.axes.Axes)
     # The largest uplift is the difference between the transformed group scores.
     expected_max = np.log(2) if log else 1
     assert viz[2].dataLim.xmax == pytest.approx(expected_max)
-    
+
     with pytest.raises(ValueError):
-    	plot_uplift_preds(trmnt_preds, ctrl_preds, log=True, bins=0)
+        plot_uplift_preds(trmnt_preds, ctrl_preds, log=True, bins=0)
+
 
 def test_plot_uplift_by_percentile():
     y_true, uplift, treatment = make_predictions()
@@ -286,10 +287,10 @@ def test_plot_uplift_by_percentile():
     assert viz[1].get_title() == "Response rate by percentile"
     assert isinstance(viz[0], mpl.axes.Axes)
     assert isinstance(viz[1], mpl.axes.Axes)
-    
+
     viz = plot_uplift_by_percentile(y_true, uplift, treatment, strategy='by_group',kind='line', bins=1, string_percentiles=False)
     assert isinstance(viz, mpl.axes.Axes)
-    
+
 
 @pytest.mark.parametrize(
     "strategy, kind, bins, string_percentiles",
@@ -301,11 +302,13 @@ def test_plot_uplift_by_percentile():
         ("by_group", "bar", 1, 5)
 
     ]
-)    
+)
 def test_plot_uplift_by_percentile_errors(strategy, kind, bins, string_percentiles):
-    y_true, uplift, treatment = make_predictions()    
+    y_true, uplift, treatment = make_predictions()
     with pytest.raises(ValueError):
-    	viz = plot_uplift_by_percentile(y_true, uplift, treatment, strategy=strategy, kind=kind, bins=bins, string_percentiles=string_percentiles)
+        viz = plot_uplift_by_percentile(y_true, uplift, treatment, strategy=strategy,
+                                        kind=kind, bins=bins,
+                                        string_percentiles=string_percentiles)
 
 
 @pytest.mark.parametrize("random", [False, True])
