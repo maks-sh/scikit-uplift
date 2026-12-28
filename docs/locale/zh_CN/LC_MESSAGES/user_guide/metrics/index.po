@@ -303,8 +303,8 @@ msgid "The estimated advantage is £0.59 per eligible customer. Its standard err
 msgstr "估计的优势为每名符合条件的顾客 0.59 英镑，标准误约为 1.05 英镑。仅凭这八名顾客，很难判断是否值得更换排序方式。每次随机抽取一半顾客，两种排序都使用这批顾客。在每个子样本中重新计算排名，并对并列名次取平均。配对差值的样本标准差用于估计这两种固定排序下的抽样不确定性。"
 
 #: user_guide/metrics/index.rst:306
-msgid "Choose the target before evaluating the rankings. If the first few customers matter most, consider ``target=\"autoc\"``. At each fraction :math:`q=k/n`, subtract the overall mean effect from the mean effect among the top fraction. This difference is the targeting operator characteristic (TOC). AUTOC averages these differences for :math:`k=1,\\ldots,n`, giving more relative weight to small audiences."
-msgstr "评估前先选定指标。如果最优先触达的顾客尤为重要，可以考虑 ``target=\"autoc\"``。对于每个覆盖比例 :math:`q=k/n`，用排名前列、占比为该比例的顾客的平均干预效应减去总体平均干预效应。这个差值称为定向算子特征（TOC）。AUTOC 对 :math:`k=1,\\ldots,n` 的这些差值取平均，因此小规模受众的相对权重更大。"
+msgid "Choose the target before evaluating the rankings. For ``target=\"autoc\"``, subtract the overall mean effect from the mean effect among the top fraction :math:`q=k/n`. This difference is the targeting operator characteristic (TOC). AUTOC averages it over :math:`k=1,\\ldots,n`. See :doc:`qini_autoc` for an example where giving more relative weight to small audiences changes which ranking scores higher."
+msgstr "评估前先选定指标。使用 ``target=\"autoc\"`` 时，对于排名前 :math:`q=k/n` 比例的顾客，用他们的平均干预效应减去总体平均干预效应。这个差值称为定向算子特征（TOC）。AUTOC 对 :math:`k=1,\\ldots,n` 的这些差值取平均。 :doc:`qini_autoc` 通过示例说明，给小规模受众更高的相对权重会如何改变两种排序的得分高低。"
 
 #: user_guide/metrics/index.rst:313
 msgid "Use independent customers with known assignment probabilities. A small probability can leave very few treated customers near the top. Even a small reported error can then be misleading. This calculation cannot account for shared household assignments, model training or selection on the test data. See the :doc:`paired email example </tutorials/compare-targeting-policies>` and the `RATE study by Yadlowsky et al. <https://arxiv.org/abs/2111.07966>`_."

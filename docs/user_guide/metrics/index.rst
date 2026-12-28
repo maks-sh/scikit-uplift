@@ -303,12 +303,12 @@ rankings. Recompute the ranks and average over ties in each half. The
 sample standard deviation of the paired differences estimates the
 sampling uncertainty for these fixed rankings.
 
-Choose the target before evaluating the rankings. If the first few
-customers matter most, consider ``target="autoc"``. At each fraction
-:math:`q=k/n`, subtract the overall mean effect from the mean effect
-among the top fraction. This difference is the targeting operator
-characteristic (TOC). AUTOC averages these differences for
-:math:`k=1,\ldots,n`, giving more relative weight to small audiences.
+Choose the target before evaluating the rankings. For ``target="autoc"``,
+subtract the overall mean effect from the mean effect among the top
+fraction :math:`q=k/n`. This difference is the targeting operator
+characteristic (TOC). AUTOC averages it over :math:`k=1,\ldots,n`.
+See :doc:`qini_autoc` for an example where giving more relative weight
+to small audiences changes which ranking scores higher.
 
 Use independent customers with known assignment probabilities. A small
 probability can leave very few treated customers near the top. Even a
@@ -491,3 +491,8 @@ Journal of the American Statistical Association, 2025.
 
 `Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`_.
 Irina Elisova and Maksim Shevchenko, 2021.
+
+.. toctree::
+   :hidden:
+
+   qini_autoc

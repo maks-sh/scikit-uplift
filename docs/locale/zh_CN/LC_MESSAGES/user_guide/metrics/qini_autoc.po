@@ -1,0 +1,144 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: user_guide/metrics/qini_autoc.rst:3
+msgid "Choosing QINI or AUTOC"
+msgstr "如何选择 QINI 和 AUTOC"
+
+#: user_guide/metrics/qini_autoc.rst:5
+msgid "Compare two coupon rankings using the targeting operator characteristic (TOC). See how QINI and AUTOC weight the first customers differently."
+msgstr "用定向算子特征（TOC）比较两种优惠券发放顺序，了解 QINI 和 AUTOC 如何为排在前面的顾客赋予不同的权重。"
+
+#: user_guide/metrics/qini_autoc.rst:10
+msgid "A shop sends coupons. Some weeks it can reach a quarter of its customers, other weeks three quarters. Ranking A looks better for the small campaign. Ranking B looks better for the large one. Which ranking scores higher across campaign sizes?"
+msgstr "一家商店发放优惠券。有些周只能覆盖四分之一的顾客，有些周能覆盖四分之三。覆盖人数少时，排序 A 看起来更好。覆盖人数多时，排序 B 看起来更好。综合不同的覆盖率，哪种排序的得分更高？"
+
+#: user_guide/metrics/qini_autoc.rst:15
+msgid "Both scores average the advantage over random selection across campaign sizes. **QINI** measures extra spending per eligible customer. **AUTOC** measures it per selected customer. This changes how much the first few places in the ranking matter."
+msgstr "这两个指标都在不同覆盖率下衡量相对于随机选择的优势，再取平均。 **QINI** 按所有符合条件的顾客计算人均新增消费额。 **AUTOC** 按入选的顾客计算人均新增消费额。因此，排在最前面的几位顾客对两个指标的影响不同。"
+
+#: user_guide/metrics/qini_autoc.rst:21
+msgid "Read the effect among the top customers"
+msgstr "如何理解排名靠前的顾客的平均干预效应"
+
+#: user_guide/metrics/qini_autoc.rst:23
+#, python-format
+msgid "Take four independent customers from a randomized test. Each had a 50% chance of receiving a coupon (1) or no coupon (0). The outcome is spending in pounds during the following week. Both models scored the customers before assignment. Higher scores get priority."
+msgstr "从随机实验中取出四名相互独立的顾客。每人收到优惠券（1）或不收到优惠券（0）的概率各为 50%。结果是接下来一周的消费额，单位为英镑。两个模型都在随机分组前为顾客打分。得分越高，优先级越高。"
+
+#: user_guide/metrics/qini_autoc.rst:38
+msgid "With inverse propensity scoring, :func:`.gain_curve` doubles each amount because its assignment probability was one half. It adds treated amounts and subtracts control amounts. The four contributions are **18, 10, −16 and −4**. These are noisy estimates. We never observe both outcomes for one customer."
+msgstr "使用逆倾向评分加权时，由于分配到各组的概率都是二分之一，:func:`.gain_curve` 将每笔消费额乘以 2。干预组的金额取正号，对照组的金额取负号。四名顾客对估计值的贡献分别为 **18、10、−16 和 −4**。这些估计值有噪声。对于同一名顾客，我们无法同时观察两种结果。"
+
+#: user_guide/metrics/qini_autoc.rst:44
+msgid "The mean contribution is £2 per customer. For any coverage q > 0, subtract this overall mean from the mean contribution among the top fraction q. The result is the **targeting operator characteristic (TOC)**."
+msgstr "每名顾客的平均贡献为 2 英镑。对于任意覆盖率 q > 0，计算排名前 q 比例的顾客的平均贡献，再减去总体平均贡献。这个差值称为 **定向算子特征（TOC）**。"
+
+#: user_guide/metrics/qini_autoc.rst:49
+msgid "At 25%, A selects the first customer. Its TOC is £18 − £2 = **£16**. B selects the second customer, giving £10 − £2 = **£8**."
+msgstr "覆盖率为 25% 时，A 选中第一名顾客，TOC 为 18 − 2 = **16 英镑**。B 选中第二名顾客，TOC 为 10 − 2 = **8 英镑**。"
+
+#: user_guide/metrics/qini_autoc.rst:51
+msgid "At 50%, both select the same two customers. Both get **£12**."
+msgstr "覆盖率为 50% 时，两种排序选中相同的两名顾客，TOC 都是 **12 英镑**。"
+
+#: user_guide/metrics/qini_autoc.rst:52
+msgid "At 75%, A adds the third customer. Its TOC drops to (18 + 10 − 16) / 3 − 2 = 2 pounds. B adds the fourth customer instead and gets **£6**."
+msgstr "覆盖率为 75% 时，A 加入第三名顾客，TOC 降至 (18 + 10 − 16) / 3 − 2 = 2 英镑。B 加入的是第四名顾客，TOC 为 **6 英镑**。"
+
+#: user_guide/metrics/qini_autoc.rst:55
+msgid "At 100%, the selected group is the whole audience. Both get **£0**."
+msgstr "覆盖率为 100% 时，所有顾客都入选，两种排序的 TOC 都是 **0 英镑**。"
+
+#: user_guide/metrics/qini_autoc.rst:58
+msgid "Why the rankings switch places"
+msgstr "为什么两种排序会轮流领先"
+
+#: user_guide/metrics/qini_autoc.rst:60
+msgid "The :ref:`cumulative gain <cumulative-gain>` curve divides the sum of the selected contributions by **all** customers. At 25%, A's £16 advantage per selected customer becomes £4 per eligible customer. This is the gap between gain G(q) and random selection at the same coverage."
+msgstr ":ref:`累计增益 <cumulative-gain>` 曲线把入选顾客的贡献之和除以 **全部** 顾客的人数。覆盖率为 25% 时，A 的优势按每名入选顾客计算是 16 英镑，按每名符合条件的顾客计算则是 4 英镑。这就是增益 G(q) 与相同覆盖率下随机选择的增益之差。"
+
+#: user_guide/metrics/qini_autoc.rst:65
+msgid "**G(q) − q × G(1) = q × TOC(q)**"
+msgstr "**G(q) − q × G(1) = q × TOC(q)**"
+
+#: user_guide/metrics/qini_autoc.rst:67
+msgid "For A at 25%, the gain over sending no coupons is £18 / 4 = £4.50. Selecting a quarter at random gives 0.25 × £2 = £0.50. Subtracting that baseline gives the same £4 advantage."
+msgstr "覆盖率为 25% 时，按排序 A 发券相对于不发券的增益为 18 / 4 = 4.50 英镑。随机选择四分之一的顾客发券，增益为 0.25 × 2 = 0.50 英镑。减去这一基线，同样得到 4 英镑的优势。"
+
+#: user_guide/metrics/qini_autoc.rst:77
+msgid ""
+"At 25%, A leads B by £8 on TOC and £2 on gain above random.\n"
+"At 75%, B leads A by £4 on TOC and £3 on gain above random."
+msgstr ""
+"覆盖率为 25% 时，A 的 TOC 比 B 高 8 英镑，相对于随机选择的增益比 B 高 2 英镑。\n"
+"覆盖率为 75% 时，B 的 TOC 比 A 高 4 英镑，相对于随机选择的增益比 A 高 3 英镑。"
+
+#: user_guide/metrics/qini_autoc.rst:77
+msgid "The top panel joins the four TOC values for each ranking to show where the lead changes. The bottom panel multiplies each value by the fraction selected, giving B's later lead more weight."
+msgstr "上图将每种排序的四个 TOC 值连起来，显示两种排序在何处交换领先位置。下图将每个值乘以覆盖率，B 在较高覆盖率下的优势就有了更大的权重。"
+
+#: user_guide/metrics/qini_autoc.rst:81
+#, python-format
+msgid "**AUTOC** (area under the TOC) gives equal weight to the four TOC values at 25%, 50%, 75% and 100%. Average the points directly. This gives **£7.50 for A** and **£6.50 for B**. A's £8 lead at 25% outweighs B's £4 lead at 75%."
+msgstr "**AUTOC** （TOC 曲线下面积）对覆盖率为 25%、50%、75% 和 100% 时的四个 TOC 值赋予相同的权重。直接对这四个点取平均，得到 **A 为 7.50 英镑**， **B 为 6.50 英镑**。A 在覆盖率为 25% 时领先 8 英镑，超过了 B 在覆盖率为 75% 时领先的 4 英镑。"
+
+#: user_guide/metrics/qini_autoc.rst:86
+msgid "**QINI** (the default) integrates the lower curve by trapezoids, as in :func:`.gain_auc_score`. The gap is zero at both ends, so on this even grid the area equals the average of the four values at positive coverage. A gets **£2.875** and B gets **£3.125**. A's lead is now £2 and B's is £3. This is why AUTOC gives the start of the list more weight relative to QINI."
+msgstr "**QINI** （默认指标）与 :func:`.gain_auc_score` 一样，用梯形法对下图的曲线积分。两端的增益差都是零，各点间距相等，因此面积等于四个非零覆盖率下增益差的平均值。A 得到 **2.875 英镑**，B 得到 **3.125 英镑**。这时 A 领先 2 英镑，B 领先 3 英镑。由此可以看出，与 QINI 相比，AUTOC 更重视排在最前面的顾客。"
+
+#: user_guide/metrics/qini_autoc.rst:94
+msgid "Compare both rankings on the same customers"
+msgstr "在同一批顾客上比较两种排序"
+
+#: user_guide/metrics/qini_autoc.rst:96
+msgid "Use :func:`.rank_average_treatment_effect` with B as the reference to estimate A minus B. Choose the target before examining test outcomes."
+msgstr "调用 :func:`.rank_average_treatment_effect` 时，以 B 为参照，估计 A 减 B 的差值。在查看测试集的结果之前就要选定指标。"
+
+#: user_guide/metrics/qini_autoc.rst:110
+msgid "The second number on each line is the paired standard error. Both errors are larger than the absolute differences. Four rows illustrate the arithmetic but give unreliable uncertainty estimates. Even the top half contains no control customers. See :ref:`how the paired comparison works <rank-average-treatment-effect>` and the :doc:`email example </tutorials/compare-targeting-policies>`."
+msgstr "每行的第二个数值是配对标准误。两个标准误都大于相应差值的绝对值。四行数据可以说明计算过程，却无法可靠地估计不确定性。即使选取排名前一半的顾客，其中也没有对照组顾客。请参阅 :ref:`配对比较的原理 <rank-average-treatment-effect>` 和 :doc:`邮件示例 </tutorials/compare-targeting-policies>`。"
+
+#: user_guide/metrics/qini_autoc.rst:117
+msgid "Choose **QINI** to compare extra spending across campaign sizes relative to random selection, spread over the whole audience."
+msgstr "如果想在不同营销规模下比较相对于随机选择的新增消费额，并按全部顾客计算人均值，选择 **QINI**。"
+
+#: user_guide/metrics/qini_autoc.rst:119
+msgid "Choose **AUTOC** when finding a small group that benefits most matters more. Check that your test has enough observations near the top."
+msgstr "如果更看重找出少数受益最大的顾客，选择 **AUTOC**。请检查测试集排名靠前的顾客中是否有足够的观测数据。"
+
+#: user_guide/metrics/qini_autoc.rst:121
+msgid "For **one fixed limit**, compare gains at that coverage. The standard errors above apply to the ranking summaries."
+msgstr "如果 **发送上限固定**，请直接比较该覆盖率下的增益。上面的标准误适用于整体排序指标。"
+
+#: user_guide/metrics/qini_autoc.rst:124
+msgid "What if the shop uses only the two limits in the opening question? Weight the gains at 25% and 75% by how often each occurs. Suppose the two limits are equally common and the audience size stays the same. Compared with sending no coupons, the estimated extra spending per eligible customer averages **£3.75 for A** from (£4.50 + £3) / 2 and **£4.25 for B** from (£2.50 + £6) / 2. Both ranking summaries also include other campaign sizes."
+msgstr "如果商店只采用开头提到的两个发送上限呢？按两个上限各自出现的频率，对覆盖率为 25% 和 75% 时的增益加权。假设两种上限出现的频率相同，每次的顾客总数也一样。与不发优惠券相比，按每名符合条件的顾客计算，平均新增消费额估计为 **A（4.50 + 3）/ 2 = 3.75 英镑**， **B（2.50 + 6）/ 2 = 4.25 英镑**。两个整体排序指标还会计入其他覆盖率。"
+
+#: user_guide/metrics/qini_autoc.rst:132
+msgid "The :ref:`classic Qini coefficient <qini-auc>` from :func:`.qini_auc_score` requires binary outcomes and normalizes by a perfect reference. Both summaries here stay in pounds and need no perfect ranking."
+msgstr ":func:`.qini_auc_score` 计算的 :ref:`经典 Qini 系数 <qini-auc>` 要求结果为二元变量，并用理想曲线作为归一化的参照。这里的两个指标都以英镑为单位，无需理想排序。"
+
+#: user_guide/metrics/qini_autoc.rst:137
+msgid "Reproduce the curves"
+msgstr "复现曲线"
+
+#: user_guide/metrics/qini_autoc.rst:139
+msgid "The scores here are distinct, so each step adds one customer. Leave out zero coverage when dividing by the fraction selected."
+msgstr "这里每名顾客的得分都不同，因此每一步增加一名顾客。除以覆盖率时要排除覆盖率为零的点。"
+
+#: user_guide/metrics/qini_autoc.rst:160
+msgid "When scores tie, :func:`.gain_curve` returns one point per distinct score plus the origin. AUTOC still uses every k/n from 1/n to 1. It averages over possible orders within a tie. Averaging only the TOC values at distinct thresholds can give a different answer."
+msgstr "如果有得分相同的顾客，:func:`.gain_curve` 除原点外，对每个不同的得分只返回一个点。AUTOC 仍然使用从 1/n 到 1 的每个 k/n，并对同分组内所有可能的顺序取平均。只在不同得分对应的阈值处对 TOC 取平均，结果可能不同。"
+
+#: user_guide/metrics/qini_autoc.rst:165
+msgid "See `Yadlowsky et al. (2025) <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_ for the rank-weighted average treatment effects (RATE) framework."
+msgstr "有关秩加权平均干预效应（RATE）的原理，请参阅 `Yadlowsky 等人（2025） <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_。"

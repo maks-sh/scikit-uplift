@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="504" viewBox="0 0 500 504"
+     font-family="Arial, sans-serif" font-size="19" fill="#18394a">
+  <rect width="500" height="504" fill="white"/>
+  <g font-weight="bold" font-size="21">
+    <text x="14" y="24">TOC (£)</text>
+    <text x="14" y="273">q × TOC (£)</text>
+    <text x="356" y="24">A</text>
+    <text x="462" y="24">B</text>
+  </g>
+  <g text-anchor="end">
+    <path d="M54 212H454" stroke="#8498a5"/>
+    <text x="40" y="218">0</text>
+    <path d="M54 174H454" stroke="#d7e0e5"/>
+    <text x="40" y="180">4</text>
+    <path d="M54 136H454" stroke="#d7e0e5"/>
+    <text x="40" y="142">8</text>
+    <path d="M54 98H454" stroke="#d7e0e5"/>
+    <text x="40" y="104">12</text>
+    <path d="M54 60H454" stroke="#d7e0e5"/>
+    <text x="40" y="66">16</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="54" y="241">0%</text>
+    <text x="154" y="241">25%</text>
+    <text x="254" y="241">50%</text>
+    <text x="354" y="241">75%</text>
+    <text x="454" y="241">100%</text>
+  </g>
+  <g text-anchor="end">
+    <path d="M54 460H454" stroke="#8498a5"/>
+    <text x="40" y="466">0</text>
+    <path d="M54 410H454" stroke="#d7e0e5"/>
+    <text x="40" y="416">2</text>
+    <path d="M54 360H454" stroke="#d7e0e5"/>
+    <text x="40" y="366">4</text>
+    <path d="M54 310H454" stroke="#d7e0e5"/>
+    <text x="40" y="316">6</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="54" y="489">0%</text>
+    <text x="154" y="489">25%</text>
+    <text x="254" y="489">50%</text>
+    <text x="354" y="489">75%</text>
+    <text x="454" y="489">100%</text>
+  </g>
+  <g stroke="#00695f" stroke-width="3" fill="none">
+    <polyline points="154,60 254,98 354,193 454,212"/>
+    <polyline points="54,460 154,360 254,310 354,422.5 454,460"/>
+    <path d="M294 16h48"/>
+    <circle cx="318" cy="16" r="4" fill="#00695f"/>
+    <circle cx="154" cy="60" r="4" fill="#00695f"/>
+    <circle cx="254" cy="98" r="4" fill="#00695f"/>
+    <circle cx="354" cy="193" r="4" fill="#00695f"/>
+    <circle cx="454" cy="212" r="4" fill="#00695f"/>
+    <circle cx="54" cy="460" r="4" fill="#00695f"/>
+    <circle cx="154" cy="360" r="4" fill="#00695f"/>
+    <circle cx="254" cy="310" r="4" fill="#00695f"/>
+    <circle cx="354" cy="422.5" r="4" fill="#00695f"/>
+    <circle cx="454" cy="460" r="4" fill="#00695f"/>
+  </g>
+  <g stroke="#b34100" stroke-width="3" fill="none">
+    <polyline points="154,136 254,98 354,155 454,212" stroke-dasharray="9 5"/>
+    <polyline points="54,460 154,410 254,310 354,347.5 454,460" stroke-dasharray="9 5"/>
+    <path d="M397 16h48" stroke-dasharray="9 5"/>
+    <rect x="414" y="9" width="14" height="14" stroke-width="2.5"/>
+    <rect x="147" y="129" width="14" height="14" stroke-width="2.5"/>
+    <rect x="247" y="91" width="14" height="14" stroke-width="2.5"/>
+    <rect x="347" y="148" width="14" height="14" stroke-width="2.5"/>
+    <rect x="447" y="205" width="14" height="14" stroke-width="2.5"/>
+    <rect x="47" y="453" width="14" height="14" stroke-width="2.5"/>
+    <rect x="147" y="403" width="14" height="14" stroke-width="2.5"/>
+    <rect x="247" y="303" width="14" height="14" stroke-width="2.5"/>
+    <rect x="347" y="340.5" width="14" height="14" stroke-width="2.5"/>
+    <rect x="447" y="453" width="14" height="14" stroke-width="2.5"/>
+  </g>
+</svg>
