@@ -97,21 +97,24 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
             raise TypeError("Use an indexed DataFrame for outcome_predictions in cross-validation.")
         _check_indices(treatment, kwargs['propensity'], predictions)
 
-    def scorer(y_true, uplift, treatment_value, **kwargs):
-        _check_row_ids(y_true, 'y_true')
-        # Boolean row IDs must not be interpreted as a mask.
-        rows = treatment_value.index.get_indexer(y_true.index)
-        if (rows < 0).any():
-            raise ValueError("The treatment index must contain all validation IDs.")
-        t = treatment_value.iloc[rows]
-        _check_indices(y_true, t, uplift)
-        if metric_name == 'gain_auc_score':
-            for name in ('propensity', 'outcome_predictions'):
-                if isinstance(kwargs.get(name), pd.DataFrame):
-                    kwargs[name] = kwargs[name].iloc[rows]
-        return metrics_dict[metric_name](y_true, uplift, t, **kwargs)
+    return make_scorer(_score_uplift, metric=metrics_dict[metric_name],
+                       treatment_value=treatment, **kwargs)
 
-    return make_scorer(scorer, treatment_value=treatment, **kwargs)
+
+def _score_uplift(y_true, uplift, *, metric, treatment_value, **kwargs):
+    """Select held-out rows in a module-level callback that pickle can resolve."""
+    _check_row_ids(y_true, 'y_true')
+    # Boolean row IDs must not be interpreted as a mask.
+    rows = treatment_value.index.get_indexer(y_true.index)
+    if (rows < 0).any():
+        raise ValueError("The treatment index must contain all validation IDs.")
+    t = treatment_value.iloc[rows]
+    _check_indices(y_true, t, uplift)
+    if metric is gain_auc_score:
+        for name in ('propensity', 'outcome_predictions'):
+            if isinstance(kwargs.get(name), pd.DataFrame):
+                kwargs[name] = kwargs[name].iloc[rows]
+    return metric(y_true, uplift, t, **kwargs)
 
 
 def uplift_curve(y_true, uplift, treatment):

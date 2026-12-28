@@ -2,11 +2,12 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.base import BaseEstimator, clone, is_regressor
+from sklearn.base import clone, is_regressor
 from sklearn.model_selection import StratifiedKFold
 
 from ..metrics.policy import _assignment_probabilities
 from ..utils._validation import _check_indices, _numeric, _python_scalar
+from ._base import _UpliftEstimator
 from ._effect import _cross_fit_strata
 from .multi_treatment import (
     TLearner, _check_prediction_data, _check_training_data,
@@ -29,7 +30,7 @@ def _observed_propensity(propensity, assignments, groups):
     return probabilities[np.arange(len(assignments)), observed]
 
 
-class DRLearner(BaseEstimator):
+class DRLearner(_UpliftEstimator):
     """Learn each treatment's effect against a shared control with cross-fitting.
 
     Predict outcomes on held-out folds and correct the prediction for each
