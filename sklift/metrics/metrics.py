@@ -9,7 +9,7 @@ from sklearn.utils.validation import check_consistent_length
 from sklearn.metrics import make_scorer
 
 from ..utils import check_is_binary
-from ..utils._validation import _check_indices, _exact_index, _numeric
+from ..utils._validation import _check_indices, _exact_index, _numeric, _python_scalar
 from .policy import _policy_scores
 from .scoring import _check_row_ids
 
@@ -650,6 +650,15 @@ def gain_auc_score(y_true, uplift, treatment, *, propensity, outcome_predictions
     return _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outcome_labels)[2]
 
 
+def _priority_scalar(value):
+    """Keep mixed integer and floating-point scores comparable without rounding."""
+    if isinstance(value, np.longdouble):
+        # longdouble.item() can still return a NumPy scalar. On NumPy 1.x it
+        # cannot always be compared with Python integers outside int64.
+        return Fraction(*value.as_integer_ratio()) if np.isfinite(value) else float(value)
+    return _python_scalar(value)
+
+
 def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
     """Validate before dropping row IDs and keep the historical tie order."""
     check_consistent_length(y_true, uplift, treatment)
@@ -664,8 +673,7 @@ def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
         scores = _binary_uplift_scores(np.asarray(uplift, dtype=object))
     _check_metric_vector(scores, 'uplift', allow_infinite=True)
     if scores.dtype.kind == 'O':
-        # Unbox NumPy scalars before comparing mixed integers and floats.
-        scores = _exact_index(scores).to_numpy()
+        scores = np.array([_priority_scalar(value) for value in scores], dtype=object)
     if np.ma.is_masked(treatment):
         raise ValueError("treatment cannot contain masked labels.")
     groups = np.asarray(treatment)

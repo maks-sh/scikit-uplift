@@ -51,6 +51,19 @@ def test_mixed_priority_pooled_cutoff():
         assert uplift_at_k(y, small, treatment, "overall", 2) == 10
 
 
+def test_mixed_priority_extended_precision():
+    # NumPy 1.x cannot directly compare this Python int and a fractional longdouble.
+    a = 2**53
+    priority = np.longdouble(a) + np.longdouble(.5)
+    scores = [2**63 + 1, priority, a, 0.]
+    args = [0, 10, 0, 0], scores, [0, 1, 1, 0]
+    # On platforms where longdouble has float64 precision the scores really tie.
+    expected = 10 if priority > a else 0
+    assert uplift_at_k(*args, "by_group", 1) == expected
+    table = uplift_by_percentile(*args, "by_group", bins=2)
+    np.testing.assert_array_equal(table.uplift, [expected, 10 - expected])
+
+
 def test_mixed_priority_true_tie():
     # The historical reversed stable order puts the later tied row first.
     a = 2**53
