@@ -9,6 +9,7 @@ from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
 from ..utils import check_is_binary
 from ..utils._validation import _check_indices, _numeric, _same_index
+from ._base import _UpliftEstimator
 
 
 def _stringify_integer_columns(X):
@@ -217,7 +218,34 @@ class SoloModel(BaseEstimator):
         return uplift
 
 
-class ClassTransformation(BaseEstimator):
+class _Transformation(_UpliftEstimator):
+    """Expose the input schema even when the fitted predictor ignores it."""
+
+    def __sklearn_is_fitted__(self):
+        return hasattr(self, "is_fitted_")
+
+    def _record_features(self, X):
+        self.__dict__.pop("feature_names_in_", None)
+        self.__dict__.pop("n_features_in_", None)
+        # A list of token sequences can have a different width on every row.
+        # Only use a matrix shape declared by the input itself.
+        shape = getattr(X, "shape", None)
+        if shape is not None and len(shape) == 2:
+            self.n_features_in_ = shape[1]
+        if isinstance(X, pd.DataFrame) and all(isinstance(c, str) for c in X.columns):
+            self.feature_names_in_ = X.columns.to_numpy(dtype=object, copy=True)
+
+    def _check_features(self, X):
+        shape = getattr(X, "shape", None)
+        if (shape is not None and hasattr(self, "n_features_in_")
+                and shape[1:] != (self.n_features_in_,)):
+            raise ValueError(f"Expected {self.n_features_in_} features.")
+        if (isinstance(X, pd.DataFrame) and hasattr(self, "feature_names_in_")
+                and not X.columns.equals(pd.Index(self.feature_names_in_))):
+            raise ValueError("X must have the same columns in the same order as during fit.")
+
+
+class ClassTransformation(_Transformation):
     """aka Class Variable Transformation or Revert Label approach.
 
     Encode the outcome ``Y`` and treatment flag ``W`` as 0 or 1. The classifier
@@ -226,6 +254,9 @@ class ClassTransformation(BaseEstimator):
     ``predict`` estimates uplift as ``2 * P(Z = 1 | X) - 1``.
 
     Read more in the :ref:`User Guide <ClassTransformation>`.
+
+    For inputs with a two-dimensional ``shape``, ``n_features_in_`` records the feature count.
+    For DataFrames with string column names, ``feature_names_in_`` records their order.
 
     Args:
         estimator (classifier): A classifier with ``fit`` and ``predict_proba``.
@@ -290,6 +321,7 @@ class ClassTransformation(BaseEstimator):
         if estimator_fit_params is None:
             estimator_fit_params = {}
         self.estimator.fit(X, y_mod, **estimator_fit_params)
+        self._record_features(X)
         self.is_fitted_ = True
         return self
 
@@ -303,11 +335,12 @@ class ClassTransformation(BaseEstimator):
         Returns:
             array (shape (n_samples,)): uplift
         """
+        self._check_features(X)
         uplift = 2 * self.estimator.predict_proba(X)[:, 1] - 1
         return uplift
 
 
-class ClassTransformationReg(BaseEstimator):
+class ClassTransformationReg(_Transformation):
     """Estimate uplift by regressing a transformed outcome on pre-treatment features.
 
     The training target is ``Z = Y * (W - p) / (p * (1 - p))``, where ``Y`` is
@@ -320,6 +353,9 @@ class ClassTransformationReg(BaseEstimator):
     to retrieve the constant probability or the classifier's predictions.
 
     Read more in the :ref:`User Guide <ClassTransformationReg>`.
+
+    For inputs with a two-dimensional ``shape``, ``n_features_in_`` records the feature count.
+    For DataFrames with string column names, ``feature_names_in_`` records their order.
 
     Args:
         estimator (estimator object implementing 'fit'): The object to use to fit the data.
@@ -454,6 +490,7 @@ class ClassTransformationReg(BaseEstimator):
             estimator_fit_params = {}
 
         self.estimator.fit(deepcopy(X), y_mod, **estimator_fit_params)
+        self._record_features(X)
         self.is_fitted_ = True
         return self
 
@@ -475,6 +512,7 @@ class ClassTransformationReg(BaseEstimator):
         self._check_propensity_source()
         if self.propensity_estimator is not None:
             check_is_fitted(self, "is_fitted_")
+            self._check_features(X)
         return self._propensity(X)
 
     def predict(self, X):
@@ -489,6 +527,7 @@ class ClassTransformationReg(BaseEstimator):
         """
 
         check_is_fitted(self, "is_fitted_")
+        self._check_features(X)
         return self.estimator.predict(deepcopy(X))
 
 
