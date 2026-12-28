@@ -52,13 +52,11 @@ Build scikit-learn pipelines and compare uplift models with cross-validation.
 
 ## Installation
 
-This version requires Python 3.11 or later and scikit-learn 1.1.3 or later. To install from PyPI:
+This version requires Python 3.11 or later. To install from PyPI:
 
 ```bash
 python -m pip install scikit-uplift
 ```
-
-If you pin scikit-learn to 1.1.3 on Python 3.11, install NumPy below 2 in the same environment. The scikit-learn 1.1.3 wheels were built for NumPy 1.x.
 
 Or install from source:
 
