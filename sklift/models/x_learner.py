@@ -1,9 +1,10 @@
 """Pairwise X-learning for multiple treatments with one shared control."""
 
 import numpy as np
-from sklearn.base import BaseEstimator, clone
+from sklearn.base import clone
 
 from ..utils._validation import _check_indices, _python_scalar
+from ._base import _UpliftEstimator
 from ._effect import (
     _check_effect_estimator, _encode_treatment, _ordered_propensity,
     _predict_effect, _predict_outcome, _predict_propensity,
@@ -21,7 +22,7 @@ def _fit_group_outcome(estimator, X, y, group, regression):
     return clone(estimator).fit(X, y.copy())
 
 
-class XLearner(BaseEstimator):
+class XLearner(_UpliftEstimator):
     """Estimate uplift with two effect regressors per treatment against a shared control.
 
     For each active treatment, impute the missing outcome using the model

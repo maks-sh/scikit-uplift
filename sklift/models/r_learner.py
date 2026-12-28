@@ -3,12 +3,13 @@
 import numpy as np
 import pandas as pd
 from sklearn import get_config
-from sklearn.base import BaseEstimator, clone
+from sklearn.base import clone
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import has_fit_parameter
 
 from ..utils._validation import _check_indices
+from ._base import _UpliftEstimator
 from ._effect import (
     _check_effect_estimator, _cross_fit_strata, _encode_treatment, _ordered_propensity,
     _predict_effect, _predict_outcome, _predict_propensity,
@@ -57,7 +58,7 @@ def _weight_parameter(estimator):
     return "__".join([*path, "sample_weight"])
 
 
-class RLearner(BaseEstimator):
+class RLearner(_UpliftEstimator):
     """Estimate each treatment's uplift by regressing residuals within a pair.
 
     For each treatment, pool its rows with the control rows. Predict the
