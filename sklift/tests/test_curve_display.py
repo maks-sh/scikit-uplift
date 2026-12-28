@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 import pytest
 
 from sklift.viz import plot_qini_curve, plot_uplift_curve
@@ -49,3 +50,18 @@ def test_distinct_perfect_qini_curves_remain_visible(ax):
     assert len(perfect) == 2
     for line, display in zip(perfect, [first, second]):
         np.testing.assert_allclose(line.get_data(), (display.x_perfect, display.y_perfect))
+
+
+@pytest.mark.parametrize("plot", [plot_qini_curve, plot_uplift_curve])
+def test_binary_curve_plot_row_alignment(ax, plot):
+    y = pd.Series([1, 0, 0, 1])
+    scores = pd.DataFrame({"score": [4, 3, 2, 1]})
+    t = pd.Series([1, 0, 1, 0])
+    with pytest.raises(ValueError, match="indices"):
+        plot(y, scores, t.iloc[::-1], ax=ax)
+    with pytest.raises(ValueError, match="indices"):
+        plot(y, scores.iloc[::-1], t.to_numpy(), ax=ax, perfect=False)
+    assert not ax.lines
+    display = plot(y, scores, t, ax=ax)
+    positional = plot(y.to_numpy(), scores.to_numpy(), t.to_numpy(), ax=ax)
+    np.testing.assert_array_equal(display.y_actual, positional.y_actual)
