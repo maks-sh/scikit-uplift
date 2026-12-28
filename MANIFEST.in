@@ -1,4 +1,4 @@
-include *.rst
+include README.md
 include requirements.txt
 exclude .git_archival.txt
 exclude .gitattributes .gitignore
