@@ -3,13 +3,14 @@
 import numpy as np
 import pandas as pd
 from sklearn import get_config
-from sklearn.base import BaseEstimator, clone, is_regressor
+from sklearn.base import clone, is_regressor
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_consistent_length, check_is_fitted, has_fit_parameter
 
 from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar, _same_index
+from ._base import _UpliftEstimator
 from .models import _stringify_integer_columns
 
 
@@ -254,7 +255,7 @@ def _ddr_features(X, prediction, method):
     return features
 
 
-class TLearner(BaseEstimator):
+class TLearner(_UpliftEstimator):
     """Estimate each treatment's uplift relative to a shared control.
 
     Fit one model per group, including control. Subtract the control prediction
@@ -455,7 +456,7 @@ def _design_matrix(X, indicators, method):
     return design
 
 
-class SLearner(BaseEstimator):
+class SLearner(_UpliftEstimator):
     """Estimate uplift for one or more treatments with a shared outcome model.
 
     Represent each active treatment by a separate indicator. The control has
