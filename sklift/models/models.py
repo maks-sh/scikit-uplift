@@ -3,7 +3,7 @@ from copy import deepcopy
 
 import numpy as np
 import pandas as pd
-from sklearn.base import BaseEstimator
+from sklearn.base import BaseEstimator, clone
 from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
@@ -218,6 +218,17 @@ class SoloModel(BaseEstimator):
         return uplift
 
 
+def _restore_transformation_state(state):
+    """Recover fitted models stored in constructor parameters before cloning."""
+    if state.get("is_fitted_") and "estimator_" not in state:
+        state = state.copy()
+        for name in ("estimator", "propensity_estimator"):
+            if name in state:
+                state[name + "_"] = state[name]
+                state[name] = clone(state[name], safe=False)
+    return state
+
+
 class _Transformation(_UpliftEstimator):
     """Expose the input schema even when the fitted predictor ignores it."""
 
@@ -255,11 +266,20 @@ class ClassTransformation(_Transformation):
 
     Read more in the :ref:`User Guide <ClassTransformation>`.
 
+    Each fit copies ``estimator``.
+    Estimators with ``get_params`` must support ``sklearn.base.clone``.
+    Store constructor parameters unchanged and process them in ``fit``.
+    Objects without a cloning interface must support ``copy.deepcopy``.
+    These requirements also apply when loading models saved by 0.8.0.
+
     For inputs with a two-dimensional ``shape``, ``n_features_in_`` records the feature count.
     For DataFrames with string column names, ``feature_names_in_`` records their order.
 
     Args:
         estimator (classifier): A classifier with ``fit`` and ``predict_proba``.
+
+    Attributes:
+        estimator_: Fitted copy of the classifier. The supplied estimator remains unchanged.
 
     Example::
 
@@ -286,6 +306,9 @@ class ClassTransformation(_Transformation):
     def __init__(self, estimator):
         self.estimator = estimator
         self._type_of_target = None
+
+    def __setstate__(self, state):
+        super().__setstate__(_restore_transformation_state(state))
 
     def fit(self, X, y, treatment, estimator_fit_params=None):
         """Fit the model according to the given training data.
@@ -320,7 +343,12 @@ class ClassTransformation(_Transformation):
 
         if estimator_fit_params is None:
             estimator_fit_params = {}
-        self.estimator.fit(X, y_mod, **estimator_fit_params)
+        self.__dict__.pop("is_fitted_", None)
+        self.__dict__.pop("estimator_", None)
+        # safe=False also copies estimators without the sklearn parameter API.
+        estimator = clone(self.estimator, safe=False)
+        estimator.fit(deepcopy(X), y_mod, **estimator_fit_params)
+        self.estimator_ = estimator
         self._record_features(X)
         self.is_fitted_ = True
         return self
@@ -335,8 +363,9 @@ class ClassTransformation(_Transformation):
         Returns:
             array (shape (n_samples,)): uplift
         """
+        check_is_fitted(self, "is_fitted_")
         self._check_features(X)
-        uplift = 2 * self.estimator.predict_proba(X)[:, 1] - 1
+        uplift = 2 * self.estimator_.predict_proba(deepcopy(X))[:, 1] - 1
         return uplift
 
 
@@ -354,6 +383,12 @@ class ClassTransformationReg(_Transformation):
 
     Read more in the :ref:`User Guide <ClassTransformationReg>`.
 
+    Each fit copies ``estimator`` and any ``propensity_estimator``.
+    Estimators with ``get_params`` must support ``sklearn.base.clone``.
+    Store constructor parameters unchanged and process them in ``fit``.
+    Objects without a cloning interface must support ``copy.deepcopy``.
+    These requirements also apply when loading models saved by 0.8.0.
+
     For inputs with a two-dimensional ``shape``, ``n_features_in_`` records the feature count.
     For DataFrames with string column names, ``feature_names_in_`` records their order.
 
@@ -362,6 +397,10 @@ class ClassTransformationReg(_Transformation):
         propensity_val (float): A constant propensity value, which assumes every subject has equal probability of assignment to the treatment group.
         propensity_estimator (estimator object with `predict_proba`): The object used to predict the propensity score if `propensity_val` is not given.
 
+    Attributes:
+        estimator_: Fitted copy of the regressor.
+        propensity_estimator_: Fitted copy of the propensity classifier, or ``None``
+            when using a constant propensity.
 
     Example::
 
@@ -403,7 +442,7 @@ class ClassTransformationReg(_Transformation):
         if (self.propensity_val is None) == (self.propensity_estimator is None):
             raise ValueError("Supply exactly one of propensity_val and propensity_estimator.")
 
-    def _propensity(self, X, *indexed_inputs):
+    def _propensity(self, X, estimator, *indexed_inputs):
         if self.propensity_val is not None:
             p = _numeric(self.propensity_val, "propensity_val", 0)[()]
             # A valid extended-precision probability may round to 0 or 1 in float64.
@@ -414,9 +453,9 @@ class ClassTransformationReg(_Transformation):
                 raise ValueError("propensity_val must be strictly between zero and one.")
             return p
 
-        probabilities = self.propensity_estimator.predict_proba(deepcopy(X))
+        probabilities = estimator.predict_proba(deepcopy(X))
         _check_indices(X, *indexed_inputs, probabilities)
-        classes = np.asarray(getattr(self.propensity_estimator, "classes_", None))
+        classes = np.asarray(getattr(estimator, "classes_", None))
         if classes.shape != (2,) or set(classes) != {0, 1}:
             raise ValueError("The propensity estimator must expose classes 0 and 1.")
         raw = np.asarray(probabilities)
@@ -432,6 +471,9 @@ class ClassTransformationReg(_Transformation):
                 or not np.allclose(probabilities.sum(axis=1), 1, rtol=tolerance, atol=0)):
             raise ValueError("Both probabilities must lie strictly between zero and one and sum to one.")
         return probabilities[:, np.flatnonzero(classes == 1)[0]]
+
+    def __setstate__(self, state):
+        super().__setstate__(_restore_transformation_state(state))
 
     def fit(self, X, y, treatment, estimator_fit_params=None):
         """Fit the model according to the given training data.
@@ -476,11 +518,12 @@ class ClassTransformationReg(_Transformation):
         # needs the original features even when a transformer works in place.
         self._check_propensity_source()
         # A failed refit must not pair a new classifier with the old regressor.
-        if hasattr(self, "is_fitted_"):
-            del self.is_fitted_
-        if self.propensity_estimator is not None:
-            self.propensity_estimator.fit(deepcopy(X), treatment)
-        p = self._propensity(X, y, treatment)
+        for name in ("is_fitted_", "estimator_", "propensity_estimator_"):
+            self.__dict__.pop(name, None)
+        propensity = clone(self.propensity_estimator, safe=False)
+        if propensity is not None:
+            propensity.fit(deepcopy(X), deepcopy(treatment))
+        p = self._propensity(X, propensity, y, treatment)
 
         # NumPy 1.x can otherwise round a scalar p to the assignment array's dtype.
         assigned = np.asarray(treatment, dtype=np.asarray(p).dtype)
@@ -489,7 +532,10 @@ class ClassTransformationReg(_Transformation):
         if estimator_fit_params is None:
             estimator_fit_params = {}
 
-        self.estimator.fit(deepcopy(X), y_mod, **estimator_fit_params)
+        estimator = clone(self.estimator, safe=False)
+        estimator.fit(deepcopy(X), y_mod, **estimator_fit_params)
+        self.estimator_ = estimator
+        self.propensity_estimator_ = propensity
         self._record_features(X)
         self.is_fitted_ = True
         return self
@@ -510,10 +556,13 @@ class ClassTransformationReg(_Transformation):
         """
 
         self._check_propensity_source()
-        if self.propensity_estimator is not None:
-            check_is_fitted(self, "is_fitted_")
-            self._check_features(X)
-        return self._propensity(X)
+        if self.propensity_val is not None:
+            return self._propensity(X, None)
+        check_is_fitted(self, "is_fitted_")
+        if self.propensity_estimator_ is None:
+            raise ValueError("Refit after changing the propensity source.")
+        self._check_features(X)
+        return self._propensity(X, self.propensity_estimator_)
 
     def predict(self, X):
         """Perform uplift on samples in X.
@@ -528,7 +577,7 @@ class ClassTransformationReg(_Transformation):
 
         check_is_fitted(self, "is_fitted_")
         self._check_features(X)
-        return self.estimator.predict(deepcopy(X))
+        return self.estimator_.predict(deepcopy(X))
 
 
 class TwoModels(BaseEstimator):

@@ -1,3 +1,4 @@
+import pickle
 import warnings
 
 import pytest
@@ -547,6 +548,8 @@ def test_transformed_outcome_rounded_probabilities(dtype):
     np.testing.assert_array_equal(model.predict_propensity(X), probabilities[:, 0])
     np.testing.assert_allclose(model.predict(X), .5 / float(probabilities[0, 0]))
     probabilities[0, 1] = .69
+    np.testing.assert_array_equal(model.predict_propensity(X), probabilities[:, 0])
+    model.propensity_estimator_.probabilities[0, 1] = .69
     with pytest.raises(ValueError, match="sum to one"):
         model.predict_propensity(X)
 
@@ -606,11 +609,12 @@ def test_transformed_outcome_invalid_classifier_output(probabilities, classes):
     propensity = FixedPropensity(np.asarray([[.5, .5], [.5, .5]]))
     model = ClassTransformationReg(DummyRegressor(), propensity_estimator=propensity)
     model.fit(X, [0, 1], [0, 1])
-    if classes is None:
-        del propensity.classes_
-    else:
-        propensity.classes_ = np.asarray(classes)
-    propensity.probabilities = probabilities
+    for classifier in (propensity, model.propensity_estimator_):
+        if classes is None:
+            del classifier.classes_
+        else:
+            classifier.classes_ = np.asarray(classes)
+        classifier.probabilities = probabilities
     with pytest.raises(ValueError):
         model.predict_propensity(X)
     with pytest.raises(ValueError):
@@ -672,3 +676,115 @@ def test_ddr_rejects_sparse_features(method):
     model.fit(X, y, treatment)
     with pytest.raises(TypeError, match="numpy.ndarray or pandas.DataFrame"):
         model.predict(csr_matrix(X))
+
+
+@pytest.mark.parametrize("role", ["classifier", "regressor", "propensity"])
+def test_transformations_propagate_clone_errors(role):
+    base = DummyRegressor if role == "regressor" else DummyClassifier
+
+    class CopiesParameter(base):
+        def __init__(self, options=()):
+            super().__init__()
+            self.options = list(options)
+
+    X = np.arange(4).reshape(-1, 1)
+    y, treatment = [0, 1, 0, 0], [0, 1, 0, 1]
+    template = CopiesParameter().fit(X, y)
+    if role == "classifier":
+        model = ClassTransformation(template)
+    elif role == "regressor":
+        model = ClassTransformationReg(template, propensity_val=.5)
+    else:
+        model = ClassTransformationReg(DummyRegressor(), propensity_estimator=template)
+
+    # Falling back to deepcopy here would silently carry over fitted state.
+    with pytest.raises(RuntimeError, match="options"):
+        model.fit(X, y, treatment)
+
+
+@pytest.mark.parametrize("regression", [False, True])
+def test_transformations_isolate_shared_estimators(regression):
+    X = np.arange(4).reshape(-1, 1)
+    y = np.array([0, 1, 0, 0])
+    treatment = np.array([0, 1, 0, 1])
+    if regression:
+        outcome = DummyRegressor()
+        propensity = DummyClassifier()
+        models = [ClassTransformationReg(outcome, propensity_estimator=propensity) for _ in range(2)]
+    else:
+        outcome = DummyClassifier()
+        models = [ClassTransformation(outcome) for _ in range(2)]
+
+    first, second = models
+    first.fit(X, y, treatment)
+    second.fit(X, 1 - y, treatment)
+    np.testing.assert_allclose(first.predict(X), .5)
+    np.testing.assert_allclose(second.predict(X), -.5)
+    assert first.estimator is second.estimator is outcome
+    assert first.estimator_ is not second.estimator_
+    assert not hasattr(outcome, "constant_" if regression else "classes_")
+    if regression:
+        assert not hasattr(propensity, "classes_")
+        assert first.propensity_estimator_ is not second.propensity_estimator_
+        second.fit(X, y, [0, 0, 0, 1])
+        np.testing.assert_allclose(first.predict_propensity(X), .5)
+        np.testing.assert_allclose(second.predict_propensity(X), .25)
+
+
+@pytest.mark.parametrize("indexed", [False, True])
+def test_class_transformation_preserves_features(indexed):
+    X = np.arange(8., 12.)[:, None]
+    if indexed:
+        X = pd.DataFrame(X, index=[7, 4, 6, 2])
+    original = X.copy()
+    y, treatment = [0, 1, 0, 0], [0, 1, 0, 1]
+
+    def model(copy):
+        return ClassTransformation(Pipeline([
+            ("scale", StandardScaler(copy=copy)), ("clf", LogisticRegression())
+        ]))
+
+    expected = model(True).fit(original, y, treatment).predict(original)
+    actual = model(False).fit(X, y, treatment)
+    np.testing.assert_array_equal(X, original)
+    np.testing.assert_allclose(actual.predict(X), expected)
+    np.testing.assert_array_equal(X, original)
+
+
+def test_class_transformation_rejects_prefit_template_and_failed_refit():
+    X = [[0], [1], [2], [3]]
+    y, treatment = [0, 1, 0, 0], [0, 1, 0, 1]
+    model = ClassTransformation(LogisticRegression().fit(X, y))
+    with pytest.raises(NotFittedError):
+        model.predict(X)
+    model.fit(X, y, treatment)
+    with pytest.raises(ValueError):
+        model.fit(X, y, treatment, estimator_fit_params={"sample_weight": [1, 1]})
+    with pytest.raises(NotFittedError):
+        model.predict(X)
+
+
+@pytest.mark.parametrize("kind", ["ct", "constant", "estimated"])
+def test_transformations_load_pre_clone_fitted_state(kind):
+    X = np.arange(4).reshape(-1, 1)
+    if kind == "ct":
+        model = ClassTransformation(DummyClassifier())
+    elif kind == "constant":
+        model = ClassTransformationReg(DummyRegressor(), propensity_val=.5)
+    else:
+        model = ClassTransformationReg(DummyRegressor(), propensity_estimator=DummyClassifier())
+    model.fit(X, [0, 1, 0, 0], [0, 1, 0, 1])
+    expected = model.predict(X)
+    # Earlier versions fitted the constructor arguments in place.
+    model.estimator = model.__dict__.pop("estimator_")
+    if kind != "ct":
+        model.propensity_estimator = model.__dict__.pop("propensity_estimator_")
+    restored = pickle.loads(pickle.dumps(model))
+    np.testing.assert_allclose(restored.predict(X), expected)
+    assert restored.estimator_ is not restored.estimator
+    if kind != "ct":
+        np.testing.assert_allclose(restored.predict_propensity(X), .5)
+    if kind == "estimated":
+        assert restored.propensity_estimator_ is not restored.propensity_estimator
+    restored.fit(X, [1, 0, 1, 1], [0, 1, 0, 1])
+    np.testing.assert_allclose(restored.predict(X), -expected)
