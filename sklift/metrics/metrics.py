@@ -51,6 +51,9 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
     Raises:
         TypeError: If treatment or validation outcomes lack a Series index.
         ValueError: If the metric name or sample IDs are invalid.
+        RuntimeError: If the installed scikit-learn scorer cannot be wrapped
+            to check row alignment while retaining shared predictions and
+            metadata routing.
 
     Example::
 
@@ -104,20 +107,23 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
                          treatment_value=treatment, **kwargs)
     # The metric sees predictions, not X. Both single and multi-metric
     # scoring use _score. Keep sklearn's native scorer and prediction cache.
-    dispatch = getattr(scorer, "_score", None)
-    expected = ("method_caller", "estimator", "X", "y_true")
-    if dispatch is None or tuple(signature(dispatch).parameters)[:4] != expected:
-        # Older versions without this dispatch path call the scorer directly.
-        return partial(_score_indexed, scorer, None)
-    scorer._score = partial(_score_indexed, dispatch)
+    try:
+        dispatch = scorer._score
+        bound = signature(dispatch).bind(None, None, None, None)
+        if tuple(bound.arguments) != ("method_caller", "estimator", "X", "y_true"):
+            raise TypeError("Unexpected scorer arguments.")
+        scorer._score = partial(_score_indexed, dispatch)
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise RuntimeError(
+            "Unsupported scikit-learn scorer API. Cannot check pandas row alignment "
+            "while preserving shared predictions and metadata routing."
+        ) from exc
     return scorer
 
 
 def _score_indexed(score, method_caller, estimator, X, y_true, *args, **kwargs):
     """Check feature IDs before predict can discard them."""
     _check_indices(X, y_true)
-    if method_caller is None:
-        return score(estimator, X, y_true, *args, **kwargs)
     return score(method_caller, estimator, X, y_true, *args, **kwargs)
 
 

@@ -905,6 +905,45 @@ def test_uplift_at_k_ranked_sample(strategy, k, expected):
     assert uplift_at_k(y_true, uplift, treatment, strategy, k) == pytest.approx(expected)
 
 
+@pytest.mark.parametrize("error", [TypeError, ValueError])
+def test_uplift_scorer_requires_inspectable_dispatch(monkeypatch, error):
+    def unavailable(dispatch):
+        raise error("cannot inspect dispatch")
+
+    monkeypatch.setattr("sklift.metrics.metrics.signature", unavailable)
+    with pytest.raises(RuntimeError, match="scikit-learn"):
+        make_uplift_scorer("qini_auc_score", pd.Series([0, 1]))
+
+
+@pytest.mark.parametrize("dispatch", [
+    None,
+    lambda method_caller, estimator, *, X, y_true: None,
+    lambda method_caller, estimator, y_true, X: None,
+    lambda method_caller, estimator, X, y_true, required: None,
+], ids=["missing", "keyword-only", "reordered", "extra-required"])
+def test_uplift_scorer_rejects_unknown_dispatch(monkeypatch, dispatch):
+    class Scorer:
+        pass
+
+    scorer = Scorer()
+    if dispatch is not None:
+        scorer._score = dispatch
+    monkeypatch.setattr("sklift.metrics.metrics.make_scorer", lambda *args, **kwargs: scorer)
+    with pytest.raises(RuntimeError, match="scikit-learn"):
+        make_uplift_scorer("qini_auc_score", pd.Series([0, 1]))
+
+
+def test_uplift_scorer_rejects_read_only_dispatch(monkeypatch):
+    class Scorer:
+        @property
+        def _score(self):
+            return lambda method_caller, estimator, X, y_true: None
+
+    monkeypatch.setattr("sklift.metrics.metrics.make_scorer", lambda *args, **kwargs: Scorer())
+    with pytest.raises(RuntimeError, match="scikit-learn"):
+        make_uplift_scorer("qini_auc_score", pd.Series([0, 1]))
+
+
 def test_uplift_scorer_checks_features_before_unlabelled_predictions():
     X = pd.DataFrame({"x": [4, 3, 2, 1]}, index=[31, 7, 11, 45])
     y = pd.Series([1, 0, 0, 1], index=X.index)
