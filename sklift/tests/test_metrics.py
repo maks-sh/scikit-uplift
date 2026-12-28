@@ -169,7 +169,7 @@ def make_predictions(binary):
 def test_uplift_curve(binary, test_x_actual, test_y_actual):
     y_true, uplift, treatment = make_predictions(binary)
 
-    if binary == False:
+    if not binary:
         with pytest.raises(Exception):
             x_actual, y_actual = uplift_curve(y_true, uplift, treatment)
     else:
@@ -222,7 +222,7 @@ def test_uplift_curve_hard():
 )
 def test_perfect_uplift_curve(binary, test_x_actual, test_y_actual):
     y_true, uplift, treatment = make_predictions(binary)
-    if binary == False:
+    if not binary:
         with pytest.raises(Exception):
             x_actual, y_actual = perfect_uplift_curve(y_true, treatment)
     else:
@@ -358,8 +358,8 @@ def test_uplift_auc_score():
 def test_qini_curve(binary, test_x_actual, test_y_actual):
     y_true, uplift, treatment = make_predictions(binary)
 
-    if binary == False:
-        with pytest.raises(Exception):    
+    if not binary:
+        with pytest.raises(Exception):
             x_actual, y_actual = qini_curve(y_true, uplift, treatment)
     else:
         x_actual, y_actual = qini_curve(y_true, uplift, treatment)
@@ -538,12 +538,12 @@ def test_perfect_qini_curve_hard():
 
         assert_array_almost_equal(x_actual, np.array([0., 0., 3.]))
         assert_array_almost_equal(y_actual, np.array([0.0, 0.0, 0.0]))
- 
+
+
 def test_perfect_qini_curve_error():
-	y_true, uplift, treatment = make_predictions(binary=True)
-	with pytest.raises(TypeError):
-		perfect_qini_curve(y_true, treatment, negative_effect=5)
-        
+    y_true, uplift, treatment = make_predictions(binary=True)
+    with pytest.raises(TypeError):
+        perfect_qini_curve(y_true, treatment, negative_effect=5)
 
 
 def test_qini_auc_score():
@@ -578,12 +578,13 @@ def test_qini_auc_score():
         treatment = [1, 0, 1]
         assert_array_almost_equal(qini_auc_score(y_true, uplift, treatment), 0.75)
 
+
 def test_qini_auc_score_error():
-	y_true = [1, 0]
-	uplift = [0.1, 0.3]
-	treatment = [0, 1]
-	with pytest.raises(TypeError):
-		qini_auc_score(y_true, uplift, treatment, negative_effect=5)        
+    y_true = [1, 0]
+    uplift = [0.1, 0.3]
+    treatment = [0, 1]
+    with pytest.raises(TypeError):
+        qini_auc_score(y_true, uplift, treatment, negative_effect=5)
 
 
 @pytest.mark.parametrize("strategy", ["overall", "by_group"])
@@ -1064,6 +1065,7 @@ def test_percentile_total_standard_errors_with_unequal_groups(strategy):
     pd.testing.assert_frame_equal(uplift_by_percentile(*args, std=True, total=False), bands)
     pd.testing.assert_frame_equal(uplift_by_percentile(*args, std=False, total=True), table.iloc[:, :5])
 
+
 @pytest.mark.parametrize(
     "strategy, k",
     [
@@ -1074,9 +1076,9 @@ def test_percentile_total_standard_errors_with_unequal_groups(strategy):
     ]
 )
 def test_uplift_at_k_errors(strategy, k):
-	y_true, uplift, treatment = make_predictions(binary=True)
-	with pytest.raises(ValueError):
-		uplift_at_k(y_true, uplift, treatment, strategy, k)
+    y_true, uplift, treatment = make_predictions(binary=True)
+    with pytest.raises(ValueError):
+        uplift_at_k(y_true, uplift, treatment, strategy, k)
 
 
 @pytest.mark.parametrize(
@@ -1094,6 +1096,7 @@ def test_response_rate_by_percentile(strategy, group, response_rate):
     assert_array_almost_equal(response_rate_by_percentile(y_true, uplift, treatment, group, strategy, bins=1),
                               response_rate)
 
+
 @pytest.mark.parametrize(
     "strategy, group, bins",
     [
@@ -1106,7 +1109,9 @@ def test_response_rate_by_percentile(strategy, group, response_rate):
 def test_response_rate_by_percentile_errors(strategy, group, bins):
     y_true, uplift, treatment = make_predictions(binary=True)
     with pytest.raises(ValueError):
-    	response_rate_by_percentile(y_true, uplift, treatment, group=group, strategy=strategy, bins=bins)
+        response_rate_by_percentile(y_true, uplift, treatment,
+                                    group=group, strategy=strategy, bins=bins)
+
 
 @pytest.mark.parametrize(
     "strategy, weighted_average",
@@ -1119,7 +1124,7 @@ def test_weighted_average_uplift(strategy, weighted_average):
     y_true, uplift, treatment = make_predictions(binary=True)
 
     assert_array_almost_equal(weighted_average_uplift(y_true, uplift, treatment, strategy, bins=1), weighted_average)
-    
+
 
 @pytest.mark.parametrize(
     "strategy, bins",
@@ -1130,9 +1135,9 @@ def test_weighted_average_uplift(strategy, weighted_average):
     ]
 )
 def test_weighted_average_uplift_errors(strategy, bins):
-	y_true, uplift, treatment = make_predictions(binary=True)
-	with pytest.raises(ValueError):
-		weighted_average_uplift(y_true, uplift, treatment, strategy=strategy, bins=bins)
+    y_true, uplift, treatment = make_predictions(binary=True)
+    with pytest.raises(ValueError):
+        weighted_average_uplift(y_true, uplift, treatment, strategy=strategy, bins=bins)
 
 
 @pytest.mark.parametrize(
@@ -1176,7 +1181,8 @@ def test_uplift_by_percentile(strategy, bins, std, total, string_percentiles, da
 
     assert_array_almost_equal(
         uplift_by_percentile(y_true, uplift, treatment, strategy, bins, std, total, string_percentiles), data)
-        
+
+
 @pytest.mark.parametrize(
     "strategy, bins, std, total, string_percentiles",
     [
@@ -1189,9 +1195,10 @@ def test_uplift_by_percentile(strategy, bins, std, total, string_percentiles, da
     ]
 )
 def test_uplift_by_percentile_errors(strategy, bins, std, total, string_percentiles):
-	y_true, uplift, treatment = make_predictions(binary=True)
-	with pytest.raises(ValueError):
-		uplift_by_percentile(y_true, uplift, treatment, strategy, bins, std, total, string_percentiles)        
+    y_true, uplift, treatment = make_predictions(binary=True)
+    with pytest.raises(ValueError):
+        uplift_by_percentile(y_true, uplift, treatment, strategy, bins, std, total,
+                             string_percentiles)
 
 
 def test_treatment_balance_curve():
@@ -1201,16 +1208,19 @@ def test_treatment_balance_curve():
     assert_array_almost_equal(idx, np.array([1., 100.]))
     assert_array_almost_equal(balance, np.array([1., 0.5]))
 
+
 @pytest.mark.parametrize(
     "strategy",
     [
         ('overall'),
         ('by_group')
     ]
-)    
+)
 def test_average_squared_deviation(strategy):
-	y_true, uplift, treatment = make_predictions(binary=True)
-	assert (average_squared_deviation(y_true, uplift, treatment, y_true, uplift, treatment, strategy, bins=1) == 0)
+    y_true, uplift, treatment = make_predictions(binary=True)
+    assert (average_squared_deviation(y_true, uplift, treatment,
+                                      y_true, uplift, treatment, strategy, bins=1) == 0)
+
 
 @pytest.mark.parametrize(
     "strategy, bins",
@@ -1219,37 +1229,31 @@ def test_average_squared_deviation(strategy):
         ('by_group', 0.5),
         ('by_group', 9999)
     ]
-)    
+)
 def test_average_squared_deviation_errors(strategy, bins):
-	y_true, uplift, treatment = make_predictions(binary=True)
-	with pytest.raises(ValueError):
-		average_squared_deviation(y_true, uplift, treatment, y_true, uplift, treatment, strategy=strategy, bins=bins)
- 	
+    y_true, uplift, treatment = make_predictions(binary=True)
+    with pytest.raises(ValueError):
+        average_squared_deviation(y_true, uplift, treatment, y_true, uplift, treatment,
+                                  strategy=strategy, bins=bins)
+
+
 def test_metric_name_error():
-	with pytest.raises(ValueError):
-		make_uplift_scorer('new_scorer', [0, 1])
-		
+    with pytest.raises(ValueError):
+        make_uplift_scorer('new_scorer', [0, 1])
+
+
 def test_make_scorer_error():
-	with pytest.raises(TypeError):
-		make_uplift_scorer('qini_auc_score', [])	
+    with pytest.raises(TypeError):
+        make_uplift_scorer('qini_auc_score', [])
+
 
 def test_uplift_at_k_bygroup_treatment_message():
-	y_true = np.array([1,0,1,0,1,0])
-	uplift = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.4])
-	treatment = np.array([1, 1, 0, 0, 0, 0])
+    y_true = np.array([1, 0, 1, 0, 1, 0])
+    uplift = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.4])
+    treatment = np.array([1, 1, 0, 0, 0, 0])
 
-	with pytest.raises(ValueError, match = 'in the treatment group: 2'):
-		uplift_at_k(y_true, uplift, treatment, strategy = 'by_group', k=3)
-
-
-    
- 
-
-	    
-
-
-			
-			  
+    with pytest.raises(ValueError, match='in the treatment group: 2'):
+        uplift_at_k(y_true, uplift, treatment, strategy='by_group', k=3)
 
 
 def test_uplift_grid_search_round_trip(tmp_path):
