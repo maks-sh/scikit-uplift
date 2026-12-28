@@ -266,6 +266,12 @@ class ClassTransformation(_Transformation):
 
     Read more in the :ref:`User Guide <ClassTransformation>`.
 
+    Each fit copies ``estimator``.
+    Estimators with ``get_params`` must support ``sklearn.base.clone``.
+    Store constructor parameters unchanged and process them in ``fit``.
+    Objects without a cloning interface must support ``copy.deepcopy``.
+    These requirements also apply when loading models saved by 0.8.0.
+
     For inputs with a two-dimensional ``shape``, ``n_features_in_`` records the feature count.
     For DataFrames with string column names, ``feature_names_in_`` records their order.
 
@@ -376,6 +382,12 @@ class ClassTransformationReg(_Transformation):
     to retrieve the constant probability or the classifier's predictions.
 
     Read more in the :ref:`User Guide <ClassTransformationReg>`.
+
+    Each fit copies ``estimator`` and any ``propensity_estimator``.
+    Estimators with ``get_params`` must support ``sklearn.base.clone``.
+    Store constructor parameters unchanged and process them in ``fit``.
+    Objects without a cloning interface must support ``copy.deepcopy``.
+    These requirements also apply when loading models saved by 0.8.0.
 
     For inputs with a two-dimensional ``shape``, ``n_features_in_`` records the feature count.
     For DataFrames with string column names, ``feature_names_in_`` records their order.

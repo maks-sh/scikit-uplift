@@ -678,6 +678,30 @@ def test_ddr_rejects_sparse_features(method):
         model.predict(csr_matrix(X))
 
 
+@pytest.mark.parametrize("role", ["classifier", "regressor", "propensity"])
+def test_transformations_propagate_clone_errors(role):
+    base = DummyRegressor if role == "regressor" else DummyClassifier
+
+    class CopiesParameter(base):
+        def __init__(self, options=()):
+            super().__init__()
+            self.options = list(options)
+
+    X = np.arange(4).reshape(-1, 1)
+    y, treatment = [0, 1, 0, 0], [0, 1, 0, 1]
+    template = CopiesParameter().fit(X, y)
+    if role == "classifier":
+        model = ClassTransformation(template)
+    elif role == "regressor":
+        model = ClassTransformationReg(template, propensity_val=.5)
+    else:
+        model = ClassTransformationReg(DummyRegressor(), propensity_estimator=template)
+
+    # Falling back to deepcopy here would silently carry over fitted state.
+    with pytest.raises(RuntimeError, match="options"):
+        model.fit(X, y, treatment)
+
+
 @pytest.mark.parametrize("regression", [False, True])
 def test_transformations_isolate_shared_estimators(regression):
     X = np.arange(4).reshape(-1, 1)
