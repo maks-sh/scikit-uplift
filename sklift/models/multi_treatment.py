@@ -173,24 +173,26 @@ def _weight_parameter(estimator):
 
 
 def _has_weight_alias(estimator, options):
-    """Check fit-to-fit routes, including those inside nested pipelines."""
+    """Follow training routes through predictors and preprocessing steps."""
     if not options or not get_config().get('enable_metadata_routing'):
         return False
 
     from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
 
-    def routes_weight(router):
+    def routes_weight(router, method):
         if not isinstance(router, MetadataRouter):
             return router.fit.requests.get('sample_weight') in options
-        return any(routes_weight(child.router) for _, child in router
-                   if any(step.caller == step.callee == 'fit' for step in child.mapping))
+        # Pipeline.fit can invoke fit_transform on a nested pipeline or transformer.
+        return any(routes_weight(child.router, step.callee)
+                   for _, child in router for step in child.mapping
+                   if step.caller == method and step.callee in ('fit', 'fit_transform'))
 
     try:
         router = get_routing_for_object(estimator)
     except NotImplementedError:
         return False
     # A direct fit call does not translate aliases. Only routers do.
-    return isinstance(router, MetadataRouter) and routes_weight(router)
+    return isinstance(router, MetadataRouter) and routes_weight(router, 'fit')
 
 
 def _fit_outcome(estimator, X, y, sample_weight, fit_params=None):

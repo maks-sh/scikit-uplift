@@ -743,6 +743,38 @@ def test_t_arm_options_follow_labels(sample):
     assert model.predict(X).shape == (12, 2)
 
 
+@pytest.mark.parametrize("learner", LEARNERS)
+@pytest.mark.parametrize("nested", [False, True])
+def test_transformer_weight_alias(learner, nested):
+    pytest.importorskip("sklearn", minversion="1.4")
+    X = np.arange(8.)[:, None]
+    y = X[:, 0] ** 2
+    t = np.arange(8) % 2
+    with config_context(enable_metadata_routing=True):
+        scale = StandardScaler().set_fit_request(sample_weight="w")
+        reg = LinearRegression().set_fit_request(sample_weight=False)
+        pipe = make_pipeline(make_pipeline(scale) if nested else scale, reg)
+        model = learner(pipe)
+        if learner is TLearner:
+            params = {"fit_params_by_arm": {1: {"w": [1, 0, 0, 0]}}}
+        else:
+            params = {"estimator_fit_params": {"w": [1, 0] * 4}}
+        with pytest.raises(ValueError, match="Pass sample_weight directly"):
+            model.fit(X, y, t, **params)
+
+        # Passing the weights directly must still reach both steps.
+        scale.set_fit_request(sample_weight=True)
+        reg.set_fit_request(sample_weight=True)
+        weights = np.arange(1., 9.) ** 2
+        model.fit(X, y, t, sample_weight=weights)
+        fitted = model.estimators_[1] if learner is TLearner else model.estimator_
+        rows = t == 1 if learner is TLearner else np.ones(len(t), dtype=bool)
+        scaler = fitted[0][0] if nested else fitted[0]
+        np.testing.assert_allclose(scaler.mean_[0], np.average(X[rows, 0], weights=weights[rows]))
+        # The weighted feature means after scaling are zero.
+        np.testing.assert_allclose(fitted[-1].intercept_, np.average(y[rows], weights=weights[rows]))
+
+
 def test_t_arm_options_cannot_route_training_weights_by_alias():
     pytest.importorskip("sklearn", minversion="1.4")
 
