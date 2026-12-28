@@ -124,21 +124,61 @@ msgid "What if the shop uses only the two limits in the opening question? Weight
 msgstr "如果商店只采用开头提到的两个发送上限呢？按两个上限各自出现的频率，对覆盖率为 25% 和 75% 时的增益加权。假设两种上限出现的频率相同，每次的顾客总数也一样。与不发优惠券相比，按每名符合条件的顾客计算，平均新增消费额估计为 **A（4.50 + 3）/ 2 = 3.75 英镑**， **B（2.50 + 6）/ 2 = 4.25 英镑**。两个整体排序指标还会计入其他覆盖率。"
 
 #: user_guide/metrics/qini_autoc.rst:132
-msgid "The :ref:`classic Qini coefficient <qini-auc>` from :func:`.qini_auc_score` requires binary outcomes and normalizes by a perfect reference. Both summaries here stay in pounds and need no perfect ranking."
-msgstr ":func:`.qini_auc_score` 计算的 :ref:`经典 Qini 系数 <qini-auc>` 要求结果为二元变量，并用理想曲线作为归一化的参照。这里的两个指标都以英镑为单位，无需理想排序。"
+msgid "The :ref:`classic Qini coefficient <qini-auc>` from :func:`.qini_auc_score` requires binary outcomes and normalizes by a perfect reference. Both summaries here stay in pounds and need no perfect ranking. See :ref:`which-qini` for a binary example."
+msgstr ":func:`.qini_auc_score` 计算的 :ref:`经典 Qini 系数 <qini-auc>` 要求结果为二元变量，并用理想曲线作为归一化的参照。这里的两个指标都以英镑为单位，无需理想排序。 二元结果的示例见 :ref:`which-qini`。"
 
-#: user_guide/metrics/qini_autoc.rst:137
+#: user_guide/metrics/qini_autoc.rst:138
 msgid "Reproduce the curves"
 msgstr "复现曲线"
 
-#: user_guide/metrics/qini_autoc.rst:139
+#: user_guide/metrics/qini_autoc.rst:140
 msgid "The scores here are distinct, so each step adds one customer. Leave out zero coverage when dividing by the fraction selected."
 msgstr "这里每名顾客的得分都不同，因此每一步增加一名顾客。除以覆盖率时要排除覆盖率为零的点。"
 
-#: user_guide/metrics/qini_autoc.rst:160
+#: user_guide/metrics/qini_autoc.rst:161
 msgid "When scores tie, :func:`.gain_curve` returns one point per distinct score plus the origin. AUTOC still uses every k/n from 1/n to 1. It averages over possible orders within a tie. Averaging only the TOC values at distinct thresholds can give a different answer."
 msgstr "如果有得分相同的顾客，:func:`.gain_curve` 除原点外，对每个不同的得分只返回一个点。AUTOC 仍然使用从 1/n 到 1 的每个 k/n，并对同分组内所有可能的顺序取平均。只在不同得分对应的阈值处对 TOC 取平均，结果可能不同。"
 
-#: user_guide/metrics/qini_autoc.rst:165
+#: user_guide/metrics/qini_autoc.rst:166
 msgid "See `Yadlowsky et al. (2025) <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_ for the rank-weighted average treatment effects (RATE) framework."
 msgstr "有关秩加权平均干预效应（RATE）的原理，请参阅 `Yadlowsky 等人（2025） <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_。"
+
+#: user_guide/metrics/qini_autoc.rst:173
+msgid "Why can two Qini scores disagree?"
+msgstr "为什么两个 Qini 得分会给出不同的结论？"
+
+#: user_guide/metrics/qini_autoc.rst:175
+msgid "Before comparing scores, ask **who counts as the top half**. Suppose the outcome is now a purchase (1) or no purchase (0). At each cutoff, count buyers in the treatment group and subtract an adjusted count of buyers in the control group. The adjustment depends on the definition."
+msgstr "比较得分前，先问 **哪些顾客算作排名前一半的顾客**。现在把结果改为购买（1）或未购买（0）。在每个截断点，统计干预组的购买人数，再减去调整后的对照组购买人数。如何调整取决于指标的定义。"
+
+#: user_guide/metrics/qini_autoc.rst:180
+msgid "**One list, local ratio.** Rank everyone together. Among the top k, multiply the control buyer count by the ratio of treated to control customers there, :math:`n_T(k)/n_C(k)`. This is the adjusted Qini in `scikit-uplift 0.8.0 <https://github.com/maks-sh/scikit-uplift/blob/cdd299aeb35e150393424747f7ed3f031302ae23/sklift/metrics/metrics.py#L307-L324>`_. If there are no controls, :func:`.qini_curve` subtracts zero. The observed-outcome calculation in `CausalML 0.18.0 <https://github.com/uber/causalml/blob/d59bb520fc78410c01c443bad0ac57ea972844b8/causalml/metrics/visualize.py#L295-L335>`_ and R's `tools4uplift 1.0.0 <https://github.com/cran/tools4uplift/blob/79b2da4daf80855f3078b9ddcf3f6d80be78279c/R/PerformanceUplift.R#L35-L60>`_ also use the local ratio when both groups are present."
+msgstr "**合在一起排序，使用局部人数比。** 将所有顾客排在同一张名单上。在前 k 名中，用对照组购买人数乘以其中干预组与对照组的人数比 :math:`n_T(k)/n_C(k)`。这就是 `scikit-uplift 0.8.0 <https://github.com/maks-sh/scikit-uplift/blob/cdd299aeb35e150393424747f7ed3f031302ae23/sklift/metrics/metrics.py#L307-L324>`_ 的调整版 Qini。如果其中没有对照组顾客，:func:`.qini_curve` 减去零。当两组都有顾客时，`CausalML 0.18.0 <https://github.com/uber/causalml/blob/d59bb520fc78410c01c443bad0ac57ea972844b8/causalml/metrics/visualize.py#L295-L335>`_ 用实际观测结果计算 Qini 的方法和 R 包 `tools4uplift 1.0.0 <https://github.com/cran/tools4uplift/blob/79b2da4daf80855f3078b9ddcf3f6d80be78279c/R/PerformanceUplift.R#L35-L60>`_ 也使用局部人数比。"
+
+#: user_guide/metrics/qini_autoc.rst:189
+msgid "**One list, overall ratio.** Keep the same top k but use the ratio :math:`N_T/N_C` from the whole test set at every cutoff. Examples are ``qini`` in `pylift 0.1.5 <https://github.com/rsyi/pylift/blob/73dd323556c0221697ffcaaadc61a35742032d78/pylift/eval.py#L413-L455>`_ with a constant assignment probability and R's `uplift 0.3.5 <https://github.com/cran/uplift/blob/95965272e71c312623c95c439fb0b84f95c185b7/R/qini.R#L22-L61>`_. In pylift, ``aqini`` uses a local adjustment."
+msgstr "**合在一起排序，使用总体人数比。** 仍然选取同样的前 k 名，但在每个截断点都使用整个测试集中干预组与对照组的人数比 :math:`N_T/N_C`。例如，在分配概率固定时，`pylift 0.1.5 <https://github.com/rsyi/pylift/blob/73dd323556c0221697ffcaaadc61a35742032d78/pylift/eval.py#L413-L455>`_ 的 ``qini`` 和 R 包 `uplift 0.3.5 <https://github.com/cran/uplift/blob/95965272e71c312623c95c439fb0b84f95c185b7/R/qini.R#L22-L61>`_ 使用这种方法。pylift 的 ``aqini`` 则采用局部调整。"
+
+#: user_guide/metrics/qini_autoc.rst:195
+msgid "**Two lists (separate Qini).** `libuplift 0.6 <https://github.com/jszymon/libuplift/blob/4d69aa6fe0e96f8c9ff1324a06c59eac1725d957/libuplift/metrics/curves.py#L32-L87>`_ ranks treated and control customers separately. Take the same fraction of each list and scale control purchases by the overall ratio."
+msgstr "**分组排序（separate Qini）。** `libuplift 0.6 <https://github.com/jszymon/libuplift/blob/4d69aa6fe0e96f8c9ff1324a06c59eac1725d957/libuplift/metrics/curves.py#L32-L87>`_ 对干预组和对照组的顾客分别排序。从两张名单的开头各取相同的比例，再将对照组购买人数乘以总体人数比。"
+
+#: user_guide/metrics/qini_autoc.rst:199
+msgid "Try two rankings of eight customers. In ``t``, 1 marks treatment and 0 marks control. Higher scores come first."
+msgstr "下面对同一批八名顾客尝试两种排序。 ``t`` 中的 1 表示干预组，0 表示对照组。得分越高，排名越靠前。"
+
+#: user_guide/metrics/qini_autoc.rst:215
+msgid "At 50%, A includes three treated customers and one control. Two treated customers bought and the control did not. B includes one treated customer and three controls, with one buyer in each group. The local curve heights are **2 for A** and **1 − 1/3 for B**. Using the overall ratio of 4/4 instead gives B a height of zero."
+msgstr "覆盖率为 50% 时，A 选出三名干预组顾客和一名对照组顾客。干预组中有两人购买，对照组的顾客没有购买。B 选出一名干预组顾客和三名对照组顾客，两组各有一人购买。使用局部人数比时，曲线高度分别为 **A 的 2** 和 **B 的 1 − 1/3**。如果改用总体人数比 4/4，B 的曲线高度就变为零。"
+
+#: user_guide/metrics/qini_autoc.rst:221
+msgid "The adjusted Qini coefficient puts **A first**. To try two lists, run the next block with ``libuplift==0.6`` (Python ≥ 3.12, scikit-learn ≥ 1.8)."
+msgstr "按调整版 Qini 系数， **A 排在前面**。要尝试分组排序，请安装 ``libuplift==0.6`` （Python ≥ 3.12，scikit-learn ≥ 1.8），再运行以下代码。"
+
+#: user_guide/metrics/qini_autoc.rst:233
+msgid "Now the top half includes two customers from each group. Both rankings give zero there. At 25%, B leads by one buyer. They tie at every later point, so **B scores higher**. The curves differ even before normalization. Each function divides the area above random selection by its own perfect reference area. Grouping, ties and interpolation can also differ. Compare rankings within one definition. A reversal alone does not imply a bug."
+msgstr "现在，排名前一半的顾客中两组各有两人。两种排序在这里的曲线高度都是零。在覆盖率为 25% 时，B 领先一名购买者。此后的每个点两条曲线都重合，因此 **B 得分更高**。归一化之前，两条曲线就已经不同。两个函数各自以理想曲线高于随机选择基线的面积为分母。不同软件包的分组、同分处理和插值方法也可能不同。请在同一种定义下比较排序。得分高低发生逆转本身并不意味着程序有误。"
+
+#: user_guide/metrics/qini_autoc.rst:240
+msgid "For a randomized test with known assignment probabilities, the **QINI** target of :func:`.rank_average_treatment_effect` uses one list and :ref:`cumulative gain <cumulative-gain>`. It weights outcomes by inverse assignment probabilities (IPS). Add independently fitted outcome predictions for doubly robust estimation (DR). This area stays in outcome units. The paired standard error applies to the difference between the two rankings for that target. Eight rows give little evidence for choosing a ranking for new customers."
+msgstr "对于分配概率已知的随机实验，:func:`.rank_average_treatment_effect` 的 **QINI** 目标在同一张名单上计算 :ref:`累计增益 <cumulative-gain>`。它用分配概率的倒数对结果加权（IPS）。还可以传入独立训练的结果模型的预测值，进行双重稳健估计（DR）。面积的单位与结果相同。配对标准误对应两种排序在该目标上的差值。仅凭八行数据，很难判断哪种排序在新顾客上会表现得更好。"

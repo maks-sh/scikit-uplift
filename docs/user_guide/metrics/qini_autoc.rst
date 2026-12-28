@@ -132,6 +132,7 @@ include other campaign sizes.
 The :ref:`classic Qini coefficient <qini-auc>` from :func:`.qini_auc_score`
 requires binary outcomes and normalizes by a perfect reference.
 Both summaries here stay in pounds and need no perfect ranking.
+See :ref:`which-qini` for a binary example.
 
 Reproduce the curves
 ====================
@@ -165,3 +166,82 @@ Averaging only the TOC values at distinct thresholds can give a different answer
 See `Yadlowsky et al. (2025)
 <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_ for the
 rank-weighted average treatment effects (RATE) framework.
+
+.. _which-qini:
+
+Why can two Qini scores disagree?
+=================================
+
+Before comparing scores, ask **who counts as the top half**. Suppose
+the outcome is now a purchase (1) or no purchase (0). At each cutoff,
+count buyers in the treatment group and subtract an adjusted count of
+buyers in the control group. The adjustment depends on the definition.
+
+* **One list, local ratio.** Rank everyone together. Among the top k,
+  multiply the control buyer count by the ratio of treated to control
+  customers there, :math:`n_T(k)/n_C(k)`. This is the adjusted Qini in
+  `scikit-uplift 0.8.0 <https://github.com/maks-sh/scikit-uplift/blob/cdd299aeb35e150393424747f7ed3f031302ae23/sklift/metrics/metrics.py#L307-L324>`_.
+  If there are no controls, :func:`.qini_curve` subtracts zero.
+  The observed-outcome calculation in
+  `CausalML 0.18.0 <https://github.com/uber/causalml/blob/d59bb520fc78410c01c443bad0ac57ea972844b8/causalml/metrics/visualize.py#L295-L335>`_
+  and R's `tools4uplift 1.0.0 <https://github.com/cran/tools4uplift/blob/79b2da4daf80855f3078b9ddcf3f6d80be78279c/R/PerformanceUplift.R#L35-L60>`_
+  also use the local ratio when both groups are present.
+* **One list, overall ratio.** Keep the same top k but use the ratio
+  :math:`N_T/N_C` from the whole test set at every cutoff. Examples are
+  ``qini`` in `pylift 0.1.5 <https://github.com/rsyi/pylift/blob/73dd323556c0221697ffcaaadc61a35742032d78/pylift/eval.py#L413-L455>`_
+  with a constant assignment probability and R's
+  `uplift 0.3.5 <https://github.com/cran/uplift/blob/95965272e71c312623c95c439fb0b84f95c185b7/R/qini.R#L22-L61>`_.
+  In pylift, ``aqini`` uses a local adjustment.
+* **Two lists (separate Qini).** `libuplift 0.6 <https://github.com/jszymon/libuplift/blob/4d69aa6fe0e96f8c9ff1324a06c59eac1725d957/libuplift/metrics/curves.py#L32-L87>`_
+  ranks treated and control customers separately. Take the same fraction
+  of each list and scale control purchases by the overall ratio.
+
+Try two rankings of eight customers. In ``t``, 1 marks treatment and
+0 marks control. Higher scores come first.
+
+.. code-block:: python
+
+    from sklift.metrics import qini_auc_score
+
+    y = [1, 0, 0, 1, 1, 0, 0, 1]
+    t = [1, 1, 0, 0, 1, 1, 0, 0]
+    rank_a = [6, 7, 4, 0, 5, 2, 1, 3]
+    rank_b = [1, 0, 4, 5, 7, 2, 6, 3]
+    for rank in (rank_a, rank_b):
+        print(round(qini_auc_score(y, rank, t), 7))
+    # 0.5138889
+    # 0.3472222
+
+At 50%, A includes three treated customers and one control. Two treated
+customers bought and the control did not. B includes one treated customer
+and three controls, with one buyer in each group. The local curve heights
+are **2 for A** and **1 − 1/3 for B**. Using the overall ratio of 4/4
+instead gives B a height of zero.
+
+The adjusted Qini coefficient puts **A first**. To try two lists, run the
+next block with ``libuplift==0.6`` (Python ≥ 3.12, scikit-learn ≥ 1.8).
+
+.. code-block:: python
+
+    from libuplift.metrics import Qini_coefficient
+
+    for rank in (rank_a, rank_b):
+        print(Qini_coefficient(y, rank, t))
+    # 0.25
+    # 0.5
+
+Now the top half includes two customers from each group. Both rankings
+give zero there. At 25%, B leads by one buyer. They tie at every later
+point, so **B scores higher**. The curves differ even before normalization.
+Each function divides the area above random selection by its own perfect
+reference area. Grouping, ties and interpolation can also differ. Compare
+rankings within one definition. A reversal alone does not imply a bug.
+
+For a randomized test with known assignment probabilities, the **QINI**
+target of :func:`.rank_average_treatment_effect` uses one list and
+:ref:`cumulative gain <cumulative-gain>`. It weights outcomes by inverse
+assignment probabilities (IPS). Add independently fitted outcome
+predictions for doubly robust estimation (DR). This area stays in outcome
+units. The paired standard error applies to the difference between the
+two rankings for that target. Eight rows give little evidence for choosing
+a ranking for new customers.
