@@ -765,7 +765,7 @@ def test_transformer_weight_alias(learner, nested):
         # Passing the weights directly must still reach both steps.
         scale.set_fit_request(sample_weight=True)
         reg.set_fit_request(sample_weight=True)
-        weights = np.arange(1., 9.)
+        weights = np.arange(1., 9.) ** 2
         model.fit(X, y, t, sample_weight=weights)
         fitted = model.estimators_[1] if learner is TLearner else model.estimator_
         rows = t == 1 if learner is TLearner else np.ones(len(t), dtype=bool)
