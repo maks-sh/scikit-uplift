@@ -12,7 +12,7 @@ URL = "https://github.com/maks-sh/scikit-uplift"
 
 here = os.path.abspath(os.path.dirname(__file__))
 
-with open(os.path.join(here, 'PYPI.md'), encoding="utf-8") as f:
+with open(os.path.join(here, 'README.md'), encoding="utf-8") as f:
     LONG_DESCRIPTION = f.read()
 
 # What packages are required for this module to be executed?

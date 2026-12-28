@@ -19,7 +19,7 @@ with tarfile.open(sdist) as archive:
 
 required = {
     "LICENSE", "CITATION.cff", "CITATION.bib", "requirements.txt", "test_requirements.txt",
-    "pytest.ini", ".coveragerc", "PYPI.md", "sklift/datasets/release_checksums.json",
+    "pytest.ini", ".coveragerc", "README.md", "sklift/datasets/release_checksums.json",
 }
 excluded = {".git_archival.txt", ".gitattributes", ".gitignore", ".coderabbit.yaml", ".readthedocs.yml"}
 if missing := required - files:

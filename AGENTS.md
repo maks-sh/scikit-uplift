@@ -17,9 +17,10 @@ For fixes, cover the failing case and correct affected examples.
 
 ## Keep the project descriptions consistent
 
-When you edit the [GitHub README](Readme.rst), the [documentation home page](docs/index.rst)
-or the [PyPI description](PYPI.md), check the other two in the same change. [setup.py](setup.py)
-reads `PYPI.md` directly when building the package.
+GitHub and PyPI share [README.md](README.md). [setup.py](setup.py) reads it directly
+when building the package. Use absolute links and image URLs so they work on both sites.
+When you edit the README or the [documentation home page](docs/index.rst), review both
+in the same change.
 
 Check that installation commands, model names, feature claims in **Why sklift**, examples
 and links still agree. Update any stale information. Each page can use different wording
