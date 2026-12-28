@@ -237,8 +237,8 @@ class _Transformation(_UpliftEstimator):
 
     def _check_features(self, X):
         shape = getattr(X, "shape", None)
-        if (shape is not None and hasattr(self, "n_features_in_")
-                and shape[1:] != (self.n_features_in_,)):
+        if (shape is not None and len(shape) == 2 and hasattr(self, "n_features_in_")
+                and shape[1] != self.n_features_in_):
             raise ValueError(f"Expected {self.n_features_in_} features.")
         if (isinstance(X, pd.DataFrame) and hasattr(self, "feature_names_in_")
                 and not X.columns.equals(pd.Index(self.feature_names_in_))):

@@ -76,3 +76,21 @@ def test_transformation_accepts_variable_length_token_rows(regression):
     # Even an equal-length batch of tokens need not have a fixed width.
     model.fit([["a"], ["b"], ["c"], ["d"]], y, w)
     assert np.isfinite(model.predict(test)).all()
+
+
+@pytest.mark.parametrize("regression", [False, True])
+def test_transformation_accepts_one_dimensional_token_batches(regression):
+    def pipeline(estimator):
+        return make_pipeline(FeatureHasher(n_features=8, input_type="string"), estimator)
+
+    classifier = pipeline(LogisticRegression())
+    model = (ClassTransformationReg(pipeline(LinearRegression()), propensity_estimator=classifier)
+             if regression else ClassTransformation(classifier))
+    X = np.array([["a"], ["b"], ["c"], ["d"]], dtype=object)
+    model.fit(X, [0, 1, 0, 0], [0, 1, 0, 1])
+    assert model.n_features_in_ == 1
+    rows = [["a", "b"], ["c"]]
+    for test in (np.array(rows, dtype=object), pd.Series(rows)):
+        np.testing.assert_allclose(model.predict(test), model.predict(rows))
+        if regression:
+            np.testing.assert_allclose(model.predict_propensity(test), model.predict_propensity(rows))
