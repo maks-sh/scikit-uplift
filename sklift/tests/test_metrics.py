@@ -21,6 +21,45 @@ from ..metrics import (uplift_at_k, response_rate_by_percentile,
                        weighted_average_uplift, uplift_by_percentile, treatment_balance_curve, average_squared_deviation)
 
 
+@pytest.mark.parametrize("value", [1, 10])
+@pytest.mark.parametrize("container", ["list", "tuple", "column", "object"])
+def test_mixed_priority_order(value, container):
+    a = 2**53
+    y = [0, value, 0, 0]
+    treatment = [0, 1, 1, 0]
+    scores = [0., a + 1, float(a), 1.]
+    if container == "tuple":
+        scores = tuple(scores)
+    elif container == "column":
+        scores = [[s] for s in scores]
+    elif container == "object":
+        scores = np.array([0., np.int64(a + 1), np.float64(a), 1.], dtype=object)
+
+    assert uplift_at_k(y, scores, treatment, "by_group", 1) == value
+    table = uplift_by_percentile(y, scores, treatment, "by_group", bins=2)
+    np.testing.assert_array_equal(table.uplift, [value, 0])
+
+
+def test_mixed_priority_pooled_cutoff():
+    a = 2**53
+    y = [0, 10, 0, 0]
+    treatment = [0, 1, 1, 0]
+    scores = [np.inf, -a, -a - 1, -np.inf]
+    assert uplift_at_k(y, scores, treatment, "overall", 2) == 10
+    with np.errstate(over="raise"):
+        small = list(np.array([4, 3, 2, 1], dtype=np.float16))
+        assert uplift_at_k(y, small, treatment, "overall", 2) == 10
+
+
+def test_mixed_priority_true_tie():
+    # The historical reversed stable order puts the later tied row first.
+    a = 2**53
+    args = [0, 10, 0, 0], [0., a, float(a), 1.], [0, 1, 1, 0]
+    assert uplift_at_k(*args, "by_group", 1) == 0
+    table = uplift_by_percentile(*args, "by_group", bins=2)
+    np.testing.assert_array_equal(table.uplift, [0, 10])
+
+
 @pytest.mark.parametrize(
     "metric, kwargs",
     [

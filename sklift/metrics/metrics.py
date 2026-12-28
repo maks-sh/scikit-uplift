@@ -657,7 +657,15 @@ def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
     scores = _binary_uplift_scores(uplift)
     if np.ma.is_masked(uplift):
         raise ValueError("uplift cannot contain masked scores.")
+    # In a mixed list, float64 can round distinct integers to the same score.
+    # Keep the ordinary numeric path for arrays and small scores.
+    if (isinstance(uplift, (list, tuple)) and scores.dtype.kind == 'f'
+            and np.any(np.abs(scores) >= np.float64(2**53))):
+        scores = _binary_uplift_scores(np.asarray(uplift, dtype=object))
     _check_metric_vector(scores, 'uplift', allow_infinite=True)
+    if scores.dtype.kind == 'O':
+        # Unbox NumPy scalars before comparing mixed integers and floats.
+        scores = _exact_index(scores).to_numpy()
     if np.ma.is_masked(treatment):
         raise ValueError("treatment cannot contain masked labels.")
     groups = np.asarray(treatment)
