@@ -34,6 +34,7 @@ def make_predictions():
 
     return y_val, uplift_preds, treat_val
 
+
 @pytest.mark.parametrize("random", [True, False])
 @pytest.mark.parametrize("perfect", [True, False])
 @pytest.mark.parametrize("negative_effect", [True, False])
@@ -267,20 +268,29 @@ def test_plot_uplift_preds(log):
 def test_plot_uplift_by_percentile():
     y_true, uplift, treatment = make_predictions()
 
-    viz = plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',kind='line', bins=1, string_percentiles=True)
+    viz = plot_uplift_by_percentile(
+        y_true, uplift, treatment, strategy='overall',
+        kind='line', bins=1, string_percentiles=True
+    )
 
     assert viz.get_title() == "Uplift by percentile\nweighted average uplift = 0.5000"
     assert viz.get_xlabel() == "Percentile"
     assert viz.get_ylabel() == "Uplift = treatment response rate - control response rate"
     assert isinstance(viz, mpl.axes.Axes)
-    viz = plot_uplift_by_percentile(y_true, uplift, treatment, strategy='by_group',kind='bar', bins=1, string_percentiles=False)
+    viz = plot_uplift_by_percentile(
+        y_true, uplift, treatment, strategy='by_group',
+        kind='bar', bins=1, string_percentiles=False
+    )
 
     assert viz[0].get_title() == "Uplift by percentile\nweighted average uplift = 0.5000"
     assert viz[1].get_xlabel() == "Percentile"
     assert viz[1].get_title() == "Response rate by percentile"
     assert isinstance(viz[0], mpl.axes.Axes)
     assert isinstance(viz[1], mpl.axes.Axes)
-    viz = plot_uplift_by_percentile(y_true, uplift, treatment, strategy='by_group',kind='bar', bins=1, string_percentiles=True)
+    viz = plot_uplift_by_percentile(
+        y_true, uplift, treatment, strategy='by_group',
+        kind='bar', bins=1, string_percentiles=True
+    )
 
     assert viz[0].get_title() == "Uplift by percentile\nweighted average uplift = 0.5000"
     assert viz[1].get_xlabel() == "Percentile"
@@ -288,7 +298,10 @@ def test_plot_uplift_by_percentile():
     assert isinstance(viz[0], mpl.axes.Axes)
     assert isinstance(viz[1], mpl.axes.Axes)
 
-    viz = plot_uplift_by_percentile(y_true, uplift, treatment, strategy='by_group',kind='line', bins=1, string_percentiles=False)
+    viz = plot_uplift_by_percentile(
+        y_true, uplift, treatment, strategy='by_group',
+        kind='line', bins=1, string_percentiles=False
+    )
     assert isinstance(viz, mpl.axes.Axes)
 
 

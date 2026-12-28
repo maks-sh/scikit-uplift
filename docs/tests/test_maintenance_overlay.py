@@ -223,6 +223,7 @@ def test_only_verified_original_formats_are_selected(tmp_path, monkeypatch, form
 
 def test_missing_original_download_does_not_replace_native_yaml(tmp_path, monkeypatch):
     root = checkout(tmp_path, monkeypatch, "9e4baa64df5cfeea1b6ce97a41ef5afe0aedac4f")
+
     def missing(commit):
         raise ValueError("Archived download checksum mismatch")
     monkeypatch.setattr(overlay, "preserved_formats_for_commit", missing)

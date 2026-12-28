@@ -116,6 +116,7 @@ def check_tutorials(zh, index, lessons, base):
         assert links and all((page.parent / a["href"]).resolve() == zh / lesson
                              and "英文" not in a.text for a in links), source
     expected = DOCS.parent / "notebooks/RetailHero_ZH.ipynb"
+
     # A tutorial must display the same ranking, CSV preview and feature scores
     # in all three languages. Compare the executable cells as well as the text.
     def final_steps(path):

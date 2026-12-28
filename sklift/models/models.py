@@ -128,7 +128,10 @@ class SoloModel(BaseEstimator):
         treatment_values = np.unique(treatment)
 
         if len(treatment_values) != 2:
-            raise ValueError("Expected only two unique values in treatment vector, got %s" % len(treatment_values))
+            raise ValueError(
+                "Expected only two unique values in treatment vector, got %s"
+                % len(treatment_values)
+            )
 
         # The treatment column is added to a DataFrame by index, not by position.
         if (isinstance(X, pd.DataFrame) and isinstance(treatment, pd.Series)
@@ -143,20 +146,27 @@ class SoloModel(BaseEstimator):
             elif isinstance(X, pd.DataFrame):
                 X_mod = X.assign(treatment=treatment)
             else:
-                raise TypeError("Expected numpy.ndarray or pandas.DataFrame in training vector X, got %s" % type(X))
+                raise TypeError(
+                    "Expected numpy.ndarray or pandas.DataFrame in training vector X, got %s"
+                    % type(X)
+                )
 
         if self.method == 'treatment_interaction':
             if isinstance(X, np.ndarray):
-                X_mod = np.column_stack((X, np.multiply(X, np.array(treatment).reshape(-1, 1)), treatment))
+                X_mod = np.column_stack((
+                    X, np.multiply(X, np.array(treatment).reshape(-1, 1)), treatment
+                ))
             elif isinstance(X, pd.DataFrame):
                 X_mod = pd.concat([
                     X,
                     X.apply(lambda x: x * treatment)
-                        .rename(columns=lambda x: str(x) + '_treatment_interaction')
-                ], axis=1) \
-                    .assign(treatment=treatment)
+                    .rename(columns=lambda x: str(x) + '_treatment_interaction')
+                ], axis=1).assign(treatment=treatment)
             else:
-                raise TypeError("Expected numpy.ndarray or pandas.DataFrame in training vector X, got %s" % type(X))
+                raise TypeError(
+                    "Expected numpy.ndarray or pandas.DataFrame in training vector X, got %s"
+                    % type(X)
+                )
 
         self._type_of_target = type_of_target(y)
 
@@ -185,27 +195,35 @@ class SoloModel(BaseEstimator):
                 X_mod_trmnt = X.assign(treatment=np.ones(X.shape[0]))
                 X_mod_ctrl = X.assign(treatment=np.zeros(X.shape[0]))
             else:
-                raise TypeError("Expected numpy.ndarray or pandas.DataFrame in training vector X, got %s" % type(X))
+                raise TypeError(
+                    "Expected numpy.ndarray or pandas.DataFrame in training vector X, got %s"
+                    % type(X)
+                )
 
         if self.method == 'treatment_interaction':
             if isinstance(X, np.ndarray):
-                X_mod_trmnt = np.column_stack((X, np.multiply(X, np.ones((X.shape[0], 1))), np.ones(X.shape[0])))
-                X_mod_ctrl = np.column_stack((X, np.multiply(X, np.zeros((X.shape[0], 1))), np.zeros(X.shape[0])))
+                X_mod_trmnt = np.column_stack((
+                    X, np.multiply(X, np.ones((X.shape[0], 1))), np.ones(X.shape[0])
+                ))
+                X_mod_ctrl = np.column_stack((
+                    X, np.multiply(X, np.zeros((X.shape[0], 1))), np.zeros(X.shape[0])
+                ))
             elif isinstance(X, pd.DataFrame):
                 X_mod_trmnt = pd.concat([
                     X,
                     X.apply(lambda x: x * np.ones(X.shape[0]))
-                        .rename(columns=lambda x: str(x) + '_treatment_interaction')
-                ], axis=1) \
-                    .assign(treatment=np.ones(X.shape[0]))
+                    .rename(columns=lambda x: str(x) + '_treatment_interaction')
+                ], axis=1).assign(treatment=np.ones(X.shape[0]))
                 X_mod_ctrl = pd.concat([
                     X,
                     X.apply(lambda x: x * np.zeros(X.shape[0]))
-                        .rename(columns=lambda x: str(x) + '_treatment_interaction')
-                ], axis=1) \
-                    .assign(treatment=np.zeros(X.shape[0]))
+                    .rename(columns=lambda x: str(x) + '_treatment_interaction')
+                ], axis=1).assign(treatment=np.zeros(X.shape[0]))
             else:
-                raise TypeError("Expected numpy.ndarray or pandas.DataFrame in training vector X, got %s" % type(X))
+                raise TypeError(
+                    "Expected numpy.ndarray or pandas.DataFrame in training vector X, got %s"
+                    % type(X)
+                )
 
         if self._type_of_target == 'binary':
             self.trmnt_preds_ = self.estimator.predict_proba(X_mod_trmnt)[:, 1]
@@ -345,7 +363,8 @@ class ClassTransformation(_Transformation):
             raise ValueError("y and treatment must be one-dimensional.")
         for name, vector in (("y", y), ("treatment", treatment)):
             values = np.asarray(vector, dtype=object)
-            if np.ma.is_masked(vector) or pd.isna(values).any() or not np.isin(values, [0, 1]).all():
+            if (np.ma.is_masked(vector) or pd.isna(values).any()
+                    or not np.isin(values, [0, 1]).all()):
                 raise ValueError(f"Encode {name} as 0 and 1 without missing values.")
         check_is_binary(treatment)
         self._type_of_target = type_of_target(y)
@@ -391,7 +410,9 @@ class ClassTransformation(_Transformation):
         if (classes.shape not in ((1,), (2,)) or pd.isna(classes).any()
                 or not np.isin(classes.astype(object), [0, 1]).all()
                 or np.unique(classes).size != classes.size):
-            raise ValueError("The classifier must expose distinct transformed labels 0 or 1 in classes_.")
+            raise ValueError(
+                "The classifier must expose distinct transformed labels 0 or 1 in classes_."
+            )
         raw = np.asarray(probabilities)
         # Some classifiers support empty batches. Still check the input row count below.
         if raw.shape == (0, classes.size) and raw.dtype.kind in "iuf":
@@ -401,7 +422,10 @@ class ClassTransformation(_Transformation):
         check_consistent_length(X, values)
         if values.shape[1] != classes.size:
             raise ValueError("predict_proba must return one column per class.")
-        tolerance = np.finfo(np.float16).eps / 2 if raw.dtype.type is np.float16 else 2 * np.finfo(np.float32).eps
+        tolerance = (
+            np.finfo(np.float16).eps / 2 if raw.dtype.type is np.float16
+            else 2 * np.finfo(np.float32).eps
+        )
         if (np.any((values < 0) | (values > 1))
                 or not np.allclose(values.sum(axis=1), 1, rtol=tolerance, atol=0)):
             raise ValueError("Class probabilities must be in [0, 1] and sum to one.")
@@ -511,10 +535,15 @@ class ClassTransformationReg(_Transformation):
         if probabilities.shape[1] != 2:
             raise ValueError("predict_proba must return two columns.")
         # Widening two rounded float16 values can reveal a small sum error.
-        tolerance = np.finfo(np.float16).eps / 2 if raw.dtype == np.float16 else 2 * np.finfo(np.float32).eps
+        tolerance = (
+            np.finfo(np.float16).eps / 2 if raw.dtype == np.float16
+            else 2 * np.finfo(np.float32).eps
+        )
         if (np.any((probabilities <= 0) | (probabilities >= 1))
                 or not np.allclose(probabilities.sum(axis=1), 1, rtol=tolerance, atol=0)):
-            raise ValueError("Both probabilities must lie strictly between zero and one and sum to one.")
+            raise ValueError(
+                "Both probabilities must lie strictly between zero and one and sum to one."
+            )
         return probabilities[:, np.flatnonzero(classes == 1)[0]]
 
     def __setstate__(self, state):
@@ -550,7 +579,9 @@ class ClassTransformationReg(_Transformation):
         for name, index in indexed_inputs[1:]:
             first_name, first_index = indexed_inputs[0]
             if not _same_index(first_index, index):
-                raise ValueError(f"{first_name} and {name} must have the same pandas index in the same order.")
+                raise ValueError(
+                    f"{first_name} and {name} must have the same pandas index in the same order."
+                )
 
         check_consistent_length(X, y, treatment)
         # A column times a vector would broadcast to a square target matrix.
@@ -699,7 +730,9 @@ class TwoModels(BaseEstimator):
         if estimator_trmnt is estimator_ctrl:
             raise ValueError('Control and Treatment estimators should be different objects.')
 
-    def fit(self, X, y, treatment, estimator_trmnt_fit_params=None, estimator_ctrl_fit_params=None):
+    def fit(
+            self, X, y, treatment, estimator_trmnt_fit_params=None,
+            estimator_ctrl_fit_params=None):
         """Fit the model according to the given training data.
 
         For each test example calculate predictions on new set twice: by the first and second models.
@@ -744,14 +777,29 @@ class TwoModels(BaseEstimator):
 
         # Lists do not support the boolean masks below.
         y_copy = np.asarray(y) if isinstance(y, (list, tuple)) else y.copy()
-        treatment_copy = np.asarray(treatment) if isinstance(treatment, (list, tuple)) else treatment.copy()
+        treatment_copy = (
+            np.asarray(treatment) if isinstance(treatment, (list, tuple))
+            else treatment.copy()
+        )
 
-        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(y_copy, pd.Series) and not _same_index(X.index, y_copy.index):
+        if (
+                (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame))
+                and isinstance(y_copy, pd.Series)
+                and not _same_index(X.index, y_copy.index)
+        ):
             y_copy.index = X.index
-            warnings.warn("Target indexes do not match data indexes, re-indexing has been performed")
-        if (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame)) and isinstance(treatment_copy, pd.Series) and not _same_index(X.index, treatment_copy.index):
+            warnings.warn(
+                "Target indexes do not match data indexes, re-indexing has been performed"
+            )
+        if (
+                (isinstance(X, pd.Series) or isinstance(X, pd.DataFrame))
+                and isinstance(treatment_copy, pd.Series)
+                and not _same_index(X.index, treatment_copy.index)
+        ):
             treatment_copy.index = X.index
-            warnings.warn("Treatment indexes do not match data indexes, re-indexing has been performed")
+            warnings.warn(
+                "Treatment indexes do not match data indexes, re-indexing has been performed"
+            )
         # Boolean masks select rows of y by index, not by position.
         _check_indices(X, y_copy, treatment_copy)
         self._type_of_target = type_of_target(y)
@@ -786,7 +834,9 @@ class TwoModels(BaseEstimator):
             elif isinstance(X_trmnt, pd.DataFrame):
                 X_trmnt_mod = _stringify_integer_columns(X_trmnt).assign(ddr_control=ddr_control)
             else:
-                raise TypeError("Expected numpy.ndarray or pandas.DataFrame, got %s" % type(X_trmnt))
+                raise TypeError(
+                    "Expected numpy.ndarray or pandas.DataFrame, got %s" % type(X_trmnt)
+                )
 
             self.estimator_trmnt.fit(
                 X_trmnt_mod, y_trmnt, **estimator_trmnt_fit_params
@@ -806,7 +856,9 @@ class TwoModels(BaseEstimator):
             elif isinstance(X_trmnt, pd.DataFrame):
                 X_ctrl_mod = _stringify_integer_columns(X_ctrl).assign(ddr_treatment=ddr_treatment)
             else:
-                raise TypeError("Expected numpy.ndarray or pandas.DataFrame, got %s" % type(X_ctrl))
+                raise TypeError(
+                    "Expected numpy.ndarray or pandas.DataFrame, got %s" % type(X_ctrl)
+                )
 
             self.estimator_ctrl.fit(
                 X_ctrl_mod, y_ctrl, **estimator_ctrl_fit_params

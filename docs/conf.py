@@ -288,7 +288,6 @@ def resolve_archive_links(app, tree, docname):
             link["refuri"] = "#" + anchor
 
 
-
 def copy_notebook_image_aliases(app, exception):
     """Keep published figure URLs when two notebook plots become one."""
     if exception is not None or app.builder.format != "html":

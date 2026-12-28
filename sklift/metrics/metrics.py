@@ -100,7 +100,9 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
             raise ValueError("gain_auc_score requires propensity.")
         predictions = kwargs.get('outcome_predictions')
         if predictions is not None and not isinstance(predictions, pd.DataFrame):
-            raise TypeError("Use an indexed DataFrame for outcome_predictions in cross-validation.")
+            raise TypeError(
+                "Use an indexed DataFrame for outcome_predictions in cross-validation."
+            )
         _check_indices(treatment, kwargs['propensity'], predictions)
 
     scorer = make_scorer(_score_uplift, metric=metrics_dict[metric_name],
@@ -182,7 +184,9 @@ def uplift_curve(y_true, uplift, treatment):
     y_true, treatment = np.array(y_true), np.array(treatment)
 
     desc_score_indices = np.argsort(uplift, kind="mergesort")[::-1]
-    y_true, uplift, treatment = y_true[desc_score_indices], uplift[desc_score_indices], treatment[desc_score_indices]
+    y_true, uplift, treatment = (
+        y_true[desc_score_indices], uplift[desc_score_indices], treatment[desc_score_indices]
+    )
 
     y_true_ctrl, y_true_trmnt = y_true.copy(), y_true.copy()
 
@@ -200,8 +204,10 @@ def uplift_curve(y_true, uplift, treatment):
     num_ctrl = num_all - num_trmnt
     y_ctrl = np.cumsum(y_true_ctrl, dtype=np.float64)[threshold_indices]
 
-    curve_values = (np.divide(y_trmnt, num_trmnt, out=np.zeros_like(y_trmnt), where=num_trmnt != 0) -
-                    np.divide(y_ctrl, num_ctrl, out=np.zeros_like(y_ctrl), where=num_ctrl != 0)) * num_all
+    curve_values = (
+        np.divide(y_trmnt, num_trmnt, out=np.zeros_like(y_trmnt), where=num_trmnt != 0)
+        - np.divide(y_ctrl, num_ctrl, out=np.zeros_like(y_ctrl), where=num_ctrl != 0)
+    ) * num_all
 
     if num_all.size == 0 or curve_values[0] != 0 or num_all[0] != 0:
         # Add an extra threshold position if necessary
@@ -388,7 +394,9 @@ def qini_curve(y_true, uplift, treatment):
     num_ctrl = num_all - num_trmnt
     y_ctrl = np.cumsum(y_true_ctrl, dtype=np.float64)[threshold_indices]
 
-    curve_values = y_trmnt - y_ctrl * np.divide(num_trmnt, num_ctrl, out=np.zeros_like(num_trmnt), where=num_ctrl != 0)
+    curve_values = y_trmnt - y_ctrl * np.divide(
+        num_trmnt, num_ctrl, out=np.zeros_like(num_trmnt), where=num_ctrl != 0
+    )
     if num_all.size == 0 or curve_values[0] != 0 or num_all[0] != 0:
         # Add an extra threshold position if necessary
         # to make sure that the curve starts at (0, 0)
@@ -466,7 +474,10 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
         if ratio_random < 0:
             raise ValueError("negative_effect=False requires non-negative observed net gain.")
 
-        x_perfect, y_perfect = np.array([0, ratio_random, n_samples]), np.array([0, ratio_random, ratio_random])
+        x_perfect, y_perfect = (
+            np.array([0, ratio_random, n_samples]),
+            np.array([0, ratio_random, ratio_random])
+        )
 
     return x_perfect, y_perfect
 
@@ -531,7 +542,9 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
     auc_score_baseline = auc(x_baseline, y_baseline)
     auc_score_perfect = auc(x_perfect, y_perfect) - auc_score_baseline
     if not negative_effect and auc_score_perfect == 0:
-        raise ValueError("negative_effect=False requires a nonzero theoretical reference area above random.")
+        raise ValueError(
+            "negative_effect=False requires a nonzero theoretical reference area above random."
+        )
     auc_score_actual = auc(x_actual, y_actual) - auc_score_baseline
 
     return auc_score_actual / auc_score_perfect
@@ -621,7 +634,9 @@ def _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outc
     return fraction, np.asarray(gain), area
 
 
-def gain_curve(y_true, uplift, treatment, *, propensity, outcome_predictions=None, outcome_labels=None):
+def gain_curve(
+        y_true, uplift, treatment, *, propensity, outcome_predictions=None,
+        outcome_labels=None):
     """Estimate cumulative gain per eligible customer as treatment coverage increases.
 
     Rank a held-out sample by decreasing predicted uplift. At each distinct
@@ -700,7 +715,9 @@ def gain_auc_score(y_true, uplift, treatment, *, propensity, outcome_predictions
     Raises:
         ValueError: If any input fails the checks in :func:`.gain_curve`.
     """
-    return _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outcome_labels)[2]
+    return _gain_curve(
+        y_true, uplift, treatment, propensity, outcome_predictions, outcome_labels
+    )[2]
 
 
 def _priority_scalar(value):
@@ -761,7 +778,8 @@ def _mean_outcome(values, binary):
     if binary:
         # On object arrays NumPy can reduce booleans with logical OR or
         # accumulate and divide in a boxed integer's narrow dtype.
-        if values.dtype.kind == 'O' and all(isinstance(v, (int, np.integer, np.bool_)) for v in values):
+        if values.dtype.kind == 'O' and all(
+                isinstance(v, (int, np.integer, np.bool_)) for v in values):
             return values.mean(dtype=np.float64)
         return values.mean()
     # Delay rounding until after subtracting means. A large common offset
@@ -862,7 +880,9 @@ def _group_stats(y, treatment, strategy, bins, group, binary, total=False):
     if strategy not in ('overall', 'by_group'):
         raise ValueError("strategy must be 'overall' or 'by_group'.")
     if not isinstance(bins, int) or bins <= 0 or bins >= len(y):
-        raise ValueError(f'bins must be a positive integer smaller than the length of y_true {len(y)}.')
+        raise ValueError(
+            f'bins must be a positive integer smaller than the length of y_true {len(y)}.'
+        )
 
     mask = treatment == group
     if strategy == 'overall':
@@ -1131,8 +1151,10 @@ def average_squared_deviation(y_true_train, uplift_train, treatment_train, y_tru
     return result
 
 
-def max_prof_uplift(df_sorted, treatment_name, churn_name, pos_outcome, benefit, c_incentive, c_contact, a_cost=0):
-  """Compute the maximum profit generated from an uplift model decided campaign
+def max_prof_uplift(
+        df_sorted, treatment_name, churn_name, pos_outcome, benefit,
+        c_incentive, c_contact, a_cost=0):
+    """Compute the maximum profit generated from an uplift model decided campaign
 
     This can be visualised by plotting plt.plot(perc, cumulative_profit)
 
@@ -1156,56 +1178,64 @@ def max_prof_uplift(df_sorted, treatment_name, churn_name, pos_outcome, benefit,
     References:
         Floris Devriendt, Jeroen Berrevoets, Wouter Verbeke. Why you should stop predicting customer churn and start using uplift models.
   """
-#   VARIABLES
+    #   VARIABLES
 
-#       n_ct0             no. people not treated
-#       n_ct1             no. people treated
+    #       n_ct0             no. people not treated
+    #       n_ct1             no. people treated
 
-#       n_y1_ct0          no. people not treated with +ve outcome
-#       n_y1_ct1          no. people treated with +ve outcome
+    #       n_y1_ct0          no. people not treated with +ve outcome
+    #       n_y1_ct1          no. people treated with +ve outcome
 
-#       r_y1_ct0          mean of not treated people with +ve outcome
-#       r_y1_ct1          mean of treated people with +ve outcome
+    #       r_y1_ct0          mean of not treated people with +ve outcome
+    #       r_y1_ct1          mean of treated people with +ve outcome
 
-#       cs                cumsum() of each variable
+    #       cs                cumsum() of each variable
 
-  for name in (treatment_name, churn_name):
-    if not df_sorted[name].isin([0, 1]).all():
-      raise ValueError(f"max_prof_uplift requires binary values (0 or 1) in {name}.")
+    for name in (treatment_name, churn_name):
+        if not df_sorted[name].isin([0, 1]).all():
+            raise ValueError(f"max_prof_uplift requires binary values (0 or 1) in {name}.")
 
-  n_ct0 = np.where(df_sorted[treatment_name] == 0, 1, 0)
-  cs_n_ct0 = pd.Series(n_ct0.cumsum())
+    n_ct0 = np.where(df_sorted[treatment_name] == 0, 1, 0)
+    cs_n_ct0 = pd.Series(n_ct0.cumsum())
 
-  n_ct1 = np.where(df_sorted[treatment_name] == 1, 1, 0)
-  cs_n_ct1 = pd.Series(n_ct1.cumsum())
+    n_ct1 = np.where(df_sorted[treatment_name] == 1, 1, 0)
+    cs_n_ct1 = pd.Series(n_ct1.cumsum())
 
-  if pos_outcome == 0:
-    n_y1_ct0 = np.where((df_sorted[treatment_name] == 0) & (df_sorted[churn_name] == 0), 1, 0)
-    n_y1_ct1 = np.where((df_sorted[treatment_name] == 1) & (df_sorted[churn_name] == 0), 1, 0)
+    if pos_outcome == 0:
+        n_y1_ct0 = np.where((df_sorted[treatment_name] == 0) & (df_sorted[churn_name] == 0), 1, 0)
+        n_y1_ct1 = np.where((df_sorted[treatment_name] == 1) & (df_sorted[churn_name] == 0), 1, 0)
 
-  elif pos_outcome == 1:
-    n_y1_ct0 = np.where((df_sorted[treatment_name] == 0) & (df_sorted[churn_name] == 1), 1, 0)
-    n_y1_ct1 = np.where((df_sorted[treatment_name] == 1) & (df_sorted[churn_name] == 1), 1, 0)
-  else:
-    raise ValueError("pos_outcome must be 0 or 1")
+    elif pos_outcome == 1:
+        n_y1_ct0 = np.where((df_sorted[treatment_name] == 0) & (df_sorted[churn_name] == 1), 1, 0)
+        n_y1_ct1 = np.where((df_sorted[treatment_name] == 1) & (df_sorted[churn_name] == 1), 1, 0)
+    else:
+        raise ValueError("pos_outcome must be 0 or 1")
 
-  cs_n_y1_ct0 = pd.Series(n_y1_ct0.cumsum())
-  cs_n_y1_ct1 = pd.Series(n_y1_ct1.cumsum())
+    cs_n_y1_ct0 = pd.Series(n_y1_ct0.cumsum())
+    cs_n_y1_ct1 = pd.Series(n_y1_ct1.cumsum())
 
-  cs_r_y1_ct0 = (cs_n_y1_ct0 / cs_n_ct0).fillna(0)
-  cs_r_y1_ct1 = (cs_n_y1_ct1 / cs_n_ct1).fillna(0)
+    cs_r_y1_ct0 = (cs_n_y1_ct0 / cs_n_ct0).fillna(0)
+    cs_r_y1_ct1 = (cs_n_y1_ct1 / cs_n_ct1).fillna(0)
 
-  cs_uplift = cs_r_y1_ct1 - cs_r_y1_ct0
+    cs_uplift = cs_r_y1_ct1 - cs_r_y1_ct0
 
-  # Dataframe of all calculated variables
-  df = pd.concat([cs_n_ct0,cs_n_ct1,cs_n_y1_ct0,cs_n_y1_ct1, cs_r_y1_ct0, cs_r_y1_ct1, cs_uplift], axis=1)
-  df.columns = ['cs_n_ct0', 'cs_n_ct1', 'cs_n_y1_ct0', 'cs_n_y1_ct1', 'cs_r_y1_c0', 'cs_r_y1_ct1', 'cs_uplift']
+    # Dataframe of all calculated variables
+    df = pd.concat([
+        cs_n_ct0, cs_n_ct1, cs_n_y1_ct0, cs_n_y1_ct1, cs_r_y1_ct0, cs_r_y1_ct1, cs_uplift
+    ], axis=1)
+    df.columns = [
+        'cs_n_ct0', 'cs_n_ct1', 'cs_n_y1_ct0', 'cs_n_y1_ct1',
+        'cs_r_y1_c0', 'cs_r_y1_ct1', 'cs_uplift'
+    ]
 
-  x = cs_n_ct0 + cs_n_ct1
-  max = cs_n_ct0.max() + cs_n_ct1.max()
+    x = cs_n_ct0 + cs_n_ct1
+    max = cs_n_ct0.max() + cs_n_ct1.max()
 
-  t_profit = (x * cs_uplift * benefit) - (c_incentive * x * cs_r_y1_ct1) - (c_contact * x) - a_cost
-  perc = x / max
-  cumulative_profit = t_profit / max
+    t_profit = (
+        (x * cs_uplift * benefit) - (c_incentive * x * cs_r_y1_ct1)
+        - (c_contact * x) - a_cost
+    )
+    perc = x / max
+    cumulative_profit = t_profit / max
 
-  return perc, cumulative_profit
+    return perc, cumulative_profit
