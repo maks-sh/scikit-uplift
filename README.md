@@ -90,7 +90,7 @@ Follow the **RetailHero tutorial** in
 or [Simplified Chinese](https://www.uplift-modeling.com/zh-cn/latest/tutorials/retailhero-uplift-models.html)
 for a worked example.
 
-**Train an uplift model and make predictions**
+### Train an uplift model and make predictions
 
 Generate two independent samples from the same experiment. Each customer has a
 50% chance of receiving the message (`treatment=1`). The outcome `y` records
@@ -113,52 +113,83 @@ model.fit(X_train, y_train, treatment_train)
 uplift = model.predict(X_val)
 ```
 
-**Evaluate your uplift model**
+### Evaluate your uplift model
 
 With one treatment and a control group, `SLearner.predict` returns an array
 of shape `(n_samples, 1)`. Its only column gives the estimated change in
-purchase probability for each customer. Pass this column to the ranking metrics.
+purchase probability for each customer.
+
+Suppose you can send 600 messages. Rank the 2,000 validation customers by
+predicted uplift. Within the top 30%, compare the purchase rates of customers
+who received the message and those who did not.
 
 ```python
-from sklift.metrics import (
-    uplift_at_k, qini_auc_score, uplift_auc_score, weighted_average_uplift
-)
+from sklift.metrics import uplift_at_k
 
 scores = uplift[:, 0]
 uplift_30 = uplift_at_k(y_val, scores, treatment_val, strategy="overall", k=0.3)
-qini = qini_auc_score(y_val, scores, treatment_val)
-uplift_auc = uplift_auc_score(y_val, scores, treatment_val)
-wau = weighted_average_uplift(y_val, scores, treatment_val)
 print(f"Uplift in the top 30% = {100 * uplift_30:.1f} percentage points")
 ```
 
-**Visualize the results**
+The purchase rate was 53.6% with the message and 31.6% without it.
+That gives an estimated uplift of **22.0 percentage points** in the top 30%.
 
-Compare the S-learner with `ClassTransformation` on the same validation set.
-Class transformation works here because the outcome is binary and treatment
-is assigned at random with probability 0.5 for every customer.
+### Visualize the results
+
+**Does the ranking beat random selection?** The [Qini curve](https://www.uplift-modeling.com/en/latest/api/viz/plot_qini_curve.html)
+tracks estimated extra purchases as you move down the ranking. Of the top 600
+customers, 293 received the message. At this cutoff, the curve estimates
+64 extra purchases (293 × 0.22), compared with 17 for a random ranking.
 
 ```python
 import matplotlib.pyplot as plt
-from sklift.models import ClassTransformation
 from sklift.viz import plot_qini_curve
 
-comparison = ClassTransformation(LogisticRegression())
-comparison.fit(X_train, y_train, treatment_train)
-comparison_scores = comparison.predict(X_val)
-
-fig, ax = plt.subplots(figsize=(8, 5))
-plot_qini_curve(y_val, scores, treatment_val, name="S-learner", ax=ax)
+fig, ax = plt.subplots(figsize=(7, 3.5))
 plot_qini_curve(
-    y_val, comparison_scores, treatment_val, name="Class transformation",
-    random=False, perfect=False, ax=ax
+    y_val, scores, treatment_val, name="S-learner", perfect=False, ax=ax
 )
-ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
-fig.tight_layout()
+ax.axvline(600, color="0.4", linestyle="--", label="Top 30% (600)")
+ax.set_ylabel("Incremental purchases")
+ax.legend(loc="lower right")
 plt.show()
 ```
 
-<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/quick_start_qini.png" width="514" alt="Qini curves for the S-learner and class transformation (both AUCs round to 0.11), with random and perfect rankings">
+<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/db5f32a6eba59bdbd0666bc1c9c613cc5d67519b/docs/_static/images/readme_qini.png" width="620" alt="S-learner Qini curve above random selection at 600 customers, with a Qini AUC of 0.11">
+
+**How does uplift vary across the ranking?** [Uplift by percentile](https://www.uplift-modeling.com/en/latest/api/viz/plot_uplift_by_percentile.html)
+splits the ranking into ten groups of 200. The observed purchase-rate difference
+is positive in the first five groups and negative in the last five.
+The error bars show one standard error.
+
+```python
+from sklift.viz import plot_uplift_by_percentile
+
+axes = plot_uplift_by_percentile(y_val, scores, treatment_val, kind="bar")
+axes[1].legend(loc="upper right", ncol=2)
+plt.subplots_adjust(bottom=0.15)
+plt.show()
+```
+
+<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/v0.8.0/docs/_static/images/quick_start_wau.png" width="620" alt="Purchase rates with and without the message by score decile. Observed uplift ranges from +25.8 percentage points in the first decile to −10.3 in the last.">
+
+**Are both groups represented throughout the ranking?** The [treatment balance curve](https://www.uplift-modeling.com/en/latest/api/viz/plot_treatment_balance_curve.html)
+shows the share of customers who received a message in a sliding window of 200.
+Both groups appear in every window. The horizontal line marks the overall
+share who received a message (51.65%).
+
+```python
+from sklift.viz import plot_treatment_balance_curve
+
+ax = plot_treatment_balance_curve(scores, treatment_val)
+ax.figure.set_size_inches(7, 3)
+ax.set(xlabel="Window position", ylabel="Share messaged", ylim=(0, 1))
+ax.set_xticks([1, 100], ["Highest scores", "Lowest scores"])
+ax.legend(["200 customers", "All customers"], loc="upper right", ncol=2)
+plt.show()
+```
+
+<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/db5f32a6eba59bdbd0666bc1c9c613cc5d67519b/docs/_static/images/readme_balance.png" width="620" alt="The share sent a message varies from 41.5% to 59.5% in windows of 200 customers, compared with 51.65% overall.">
 
 See the API for [sklift.models](https://www.uplift-modeling.com/en/latest/api/models/index.html),
 [sklift.metrics](https://www.uplift-modeling.com/en/latest/api/metrics/index.html)
