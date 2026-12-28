@@ -1,4 +1,6 @@
 from fractions import Fraction
+from functools import partial
+from inspect import signature
 from itertools import chain
 from math import fsum
 
@@ -69,8 +71,9 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
             error_score="raise",
         )
 
-    Keep X and y in the same order. The scorer uses the held-out y index
-    to retrieve assignments, including when predictions have no row labels.
+    When X is a pandas object, its index must match the held-out y index
+    in the same order. Arrays are matched by position. The scorer uses
+    the held-out y index to retrieve assignments.
     This example uses the default, with metadata routing disabled. With
     scikit-learn versions before 1.4, use ``fit_params`` instead of ``params``.
     """
@@ -97,8 +100,25 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
             raise TypeError("Use an indexed DataFrame for outcome_predictions in cross-validation.")
         _check_indices(treatment, kwargs['propensity'], predictions)
 
-    return make_scorer(_score_uplift, metric=metrics_dict[metric_name],
-                       treatment_value=treatment, **kwargs)
+    scorer = make_scorer(_score_uplift, metric=metrics_dict[metric_name],
+                         treatment_value=treatment, **kwargs)
+    # The metric sees predictions, not X. Both single and multi-metric
+    # scoring use _score. Keep sklearn's native scorer and prediction cache.
+    dispatch = getattr(scorer, "_score", None)
+    expected = ("method_caller", "estimator", "X", "y_true")
+    if dispatch is None or tuple(signature(dispatch).parameters)[:4] != expected:
+        # Older versions without this dispatch path call the scorer directly.
+        return partial(_score_indexed, scorer, None)
+    scorer._score = partial(_score_indexed, dispatch)
+    return scorer
+
+
+def _score_indexed(score, method_caller, estimator, X, y_true, *args, **kwargs):
+    """Check feature IDs before predict can discard them."""
+    _check_indices(X, y_true)
+    if method_caller is None:
+        return score(estimator, X, y_true, *args, **kwargs)
+    return score(method_caller, estimator, X, y_true, *args, **kwargs)
 
 
 def _score_uplift(y_true, uplift, *, metric, treatment_value, **kwargs):
