@@ -136,10 +136,11 @@ That gives an estimated uplift of **22.0 percentage points** in the top 30%.
 
 ### Visualize the results
 
-**Does the ranking beat random selection?** The [Qini curve](https://www.uplift-modeling.com/en/latest/api/viz/plot_qini_curve.html)
-tracks estimated extra purchases as you move down the ranking. Of the top 600
-customers, 293 received the message. At this cutoff, the curve estimates
-64 extra purchases (293 × 0.22), compared with 17 for a random ranking.
+**Does the ranking beat random selection?** At the dashed line, the
+[Qini curve](https://www.uplift-modeling.com/en/latest/api/viz/plot_qini_curve.html)
+for the S-learner lies above the random baseline. Its height estimates the extra
+purchases among the 293 customers in the top 600 who received the message
+in the experiment.
 
 ```python
 import matplotlib.pyplot as plt
@@ -155,7 +156,7 @@ ax.legend(loc="lower right")
 plt.show()
 ```
 
-<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/db5f32a6eba59bdbd0666bc1c9c613cc5d67519b/docs/_static/images/readme_qini.png" width="620" alt="S-learner Qini curve above random selection at 600 customers, with a Qini AUC of 0.11">
+<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/refs/pull/374/head/docs/_static/images/readme_qini.png" width="620" alt="S-learner Qini curve above random selection at 600 customers, with a Qini AUC of 0.11">
 
 **How does uplift vary across the ranking?** [Uplift by percentile](https://www.uplift-modeling.com/en/latest/api/viz/plot_uplift_by_percentile.html)
 splits the ranking into ten groups of 200. The observed purchase-rate difference
@@ -189,7 +190,7 @@ ax.legend(["200 customers", "All customers"], loc="upper right", ncol=2)
 plt.show()
 ```
 
-<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/db5f32a6eba59bdbd0666bc1c9c613cc5d67519b/docs/_static/images/readme_balance.png" width="620" alt="The share sent a message varies from 41.5% to 59.5% in windows of 200 customers, compared with 51.65% overall.">
+<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/refs/pull/374/head/docs/_static/images/readme_balance.png" width="620" alt="The share sent a message varies from 41.5% to 59.5% in windows of 200 customers, compared with 51.65% overall.">
 
 See the API for [sklift.models](https://www.uplift-modeling.com/en/latest/api/models/index.html),
 [sklift.metrics](https://www.uplift-modeling.com/en/latest/api/metrics/index.html)
