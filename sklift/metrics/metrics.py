@@ -119,6 +119,9 @@ def uplift_curve(y_true, uplift, treatment):
 
     For computing the area under the Uplift Curve, see :func:`.uplift_auc_score`.
 
+    Pandas inputs must have the same index in the same order. Other inputs
+    are matched by position.
+
     Args:
         y_true (1d array-like): Correct (true) binary target values.
         uplift (array-like): One predicted score per sample, with shape
@@ -142,6 +145,7 @@ def uplift_curve(y_true, uplift, treatment):
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    _check_indices(y_true, uplift, treatment)
     uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
@@ -186,6 +190,9 @@ def perfect_uplift_curve(y_true, treatment):
     For computing the
     area under the Uplift Curve, see :func:`.uplift_auc_score`.
 
+    Pandas inputs must have the same index in the same order. Other inputs
+    are matched by position.
+
     Args:
         y_true (1d array-like): Correct (true) binary target values.
         treatment (1d array-like): Treatment labels.
@@ -202,6 +209,7 @@ def perfect_uplift_curve(y_true, treatment):
     """
 
     check_consistent_length(y_true, treatment)
+    _check_indices(y_true, treatment)
     check_is_binary(treatment)
     check_is_binary(y_true)
     y_true, treatment = np.array(y_true), np.array(treatment)
@@ -249,6 +257,9 @@ def uplift_auc_score(y_true, uplift, treatment):
     For binary outcomes the ratio of the actual uplift gains curve above the diagonal to that of
     the optimum Uplift Curve.
 
+    Pandas inputs must have the same index in the same order. Other inputs
+    are matched by position.
+
     Args:
         y_true (1d array-like): Correct (true) binary target values.
         uplift (array-like): One predicted score per sample, with shape
@@ -269,6 +280,7 @@ def uplift_auc_score(y_true, uplift, treatment):
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    _check_indices(y_true, uplift, treatment)
     uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
@@ -289,6 +301,9 @@ def qini_curve(y_true, uplift, treatment):
     """Compute Qini curve.
 
     For computing the area under the Qini Curve, see :func:`.qini_auc_score`.
+
+    Pandas inputs must have the same index in the same order. Other inputs
+    are matched by position.
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
@@ -316,6 +331,7 @@ def qini_curve(y_true, uplift, treatment):
     """
 
     check_consistent_length(y_true, uplift, treatment)
+    _check_indices(y_true, uplift, treatment)
     uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)
@@ -359,6 +375,9 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
     By default, maximize trapezoidal area over rankings of the observed
     sample, including ties. For normalization see :func:`.qini_auc_score`.
 
+    Pandas inputs must have the same index in the same order. Other inputs
+    are matched by position.
+
     Args:
         y_true (1d array-like): Correct (true) binary target values.
         treatment (1d array-like): Treatment labels.
@@ -379,6 +398,7 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
     """
 
     check_consistent_length(y_true, treatment)
+    _check_indices(y_true, treatment)
     check_is_binary(treatment)
     check_is_binary(y_true)
     n_samples = len(y_true)
@@ -428,6 +448,9 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
     Subtract the random baseline area from both the observed and reference
     Qini areas, then divide the first difference by the second.
 
+    Pandas inputs must have the same index in the same order. Other inputs
+    are matched by position.
+
     Args:
         y_true (1d array-like): Correct (true) binary target values.
         uplift (array-like): One predicted score per sample, with shape
@@ -463,6 +486,7 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
 
     # TODO: Add Continuous Outcomes
     check_consistent_length(y_true, uplift, treatment)
+    _check_indices(y_true, uplift, treatment)
     uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     check_is_binary(y_true)

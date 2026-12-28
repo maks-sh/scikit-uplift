@@ -161,6 +161,9 @@ def plot_qini_curve(y_true, uplift, treatment,
                     random=True, perfect=True, negative_effect=True, ax=None, name=None, **kwargs):
     """Plot Qini curves from predictions.
 
+    Pandas inputs must have the same index in the same order. Other inputs
+    are matched by position.
+
     Args:
         y_true (1d array-like): Ground truth (correct) binary labels.
         uplift (1d array-like): Predicted uplift, as returned by a model.
@@ -193,7 +196,6 @@ def plot_qini_curve(y_true, uplift, treatment,
     check_is_binary(treatment)
     check_is_binary(y_true)
 
-    y_true, uplift, treatment = np.array(y_true), np.array(uplift), np.array(treatment)
     x_actual, y_actual = qini_curve(y_true, uplift, treatment)
 
     if random:
@@ -228,6 +230,9 @@ def plot_uplift_curve(y_true, uplift, treatment,
                       random=True, perfect=True, ax=None, name=None, **kwargs):
     """Plot Uplift curves from predictions.
 
+    Pandas inputs must have the same index in the same order. Other inputs
+    are matched by position.
+
     Args:
         y_true (1d array-like): Ground truth (correct) binary labels.
         uplift (1d array-like): Predicted uplift, as returned by a model.
@@ -257,7 +262,6 @@ def plot_uplift_curve(y_true, uplift, treatment,
     check_is_binary(treatment)
     check_is_binary(y_true)
 
-    y_true, uplift, treatment = np.array(y_true), np.array(uplift), np.array(treatment)
     x_actual, y_actual = uplift_curve(y_true, uplift, treatment)
 
     if random:
