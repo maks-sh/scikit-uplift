@@ -1,15 +1,18 @@
 import itertools
+import pickle
 from inspect import signature
 
+import joblib
 import pytest
 
 import numpy as np
 import pandas as pd
 
+from sklearn.base import BaseEstimator
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import auc
-from sklearn.model_selection import cross_validate
+from sklearn.model_selection import GridSearchCV, cross_validate
 from ..models import SLearner, TLearner, SoloModel
 
 from sklearn.utils._testing import assert_array_almost_equal
@@ -1176,3 +1179,44 @@ def test_uplift_at_k_bygroup_treatment_message():
 
 			
 			  
+
+
+def test_uplift_grid_search_round_trip(tmp_path):
+    X = pd.DataFrame({"x": [4, 3, 2, 1] * 2})
+    y = pd.Series([1, 0, 0, 1] * 2)
+    treatment = pd.Series([1, 0, 1, 0] * 2)
+    scorer = make_uplift_scorer("uplift_at_k", treatment, strategy="by_group", k=.5)
+    grid = GridSearchCV(TLearner(DecisionTreeClassifier(random_state=0)),
+                        {"estimator__max_depth": [1, 2]}, cv=2,
+                        scoring=pickle.loads(pickle.dumps(scorer)), error_score="raise")
+    grid.fit(X, y, treatment=treatment)
+    best = grid.best_estimator_
+    for model in best.estimators_.values():
+        assert model.max_depth == grid.best_params_["estimator__max_depth"]
+    path = tmp_path / "grid.joblib"
+    joblib.dump(grid, path)
+    restored = joblib.load(path)
+    assert restored.best_params_ == grid.best_params_
+    np.testing.assert_array_equal(restored.predict(X), grid.predict(X))
+    assert restored.score(X, y) == pytest.approx(grid.score(X, y))
+
+
+def test_multimetric_uplift_scorers_share_one_prediction_per_fold():
+    class StochasticModel(BaseEstimator):
+        def fit(self, X, y):
+            self.calls_ = 0
+            return self
+
+        def predict(self, X):
+            self.calls_ += 1
+            return np.random.RandomState(self.calls_).permutation(len(X))
+
+    X = pd.DataFrame({"x": np.arange(24)})
+    y = pd.Series([1, 0, 0, 1] * 6)
+    treatment = pd.Series([1, 0, 1, 0] * 6)
+    scoring = {key: make_uplift_scorer("qini_auc_score", treatment) for key in ("a", "b")}
+    scoring = pickle.loads(pickle.dumps(scoring))
+    result = cross_validate(StochasticModel(), X, y, cv=3, scoring=scoring,
+                            error_score="raise", return_estimator=True)
+    assert [model.calls_ for model in result["estimator"]] == [1, 1, 1]
+    np.testing.assert_array_equal(result["test_a"], result["test_b"])
