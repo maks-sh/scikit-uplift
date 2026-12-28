@@ -146,7 +146,10 @@
         followLink();
         if (details) {
             // Initial fragment scrolling can run after the carousel is mounted.
-            window.addEventListener('load', followLink, {once: true});
+            const initialHash = location.hash;
+            window.addEventListener('load', () => {
+                if (details.open && initialHash && location.hash === initialHash) followLink();
+            }, {once: true});
             let wasOpen;
             window.addEventListener('beforeprint', () => {
                 wasOpen = details.open;
