@@ -393,7 +393,11 @@ class ClassTransformation(_Transformation):
                 or np.unique(classes).size != classes.size):
             raise ValueError("The classifier must expose distinct transformed labels 0 or 1 in classes_.")
         raw = np.asarray(probabilities)
-        values = _numeric(probabilities, "predict_proba", 2)
+        # Some classifiers support empty batches. Still check the input row count below.
+        if raw.shape == (0, classes.size) and raw.dtype.kind in "iuf":
+            values = raw.astype(float, copy=False)
+        else:
+            values = _numeric(probabilities, "predict_proba", 2)
         check_consistent_length(X, values)
         if values.shape[1] != classes.size:
             raise ValueError("predict_proba must return one column per class.")

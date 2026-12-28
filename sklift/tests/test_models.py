@@ -537,6 +537,19 @@ def test_class_transformation_rounded_probabilities(dtype):
     np.testing.assert_array_equal(result, 2 * probabilities[:, 1] - 1)
 
 
+@pytest.mark.parametrize("classes", [[1], [1, 0]])
+def test_class_transformation_empty_batch(classes):
+    X = np.zeros((2, 1))
+    probabilities = np.empty((0, len(classes)), dtype=np.float32)
+    model = ClassTransformation(FixedPropensity(probabilities, classes)).fit(X, [0, 0], [0, 1])
+    scores = model.predict(X[:0])
+    assert scores.shape == (0,)
+    if len(classes) == 2:
+        assert scores.dtype == np.float32
+    with pytest.raises(ValueError):
+        model.predict(X)
+
+
 def test_class_transformation_float32_parity():
     probabilities = np.array([[.1, .9], [.7, .3]], dtype=np.float32)
     model = ClassTransformation(FixedPropensity(probabilities, classes=[0, 1]))
