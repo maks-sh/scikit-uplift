@@ -63,6 +63,92 @@ from training and tuning. In cross-validation, one customer's outcome can
 influence another's prediction. A :doc:`shared budget <budget>` can also
 link decisions across customers. Resampling fixed rows misses these links.
 
+.. _choose-email-cutoff:
+
+When should we choose the cutoff?
+----------------------------------
+
+Suppose email has **no effect** on any customer. If we try eight rules
+and report the largest test gain, the winner tends to be the rule that
+got lucky. Even its whole 95% interval can sit above zero. That is a
+**false positive**.
+
+.. figure:: ../../_static/images/user_guide/ug_policy_selection.svg
+    :align: center
+    :width: 520px
+    :alt: A positive interval occurred in 22 of 1,024 runs with separate
+        validation and in 106 of 1,024 when the test set chose the rule.
+
+    In one synthetic experiment with zero effect, we picked the best of
+    eight rules by estimated gain. Choosing on validation gave **2.15%**
+    false positives. Choosing on the test set and reporting the winner
+    there gave **10.35%**. These rates depend on the simulation design.
+
+Each test had 6,000 customers. Random email probabilities varied by
+customer and averaged 5.5%. We used the true probabilities and mean
+outcomes in the doubly robust estimate. The search alone could still mislead us.
+
+These simulations used a two-sided 95% normal interval. Its nominal 5%
+error splits between the two tails, leaving **2.5%** for a false claim
+of benefit. A one-sided 5% test puts all **5%** on that side. Choose
+the test in advance. The example below uses a bootstrap interval instead.
+
+.. _tune-r-spline:
+
+How do we tune an R-learner and test one rule?
+----------------------------------------------
+
+Now let the email help some customers and hurt others. We measure the
+change in seven-day profit from the previous week, in dollars, including
+email costs. The generator's ``effect`` is already net of email costs.
+Do not subtract them again. In the experiment, each
+customer has a 20% chance of email and an 80% chance
+of no email. The :download:`complete Python example <../../_examples/choose_email_rule.py>`
+generates three independent samples of 6,000 customers each. All five
+features are measured before assignment.
+
+**1. Train.** A spline lets the effect curve bend. Ridge shrinks the spline
+coefficients to limit overfitting. Choose its penalty ``alpha`` using
+four folds of the training sample. In each split, fit the spline and the
+:doc:`R-learner </api/models/RLearner>` on the training folds. Its three
+internal folds estimate the outcome residuals.
+
+.. literalinclude:: ../../_examples/choose_email_rule.py
+    :language: python
+    :start-at: def fit_rule
+    :end-at: arms =
+
+On each held-out fold, ``m`` predicts profit change from features alone.
+The model predicts the email effect ``tau`` for the same customers.
+**R-loss** measures how well ``tau`` explains the remaining variation.
+We sum squared errors over the same rows for every penalty and refit
+the winner. The two extra regressions in ``arms`` predict outcomes under
+each action for :doc:`policy evaluation <policy>`.
+
+**2. Validate.** Send email when the predicted effect exceeds the cutoff.
+Compare three cutoffs on validation customers only. For a target email
+rate of 20%, we could instead freeze the 80th percentile of validation
+scores. The test rate may differ. A strict :doc:`budget <budget>` needs
+a rule that accounts for the whole batch.
+
+**3. Test once.** Keep the model and cutoff fixed. The example's
+``evaluate`` function calls :doc:`evaluate_policy </api/metrics/evaluate_policy>`
+with the known allocation and both outcome predictions.
+
+.. literalinclude:: ../../_examples/choose_email_rule.py
+    :language: python
+    :start-at: validation =
+
+Here ``alpha=10`` and the cutoff is **$0.05**. The experiment assigned
+email with probability **20%**. The fitted rule would email **41%**
+of the test customers (2,460 of 6,000). The estimated gain over
+sending no email is **$0.10 per eligible customer**, including those we
+would skip. The 95% bootstrap interval runs from $0.06 to $0.14. If we
+use this result to change the rule, we need a fresh test sample.
+
+See :doc:`the email policy tutorial </tutorials/compare-targeting-policies>`
+for a comparison of two rules on the same customers.
+
 Do the predicted effects match the experiment?
 ==============================================
 
