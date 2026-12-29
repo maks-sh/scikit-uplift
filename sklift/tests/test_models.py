@@ -655,6 +655,29 @@ def test_transformed_outcome_rejects_broadcasting(column):
         model.fit([[0], [1]], y, treatment)
 
 
+@pytest.mark.parametrize("hidden", [2., 20.])
+def test_transformed_outcome_rejects_masked_y(hidden):
+    y = np.ma.array([1., 1., 1., hidden], mask=[False, False, False, True])
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=.5)
+    with pytest.raises(ValueError, match="y .*masked"):
+        model.fit(np.zeros((4, 1)), y, [0, 0, 1, 1])
+
+
+@pytest.mark.parametrize("values", [[0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]])
+def test_transformed_outcome_rejects_masked_treatment(values):
+    treatment = np.ma.array(values, mask=[False, False, False, True])
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=.5)
+    with pytest.raises(ValueError, match="treatment .*masked"):
+        model.fit(np.zeros((4, 1)), [0, 1, 1, 1], treatment)
+
+
+@pytest.mark.parametrize("vector", [np.array, pd.Series, np.ma.array])
+def test_transformed_outcome_accepts_unmasked_vectors(vector):
+    model = ClassTransformationReg(DummyRegressor(), propensity_val=.5)
+    model.fit(np.zeros((4, 1)), vector([1., 2., 3., 4.]), vector([0, 0, 1, 1]))
+    np.testing.assert_allclose(model.predict([[0]]), [2.])
+
+
 def test_transformed_outcome_uses_treatment_class():
     X = np.zeros((4, 1))
     propensity = FixedPropensity(np.tile([.25, .75], (4, 1)))

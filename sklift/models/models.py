@@ -567,9 +567,10 @@ class ClassTransformationReg(_Transformation):
             object: self
 
         Raises:
-            ValueError: If y or treatment is not one-dimensional, pandas row
-                indexes disagree, the propensity source is ambiguous or missing,
-                or assignment probabilities are invalid.
+            ValueError: If y or treatment is not one-dimensional or contains
+                masked values, pandas row indexes disagree, the propensity
+                source is ambiguous or missing, or assignment probabilities
+                are invalid.
         """
 
         indexed_inputs = [
@@ -587,6 +588,10 @@ class ClassTransformationReg(_Transformation):
         # A column times a vector would broadcast to a square target matrix.
         if np.ndim(y) != 1 or np.ndim(treatment) != 1:
             raise ValueError("y and treatment must be one-dimensional.")
+        # np.asarray would expose masked values in the transformed target.
+        for name, vector in (("y", y), ("treatment", treatment)):
+            if np.ma.is_masked(vector):
+                raise ValueError(f"{name} must not contain masked values.")
         check_is_binary(treatment)
         self._type_of_target = type_of_target(y)
 
