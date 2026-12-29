@@ -178,6 +178,23 @@ So double the extra buyers to estimate the effect of emailing everyone
 selected. Divide both axes by 300 to get coverage and gain per eligible
 customer. The area is 600 × 2 / 300², with no perfect reference.
 
+.. note::
+
+    **What limits population RATE QINI?** The best ranking puts the
+    largest true expected effects first, given the features available
+    before treatment. Draw two customers independently. If their effects
+    are :math:`\tau` and :math:`\tau'`, the maximum is one quarter of the
+    average absolute difference, :math:`Q^* = E[|\tau - \tau'|]/4`.
+    Equal effects give zero.
+
+    For a binary outcome, the upper limit is **0.25** when half have
+    effect +1 and half −1. With only nonnegative effects, the limit is
+    **0.125**, attained with half at 0 and half at +1. These limits apply
+    to gain above random per eligible customer averaged over coverage
+    fractions. Sampling noise can push estimates above them. See
+    `Yadlowsky et al., Example 3 <https://arxiv.org/pdf/2111.07966#page=6>`_
+    for the definition of RATE QINI.
+
 Compare models on the **same holdout** with the same reference and package
 version. A common positive denominator preserves the order by area above
 random. The treatment share and baseline rates can change that denominator.

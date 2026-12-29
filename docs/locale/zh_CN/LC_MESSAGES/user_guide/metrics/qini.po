@@ -224,23 +224,31 @@ msgstr "示例 B 中，未发邮件时的购买率更低，得分随之改变。
 msgid "For :ref:`RATE QINI <rank-average-treatment-effect>`, the best order gives about **0.01333 extra buyers per eligible customer** above random, averaged across coverage levels. Each group is split evenly, with a 50% chance of email. So double the extra buyers to estimate the effect of emailing everyone selected. Divide both axes by 300 to get coverage and gain per eligible customer. The area is 600 × 2 / 300², with no perfect reference."
 msgstr "对于 :ref:`RATE QINI <rank-average-treatment-effect>`，按最佳顺序选择顾客，相比随机选择，在所有覆盖比例上取平均后，**每名符合条件的顾客约对应 0.01333 名新增买家**。这里每组人数均分，每人有 50% 的概率收到邮件。把新增人数乘以 2，就能估算给所有入选顾客发邮件的效果。再把横纵坐标分别除以 300，得到覆盖比例和人均增益。两个示例的面积都是 600 × 2 / 300²，无需用理想曲线归一化。"
 
-#: user_guide/metrics/qini.rst:181
+#: user_guide/metrics/qini.rst:183
+msgid "**What limits population RATE QINI?** The best ranking puts the largest true expected effects first, given the features available before treatment. Draw two customers independently. If their effects are :math:`\\tau` and :math:`\\tau'`, the maximum is one quarter of the average absolute difference, :math:`Q^* = E[|\\tau - \\tau'|]/4`. Equal effects give zero."
+msgstr "**总体 RATE QINI 的上限取决于什么？** 给定干预前可用的特征，按真实的条件平均干预效应从高到低排序，得分最高。从总体中独立随机抽取两名顾客，记他们的效应为 :math:`\\tau` 和 :math:`\\tau'`。两者之差的绝对值取平均，再除以 4，就得到最大值 :math:`Q^* = E[|\\tau - \\tau'|]/4`。如果所有人的效应相同，最大值就是零。"
+
+#: user_guide/metrics/qini.rst:190
+msgid "For a binary outcome, the upper limit is **0.25** when half have effect +1 and half −1. With only nonnegative effects, the limit is **0.125**, attained with half at 0 and half at +1. These limits apply to gain above random per eligible customer averaged over coverage fractions. Sampling noise can push estimates above them. See `Yadlowsky et al., Example 3 <https://arxiv.org/pdf/2111.07966#page=6>`_ for the definition of RATE QINI."
+msgstr "对于二元结果，当一半人的效应为 +1、另一半为 −1 时，达到上限 **0.25**。如果效应都非负，则上限为 **0.125**，在一半人的效应为 0、另一半为 +1 时达到。这些上限适用于各覆盖比例下相对随机选择的人均增益的平均值，分母为全体符合条件的顾客人数。抽样波动可能使估计值超过这些上限。RATE QINI 的定义参见 `Yadlowsky 等人的示例 3 <https://arxiv.org/pdf/2111.07966#page=6>`_。"
+
+#: user_guide/metrics/qini.rst:198
 msgid "Compare models on the **same holdout** with the same reference and package version. A common positive denominator preserves the order by area above random. The treatment share and baseline rates can change that denominator. Averaging scores gives more weight to areas with smaller denominators. To assess business impact, report the extra buyers at your actual budget and the uncertainty in that estimate."
 msgstr "请在 **同一份留出数据** 上比较模型，保持基准设置和软件包版本一致。用超出随机基准的面积除以同一个正数，不会改变模型的排名。干预组占比和基准购买率都可能影响分母。直接对不同营销活动的得分取平均，等于给分母较小的活动的面积赋予更大的权重。要评估业务效果，请报告实际预算下预计新增的买家人数和估计的不确定性。"
 
-#: user_guide/metrics/qini.rst:189
+#: user_guide/metrics/qini.rst:206
 msgid "Calculate Qini in Python"
 msgstr "用 Python 计算 Qini"
 
-#: user_guide/metrics/qini.rst:191
+#: user_guide/metrics/qini.rst:208
 msgid "Use one row per customer. The counts below alternate between email and control within each score band. The scores determine the order and ties. Use :func:`.qini_auc_score` for the normalized coefficient."
 msgstr "每名顾客占一行。下面的代码在每一档得分内先列出干预组人数，再列出对照组人数。得分只决定排序和哪些人并列。用 :func:`.qini_auc_score` 计算归一化的 Qini 系数。"
 
-#: user_guide/metrics/qini.rst:214
+#: user_guide/metrics/qini.rst:231
 msgid "Use this classic coefficient for a binary outcome under a common random assignment probability. For spending or varying assignment probabilities, see :ref:`cumulative gain <cumulative-gain>`. The :ref:`RATE QINI <rank-average-treatment-effect>` target measures area above random in outcome units without dividing by a perfect area."
 msgstr "当结果为二元变量且每位顾客被随机分入干预组的概率相同时，可以使用这个经典系数。如果要评估消费金额，或不同顾客的分配概率不同，请参见 :ref:`累计增益 <cumulative-gain>`。 :ref:`RATE QINI <rank-average-treatment-effect>` 用结果变量的单位衡量超出随机基准的面积，无需再除以理想曲线超出基准的面积。"
 
-#: user_guide/metrics/qini.rst:220
+#: user_guide/metrics/qini.rst:237
 #, python-format
 msgid "For a fixed contact budget, check :ref:`uplift at that budget <uplift-at-k>` on an independent test set. In the Lenta tutorial, :doc:`read the Qini curve at 10% coverage </tutorials/uplift-metrics>`."
 msgstr "如果触达预算固定，请在独立测试集上检查 :ref:`这一预算下的增量 <uplift-at-k>`。Lenta 教程演示了 :doc:`如何读取覆盖 10% 顾客时的 Qini 曲线值 </tutorials/uplift-metrics>`。"
