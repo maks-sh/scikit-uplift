@@ -2,52 +2,53 @@
      lang="en" role="img" aria-labelledby="title desc"
      font-family="Arial, 'Liberation Sans', sans-serif"
      font-size="18" fill="#233645" text-anchor="middle">
-  <title id="title">How much does a text change purchase rates?</title>
-  <desc id="desc">One customer bought the product within a week of a text. Whether they would have bought without it is unknown. Within each buyer type, 100 people were randomly selected to receive a text and 100 received none. Purchase rates without and with a text were 79% and 80% for regular buyers (+1 percentage point), and 10% and 20% for occasional buyers (+10 percentage points).</desc>
+  <title id="title">How much does an email change visit rates?</title>
+  <desc id="desc">One visitor's outcome without the email is unknown. Visit rates without and with email were 12.53% and 20.68% for customers who last bought 1–6 months ago and 8.05% and 15.09% for those who last bought 7–12 months ago. Estimated gains are 8.15 and 7.04 percentage points.</desc>
   <rect width="408" height="448" fill="white"/>
   <g font-weight="bold" font-size="21">
     <text x="204" y="24">One outcome observed per person</text>
-    <text x="204" y="163">Who bought within a week?</text>
+    <text x="204" y="163">Who visited within two weeks?</text>
   </g>
   <rect x="6" y="42" width="192" height="86" rx="9" fill="#e5f4f1"/>
   <rect x="210" y="42" width="192" height="86" rx="9" fill="#f8fafc"
         stroke="#788994" stroke-dasharray="5 4" stroke-width="1.5"/>
-  <text x="102" y="69">With a text</text>
-  <text x="306" y="69">Without a text</text>
+  <text x="102" y="69">With email</text>
+  <text x="306" y="69">No email</text>
   <g font-weight="bold">
-    <text x="102" y="106" fill="#036c73">Bought</text>
+    <text x="102" y="106" fill="#036c73">Visited</text>
     <text x="306" y="106">Unknown</text>
   </g>
-  <text x="204" y="189">Random split in each group</text>
-  <text x="204" y="212">100 with a text, 100 without</text>
+  <text x="204" y="189">Men’s merchandise email vs no email</text>
+  <text x="204" y="212">21,307 customers vs 21,306</text>
   <rect x="301" y="228" width="101" height="99" rx="8" fill="#e5f4f1"/>
   <g font-weight="bold">
-    <text x="168" y="249">No text</text>
-    <text x="255" y="249">Text</text>
+    <text x="9" y="249" text-anchor="start">Last order</text>
+    <text x="168" y="249">No email</text>
+    <text x="255" y="249">Email</text>
     <text x="352" y="249" fill="#036c73">Est. uplift</text>
   </g>
   <path d="M6 258H402 M6 294H402" stroke="#cbd6dc"/>
   <g text-anchor="start">
-    <text x="9" y="283">Regular</text>
-    <text x="9" y="319">Occasional</text>
+    <text x="9" y="283">1–6 mo.</text>
+    <text x="9" y="319">7–12 mo.</text>
   </g>
-  <g font-size="20">
-    <text x="168" y="283">79%</text>
-    <text x="255" y="283">80%</text>
-    <text x="168" y="319">10%</text>
-    <text x="255" y="319">20%</text>
+  <g font-size="19">
+    <text x="168" y="283">12.53%</text>
+    <text x="255" y="283">20.68%</text>
+    <text x="168" y="319">8.05%</text>
+    <text x="255" y="319">15.09%</text>
     <g font-weight="bold" fill="#036c73">
-      <text x="352" y="283">+1 pp</text>
-      <text x="352" y="319">+10 pp</text>
+      <text x="352" y="283">+8.15 pp</text>
+      <text x="352" y="319">+7.04 pp</text>
     </g>
   </g>
   <g text-anchor="start">
-    <text x="9" y="362">Regular</text>
-    <text x="9" y="397">Occasional</text>
-    <rect x="118" y="347" width="20" height="16" rx="3" fill="#036c73"/>
-    <rect x="118" y="382" width="200" height="16" rx="3" fill="#036c73"/>
-    <text x="146" y="362">+1 pp</text>
-    <text x="326" y="397">+10 pp</text>
+    <text x="9" y="362">1–6 mo.</text>
+    <text x="9" y="397">7–12 mo.</text>
+    <rect x="118" y="347" width="192" height="16" rx="3" fill="#036c73"/>
+    <rect x="118" y="382" width="166" height="16" rx="3" fill="#036c73"/>
+    <text x="318" y="362">+8.15 pp</text>
+    <text x="292" y="397">+7.04 pp</text>
   </g>
   <text x="204" y="436" fill="#455d6c">pp = percentage points</text>
 </svg>

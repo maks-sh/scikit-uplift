@@ -13,43 +13,47 @@ msgstr ""
 msgid "ATE, CATE and ITE"
 msgstr "ATE、CATE 与 ITE"
 
-#: user_guide/introduction/cate.rst:9
-msgid "Compare the average treatment effect in a population and a subgroup. Learn why a randomized trial cannot reveal an individual's missing outcome."
-msgstr "比较总体和子群体的平均处理效应，了解为什么随机实验无法揭示个人未观测到的结果。"
+#: user_guide/introduction/cate.rst:7
+msgid "Use Hillstrom's email experiment to compare the effect on one person, a group of similar customers and the target population."
+msgstr "以 Hillstrom 邮件实验为例，比较干预对个人、一组相似顾客和目标总体的影响。"
 
-#: user_guide/introduction/cate.rst:14
-msgid "Should a store send a text to everyone, to occasional buyers, or to one particular customer? These questions ask about different effects. We will use the illustrative :doc:`text message experiment <comparison>`. The outcome is a purchase within a week, and the price is the same for everyone."
-msgstr "商店应该给所有人发短信，还是只给偶尔购买的顾客发？对某一位顾客来说，发短信又有什么影响？这些问题涉及不同层面的效应。我们沿用 :doc:`短信实验 <comparison>` 中的示例数据。所有人的购买价格相同，结果变量是是否在一周内购买。"
+#: user_guide/introduction/cate.rst:12
+msgid "Would one customer have visited without the email? Which customers should get the next 100 emails? How many extra visitors could we expect across the whole audience? Each question calls for a different treatment effect."
+msgstr "如果没发邮件，某位顾客还会访问网站吗？接下来的 100 封邮件该发给谁？在整个目标人群中预计能新增多少访客？这三个问题涉及不同层面的处理效应。"
 
-#: user_guide/introduction/cate.rst:20
+#: user_guide/introduction/cate.rst:16
+msgid "We use the same :ref:`Hillstrom experiment <#hillstrom>` as the :doc:`introduction <index>`. Compare the men's merchandise email (21,307 customers) with no email (21,306). Exclude the other email. The outcome is at least one website visit in the following two weeks."
+msgstr "我们沿用 :doc:`入门章节 <index>` 中的 :ref:`Hillstrom 实验 <#hillstrom>` ，比较男士商品邮件组（21,307 人）和不发邮件的对照组（21,306 人），不使用另一封邮件的数据。结果变量是接下来两周内是否访问过网站。"
+
+#: user_guide/introduction/cate.rst:22
 msgid "One customer"
 msgstr "一位顾客"
 
-#: user_guide/introduction/cate.rst:22
-msgid "A customer got a text and bought the product. Would they have bought it without the text? That missing outcome is the **counterfactual**."
-msgstr "一位顾客收到短信后购买了商品。如果没发短信，这位顾客还会买吗？这个未观测到的结果就是 **反事实结果** 。"
+#: user_guide/introduction/cate.rst:24
+msgid "A customer got the email and visited the website. Would they have visited without it? That missing outcome is the **counterfactual**."
+msgstr "一位顾客收到邮件后访问了网站。如果没发邮件，这位顾客还会访问吗？这个未观测到的结果就是 **反事实结果** 。"
 
-#: user_guide/introduction/cate.rst:25
-msgid "Let :math:`Y(1)` and :math:`Y(0)` be the two **potential outcomes** with and without a text. Each is 1 for a purchase and 0 otherwise. Their difference, :math:`Y(1)-Y(0)`, is the **individual treatment effect (ITE)**. For this buyer, it could be 1 if the text caused the purchase, or 0 if they would have bought anyway."
-msgstr "用 :math:`Y(1)` 和 :math:`Y(0)` 分别表示发短信和不发短信时的两种 **潜在结果** 。购买记为 1，否则为 0。两者之差 :math:`Y(1)-Y(0)` 就是 **个体处理效应（ITE）** 。如果短信促成了这次购买，效应就是 1。如果这位顾客本来就会买，效应就是 0。"
+#: user_guide/introduction/cate.rst:27
+msgid "Let :math:`Y(1)` and :math:`Y(0)` be the two **potential outcomes** with and without the email. Each is 1 for a visit and 0 otherwise. Their difference, :math:`Y(1)-Y(0)`, is the **individual treatment effect (ITE)**. For this visitor, it could be 1 if the email caused the visit or 0 if they would have visited anyway."
+msgstr "用 :math:`Y(1)` 和 :math:`Y(0)` 分别表示发邮件和不发邮件时的两种 **潜在结果** 。访问记为 1，否则为 0。两者之差 :math:`Y(1)-Y(0)` 就是 **个体处理效应（ITE）** 。如果邮件促成了这次访问，效应就是 1。如果这位顾客本来就会访问，效应就是 0。"
 
-#: user_guide/introduction/cate.rst:31
+#: user_guide/introduction/cate.rst:33
 msgid "A group of similar customers"
 msgstr "一组相似的顾客"
 
-#: user_guide/introduction/cate.rst:33
-msgid "Group customers by shopping history recorded **before** the experiment. Among regular buyers, the store randomly chose 100 to get a text and 100 to get none. It did the same for occasional buyers."
-msgstr "根据实验 **之前** 的购物记录给顾客分类。在经常购买的顾客中，商店随机选出 100 人发短信，另 100 人不发。对偶尔购买的顾客也采用同样的随机分组方式。"
+#: user_guide/introduction/cate.rst:35
+msgid "Use the months since the last purchase, measured **before** assignment. Compare email and control visit rates separately for customers who last bought 1–6 months ago and those who last bought 7–12 months ago."
+msgstr "根据 **分组前** 距上次购买的月数，将顾客分为两类。分别在上次购买距今 1–6 个月和 7–12 个月的顾客中，比较邮件组与对照组的访问率。"
 
 #: user_guide/introduction/cate.rst
-msgid "One buyer's outcome without a text is unknown. In the trial, purchase rates without and with a text were 79% and 80% for regular buyers, and 10% and 20% for occasional buyers. Estimated gains are 1 and 10 percentage points."
-msgstr "一位买家没收到短信时的结果未知。实验中，经常购买的顾客不发和发短信时的购买率分别为 79% 和 80%，偶尔购买的顾客分别为 10% 和 20%。估计增量分别为 1 和 10 个百分点。"
+msgid "One visitor's outcome without the email is unknown. Visit rates without and with email were 12.53% and 20.68% for customers who last bought 1–6 months ago and 8.05% and 15.09% for those who last bought 7–12 months ago. Estimated gains are 8.15 and 7.04 percentage points."
+msgstr "一位访客在没收到邮件时的结果未知。上次购买在 1–6 个月前的顾客中，不发和发邮件时的访问率分别为 12.53% 和 20.68%。上次购买在 7–12 个月前的顾客中，分别为 8.05% 和 15.09%。估计增量分别为 8.15 和 7.04 个百分点。"
 
-#: user_guide/introduction/cate.rst:41
-msgid "The **conditional average treatment effect (CATE)** is the average effect among customers with features :math:`X=x`. Here :math:`X` records buying frequency. The symbol :math:`E` means an average."
-msgstr "**条件平均处理效应（CATE）** 是特征为 :math:`X=x` 的顾客的平均效应。这里 :math:`X` 表示购买频率，符号 :math:`E` 表示期望，也就是总体中的平均值。"
+#: user_guide/introduction/cate.rst:43
+msgid "The **conditional average treatment effect (CATE)** is the average effect among customers with features :math:`X=x`. Here :math:`X` records which of the two groups a customer belongs to. The symbol :math:`E` means an average."
+msgstr "**条件平均处理效应（CATE）** 是特征为 :math:`X=x` 的顾客的平均效应。这里 :math:`X` 记录顾客属于上述哪一类。符号 :math:`E` 表示期望，也就是总体中的平均值。"
 
-#: user_guide/introduction/cate.rst:45
+#: user_guide/introduction/cate.rst:47
 msgid ""
 "\\mathrm{CATE}(x) = E[Y(1)-Y(0) \\mid X=x]\n"
 "\n"
@@ -57,23 +61,27 @@ msgstr ""
 "\\mathrm{CATE}(x) = E[Y(1)-Y(0) \\mid X=x]\n"
 "\n"
 
-#: user_guide/introduction/cate.rst:48
-msgid "Subtracting the control rate from the treatment rate gives estimates of **+1 percentage point** for regular buyers and **+10 percentage points** for occasional buyers. The second estimate suggests where to spend a limited budget. Both estimates are subject to sampling error."
-msgstr "用干预组购买率减去对照组购买率，得到经常购买的顾客的估计增量为 **+1 个百分点** ，偶尔购买的顾客为 **+10 个百分点** 。后者提示了预算有限时可以优先考虑哪一组。两个估计值都有抽样误差。"
+#: user_guide/introduction/cate.rst:50
+msgid "For recent buyers, 2,511 of 12,142 visited after the email and 1,529 of 12,204 visited without it. The difference is **+8.15 percentage points**. The :doc:`T-learner <../models/two_models>` in the introduction assigns the same estimate to every customer in this group. It cannot reveal any customer's ITE."
+msgstr "近期购买的顾客中，邮件组有 12,142 人，其中 2,511 人访问了网站。对照组有 12,204 人，其中 1,529 人访问了网站。两组访问率相差 **+8.15 个百分点** 。入门章节中的 :doc:`T-learner <../models/two_models>` 给这类顾客相同的估计值，无法揭示任何一位顾客的个体处理效应。"
 
-#: user_guide/introduction/cate.rst:53
-msgid "When an :doc:`uplift model <../models/index>` returns 0.10 for one row, read it as an estimated average increase of 10 percentage points for customers with those features. It does not reveal that customer's ITE."
-msgstr "如果 :doc:`增量模型 <../models/index>` 对一行数据返回 0.10，表示具有这些特征的顾客的购买概率估计平均提高 10 个百分点。它无法揭示这位顾客的个体处理效应。"
+#: user_guide/introduction/cate.rst:55
+msgid "For the other group the estimate is **+7.04 percentage points**. Would 100 emails really bring in more extra visitors among recent buyers? The estimated difference is **+1.11 percentage points**. An approximate 95% confidence interval runs from **−0.19 to +2.42**. It includes zero, so the data do not clearly favor either group."
+msgstr "另一类顾客的估计增量为 **+7.04 个百分点** 。同样发 100 封邮件，给近期购买的顾客发真的能带来更多新增访客吗？两类顾客的估计增量相差 **+1.11 个百分点** ，近似 95% 置信区间为 **−0.19 至 +2.42 个百分点** 。区间包含零，现有数据不足以判断优先选哪一类更好。"
 
-#: user_guide/introduction/cate.rst:58
+#: user_guide/introduction/cate.rst:60
+msgid "To calculate this interval, treat the four sample rates as independent. For each rate :math:`r` on a 0–1 scale and group size :math:`n`, compute :math:`r(1-r)/n`. Add the four values and take the square root. The interval extends 1.96 of these standard errors on either side of the difference. Use unrounded rates throughout."
+msgstr "计算这个区间时，把四个样本访问率视为相互独立。对每个取值在 0 到 1 之间的访问率 :math:`r` 和对应的样本量 :math:`n` ，计算 :math:`r(1-r)/n` 。将四项相加后开平方，得到标准误。在差值两侧各取 1.96 倍标准误，即得到区间。整个计算过程中使用未舍入的访问率。"
+
+#: user_guide/introduction/cate.rst:66
 msgid "The target population"
 msgstr "目标总体"
 
-#: user_guide/introduction/cate.rst:60
+#: user_guide/introduction/cate.rst:68
 msgid "The **average treatment effect (ATE)** is the average effect across everyone in the population you want to reach."
 msgstr "**平均处理效应（ATE）** 是目标总体中所有人的处理效应的平均值。"
 
-#: user_guide/introduction/cate.rst:63
+#: user_guide/introduction/cate.rst:70
 msgid ""
 "\\mathrm{ATE} = E[Y(1)-Y(0)]\n"
 "\n"
@@ -81,39 +89,55 @@ msgstr ""
 "\\mathrm{ATE} = E[Y(1)-Y(0)]\n"
 "\n"
 
-#: user_guide/introduction/cate.rst:66
-msgid "Suppose half of the target population are regular buyers and half are occasional buyers. If the group effects carry over, the estimated ATE is **0.5 × 1 + 0.5 × 10 = 5.5 percentage points**."
-msgstr "假设目标总体中经常购买和偶尔购买的顾客各占一半。如果两组的效应在目标总体中仍然适用，估计的 ATE 就是 **0.5 × 1 + 0.5 × 10 = 5.5 个百分点** 。"
-
-#: user_guide/introduction/cate.rst:70
-msgid "These weights describe **who is in the population**. They are separate from the chance of getting a text. If only 20% of the target population are occasional buyers, the estimate falls to **2.8 percentage points** even if the experiment still assigns half of each group to treatment."
-msgstr "这里的权重反映 **目标总体的构成** ，与顾客被分到短信组的概率是两回事。若目标总体中只有 20% 的顾客偶尔购买，即使实验仍在每组中随机选一半人发短信，估计的 ATE 也会降到 **2.8 个百分点** 。"
+#: user_guide/introduction/cate.rst:73
+msgid "For customers like those in the trial, the overall difference in visit rates estimates the ATE. Subtract 2,262 / 21,306 from 3,894 / 21,307 to get **+7.66 percentage points**."
+msgstr "对于与实验人群相似的顾客，可以用总体访问率之差估计 ATE。用 3,894 / 21,307 减去 2,262 / 21,306，得到 **+7.66 个百分点** 。"
 
 #: user_guide/introduction/cate.rst:76
-msgid "When can we compare purchase rates?"
-msgstr "何时可以比较购买率？"
-
-#: user_guide/introduction/cate.rst:78
-msgid "Let :math:`W` be the assignment (1 for a text, 0 for no text) and :math:`Y` the observed outcome. To interpret a difference in rates as a causal effect, check these assumptions."
-msgstr "用 :math:`W` 表示分组（1 为发短信，0 为不发短信），用 :math:`Y` 表示实际观测到的结果。要把购买率的差异解释为因果效应，需要检查以下假设。"
-
-#: user_guide/introduction/cate.rst:81
-msgid "**Consistency and no interference.** Define the message and the purchase window precisely. Each observed outcome must match the potential outcome for the assigned action. One customer's message must not change another customer's purchase."
-msgstr "**一致性和无干扰。** 明确定义消息内容和购买观察期。每个人的观测结果必须等于其所分配行动下的潜在结果。一位顾客收到的消息不能影响另一位顾客的购买行为。"
+msgid "What if half of a new audience last bought 1–6 months ago and half last bought 7–12 months ago? If the group effects carry over, weight the two estimates equally. Using the unrounded rates gives **+7.59 percentage points**. These weights reflect the mix of customers in the new audience. The experiment's assignment probabilities play a different role."
+msgstr "如果新受众中，上次购买在 1–6 个月前和 7–12 个月前的顾客各占一半呢？假设两类顾客的效应仍然适用，就给两个估计值相同的权重。用未舍入的访问率计算，结果为 **+7.59 个百分点** 。这里的权重反映新受众的构成。实验中的分组概率起着不同的作用。"
 
 #: user_guide/introduction/cate.rst:85
-msgid "**Exchangeability.** Within each group defined by :math:`X`, assignment must be independent of both potential outcomes. Random assignment within the group provides this condition. If staff choose customers based on unrecorded signs of interest, the comparison may be biased."
-msgstr "**可交换性。** 在 :math:`X` 定义的每一组内，分组指派必须与两种潜在结果独立。组内随机分配可以满足这一条件。如果员工根据未记录的购买意愿挑选顾客，比较就可能有偏差。"
+msgid "When can we compare visit rates?"
+msgstr "何时可以比较访问率？"
 
-#: user_guide/introduction/cate.rst:90
-msgid "**Overlap.** For each group we want to score, both assignments must be possible. The **propensity score** :math:`p(x)=P(W=1 \\mid X=x)` is the chance of assignment to treatment. It must be strictly between 0 and 1. Here it is 0.5 in each group."
-msgstr "**重叠性。** 对每个需要估计增量的群体，两种分组都必须有可能出现。**倾向得分** :math:`p(x)=P(W=1 \\mid X=x)` 是被分到干预组的概率，必须严格大于 0 且小于 1。本例中两类顾客的倾向得分都是 0.5。"
+#: user_guide/introduction/cate.rst:87
+msgid "Let :math:`W` be the assignment (1 for the chosen email, 0 for no email) and :math:`Y` the observed outcome. To interpret a difference in rates as a causal effect, check these assumptions."
+msgstr "用 :math:`W` 表示分组（1 为发选定的邮件，0 为不发邮件），用 :math:`Y` 表示实际观测到的结果。要把访问率的差异解释为因果效应，需要检查以下假设。"
 
-#: user_guide/introduction/cate.rst:94
+#: user_guide/introduction/cate.rst:91
+msgid "**Consistency and no interference.** Define the email and the visit window precisely. Each observed outcome must match the potential outcome for the assigned action. One customer's email must not change another customer's visit."
+msgstr "**一致性和无干扰。** 明确定义邮件内容和访问观察期。每个人的观测结果必须等于其所分配行动下的潜在结果。一位顾客收到的邮件不能影响另一位顾客是否访问网站。"
+
+#: user_guide/introduction/cate.rst:95
+msgid ""
+"Y = W Y(1) + (1-W) Y(0)\n"
+"\n"
+msgstr ""
+"Y = W Y(1) + (1-W) Y(0)\n"
+"\n"
+
+#: user_guide/introduction/cate.rst:98
+msgid "**Exchangeability.** Within each group defined by :math:`X`, assignment must be independent of both potential outcomes. Random assignment provides this condition. If staff choose customers based on unrecorded signs of interest, the comparison may be biased."
+msgstr "**可交换性。** 在 :math:`X` 定义的每组内，分组指派必须与两种潜在结果独立。随机分配可以满足这一条件。如果员工根据未记录的购买意愿挑选顾客，比较就可能有偏差。"
+
+#: user_guide/introduction/cate.rst:103
+msgid ""
+"(Y(0), Y(1)) \\perp\\!\\!\\!\\perp W \\mid X\n"
+"\n"
+msgstr ""
+"(Y(0), Y(1)) \\perp\\!\\!\\!\\perp W \\mid X\n"
+"\n"
+
+#: user_guide/introduction/cate.rst:106
+msgid "**Overlap.** For each group we want to score, both assignments must be possible. The **propensity score** :math:`p(x)=P(W=1 \\mid X=x)` is the chance of assignment to treatment. It must be strictly between 0 and 1. Each of the three original arms had a one-third chance. Among the two arms we kept, the chance of assignment to the chosen email is one half, whatever the mix of recent and less recent buyers."
+msgstr "**重叠性。** 对每个需要估计增量的群体，两种分组都必须有可能出现。**倾向得分** :math:`p(x)=P(W=1 \\mid X=x)` 是被分到干预组的概率，必须严格大于 0 且小于 1。原实验中，每位顾客被分到三个组中任意一组的概率都是三分之一。只考虑保留的两组时，被分到所选邮件组的概率是二分之一，与近期购买的顾客占比无关。"
+
+#: user_guide/introduction/cate.rst:112
 msgid "Under these conditions we can express the CATE using observed outcomes."
 msgstr "满足这些条件时，可以用观测结果表示 CATE。"
 
-#: user_guide/introduction/cate.rst:96
+#: user_guide/introduction/cate.rst:114
 msgid ""
 "\\begin{aligned}\n"
 "&\\mathrm{CATE}(x) \\\\\n"
@@ -129,18 +153,18 @@ msgstr ""
 "\\end{aligned}\n"
 "\n"
 
-#: user_guide/introduction/cate.rst:103
+#: user_guide/introduction/cate.rst:121
 msgid "Even then, the same average can hide very different :doc:`customer types <clients>`."
 msgstr "即使如此，相同的平均值背后也可能有截然不同的 :doc:`顾客类型 <clients>` 。"
 
-#: user_guide/introduction/cate.rst:106
+#: user_guide/introduction/cate.rst:124
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/introduction/cate.rst:108
+#: user_guide/introduction/cate.rst:126
 msgid "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
 msgstr "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
 
-#: user_guide/introduction/cate.rst:110
+#: user_guide/introduction/cate.rst:128
 msgid "2️⃣ Hernán, M. A., & Robins, J. M. (2020). Causal Inference: What If. Chapman & Hall/CRC, chapters 1–3."
 msgstr "2️⃣ Hernán, M. A., & Robins, J. M. (2020). Causal Inference: What If. Chapman & Hall/CRC, chapters 1–3."
