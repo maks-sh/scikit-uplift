@@ -10,18 +10,20 @@ from packaging.version import Version
 from scipy.sparse import csr_matrix
 from sklearn.base import clone
 from sklearn.exceptions import NotFittedError
+from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 from sklearn.utils.estimator_checks import parametrize_with_checks
 from sklearn.utils.validation import check_is_fitted
 
-from sklift.models import SLearner, TLearner, XLearner
+from sklift.models import DRLearner, RLearner, SLearner, TLearner, XLearner
 
 
 # These checks call fit without treatment in some or all supported sklearn
 # versions. Run them anyway. A name alone never excuses a failure.
 _MISSING_TREATMENT_CHECKS = {
+    "check_array_api_input",
     "check_complex_data",
     "check_dict_unchanged",
     "check_dont_overwrite_parameters",
@@ -72,7 +74,17 @@ def _tree():
     return DecisionTreeClassifier(max_depth=3, random_state=13)
 
 
+_TWO_TEMPLATES = (XLearner, RLearner, DRLearner)
+
+
+def _cross_fitted(learner):
+    return learner(DecisionTreeRegressor(max_depth=3, random_state=13),
+                   DecisionTreeRegressor(max_depth=3, random_state=13), random_state=13)
+
+
 _LEARNERS = [
+    _cross_fitted(RLearner),
+    _cross_fitted(DRLearner),
     TLearner(_tree()),
     SLearner(_tree()),
     XLearner(_tree(), DecisionTreeRegressor(max_depth=3, random_state=13)),
@@ -96,8 +108,8 @@ def test_sklearn_contract(estimator, check):
             pytest.xfail(f"sklearn called {learner}.fit without required treatment")
         # Before 1.6 sklearn constructs the class with no arguments instead
         # of cloning the supplied instance. Track this separate limitation.
-        if isinstance(estimator, XLearner):
-            no_model = ("XLearner.__init__() missing 2 required positional arguments: "
+        if isinstance(estimator, _TWO_TEMPLATES):
+            no_model = (f"{learner}.__init__() missing 2 required positional arguments: "
                         "'outcome_estimator' and 'effect_estimator'")
         else:
             no_model = f"{learner}.__init__() missing 1 required positional argument: 'estimator'"
@@ -126,10 +138,33 @@ def model(request):
 
 def _fit_options(model):
     # The trial assigns exactly half the participants to each arm.
-    return {"propensity": {0: .5, 1: .5}} if isinstance(model, XLearner) else {}
+    return {"propensity": {0: .5, 1: .5}} if isinstance(model, _TWO_TEMPLATES) else {}
+
+
+def _cross_fitted_effect(model, X, y, treatment):
+    # With equal assignment probabilities the R weights are constant and
+    # the inverse probability for the observed arm in the DR correction is 2.
+    folds = StratifiedKFold(model.cv, shuffle=True, random_state=model.random_state)
+    target = np.empty(len(y))
+    for train, valid in folds.split(X, treatment):
+        def predict(rows):
+            outcome = clone(model.outcome_estimator).fit(X[rows], y[rows])
+            return outcome.predict(X[valid])
+
+        sign = 2 * treatment[valid] - 1
+        if isinstance(model, RLearner):
+            target[valid] = 2 * sign * (y[valid] - predict(train))
+        else:
+            control, treated = [predict(train[treatment[train] == arm]) for arm in (0, 1)]
+            observed = np.where(treatment[valid], treated, control)
+            target[valid] = treated - control + 2 * sign * (y[valid] - observed)
+    return clone(model.effect_estimator).fit(X, target).predict(X)
 
 
 def _expected_effect(model, X, y, treatment):
+    if isinstance(model, (RLearner, DRLearner)):
+        return _cross_fitted_effect(model, X, y, treatment)
+
     if isinstance(model, SLearner):
         tree = _tree().fit(np.column_stack((X, treatment)), y)
         control, treated = [
@@ -157,11 +192,11 @@ def _expected_effect(model, X, y, treatment):
 def test_fit_and_prediction_with_treatment(trial, model):
     X, y, treatment = trial
     params = _fit_options(model)
-    if isinstance(model, XLearner):
+    if isinstance(model, _TWO_TEMPLATES):
         templates = [model.outcome_estimator, model.effect_estimator]
     else:
         templates = [model.estimator]
-    key = "outcome_estimator" if isinstance(model, XLearner) else "estimator"
+    key = "outcome_estimator" if isinstance(model, _TWO_TEMPLATES) else "estimator"
     assert clone(model).get_params()[f"{key}__max_depth"] == 3
     X.flags.writeable = False
     assert model.fit(X, y, treatment, **params) is model
