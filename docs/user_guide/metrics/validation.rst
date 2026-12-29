@@ -38,6 +38,55 @@ weight, average fold gains in proportion to the number of validation
 customers in each fold. Refit the chosen model on all the folds, then
 freeze the rule before the final test.
 
+How do we keep customer IDs aligned?
+------------------------------------
+
+Consider one split with email (1) and no email (0), each assigned with
+probability 0.5. We have two tables in different orders. The training weights
+start with customer 14, but the training features start with 11. Use ``.loc``
+to select the weights, outcomes and assignments in the order of the feature rows.
+
+Here :doc:`TLearner </api/models/TLearner>` fits a weighted mean visit rate
+in each group. The weights affect training only. The scorer uses the known
+assignment probabilities to evaluate the rule on a separate validation fold.
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklearn.dummy import DummyRegressor
+    from sklift.metrics import make_policy_scorer
+    from sklift.models import TLearner
+
+    X = pd.DataFrame({"visits_last_month": [1] * 8}, index=range(11, 19))
+    email = pd.Series([0, 1] * 4, index=X.index)
+    visit = pd.Series([0, 1, 1, 0, 0, 1, 0, 0], index=X.index)
+    weights = pd.Series({14: 1, 13: 1, 12: 2, 11: 2})
+
+    train = X.loc[[11, 12, 13, 14]]
+    valid = X.loc[[18, 15, 16, 17]]
+    model = TLearner(DummyRegressor(), control=0)
+    model.fit(
+        train, visit.loc[train.index], email.loc[train.index],
+        sample_weight=weights.loc[train.index],
+    )
+
+    gain = make_policy_scorer("gain", email, propensity={0: 0.5, 1: 0.5})
+    print(gain(model, valid, visit.loc[valid.index]))  # 0.5
+
+The weighted visit rates are 2/3 with email and 1/3 without it, so the rule
+recommends email to everyone. In validation, only customer 16 visited and
+received an email. Neither control customer visited. The IPS gain is
+:math:`(1 / 0.5 - 0) / 4 = 0.5`. Four customers illustrate the calculation
+but give little evidence about the value of a campaign.
+
+Keep unique, nonmissing IDs when splitting the data. The scorer looks up
+assignments by the index of the validation outcome Series. In scikit-uplift
+0.9, passing ``visit.loc[15:18]`` here raises ``ValueError`` because ``valid``
+starts with customer 18. Passing the original ``weights`` directly to ``fit``
+also raises ``ValueError``. Passing ``weights.to_numpy()`` hides the mismatch.
+It assigns weights by position and reverses the predicted uplift in this
+example from +1/3 to −1/3.
+
 How precise is the gain?
 ========================
 
