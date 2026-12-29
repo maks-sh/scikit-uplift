@@ -164,15 +164,39 @@ Other uplift modeling approaches
 
 **Outcome transformations**
 
-For one treatment and a control, the following two methods turn uplift estimation into a
-classification or regression problem by transforming the outcome.
+Why does the chance of receiving an email matter? In two randomized
+experiments, the weekly visit rate is 26% with an email and 20% without
+one. The difference is **6 percentage points**. Each experiment
+has 200 customers with identical features.
 
-:doc:`Class transformation <revert_label>` flips the binary outcome for controls and fits
-one classifier. Converting its predicted probability to uplift assumes a randomized 50/50
-assignment to one treatment or control.
+:doc:`Class transformation <revert_label>` flips the binary labels for
+controls. The classifier estimates the probability *q* of a positive
+label. A visit counts as positive with an email, but **no visit** counts
+as positive for controls.
 
-The :doc:`transformed outcome method <transformed_outcome>` uses assignment probabilities
-to construct a regression target. It also works with unequal allocation probabilities.
+* **50% chance of email.** With 26 visits among 100 email recipients and
+  80 non-visitors among 100 controls, *q* = (26 + 80) / 200 = 0.53.
+  ``ClassTransformation`` gives 2 × 0.53 − 1 = 0.06.
+* **25% chance of email.** With 13 visits among 50 email recipients and
+  120 non-visitors among 150 controls, *q* = (13 + 120) / 200 = 0.665.
+  The larger control group raises *q* because 80% of its labels are positive.
+  Applying the 50/50 formula gives 2 × 0.665 − 1 = 0.33.
+  **This overstates uplift.** The formula requires a 50% chance of email
+  for every customer.
+
+The :doc:`transformed outcome method <transformed_outcome>` divides each
+visit by its group's assignment probability and gives control visits a
+minus sign. Here the group shares match the assignment probabilities,
+so the weights cancel the group shares. ``ClassTransformationReg``
+estimates the same mean in both examples.
+
+* **50%** — (26 / 0.50 − 20 / 0.50) / 200 = 0.06.
+* **25%** — (13 / 0.25 − 30 / 0.75) / 200 = 0.06.
+
+Use the known assignment probability. Even a 50/50 draw can produce unequal
+group sizes. For a fixed 25% chance, use ``ClassTransformationReg`` with
+``propensity_val=0.25``. Each customer needs a chance of either assignment.
+Small probabilities give visits large weights and can increase variance.
 
 .. _data-processing:
 
