@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 218" role="img">
+<title>False claims of benefit</title>
+<rect width="480" height="218" fill="#fff"/>
+<g font-family="Arial, sans-serif" fill="#16324a" font-size="20">
+<text x="16" y="30" font-weight="bold">False claims of benefit</text>
+<text x="16" y="72">Choose on validation</text>
+<text x="462" y="72" text-anchor="end" font-weight="bold">2.15%</text>
+<rect x="16" y="82" width="446" height="21" rx="2" fill="#eaf0f3"/>
+<rect x="16" y="82" width="79.85" height="21" rx="2" fill="#087468"/>
+<text x="16" y="156">Choose on test</text>
+<text x="462" y="156" text-anchor="end" font-weight="bold">10.35%</text>
+<rect x="16" y="166" width="446" height="21" rx="2" fill="#eaf0f3"/>
+<rect x="16" y="166" width="384.73" height="21" rx="2" fill="#b6411d"/>
+<g font-size="15"><text x="16" y="209">0%</text>
+<text x="462" y="209" text-anchor="end">12%</text></g></g></svg>
