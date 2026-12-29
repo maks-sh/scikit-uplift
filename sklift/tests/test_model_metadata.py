@@ -6,7 +6,7 @@ import pytest
 from scipy.sparse import csr_matrix
 from sklearn.base import clone, is_classifier, is_regressor
 from sklearn.dummy import DummyClassifier, DummyRegressor
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.feature_extraction import FeatureHasher
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, LogisticRegression
@@ -60,6 +60,43 @@ def test_tlearner_nan_features(method):
     assert _allow_nan(model)
     model.fit(dirty, y, treatment)
     assert np.isfinite(model.fit(X, y, treatment).predict(dirty)).all()
+
+
+@pytest.mark.parametrize("model", [
+    ClassTransformation(HistGradientBoostingClassifier(max_iter=2)),
+    ClassTransformationReg(HistGradientBoostingRegressor(max_iter=2), propensity_val=.5),
+    ClassTransformationReg(HistGradientBoostingRegressor(max_iter=2),
+                           propensity_estimator=HistGradientBoostingClassifier(max_iter=2)),
+    XLearner(HistGradientBoostingClassifier(max_iter=2), HistGradientBoostingRegressor(max_iter=2)),
+    XLearner(HistGradientBoostingClassifier(max_iter=2), HistGradientBoostingRegressor(max_iter=2),
+             propensity_estimator=HistGradientBoostingClassifier(max_iter=2)),
+])
+def test_nan_tag_requires_all_feature_estimators(model):
+    X = np.arange(48.).reshape(16, 3)
+    X[::3, 0] = np.nan
+    y = np.tile([0, 1], 8)
+    treatment = np.tile([0, 0, 1, 1], 4)
+    options = {}
+    if isinstance(model, XLearner) and model.propensity_estimator is None:
+        options["propensity"] = {0: .5, 1: .5}
+
+    assert _allow_nan(model)
+    fitted = clone(model).fit(X, y, treatment, **options)
+    assert _allow_nan(fitted)
+    assert np.isfinite(fitted.predict(X)).all()
+
+    # Replace each template independently with a NaN-intolerant equivalent.
+    for name, template in model.get_params(deep=False).items():
+        if isinstance(template, HistGradientBoostingClassifier):
+            replacement = LogisticRegression()
+        elif isinstance(template, HistGradientBoostingRegressor):
+            replacement = LinearRegression()
+        else:
+            continue
+        incompatible = clone(model).set_params(**{name: replacement})
+        assert not _allow_nan(incompatible)
+        with pytest.raises(ValueError, match="NaN"):
+            incompatible.fit(X, y, treatment, **options)
 
 
 def test_tlearner_nan_tag_follows_all_templates():

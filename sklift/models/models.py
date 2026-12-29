@@ -9,7 +9,7 @@ from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
 from ..utils import check_is_binary
 from ..utils._validation import _check_indices, _numeric, _same_index
-from ._base import _UpliftEstimator, _routed_weight_names
+from ._base import _UpliftEstimator, _declares_allow_nan, _routed_weight_names
 
 
 def _stringify_integer_columns(X):
@@ -252,6 +252,9 @@ class _Transformation(_UpliftEstimator):
 
     def __sklearn_is_fitted__(self):
         return hasattr(self, "is_fitted_")
+
+    def _allows_nan(self):
+        return _declares_allow_nan(self.estimator)
 
     def _check_weight_indices(self, X, y, treatment, params):
         if params is None:
@@ -528,6 +531,13 @@ class ClassTransformationReg(_Transformation):
     def _check_propensity_source(self):
         if (self.propensity_val is None) == (self.propensity_estimator is None):
             raise ValueError("Supply exactly one of propensity_val and propensity_estimator.")
+
+    def _allows_nan(self):
+        if (self.propensity_val is None) == (self.propensity_estimator is None):
+            return False
+        return super()._allows_nan() and (
+            self.propensity_estimator is None or _declares_allow_nan(self.propensity_estimator)
+        )
 
     def _propensity(self, X, estimator, *indexed_inputs):
         if self.propensity_val is not None:
