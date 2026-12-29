@@ -6,105 +6,122 @@ What is uplift modeling?
 
 .. meta::
     :description:
-        Estimate how much an email changes the chance of a purchase. Use a T-learner to
-        decide who should get the next 100 emails.
+        Use the Hillstrom email experiment and a T-learner to estimate how much sending
+        an email changes the chance of a website visit.
 
-A retailer can send 100 emails. Should it contact the customers most likely to buy? Some
-of them may buy anyway.
+A retailer can send 100 emails. Should it contact the customers most likely to visit its
+website? Some of them may visit anyway.
 
-A **response model** estimates the chance of a purchase after an email. **Uplift
-modeling** estimates how much sending the email changes that chance compared with sending
-nothing. We want to know where the same 100 emails would bring in the most extra buyers.
+A **response model** estimates the chance of a visit after an email. **Uplift modeling**
+estimates how much sending the email changes that chance compared with sending nothing.
+The goal is to attract as many **additional visitors** as possible with those 100 emails.
 
-What does a three-point increase mean?
-======================================
+.. _what-does-a-three-point-increase-mean:
 
-Imagine an experiment with 2,000 customers. The retailer randomly assigns half to receive
-an email (treatment) and half to receive no email (control). Both groups see the same
-prices. The outcome is whether a customer buys within a week. All numbers here are
-illustrative.
+How much did the email change the visit rate?
+==============================================
 
-Of the 1,000 customers assigned an email, 130 buy. Of the 1,000 controls, 100 buy.
+In the :ref:`Hillstrom experiment <#hillstrom>`, 64,000 customers were randomly assigned
+to one of three groups. One received an email promoting men's merchandise, one received
+an email promoting women's merchandise and one received no email. A customer counts once
+if they visited the website at least once in the following two weeks (``visit = 1``). No
+purchase was required.
 
-* The estimated uplift is **13% − 10% = 3 percentage points** (pp).
-* Relative to the control rate, the increase is **3 / 10 = 30%**.
+Start with one decision. Should we send the men's merchandise email or send nothing? We
+leave out the 21,387 customers assigned the other email.
 
-If the effect carries over, we expect **30 extra buyers per 1,000 emails** compared with
-sending none. We cannot point to 30 people who bought because of the email. We observe
-each person under only one assignment.
+* **Email** (``Mens E-Mail``). 3,894 of 21,307 customers visited (18.28%).
+* **Control** (``No E-Mail``). 2,262 of 21,306 customers visited (10.62%).
+
+The estimated uplift is **18.28% − 10.62% = 7.66 percentage points** (pp). Relative to
+the control rate, that is about a 72% increase. If this effect carries over to a similar
+audience, we expect about **77 additional visitors per 1,000 emails**. We cannot identify
+which people visited because of the email.
 
 Who gets the next 100 emails?
 ===============================
 
-Split the same experiment by purchase history **before** assignment. In each row, 500
-customers got an email and 500 did not.
+Use one fact known before the experiment. How many months had passed since the customer's
+last purchase (``recency``)? Split the previous year into two halves. Each cell shows
+visitors divided by customers in that group.
 
 .. list-table::
    :header-rows: 1
 
-   * - Buyers
-     - No email
-     - Email
-     - Uplift
-   * - Regular
-     - 16%
-     - 17%
-     - +1 pp
-   * - Occasional
-     - 4%
-     - 9%
-     - +5 pp
+   * - Months
+     - 1–6
+     - 7–12
+   * - No email
+     - | 12.53%
+       | 1,529/12,204
+     - | 8.05%
+       | 733/9,102
+   * - Email
+     - | 20.68%
+       | 2,511/12,142
+     - | 15.09%
+       | 1,383/9,165
+   * - Uplift
+     - +8.15 pp
+     - +7.04 pp
 
-Ranking by response puts regular buyers first (17% versus 9%). Ranking by uplift puts
-occasional buyers first. If these estimates hold, sending 100 emails to occasional buyers
-adds about **five buyers** instead of **one**. The overall average hides this difference
-in effects.
+Both rankings put recent buyers first. Their visit rate after an email is higher, and so
+is their estimated uplift. For 100 emails the estimates suggest about **eight extra
+visitors versus seven**. The difference could be sampling noise. See :doc:`how uncertain
+it is <cate>` before choosing a group.
+
+.. note::
+
+   **When can the rankings disagree?** Consider a separate, made-up example. An email
+   raises the visit rate from 16% to 17% in group A and from 4% to 9% in group B.
+   Response favors A (17% versus 9%). Uplift favors B (+5 versus +1 pp). With equal group
+   sizes the overall rate rises from 10% to 13%. That is +3 pp, a 30% relative increase,
+   or 30 expected extra visitors per 1,000 emails.
 
 Fit a T-learner
 ===============
 
-Recreate the four groups above, with one row per customer. The only feature is past
-buying frequency (0 for regular, 1 for occasional). Each block of 500 rows uses the
-purchase count from one cell of the table.
+Load the experiment and keep the two groups in our comparison. Each row represents one
+customer. The only feature is 0 for a purchase 1–6 months ago and 1 for a purchase 7–12
+months ago.
 
 .. code-block:: python
 
     import numpy as np
     from sklearn.tree import DecisionTreeClassifier
+    from sklift.datasets import fetch_hillstrom
     from sklift.models import TLearner
 
-    X = np.repeat([0, 0, 1, 1], 500).reshape(-1, 1)
-    treatment = np.repeat([0, 1, 0, 1], 500)
-    buyers = [80, 85, 20, 45]
-    y = np.concatenate([np.arange(500) < n for n in buyers]).astype(int)
+    data = fetch_hillstrom(target_col="visit")
+    keep = data.treatment.isin(["Mens E-Mail", "No E-Mail"])
+    X = (data.data.loc[keep, ["recency"]] > 6).astype(int).to_numpy()
+    y = data.target[keep].to_numpy()
+    treatment = (data.treatment[keep] == "Mens E-Mail").astype(int).to_numpy()
 
     model = TLearner(DecisionTreeClassifier(max_depth=1))
     model.fit(X, y, treatment)
     uplift = model.predict(np.array([[0], [1]]))[:, 0]
-    print(uplift.round(2))  # [0.01 0.05]
+    print((100 * uplift).round(2))  # [8.15 7.04]
 
-``fit`` trains one tree per arm. For each input row, ``predict`` subtracts the no-email
-probability from the email probability. The single column holds the estimated changes for
-regular and occasional buyers, in that order.
+``fit`` trains one tree per arm. Each tree can split once. For the same input,
+``predict`` subtracts the control probability from the email probability. Multiplying by
+100 gives the two estimates in percentage points, recent buyers first.
 
 Would the ranking work again?
 ==============================
 
-The trees reproduce the training table. To test the ranking, set aside customers from a
-randomized experiment before training. Rank them using only pre-treatment features. Among
-the top 100, compare the purchase rates of those assigned email and those assigned no
-email. With equal assignment chances this estimates uplift for the selected group. A
-small group can give a noisy estimate.
+These trees reproduce the full table. We have yet to test a targeting rule. For a new
+experiment, reserve a test sample before training. Fix the rule and budget, rank the
+held-out customers using pre-treatment features and compare email and control visit rates
+among those selected. A small sample can give a noisy estimate.
 
-The same question arises in health care and education. Would a reminder increase
-appointment attendance? Would an offer of tutoring increase course completion? In each
-case, define what happens without the intervention and measure both groups over the same
-period.
+The same reasoning applies to appointment reminders and offers of tutoring. Would more
+people attend their appointments or complete a course because of the offer?
 
-Next, :doc:`compare targeting models <comparison>` or explore :doc:`how uplift models
-work <../models/index>`. The :doc:`Quick Start </quick_start>` shows how to score a
-ranking. For real data, the :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>`
-studies website visits after an email.
+Explore :doc:`how uplift models work <../models/index>` and :doc:`how to evaluate a
+ranking </quick_start>`. The :doc:`Hillstrom tutorial
+</tutorials/multi-treatment-uplift>` brings back the second email and compares all three
+actions.
 
 .. toctree::
    :maxdepth: 2
