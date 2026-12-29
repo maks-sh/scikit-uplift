@@ -9,14 +9,17 @@ Data collection for uplift modeling
         Collect training data for uplift modeling by randomly assigning customers to
         treatment and control groups and recording outcomes for both groups.
 
-A customer buys coffee after receiving a message about a discount.
-Would they have bought it anyway? We can observe only one outcome per
-customer. To estimate the effect of the message, run a randomized
-experiment and record purchases in **both the treatment and control groups**.
+Would a customer have visited the website without the email? We only see one
+outcome per customer. In the :ref:`Hillstrom experiment <#hillstrom>`, 64,000 customers
+were randomly assigned to one of two emails or no email. The outcome was at least
+one website visit in the following two weeks (``visit``).
 
-The following five steps show how to collect training data for uplift
-modeling, run a randomized experiment, and use the trained model in your
-next campaign.
+For a binary comparison, keep ``Mens E-Mail`` and ``No E-Mail`` (21,307 + 21,306 =
+42,613 rows). Random assignment lets us compare these groups. It does not tell
+us how the retailer chose the original 64,000 customers.
+
+The five steps below use a **fictional retailer** planning two email campaigns.
+The sample sizes, visit rates and rules are illustrative.
 
 .. carousel::
     :local:
@@ -24,9 +27,9 @@ next campaign.
     1. Draw a random sample
     =======================
 
-    A store has 10,000 customers who qualify for a coffee discount. It
-    randomly picks 2,000 for an experiment. Each customer has the same
-    chance of being picked, whatever their past shopping habits.
+    The retailer draws 2,000 customers at random from 10,000 eligible customers.
+    Everyone has a 20% chance of entering the experiment. This draw decides
+    **who takes part**. Nobody has been assigned an email yet.
 
     .. container:: campaign-flow collection-draw
 
@@ -49,9 +52,9 @@ next campaign.
     2. Decide who gets the message
     ==============================
 
-    Now focus only on the **2,000 customers selected for the experiment in step 1**.
-    Randomly choose 1,000 to receive a message about the discount (treatment).
-    The other 1,000 receive no message (control). All 2,000 get the same discount.
+    Within the sample, randomly assign 1,000 customers to email and 1,000 to
+    no email. Each participant has a 50% chance of being assigned the email.
+    This second draw decides **who is sent an email**.
 
     .. container:: campaign-flow collection-sample
 
@@ -63,67 +66,65 @@ next campaign.
 
             * **Treatment** 1,000 customers
 
-              **Send a message** Same discount
+              **Send email** Treatment = 1
 
             * **Control** 1,000 customers
 
-              **No message** Same discount
+              **No email** Treatment = 0
 
         .. container:: campaign-total
 
-            Track coffee purchases in both groups over the same seven days.
+            Track visits in both groups over the same two weeks.
 
-    **One of the biggest disadvantages of uplift modeling** is the upfront
-    cost of collecting training data. Before the store can train its first
-    model, it needs to send messages to 1,000 randomly chosen customers.
-    Getting stakeholders to fund this experiment can be the hardest part.
+    Budget for 1,000 emails before training the first model. Track website visits
+    even when there is no email to click. Click logs alone would miss those visits.
 
     3. Train the uplift model
     =========================
 
-    Create one row for each of the 2,000 customers, including those who
-    did not buy coffee. Record their shopping history **before the
-    experiment**, their assigned group and whether they bought coffee
-    that week.
+    Keep one row for **every participant**, even if they never opened an email or
+    visited the site. Use features recorded **before assignment**, such as months
+    since the last purchase. Save the assigned group and the two-week visit
+    indicator (1 for a visit, 0 for none).
 
     .. container:: campaign-flow collection-sample
 
-        **From step 1** **Purchases within seven days**
+        **From step 2** **Visits within two weeks**
 
         .. container:: campaign-row collection-split
 
             **Selected** 2,000 customers
 
-            * **Treatment** Received a message
+            * **Treatment** Email
 
-              **130 buyers** 130/1,000 = 13%
+              **130 visitors** 130/1,000 = 13%
 
-            * **Control** No message
+            * **Control** No email
 
-              **100 buyers** 100/1,000 = 10%
+              **100 visitors** 100/1,000 = 10%
 
         .. container:: campaign-total collection-training
 
-            **2,000 training rows** History, group, purchase
+            **2,000 rows** History, group, visit
 
-            **Uplift model** Estimated effect of a message
+            **Uplift model** Fit on training rows only
 
-    The average uplift is **13% − 10% = 3 percentage points**. Train the
-    model on individual customer records to estimate how the effect
-    varies with shopping history.
+    The estimated change in visit rate is **13% − 10% = 3 percentage points**.
+    Before fitting, :doc:`split the customers <../metrics/validation>`. Fit on
+    training data, choose a model on a fixed validation set and save the test
+    set for a final check. Keep both groups in each split.
 
     .. _run-the-next-campaign:
 
     4. Prepare the next campaign
     ============================
 
-    After the seven-day experiment, the store reviews its original list of
-    10,000 customers. Under the store's **cooldown** rule, anyone who
-    received the last message skips the next campaign.
+    After two weeks, the retailer checks the original list. Its **cooldown** rule
+    skips anyone assigned the previous email for one campaign.
 
     .. container:: campaign-flow collection-eligibility
 
-        **From step 1** **Who can receive the next message?**
+        **From step 1** **Who can get the next email?**
 
         .. container:: campaign-row
 
@@ -139,17 +140,16 @@ next campaign.
 
                 **9,000 eligible** 1,000 + 8,000
 
-    The 1,000 customers in the control group had the same discount but
-    received no message. They can join the 8,000 who were outside the
-    experiment. That leaves **9,000 eligible customers**.
+    The 1,000 controls can join the 8,000 customers outside the first experiment.
+    That leaves **9,000 eligible customers**. Update their features before the
+    next campaign.
 
     5. Apply the uplift model
     =========================
 
-    Draw a new random sample of 1,000 from **all 9,000 eligible customers
-    in step 4**. The remaining 8,000 may include customers from the original
-    control group. Score these 8,000 and select the 2,000 with the highest
-    predicted uplift. In each sample, randomly choose half to get a message.
+    Draw 1,000 people at random from all 9,000 to explore the whole audience.
+    Score the remaining 8,000 and take the top 2,000 by predicted uplift.
+    **Within each sample**, randomly assign half to email and half to no email.
 
     .. container:: campaign-flow collection-next
 
@@ -161,37 +161,43 @@ next campaign.
 
             * **1,000** Chosen at random
 
-              * **Treatment** 500 get a message
-              * **Control** 500 get no message
+              * **Treatment** 500 get an email
+              * **Control** 500 get no email
 
             * **Top 2,000** of 8,000 scored
 
-              * **Treatment** 1,000 get a message
-              * **Control** 1,000 get no message
+              * **Treatment** 1,000 get an email
+              * **Control** 1,000 get no email
 
         .. container:: campaign-total
 
-            **1,500** get a message
+            **1,500** assigned email
 
             **1,500** in the control groups
 
             **6,000** scored but not selected
 
-    **Why keep a random sample?** Suppose the model gives occasional
-    coffee buyers low scores. If they never get a message, how will we
-    know whether it makes them more likely to buy? A random sample gives
-    them a chance to take part. Use data from both samples to retrain the model.
+    **Why keep a random sample?** Even customers with low scores can take part.
+    The random sample lets us estimate the effect for all 9,000 eligible customers.
+    The top 2,000 tell us about the people the model selected.
 
-    **Why still assign treatment at random?** Some customers would buy
-    coffee anyway. Random assignment makes the two groups comparable.
-    To estimate the effect of the message, subtract the control group's
-    purchase rate from the treatment group's rate **in each sample**.
+    **Why randomize again?** Some people would visit anyway. In each sample,
+    compare the two-week visit rates with and without email. The 6,000 left
+    out of the experiment are not controls.
 
-In every campaign, record how each customer was selected. If the offer or
-audience changes, check that the model still works before using it again.
+**What should we log?** Save the campaign date, eligible audience and selection rules.
+Record each customer's selection probability at each stage and the probability of
+email if selected. In step 5, everyone has a 1,000/9,000 chance in the first draw.
+For the rest, selection depends on rank. Record how you break ties. In either
+sample the chance of email is 1/2.
 
-To see whether your uplift model brings in more buyers than random
-targeting, :doc:`run an A/B test <../policies/ab_test>`.
+**Before retraining**, check who the new model will score. Simply pooling the
+samples gives high scores too much weight for the full audience. Use the random
+sample or account for different selection probabilities. Check that each group
+you want to reach had a :doc:`chance of both assignments <cate>`.
+
+Does the model bring in more visitors than random targeting? :doc:`Run an A/B test
+<../policies/ab_test>` with the same email budget for each rule.
 
 References
 ==========
