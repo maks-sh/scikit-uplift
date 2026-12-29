@@ -101,8 +101,8 @@ msgid ":doc:`Uplift curve and AUUC <auuc>`"
 msgstr ":doc:`增量曲线与 AUUC <auuc>`"
 
 #: user_guide/metrics/index.rst:55
-msgid "Extra buyers if everyone in each selected audience receives treatment"
-msgstr "在不同覆盖比例下，对所有入选顾客实施干预预计能多出多少人购买"
+msgid "Ranking quality across audience sizes, based on estimated extra buyers"
+msgstr "根据各覆盖比例下预计新增的购买人数评估整体排序效果"
 
 #: user_guide/metrics/index.rst:56
 #: user_guide/metrics/index.rst:59

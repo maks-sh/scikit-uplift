@@ -52,7 +52,7 @@ The uplift and Qini curves on this page require binary outcomes.
      - Extra outcome relative to treating nobody, at each coverage level
      - Outcome units per eligible customer
    * - :doc:`Uplift curve and AUUC <auuc>`
-     - Extra buyers if everyone in each selected audience receives treatment
+     - Ranking quality across audience sizes, based on estimated extra buyers
      - Normalized area
    * - :ref:`Area Under Qini Curve <qini-auc>`
      - Ranking quality across audience sizes, using a Qini curve
