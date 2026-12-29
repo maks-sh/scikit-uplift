@@ -107,8 +107,9 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
 
     scorer = make_scorer(_score_uplift, metric=metrics_dict[metric_name],
                          treatment_value=treatment, **kwargs)
-    # The metric sees predictions, not X. Both single and multi-metric
-    # scoring use _score. Keep sklearn's native scorer and prediction cache.
+    # The metric sees predictions, not X.
+    # Both single and multi-metric scoring use _score.
+    # Keep sklearn's native scorer and prediction cache.
     try:
         dispatch = scorer._score
         bound = signature(dispatch).bind(None, None, None, None)
@@ -255,8 +256,9 @@ def perfect_uplift_curve(y_true, treatment):
     cn_num = y_true.size - cr_num - tn_num - tr_num
 
     def reference_area(control_first):
-        # Compare the two trapezoidal areas exactly, so rounding cannot
-        # change the historical ordering when the mathematical areas tie.
+        # Compare the two trapezoidal areas exactly,
+        # so rounding cannot change the historical ordering
+        # when the mathematical areas tie.
         nt, nc = tr_num, cn_num
         n = nt + nc
         gain = n if nt else 0
@@ -274,8 +276,9 @@ def perfect_uplift_curve(y_true, treatment):
             n, gain = next_n, next_gain
         return area
 
-    # Favorable categories come first. One of the two orders of the remaining
-    # tied categories maximizes area, including rankings with arbitrary ties.
+    # Favorable categories come first.
+    # One of the two orders of the remaining tied categories
+    # maximizes area, including rankings with arbitrary ties.
     control_first = cr_num > tn_num
     if reference_area(not control_first) > reference_area(control_first):
         control_first = not control_first
@@ -453,14 +456,16 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
         tr = np.count_nonzero(treated & responded)
         cr = np.count_nonzero(~treated & responded)
 
-        # After treated responders and control non-responders, delaying all
-        # treated non-responders until after control responders changes area by
+        # After treated responders and control non-responders,
+        # delaying all treated non-responders until
+        # after control responders changes area by
         # (n_treated - tr) * cr * (cr - n_treated - tr) / (2 * n_control).
         # Keep the historical tie among non-responders on equal area.
         if tr < n_treated and cr > n_treated + tr:
             perfect_uplift = np.where(treated, 3 * y_true, 2 - y_true)
         else:
-            # Control responders need a negative score even for unsigned inputs.
+            # Control responders need a negative score
+            # even for unsigned inputs.
             perfect_uplift = y_true * np.where(treated, 1, -1)
         x_perfect, y_perfect = qini_curve(y_true, perfect_uplift, treatment)
     else:
@@ -569,7 +574,8 @@ def _gain_order(uplift, n):
     """Return decreasing priority order and the end of each tied block."""
     if np.ma.is_masked(uplift):
         raise ValueError("uplift cannot contain masked scores.")
-    # Keep large integer ranks distinct even in a list with floating-point scores.
+    # Keep large integer ranks distinct even in a list
+    # with floating-point scores.
     if isinstance(uplift, (list, tuple)):
         uplift = np.asarray(uplift, dtype=object)
     scores = _binary_uplift_scores(uplift)
@@ -577,7 +583,8 @@ def _gain_order(uplift, n):
         raise ValueError("Expected one uplift score for each outcome.")
     _check_metric_vector(scores, 'uplift')
     if scores.dtype.kind == 'O':
-        # Avoid implicit rounding when comparing Python and NumPy scalars.
+        # Avoid implicit rounding when comparing Python
+        # and NumPy scalars.
         scores = _exact_index(scores).to_numpy()
     order = np.argsort(scores, kind='mergesort')[::-1]
     ranked = scores[order]
@@ -613,9 +620,10 @@ def _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outc
                                   outcome_predictions, outcome_labels)
     order, ends = orders[0]
     n = len(effect)
-    # Float denominators are powers of two. A common denominator lets us
-    # accumulate exact sums of the computed contributions, even when a tie
-    # contains large cancelling values. Round only the reported coordinates.
+    # Float denominators are powers of two.
+    # A common denominator lets us accumulate exact sums of the computed
+    # contributions, even when a tie contains large cancelling values.
+    # Round only the reported coordinates.
     scale = max(value.as_integer_ratio()[1] for value in effect)
     gain = [0.]
     total = previous = start = twice_area = 0
@@ -627,8 +635,9 @@ def _gain_curve(y_true, uplift, treatment, propensity, outcome_predictions, outc
             twice_area += (k - start) * (previous + total)
             start, previous = k, total
 
-    # Remove the triangle under the random ranking before converting both
-    # axes from counts to fractions and gain per eligible customer.
+    # Remove the triangle under the random ranking
+    # before converting both axes from counts
+    # to fractions and gain per eligible customer.
     area = (twice_area - n * total) / (2 * n * n * scale)
     fraction = np.r_[0, np.flatnonzero(ends) + 1] / n
     return fraction, np.asarray(gain), area
@@ -723,8 +732,9 @@ def gain_auc_score(y_true, uplift, treatment, *, propensity, outcome_predictions
 def _priority_scalar(value):
     """Keep mixed integer and floating-point scores comparable without rounding."""
     if isinstance(value, np.longdouble):
-        # longdouble.item() can still return a NumPy scalar. On NumPy 1.x it
-        # cannot always be compared with Python integers outside int64.
+        # longdouble.item() can still return a NumPy scalar.
+        # On NumPy 1.x it cannot always be compared
+        # with Python integers outside int64.
         return Fraction(*value.as_integer_ratio()) if np.isfinite(value) else float(value)
     return _python_scalar(value)
 
@@ -736,8 +746,9 @@ def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
     scores = _binary_uplift_scores(uplift)
     if np.ma.is_masked(uplift):
         raise ValueError("uplift cannot contain masked scores.")
-    # In a mixed list, float64 can round distinct integers to the same score.
-    # Keep the ordinary numeric path for arrays and small scores.
+    # In a mixed list, float64 can round distinct integers
+    # to the same score. Keep the ordinary numeric path
+    # for arrays and small scores.
     if (isinstance(uplift, (list, tuple)) and scores.dtype.kind == 'f'
             and np.any(np.abs(scores) >= np.float64(2**53))):
         scores = _binary_uplift_scores(np.asarray(uplift, dtype=object))
@@ -750,10 +761,12 @@ def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
     _check_metric_vector(groups, 'treatment')
     if not np.array_equal(np.unique(groups), [0, 1]):
         raise ValueError("treatment must contain both 0 and 1 and no other values.")
-    # Preserve the original precision of binary responses and integer counts.
+    # Preserve the original precision of binary responses
+    # and integer counts.
     y = np.asarray(y_true)
     if isinstance(y_true, (list, tuple)) and y.dtype == np.float64 and np.any(np.abs(y) >= 2**53):
-        # NumPy may promote a mix of large positive and negative integers to float.
+        # NumPy may promote a mix of large positive and negative
+        # integers to float.
         y = np.asarray(y_true, dtype=object)
     if np.ma.is_masked(y_true):
         raise ValueError("y_true cannot contain masked outcomes.")
@@ -782,8 +795,9 @@ def _mean_outcome(values, binary):
                 isinstance(v, (int, np.integer, np.bool_)) for v in values):
             return values.mean(dtype=np.float64)
         return values.mean()
-    # Delay rounding until after subtracting means. A large common offset
-    # can otherwise hide a small effect, even with float64 accumulation.
+    # Delay rounding until after subtracting means.
+    # A large common offset can otherwise hide a small effect,
+    # even with float64 accumulation.
     if values.dtype.kind in 'iu':
         return Fraction(sum(values.tolist()), len(values))
     if values.dtype.kind == 'O':
@@ -858,7 +872,8 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
     else:
         control, treated = y[groups == 0], y[groups == 1]
         if k_type == 'f':
-            # Preserve NumPy's promotion of the original group counts with k.
+            # Preserve NumPy's promotion of the
+            # original group counts with k.
             control = control[:int(np.intp(len(control)) * k)]
             treated = treated[:int(np.intp(len(treated)) * k)]
             if binary and (not len(control) or not len(treated)):
@@ -918,7 +933,8 @@ def _sample_se(values):
             # Opposite signs can make the range larger than a float.
             pass
     values = np.asarray(values, dtype=float)
-    # Scale by a power of two before squaring very large or small deviations.
+    # Scale by a power of two before squaring
+    # very large or small deviations.
     _, exponent = np.frexp(np.max(np.abs(values)))
     scaled = np.ldexp(values, -exponent)
     se = np.std(scaled - scaled[0], ddof=1) / np.sqrt(len(values))

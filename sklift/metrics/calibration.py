@@ -89,7 +89,8 @@ def policy_calibration_table(y_true, uplift, treatment, *, control, propensity,
         except FloatingPointError as exc:
             raise ValueError("Non-finite mean. Check outcomes, uplift and propensity.") from exc
 
-    # Preserve mixed numeric labels without rounding large integers to floats.
+    # Preserve mixed numeric labels without rounding
+    # large integers to floats.
     names = ['bin', 'n_samples', 'n_treatment', 'n_control',
              'predicted_uplift', 'estimated_uplift']
     table = pd.DataFrame(records, columns=names)

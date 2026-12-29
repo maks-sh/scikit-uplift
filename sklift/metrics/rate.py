@@ -20,7 +20,8 @@ def _rank_weights(n, target, bound):
 
     # AUTOC uses (H_n - H_{j-1} - 1) / n. Its first k weights
     # sum to k * (H_n - H_k) / n. Use fixed point so a common
-    # large contribution cancels before converting a difference to float.
+    # large contribution cancels before converting
+    # a difference to float.
     # Each reciprocal loses < 1/unit. Budget for n terms and the
     # largest absolute effect, down to the smallest float64 (2^-1074).
     unit = (n * bound) << 1078
@@ -44,13 +45,15 @@ def _rank_numerator(effects, groups, weights, keep):
     sizes = np.diff(np.r_[starts, len(effects)]).astype(object)
     totals = np.add.reduceat(effects, starts)
     mass = np.add.reduceat(weights, starts)
-    # QINI weights form an arithmetic progression with integer block
-    # means. For AUTOC each division loses less than one fixed-point unit.
+    # QINI weights form an arithmetic progression with
+    # integer block means. For AUTOC each division loses
+    # less than one fixed-point unit.
     return sum((totals * mass) // sizes)
 
 
 def _rate(effect, orders, target, n_resamples, rng):
-    # As in gain_curve, express all float64 contributions in the same units.
+    # As in gain_curve, express all float64 contributions
+    # in the same units.
     n = len(effect)
     scale = max(x.as_integer_ratio()[1] for x in effect)
     values = np.empty(n, dtype=object)
@@ -82,8 +85,9 @@ def _rate(effect, orders, target, n_resamples, rng):
             selected[rng.choice(n, half, replace=False)] = True
             yield estimate(weights, denominator, selected)
 
-    # Even two distinct half-sample estimates may round to the same float.
-    # statistics.stdev retains rational inputs until the final square root.
+    # Even two distinct half-sample estimates may round to
+    # the same float. statistics.stdev retains rational inputs until
+    # the final square root.
     return float(point), stdev(draws())
 
 
