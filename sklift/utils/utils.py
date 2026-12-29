@@ -8,7 +8,7 @@ def check_is_binary(array):
         array (1d array-like): Array to check.
     """
 
-    if not np.all(np.unique(array) == np.array([0, 1])):
+    if not np.array_equal(np.unique(array), [0, 1]):
         raise ValueError(
             f"Input array is not binary. "
             f"Array should contain only int or float binary values 0 (or 0.) and 1 (or 1.). "
