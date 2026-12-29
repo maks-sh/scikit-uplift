@@ -875,6 +875,15 @@ def test_class_transformation_rejects_prefit_template_and_failed_refit():
         model.predict(X)
 
 
+@pytest.mark.parametrize("model", [
+    ClassTransformation(DummyClassifier()),
+    ClassTransformationReg(DummyRegressor(), propensity_val=.5),
+    ClassTransformationReg(DummyRegressor(), propensity_estimator=DummyClassifier()),
+])
+def test_transformation_init_only_stores_parameters(model):
+    assert vars(model).keys() == model.get_params(deep=False).keys()
+
+
 @pytest.mark.parametrize("kind", ["ct", "constant", "estimated"])
 def test_transformations_load_pre_clone_fitted_state(kind):
     X = np.arange(4).reshape(-1, 1)
