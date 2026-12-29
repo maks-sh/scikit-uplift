@@ -12,7 +12,7 @@ from sklearn.utils.validation import check_consistent_length, check_is_fitted, h
 from ..utils._validation import (
     _check_indices, _check_labels, _numeric, _python_scalar, _same_index,
 )
-from ._base import _UpliftEstimator
+from ._base import _UpliftEstimator, _routed_weight_names
 from .models import _stringify_integer_columns
 
 
@@ -179,37 +179,16 @@ def _weight_parameter(estimator):
     return 'sample_weight'
 
 
-def _has_weight_alias(estimator, options):
-    """Follow training routes through predictors and preprocessing steps."""
-    if not options or not get_config().get('enable_metadata_routing'):
-        return False
-
-    from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
-
-    def routes_weight(router, method):
-        if not isinstance(router, MetadataRouter):
-            return router.fit.requests.get('sample_weight') in options
-        # Pipeline.fit can invoke fit_transform on a nested pipeline or transformer.
-        return any(routes_weight(child.router, step.callee)
-                   for _, child in router for step in child.mapping
-                   if step.caller == method and step.callee in ('fit', 'fit_transform'))
-
-    try:
-        router = get_routing_for_object(estimator)
-    except NotImplementedError:
-        return False
-    # A direct fit call does not translate aliases. Only routers do.
-    return isinstance(router, MetadataRouter) and routes_weight(router, 'fit')
-
-
 def _fit_outcome(estimator, X, y, sample_weight, fit_params=None):
     if fit_params is not None and not isinstance(fit_params, dict):
         raise TypeError("Estimator fit parameters must be a dict.")
     options = dict(fit_params or {})
     if any(not isinstance(key, str) for key in options):
         raise TypeError("Estimator fit parameter names must be strings.")
+    # S/T reserve every training weight alias for the explicit sample_weight argument.
+    routed = _routed_weight_names(estimator, include_self_aliases=True) if options else None
     if (any(key.split('__')[-1] == 'sample_weight' for key in options)
-            or _has_weight_alias(estimator, options)):
+            or (routed and not routed.isdisjoint(options))):
         raise ValueError("Pass sample_weight directly to the learner's fit method.")
     if sample_weight is not None:
         options[_weight_parameter(estimator)] = sample_weight
