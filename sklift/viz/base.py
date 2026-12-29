@@ -195,6 +195,7 @@ def plot_qini_curve(y_true, uplift, treatment,
         treatment = [0, 1, 1, 1, 0, 0, 1, 0]
         display = plot_qini_curve(purchased, scores, treatment, name="Coupon")
         display.ax_.set_title("Qini curve")
+        display.figure_.tight_layout()
         plt.show()
 
     At four customers, the curve shows an estimated gain of two

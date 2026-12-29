@@ -310,8 +310,13 @@ def uplift_auc_score(y_true, uplift, treatment):
         float: Normalized AUUC. A score of 0 matches the area for
         random targeting. A score of 1 matches the perfect reference.
         A negative score means the model has less area than random
-        targeting. The score is undefined if the random and perfect
-        reference areas are equal.
+        targeting.
+
+    Raises:
+        ZeroDivisionError: With scikit-learn 1.7 or later, if the perfect
+            and random reference curves have the same area. The normalized
+            score is undefined in this case. Earlier versions can return
+            NaN or infinity with a runtime warning instead.
 
     See also:
         :func:`.uplift_curve`: Compute the points of the uplift curve.
