@@ -54,8 +54,8 @@ The uplift and Qini curves on this page require binary outcomes.
    * - :ref:`Area Under Uplift Curve <uplift-auc>`
      - Ranking quality across audience sizes, using an uplift curve
      - Normalized area
-   * - :ref:`Area Under Qini Curve <qini-auc>`
-     - Ranking quality across audience sizes, using a Qini curve
+   * - :doc:`Qini curve and coefficient <qini>`
+     - How well the ranking concentrates extra buyers among treated customers
      - Normalized area
    * - :ref:`Weighted average uplift <weighted-average-uplift>`
      - The average of band uplifts weighted by treatment-group size
@@ -216,8 +216,8 @@ uses these assignment probabilities to estimate uplift by
 
 .. _cumulative-gain:
 
-Cumulative gain
-===============
+Cumulative gain by audience size
+================================
 
 How much extra revenue would the store earn per eligible customer by
 messaging the top half instead of nobody? Keep the eight customers and
@@ -371,23 +371,15 @@ contact budget. Check :ref:`uplift@k <uplift-at-k>` for that budget as well.
 Area Under Qini Curve
 =====================
 
-The **Qini coefficient** is another summary of the whole ranking. For a prefix
-containing both arms, the Qini curve subtracts control responses scaled to the
-treatment-group size from the observed treatment responses:
+Use the Qini curve to estimate how many extra buyers there are among the
+treated customers near the top of the ranking. The Qini coefficient
+summarizes the area above random selection relative to a perfect ranking.
+See :doc:`how to calculate Qini and compare it with the uplift curve <qini>`.
 
-.. math::
+.. Keep the Qini diagram links from the published guide and dev.
 
-    Q(n) = R_T(n) - R_C(n)\frac{N_T(n)}{N_C(n)}.
-
-The Qini curve therefore scales the response-rate difference by the number of
-treated customers in the prefix. The uplift curve scales it by the total
-number of customers. The two curves can differ as the treatment share varies
-along the ranking.
-
-The Qini coefficient uses the same area normalization described above:
-subtract the random reference area, then divide by the perfect reference area
-above random. It also needs a nonzero denominator. Its values describe ranking
-quality, rather than a response-rate difference or a number of purchases.
+.. _id5:
+.. _id6:
 
 .. figure:: ../../_static/images/user_guide/ug_qini_coefficient.png
     :align: center
@@ -401,23 +393,10 @@ quality, rather than a response-rate difference or a number of purchases.
     between the perfect and random curves, including the part covered by
     :math:`S_1`. Their ratio is the normalized Qini coefficient.
 
-Keep the perfect-reference definition fixed when comparing scores. For a
-fixed campaign budget, also inspect :ref:`uplift@k <uplift-at-k>`.
+.. toctree::
+   :hidden:
 
-.. hint::
-    In sklift, the Qini coefficient corresponds to :func:`.qini_auc_score`.
-    The curve values are available through :func:`.qini_curve`.
-
-    With ``negative_effect=True`` (the default), the reference maximizes
-    trapezoidal area over rankings of the observed sample, including tied
-    scores. When many control customers respond, ranking treated
-    non-responders last can increase that area. Earlier versions always
-    ranked control responders last for signed labels. Compare scores using
-    the same version and setting.
-
-    With ``negative_effect=False``, the reference assumes no negative
-    effects. For a positive net gain it rises to that gain and then stays
-    flat. This theoretical reference can give a coefficient above 1.
+   qini
 
 .. _weighted-average-uplift:
 
