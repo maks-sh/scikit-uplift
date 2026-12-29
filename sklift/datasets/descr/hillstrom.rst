@@ -6,43 +6,39 @@ Data description
 
 This is a copy of `MineThatData E-Mail Analytics And Data Mining Challenge dataset <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`_.
 
-This dataset contains 64,000 customers who last purchased within twelve months.
-The customers were involved in an e-mail test.
+The experiment tested two emails, one promoting men's merchandise and
+the other promoting women's merchandise. All 64,000 customers had made a
+purchase in the previous year. Random assignment split them into three
+roughly equal groups, one for each email and a control group that received
+no email.
 
-* 1/3 were randomly chosen to receive an e-mail campaign featuring Mens merchandise.
-* 1/3 were randomly chosen to receive an e-mail campaign featuring Womens merchandise.
-* 1/3 were randomly chosen to not receive an e-mail campaign.
-
-During a period of two weeks following the e-mail campaign, results were tracked.
-Your job is to tell the world if the Mens or Womens e-mail campaign was successful.
+To estimate the effect of either email, compare its group with the control
+group over the two weeks after the emails went out.
 
 Fields
 ################
 
-Historical customer attributes at your disposal include:
+The first eight columns describe each customer before the experiment.
 
-* Recency: Months since last purchase.
-* History_Segment: Categorization of dollars spent in the past year.
-* History: Actual dollar value spent in the past year.
-* Mens: 1/0 indicator, 1 = customer purchased Mens merchandise in the past year.
-* Womens: 1/0 indicator, 1 = customer purchased Womens merchandise in the past year.
-* Zip_Code: Classifies zip code as Urban, Suburban, or Rural.
-* Newbie: 1/0 indicator, 1 = New customer in the past twelve months.
-* Channel: Describes the channels the customer purchased from in the past year.
+* ``recency`` counts the months since the customer's most recent purchase.
+* ``history`` gives the total amount spent in dollars over the previous year.
+  ``history_segment`` groups customers by that amount.
+* ``mens`` and ``womens`` indicate whether the customer bought items from
+  each category that year (1 for yes, 0 for no).
+* ``zip_code`` classifies ZIP codes as urban, suburban or rural. The CSV
+  uses the labels ``Urban``, ``Surburban`` and ``Rural``, respectively.
+* ``newbie`` indicates whether the customer was new during that year
+  (1 for yes, 0 for no).
+* ``channel`` records how the customer shopped that year (``Phone``, ``Web``
+  or ``Multichannel``).
 
-Another variable describes the e-mail campaign the customer received:
+The treatment column, ``segment``, records the assigned group (``Mens E-Mail``,
+``Womens E-Mail`` or ``No E-Mail``).
 
-* Segment
-
-    * Mens E-Mail
-    * Womens E-Mail
-    * No E-Mail
-
-Finally, we have a series of variables describing activity in the two weeks following delivery of the e-mail campaign:
-
-* Visit: 1/0 indicator, 1 = Customer visited website in the following two weeks.
-* Conversion: 1/0 indicator, 1 = Customer purchased merchandise in the following two weeks.
-* Spend: Actual dollars spent in the following two weeks.
+The last three columns cover the two weeks after the campaign. A website
+visit sets ``visit`` to 1 and a purchase sets ``conversion`` to 1. Each
+indicator is 0 if the corresponding event did not occur. The ``spend``
+column gives the total amount spent in dollars during those two weeks.
 
 Key figures
 ################
