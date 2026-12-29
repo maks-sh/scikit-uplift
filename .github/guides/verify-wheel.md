@@ -4,27 +4,36 @@ For a local candidate, start at the repository root with a clean `dist/` directo
 Run `python -m build` and `python -m twine check --strict dist/*`. Inspect both archives for
 shipped tests and data files, and check that repository instructions are excluded.
 
-For a local build, check the source archive before switching directories.
+For a local build, check both archives before switching directories.
 Keep `.coveragerc` because `pytest.ini` uses it when running tests from the source archive.
 
 ```sh
 set -e
 python - <<'PY'
 import tarfile
+import zipfile
 from pathlib import Path
 
 sdist, = Path("dist").glob("*.tar.gz")
-with tarfile.open(sdist) as archive:
-    files = {item.name.partition("/")[2] for item in archive if item.isfile()}
+wheel, = Path("dist").glob("*.whl")
+with tarfile.open(sdist) as archive, zipfile.ZipFile(wheel) as package:
+    files = {item.name.partition("/")[2]: item for item in archive if item.isfile()}
+    for name in ("LICENSE", "NOTICE"):
+        expected = Path(name).read_bytes()
+        if name not in files or archive.extractfile(files[name]).read() != expected:
+            raise SystemExit(f"Missing or mismatched {name} in {sdist}")
+        entries = [p for p in package.namelist() if p.endswith(f".dist-info/licenses/{name}")]
+        if len(entries) != 1 or package.read(entries[0]) != expected:
+            raise SystemExit(f"Missing or mismatched {name} in {wheel}")
 
 required = {
-    "LICENSE", "CITATION.cff", "CITATION.bib", "requirements.txt", "test_requirements.txt",
+    "CITATION.cff", "CITATION.bib", "requirements.txt", "test_requirements.txt",
     "pytest.ini", ".coveragerc", "README.md", "sklift/datasets/release_checksums.json",
 }
 excluded = {".git_archival.txt", ".gitattributes", ".gitignore", ".coderabbit.yaml", ".readthedocs.yml"}
-if missing := required - files:
+if missing := required - files.keys():
     raise SystemExit(f"Missing files in {sdist}: {sorted(missing)}")
-if extra := excluded & files:
+if extra := excluded & files.keys():
     raise SystemExit(f"Unexpected files in {sdist}: {sorted(extra)}")
 PY
 ```

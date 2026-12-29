@@ -16,6 +16,8 @@ def check_is_binary(array):
         )
 
 
+# Adapted from scikit-learn under BSD-3-Clause (see NOTICE).
+# Copyright (c) 2007-2024 The scikit-learn developers.
 def check_matplotlib_support(caller_name):
     """Raise ImportError with detailed error message if mpl is not installed.
     Plot utilities like any of the Display's plotting functions should lazily import
