@@ -592,7 +592,9 @@ def test_numeric_outcome_percentiles_and_total(strategy):
     y = [10, 6, 12, 10, -2, 4, 0, 2]
     scores = np.arange(8, 0, -1)
     treatment = [1, 0] * 4
-    table = uplift_by_percentile(y, scores[:, None], treatment, strategy, bins=2, std=True, total=True)
+    table = uplift_by_percentile(
+        y, scores[:, None], treatment, strategy, bins=2, std=True, total=True
+    )
     assert table.columns.tolist() == [
         "n_treatment", "n_control", "mean_outcome_treatment", "mean_outcome_control",
         "uplift", "std_treatment", "std_control", "std_uplift",
@@ -721,7 +723,9 @@ def test_numeric_missing_and_singleton_groups(strategy):
     assert table["std_treatment"].isna().all() and table["std_uplift"].isna().all()
     with pytest.raises(ValueError, match="Bin 2"):
         weighted_average_uplift(y, scores, treatment, strategy, bins=2)
-    assert np.isnan(average_squared_deviation(y, scores, treatment, y, scores, treatment, strategy, 2))
+    assert np.isnan(
+        average_squared_deviation(y, scores, treatment, y, scores, treatment, strategy, 2)
+    )
     with pytest.raises(ValueError, match="top-k"):
         uplift_at_k(y, scores, treatment, strategy, k=.2)
 
@@ -1033,7 +1037,8 @@ def test_percentile_total_standard_errors_do_not_depend_on_bins(strategy, bins):
     y_true = np.concatenate([position % 25 < 3, position % 10 < 1]).astype(int)
     treatment = np.repeat([1, 0], 10_000)
     total = uplift_by_percentile(
-        y_true, np.tile(position, 2), treatment, strategy=strategy, bins=bins, std=True, total=True,
+        y_true, np.tile(position, 2), treatment,
+        strategy=strategy, bins=bins, std=True, total=True,
     ).loc["total"]
 
     assert total["uplift"] == pytest.approx(0.02)
@@ -1067,7 +1072,10 @@ def test_percentile_total_standard_errors_with_unequal_groups(strategy):
     np.testing.assert_allclose(bands["std_control"], np.sqrt([0.032] * 5))
     np.testing.assert_allclose(bands["std_uplift"], np.sqrt([0.0445] + [0.032] * 4))
     pd.testing.assert_frame_equal(uplift_by_percentile(*args, std=True, total=False), bands)
-    pd.testing.assert_frame_equal(uplift_by_percentile(*args, std=False, total=True), table.iloc[:, :5])
+    pd.testing.assert_frame_equal(
+        uplift_by_percentile(*args, std=False, total=True),
+        table.iloc[:, :5]
+    )
 
 
 @pytest.mark.parametrize(
@@ -1097,8 +1105,10 @@ def test_uplift_at_k_errors(strategy, k):
 def test_response_rate_by_percentile(strategy, group, response_rate):
     y_true, uplift, treatment = make_predictions(binary=True)
 
-    assert_array_almost_equal(response_rate_by_percentile(y_true, uplift, treatment, group, strategy, bins=1),
-                              response_rate)
+    assert_array_almost_equal(
+        response_rate_by_percentile(y_true, uplift, treatment, group, strategy, bins=1),
+        response_rate
+    )
 
 
 @pytest.mark.parametrize(
@@ -1127,7 +1137,10 @@ def test_response_rate_by_percentile_errors(strategy, group, bins):
 def test_weighted_average_uplift(strategy, weighted_average):
     y_true, uplift, treatment = make_predictions(binary=True)
 
-    assert_array_almost_equal(weighted_average_uplift(y_true, uplift, treatment, strategy, bins=1), weighted_average)
+    assert_array_almost_equal(
+        weighted_average_uplift(y_true, uplift, treatment, strategy, bins=1),
+        weighted_average
+    )
 
 
 @pytest.mark.parametrize(
@@ -1173,18 +1186,26 @@ def test_weighted_average_uplift_both_groups_in_bin():
     "strategy, bins, std, total, string_percentiles, data",
     [
         ('overall', 1, False, False, False, np.array([[2., 1., 0.5, 0., 0.5]])),
-        ('overall', 1, True, True, True, np.array([[2., 1., 0.5, 0., 0.5, 0.353553, 0., 0.353553],
-                                                   [2., 1., 0.5, 0., 0.5, 0.353553, 0., 0.353553]])),
+        ('overall', 1, True, True, True, np.array([
+            [2., 1., 0.5, 0., 0.5, 0.353553, 0., 0.353553],
+            [2., 1., 0.5, 0., 0.5, 0.353553, 0., 0.353553]
+        ])),
         ('by_group', 1, False, False, False, np.array([[2., 1., 0.5, 0., 0.5]])),
-        ('by_group', 1, True, True, True, np.array([[2., 1., 0.5, 0., 0.5, 0.353553, 0., 0.353553],
-                                                    [2., 1., 0.5, 0., 0.5, 0.353553, 0., 0.353553]]))
+        ('by_group', 1, True, True, True, np.array([
+            [2., 1., 0.5, 0., 0.5, 0.353553, 0., 0.353553],
+            [2., 1., 0.5, 0., 0.5, 0.353553, 0., 0.353553]
+        ]))
     ]
 )
 def test_uplift_by_percentile(strategy, bins, std, total, string_percentiles, data):
     y_true, uplift, treatment = make_predictions(binary=True)
 
     assert_array_almost_equal(
-        uplift_by_percentile(y_true, uplift, treatment, strategy, bins, std, total, string_percentiles), data)
+        uplift_by_percentile(
+            y_true, uplift, treatment, strategy, bins, std, total, string_percentiles
+        ),
+        data
+    )
 
 
 @pytest.mark.parametrize(
