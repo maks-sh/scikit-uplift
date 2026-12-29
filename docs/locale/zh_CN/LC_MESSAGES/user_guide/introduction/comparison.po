@@ -50,126 +50,126 @@ msgid "In the :ref:`Hillstrom experiment <#hillstrom>`, customers were randomly 
 msgstr "在 :ref:`Hillstrom 实验 <#hillstrom>` 中，顾客被随机分到两种邮件组之一或不发邮件的对照组。这次只比较 ``Mens E-Mail`` 和 ``No E-Mail`` ，不使用 ``Womens E-Mail`` 组。结果变量是两周内是否至少访问过一次网站。两组都有访问记录，因此可以直接比较响应和增量。"
 
 #: user_guide/introduction/comparison.rst:46
-msgid "Use just one feature, the months since the last purchase before the campaign (``recency``). A response model ranks the groups by the email column. An uplift model ranks them by the difference in percentage points (pp)."
-msgstr "只用一个特征，即活动开始时距上次购买的月数（``recency``）。响应模型按邮件组的访问率排序。增量模型按两组访问率之差排序，单位是百分点（pp）。"
+msgid "Group customers by months since their last purchase before the campaign (``recency``). Use only two bands, 1–6 and 7–12 months. Everyone in a band gets the same score for each model. Response uses the email column. Uplift uses the difference between the two visit rates in percentage points (pp)."
+msgstr "按活动开始时距上次购买的月数（``recency``）将顾客分为两组：1–6 个月和 7–12 个月。模型只使用这个分组，因此对同组顾客给出相同的分数。响应模型用邮件组的访问率打分。增量模型用邮件组的访问率减去对照组的访问率，单位是百分点（pp）。"
 
-#: user_guide/introduction/comparison.rst:50
+#: user_guide/introduction/comparison.rst:51
 msgid "Hillstrom visit rates by months since last purchase"
 msgstr "按距上次购买的月数分组的 Hillstrom 网站访问率"
 
-#: user_guide/introduction/comparison.rst:53
+#: user_guide/introduction/comparison.rst:54
 msgid "Months"
 msgstr "月数"
 
-#: user_guide/introduction/comparison.rst:54 user_guide/introduction/comparison.rst:98
+#: user_guide/introduction/comparison.rst:55 user_guide/introduction/comparison.rst:99
 msgid "Email"
 msgstr "发邮件"
 
-#: user_guide/introduction/comparison.rst:55 user_guide/introduction/comparison.rst:99
+#: user_guide/introduction/comparison.rst:56 user_guide/introduction/comparison.rst:100
 msgid "None"
 msgstr "不发邮件"
 
-#: user_guide/introduction/comparison.rst:56 user_guide/introduction/comparison.rst:100
+#: user_guide/introduction/comparison.rst:57 user_guide/introduction/comparison.rst:101
 msgid "Uplift"
 msgstr "增量"
 
-#: user_guide/introduction/comparison.rst:57
+#: user_guide/introduction/comparison.rst:58
 msgid "1–6"
 msgstr "1–6"
 
-#: user_guide/introduction/comparison.rst:58
+#: user_guide/introduction/comparison.rst:59
 msgid "20.68%"
 msgstr "20.68%"
 
-#: user_guide/introduction/comparison.rst:59
+#: user_guide/introduction/comparison.rst:60
 msgid "12.53%"
 msgstr "12.53%"
 
-#: user_guide/introduction/comparison.rst:60
+#: user_guide/introduction/comparison.rst:61
 msgid "8.15 pp"
 msgstr "8.15 个百分点"
 
-#: user_guide/introduction/comparison.rst:61
+#: user_guide/introduction/comparison.rst:62
 msgid "7–12"
 msgstr "7–12"
 
-#: user_guide/introduction/comparison.rst:62
+#: user_guide/introduction/comparison.rst:63
 msgid "15.09%"
 msgstr "15.09%"
 
-#: user_guide/introduction/comparison.rst:63
+#: user_guide/introduction/comparison.rst:64
 msgid "8.05%"
 msgstr "8.05%"
 
-#: user_guide/introduction/comparison.rst:64
+#: user_guide/introduction/comparison.rst:65
 msgid "7.04 pp"
 msgstr "7.04 个百分点"
 
-#: user_guide/introduction/comparison.rst:66
+#: user_guide/introduction/comparison.rst:67
 msgid "**Both rankings put recent buyers first.** Among recent buyers, 2,511 of 12,142 visited after an email and 1,529 of 12,204 visited without one. Subtracting the second rate changes the size of the score but leaves the order unchanged."
 msgstr "**两种排序都把近期购买的顾客排在前面。** 在近期购买的顾客中，邮件组 12,142 人里有 2,511 人访问了网站，对照组 12,204 人里有 1,529 人访问了网站。减去对照组的访问率后，得分大小变了，排序没变。"
 
-#: user_guide/introduction/comparison.rst:70
+#: user_guide/introduction/comparison.rst:71
 msgid "The estimated uplift differs by 1.11 pp between the two rows. The :doc:`approximate 95% interval for that difference <cate>` runs from −0.19 to +2.42 pp and includes zero. We cannot be sure that recent buyers benefit more."
 msgstr "两行的估计增量相差 1.11 个百分点。:doc:`该差值的近似 95% 置信区间 <cate>` 为 −0.19 至 +2.42 个百分点，包含零。我们无法确定近期购买的顾客获益更多。"
 
-#: user_guide/introduction/comparison.rst:74
+#: user_guide/introduction/comparison.rst:75
 msgid "Thousands of recent buyers tie for 100 places. Break ties with the same random draw, without looking at outcomes, and both rankings select the same people."
 msgstr "数千位近期购买的顾客并列第一，但只有 100 个名额。处理同分时，不看访问结果，使用同一次随机抽签，两种排序就会选出相同的人。"
 
-#: user_guide/introduction/comparison.rst:77
+#: user_guide/introduction/comparison.rst:78
 msgid "**How much does targeting add?** For 100 emails to recent buyers, we estimate 8.15 extra visitors. For 100 sent at random, weight the two uplift estimates by the group sizes (24,346 recent buyers out of 42,613). That gives 7.67 extra visitors. The estimated gain from targeting is 0.48 per 100 emails. These estimates use the full sample. Test each rule against random selection at the same budget in a new experiment."
 msgstr "**按评分挑选顾客能多带来多少访客？** 给近期购买的顾客发 100 封邮件，估计能新增 8.15 名访客。如果随机选人发 100 封邮件，就按两组人数加权计算平均增量（42,613 人中有 24,346 人近期购买过），估计能新增 7.67 名访客。因此，按评分选人每发 100 封邮件估计多带来 0.48 名访客。这些估计来自全部样本。应在新实验中用相同的预算，分别将两种规则与随机选择进行比较。"
 
-#: user_guide/introduction/comparison.rst:83
+#: user_guide/introduction/comparison.rst:84
 msgid "**A fictional example where the rankings differ.** Suppose an email raises the visit rate from 16% to 17% in group A and from 4% to 9% in group B. Response favors A (17% vs. 9%). Uplift favors B (+5 vs. +1 pp)."
 msgstr "**一个排序不同的虚构例子。** 假设发邮件使甲组访问率从 16% 升到 17%，乙组从 4% 升到 9%。按响应概率选甲组（17% 对 9%），按增量选乙组（+5 对 +1 个百分点）。"
 
-#: user_guide/introduction/comparison.rst:88
+#: user_guide/introduction/comparison.rst:89
 msgid "When should we use uplift modeling?"
 msgstr "什么时候该用增量建模？"
 
-#: user_guide/introduction/comparison.rst:90
+#: user_guide/introduction/comparison.rst:91
 msgid "First decide what counts as success. Imagine a different retailer that emails a personal discount code. Only the recipient can use it. If the goal is **code use**, the probability without the email is zero for everyone."
 msgstr "先明确怎样才算成功。假设另一家零售商通过邮件发送专属折扣码，只有收件人可以使用。如果目标是 **使用折扣码** ，那么不发邮件时，每个人使用该码的概率都是零。"
 
-#: user_guide/introduction/comparison.rst:94
+#: user_guide/introduction/comparison.rst:95
 msgid "Chance of using the personal code"
 msgstr "使用专属优惠码的概率"
 
-#: user_guide/introduction/comparison.rst:97
+#: user_guide/introduction/comparison.rst:98
 msgid "Customer"
 msgstr "顾客"
 
-#: user_guide/introduction/comparison.rst:101
+#: user_guide/introduction/comparison.rst:102
 msgid "Alice"
 msgstr "艾丽丝"
 
-#: user_guide/introduction/comparison.rst:102
+#: user_guide/introduction/comparison.rst:103
 msgid "20%"
 msgstr "20%"
 
-#: user_guide/introduction/comparison.rst:103 user_guide/introduction/comparison.rst:107
+#: user_guide/introduction/comparison.rst:104 user_guide/introduction/comparison.rst:108
 msgid "0%"
 msgstr "0%"
 
-#: user_guide/introduction/comparison.rst:104
+#: user_guide/introduction/comparison.rst:105
 msgid "+20 pp"
 msgstr "+20 个百分点"
 
-#: user_guide/introduction/comparison.rst:105
+#: user_guide/introduction/comparison.rst:106
 msgid "Bob"
 msgstr "鲍勃"
 
-#: user_guide/introduction/comparison.rst:106
+#: user_guide/introduction/comparison.rst:107
 msgid "5%"
 msgstr "5%"
 
-#: user_guide/introduction/comparison.rst:108
+#: user_guide/introduction/comparison.rst:109
 msgid "+5 pp"
 msgstr "+5 个百分点"
 
-#: user_guide/introduction/comparison.rst:110
+#: user_guide/introduction/comparison.rst:111
 msgid "A response model is enough to rank customers for this goal. Subtracting zero leaves every score unchanged. More generally, subtracting the same baseline from every score preserves the order. Even a small baseline can change the order if it varies across customers."
 msgstr "为了这个目标，用响应模型排序就足够了。减去零不会改变任何人的得分。更一般地说，从每个人的得分中减去相同的基准值，排序就不会改变。如果基准值因人而异，即使很小也可能改变排序。"
 
@@ -177,22 +177,22 @@ msgstr "为了这个目标，用响应模型排序就足够了。减去零不会
 msgid "A customer buys with a code. Without the email, they might have bought anyway or made no purchase. Only the second case adds a buyer."
 msgstr "一位顾客使用折扣码购买了商品。如果没发邮件，这位顾客可能照样购买，也可能不买。只有后一种情况新增了一名买家。"
 
-#: user_guide/introduction/comparison.rst:118
+#: user_guide/introduction/comparison.rst:119
 msgid "If the goal is **additional buyers**, count purchases with or without a code. A customer might use a code for something they already planned to buy. To estimate how many extra buyers the email brings in, compare purchases in both arms."
 msgstr "如果目标是 **新增买家** ，无论是否用码都要统计购买。顾客可能把折扣码用在原本就打算买的商品上。要估计邮件能新增多少买家，应比较邮件组和对照组的购买率。"
 
-#: user_guide/introduction/comparison.rst:122
+#: user_guide/introduction/comparison.rst:123
 msgid "When two rules pick different people, :doc:`test the rules in a new A/B experiment <../policies/ab_test>`. Randomly split eligible customers between the rules. Email the same share of each group and compare outcomes for everyone assigned to each rule, including those who get no email."
-msgstr "当两种规则选出不同的人时，可以 :doc:`用新的 A/B 实验检验两种规则 <../policies/ab_test>` 。把符合条件的顾客随机分给两种规则，让两边可触达的顾客比例相同。比较各自分到的全部顾客的结果，包括没收到邮件的人。"
+msgstr "当两种规则选出不同的人时，可以 :doc:`用新的 A/B 实验检验两种规则 <../policies/ab_test>` 。把符合条件的顾客随机分给两种规则，向每组中相同比例的顾客发送邮件。比较各自分到的全部顾客的结果，包括没收到邮件的人。"
 
-#: user_guide/introduction/comparison.rst:127
+#: user_guide/introduction/comparison.rst:128
 msgid "Try :doc:`both Hillstrom emails </tutorials/multi-treatment-uplift>` or compare models for a purchase outcome in the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`."
 msgstr "可以尝试 :doc:`比较 Hillstrom 的两种邮件 </tutorials/multi-treatment-uplift>` ，也可以在 :doc:`RetailHero 教程 </tutorials/retailhero-uplift-models>` 中比较以购买为结果的模型。"
 
-#: user_guide/introduction/comparison.rst:132
+#: user_guide/introduction/comparison.rst:133
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/introduction/comparison.rst:134
+#: user_guide/introduction/comparison.rst:135
 msgid "1️⃣ Radcliffe, N.J. (2007). Using control groups to target on predicted lift: Building and assessing uplift model. Direct Market J Direct Market Assoc Anal Council, 1:14–21, 2007."
 msgstr "1️⃣ Radcliffe, N.J. (2007). Using control groups to target on predicted lift: Building and assessing uplift model. Direct Market J Direct Market Assoc Anal Council, 1:14–21, 2007."

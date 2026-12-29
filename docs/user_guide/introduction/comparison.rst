@@ -43,9 +43,10 @@ of two emails or no email. Compare ``Mens E-Mail`` with ``No E-Mail``. Leave out
 E-Mail`` for this decision. The outcome is at least one website visit within two weeks.
 Both groups have visit labels, so we can compare response and uplift directly.
 
-Use just one feature, the months since the last purchase before the campaign
-(``recency``). A response model ranks the groups by the email column. An uplift model
-ranks them by the difference in percentage points (pp).
+Group customers by months since their last purchase before the campaign (``recency``).
+Use only two bands, 1–6 and 7–12 months. Everyone in a band gets the same score for
+each model. Response uses the email column. Uplift uses the difference between the
+two visit rates in percentage points (pp).
 
 .. list-table:: Hillstrom visit rates by months since last purchase
    :header-rows: 1
