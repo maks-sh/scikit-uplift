@@ -158,37 +158,48 @@ class UpliftCurveDisplay:
 
 def plot_qini_curve(y_true, uplift, treatment,
                     random=True, perfect=True, negative_effect=True, ax=None, name=None, **kwargs):
-    """Plot Qini curves from predictions.
+    """Plot the Qini curve and compare it with random targeting.
+
+    The horizontal axis shows how many customers were selected.
+    The vertical axis estimates extra responses among the treated
+    customers in that audience. The User Guide explains
+    :ref:`how to interpret the Qini curve and its area <qini-auc>`.
 
     Pandas inputs must have the same index in the same order. Other inputs
     are matched by position.
 
     Args:
-        y_true (1d array-like): Ground truth (correct) binary labels.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
-        treatment (1d array-like): Treatment labels.
-        random (bool): Draw a random curve. Default is True.
-        perfect (bool): Draw a perfect curve. Default is True.
-        negative_effect (bool): If True, optimum Qini Curve contains the negative effects
-            (negative uplift because of campaign). Otherwise, optimum Qini Curve will not
-            contain the negative effects. Default is True.
-        ax (object): The graph on which the function will be built. Default is None.
-        name (string): The name of the function. Default is None.
+        y_true (1d array-like): Observed binary outcomes (0 or 1).
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
+        treatment (1d array-like): Treatment (1) and control (0) labels.
+        random (bool): Show the random targeting line. Default is True.
+        perfect (bool): Show the perfect reference curve. Default is True.
+        negative_effect (bool): Allow negative effects in the reference
+            used by :func:`.qini_auc_score`. Default is True.
+        ax (matplotlib.axes.Axes): Axes to draw on. If None, create new axes.
+        name (str): Model name for the legend. Default is None.
+        **kwargs: Extra arguments for the model line in Matplotlib.
 
     Returns:
-        Object that stores computed values.
+        UpliftCurveDisplay: The plotted curves, axes (``ax_``) and
+        figure (``figure_``).
 
     Example::
 
+        import matplotlib.pyplot as plt
         from sklift.viz import plot_qini_curve
 
+        purchased = [0, 1, 0, 1, 1, 0, 0, 1]
+        scores = [0.4, 0.3, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
+        treatment = [0, 1, 1, 1, 0, 0, 1, 0]
+        display = plot_qini_curve(purchased, scores, treatment, name="Coupon")
+        display.ax_.set_title("Qini curve")
+        plt.show()
 
-        qini_disp = plot_qini_curve(
-            y_test, uplift_predicted, trmnt_test,
-            perfect=True, name='Model name'
-        );
-
-        qini_disp.figure_.suptitle("Qini curve");
+    At four customers, the curve shows an estimated gain of two
+    purchases. The legend shows ``AUC = 0.51``, the normalized Qini
+    coefficient for the whole ranking.
     """
     check_consistent_length(y_true, uplift, treatment)
     check_is_binary(treatment)
