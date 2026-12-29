@@ -419,6 +419,7 @@ CHINESE_PAGES = [
     'user_guide/metrics/index',
     'user_guide/policies/index',
     'user_guide/metrics/policy',
+    'user_guide/metrics/auuc',
     'user_guide/metrics/budget',
     'user_guide/metrics/validation',
     'user_guide/policies/ab_test',

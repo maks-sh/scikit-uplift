@@ -51,8 +51,8 @@ The uplift and Qini curves on this page require binary outcomes.
    * - :ref:`Cumulative gain <cumulative-gain>`
      - Extra outcome relative to treating nobody, at each coverage level
      - Outcome units per eligible customer
-   * - :ref:`Area Under Uplift Curve <uplift-auc>`
-     - Ranking quality across audience sizes, using an uplift curve
+   * - :doc:`Uplift curve and AUUC <auuc>`
+     - Extra buyers if everyone in each selected audience receives treatment
      - Normalized area
    * - :ref:`Area Under Qini Curve <qini-auc>`
      - Ranking quality across audience sizes, using a Qini curve
@@ -323,48 +323,15 @@ on the test data. See the :doc:`paired email example
 Area Under Uplift Curve
 =======================
 
-Use the area under the uplift curve to summarize a ranking across audience
-sizes. For each prefix of the ranked audience, the uplift curve multiplies the
-treatment-minus-control response rate by the number of selected customers.
-For a prefix containing both arms, its height is:
+Use the uplift curve to estimate the effect of treating everyone in the
+selected audience. Normalized AUUC compares rankings across audience sizes.
+A higher AUUC can still mean lower :ref:`uplift at your budget <uplift-at-k>`.
+See :doc:`why the uplift curve can rise as average uplift falls <auuc>`.
 
-.. math::
+.. toctree::
+   :hidden:
 
-    U(n) = n\left(\frac{R_T(n)}{N_T(n)} - \frac{R_C(n)}{N_C(n)}\right).
-
-Here, :math:`n` is the total number of selected customers; the counts in
-parentheses use only those customers. A higher curve indicates more estimated
-extra responses if an audience like that prefix receives treatment.
-
-scikit-uplift reports a **normalized** area under this curve, rather than
-its raw area. It subtracts the area under the random-targeting line and
-divides by the corresponding area for a perfect reference:
-
-.. math::
-
-    \operatorname{AUUC}_{\mathrm{normalized}} =
-    \frac{A_{\mathrm{model}} - A_{\mathrm{random}}}
-         {A_{\mathrm{perfect}} - A_{\mathrm{random}}}.
-
-The random line connects the origin to the full-audience endpoint. The perfect
-reference is constructed from observed outcomes and treatment labels; it does
-not reveal any customer's unobserved outcome. When the denominator is nonzero,
-0 matches the random reference area and 1 matches the perfect reference
-area. A negative score means less area than the random reference. If the
-perfect and random reference areas coincide, the normalized score is undefined.
-
-The perfect AUUC reference maximizes trapezoidal area, including rankings with
-tied scores. It puts treated responders and control nonresponders first, then
-compares the two orders of the remaining categories: treated nonresponders
-and control responders. Each category forms a tied score group. The order
-with the larger area is used; equal areas retain the historical order.
-
-.. hint::
-    In sklift, the normalized area corresponds to :func:`.uplift_auc_score`.
-    The curve values are available through :func:`.uplift_curve`.
-
-A model with a higher AUUC can still have a lower uplift at your particular
-contact budget. Check :ref:`uplift@k <uplift-at-k>` for that budget as well.
+   auuc
 
 .. _qini-auc:
 
