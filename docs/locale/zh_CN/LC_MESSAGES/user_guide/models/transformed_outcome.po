@@ -73,6 +73,10 @@ msgstr ":doc:`ClassTransformationReg </api/models/ClassTransformationReg>` 直�
 msgid "All 200 customers have the same features. Of the 50 who received an email, 13 visited (26%). Of the 150 controls, 30 visited (20%)."
 msgstr "假设 200 位顾客的特征都相同。收到邮件的 50 人中有 13 人到访（26%），对照组的 150 人中有 30 人到访（20%）。"
 
+#: user_guide/models/transformed_outcome.rst:85
+msgid "In scikit-uplift 0.9 and later, ``model.estimator_`` holds the fitted copy of the regressor. Here ``model.propensity_estimator_`` is ``None`` because the experiment fixes the assignment probability at 0.25. If you pass a classifier as ``propensity_estimator`` instead, its fitted copy is available as ``model.propensity_estimator_``."
+msgstr "在 scikit-uplift 0.9 及更高版本中，``model.estimator_`` 保存回归器拟合后的副本。本例中，实验将干预分配概率固定为 0.25，因此 ``model.propensity_estimator_`` 为 ``None``。如果改为通过 ``propensity_estimator`` 传入分类器，则可通过 ``model.propensity_estimator_`` 查看该分类器拟合后的副本。"
+
 #: user_guide/models/transformed_outcome.rst:74
 msgid ":doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`."
 msgstr ":doc:`用 SHAP 解释结果变换法的预测结果 </tutorials/uplift-model-shap-values>`。"
