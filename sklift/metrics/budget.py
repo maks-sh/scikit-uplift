@@ -83,7 +83,8 @@ def _allocation_path(uplift, treatment_labels, control, costs, available):
     if not np.isfinite(slope).all() or np.any(slope <= 0):
         raise ValueError("Rescale costs or uplift to represent the marginal returns.")
 
-    # Decreasing returns within each row let us sort all upgrades together.
+    # Decreasing returns within each row let us
+    # sort all upgrades together.
     order = np.argsort(-slope, kind="stable")
     slope = slope[order]
     tied = np.isclose(slope[1:], slope[:-1], rtol=_SLOPE_RTOL, atol=0)
@@ -112,7 +113,8 @@ def _whole_assignment(start, row, new, prices, ends, limit):
         return selected
 
     def over_limit(count):
-        # Summing incremental charges can round down at an upgrade boundary.
+        # Summing incremental charges can round down
+        # at an upgrade boundary.
         return fsum(prices[np.arange(len(start)), selection(count)]) > limit
 
     count = bisect_right(range(1, len(row) + 1), False, key=over_limit)
@@ -226,8 +228,9 @@ def multi_treatment_qini_curve(y_true, uplift, treatment, *, control, propensity
     _, columns, score = _policy_scores(
         y_true, treatment, propensity, outcome_predictions, outcome_labels
     )
-    # The budget rule may never choose a candidate, for example when it is
-    # unavailable to every customer. Only the actions on the path need support.
+    # The budget rule may never choose a candidate,
+    # for example when it is unavailable to every customer.
+    # Only the actions on the path need support.
     required = np.zeros(len(actions), dtype=bool)
     required[0] = required[start] = required[old] = required[new] = True
     codes = np.full(len(actions), -1, dtype=np.intp)
@@ -240,7 +243,8 @@ def multi_treatment_qini_curve(y_true, uplift, treatment, *, control, propensity
     with np.errstate(over='raise', invalid='raise'):
         try:
             initial = score(rows, codes[start]) - score(rows, codes[0])
-            # An upgrade replaces the previous action, including its IPS correction.
+            # An upgrade replaces the previous action,
+            # including its IPS correction.
             change = score(row, codes[new]) - score(row, codes[old])
             gain = np.r_[initial.sum(), change].cumsum()
             return grid, gain[np.r_[0, ends + 1]] / len(rows)
