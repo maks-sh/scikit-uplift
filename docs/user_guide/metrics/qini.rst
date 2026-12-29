@@ -109,7 +109,7 @@ top 10% is still 6 percentage points.
 A coefficient of **1** matches the perfect area and **0** matches the
 random area. A **negative coefficient** means the model has less area
 than random. Reverse this ranking and the coefficient becomes **−0.0487**,
-even though the full campaign still adds an estimated 30 buyers.
+yet the 5,000 email recipients still account for an estimated 30 extra buyers.
 If the perfect and random areas coincide, the coefficient is undefined.
 
 .. note::

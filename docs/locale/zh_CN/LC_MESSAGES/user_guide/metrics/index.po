@@ -365,13 +365,13 @@ msgstr "Qini 曲线下面积"
 msgid "Use the Qini curve to estimate how many extra buyers there are among the treated customers near the top of the ranking. The Qini coefficient summarizes the area above random selection relative to a perfect ranking. See :doc:`how to calculate Qini and compare it with the uplift curve <qini>`."
 msgstr "Qini 曲线用来估计排名靠前的干预组顾客中新增的购买人数。Qini 系数用模型曲线超出随机基准的面积除以理想曲线超出基准的面积，概括整体排序效果。请参见 :doc:`如何计算 Qini 并与增量曲线比较 <qini>`。"
 
-#: user_guide/metrics/index.rst:398
+#: user_guide/metrics/index.rst:391
 msgid ""
 "Qini diagram with a blue model curve, red perfect curve, black random\n"
 "baseline and normalized coefficient S1 divided by S2."
 msgstr "Qini 曲线示意图。蓝色为模型曲线，红色为理想曲线，黑色为随机基准线。归一化 Qini 系数为 S1 除以 S2。"
 
-#: user_guide/metrics/index.rst:398
+#: user_guide/metrics/index.rst:391
 msgid "Original illustration from our metrics article. Blue is the model, red is the perfect reference and black is random targeting. :math:`S_1` is the area between the model and random curves. :math:`S_2` is the entire area between the perfect and random curves, including the part covered by :math:`S_1`. Their ratio is the normalized Qini coefficient."
 msgstr "原图出自我们介绍评估指标的文章。蓝色代表模型，红色代表理想排序，黑色代表随机选择顾客。:math:`S_1` 是模型曲线与随机基准线之间的面积。:math:`S_2` 是理想曲线与随机基准线之间的全部面积，其中包含 :math:`S_1` 所覆盖的部分。两者的比值就是归一化 Qini 系数。"
 

@@ -124,8 +124,8 @@ msgid "Here the model area is 555,000 and the random area is 150,000. The perfec
 msgstr "本例中，模型曲线下面积为 555,000，随机基准线下面积为 150,000，理想曲线下面积为 8,462,550。用 405,000 除以 8,312,550，得到 **0.0487**。这个得分没有单位。它表示模型曲线超出随机基准的面积约为理想曲线超出随机基准面积的 4.9%。对排名前 10% 的顾客而言，预计购买率仍提升 6 个百分点。"
 
 #: user_guide/metrics/qini.rst:109
-msgid "A coefficient of **1** matches the perfect area and **0** matches the random area. A **negative coefficient** means the model has less area than random. Reverse this ranking and the coefficient becomes **−0.0487**, even though the full campaign still adds an estimated 30 buyers. If the perfect and random areas coincide, the coefficient is undefined."
-msgstr "系数为 **1** 时，模型曲线下面积与理想曲线相同。系数为 **0** 时，与随机基准线相同。**系数为负** 表示模型曲线下面积小于随机基准线下面积。把本例的排序反过来，系数就变为 **−0.0487**，尽管覆盖全体顾客时仍预计多出 30 人购买。若理想曲线和随机基准线下的面积相等，系数就没有定义。"
+msgid "A coefficient of **1** matches the perfect area and **0** matches the random area. A **negative coefficient** means the model has less area than random. Reverse this ranking and the coefficient becomes **−0.0487**, yet the 5,000 email recipients still account for an estimated 30 extra buyers. If the perfect and random areas coincide, the coefficient is undefined."
+msgstr "系数为 **1** 时，模型曲线下面积与理想曲线相同。系数为 **0** 时，与随机基准线相同。**系数为负** 表示模型曲线下面积小于随机基准线下面积。把本例的排序反过来，系数就变为 **−0.0487**，但在实验中收到邮件的全部 5,000 名顾客中，预计仍多出 30 人购买。若理想曲线和随机基准线下的面积相等，系数就没有定义。"
 
 #: user_guide/metrics/qini.rst:116
 msgid "Keep the package version and reference setting fixed when comparing scores. With many control buyers, placing treated nonbuyers last can give more area than the older rule of placing control buyers last. With ``negative_effect=False``, the reference assumes no negative effects. For positive net gain it rises to that gain and stays flat. A coefficient above 1 is then possible."

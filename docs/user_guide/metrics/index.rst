@@ -382,6 +382,7 @@ See :doc:`how to calculate Qini and compare it with the uplift curve <qini>`.
 .. _id6:
 
 .. figure:: ../../_static/images/user_guide/ug_qini_coefficient.png
+    :name: qini-reference-areas
     :align: center
     :width: 600px
     :alt: Qini diagram with a blue model curve, red perfect curve, black random
