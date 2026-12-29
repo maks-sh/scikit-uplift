@@ -15,7 +15,7 @@ def test_recommendation_is_independent_of_candidate_order(columns):
     expected = ["A", "B", "A", "none", "none", "none"]
     named = recommend_treatment(uplift, control="none", available=available)
     positional = recommend_treatment(uplift.to_numpy(), columns, control="none",
-                                      available=available.to_numpy())
+                                     available=available.to_numpy())
     np.testing.assert_array_equal(named, expected)
     np.testing.assert_array_equal(positional, expected)
 
@@ -78,7 +78,7 @@ def test_dr_corrects_both_rules_and_uses_outcome_labels(holdout):
     named = evaluate_policy(**holdout, outcome_predictions=levels)
     permuted = levels[["B", "C", "A"]]
     positional = evaluate_policy(**holdout, outcome_predictions=permuted.to_numpy(),
-                                  outcome_labels=permuted.columns)
+                                 outcome_labels=permuted.columns)
     for result in (named, positional):
         # Both prediction means are .5. The matched residuals have different signs.
         assert result.value == pytest.approx(.5 + (1 + 1 - 1) / 6)
@@ -292,6 +292,7 @@ def test_dr_bootstrap_matches_resampling_complete_holdout_rows():
                 n_bootstrap=100, random_state=11)
     result = evaluate_policy(y, treatment, policy, **args)
     assert result == evaluate_policy(y, treatment, policy, **args)
+
     # Recompute both DR scores from the original rows on each draw.
     def dr(row, action):
         prediction = levels.loc[row, action]
@@ -345,7 +346,7 @@ def test_paired_policy_value_and_interval():
                   propensity={"A": .5, "B": .25, "C": .25})
     result = evaluate_policy(**inputs, n_bootstrap=100, random_state=7)
     reverse = evaluate_policy(**(inputs | {"policy": inputs["reference_policy"],
-                                          "reference_policy": inputs["policy"]}),
+                                           "reference_policy": inputs["policy"]}),
                               n_bootstrap=100, random_state=7)
     assert result.value == pytest.approx(6 / 6)
     assert result.reference_value == pytest.approx(10 / 6)

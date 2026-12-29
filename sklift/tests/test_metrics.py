@@ -881,7 +881,11 @@ def test_uplift_at_k():
     y_true, uplift, treatment = make_predictions(binary=True)
 
     assert_array_almost_equal(uplift_at_k(y_true, uplift, treatment, strategy='by_group', k=1), np.array([0.]))
-    #assert_array_almost_equal(uplift_at_k(y_true, uplift, treatment, strategy='overall', k=2), np.array([0.]))
+    # assert_array_almost_equal(
+    #     uplift_at_k(y_true, uplift, treatment,
+    #                 strategy='overall', k=2),
+    #     np.array([0.])
+    # )
 
 
 def test_uplift_at_k_overall_empty_group_error():

@@ -380,5 +380,6 @@ class MaintenanceHtmlTests(unittest.TestCase):
         self.assertEqual(binary.read_bytes(), original_binary)
         self.assertEqual((self.site / "_static/css/theme.css").read_bytes(), original_css)
 
+
 if __name__ == "__main__":
     unittest.main()

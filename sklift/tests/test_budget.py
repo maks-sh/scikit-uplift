@@ -213,9 +213,9 @@ def test_curve_does_not_require_propensity_for_excluded_action(b_cost):
     available = pd.DataFrame({"A": [True] * 4, "B": [False] * 4})
 
     spend, gain = multi_treatment_qini_curve(**common, propensity=probabilities,
-                                           available=available)
+                                             available=available)
     expected = multi_treatment_qini_curve(**common, propensity={**probabilities, "B": 0},
-                                         available=available)
+                                          available=available)
     np.testing.assert_array_equal((spend, gain), expected)
     np.testing.assert_allclose((spend, gain), [[0, 2, 4], [0, 1, 1]])
 
