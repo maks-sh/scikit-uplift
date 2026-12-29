@@ -12,7 +12,7 @@ from sklearn.utils.validation import check_consistent_length, check_is_fitted, h
 from ..utils._validation import (
     _check_indices, _check_labels, _numeric, _python_scalar, _same_index,
 )
-from ._base import _UpliftEstimator, _routed_weight_names
+from ._base import _UpliftEstimator, _declares_allow_nan, _routed_weight_names
 from .models import _stringify_integer_columns
 
 
@@ -240,17 +240,6 @@ def _ddr_features(X, prediction, method):
     return features
 
 
-def _declares_allow_nan(estimator):
-    # Only trust the template's own declaration, including for pipelines.
-    try:
-        if hasattr(_UpliftEstimator, '__sklearn_tags__'):
-            from sklearn.utils import get_tags
-            return get_tags(estimator).input_tags.allow_nan is True
-        return estimator._get_tags().get('allow_nan') is True
-    except (AttributeError, TypeError):
-        return False
-
-
 class TLearner(_UpliftEstimator):
     """Estimate each treatment's uplift relative to a shared control.
 
@@ -300,15 +289,6 @@ class TLearner(_UpliftEstimator):
             return bool(self.estimator) and all(
                 _declares_allow_nan(template) for template in self.estimator.values())
         return _declares_allow_nan(self.estimator)
-
-    if hasattr(_UpliftEstimator, '__sklearn_tags__'):
-        def __sklearn_tags__(self):
-            tags = super().__sklearn_tags__()
-            tags.input_tags.allow_nan = self._allows_nan()
-            return tags
-    else:
-        def _more_tags(self):
-            return {**super()._more_tags(), 'allow_nan': self._allows_nan()}
 
     def fit(self, X, y, treatment, *, sample_weight=None, fit_params_by_arm=None):
         """Fit one outcome model for each observed group.

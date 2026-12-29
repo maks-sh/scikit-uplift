@@ -4,7 +4,7 @@ import numpy as np
 from sklearn.base import clone
 
 from ..utils._validation import _check_indices, _python_scalar
-from ._base import _UpliftEstimator
+from ._base import _UpliftEstimator, _declares_allow_nan
 from ._effect import (
     _check_effect_estimator, _encode_treatment, _ordered_propensity,
     _predict_effect, _predict_outcome, _predict_propensity,
@@ -65,6 +65,12 @@ class XLearner(_UpliftEstimator):
         self.effect_estimator = effect_estimator
         self.control = control
         self.propensity_estimator = propensity_estimator
+
+    def _allows_nan(self):
+        return (_declares_allow_nan(self.outcome_estimator)
+                and _declares_allow_nan(self.effect_estimator)
+                and (self.propensity_estimator is None
+                     or _declares_allow_nan(self.propensity_estimator)))
 
     def fit(self, X, y, treatment, *, propensity=None):
         """Fit one outcome model per group and two regressors per contrast.

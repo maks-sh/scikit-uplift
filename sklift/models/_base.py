@@ -7,14 +7,29 @@ from sklearn.base import BaseEstimator
 class _UpliftEstimator(BaseEstimator):
     """Fit requires an observed outcome, while predict returns a treatment contrast."""
 
+    def _allows_nan(self):
+        return False
+
     if hasattr(BaseEstimator, "__sklearn_tags__"):
         def __sklearn_tags__(self):
             tags = super().__sklearn_tags__()
             tags.target_tags.required = True
+            tags.input_tags.allow_nan = self._allows_nan()
             return tags
     else:
         def _more_tags(self):
-            return {"requires_y": True}
+            return {"requires_y": True, "allow_nan": self._allows_nan()}
+
+
+def _declares_allow_nan(estimator):
+    # Only trust the template's own declaration, including for pipelines.
+    try:
+        if hasattr(_UpliftEstimator, '__sklearn_tags__'):
+            from sklearn.utils import get_tags
+            return get_tags(estimator).input_tags.allow_nan is True
+        return estimator._get_tags().get('allow_nan') is True
+    except (AttributeError, TypeError):
+        return False
 
 
 def _routed_weight_names(estimator, *, include_self_aliases=False):
