@@ -132,18 +132,115 @@ msgid "Keep the package version and reference setting fixed when comparing score
 msgstr "比较得分时，请使用相同的软件包版本和基准设置。对照组购买人数很多时，把干预组中未购买的顾客排在最后，得到的面积可能比旧版将对照组中购买的顾客排在最后时更大。设置 ``negative_effect=False`` 时，理想曲线假设干预没有负效应。如果净增量为正，理想曲线会升至该净增量后保持水平。此时系数可能大于 1。"
 
 #: user_guide/metrics/qini.rst:124
+msgid "How large can Qini be?"
+msgstr "Qini 最高可以达到多少？"
+
+#: user_guide/metrics/qini.rst:126
+msgid "**Can a model that ranks groups perfectly score only 0.0356?** Yes. The default :func:`.qini_auc_score` has a maximum of **1** when defined. Its perfect reference can put treated buyers first because it knows who bought. Using those outcomes to rank the same test customers would leak the answers into the predictions."
+msgstr "**模型把各组的顺序排得完全正确，得分却只有 0.0356，有可能吗？** 有可能。在默认设置下，只要系数有定义，:func:`.qini_auc_score` 的最大值就是 **1**。构造理想曲线时，已知谁买了东西，因此可以把干预组中的买家排在最前面。如果用测试集中的购买结果给这批顾客打分，就会造成数据泄漏。"
+
+#: user_guide/metrics/qini.rst:132
+msgid "Suppose an email raises everyone's purchase probability by 5 percentage points. Even if the increase were 50 points, nobody would benefit more than anyone else. At every coverage level, the **expected advantage of ranking over random selection is zero**."
+msgstr "假设邮件让每位顾客的购买概率都提高 5 个百分点。即使增幅达到 50 个百分点，只要每个人的增幅相同，无论覆盖多少人，按模型排序相比随机选择的 **预期优势都是零**。"
+
+#: user_guide/metrics/qini.rst:137
+msgid "Now take three equal groups with effects of 12, 8 and 0 percentage points. The average effect is about 6.67 points. If every group gained that much, the order would still make no difference. Here we expect more buyers by contacting the 12-point group first."
+msgstr "现在把顾客分为人数相同的三组，各组的购买概率分别提高 12、8 和 0 个百分点，平均提高约 6.67 个百分点。如果每组的增幅都等于这个平均值，排序仍然没有帮助。这里三组的增幅不同，优先给增幅为 12 个百分点的那组发邮件，预计能带来更多买家。"
+
+#: user_guide/metrics/qini.rst:142
+msgid "In both synthetic examples below, the model ranks groups by their true effects, with ties within groups. Each group has 50 email recipients and 50 controls. Counts match the assumed probabilities exactly."
+msgstr "在下面两个模拟示例中，模型按真实的干预效应从高到低排列这三组，组内得分相同。每组有 50 人收到邮件，另有 50 人作为对照。购买人数恰好符合假设的购买概率。"
+
+#: user_guide/metrics/qini.rst:146
+msgid "Buyers per 50 (email, control)"
+msgstr "每 50 人中的购买人数（干预组，对照组）"
+
+#: user_guide/metrics/qini.rst:149
+msgid "Effect"
+msgstr "效应"
+
+#: user_guide/metrics/qini.rst:150
+msgid "A"
+msgstr "A"
+
+#: user_guide/metrics/qini.rst:151
+msgid "B"
+msgstr "B"
+
+#: user_guide/metrics/qini.rst:152
+msgid "+12 points"
+msgstr "+12 个百分点"
+
+#: user_guide/metrics/qini.rst:153
+msgid "(33, 27)"
+msgstr "(33, 27)"
+
+#: user_guide/metrics/qini.rst:154
+msgid "(6, 0)"
+msgstr "(6, 0)"
+
+#: user_guide/metrics/qini.rst:155
+msgid "+8 points"
+msgstr "+8 个百分点"
+
+#: user_guide/metrics/qini.rst:156
+msgid "(27, 23)"
+msgstr "(27, 23)"
+
+#: user_guide/metrics/qini.rst:157
+msgid "(4, 0)"
+msgstr "(4, 0)"
+
+#: user_guide/metrics/qini.rst:158
+msgid "0 points"
+msgstr "0 个百分点"
+
+#: user_guide/metrics/qini.rst:159
+msgid "(20, 20)"
+msgstr "(20, 20)"
+
+#: user_guide/metrics/qini.rst:160
+msgid "(0, 0)"
+msgstr "(0, 0)"
+
+#: user_guide/metrics/qini.rst:162
+msgid "In both examples the Qini curve reaches 6, 10 and 10 extra buyers after 100, 200 and 300 customers. Its area above random is **600**. But A has 80 treated buyers to put first and B has only 10. This changes the perfect area above random, the denominator of the score."
+msgstr "两个示例中，选取前 100、200 和 300 名顾客时，Qini 曲线都显示预计分别新增 6、10 和 10 名买家。曲线超出随机基准的面积都是 **600**。构造理想曲线时，示例 A 有 80 名干预组买家可以排在最前面，示例 B 只有 10 名。因此，理想曲线超出随机基准的面积，也就是得分的分母，会发生变化。"
+
+#: user_guide/metrics/qini.rst:167
+msgid "**A.** 600 / 16,850 ≈ **0.0356**."
+msgstr "**A**。600 / 16,850 ≈ **0.0356**。"
+
+#: user_guide/metrics/qini.rst:168
+msgid "**B.** 600 / 1,450 ≈ **0.4138**."
+msgstr "**B**。600 / 1,450 ≈ **0.4138**。"
+
+#: user_guide/metrics/qini.rst:170
+msgid "The lower baseline purchase rates in B changed the score. The targeting decisions stayed the same. **A low coefficient can go with the best possible ordering of the groups.**"
+msgstr "示例 B 中，未发邮件时的购买率更低，得分随之改变。模型选择的发信对象完全相同。**即使系数很低，模型仍可能给出了这三组的最佳排序。**"
+
+#: user_guide/metrics/qini.rst:174
+#, python-format
+msgid "For :ref:`RATE QINI <rank-average-treatment-effect>`, the best order gives about **0.01333 extra buyers per eligible customer** above random, averaged across coverage levels. Each group is split evenly, with a 50% chance of email. So double the extra buyers to estimate the effect of emailing everyone selected. Divide both axes by 300 to get coverage and gain per eligible customer. The area is 600 × 2 / 300², with no perfect reference."
+msgstr "对于 :ref:`RATE QINI <rank-average-treatment-effect>`，按最佳顺序选择顾客，相比随机选择，在所有覆盖比例上取平均后，**每名符合条件的顾客约对应 0.01333 名新增买家**。这里每组人数均分，每人有 50% 的概率收到邮件。把新增人数乘以 2，就能估算给所有入选顾客发邮件的效果。再把横纵坐标分别除以 300，得到覆盖比例和人均增益。两个示例的面积都是 600 × 2 / 300²，无需用理想曲线归一化。"
+
+#: user_guide/metrics/qini.rst:181
+msgid "Compare models on the **same holdout** with the same reference and package version. A common positive denominator preserves the order by area above random. The treatment share and baseline rates can change that denominator. Averaging scores gives more weight to areas with smaller denominators. To assess business impact, report the extra buyers at your actual budget and the uncertainty in that estimate."
+msgstr "请在 **同一份留出数据** 上比较模型，保持基准设置和软件包版本一致。用超出随机基准的面积除以同一个正数，不会改变模型的排名。干预组占比和基准购买率都可能影响分母。直接对不同营销活动的得分取平均，等于给分母较小的活动的面积赋予更大的权重。要评估业务效果，请报告实际预算下预计新增的买家人数和估计的不确定性。"
+
+#: user_guide/metrics/qini.rst:189
 msgid "Calculate Qini in Python"
 msgstr "用 Python 计算 Qini"
 
-#: user_guide/metrics/qini.rst:126
+#: user_guide/metrics/qini.rst:191
 msgid "Use one row per customer. The counts below alternate between email and control within each score band. The scores determine the order and ties. Use :func:`.qini_auc_score` for the normalized coefficient."
 msgstr "每名顾客占一行。下面的代码在每一档得分内先列出干预组人数，再列出对照组人数。得分只决定排序和哪些人并列。用 :func:`.qini_auc_score` 计算归一化的 Qini 系数。"
 
-#: user_guide/metrics/qini.rst:149
+#: user_guide/metrics/qini.rst:214
 msgid "Use this classic coefficient for a binary outcome under a common random assignment probability. For spending or varying assignment probabilities, see :ref:`cumulative gain <cumulative-gain>`. The :ref:`RATE QINI <rank-average-treatment-effect>` target measures area above random in outcome units without dividing by a perfect area."
 msgstr "当结果为二元变量且每位顾客被随机分入干预组的概率相同时，可以使用这个经典系数。如果要评估消费金额，或不同顾客的分配概率不同，请参见 :ref:`累计增益 <cumulative-gain>`。 :ref:`RATE QINI <rank-average-treatment-effect>` 用结果变量的单位衡量超出随机基准的面积，无需再除以理想曲线超出基准的面积。"
 
-#: user_guide/metrics/qini.rst:155
+#: user_guide/metrics/qini.rst:220
 #, python-format
 msgid "For a fixed contact budget, check :ref:`uplift at that budget <uplift-at-k>` on an independent test set. In the Lenta tutorial, :doc:`read the Qini curve at 10% coverage </tutorials/uplift-metrics>`."
 msgstr "如果触达预算固定，请在独立测试集上检查 :ref:`这一预算下的增量 <uplift-at-k>`。Lenta 教程演示了 :doc:`如何读取覆盖 10% 顾客时的 Qini 曲线值 </tutorials/uplift-metrics>`。"

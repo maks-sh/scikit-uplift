@@ -120,6 +120,71 @@ If the perfect and random areas coincide, the coefficient is undefined.
     effects. For positive net gain it rises to that gain and stays flat.
     A coefficient above 1 is then possible.
 
+How large can Qini be?
+----------------------
+
+**Can a model that ranks groups perfectly score only 0.0356?** Yes.
+The default :func:`.qini_auc_score` has a maximum of **1** when defined.
+Its perfect reference can put treated buyers first because it knows
+who bought. Using those outcomes to rank the same test customers would
+leak the answers into the predictions.
+
+Suppose an email raises everyone's purchase probability by 5 percentage
+points. Even if the increase were 50 points, nobody would benefit more
+than anyone else. At every coverage level, the **expected advantage of
+ranking over random selection is zero**.
+
+Now take three equal groups with effects of 12, 8 and 0 percentage
+points. The average effect is about 6.67 points. If every group gained
+that much, the order would still make no difference. Here we expect
+more buyers by contacting the 12-point group first.
+
+In both synthetic examples below, the model ranks groups by their true
+effects, with ties within groups. Each group has 50 email recipients and
+50 controls. Counts match the assumed probabilities exactly.
+
+.. list-table:: Buyers per 50 (email, control)
+    :header-rows: 1
+
+    * - Effect
+      - A
+      - B
+    * - +12 points
+      - (33, 27)
+      - (6, 0)
+    * - +8 points
+      - (27, 23)
+      - (4, 0)
+    * - 0 points
+      - (20, 20)
+      - (0, 0)
+
+In both examples the Qini curve reaches 6, 10 and 10 extra buyers
+after 100, 200 and 300 customers. Its area above random is **600**.
+But A has 80 treated buyers to put first and B has only 10. This
+changes the perfect area above random, the denominator of the score.
+
+* **A.** 600 / 16,850 ≈ **0.0356**.
+* **B.** 600 / 1,450 ≈ **0.4138**.
+
+The lower baseline purchase rates in B changed the score. The targeting
+decisions stayed the same. **A low coefficient can go with the best
+possible ordering of the groups.**
+
+For :ref:`RATE QINI <rank-average-treatment-effect>`, the best order gives
+about **0.01333 extra buyers per eligible customer** above random, averaged
+across coverage levels. Each group is split evenly, with a 50% chance of email.
+So double the extra buyers to estimate the effect of emailing everyone
+selected. Divide both axes by 300 to get coverage and gain per eligible
+customer. The area is 600 × 2 / 300², with no perfect reference.
+
+Compare models on the **same holdout** with the same reference and package
+version. A common positive denominator preserves the order by area above
+random. The treatment share and baseline rates can change that denominator.
+Averaging scores gives more weight to areas with smaller denominators.
+To assess business impact, report the extra buyers at your actual budget
+and the uncertainty in that estimate.
+
 Calculate Qini in Python
 ========================
 
