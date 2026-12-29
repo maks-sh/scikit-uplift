@@ -90,6 +90,8 @@ def make_policy_scorer(metric_name, treatment, *, propensity, available=None):
     arms = set(_check_labels(treatment, 'treatment'))
     _, columns = _assignment_probabilities(propensity, len(treatment))
     if len(arms) < 2 or arms != columns.keys():
-        raise ValueError("treatment and propensity must contain the same groups, including control.")
+        raise ValueError(
+            "treatment and propensity must contain the same groups, including control."
+        )
     return partial(_score_policy, metric_name=metric_name, treatment=treatment, arms=arms,
                    propensity=propensity, available=available)

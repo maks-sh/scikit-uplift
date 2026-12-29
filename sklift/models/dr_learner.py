@@ -23,7 +23,9 @@ def _observed_propensity(propensity, assignments, groups):
     """Check support for every contrast, then select the logged probabilities."""
     probabilities, columns = _assignment_probabilities(propensity, len(assignments))
     if columns.keys() != set(groups):
-        raise ValueError("The propensity labels must match all treatment groups, including control.")
+        raise ValueError(
+            "The propensity labels must match all treatment groups, including control."
+        )
     if (probabilities <= 0).any():
         raise ValueError("Each group needs positive propensity on every row.")
     observed = [columns[label] for label in assignments]
@@ -144,8 +146,10 @@ class DRLearner(_UpliftEstimator):
 
         if not np.isfinite(targets).all():
             raise ValueError("Non-finite DR targets. Check propensity and outcome predictions.")
-        self.estimators_ = {label: clone(self.effect_estimator).fit(_copy_features(X), targets[:, j])
-                            for j, label in enumerate(labels)}
+        self.estimators_ = {
+            label: clone(self.effect_estimator).fit(_copy_features(X), targets[:, j])
+            for j, label in enumerate(labels)
+        }
         self.treatment_labels_ = labels
         self.control_ = control
         _set_feature_info(self, X)

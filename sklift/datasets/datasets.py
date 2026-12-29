@@ -13,7 +13,9 @@ _DATASET_RELEASES = 'https://github.com/maks-sh/scikit-uplift-data/releases/down
 
 # The original cache and x5-v1 use different gzip encodings for train and purchases.
 _X5_MD5 = {
-    'uplift_train.csv.gz': {'2720bbb659daa9e0989b2777b6a42d19', '1e8cc349ec573a25a3ae476938dc6c74'},
+    'uplift_train.csv.gz': {
+        '2720bbb659daa9e0989b2777b6a42d19', '1e8cc349ec573a25a3ae476938dc6c74'
+    },
     'clients.csv.gz': {'b9cdeb2806b732771de03e819b3354c5'},
     'purchases.csv.gz': {'48d2de13428e24e8b61d66fef02957a8', '9930b62febb9b321b35d6dabc06d5bb1'},
 }
@@ -467,8 +469,8 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
     with open(os.path.join(module_path, 'descr', 'criteo.rst')) as rst_file:
         fdescr = rst_file.read()
 
-    return Bunch(data=data, target=target, treatment=treatment, DESCR=fdescr, feature_names=feature_names,
-                 target_name=target_col, treatment_name=treatment_col)
+    return Bunch(data=data, target=target, treatment=treatment, DESCR=fdescr,
+                 feature_names=feature_names, target_name=target_col, treatment_name=treatment_col)
 
 
 def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, download_if_missing=True,
@@ -548,8 +550,8 @@ def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, downlo
     }
 
     filename = hillstrom_metadata['url'].split('/')[-1]
-    csv_path = _get_data(data_home=data_home, url=hillstrom_metadata['url'], dest_subdir=dest_subdir,
-                         dest_filename=filename,
+    csv_path = _get_data(data_home=data_home, url=hillstrom_metadata['url'],
+                         dest_subdir=dest_subdir, dest_filename=filename,
                          download_if_missing=download_if_missing,
                          desc=hillstrom_metadata['desc'])
 

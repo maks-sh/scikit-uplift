@@ -34,7 +34,9 @@ def _ordered_propensity(propensity, n, groups):
     rows = 1 if isinstance(propensity, dict) else n
     probabilities, columns = _assignment_probabilities(propensity, rows)
     if columns.keys() != set(groups):
-        raise ValueError("The propensity labels must match all treatment groups, including control.")
+        raise ValueError(
+            "The propensity labels must match all treatment groups, including control."
+        )
     if (probabilities <= 0).any():
         raise ValueError("Each group needs positive propensity on every row.")
     ordered = probabilities[:, [columns[group] for group in groups]]

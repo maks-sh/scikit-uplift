@@ -90,7 +90,8 @@ def policy_calibration_table(y_true, uplift, treatment, *, control, propensity,
             raise ValueError("Non-finite mean. Check outcomes, uplift and propensity.") from exc
 
     # Preserve mixed numeric labels without rounding large integers to floats.
-    names = ['bin', 'n_samples', 'n_treatment', 'n_control', 'predicted_uplift', 'estimated_uplift']
+    names = ['bin', 'n_samples', 'n_treatment', 'n_control',
+             'predicted_uplift', 'estimated_uplift']
     table = pd.DataFrame(records, columns=names)
     table.insert(0, 'treatment', pd.Series(labels, dtype=object))
     if table.estimated_uplift.isna().any():

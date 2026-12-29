@@ -78,7 +78,9 @@ def _assignment_probabilities(propensity, n):
         probabilities = _numeric(list(propensity.values()), 'propensity', 1)
         probabilities = np.broadcast_to(probabilities, (n, len(labels)))
     elif isinstance(propensity, pd.DataFrame):
-        is_float32 = all(getattr(dtype, 'numpy_dtype', dtype) == np.float32 for dtype in propensity.dtypes)
+        is_float32 = all(
+            getattr(dtype, 'numpy_dtype', dtype) == np.float32 for dtype in propensity.dtypes
+        )
         probabilities = _numeric(propensity, 'propensity', 2)
         labels = _columns(propensity, None, 'propensity')
         if len(probabilities) != n:
@@ -251,7 +253,8 @@ def evaluate_policy(y_true, treatment, policy, *, control=None, propensity, refe
         count = int(match.sum())
         has_evidence = not changed.any() or match[changed].any()
         if not count:
-            warnings.warn(f"No assignments match {name} on this holdout.", UserWarning, stacklevel=3)
+            warnings.warn(f"No assignments match {name} on this holdout.",
+                          UserWarning, stacklevel=3)
         elif not has_evidence:
             warnings.warn(f"No assignments match {name} where the policies differ.",
                           UserWarning, stacklevel=3)
@@ -275,8 +278,14 @@ def evaluate_policy(y_true, treatment, policy, *, control=None, propensity, refe
                 )
                 missing = (np.nan, np.nan)
                 result.value_interval = tuple(value) if n_matches else missing
-                result[f'{reference_name}_value_interval'] = tuple(reference_value) if n_reference else missing
-                result.gain_interval = tuple(gain) if policy_evidence and reference_evidence else missing
+                result[f'{reference_name}_value_interval'] = (
+                    tuple(reference_value) if n_reference else missing
+                )
+                result.gain_interval = (
+                    tuple(gain) if policy_evidence and reference_evidence else missing
+                )
             return result
         except FloatingPointError as exc:
-            raise ValueError("Non-finite score. Check outcomes and assignment probabilities.") from exc
+            raise ValueError(
+                "Non-finite score. Check outcomes and assignment probabilities."
+            ) from exc

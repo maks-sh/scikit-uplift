@@ -9,7 +9,9 @@ from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_consistent_length, check_is_fitted, has_fit_parameter
 
-from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar, _same_index
+from ..utils._validation import (
+    _check_indices, _check_labels, _numeric, _python_scalar, _same_index,
+)
 from ._base import _UpliftEstimator
 from .models import _stringify_integer_columns
 
@@ -141,7 +143,9 @@ def _weight_parameter(estimator):
             path.append(name)
         else:
             # TransformedTargetRegressor uses LinearRegression by default.
-            predictor = predictor.regressor if predictor.regressor is not None else LinearRegression()
+            predictor = (
+                predictor.regressor if predictor.regressor is not None else LinearRegression()
+            )
     if not get_config().get('enable_metadata_routing'):
         _require_sample_weight(predictor)
         return '__'.join([*path, 'sample_weight'])
@@ -161,9 +165,11 @@ def _weight_parameter(estimator):
                              for child in routes.values() for step in child.mapping)
         request = own.router if own and callbacks_only else None
     if request is None:
-        raise ValueError(f"Cannot verify sample_weight routing through {type(predictor).__name__}. "
-                         "Use a direct predictor, Pipeline or TransformedTargetRegressor. "
-                         "Run parameter search around the learner.")
+        raise ValueError(
+            f"Cannot verify sample_weight routing through {type(predictor).__name__}. "
+            "Use a direct predictor, Pipeline or TransformedTargetRegressor. "
+            "Run parameter search around the learner."
+        )
     if predictor is estimator:
         _require_sample_weight(predictor)
     # An alias can send sample_weight to validation instead of training.
@@ -362,11 +368,15 @@ class TLearner(_UpliftEstimator):
         y, treatment, labels, control = _check_training_data(
             X, y, treatment, self.control, regression=regression)
         if self.method != 'vanilla' and len(labels) != 1:
-            raise ValueError(f"method={self.method!r} requires one treatment and one control group. "
-                             "Use method='vanilla' for multiple treatments.")
+            raise ValueError(
+                f"method={self.method!r} requires one treatment and one control group. "
+                "Use method='vanilla' for multiple treatments."
+            )
         groups = (control, *labels)
         if by_arm and set(self.estimator) != set(groups):
-            raise ValueError("estimator must cover exactly the observed labels, including control.")
+            raise ValueError(
+                "estimator must cover exactly the observed labels, including control."
+            )
         options = {} if fit_params_by_arm is None else fit_params_by_arm
         if not isinstance(options, dict) or not all(isinstance(v, dict) for v in options.values()):
             raise TypeError("fit_params_by_arm must map labels to dictionaries.")
@@ -383,7 +393,9 @@ class TLearner(_UpliftEstimator):
             if not observed.size:
                 raise ValueError(f"Group {group!r} needs positive total sample_weight.")
             if not regression and np.unique(observed).size != 2:
-                raise ValueError(f"Group {group!r} needs both 0 and 1 with positive sample_weight.")
+                raise ValueError(
+                    f"Group {group!r} needs both 0 and 1 with positive sample_weight."
+                )
             template = self.estimator[group] if by_arm else self.estimator
             features = X[mask]
             if self.method != 'vanilla' and estimators:

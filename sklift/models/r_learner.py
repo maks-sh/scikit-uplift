@@ -37,7 +37,9 @@ def _weight_parameter(estimator):
                 raise TypeError("The effect pipeline must not transform sample_weight.")
             router = estimator.get_metadata_routing()
             if not hasattr(router, "route_params"):
-                raise TypeError("Routing sample_weight through Pipeline requires scikit-learn >= 1.4.")
+                raise TypeError(
+                    "Routing sample_weight through Pipeline requires scikit-learn >= 1.4."
+                )
             routed = router.route_params(caller="fit", params={"sample_weight": object()})
             if "sample_weight" not in routed[name]["fit"]:
                 raise TypeError("The final regressor must request sample_weight for fit.")
@@ -50,8 +52,10 @@ def _weight_parameter(estimator):
 
         # A meta-estimator can route sample_weight exclusively to score.
         if isinstance(get_routing_for_object(estimator), MetadataRouter):
-            raise TypeError("Cannot verify sample_weight delivery through another metadata router. "
-                            "Use a direct regressor or a Pipeline ending in one.")
+            raise TypeError(
+                "Cannot verify sample_weight delivery through another metadata router. "
+                "Use a direct regressor or a Pipeline ending in one."
+            )
 
     if not has_fit_parameter(estimator, "sample_weight"):
         raise TypeError("The effect regressor's fit must accept sample_weight.")
@@ -122,7 +126,9 @@ class RLearner(_UpliftEstimator):
             with np.errstate(over="ignore"):
                 outcome_residual[valid] = y[valid] - prediction
             if known is None:
-                assignment = _fit_classifier(self.propensity_estimator, _rows(X, train), treated[train])
+                assignment = _fit_classifier(
+                    self.propensity_estimator, _rows(X, train), treated[train]
+                )
                 predicted = _predict_propensity(assignment, _rows(X, valid))
                 p[valid] = _ordered_propensity(predicted, len(valid), [0, 1])
 
