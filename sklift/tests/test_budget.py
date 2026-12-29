@@ -90,7 +90,9 @@ def test_hard_limit_uses_final_prices_after_rounding():
     assert treatment_policy_at_budget(**options, budget=np.nextafter(.21, 0.)).tolist() == [1]
     assert treatment_policy_at_budget(**options, budget=.21).tolist() == [2]
     for limit, count in [(1000, 10000), (np.nextafter(1000., 0.), 9999)]:
-        labels = treatment_policy_at_budget(np.ones((10000, 1)), [1], control=0, costs=[.1], budget=limit)
+        labels = treatment_policy_at_budget(
+            np.ones((10000, 1)), [1], control=0, costs=[.1], budget=limit
+        )
         assert labels.sum() == count
 
 

@@ -13,7 +13,9 @@ from sklift.datasets import _benchmarks
 def cache_file(cache, name, csv, monkeypatch):
     path = cache / name
     path.write_bytes(gzip.compress(csv.encode(), mtime=0))
-    monkeypatch.setitem(_benchmarks._CHECKSUMS, name, hashlib.sha256(path.read_bytes()).hexdigest())
+    monkeypatch.setitem(
+        _benchmarks._CHECKSUMS, name, hashlib.sha256(path.read_bytes()).hexdigest()
+    )
     return path
 
 
@@ -23,7 +25,9 @@ def test_lazada_uses_original_split_and_excludes_id(tmp_path, monkeypatch):
         for split, label in [("train", 0), ("test", 1)]:
             archive.writestr(f"lzd_data_public/full_{split}set.csv",
                              f"data_id,label,is_treat,f0\n{split}_0,{label},1,0.5\n")
-    monkeypatch.setitem(_benchmarks._CHECKSUMS, path.name, hashlib.sha256(path.read_bytes()).hexdigest())
+    monkeypatch.setitem(
+        _benchmarks._CHECKSUMS, path.name, hashlib.sha256(path.read_bytes()).hexdigest()
+    )
     for split, label in [("train", 0), ("test", 1)]:
         bunch = fetch_lazada(split, data_home=tmp_path, download_if_missing=False)
         assert bunch.feature_names == ["f0"]
@@ -122,11 +126,17 @@ def test_michigan_assignment_groups_and_cache(tmp_path, monkeypatch):
 
     monkeypatch.setattr(datasets, "_download", download)
     monkeypatch.setattr(_benchmarks, "_MICHIGAN_ROWS", 3)
-    monkeypatch.setitem(_benchmarks._CHECKSUMS, _MICHIGAN_NAME, hashlib.sha256(contents).hexdigest())
+    monkeypatch.setitem(
+        _benchmarks._CHECKSUMS, _MICHIGAN_NAME, hashlib.sha256(contents).hexdigest()
+    )
     study = fetch_michigan(data_home=tmp_path, dest_subdir="study")
     assert study.feature_names == ["g2000", "g2002", "g2004", "p2000", "p2002", "p2004", "hh_size"]
     assert study.data.columns.tolist() == study.feature_names
-    assert study.data.values.tolist() == [[1, 0, 1, 0, 1, 0, 2], [0, 1, 1, 1, 0, 1, 2], [1, 1, 1, 0, 0, 0, 1]]
+    assert study.data.values.tolist() == [
+        [1, 0, 1, 0, 1, 0, 2],
+        [0, 1, 1, 1, 0, 1, 2],
+        [1, 1, 1, 0, 0, 0, 1]
+    ]
     assert (study.target_name, study.treatment_name) == ("voted", "treatment")
     assert study.target.tolist() == [1, 0, 1]
     assert study.treatment.tolist() == [4, 4, 0]
