@@ -103,9 +103,13 @@ change in seven-day profit from the previous week, in dollars, including
 email costs. The generator's ``effect`` is already net of email costs.
 Do not subtract them again. In the experiment, each
 customer has a 20% chance of email and an 80% chance
-of no email. The :download:`complete Python example <../../_examples/choose_email_rule.py>`
-generates three independent samples of 6,000 customers each. All five
-features are measured before assignment.
+of no email. The following code generates three independent
+samples of 6,000 customers each. All five features are measured before
+assignment. Run the blocks in order.
+
+.. literalinclude:: ../../_examples/choose_email_rule.py
+    :language: python
+    :end-at: return X, w, y
 
 **1. Train.** A spline lets the effect curve bend. Ridge shrinks the spline
 coefficients to limit overfitting. Choose its penalty ``alpha`` using
@@ -131,13 +135,20 @@ rate of 20%, we could instead freeze the 80th percentile of validation
 scores. The test rate may differ. A strict :doc:`budget <budget>` needs
 a rule that accounts for the whole batch.
 
-**3. Test once.** Keep the model and cutoff fixed. The example's
-``evaluate`` function calls :doc:`evaluate_policy </api/metrics/evaluate_policy>`
+The ``evaluate`` function calls :doc:`evaluate_policy </api/metrics/evaluate_policy>`
 with the known allocation and both outcome predictions.
 
 .. literalinclude:: ../../_examples/choose_email_rule.py
     :language: python
-    :start-at: validation =
+    :start-at: def evaluate
+    :end-at: cutoff = max
+
+**3. Test once.** Keep the model and cutoff fixed. Estimate the gain
+on the third sample.
+
+.. literalinclude:: ../../_examples/choose_email_rule.py
+    :language: python
+    :start-at: test = customers
 
 Here ``alpha=10`` and the cutoff is **$0.05**. The experiment assigned
 email with probability **20%**. The fitted rule would email **41%**

@@ -92,30 +92,34 @@ msgid "How do we tune an R-learner and test one rule?"
 msgstr "如何调整 R-learner 并检验一条规则？"
 
 #: user_guide/metrics/validation.rst:101
-msgid "Now let the email help some customers and hurt others. We measure the change in seven-day profit from the previous week, in dollars, including email costs. The generator's ``effect`` is already net of email costs. Do not subtract them again. In the experiment, each customer has a 20% chance of email and an 80% chance of no email. The :download:`complete Python example <../../_examples/choose_email_rule.py>` generates three independent samples of 6,000 customers each. All five features are measured before assignment."
-msgstr "现在假设邮件对部分顾客有利，对其他顾客有害。我们以美元衡量七天利润相对前一周的变化，其中包含邮件成本。模拟数据中的 ``effect`` 已扣除邮件成本，请勿重复扣除。实验中，每位顾客有 20% 的概率收到邮件，80% 的概率不收到邮件。 :download:`完整 Python 示例 <../../_examples/choose_email_rule.py>` 生成三个相互独立的样本，每个样本有 6,000 位顾客。五个特征均在分组前测量。"
+msgid "Now let the email help some customers and hurt others. We measure the change in seven-day profit from the previous week, in dollars, including email costs. The generator's ``effect`` is already net of email costs. Do not subtract them again. In the experiment, each customer has a 20% chance of email and an 80% chance of no email. The following code generates three independent samples of 6,000 customers each. All five features are measured before assignment. Run the blocks in order."
+msgstr "现在假设邮件对部分顾客有利，对其他顾客有害。我们以美元衡量七天利润相对前一周的变化，其中包含邮件成本。模拟数据中的 ``effect`` 已扣除邮件成本，请勿重复扣除。实验中，每位顾客有 20% 的概率收到邮件，80% 的概率不收到邮件。下面的代码生成三个相互独立的样本，每个样本有 6,000 位顾客。五个特征均在分组前测量。请按顺序运行各段代码。"
 
-#: user_guide/metrics/validation.rst:110
+#: user_guide/metrics/validation.rst:114
 msgid "**1. Train.** A spline lets the effect curve bend. Ridge shrinks the spline coefficients to limit overfitting. Choose its penalty ``alpha`` using four folds of the training sample. In each split, fit the spline and the :doc:`R-learner </api/models/RLearner>` on the training folds. Its three internal folds estimate the outcome residuals."
 msgstr "**1. 训练。** 样条允许干预效果随特征呈曲线变化。岭回归收缩样条系数，减少过拟合。在训练集内用四折交叉验证选择惩罚强度 ``alpha`` 。每次划分只在训练折上拟合样条和 :doc:`R-learner </api/models/RLearner>` 。模型内部再用三折交叉拟合估计结果残差。"
 
-#: user_guide/metrics/validation.rst:121
+#: user_guide/metrics/validation.rst:125
 msgid "On each held-out fold, ``m`` predicts profit change from features alone. The model predicts the email effect ``tau`` for the same customers. **R-loss** measures how well ``tau`` explains the remaining variation. We sum squared errors over the same rows for every penalty and refit the winner. The two extra regressions in ``arms`` predict outcomes under each action for :doc:`policy evaluation <policy>`."
 msgstr "对每个留出折， ``m`` 仅根据特征预测利润变化。模型为同一批顾客预测邮件效果 ``tau`` 。 **R-loss** 衡量 ``tau`` 对剩余变化的解释程度。我们在相同的样本上比较各个惩罚强度的误差平方和，再用选出的参数重新拟合模型。 ``arms`` 中的两个回归模型分别预测两种行动下的结果，供 :doc:`策略评估 <policy>` 使用。"
 
-#: user_guide/metrics/validation.rst:128
+#: user_guide/metrics/validation.rst:132
 msgid "**2. Validate.** Send email when the predicted effect exceeds the cutoff. Compare three cutoffs on validation customers only. For a target email rate of 20%, we could instead freeze the 80th percentile of validation scores. The test rate may differ. A strict :doc:`budget <budget>` needs a rule that accounts for the whole batch."
 msgstr "**2. 验证。** 预测效果超过阈值时发送邮件。只在验证集上比较三个阈值。如果目标发送比例为 20%，也可以把验证集得分的第 80 百分位数定为阈值。测试集上的实际比例可能不同。严格的 :doc:`预算 <budget>` 约束需要考虑整批顾客。"
 
-#: user_guide/metrics/validation.rst:134
-msgid "**3. Test once.** Keep the model and cutoff fixed. The example's ``evaluate`` function calls :doc:`evaluate_policy </api/metrics/evaluate_policy>` with the known allocation and both outcome predictions."
-msgstr "**3. 只测试一次。** 固定模型和阈值。示例中的 ``evaluate`` 函数调用 :doc:`evaluate_policy </api/metrics/evaluate_policy>` ，传入已知分配概率和两种行动下的预测结果。"
+#: user_guide/metrics/validation.rst:138
+msgid "The ``evaluate`` function calls :doc:`evaluate_policy </api/metrics/evaluate_policy>` with the known allocation and both outcome predictions."
+msgstr "``evaluate`` 函数调用 :doc:`evaluate_policy </api/metrics/evaluate_policy>` ，传入已知分配概率和两种行动下的预测结果。"
 
-#: user_guide/metrics/validation.rst:142
+#: user_guide/metrics/validation.rst:146
+msgid "**3. Test once.** Keep the model and cutoff fixed. Estimate the gain on the third sample."
+msgstr "**3. 只测试一次。** 固定模型和阈值，在第三个样本上估计增益。"
+
+#: user_guide/metrics/validation.rst:153
 msgid "Here ``alpha=10`` and the cutoff is **$0.05**. The experiment assigned email with probability **20%**. The fitted rule would email **41%** of the test customers (2,460 of 6,000). The estimated gain over sending no email is **$0.10 per eligible customer**, including those we would skip. The 95% bootstrap interval runs from $0.06 to $0.14. If we use this result to change the rule, we need a fresh test sample."
 msgstr "本例选出 ``alpha=10`` ，阈值为 **0.05 美元** 。实验中每位顾客收到邮件的概率为 **20%** 。如果按选定的规则发送邮件，测试集中 6,000 位顾客有 2,460 位会收到邮件，占 **41%** 。与完全不发邮件相比，平均每位符合条件的顾客估计多带来 **0.10 美元** 利润。计算时也包括规则决定不发邮件的顾客。95% 自助法置信区间为 0.06 至 0.14 美元。如果根据这个结果修改规则，就需要新的测试集。"
 
-#: user_guide/metrics/validation.rst:149
+#: user_guide/metrics/validation.rst:160
 msgid "See :doc:`the email policy tutorial </tutorials/compare-targeting-policies>` for a comparison of two rules on the same customers."
 msgstr "如需在同一批顾客上比较两条规则，请参阅 :doc:`邮件策略教程 </tutorials/compare-targeting-policies>` 。"
 
