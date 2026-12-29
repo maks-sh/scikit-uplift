@@ -1,28 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="408" height="368" viewBox="0 0 408 368"
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="448" viewBox="0 0 408 448"
      lang="zh-CN" role="img" aria-labelledby="title desc"
      font-family="'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif"
      font-size="18" fill="#233645" text-anchor="middle">
-  <title id="title">短信会影响哪些顾客买咖啡？</title>
-  <desc id="desc">一位顾客收到短信后一周内买了咖啡。若没收到短信，这位顾客是否会买，我们无从得知。在每类顾客中，随机选出 100 人发短信，另 100 人不发。经常买咖啡的顾客中，未收到和收到短信的两组一周内的购买率分别为 79% 和 80%（相差 1 个百分点）；偶尔买咖啡的顾客中，分别为 10% 和 20%（相差 10 个百分点）。</desc>
-  <rect width="408" height="368" fill="white"/>
+  <title id="title">发短信能使购买率改变多少？</title>
+  <desc id="desc">一位顾客收到短信后一周内购买了商品。若没收到短信，这位顾客是否会买，我们无从得知。在每类顾客中，随机选出 100 人发短信，另 100 人不发。经常购买的顾客中，未收到和收到短信的两组一周内的购买率分别为 79% 和 80%（相差 1 个百分点）；偶尔购买的顾客中，分别为 10% 和 20%（相差 10 个百分点）。</desc>
+  <rect width="408" height="448" fill="white"/>
   <g font-weight="bold" font-size="21">
     <text x="204" y="24">同一位顾客，我们只能看到一种结果</text>
-    <text x="204" y="163">一周内购买咖啡的顾客占比</text>
+    <text x="204" y="163">一周内购买的顾客占比</text>
   </g>
   <rect x="6" y="42" width="192" height="86" rx="9" fill="#e5f4f1"/>
   <rect x="210" y="42" width="192" height="86" rx="9" fill="#f8fafc"
         stroke="#788994" stroke-dasharray="5 4" stroke-width="1.5"/>
   <text x="102" y="69">收到短信</text>
   <text x="306" y="69">没收到短信</text>
-  <g transform="translate(19 91)" fill="none" stroke="#036c73" stroke-width="2.2" stroke-linecap="round">
-    <path d="M0 0H22V6Q22 17 11 17T0 6Z M22 2H25A4 4 0 0 1 25 10H22 M0 21H24"/>
-    <path d="M7 -5C10 -8 4 -9 7 -12 M15 -5C18 -8 12 -9 15 -12"/>
-  </g>
   <g font-weight="bold">
-    <text x="121" y="106" fill="#036c73">买了咖啡</text>
+    <text x="102" y="106" fill="#036c73">购买了商品</text>
     <text x="306" y="106">是否会买？未知</text>
   </g>
-  <text x="204" y="189">每类顾客中随机分组</text>
+  <text x="204" y="189">在每组内随机分配短信</text>
   <text x="204" y="212">100 人收到短信，100 人未收到</text>
   <rect x="301" y="228" width="101" height="99" rx="8" fill="#e5f4f1"/>
   <g font-weight="bold">
@@ -45,5 +41,13 @@
       <text x="352" y="319">+10 pp</text>
     </g>
   </g>
-  <text x="204" y="354" fill="#455d6c">pp 表示百分点</text>
+  <g text-anchor="start">
+    <text x="9" y="362">经常购买</text>
+    <text x="9" y="397">偶尔购买</text>
+    <rect x="118" y="347" width="20" height="16" rx="3" fill="#036c73"/>
+    <rect x="118" y="382" width="200" height="16" rx="3" fill="#036c73"/>
+    <text x="146" y="362">+1 pp</text>
+    <text x="326" y="397">+10 pp</text>
+  </g>
+  <text x="204" y="436" fill="#455d6c">pp 表示百分点</text>
 </svg>

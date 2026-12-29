@@ -9,70 +9,138 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/introduction/cate.rst
-msgid "Causal Inference: Basics"
-msgstr "因果推断基础"
+#: user_guide/introduction/cate.rst:5
+msgid "ATE, CATE and ITE"
+msgstr "ATE、CATE 与 ITE"
+
+#: user_guide/introduction/cate.rst:9
+msgid "Compare the average treatment effect in a population and a subgroup. Learn why a randomized trial cannot reveal an individual's missing outcome."
+msgstr "比较总体和子群体的平均处理效应，了解为什么随机实验无法揭示个人未观测到的结果。"
+
+#: user_guide/introduction/cate.rst:14
+msgid "Should a store send a text to everyone, to occasional buyers, or to one particular customer? These questions ask about different effects. We will use the illustrative :doc:`text message experiment <comparison>`. The outcome is a purchase within a week, and the price is the same for everyone."
+msgstr "商店应该给所有人发短信，还是只给偶尔购买的顾客发？对某一位顾客来说，发短信又有什么影响？这些问题涉及不同层面的效应。我们沿用 :doc:`短信实验 <comparison>` 中的示例数据。所有人的购买价格相同，结果变量是是否在一周内购买。"
+
+#: user_guide/introduction/cate.rst:20
+msgid "One customer"
+msgstr "一位顾客"
+
+#: user_guide/introduction/cate.rst:22
+msgid "A customer got a text and bought the product. Would they have bought it without the text? That missing outcome is the **counterfactual**."
+msgstr "一位顾客收到短信后购买了商品。如果没发短信，这位顾客还会买吗？这个未观测到的结果就是 **反事实结果** 。"
+
+#: user_guide/introduction/cate.rst:25
+msgid "Let :math:`Y(1)` and :math:`Y(0)` be the two **potential outcomes** with and without a text. Each is 1 for a purchase and 0 otherwise. Their difference, :math:`Y(1)-Y(0)`, is the **individual treatment effect (ITE)**. For this buyer, it could be 1 if the text caused the purchase, or 0 if they would have bought anyway."
+msgstr "用 :math:`Y(1)` 和 :math:`Y(0)` 分别表示发短信和不发短信时的两种 **潜在结果** 。购买记为 1，否则为 0。两者之差 :math:`Y(1)-Y(0)` 就是 **个体处理效应（ITE）** 。如果短信促成了这次购买，效应就是 1。如果这位顾客本来就会买，效应就是 0。"
+
+#: user_guide/introduction/cate.rst:31
+msgid "A group of similar customers"
+msgstr "一组相似的顾客"
+
+#: user_guide/introduction/cate.rst:33
+msgid "Group customers by shopping history recorded **before** the experiment. Among regular buyers, the store randomly chose 100 to get a text and 100 to get none. It did the same for occasional buyers."
+msgstr "根据实验 **之前** 的购物记录给顾客分类。在经常购买的顾客中，商店随机选出 100 人发短信，另 100 人不发。对偶尔购买的顾客也采用同样的随机分组方式。"
 
 #: user_guide/introduction/cate.rst
-msgid "The conditional average treatment effect (CATE) is the average effect of a treatment for people with the same measured characteristics. See how it relates to uplift."
-msgstr "条件平均处理效应（CATE）指干预对观测特征相同的一组人产生的平均影响。本节介绍它与增量的关系。"
+msgid "One buyer's outcome without a text is unknown. In the trial, purchase rates without and with a text were 79% and 80% for regular buyers, and 10% and 20% for occasional buyers. Estimated gains are 1 and 10 percentage points."
+msgstr "一位买家没收到短信时的结果未知。实验中，经常购买的顾客不发和发短信时的购买率分别为 79% 和 80%，偶尔购买的顾客分别为 10% 和 20%。估计增量分别为 1 和 10 个百分点。"
 
-#: user_guide/introduction/cate.rst
-msgid "One customer bought coffee within a week of a text. Whether they would have bought without it is unknown. Within each buyer type, 100 people were randomly selected to receive a text and 100 received none. Purchase rates without and with a text were 79% and 80% for regular buyers (+1 percentage point), and 10% and 20% for occasional buyers (+10 percentage points)."
-msgstr "一位顾客收到短信后一周内买了咖啡。若没收到短信，这位顾客是否会买，我们无从得知。在每类顾客中，随机选出 100 人发短信，另 100 人不发。经常买咖啡的顾客中，未收到和收到短信的两组一周内的购买率分别为 79% 和 80%（相差 1 个百分点）；偶尔买咖啡的顾客中，分别为 10% 和 20%（相差 10 个百分点）。"
+#: user_guide/introduction/cate.rst:41
+msgid "The **conditional average treatment effect (CATE)** is the average effect among customers with features :math:`X=x`. Here :math:`X` records buying frequency. The symbol :math:`E` means an average."
+msgstr "**条件平均处理效应（CATE）** 是特征为 :math:`X=x` 的顾客的平均效应。这里 :math:`X` 表示购买频率，符号 :math:`E` 表示期望，也就是总体中的平均值。"
 
-#: user_guide/introduction/cate.rst
+#: user_guide/introduction/cate.rst:45
+msgid ""
+"\\mathrm{CATE}(x) = E[Y(1)-Y(0) \\mid X=x]\n"
+"\n"
+msgstr ""
+"\\mathrm{CATE}(x) = E[Y(1)-Y(0) \\mid X=x]\n"
+"\n"
+
+#: user_guide/introduction/cate.rst:48
+msgid "Subtracting the control rate from the treatment rate gives estimates of **+1 percentage point** for regular buyers and **+10 percentage points** for occasional buyers. The second estimate suggests where to spend a limited budget. Both estimates are subject to sampling error."
+msgstr "用干预组购买率减去对照组购买率，得到经常购买的顾客的估计增量为 **+1 个百分点** ，偶尔购买的顾客为 **+10 个百分点** 。后者提示了预算有限时可以优先考虑哪一组。两个估计值都有抽样误差。"
+
+#: user_guide/introduction/cate.rst:53
+msgid "When an :doc:`uplift model <../models/index>` returns 0.10 for one row, read it as an estimated average increase of 10 percentage points for customers with those features. It does not reveal that customer's ITE."
+msgstr "如果 :doc:`增量模型 <../models/index>` 对一行数据返回 0.10，表示具有这些特征的顾客的购买概率估计平均提高 10 个百分点。它无法揭示这位顾客的个体处理效应。"
+
+#: user_guide/introduction/cate.rst:58
+msgid "The target population"
+msgstr "目标总体"
+
+#: user_guide/introduction/cate.rst:60
+msgid "The **average treatment effect (ATE)** is the average effect across everyone in the population you want to reach."
+msgstr "**平均处理效应（ATE）** 是目标总体中所有人的处理效应的平均值。"
+
+#: user_guide/introduction/cate.rst:63
+msgid ""
+"\\mathrm{ATE} = E[Y(1)-Y(0)]\n"
+"\n"
+msgstr ""
+"\\mathrm{ATE} = E[Y(1)-Y(0)]\n"
+"\n"
+
+#: user_guide/introduction/cate.rst:66
+msgid "Suppose half of the target population are regular buyers and half are occasional buyers. If the group effects carry over, the estimated ATE is **0.5 × 1 + 0.5 × 10 = 5.5 percentage points**."
+msgstr "假设目标总体中经常购买和偶尔购买的顾客各占一半。如果两组的效应在目标总体中仍然适用，估计的 ATE 就是 **0.5 × 1 + 0.5 × 10 = 5.5 个百分点** 。"
+
+#: user_guide/introduction/cate.rst:70
+msgid "These weights describe **who is in the population**. They are separate from the chance of getting a text. If only 20% of the target population are occasional buyers, the estimate falls to **2.8 percentage points** even if the experiment still assigns half of each group to treatment."
+msgstr "这里的权重反映 **目标总体的构成** ，与顾客被分到短信组的概率是两回事。若目标总体中只有 20% 的顾客偶尔购买，即使实验仍在每组中随机选一半人发短信，估计的 ATE 也会降到 **2.8 个百分点** 。"
+
+#: user_guide/introduction/cate.rst:76
+msgid "When can we compare purchase rates?"
+msgstr "何时可以比较购买率？"
+
+#: user_guide/introduction/cate.rst:78
+msgid "Let :math:`W` be the assignment (1 for a text, 0 for no text) and :math:`Y` the observed outcome. To interpret a difference in rates as a causal effect, check these assumptions."
+msgstr "用 :math:`W` 表示分组（1 为发短信，0 为不发短信），用 :math:`Y` 表示实际观测到的结果。要把购买率的差异解释为因果效应，需要检查以下假设。"
+
+#: user_guide/introduction/cate.rst:81
+msgid "**Consistency and no interference.** Define the message and the purchase window precisely. Each observed outcome must match the potential outcome for the assigned action. One customer's message must not change another customer's purchase."
+msgstr "**一致性和无干扰。** 明确定义消息内容和购买观察期。每个人的观测结果必须等于其所分配行动下的潜在结果。一位顾客收到的消息不能影响另一位顾客的购买行为。"
+
+#: user_guide/introduction/cate.rst:85
+msgid "**Exchangeability.** Within each group defined by :math:`X`, assignment must be independent of both potential outcomes. Random assignment within the group provides this condition. If staff choose customers based on unrecorded signs of interest, the comparison may be biased."
+msgstr "**可交换性。** 在 :math:`X` 定义的每一组内，分组指派必须与两种潜在结果独立。组内随机分配可以满足这一条件。如果员工根据未记录的购买意愿挑选顾客，比较就可能有偏差。"
+
+#: user_guide/introduction/cate.rst:90
+msgid "**Overlap.** For each group we want to score, both assignments must be possible. The **propensity score** :math:`p(x)=P(W=1 \\mid X=x)` is the chance of assignment to treatment. It must be strictly between 0 and 1. Here it is 0.5 in each group."
+msgstr "**重叠性。** 对每个需要估计增量的群体，两种分组都必须有可能出现。**倾向得分** :math:`p(x)=P(W=1 \\mid X=x)` 是被分到干预组的概率，必须严格大于 0 且小于 1。本例中两类顾客的倾向得分都是 0.5。"
+
+#: user_guide/introduction/cate.rst:94
+msgid "Under these conditions we can express the CATE using observed outcomes."
+msgstr "满足这些条件时，可以用观测结果表示 CATE。"
+
+#: user_guide/introduction/cate.rst:96
+msgid ""
+"\\begin{aligned}\n"
+"&\\mathrm{CATE}(x) \\\\\n"
+"&\\quad = E[Y \\mid X=x,W=1] \\\\\n"
+"&\\quad - E[Y \\mid X=x,W=0]\n"
+"\\end{aligned}\n"
+"\n"
+msgstr ""
+"\\begin{aligned}\n"
+"&\\mathrm{CATE}(x) \\\\\n"
+"&\\quad = E[Y \\mid X=x,W=1] \\\\\n"
+"&\\quad - E[Y \\mid X=x,W=0]\n"
+"\\end{aligned}\n"
+"\n"
+
+#: user_guide/introduction/cate.rst:103
+msgid "Even then, the same average can hide very different :doc:`customer types <clients>`."
+msgstr "即使如此，相同的平均值背后也可能有截然不同的 :doc:`顾客类型 <clients>` 。"
+
+#: user_guide/introduction/cate.rst:106
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/introduction/cate.rst
+#: user_guide/introduction/cate.rst:108
 msgid "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
 msgstr "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
 
-#: user_guide/introduction/cate.rst
-msgid "In the :doc:`coffee promotion <comparison>`, what would the same customer do with and without a text message? We can observe only one of these two **potential outcomes**."
-msgstr "在 :doc:`咖啡促销活动 <comparison>` 中，同一位顾客收到短信和没有收到短信时分别会怎样做？我们只能观察到这两个 **潜在结果** 中的一个。"
-
-#: user_guide/introduction/cate.rst
-msgid "For customer :math:`i`, let :math:`Y_i^1` record whether they would buy coffee if sent a message and :math:`Y_i^0` whether they would buy it without a message. The difference is the individual :guilabel:`causal effect`."
-msgstr "对于顾客 :math:`i`，用 :math:`Y_i^1` 表示发短信时是否会购买咖啡，用 :math:`Y_i^0` 表示不发短信时是否会购买。两者之差就是个体的 :guilabel:`因果效应`。"
-
-#: user_guide/introduction/cate.rst
-msgid "\\tau_i = Y_i^1 - Y_i^0\n\n"
-msgstr "\\tau_i = Y_i^1 - Y_i^0\n\n"
-
-#: user_guide/introduction/cate.rst
-msgid "The assignment indicator :math:`W_i \\in \\{0, 1\\}` records whether we sent a message (1 for treatment, 0 for control). It determines which outcome we observe."
-msgstr "分组标记 :math:`W_i \\in \\{0, 1\\}` 记录是否发送了短信，1 表示干预组，0 表示对照组。它决定了我们能观察到哪一个结果。"
-
-#: user_guide/introduction/cate.rst
-msgid "Y_i = W_i Y_i^1 + (1 - W_i) Y_i^0\n\n"
-msgstr "Y_i = W_i Y_i^1 + (1 - W_i) Y_i^0\n\n"
-
-#: user_guide/introduction/cate.rst
-msgid "Instead of trying to recover an individual's missing outcome, we estimate the average effect for customers who share features :math:`X_i=x` measured before assignment, such as past coffee purchases. This is the **conditional average treatment effect** (CATE)."
-msgstr "我们可以估计干预前特征 :math:`X_i=x` 相同的一组顾客的平均效应，例如以往购买咖啡的次数相同的顾客。这个量称为 **条件平均处理效应** （CATE）。"
-
-#: user_guide/introduction/cate.rst
-msgid "\\mathrm{CATE}(x) = E[Y_i^1 - Y_i^0 \\mid X_i = x]\n\n"
-msgstr "\\mathrm{CATE}(x) = E[Y_i^1 - Y_i^0 \\mid X_i = x]\n\n"
-
-#: user_guide/introduction/cate.rst
-msgid "In a randomized experiment we can compare the purchase rates of treated and control customers with these features."
-msgstr "在随机实验中，我们可以比较具有这些特征的干预组和对照组顾客的购买率。"
-
-#: user_guide/introduction/cate.rst
-msgid "\\mathrm{CATE}(x) = E[Y_i \\mid X_i = x, W_i = 1] - E[Y_i \\mid X_i = x, W_i = 0]\n\n"
-msgstr "\\mathrm{CATE}(x) = E[Y_i \\mid X_i = x, W_i = 1] - E[Y_i \\mid X_i = x, W_i = 0]\n\n"
-
-#: user_guide/introduction/cate.rst
-msgid "This comparison assumes **conditional independence** (also called *unconfoundedness*). Given :math:`X_i`, assignment must be independent of both potential outcomes. Random assignment ensures this condition."
-msgstr "上述比较依赖 **条件独立假设** （也称为 *无混杂假设* ）。给定 :math:`X_i` 后，分组必须与两个潜在结果组成的向量独立。随机分组可以保证这一点。"
-
-#: user_guide/introduction/cate.rst
-msgid "(Y_i^0, Y_i^1) \\perp \\!\\!\\! \\perp W_i \\mid X_i\n\n"
-msgstr "(Y_i^0, Y_i^1) \\perp \\!\\!\\! \\perp W_i \\mid X_i\n\n"
-
-#: user_guide/introduction/cate.rst
-msgid "We also need **overlap**. The :guilabel:`propensity score` :math:`p(x) = P(W_i=1 \\mid X_i=x)` is the chance of receiving treatment. It must lie strictly between zero and one so that customers with these features can appear in both groups."
-msgstr "我们还需要满足 **重叠性** 条件。:guilabel:`倾向得分` :math:`p(x) = P(W_i=1 \\mid X_i=x)` 是接受干预的概率。它必须严格介于 0 和 1 之间，这样两组中才都有可能出现具有这些特征的顾客。"
+#: user_guide/introduction/cate.rst:110
+msgid "2️⃣ Hernán, M. A., & Robins, J. M. (2020). Causal Inference: What If. Chapman & Hall/CRC, chapters 1–3."
+msgstr "2️⃣ Hernán, M. A., & Robins, J. M. (2020). Causal Inference: What If. Chapman & Hall/CRC, chapters 1–3."
