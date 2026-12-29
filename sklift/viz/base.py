@@ -52,7 +52,8 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
     axes[1].set_title('Control predictions')
 
     axes[2].hist(
-        trmnt_preds - ctrl_preds, bins=bins, alpha=0.5, color='green', label='Uplift', histtype='stepfilled')
+        trmnt_preds - ctrl_preds, bins=bins, alpha=0.5, color='green', label='Uplift',
+        histtype='stepfilled')
     axes[2].legend()
     axes[2].set_title('Uplift predictions')
 
@@ -381,8 +382,10 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
             axes.axhline(y=0, color='black', linewidth=1)
 
         if string_percentiles:  # string percentiles for plotting
-            percentiles_str = [f"0-{percentiles[0]:.0f}"] + \
-                              [f"{percentiles[i]:.0f}-{percentiles[i + 1]:.0f}" for i in range(len(percentiles) - 1)]
+            percentiles_str = [f"0-{percentiles[0]:.0f}"] + [
+                f"{percentiles[i]:.0f}-{percentiles[i + 1]:.0f}"
+                for i in range(len(percentiles) - 1)
+            ]
             axes.set_xticks(percentiles)
             axes.set_xticklabels(percentiles_str, rotation=45)
         else:
@@ -411,8 +414,10 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
         axes[0].set_title(title)
 
         if string_percentiles:  # string percentiles for plotting
-            percentiles_str = [f"0-{percentiles[0]:.0f}"] + \
-                              [f"{percentiles[i]:.0f}-{percentiles[i + 1]:.0f}" for i in range(len(percentiles) - 1)]
+            percentiles_str = [f"0-{percentiles[0]:.0f}"] + [
+                f"{percentiles[i]:.0f}-{percentiles[i + 1]:.0f}"
+                for i in range(len(percentiles) - 1)
+            ]
             axes[1].set_xticks(percentiles)
             axes[1].set_xticklabels(percentiles_str, rotation=45)
 
@@ -574,7 +579,9 @@ def plot_policy_calibration(y_true, uplift, treatment, *, control, propensity,
 
     # Include both coordinates on both axes, even for a single point.
     ax.update_datalim(bands[['estimated_uplift', 'predicted_uplift']].to_numpy())
-    if not any(getattr(line, '_sklift_reference', None) == 'Perfect calibration' for line in ax.lines):
+    if not any(
+            getattr(line, '_sklift_reference', None) == 'Perfect calibration'
+            for line in ax.lines):
         low = bands['predicted_uplift'].min()
         line = ax.axline((low, low), slope=1, linestyle='--', color='0.5',
                          zorder=0, label='Perfect calibration')

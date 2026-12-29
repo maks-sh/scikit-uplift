@@ -10,8 +10,8 @@ from ._effect import (
     _predict_effect, _predict_outcome, _predict_propensity,
 )
 from .multi_treatment import (
-    _check_prediction_data, _check_training_data, _copy_features, _fit_classifier, _set_feature_info,
-    _uses_regression,
+    _check_prediction_data, _check_training_data, _copy_features, _fit_classifier,
+    _set_feature_info, _uses_regression,
 )
 
 
@@ -59,7 +59,8 @@ class XLearner(_UpliftEstimator):
         feature_names_in_ (ndarray): Feature names if all training columns are strings.
     """
 
-    def __init__(self, outcome_estimator, effect_estimator, *, control=0, propensity_estimator=None):
+    def __init__(self, outcome_estimator, effect_estimator, *, control=0,
+                 propensity_estimator=None):
         self.outcome_estimator = outcome_estimator
         self.effect_estimator = effect_estimator
         self.control = control
@@ -96,7 +97,9 @@ class XLearner(_UpliftEstimator):
             if self.propensity_estimator is not None:
                 raise ValueError("Supply only one of propensity and propensity_estimator.")
             if not isinstance(propensity, dict):
-                raise ValueError("Use a propensity dict in fit or pass row probabilities to predict.")
+                raise ValueError(
+                    "Use a propensity dict in fit or pass row probabilities to predict."
+                )
             known = _ordered_propensity(propensity, 1, groups)[0]
         elif self.propensity_estimator is not None:
             classifier = _fit_classifier(self.propensity_estimator, _copy_features(X), codes)
@@ -110,7 +113,9 @@ class XLearner(_UpliftEstimator):
         for j, label in enumerate(labels, start=1):
             mask = codes == j
             y_treated = y[mask]
-            active = _fit_group_outcome(self.outcome_estimator, X[mask], y_treated, label, regression)
+            active = _fit_group_outcome(
+                self.outcome_estimator, X[mask], y_treated, label, regression
+            )
 
             # Both targets point from control to treatment. Only the observed side changes.
             treated_mean = _predict_outcome(active, X[control_rows], regression)
@@ -118,7 +123,8 @@ class XLearner(_UpliftEstimator):
             with np.errstate(over="ignore"):
                 on_control = treated_mean - y_control
                 on_treated = y_treated - control_mean
-            if regression and not (np.isfinite(on_control).all() and np.isfinite(on_treated).all()):
+            if regression and not (
+                    np.isfinite(on_control).all() and np.isfinite(on_treated).all()):
                 raise ValueError("Non-finite X targets. Check outcomes and predictions.")
             estimators[label] = (
                 clone(self.effect_estimator).fit(X[control_rows], on_control),

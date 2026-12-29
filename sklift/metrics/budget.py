@@ -223,7 +223,9 @@ def multi_treatment_qini_curve(y_true, uplift, treatment, *, control, propensity
     actions, _, start, row, old, new, ends, grid = _allocation_path(
         uplift, treatment_labels, control, costs, available
     )
-    _, columns, score = _policy_scores(y_true, treatment, propensity, outcome_predictions, outcome_labels)
+    _, columns, score = _policy_scores(
+        y_true, treatment, propensity, outcome_predictions, outcome_labels
+    )
     # The budget rule may never choose a candidate, for example when it is
     # unavailable to every customer. Only the actions on the path need support.
     required = np.zeros(len(actions), dtype=bool)
@@ -243,4 +245,6 @@ def multi_treatment_qini_curve(y_true, uplift, treatment, *, control, propensity
             gain = np.r_[initial.sum(), change].cumsum()
             return grid, gain[np.r_[0, ends + 1]] / len(rows)
         except FloatingPointError as exc:
-            raise ValueError("Non-finite gain. Check outcomes and assignment probabilities.") from exc
+            raise ValueError(
+                "Non-finite gain. Check outcomes and assignment probabilities."
+            ) from exc
