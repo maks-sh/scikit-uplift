@@ -60,7 +60,7 @@ def test_clear_data_dir(tmp_path, monkeypatch, use_default):
 ])
 def test_rejects_corrupt_cached_archive(tmp_path, fetch, filename):
     (tmp_path / filename).write_bytes(b"corrupt archive")
-    with pytest.raises(ValueError, match=f"{filename} file is broken"):
+    with pytest.raises(ValueError, match=rf"{filename} file is broken.*clear_data_dir\(\)"):
         fetch(data_home=tmp_path, download_if_missing=False)
 
 
