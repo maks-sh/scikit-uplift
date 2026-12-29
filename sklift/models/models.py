@@ -9,7 +9,7 @@ from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
 from ..utils import check_is_binary
 from ..utils._validation import _check_indices, _numeric, _same_index
-from ._base import _UpliftEstimator
+from ._base import _UpliftEstimator, _routed_weight_names
 
 
 def _stringify_integer_columns(X):
@@ -253,6 +253,20 @@ class _Transformation(_UpliftEstimator):
     def __sklearn_is_fitted__(self):
         return hasattr(self, "is_fitted_")
 
+    def _check_weight_indices(self, X, y, treatment, params):
+        if params is None:
+            return
+        indexed = {key for key, value in dict(**params).items()
+                   if isinstance(value, (pd.Series, pd.DataFrame))}
+        if not indexed:
+            return
+        # With routing, even the literal "sample_weight" can name validation weights.
+        names = _routed_weight_names(self.estimator)
+        if names is None:
+            names = {key for key in indexed if key.split("__")[-1] == "sample_weight"}
+        for key in names & indexed:
+            _check_indices(X, y, treatment, params[key])
+
     def _record_features(self, X):
         self.__dict__.pop("feature_names_in_", None)
         self.__dict__.pop("n_features_in_", None)
@@ -346,7 +360,10 @@ class ClassTransformation(_Transformation):
                 n_features is the number of features.
             y (array-like, shape (n_samples,)): Target vector relative to X.
             treatment (array-like, shape (n_samples,)): Binary treatment vector relative to X.
-            estimator_fit_params (dict, optional): Parameters to pass to the fit method of the estimator.
+            estimator_fit_params (dict, optional): Parameters passed to the estimator's
+                fit method. Pandas training weights (``sample_weight``, including pipeline
+                parameters and routed aliases) must match the index and order of indexed
+                training rows. Use a NumPy array for positional weights.
 
         Returns:
             object: self
@@ -357,6 +374,7 @@ class ClassTransformation(_Transformation):
         """
 
         check_consistent_length(X, y, treatment)
+        self._check_weight_indices(X, y, treatment, estimator_fit_params)
         _check_indices(X, y, treatment)
         # Comparing a column with a vector would create a square label matrix.
         if np.ndim(y) != 1 or np.ndim(treatment) != 1:
@@ -561,7 +579,10 @@ class ClassTransformationReg(_Transformation):
                 n_features is the number of features.
             y (array-like, shape (n_samples,)): Target vector relative to X.
             treatment (array-like, shape (n_samples,)): Binary treatment vector relative to X.
-            estimator_fit_params (dict, optional): Parameters to pass to the fit method of the estimator.
+            estimator_fit_params (dict, optional): Parameters passed to the estimator's
+                fit method. Pandas training weights (``sample_weight``, including pipeline
+                parameters and routed aliases) must match the index and order of indexed
+                training rows. Use a NumPy array for positional weights.
 
         Returns:
             object: self
@@ -585,6 +606,7 @@ class ClassTransformationReg(_Transformation):
                 )
 
         check_consistent_length(X, y, treatment)
+        self._check_weight_indices(X, y, treatment, estimator_fit_params)
         # A column times a vector would broadcast to a square target matrix.
         if np.ndim(y) != 1 or np.ndim(treatment) != 1:
             raise ValueError("y and treatment must be one-dimensional.")
