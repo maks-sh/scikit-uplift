@@ -9,9 +9,12 @@ from sklearn.base import clone
 from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.exceptions import NotFittedError
 from sklearn.linear_model import LogisticRegression, LinearRegression
+from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
+from ..metrics import make_uplift_scorer
 from ..models import (
     SoloModel,
     ClassTransformation,
@@ -873,6 +876,37 @@ def test_class_transformation_rejects_prefit_template_and_failed_refit():
         model.fit(X, y, treatment, estimator_fit_params={"sample_weight": [1, 1]})
     with pytest.raises(NotFittedError):
         model.predict(X)
+
+
+@pytest.mark.parametrize("model", [
+    ClassTransformation(DummyClassifier()),
+    ClassTransformationReg(DummyRegressor(), propensity_val=.5),
+    ClassTransformationReg(DummyRegressor(), propensity_estimator=DummyClassifier()),
+])
+def test_transformation_init_only_stores_parameters(model):
+    assert vars(model).keys() == model.get_params(deep=False).keys()
+
+
+@pytest.mark.parametrize("model", [
+    ClassTransformation(DecisionTreeClassifier(random_state=0)),
+    ClassTransformationReg(DecisionTreeRegressor(random_state=0), propensity_val=.5),
+    ClassTransformationReg(DecisionTreeRegressor(random_state=0),
+                           propensity_estimator=DummyClassifier(strategy="prior")),
+])
+def test_transformation_grid_search_refits_selected_depth(model):
+    # Both folds have both arms. Only the middle segment benefits.
+    X = pd.DataFrame({"segment": np.tile([0, 1, 2], 4)})
+    treatment = pd.Series(np.tile([0, 0, 0, 1, 1, 1], 2))
+    y = pd.Series(np.tile([1, 0, 1, 0, 1, 0], 2))
+    pipe = Pipeline([("scale", StandardScaler()), ("model", model)])
+    depth = "model__estimator__max_depth"
+    scorer = make_uplift_scorer("qini_auc_score", treatment)
+    search = GridSearchCV(pipe, {depth: [1, 2]}, scoring=scorer, cv=2, error_score="raise")
+    search.fit(X, y, model__treatment=treatment)
+
+    assert search.best_params_[depth] == 2
+    fitted = search.best_estimator_["model"].estimator_
+    assert fitted.max_depth == fitted.tree_.max_depth == search.best_params_[depth]
 
 
 @pytest.mark.parametrize("kind", ["ct", "constant", "estimated"])

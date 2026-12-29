@@ -343,7 +343,6 @@ class ClassTransformation(_Transformation):
 
     def __init__(self, estimator):
         self.estimator = estimator
-        self._type_of_target = None
 
     def __setstate__(self, state):
         super().__setstate__(_restore_transformation_state(state))
@@ -523,7 +522,6 @@ class ClassTransformationReg(_Transformation):
         self.propensity_val = propensity_val
         self.propensity_estimator = propensity_estimator
         self._check_propensity_source()
-        self._type_of_target = None
 
     def _check_propensity_source(self):
         if (self.propensity_val is None) == (self.propensity_estimator is None):
