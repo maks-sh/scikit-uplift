@@ -75,6 +75,10 @@ All 200 customers have the same features. Of the 100 who received an email,
     model.fit(X_train, y_train, treatment_train)
     uplift = model.predict([[0]])  # ≈ 0.06
 
+To inspect the fitted classifier in scikit-uplift 0.9 or later, use
+``model.estimator_``. For example, ``model.estimator_.classes_`` lists the
+transformed labels. Each call to ``fit`` trains a copy of ``model.estimator``.
+
 The observed group sizes can differ by chance. If the assignment probabilities
 are unequal, the formula can even rank customers incorrectly. In that case,
 consider the :doc:`transformed outcome method <transformed_outcome>`.

@@ -85,6 +85,10 @@ msgstr "例如，:math:`q(x)=0.53` 表示预计发送邮件会使到访率提高
 msgid "All 200 customers have the same features. Of the 100 who received an email, 26 visited (26%). Of the 100 controls, 20 visited (20%)."
 msgstr "假设 200 位顾客的特征都相同。收到邮件的 100 人中有 26 人到访（26%），对照组的 100 人中有 20 人到访（20%）。"
 
+#: user_guide/models/revert_label.rst:78
+msgid "To inspect the fitted classifier in scikit-uplift 0.9 or later, use ``model.estimator_``. For example, ``model.estimator_.classes_`` lists the transformed labels. Each call to ``fit`` trains a copy of ``model.estimator``."
+msgstr "在 scikit-uplift 0.9 及更高版本中，使用 ``model.estimator_`` 查看已拟合的分类器。例如，``model.estimator_.classes_`` 列出变换后的标签。每次调用 ``fit`` 都会训练 ``model.estimator`` 的一个副本。"
+
 #: user_guide/models/revert_label.rst:65
 msgid "The observed group sizes can differ by chance. If the assignment probabilities are unequal, the formula can even rank customers incorrectly. In that case, consider the :doc:`transformed outcome method <transformed_outcome>`."
 msgstr "随机分组后，两组的实际人数可能不同。如果分配到两组的概率本身就不相等，上式甚至可能排错顾客的增量顺序。此时可以考虑使用 :doc:`结果变换法 <transformed_outcome>`。"

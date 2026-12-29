@@ -82,6 +82,12 @@ All 200 customers have the same features. Of the 50 who received an email,
     model.fit(X_train, y_train, treatment_train)
     uplift = model.predict([[0]])  # ≈ 0.06
 
+In scikit-uplift 0.9 and later, ``model.estimator_`` holds the fitted copy of
+the regressor. Here ``model.propensity_estimator_`` is ``None`` because the
+experiment fixes the assignment probability at 0.25. If you pass a classifier
+as ``propensity_estimator`` instead, its fitted copy is available as
+``model.propensity_estimator_``.
+
 :doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`.
 
 References
