@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.utils.validation import check_consistent_length
 
-from ..utils import check_is_binary, check_matplotlib_support
+from ..utils import check_is_binary
 from ..metrics import (
     uplift_curve, perfect_uplift_curve, uplift_auc_score,
     qini_curve, perfect_qini_curve, qini_auc_score,
@@ -120,8 +120,6 @@ class UpliftCurveDisplay:
         Returns:
             Object that stores computed values
         """
-        check_matplotlib_support('UpliftCurveDisplay.plot')
-
         name = self.estimator_name if name is None else name
 
         line_kwargs = {}
@@ -192,7 +190,6 @@ def plot_qini_curve(y_true, uplift, treatment,
 
         qini_disp.figure_.suptitle("Qini curve");
     """
-    check_matplotlib_support('plot_qini_curve')
     check_consistent_length(y_true, uplift, treatment)
     check_is_binary(treatment)
     check_is_binary(y_true)
@@ -258,7 +255,6 @@ def plot_uplift_curve(y_true, uplift, treatment,
 
         uplift_disp.figure_.suptitle("Uplift curve");
     """
-    check_matplotlib_support('plot_uplift_curve')
     check_consistent_length(y_true, uplift, treatment)
     check_is_binary(treatment)
     check_is_binary(y_true)
