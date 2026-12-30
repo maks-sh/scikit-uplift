@@ -128,6 +128,13 @@ def _get_file_hash(path):
         return hashlib.file_digest(file_to_check, 'md5').hexdigest()
 
 
+def _raise_corrupt_cache_error(path):
+    raise ValueError(
+        f"The cached file is broken: {path}\n"
+        "Delete only this file and retry with the same cache settings and download_if_missing=True."
+    )
+
+
 def clear_data_dir(path=None):
     """Delete all the content of the data home cache.
 
@@ -210,8 +217,7 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
                          desc=lenta_metadata['desc'])
 
     if _get_file_hash(csv_path) != lenta_metadata['hash']:
-        raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clear_data_dir() function, and run the function again")
+        _raise_corrupt_cache_error(csv_path)
 
     target_col = 'response_att'
     treatment_col = 'group'
@@ -306,8 +312,7 @@ def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
                          dest_subdir=dest_subdir, dest_filename=filename,
                          download_if_missing=download_if_missing, desc=desc)
         if _get_file_hash(path) not in _X5_MD5[filename]:
-            raise ValueError(f"The {filename} file is broken, please clean the directory "
-                             f"with the clear_data_dir() function, and run the function again")
+            _raise_corrupt_cache_error(path)
         return pd.read_csv(path)
 
     train = load_csv('uplift_train.csv.gz', 'Part 1: X5 train')
@@ -446,8 +451,7 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
                          desc=criteo_metadata['desc'])
 
     if _get_file_hash(csv_path) != criteo_metadata['hash']:
-        raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clear_data_dir() function, and run the function again")
+        _raise_corrupt_cache_error(csv_path)
 
     dtypes = {
         'exposure': 'Int8',
@@ -556,8 +560,7 @@ def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, downlo
                          desc=hillstrom_metadata['desc'])
 
     if _get_file_hash(csv_path) != hillstrom_metadata['hash']:
-        raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clear_data_dir() function, and run the function again")
+        _raise_corrupt_cache_error(csv_path)
 
     treatment_col = 'segment'
 
@@ -648,8 +651,7 @@ def fetch_megafon(data_home=None, dest_subdir=None, download_if_missing=True,
                          desc=megafon_metadata['desc'])
 
     if _get_file_hash(csv_path) != megafon_metadata['hash']:
-        raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clear_data_dir() function, and run the function again")
+        _raise_corrupt_cache_error(csv_path)
 
     train = pd.read_csv(csv_path)
 
