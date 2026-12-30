@@ -57,11 +57,43 @@ def test_clear_data_dir(tmp_path, monkeypatch, use_default):
     (fetch_criteo10, "criteo10.csv.gz"),
     (fetch_hillstrom, "hillstorm_no_indices.csv.gz"),
     (fetch_megafon, "megafon_dataset.csv.gz"),
+    (fetch_x5, "uplift_train.csv.gz"),
+    (fetch_x5, "clients.csv.gz"),
+    (fetch_x5, "purchases.csv.gz"),
 ])
-def test_rejects_corrupt_cached_archive(tmp_path, fetch, filename):
-    (tmp_path / filename).write_bytes(b"corrupt archive")
-    with pytest.raises(ValueError, match=rf"{filename} file is broken.*clear_data_dir\(\)"):
-        fetch(data_home=tmp_path, download_if_missing=False)
+@pytest.mark.parametrize("location", ["default", "custom", "subdir"])
+def test_rejects_corrupt_cached_archive(
+        tmp_path, monkeypatch, x5_archives, fetch, filename, location):
+    default = tmp_path / "default"
+    monkeypatch.setattr(dataset_loaders, "get_data_dir", lambda: str(default))
+    options = {}
+    cache = default
+    if location != "default":
+        cache = tmp_path / "custom"
+        options["data_home"] = cache
+    if location == "subdir":
+        options["dest_subdir"] = "my campaign"
+        cache = cache / "my campaign"
+    cache.mkdir(parents=True)
+    if fetch is fetch_x5:
+        for name, content in x5_archives.items():
+            (cache / name).write_bytes(content)
+            monkeypatch.setitem(dataset_loaders._X5_MD5, name, {hashlib.md5(content).hexdigest()})
+
+    archive = cache / filename
+    archive.write_bytes(b"corrupt archive")
+    (cache / "keep.txt").write_bytes(b"unrelated")
+    before = {p: p.read_bytes() for p in cache.iterdir()}
+    with pytest.raises(ValueError) as exc:
+        fetch(download_if_missing=False, **options)
+
+    message = str(exc.value)
+    assert str(archive) in message
+    assert "Delete only this file" in message
+    assert "download_if_missing=True" in message
+    assert "clear_data_dir" not in message
+    assert "clean_data_dir" not in message
+    assert {p: p.read_bytes() for p in cache.iterdir()} == before
 
 
 def test_full_criteo_keeps_only_features(tmp_path, monkeypatch):
