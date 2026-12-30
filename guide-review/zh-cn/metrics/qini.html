@@ -5,7 +5,7 @@
 <p>下面看看这一区别如何影响两条曲线的构建。</p>
 <h2 id="qini-curve-vs-uplift-curve">Qini 曲线与增量曲线</h2>
 <p>两条曲线都使用访问率之差。排名前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中，<span class="math notranslate nohighlight">\(N_T\)</span> 和 <span class="math notranslate nohighlight">\(N_C\)</span> 分别表示干预组和对照组的人数，<span class="math notranslate nohighlight">\(Y_T\)</span> 和 <span class="math notranslate nohighlight">\(Y_C\)</span> 表示各组访客数。增量曲线将差值乘以全部 <span class="math notranslate nohighlight">\(k\)</span> 人，Qini 则只乘以干预组人数 <span class="math notranslate nohighlight">\(N_T\)</span>。</p>
-<p>在 Hillstrom 示例中，排名前 40 位的顾客中有 20 位收到了男装推广邮件。邮件组的访问率为 35%，对照组为 20%。将 15 个百分点的差值乘以全部 40 人，预计两周内新增 6 位访客。只计算收到邮件的 20 人，则预计新增 3 位访客。</p><style>
+<p>假设 Hillstrom 示例中前 40 位顾客的分组有所不同。24 人收到邮件，16 人未收到。两周内，邮件组有 9 人访问（37.5%），对照组有 4 人访问（25%），相差 12.5 个百分点。</p><style>
 .q-pair{container-type:inline-size;background:#10111b;color:white;margin:0 0 24px;text-align:center}
 .q-pair .q-strip{overflow:hidden}
 .q-pair .q-strip img{display:block;width:100%;height:auto;margin:0!important}
@@ -15,19 +15,19 @@
 .q-pair .q-row{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:2.5cqw 0 3cqw;background:linear-gradient(to right,transparent 49.85%,#435163 49.85% 50.15%,transparent 50.15%)}
 .q-pair .math{font-size:3.22cqw;line-height:1;color:#fff}
 .q-pair mjx-container{margin:0!important}
-</style><div class="q-pair"><div class="q-strip q-head"><a href="../../images/zh-cn/qn80_compare.svg"><img alt="Uplift 40 × 0.15 = 6. Qini 20 × 0.15 = 3." src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></div><div class="q-row"><div class="math notranslate">\[U(k)={\color{#49ed81}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><div class="math notranslate">\[Q(k)={\color{#be9aff}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div></div><div class="q-strip q-body"><img alt="Uplift 40 × 0.15 = 6. Qini 20 × 0.15 = 3." aria-hidden="true" src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></div></div>
+</style><div class="q-pair"><div class="q-strip q-head"><a href="../../images/zh-cn/qn80_compare.svg"><img alt="Uplift 40 × 0.125 = 5. Qini 24 × 0.125 = 3." src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></div><div class="q-row"><div class="math notranslate">\[U(k)={\color{#49ed81}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><div class="math notranslate">\[Q(k)={\color{#be9aff}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div></div><div class="q-strip q-body"><img alt="Uplift 40 × 0.125 = 5. Qini 24 × 0.125 = 3." aria-hidden="true" src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></div></div>
 <h2 id="how-to-calculate-a-point">如何构建 Qini 曲线？</h2>
 <p>展开上方 Qini 公式的括号。第一项约简为邮件组实际访客数。</p>
 <div class="q-identity" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:.3em;margin:1em 0"><span><span class="math notranslate nohighlight">\(\displaystyle Q(k)=N_T\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\)</span></span><span><span class="math notranslate nohighlight">\(\displaystyle {}=Y_T-Y_C\cdot\frac{N_T}{N_C}\)</span></span></div>
 <p>为什么要把对照组访客数 <span class="math notranslate nohighlight">\(Y_C\)</span> 乘以 <span class="math notranslate nohighlight">\(N_T/N_C\)</span>？两组人数可能不同。用 <span class="math notranslate nohighlight">\(Y_C\)</span> 除以 <span class="math notranslate nohighlight">\(N_C\)</span> 得到对照组访问率，再乘以 <span class="math notranslate nohighlight">\(N_T\)</span>，就能估计邮件组在未收到邮件时会有多少人访问。将实际访客数 <span class="math notranslate nohighlight">\(Y_T\)</span> 减去这个估计值，就得到新增访客数。</p>
-<p>沿用前面的 100 位顾客和五个分数段。同分顾客同时入选。</p>
+<p>下面用这个分组示例，在 100 位顾客的 Qini 曲线上标出一个点。</p>
 <section class="carousel-step carousel-start" id="qini-step-1">
 <h3>1. 选择前 40%</h3>
-<p>以排名前 40% 的顾客为例（<span class="math notranslate nohighlight">\(k = 40\)</span>）。其中 20 人收到了邮件，另外 20 人没有收到。</p><a href="../../images/zh-cn/qn80_qini-step1.svg">
+<p>以排名前 40% 的顾客为例（<span class="math notranslate nohighlight">\(k = 40\)</span>）。其中 24 人收到邮件，16 人没有。为什么不能直接用 9 减去 4？</p><a href="../../images/zh-cn/qn80_qini-step1.svg">
 <img alt="选择前 40%" src="../../images/zh-cn/qn80_qini-step1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="qini-step-2">
 <h3>2. 计算 k = 40 时的 Qini</h3>
-<p>两组各有 20 人，因此 <span class="math notranslate nohighlight">\(N_T/N_C=1\)</span>。7 减去 4，预计新增 3 位访客。</p><a href="../../images/zh-cn/qn80_qini-step2.svg">
+<p>对照组只有 16 人。按对照组的访问率估算，邮件组的 24 人如果没有收到邮件，预计会有 <span class="math notranslate nohighlight">\(4 \cdot 24/16 = 6\)</span> 人访问。实际有 9 人访问，因此预计新增 3 位访客。</p><a href="../../images/zh-cn/qn80_qini-step2.svg">
 <img alt="计算 k = 40 时的 Qini" src="../../images/zh-cn/qn80_qini-step2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="qini-step-3">
 <h3>3. 标出这一点</h3>
@@ -39,12 +39,12 @@
 <img alt="计算其他覆盖率下的结果" src="../../images/zh-cn/qn80_qini-step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <p>每个截点都要重新计算两组人数。没有对照样本时，<a href="../../../en/api/metrics/qini_curve.html"><code>qini_curve</code></a> 减去零。只有<strong>两组都有样本</strong>时才能解读该点。小样本估计可能波动很大。</p>
 <h2 id="treatment-share">Qini 曲线总是增量曲线的一半吗？</h2>
-<p>本例中，每个分数段恰好有一半顾客收到邮件。如果干预组占比随覆盖范围变化呢？在每个截点 <span class="math notranslate nohighlight">\(k\)</span>，将增量曲线的高度乘以前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中干预组的占比。</p>
+<p>在 <span class="math notranslate nohighlight">\(k=40\)</span> 时，干预组占比为 <span class="math notranslate nohighlight">\(24/40=60\%\)</span>，因此 <span class="math notranslate nohighlight">\(Q(40)=0.6\cdot 5=3\)</span>。在任一截点，将增量曲线高度乘以前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中干预组的占比即可。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=\frac{N_T(k)}{k}\cdot U(k)\]</div><a href="../../images/zh-cn/qn80_share.svg">
 <img alt="干预占比固定为 50% 时 Qini 高度减半。占比变化时，增量曲线持平而 Qini 可能下降。" src="../../images/zh-cn/qn80_share.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>两图的增量曲线相同，在覆盖率从 40% 增至 60% 时保持水平。右图中干预组占比在这段区间下降，Qini 也随之下降。即使随机分配概率为 50%，前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中干预组占比也可能偏离 50%，尤其是当 <span class="math notranslate nohighlight">\(k\)</span> 较小时。</p>
 <h2 id="reading-the-curve">如何解读 Qini 曲线</h2>
-<p>覆盖率为 40% 时，模型在干预组中预计新增 3 位访客。随机基线为最终增量的 40%，即 0.8 人。反转排序后，最低分优先，结果为 −1。相同数据和预算下，排序会显著改变结果。</p><span id="id1"></span><a href="../../images/zh-cn/qn80_reverse.svg">
+<p>接下来回到增量曲线页面的均衡示例。每个分数段有 10 位邮件组顾客和 10 位对照组顾客。覆盖率为 40% 时，模型在干预组中预计新增 3 位访客。随机基线为最终增量的 40%，即 0.8 人。反转排序后，最低分优先，结果为 −1。相同数据和预算下，排序会显著改变结果。</p><span id="id1"></span><a href="../../images/zh-cn/qn80_reverse.svg">
 <img alt="覆盖 40% 时模型比随机多 2.2 位访客，三条曲线终点均为 2。" src="../../images/zh-cn/qn80_reverse.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>下降的曲线仍可能高于随机基线。全覆盖时所有排序都包含相同的 50 位干预组顾客。50 乘以估计效应 4 个百分点就得到共同终点。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(N)=N_T\cdot\widehat{\mathrm{ATE}}=50\cdot0.04=2\]</div>
