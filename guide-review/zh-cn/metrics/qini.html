@@ -1,0 +1,118 @@
+<section id="qini-curve-and-qini-coefficient">
+<h1>Qini 曲线与 Qini 系数</h1>
+<p>在<a href="auuc.html">增量曲线</a>一节的 Hillstrom 示例中，给排名前 40 位顾客全部发送男装推广邮件，预计两周内会多出 6 位访客。实际只有 20 人被分配到邮件组。<strong>邮件让这 20 人中多了多少位访客？</strong></p>
+<p><strong>Qini 曲线</strong>估计扩大覆盖范围时干预组的新增访客数。<strong>Qini 系数</strong>汇总不同覆盖范围下排序相对于随机选择的表现。</p>
+<h2 id="qini-curve-vs-uplift-curve">Qini 曲线与增量曲线</h2>
+<p>两条曲线都使用访问率之差。排名前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中，<span class="math notranslate nohighlight">\(N_T\)</span> 和 <span class="math notranslate nohighlight">\(N_C\)</span> 分别表示干预组和对照组的人数，<span class="math notranslate nohighlight">\(Y_T\)</span> 和 <span class="math notranslate nohighlight">\(Y_C\)</span> 表示各组访客数。增量曲线将差值乘以全部 <span class="math notranslate nohighlight">\(k\)</span> 人，Qini 则只乘以干预组人数 <span class="math notranslate nohighlight">\(N_T\)</span>。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[U(k)={\color{#08794c}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)={\color{#8653bd}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><a href="../../images/zh-cn/qn80_compare.svg">
+<img alt="增量曲线覆盖全部 40 人，Qini 只计算干预组的 20 人。" src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="how-to-calculate-a-point">如何构建 Qini 曲线？</h2>
+<p>将公式重新整理，就能直接计算新增访客数。从干预组的实际访客数中减去该组未收到邮件时的预计访客数。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=Y_T-Y_C\cdot\frac{N_T}{N_C}\]</div>
+<p>继续使用前面的 100 位顾客和五个分数段。同一段的顾客分数相同，同时进入曲线。</p>
+<section class="carousel-step carousel-start" id="qini-step-1">
+<h3>1. 选择前 40%</h3>
+<p>邮件组有 7 人访问，对照组有 4 人访问。勾号表示访问。</p><a href="../../images/zh-cn/qn80_qini-step1.svg">
+<img alt="选择前 40%" src="../../images/zh-cn/qn80_qini-step1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="qini-step-2">
+<h3>2. 估计不发邮件时的访客数</h3>
+<p>将对照组访问率应用于邮件组。可以估计人数，但无法确定具体访客。</p><a href="../../images/zh-cn/qn80_qini-step2.svg">
+<img alt="估计不发邮件时的访客数" src="../../images/zh-cn/qn80_qini-step2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="qini-step-3">
+<h3>3. 减去预计访客数</h3>
+<p>两者之差就是邮件组 20 人中预计新增的访客数。</p><a href="../../images/zh-cn/qn80_qini-step3.svg">
+<img alt="减去预计访客数" src="../../images/zh-cn/qn80_qini-step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="qini-step-4">
+<h3>4. 扩大覆盖范围</h3>
+<p>对每个累计入选范围重新计算。最高为 3 人，最终为 2 人。</p><a href="../../images/zh-cn/qn80_qini-step4.svg">
+<img alt="扩大覆盖范围" src="../../images/zh-cn/qn80_qini-step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>每个截点都要重新计算两组人数。没有对照样本时，<a href="../../../en/api/metrics/qini_curve.html"><code>qini_curve</code></a> 减去零。只有<strong>两组都有样本</strong>时才能解读该点。小样本估计可能波动很大。</p>
+<h2 id="treatment-share">Qini 曲线总是增量曲线的一半吗？</h2>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=\frac{N_T(k)}{k}\cdot U(k)\]</div>
+<p>只有每个入选范围中恰好一半的人接受干预时才成立。本例五段中每段两组各有 10 人。但在原始排序的前 30 人中，16 人收到了邮件。即使随机分配概率为 50%，不同截点的干预比例也可能不同。</p><a href="../../images/zh-cn/qn80_share.svg">
+<img alt="每 20 人的截点干预占比为 50%，更细的截点会显示比例变化。" src="../../images/zh-cn/qn80_share.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="reading-the-curve">如何解读 Qini 曲线</h2>
+<p>覆盖率为 40% 时，模型在干预组中预计新增 3 位访客。随机基线为最终增量的 40%，即 0.8 人。反转排序后，最低分优先，结果为 −1。相同数据和预算下，排序会显著改变结果。</p><span id="id1"></span><a href="../../images/zh-cn/qn80_reverse.svg">
+<img alt="覆盖 40% 时模型比随机多 2.2 位访客，三条曲线终点均为 2。" src="../../images/zh-cn/qn80_reverse.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>下降的曲线仍可能高于随机基线。全覆盖时所有排序都包含相同的 50 位干预组顾客。50 乘以估计效应 4 个百分点就得到共同终点。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(N)=N_T\cdot\widehat{\mathrm{ATE}}=50\cdot0.04=2\]</div>
+<h2 id="what-does-the-coefficient-mean">Qini 系数</h2>
+<p>与<a href="auuc.html#area-under-the-uplift-curve">归一化 AUUC</a>一样，这里比较两块超出随机基线的面积。图中 <span class="math notranslate nohighlight">\(S_1\)</span> 是模型与随机基线之间的面积，<span class="math notranslate nohighlight">\(S_2\)</span> 是理想曲线与随机基线之间的全部面积，包括 <span class="math notranslate nohighlight">\(S_1\)</span>。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Qini}=\frac{S_1}{S_2}=\frac{A_{\mathrm{model}}-A_{\mathrm{random}}}{A_{\mathrm{perfect}}-A_{\mathrm{random}}}\]</div><a href="../../images/ug_qini_coefficient.png">
+<img alt="原始手绘图，蓝色为模型面积 S1，红色为理想面积 S2。" src="../../images/ug_qini_coefficient.png" style="display:block;background:white;width:100%;max-width:540px;height:auto;margin:0 auto 24px"/></a>
+<p>以顾客人数为横轴，模型曲线下五个梯形的总面积为 220。随机基线下的三角形面积为 100 × 2 ÷ 2 = 100。默认理想曲线下面积为 1,078。</p><a href="../../images/zh-cn/qn80_fraction.svg">
+<img alt="120 除以 978，Qini 系数约为 0.123。" src="../../images/zh-cn/qn80_fraction.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>面积与随机基线相同得 0，与理想曲线相同得 1。本例反向排序得 −0.123。参考面积等于随机面积时系数无定义。</p><span id="calculate-qini-in-python"></span>
+<div class="admonition hint">
+<p class="admonition-title">提示</p>
+<p>在 scikit-uplift 中，<a href="../../../en/api/metrics/qini_auc_score.html"><code>qini_auc_score</code></a> 返回<strong>归一化 Qini 系数</strong>。用 <a href="../../../en/api/metrics/qini_curve.html"><code>qini_curve</code></a> 获取坐标，用 <a href="../../../en/api/viz/plot_qini_curve.html"><code>plot_qini_curve</code></a> 绘图。</p></div>
+<h2 id="normalization">为什么 Qini 与归一化 AUUC 不同？</h2>
+<p>本例每个绘制点的 Qini 高度都是增量曲线的一半，超出随机基线的面积也从 240 减半到 120。但理想排序使用实际分组和结果，各截点的干预组占比可能变化。参考面积从 2,678.4 变为 978。因此同一排序的 <strong>AUUC 为 0.090，Qini 为 0.123</strong>。</p>
+<h2 id="negative-effect">negative_effect 改变了什么？</h2>
+<p><code>negative_effect</code> 参数改变<strong>参考曲线</strong>。模型曲线、随机基线和分子保持不变。默认参考曲线允许下降。设为 <code>False</code> 时假设不存在负效应，参考曲线达到最终增量后保持水平。</p><a href="../../images/zh-cn/qn80_reference.svg">
+<img alt="紫色参考曲线不同，绿色模型曲线和随机基线相同。" src="../../images/zh-cn/qn80_reference.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>右侧紫色参考曲线下面积为 198，超出随机基线的面积仅 98，小于模型的 120。因此该设定下系数可以<strong>超过 1</strong>。比较模型时应固定测试集、参考设置和软件包版本。</p>
+<details><summary><strong>scikit-uplift 如何构建参考曲线</strong></summary>
+<p><a href="../../../en/api/metrics/perfect_qini_curve.html"><code>perfect_qini_curve</code></a> 默认允许同分并最大化梯形面积。本例先排 12 位邮件组访客，再排同分的 78 位未访问者，最后排 10 位对照组访客。坐标为 (0, 0)、(12, 12)、(90, 12)、(100, 2)。当对照组访客很多时，最后放邮件组未访问者可能得到更大面积。</p>
+<p>设为 <code>negative_effect=False</code> 时，坐标为 (0, 0)、(2, 2)、(100, 2)。此设置要求观测净增量非负。</p></details>
+<h2 id="how-large-can-qini-be">Qini 系数能有多大？</h2>
+<h3>有效的营销活动也可能接近零分吗？</h3>
+<p>可以。假设邮件使每位顾客的访问概率提高 20 个百分点。任何相同规模的人群都有相同的预期增量，排序就没有预期优势。现在保持平均效应相同，让五个等大群体的效应有所不同。</p><a href="../../images/zh-cn/qn80_effects.svg">
+<img alt="五个等大群体的效应，单位为百分点，左侧均为 20，右侧从 50 到 0。" src="../../images/zh-cn/qn80_effects.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>条形表示效应，单位为百分点。右侧优先选择第一组时，每 100 封邮件预计新增 50 位访客，随机选择则为 20 位。</p>
+<h3>群体排序完全正确，得分也可能很低吗？</h3>
+<p>考虑两个模拟购买实验。均按真实效应 12、8、0 个百分点排列三个等大群体，各截点都新增 6、10、10 位买家。基线购买率不同，导致理想排序能排在最前面的干预组买家人数不同。</p><a href="../../images/zh-cn/qn80_datasets.svg">
+<img alt="超出随机的面积同为 600，参考面积分别为 16,850 和 1,450。" src="../../images/zh-cn/qn80_datasets.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>尽管选择完全相同，得分相差十倍以上。<strong>请在同一留出集上比较排序。</strong>在实际预算下，同时报告估计增量和不确定性。</p>
+<details><summary>查看买家人数及面积计算</summary>
+<p>每组有 50 人收到邮件，50 人作为对照。组内同分。</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">每 50 人中的购买人数（干预组，对照组）</span></caption>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+
+<tr class="row-odd"><th class="head">
+<p>效应</p></th>
+<th class="head">
+<p>A</p></th>
+<th class="head">
+<p>B</p></th>
+</tr>
+</thead>
+<tbody>
+
+<tr class="row-even"><td>
+<p>+12 个百分点</p></td>
+<td>
+<p>(33, 27)</p></td>
+<td>
+<p>(6, 0)</p></td>
+</tr>
+
+<tr class="row-odd"><td>
+<p>+8 个百分点</p></td>
+<td>
+<p>(27, 23)</p></td>
+<td>
+<p>(4, 0)</p></td>
+</tr>
+
+<tr class="row-even"><td>
+<p>0 个百分点</p></td>
+<td>
+<p>(20, 20)</p></td>
+<td>
+<p>(0, 0)</p></td>
+</tr>
+</tbody>
+</table>
+<p>在 100、200、300 人处增量为 6、10、10。模型面积为 2,100，随机面积为 1,500，理想面积分别为 18,350 和 2,950。相除前各自减去 1,500。</p>
+<p>对于 <a class="reference internal" href="rate.html#rank-average-treatment-effect"><span class="std std-ref">RATE QINI</span></a>，按最佳顺序选择顾客，相比随机选择，在所有覆盖比例上取平均后，<strong>每名符合条件的顾客约对应 0.01333 名新增买家</strong>。这里每组人数均分，每人有 50% 的概率收到邮件。把新增人数乘以 2，就能估算给所有入选顾客发邮件的效果。再把横纵坐标分别除以 300，得到覆盖比例和人均增益。两个示例的面积都是 600 × 2 / 300²，无需用理想曲线归一化。</p></details>
+<h2 id="related-metrics">如何根据实验选择指标？</h2>
+<p>二元结果且随机分配概率相同时可用经典 Qini 系数。预算固定时可查看 <a href="uplift_at_k.html">Uplift@k</a> 或<a href="../../tutorials/uplift-metrics.html">了解 Lenta 示例中 10% 覆盖率的结果</a>。</p>
+<p><a href="rate.html#population-qini-limit">RATE QINI</a> 对不同覆盖率下每位符合条件顾客超出随机选择的增量取平均，无需除以理想面积。对于消费金额或分配概率不同的实验，请继续阅读<a href="gain.html#cumulative-gain">累计增益</a>。</p></section>

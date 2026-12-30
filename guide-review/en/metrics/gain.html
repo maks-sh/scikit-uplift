@@ -1,0 +1,57 @@
+<section id="metric-gain">
+<h1>Cumulative gain and gain AUC</h1>
+
+<section id="cumulative-gain-by-audience-size">
+<span id="cumulative-gain"></span>
+
+<p>How much extra revenue would the store earn per eligible customer by
+messaging the top half instead of nobody? Keep the eight customers and
+seven-day outcomes from the <a class="reference internal" href="uplift_by_percentile.html#continuous-outcome-metrics"><span class="std std-ref">revenue example</span></a>.
+Suppose each customer had a 50% chance of receiving a message.</p>
+
+<p>In the top half, recipients spent £22 in total and controls spent £16.
+Each observed outcome represents two customers because the probability
+of either assignment was one half. The estimated extra revenue is
+<span class="math notranslate nohighlight">\(2(22-16) = 12\)</span> pounds. Divide by <strong>all eight</strong> eligible customers.
+The gain is £1.50 per customer. Uplift@k gave £3 per selected customer.</p>
+
+<div class="highlight-python notranslate">
+<div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklift.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">gain_auc_score</span><span class="p">,</span> <span class="n">gain_curve</span>
+
+<span class="n">design</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
+<span class="n">fraction</span><span class="p">,</span> <span class="n">gain</span> <span class="o">=</span> <span class="n">gain_curve</span><span class="p">(</span><span class="n">revenue</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">propensity</span><span class="o">=</span><span class="n">design</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">gain</span><span class="p">[</span><span class="n">fraction</span> <span class="o">==</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># [1.5]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">gain_auc_score</span><span class="p">(</span><span class="n">revenue</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">propensity</span><span class="o">=</span><span class="n">design</span><span class="p">))</span>  <span class="c1"># 1.46875</span>
+</pre></div>
+</div>
+
+<p>At coverage <span class="math notranslate nohighlight">\(q\)</span>, <a class="reference internal" href="../../api/metrics/gain_curve.html#sklift.metrics.metrics.gain_curve" title="sklift.metrics.metrics.gain_curve"><code class="xref py py-func docutils literal notranslate"><span class="pre">gain_curve()</span></code></a> adds up the estimated effects
+of the highest-ranked customers and divides by the sample size.
+Each score threshold includes everyone tied at that score. A straight line
+between two points gives the expected gain from selecting uniformly within
+the tied group. The curve reaches everyone, even customers with negative scores.</p>
+
+<p>Messaging everyone gives an estimated gain of −£0.50 per customer.
+Choosing half at random would give half that amount, −£0.25.
+At half coverage the ranking improves on random selection by £1.75.
+To compare messaging half with messaging nobody, use <strong>£1.50</strong>.</p>
+
+<p>To compare rankings across all coverage levels, <a class="reference internal" href="../../api/metrics/gain_auc_score.html#sklift.metrics.metrics.gain_auc_score" title="sklift.metrics.metrics.gain_auc_score"><code class="xref py py-func docutils literal notranslate"><span class="pre">gain_auc_score()</span></code></a>
+integrates the gap between gain <span class="math notranslate nohighlight">\(G(q)\)</span> and the random line
+<span class="math notranslate nohighlight">\(q G(1)\)</span> by trapezoids. In this example the signed area is about
+£1.47 per eligible customer. It can exceed one or be negative. It needs
+no perfect ranking and remains defined at zero average effect.</p>
+
+<p>Use the assignment probabilities from the experiment. When these vary,
+pass one row of probabilities per customer. Both actions need positive
+probability for every customer. Inverse propensity scoring weights each
+observed outcome by the reciprocal of its assignment probability. This
+works even if a small top group has no controls, but the estimate can be
+noisy. For doubly robust estimation, also supply held-out predictions
+of the outcome under each action. See <a class="reference internal" href="policy.html"><span class="doc">Choosing and evaluating a policy</span></a> for both estimators.</p>
+
+<p>Try the <a class="reference internal" href="../../tutorials/compare-targeting-policies.html"><span class="doc">email profit example</span></a>.
+For cross-validation, pass the design to <a class="reference internal" href="../../api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer" title="sklift.metrics.metrics.make_uplift_scorer"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_uplift_scorer()</span></code></a> with
+<code class="docutils literal notranslate"><span class="pre">metric_name="gain_auc_score"</span></code>. Keep row-specific probabilities and any
+independently fitted outcome predictions indexed like the treatment Series.</p>
+</section></section>

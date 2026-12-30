@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle"><title>Predict three scenarios</title><defs>
+  <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
+  </g>
+  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#c8c8cc" /></linearGradient>
+  <g id="mail" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#paper)" />
+    <path d="M1 22L17 8 33 22" fill="none" />
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)" />
+  </g>
+  <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</defs><rect width="640" height="360" fill="#10111b"/><path fill="#84beff" d="M0 0H640V58H0Z"/><text x="320" y="39" font-size="28" font-family="Arial,PingFang SC,sans-serif" fill="#10111b">One customer, three predictions</text><use href="#buyer" color="#84beff" transform="translate(90 134) scale(3)"/><text x="90" y="275" font-size="30" font-family="Chalkboard SE, Comic Sans MS, cursive" fill="#84beff">x<tspan dy="8" font-size="18">1</tspan></text><path d="M150 205 L216 118" stroke="#84beff" stroke-width="2.5"/><g transform="translate(231.7 95.2) scale(1.9) rotate(-6 17 12)"><use href="#mail"/>
+<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+</g><text x="389" y="127" font-size="26" font-family="Chalkboard SE, Comic Sans MS, cursive" fill="#ff994f">(0, 0)</text><text x="534" y="128" font-size="33" font-family="Arial,PingFang SC,sans-serif" fill="white">10%</text><path d="M150 205 L216 205" stroke="#84beff" stroke-width="2.5"/><g transform="translate(231.7 182.2) scale(1.9) rotate(-6 17 12)"><use href="#mail"/>
+<circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">M</text>
+</g><text x="389" y="214" font-size="26" font-family="Chalkboard SE, Comic Sans MS, cursive" fill="#ff994f">(1, 0)</text><text x="534" y="215" font-size="33" font-family="Arial,PingFang SC,sans-serif" fill="white">18%</text><path d="M150 205 L216 292" stroke="#84beff" stroke-width="2.5"/><g transform="translate(231.7 269.2) scale(1.9) rotate(-6 17 12)"><use href="#mail"/>
+<circle cx="24" cy="16" r="10" fill="#a41053" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">W</text>
+</g><text x="389" y="301" font-size="26" font-family="Chalkboard SE, Comic Sans MS, cursive" fill="#ff994f">(0, 1)</text><text x="534" y="302" font-size="33" font-family="Arial,PingFang SC,sans-serif" fill="white">13%</text></svg>

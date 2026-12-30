@@ -1,0 +1,68 @@
+<section id="metric-rate">
+<h1>Rank-weighted average treatment effects (RATE)</h1>
+
+<section id="comparing-two-rankings">
+<span id="rank-average-treatment-effect"></span>
+
+<p>Suppose the store currently divides customers into two priority groups.
+Would sorting them by the model’s scores help across campaign sizes?
+Fix both rankings before looking at the same eight test outcomes. The
+rank-weighted average treatment effect (RATE) compares each ranking
+with random selection. Subtract the current ranking’s RATE from the
+model’s RATE to measure the change.</p>
+
+<p>By default, <a class="reference internal" href="../../api/metrics/rank_average_treatment_effect.html#sklift.metrics.rate.rank_average_treatment_effect" title="sklift.metrics.rate.rank_average_treatment_effect"><code class="xref py py-func docutils literal notranslate"><span class="pre">rank_average_treatment_effect()</span></code></a> uses QINI, the
+<a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">cumulative gain</span></a>
+area above random selection. It has the same units as revenue per
+eligible customer. It differs from the normalized binary Qini score.</p>
+
+<div class="highlight-python notranslate">
+<div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklift.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">rank_average_treatment_effect</span>
+
+<span class="n">current</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">rank_average_treatment_effect</span><span class="p">(</span>
+    <span class="n">revenue</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">propensity</span><span class="o">=</span><span class="n">design</span><span class="p">,</span>
+    <span class="n">reference_uplift</span><span class="o">=</span><span class="n">current</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">estimate</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">standard_error</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>  <span class="c1"># 0.59 1.05</span>
+</pre></div>
+</div>
+
+<p>The estimated advantage is £0.59 per eligible customer. Its standard
+error is about £1.05. With just eight customers, this gives little
+reason to switch. Each random half contains the same customers for both
+rankings. Recompute the ranks and average over ties in each half. The
+sample standard deviation of the paired differences estimates the
+sampling uncertainty for these fixed rankings.</p>
+
+<p>Choose the target before evaluating the rankings. For <code class="docutils literal notranslate"><span class="pre">target="autoc"</span></code>,
+subtract the overall mean effect from the mean effect among the top
+fraction <span class="math notranslate nohighlight">\(q=k/n\)</span>. This difference is the targeting operator
+characteristic (TOC). AUTOC averages it over <span class="math notranslate nohighlight">\(k=1,\ldots,n\)</span>.</p>
+
+<p>Use independent customers with known assignment probabilities. A small
+probability can leave very few treated customers near the top. Even a
+small reported error can then be misleading. This calculation cannot
+account for shared household assignments, model training or selection
+on the test data. See the <a class="reference internal" href="../../tutorials/compare-targeting-policies.html"><span class="doc">paired email example</span></a> and the
+<a class="reference external" href="https://arxiv.org/abs/2111.07966">RATE study by Yadlowsky et al.</a>.</p>
+</section>
+<details id="population-qini-limit"><summary><strong>What limits population RATE QINI?</strong></summary>
+<div class="admonition note">
+
+<p class="admonition-title">Note</p>
+
+<p><strong>What limits population RATE QINI?</strong> The best ranking puts the
+largest true expected effects first, given the features available
+before treatment. Draw two customers independently. If their effects
+are <span class="math notranslate nohighlight">\(\tau\)</span> and <span class="math notranslate nohighlight">\(\tau'\)</span>, the maximum is one quarter of the
+average absolute difference, <span class="math notranslate nohighlight">\(Q^* = E[|\tau - \tau'|]/4\)</span>.
+Equal effects give zero.</p>
+
+<p>For a binary outcome, the upper limit is <strong>0.25</strong> when half have
+effect +1 and half −1. With only nonnegative effects, the limit is
+<strong>0.125</strong>, attained with half at 0 and half at +1. These limits apply
+to gain above random per eligible customer averaged over coverage
+fractions. Sampling noise can push estimates above them. See
+<a class="reference external" href="https://arxiv.org/pdf/2111.07966#page=6">Yadlowsky et al., Example 3</a>
+for the definition of RATE QINI.</p>
+</div></details></section>

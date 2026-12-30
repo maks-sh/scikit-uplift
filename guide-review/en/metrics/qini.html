@@ -1,0 +1,123 @@
+<section id="qini-curve-and-qini-coefficient">
+<h1>Qini curve and Qini coefficient</h1>
+<p>In the Hillstrom example on the <a href="auuc.html">uplift curve</a> page, we estimated that emailing all 40 top-ranked customers would bring 6 additional visitors within two weeks. Only 20 of those customers were assigned to receive the men’s merchandise email. <strong>How many additional visitors did the email generate among those 20?</strong></p>
+<p>The <strong>Qini curve</strong> estimates that number as we expand the audience. The <strong>Qini coefficient</strong> summarizes how the ranking performs relative to random selection across audience sizes.</p>
+<h2 id="qini-curve-vs-uplift-curve">Qini curve vs. uplift curve</h2>
+<p>Both curves use the same difference in visit rates. Among the top <span class="math notranslate nohighlight">\(k\)</span> customers, let <span class="math notranslate nohighlight">\(N_T\)</span> and <span class="math notranslate nohighlight">\(N_C\)</span> count customers in treatment and control, and <span class="math notranslate nohighlight">\(Y_T\)</span> and <span class="math notranslate nohighlight">\(Y_C\)</span> count visitors in each group. The uplift curve applies the difference to all <span class="math notranslate nohighlight">\(k\)</span> customers. Qini applies it to the <span class="math notranslate nohighlight">\(N_T\)</span> treated customers.</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[U(k)={\color{#08794c}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)={\color{#8653bd}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><a href="../../images/qn80_compare.svg">
+<img alt="Uplift applies 15 percentage points to all 40 customers. Qini applies it to the 20 treated customers." src="../../images/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="how-to-calculate-a-point">How is the Qini curve constructed?</h2>
+<p>Rearranging the formula gives us a way to count additional visitors directly. Start with the observed visits in treatment and subtract the number we would expect in that group without the email.</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=Y_T-Y_C\cdot\frac{N_T}{N_C}\]</div>
+<p>We keep the same 100 customers and five score bands as before. Everyone in a band has the same score and enters the curve together.</p>
+<section class="carousel-step carousel-start" id="qini-step-1">
+<h3>1. Select the top 40%</h3>
+<p>Seven customers visited in the email group and four in control. Each check marks a visitor.</p><a href="../../images/qn80_qini-step1.svg">
+<img alt="Select the top 40%" src="../../images/qn80_qini-step1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="qini-step-2">
+<h3>2. Estimate visits without email</h3>
+<p>Apply the control visit rate to the email group. We can estimate a count without knowing who would have visited.</p><a href="../../images/qn80_qini-step2.svg">
+<img alt="Estimate visits without email" src="../../images/qn80_qini-step2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="qini-step-3">
+<h3>3. Subtract expected visits</h3>
+<p>The difference gives the estimated number of additional visitors among the 20 email recipients.</p><a href="../../images/qn80_qini-step3.svg">
+<img alt="Subtract expected visits" src="../../images/qn80_qini-step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="qini-step-4">
+<h3>4. Expand the audience</h3>
+<p>Repeat the calculation for each cumulative selection. The estimate peaks at 3 and ends at 2.</p><a href="../../images/qn80_qini-step4.svg">
+<img alt="Expand the audience" src="../../images/qn80_qini-step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Recalculate the group sizes at each cutoff. If there are no controls, <a href="../../api/metrics/qini_curve.html"><code>qini_curve</code></a> subtracts zero. Only interpret the point when <strong>both groups are present</strong>. Small groups can give noisy estimates.</p>
+<h2 id="treatment-share">Is the Qini curve always half the uplift curve?</h2>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=\frac{N_T(k)}{k}\cdot U(k)\]</div>
+<p>Only when exactly half of each selection received treatment. Each of our five bands has 10 customers in each group. Look more closely at the original ranking, though, and 16 of the top 30 customers received the email. Even with 50/50 random assignment, the treatment share can vary across cutoffs.</p><a href="../../images/qn80_share.svg">
+<img alt="Every 20 customers the share is 50%. At finer cutoffs the curves can change shape." src="../../images/qn80_share.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="reading-the-curve">How to read a Qini curve</h2>
+<p>At 40% coverage the model gives 3 additional visitors in treatment. The random baseline gives 40% of the final gain, or 0.8. Reversing the ranking puts the lowest scores first and gives −1. The same customers and outcomes produce very different results at the same budget.</p><span id="id1"></span><a href="../../images/qn80_reverse.svg">
+<img alt="At 40%, the model beats random by 2.2 visitors. All three curves end at 2." src="../../images/qn80_reverse.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>A falling curve can still be above random. At full coverage every ranking includes the same 50 treated customers. Multiplying the estimated effect of 4 percentage points by 50 gives the common endpoint.</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(N)=N_T\cdot\widehat{\mathrm{ATE}}=50\cdot0.04=2\]</div>
+<h2 id="what-does-the-coefficient-mean">Qini coefficient</h2>
+<p>As with <a href="auuc.html#area-under-the-uplift-curve">normalized AUUC</a>, we compare two areas above the random baseline. In the sketch, <span class="math notranslate nohighlight">\(S_1\)</span> is the area between the model and random selection. <span class="math notranslate nohighlight">\(S_2\)</span> is the entire area between the perfect curve and random selection, including <span class="math notranslate nohighlight">\(S_1\)</span>.</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Qini}=\frac{S_1}{S_2}=\frac{A_{\mathrm{model}}-A_{\mathrm{random}}}{A_{\mathrm{perfect}}-A_{\mathrm{random}}}\]</div><a href="../../images/ug_qini_coefficient.png">
+<img alt="Original Qini sketch with model area S1 in blue and perfect area S2 in red." src="../../images/ug_qini_coefficient.png" style="display:block;background:white;width:100%;max-width:540px;height:auto;margin:0 auto 24px"/></a>
+<p>Using customer counts on the horizontal axis, the five trapezoids under the model curve sum to 220. The random triangle has area 100 × 2 ÷ 2 = 100. The default perfect curve has area 1,078.</p><a href="../../images/qn80_fraction.svg">
+<img alt="120 divided by 978 gives a Qini coefficient of about 0.123." src="../../images/qn80_fraction.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>Matching the random area gives 0. Matching the perfect area gives 1. In this example reversing the order gives −0.123. If the reference and random areas coincide, the coefficient is undefined.</p><span id="calculate-qini-in-python"></span>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>In scikit-uplift, <a href="../../api/metrics/qini_auc_score.html"><code>qini_auc_score</code></a> returns the <strong>normalized Qini coefficient</strong>. Use <a href="../../api/metrics/qini_curve.html"><code>qini_curve</code></a> to get the points and <a href="../../api/viz/plot_qini_curve.html"><code>plot_qini_curve</code></a> to draw the curve.</p></div>
+<h2 id="normalization">Why do Qini and normalized AUUC differ?</h2>
+<p>Our Qini curve is half as high as the uplift curve at every plotted point. The area above random also halves, from 240 to 120. But the perfect rankings use observed assignments and outcomes, so their treatment shares can change along the way. The reference area above random changes from 2,678.4 to 978. That gives <strong>0.090 for AUUC and 0.123 for Qini</strong> on the same ranking.</p>
+<h2 id="negative-effect">What does negative_effect change?</h2>
+<p>The <code>negative_effect</code> parameter changes the <strong>reference curve</strong>. The model, the random baseline and the numerator stay fixed. By default the reference can fall. With <code>False</code> it assumes no negative effects and stays flat once it reaches the final gain.</p><a href="../../images/qn80_reference.svg">
+<img alt="Purple reference curves with identical green model curves and dashed random baselines." src="../../images/qn80_reference.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>The purple reference on the right has area 198. Its area above random is only 98, less than the model’s 120. That’s how the coefficient can <strong>exceed 1</strong> under this assumption. Keep the test set, reference setting and package version fixed when comparing models.</p>
+<details><summary><strong>How scikit-uplift builds the reference</strong></summary>
+<p><a href="../../api/metrics/perfect_qini_curve.html"><code>perfect_qini_curve</code></a> maximizes trapezoidal area by default, allowing ties. Here it places the 12 treated visitors first, ties the 78 nonvisitors, then adds the 10 control visitors. The points are (0, 0), (12, 12), (90, 12) and (100, 2). With many control visitors, placing treated nonvisitors last can give a larger area.</p>
+<p>With <code>negative_effect=False</code>, the points are (0, 0), (2, 2) and (100, 2). This setting requires nonnegative observed net gain.</p></details>
+<h2 id="how-large-can-qini-be">How large can Qini be?</h2>
+<h3>Can an effective campaign score close to zero?</h3>
+<p>Yes. Suppose an email raises every customer’s visit probability by 20 percentage points. Any audience of the same size has the same expected gain, so ranking offers no expected advantage over random selection. Now keep the average effect fixed but let the effects vary across five equally sized groups.</p><a href="../../images/qn80_effects.svg">
+<img alt="Effects in percentage points for five equal groups, constant at 20 or varying from 50 to 0." src="../../images/qn80_effects.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>The bars show effects in percentage points. On the right, targeting the first group gives an expected 50 extra visitors per 100 emails, compared with 20 under random selection.</p>
+<h3>Can the best ordering of groups have a low score?</h3>
+<p>Consider two synthetic purchase experiments. Both rank three equal groups by their true effects of 12, 8 and 0 percentage points. Both yield 6, 10 and 10 additional buyers at the same cutoffs. Baseline purchase rates differ, changing how many treated buyers the perfect ranking can put first.</p><a href="../../images/qn80_datasets.svg">
+<img alt="Same area of 600 above random, different reference areas of 16,850 and 1,450." src="../../images/qn80_datasets.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>The scores differ by more than a factor of ten even though the targeting decisions are identical. <strong>Compare rankings on the same holdout.</strong> At your actual budget, report the estimated gain and its uncertainty.</p>
+<details><summary>Check the buyer counts and areas</summary>
+<p>Each group contains 50 email recipients and 50 controls. Scores tie within groups.</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Buyers per 50 (email, control)</span></caption>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+
+<tr class="row-odd"><th class="head">
+<p>Effect</p></th>
+<th class="head">
+<p>A</p></th>
+<th class="head">
+<p>B</p></th>
+</tr>
+</thead>
+<tbody>
+
+<tr class="row-even"><td>
+<p>+12 points</p></td>
+<td>
+<p>(33, 27)</p></td>
+<td>
+<p>(6, 0)</p></td>
+</tr>
+
+<tr class="row-odd"><td>
+<p>+8 points</p></td>
+<td>
+<p>(27, 23)</p></td>
+<td>
+<p>(4, 0)</p></td>
+</tr>
+
+<tr class="row-even"><td>
+<p>0 points</p></td>
+<td>
+<p>(20, 20)</p></td>
+<td>
+<p>(0, 0)</p></td>
+</tr>
+</tbody>
+</table>
+<p>At 100, 200 and 300 customers the gains are 6, 10 and 10. The model area is 2,100 and the random area is 1,500. The perfect areas are 18,350 and 2,950. Subtract 1,500 from each area before dividing.</p>
+<p>For <a class="reference internal" href="rate.html#rank-average-treatment-effect"><span class="std std-ref">RATE QINI</span></a>, the best order gives
+about <strong>0.01333 extra buyers per eligible customer</strong> above random, averaged
+across coverage levels. Each group is split evenly, with a 50% chance of email.
+So double the extra buyers to estimate the effect of emailing everyone
+selected. Divide both axes by 300 to get coverage and gain per eligible
+customer. The area is 600 × 2 / 300², with no perfect reference.</p></details>
+<h2 id="related-metrics">Which measure fits your experiment?</h2>
+<p>Use the classic Qini coefficient for a binary outcome with a common random assignment probability. For a fixed budget, check <a href="uplift_at_k.html">Uplift@k</a> or <a href="../../tutorials/uplift-metrics.html">read the Lenta curve at 10% coverage</a>.</p>
+<p><a href="rate.html#population-qini-limit">RATE QINI</a> measures gain above random in outcome units per eligible customer, averaged across coverage levels, without a perfect denominator. For spending or varying assignment probabilities, continue to <a href="gain.html#cumulative-gain">cumulative gain</a>.</p></section>

@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="914" viewBox="0 0 520 914"
+     role="img" aria-labelledby="title" font-family="Arial, Liberation Sans, sans-serif"
+     text-anchor="middle" fill="#192d45" font-size="17">
+<title id="title">Hillstrom email assignment and website visits</title>
+<defs>
+  <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z"/>
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23
+             C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33
+             C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13"/>
+  </g>
+  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
+  <g id="mail" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#paper)"/>
+    <path d="M1 22L17 8 33 22" fill="none"/>
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)"/>
+  </g>
+  <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</defs>
+
+<rect width="520" height="914" fill="#f4ce24"/>
+<path d="M0 0H520V139H273L260 153 247 139H0Z" fill="#111018"/>
+<text x="260" y="38" font-size="30" fill="white" font-weight="900">The Hillstrom email experiment</text>
+<text x="88" y="84" font-size="37" fill="#f4ce24" font-weight="700">64,000</text>
+<text x="88" y="116" font-size="24" fill="white" font-weight="700">customers</text>
+<use href="#buyer" color="#fff" transform="translate(185 57) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(197 57) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(209 57) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(221 57) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(233 57) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(245 57) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(257 57) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(269 57) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(281 57) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(293 57) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(305 57) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(317 57) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(329 57) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(341 57) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(353 57) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(365 57) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(377 57) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(389 57) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(401 57) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(413 57) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(425 57) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(437 57) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(449 57) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(461 57) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(473 57) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(485 57) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(497 57) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(185 83) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(197 83) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(209 83) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(221 83) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(233 83) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(245 83) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(257 83) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(269 83) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(281 83) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(293 83) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(305 83) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(317 83) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(329 83) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(341 83) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(353 83) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(365 83) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(377 83) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(389 83) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(401 83) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(413 83) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(425 83) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(437 83) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(449 83) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(461 83) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(473 83) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(485 83) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(497 83) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(185 109) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(197 109) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(209 109) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(221 109) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(233 109) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(245 109) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(257 109) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(269 109) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(281 109) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(293 109) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(305 109) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(317 109) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(329 109) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(341 109) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(353 109) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(365 109) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(377 109) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(389 109) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(401 109) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(413 109) rotate(5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(425 109) rotate(-3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(437 109) rotate(3) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(449 109) rotate(-2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(461 109) rotate(-5) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(473 109) rotate(2) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(485 109) rotate(0) scale(0.385)"/>
+<use href="#buyer" color="#fff" transform="translate(497 109) rotate(5) scale(0.385)"/>
+<text x="125" y="190" font-size="24" fill="#151220" font-weight="700">Randomly assign</text>
+<text x="125" y="219" font-size="24" fill="#151220" font-weight="700">and send emails</text>
+<text x="391" y="190" font-size="24" fill="#151220" font-weight="700">Observe visits</text>
+<text x="391" y="219" font-size="24" fill="#151220" font-weight="700">over 2 weeks</text>
+<g transform="translate(10 272) scale(1.5) rotate(-6 17 12)"><use href="#mail"/>
+<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+</g>
+<text x="151" y="273" font-size="23" fill="#164b49" font-weight="700">No E-Mail</text>
+<text x="151" y="304" font-size="24" fill="#151220" font-weight="700">21,306</text>
+<text x="391" y="273" font-size="26" fill="#151220" font-weight="700">10.62% visited</text>
+<text x="391" y="304" font-size="22" fill="#151220" font-weight="500">(2,262 customers)</text>
+<use href="#buyer" color="#164b49" transform="translate(28 340) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(52 340) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(76 340) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(100 340) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(124 340) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(148 340) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(172 340) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(196 340) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(220 340) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(28 380) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(52 380) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(76 380) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(100 380) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(124 380) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(148 380) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(172 380) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(196 380) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(220 380) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(28 420) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(52 420) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(76 420) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(100 420) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(124 420) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(148 420) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(172 420) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(196 420) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(220 420) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(295 340) rotate(-5) scale(0.78)"/>
+<use href="#tick" transform="translate(303 338) scale(.91)"/>
+<use href="#buyer" color="#164b49" transform="translate(319 340) rotate(2) scale(0.78)"/>
+<use href="#tick" transform="translate(327 338) scale(.91)"/>
+<use href="#buyer" color="#164b49" transform="translate(343 340) rotate(0) scale(0.78)"/>
+<use href="#tick" transform="translate(351 338) scale(.91)"/>
+<use href="#buyer" color="#164b49" transform="translate(367 340) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(391 340) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(415 340) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(439 340) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(463 340) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(487 340) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(295 380) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(319 380) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(343 380) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(367 380) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(391 380) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(415 380) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(439 380) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(463 380) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(487 380) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(295 420) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(319 420) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(343 420) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(367 420) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(391 420) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(415 420) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(439 420) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(463 420) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#164b49" transform="translate(487 420) rotate(3) scale(0.78)"/>
+<use href="#arrow" transform="translate(242 391) scale(1.15)"/>
+<path d="M15 460q120 -4 240 0t250 0" fill="none" stroke="#342817" stroke-width="2" stroke-dasharray="9 10" stroke-linecap="round"/>
+<g transform="translate(10 498) scale(1.5) rotate(-6 17 12)"><use href="#mail"/>
+<circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">M</text>
+</g>
+<text x="151" y="499" font-size="23" fill="#4b2494" font-weight="700">Mens E-Mail</text>
+<text x="151" y="530" font-size="24" fill="#151220" font-weight="700">21,307</text>
+<text x="391" y="499" font-size="26" fill="#151220" font-weight="700">18.28% visited</text>
+<text x="391" y="530" font-size="22" fill="#151220" font-weight="500">(3,894 customers)</text>
+<use href="#buyer" color="#4b2494" transform="translate(28 566) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(52 566) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(76 566) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(100 566) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(124 566) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(148 566) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(172 566) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(196 566) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(220 566) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(28 606) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(52 606) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(76 606) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(100 606) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(124 606) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(148 606) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(172 606) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(196 606) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(220 606) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(28 646) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(52 646) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(76 646) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(100 646) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(124 646) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(148 646) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(172 646) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(196 646) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(220 646) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(295 566) rotate(-5) scale(0.78)"/>
+<use href="#tick" transform="translate(303 564) scale(.91)"/>
+<use href="#buyer" color="#4b2494" transform="translate(319 566) rotate(2) scale(0.78)"/>
+<use href="#tick" transform="translate(327 564) scale(.91)"/>
+<use href="#buyer" color="#4b2494" transform="translate(343 566) rotate(0) scale(0.78)"/>
+<use href="#tick" transform="translate(351 564) scale(.91)"/>
+<use href="#buyer" color="#4b2494" transform="translate(367 566) rotate(5) scale(0.78)"/>
+<use href="#tick" transform="translate(375 564) scale(.91)"/>
+<use href="#buyer" color="#4b2494" transform="translate(391 566) rotate(-3) scale(0.78)"/>
+<use href="#tick" transform="translate(399 564) scale(.91)"/>
+<use href="#buyer" color="#4b2494" transform="translate(415 566) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(439 566) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(463 566) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(487 566) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(295 606) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(319 606) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(343 606) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(367 606) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(391 606) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(415 606) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(439 606) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(463 606) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(487 606) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(295 646) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(319 646) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(343 646) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(367 646) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(391 646) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(415 646) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(439 646) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(463 646) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#4b2494" transform="translate(487 646) rotate(3) scale(0.78)"/>
+<use href="#arrow" transform="translate(242 617) scale(1.15)"/>
+<path d="M15 686q120 -4 240 0t250 0" fill="none" stroke="#342817" stroke-width="2" stroke-dasharray="9 10" stroke-linecap="round"/>
+<g transform="translate(10 724) scale(1.5) rotate(-6 17 12)"><use href="#mail"/>
+<circle cx="24" cy="16" r="10" fill="#a41053" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">W</text>
+</g>
+<text x="151" y="725" font-size="23" fill="#a41053" font-weight="700">Womens E-Mail</text>
+<text x="151" y="756" font-size="24" fill="#151220" font-weight="700">21,387</text>
+<text x="391" y="725" font-size="26" fill="#151220" font-weight="700">15.14% visited</text>
+<text x="391" y="756" font-size="22" fill="#151220" font-weight="500">(3,238 customers)</text>
+<use href="#buyer" color="#a41053" transform="translate(28 792) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(52 792) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(76 792) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(100 792) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(124 792) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(148 792) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(172 792) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(196 792) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(220 792) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(28 832) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(52 832) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(76 832) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(100 832) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(124 832) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(148 832) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(172 832) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(196 832) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(220 832) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(28 872) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(52 872) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(76 872) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(100 872) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(124 872) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(148 872) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(172 872) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(196 872) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(220 872) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(295 792) rotate(-5) scale(0.78)"/>
+<use href="#tick" transform="translate(303 790) scale(.91)"/>
+<use href="#buyer" color="#a41053" transform="translate(319 792) rotate(2) scale(0.78)"/>
+<use href="#tick" transform="translate(327 790) scale(.91)"/>
+<use href="#buyer" color="#a41053" transform="translate(343 792) rotate(0) scale(0.78)"/>
+<use href="#tick" transform="translate(351 790) scale(.91)"/>
+<use href="#buyer" color="#a41053" transform="translate(367 792) rotate(5) scale(0.78)"/>
+<use href="#tick" transform="translate(375 790) scale(.91)"/>
+<use href="#buyer" color="#a41053" transform="translate(391 792) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(415 792) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(439 792) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(463 792) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(487 792) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(295 832) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(319 832) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(343 832) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(367 832) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(391 832) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(415 832) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(439 832) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(463 832) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(487 832) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(295 872) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(319 872) rotate(3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(343 872) rotate(-2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(367 872) rotate(-5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(391 872) rotate(2) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(415 872) rotate(0) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(439 872) rotate(5) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(463 872) rotate(-3) scale(0.78)"/>
+<use href="#buyer" color="#a41053" transform="translate(487 872) rotate(3) scale(0.78)"/>
+<use href="#arrow" transform="translate(242 843) scale(1.15)"/>
+</svg>

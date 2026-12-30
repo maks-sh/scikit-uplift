@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="264" viewBox="0 0 480 264" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle"><title>同一顾客特征，两种情形</title><defs>
+  <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z"/>
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23
+             C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33
+             C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13"/>
+  </g>
+  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
+  <g id="mail" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#paper)"/>
+    <path d="M1 22L17 8 33 22" fill="none"/>
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)"/>
+  </g>
+  <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</defs><rect width="480" height="264" fill="#f4ce24"/><rect width="480" height="49" fill="#111018"/><text x="240" y="33" font-size="23" fill="white" text-anchor="middle">同一顾客特征，两种情形</text><use href="#buyer" color="#111018" transform="translate(35 70) scale(1.3) rotate(4.6 0 17) skewX(1.9)"/><g transform="translate(72 78) scale(1.35) rotate(-5 17 12)"><use href="#mail"/>
+<circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">M</text>
+</g><text x="290" y="90" font-size="20" fill="#4b2494" text-anchor="middle">P(Y = 1 | X = x, W = 1)</text><rect x="171" y="101" width="176" height="22" fill="#4b2494"/><text x="421" y="120" font-size="22" fill="#4b2494" text-anchor="middle">22%</text><use href="#buyer" color="#111018" transform="translate(35 144) scale(1.3) rotate(-1.0 0 17) skewX(-1.5)"/><g transform="translate(72 152) scale(1.35) rotate(-5 17 12)"><use href="#mail"/>
+<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+</g><text x="290" y="164" font-size="20" fill="#164b49" text-anchor="middle">P(Y = 1 | X = x, W = 0)</text><rect x="171" y="175" width="80" height="22" fill="#164b49"/><text x="421" y="194" font-size="22" fill="#164b49" text-anchor="middle">10%</text><rect y="221" width="480" height="43" fill="#111018"/><text x="240" y="249" font-size="20" fill="#f4ce24" text-anchor="middle">预测增量：22% − 10% = +12 个百分点</text></svg>

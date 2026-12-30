@@ -1,0 +1,96 @@
+<section id="dr-learner-for-multiple-treatments">
+<h1>DR-learner</h1>
+<p class="tex2jax_process"><strong>如果结果模型预测有误怎么办？</strong> <a href="two_models.html">T-learner</a> 将两个预测结果相减。<strong>双重稳健学习器（DR-learner）</strong>从这个差值出发，利用观测结果和实际分组的概率进行校正。</p>
+<h2 id="start-with-a-t-learner">从 T-learner 开始</h2>
+<p class="tex2jax_process">在 <a href="../introduction/index.html#a-real-marketing-experiment-hillstrom">Hillstrom 实验</a>中，比较男装邮件组与对照组 14 天内的访问情况。以下概率用于演示，假设两组等概率分配。</p><a href="../../images/zh-cn/drlearn58_start.svg">
+<img alt="发邮件 18%，不发邮件 10%，相差 8 个百分点。" src="../../images/zh-cn/drlearn58_start.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="how-does-cross-fitting-work">DR-learner 如何工作？</h2><span id="dr-cross-fitting"></span><span id="why-hold-out-the-whole-fold"></span>
+<p class="tex2jax_process">对于每位训练样本，我们还知道实际分组下的结果。<strong>如何利用这个观测值？</strong>与 <a href="r_learner.html#cross-fitting">R-learner</a> 一样，每次留出一整折。该折所有顾客的预测均来自用其他折训练的同一组模型。</p>
+<section class="carousel-step carousel-start" id="dr58-0"><span id="what-can-a-single-visit-tell-us"></span><span id="dr-learner-step-1"></span>
+<h3>1. 训练两个访问模型</h3>
+<p>在训练折中为每组分别训练一个分类器。各模型使用本组顾客的特征和访问标签，n 表示各组的训练行数。</p><a href="../../images/zh-cn/drlearn58_0.svg">
+<img alt="训练两个访问模型" src="../../images/zh-cn/drlearn58_0.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-1"><span id="predict-all-three-options-for-each-row"></span><span id="dr-learner-step-2"></span>
+<h3>2. 预测两种情形</h3>
+<p>两个模型都为留出折中的每位顾客预测。假设 i 和 j 发邮件时的预测访问概率均为 18%，不发时均为 10%。</p><a href="../../images/zh-cn/drlearn58_1.svg">
+<img alt="预测两种情形" src="../../images/zh-cn/drlearn58_1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-2">
+<h3>3. 查看实际访问情况</h3>
+<p>顾客 i 收到邮件后访问了网站。顾客 j 没有收到邮件，也没有访问。只能核对实际分组对应的预测。</p><a href="../../images/zh-cn/drlearn58_2.svg">
+<img alt="查看实际访问情况" src="../../images/zh-cn/drlearn58_2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-3"><span id="what-if-the-visitor-received-a"></span><span id="dr-learner-step-4"></span>
+<h3>4. 计算预测误差</h3>
+<p>观测值减去实际分组的预测值。模型低估了 i 的结果，高估了 j 的结果。</p><a href="../../images/zh-cn/drlearn58_3.svg">
+<img alt="计算预测误差" src="../../images/zh-cn/drlearn58_3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-4"><span id="correct-the-score-for-a-control-visitor"></span><span id="dr-learner-step-3"></span>
+<h3>5. 校正实际分组的分数</h3>
+<p>误差除以实际分组的概率，再加回该组预测值。概率为 50% 时，校正量是误差的两倍。另一组的分数保持不变。</p><a href="../../images/zh-cn/drlearn58_4.svg">
+<img alt="校正实际分组的分数" src="../../images/zh-cn/drlearn58_4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-5">
+<h3>6. 构造伪结果</h3>
+<p>用邮件组分数减去对照组分数。紫色目标可以超出 [−1, 1]，不能据此确定个人的实际效应。</p><a href="../../images/zh-cn/drlearn58_5.svg">
+<img alt="构造伪结果" src="../../images/zh-cn/drlearn58_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-6"><span id="learn-from-all-80-customers"></span><span id="dr-learner-step-5"></span>
+<h3>7. 训练一个效应回归模型</h3>
+<p>交换训练折和留出折后，每行都有了目标。用全部顾客的特征训练回归模型，学习相似顾客的平均目标值。</p><a href="../../images/zh-cn/drlearn58_6.svg">
+<img alt="训练一个效应回归模型" src="../../images/zh-cn/drlearn58_6.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-7">
+<h3>8. 直接预测增量</h3>
+<p>对于新顾客，只需将分组前特征输入回归模型。访问分类器和分组概率仅在训练时需要。</p><a href="../../images/zh-cn/drlearn58_7.svg">
+<img alt="直接预测增量" src="../../images/zh-cn/drlearn58_7.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<div class="admonition hint">
+<p class="admonition-title">提示</p>
+<p>预测访问时，<a href="../../../en/api/models/DRLearner.html"><code>DRLearner</code></a> 的 <code>outcome_estimator</code> 使用分类器，<code>effect_estimator</code> 使用回归模型。预测消费金额时，两阶段都使用回归模型。</p></div>
+<h2 id="why-doubly-robust">为什么称为双重稳健？</h2>
+<p class="tex2jax_process">现在看特征相同的一群顾客。只要两个访问模型都正确，或分组概率正确，<strong>伪结果的期望</strong>就等于该群体的平均干预效应。下面看初始估计如何从 +3 个百分点（pp）校正为 +8 个百分点。</p>
+<section class="carousel-step carousel-start" id="dr58-8"><span id="what-does-doubly-robust-mean"></span><span id="dr-learner-step-6"></span>
+<h3>1. 设定基准</h3>
+<p>假设大量特征相同的顾客各有 50% 的概率收到邮件。两组真实访问率相差 8 个百分点。</p><a href="../../images/zh-cn/drlearn58_8.svg">
+<img alt="设定基准" src="../../images/zh-cn/drlearn58_8.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-9">
+<h3>2. 访问模型有偏差</h3>
+<p>假设发邮件时预测为 15%，不发时为 12%。初始估计少了 5 个百分点。能否利用观测结果校正？</p><a href="../../images/zh-cn/drlearn58_9.svg">
+<img alt="访问模型有偏差" src="../../images/zh-cn/drlearn58_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-10">
+<h3>3. 使用真实分组概率</h3>
+<p>一半顾客参与每项校正。在期望上，除以真实分组概率抵消了该比例，校正后的均值为 18% 和 10%。</p><a href="../../images/zh-cn/drlearn58_10.svg">
+<img alt="使用真实分组概率" src="../../images/zh-cn/drlearn58_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-11">
+<h3>4. 分组概率估计错误</h3>
+<p>现在访问模型正确，但邮件分配概率误用 25%。各组平均误差为零，因此错误的权重乘上零仍然是零。</p><a href="../../images/zh-cn/drlearn58_11.svg">
+<img alt="分组概率估计错误" src="../../images/zh-cn/drlearn58_11.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-12"><span id="check-the-dr-predictions"></span><span id="dr-learner-step-7"></span>
+<h3>5. 校正何时有效？</h3>
+<p>两类模型中有一类正确即可。若两类均有误，结果就没有保证。用上述有偏的访问预测和 25% 的邮件分配概率，目标期望约为 10.33 个百分点，而非 8。</p><a href="../../images/zh-cn/drlearn58_12.svg">
+<img alt="校正何时有效？" src="../../images/zh-cn/drlearn58_12.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">该性质要求干预定义明确、个体间无干扰、给定特征后不存在未观测混杂，且每种选择的概率均为正。它针对<strong>目标的条件期望</strong>。有限样本仍有噪声，最终回归模型也可能估计不准。</p>
+<details id="dr-formula"><summary>深入了解双重稳健伪结果</summary>
+<p class="tex2jax_process">对一行样本，\(m_1\) 和 \(m_0\) 是两种访问概率预测，\(e\) 是发送邮件的概率。分组标记 \(W\) 决定保留哪一项。</p>
+<div class="math notranslate nohighlight">\[\begin{aligned}D={}&amp;m_1-m_0\\&amp;+W\cdot\frac{Y-m_1}{e}\\&amp;-(1-W)\cdot\frac{Y-m_0}{1-e}.\end{aligned}\]</div><a href="../../images/zh-cn/drlearn58_cancel.svg">
+<img alt="收到邮件时对照校正项为零，未收到时邮件校正项为零。" src="../../images/zh-cn/drlearn58_cancel.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></details>
+<h2 id="predicting-uplift-for-new-customers">完整流程</h2><span id="dr-prediction"></span>
+<p class="tex2jax_process">每折为每组各训练一个分类器，\(n\) 表示所示矩阵的行数。将留出折的分数 \(S_1,S_0\) 按原顺序拼接，用全部样本训练。预测 \(m\) 位新顾客时只用效应回归模型。点击图片可放大。</p><a href="../../images/zh-cn/drlearn58_overview.svg">
+<img alt="交叉拟合访问模型，将校正分数相减得到 D，用 X 和 D 训练，再预测增量。" src="../../images/zh-cn/drlearn58_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<div class="admonition hint">
+<p class="admonition-title">提示</p>
+<p><a href="../../../en/api/models/DRLearner.html"><code>DRLearner</code></a> 默认使用 <code>cv=2</code>。通过 <code>propensity</code> 向 <code>fit</code> 传入分组概率。未知时用 <code>propensity_estimator</code> 在各折内估计。</p></div>
+<h2 id="one-visit-two-training-targets">多种干预</h2>
+<p class="tex2jax_process">将女装邮件（B）与男装邮件（A）、对照（C）一起考虑。R-learner 按对训练，这里两个回归模型都用<strong>全部三组</strong>。对照组的访问会改变两个目标，因为它们都减去相同的对照分数。橙色线标出受到校正影响的目标。</p><a href="../../images/zh-cn/drlearn58_multi.svg">
+<img alt="下划线标出受校正影响的目标。校正 C 会影响两个目标。" src="../../images/zh-cn/drlearn58_multi.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<div class="admonition hint">
+<p class="admonition-title">提示</p>
+<p>设置 <code>control="No E-Mail"</code>。<a href="../../../en/api/models/DRLearner.html"><code>DRLearner</code></a> 使用整个实验的分组概率，不按对归一化。<code>predict(X)</code> 为每种邮件返回一列。</p></div>
+<h2 id="which-data-do-we-need">何时使用 DR-learner？</h2>
+<p class="tex2jax_process">分组概率已知或结果与分组模型都能可靠估计时，可以尝试 DR-learner。罕见分组会放大单行误差。检查重叠性，用留出数据比较模型，并在训练折内完成依赖结果的预处理。</p>
+<p class="tex2jax_process">进行<a href="../metrics/policy.html">双重稳健策略评估</a>时，需要在独立样本上另行预测结果。下一节<a href="revert_label.html">类别转换</a>介绍如何将二元结果和分组转换为分类标签。</p>
+<section id="references">
+
+<h2>参考文献</h2>
+
+<p>1️⃣ Acharki, Naoufal &amp; Lugo, Ramiro &amp; Bertoncello, Antoine &amp; Garnier, Josselin. (2023). <a class="reference external" href="https://proceedings.mlr.press/v202/acharki23a.html">Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects</a>. Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132.</p>
+
+<p>我们用交叉拟合计算第 4.2 节中的双重稳健目标值。论文则用全部样本拟合第一阶段的模型。</p>
+
+<p>Kennedy, E. H. (2023). <a href="https://arxiv.org/abs/2004.14497">Towards optimal doubly robust estimation of heterogeneous causal effects</a>.</p></section>
+<h2 id="examples">示例</h2>
+<p class="tex2jax_process">在 <a href="../../tutorials/multi-treatment-uplift.html">Hillstrom 教程</a>中，将两种邮件与同一对照组比较。</p></section>

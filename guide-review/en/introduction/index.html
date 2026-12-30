@@ -1,0 +1,146 @@
+<style>
+.hillstrom-narrow {
+    display: none;
+}
+
+@media (max-width: 680px), (min-width: 769px) and (max-width: 960px) {
+    .hillstrom-wide {
+        display: none;
+    }
+
+    .hillstrom-narrow {
+        display: block;
+    }
+}
+</style>
+<style>
+.hillstrom-wide,
+.hillstrom-narrow {
+    margin: 1.5rem -0.5rem 1.75rem;
+}
+
+.hillstrom-wide a,
+.hillstrom-narrow a {
+    display: block;
+    cursor: zoom-in;
+}
+
+@media screen and (min-width: 961px) {
+    .hillstrom-wide {
+        margin-inline: -2rem;
+    }
+}
+</style>
+
+<section id="what-is-uplift-modeling">
+<span id="introduction"></span>
+<h1>What is uplift modeling?</h1>
+
+<p>Uplift modeling is a machine learning approach to estimating the causal effect of a
+treatment on an outcome for different individuals or groups. It helps us decide whom
+to treat, rather than simply predict who is likely to respond.</p>
+
+<p>A <strong>treatment</strong>, also called an <em>intervention</em>, is an action we take, such as giving a patient a pill, sending a push notification or offering a discount. An <strong>outcome</strong> is what we measure afterward, such as whether the patient recovers or how much a customer spends. In machine learning, the outcome we want to predict is often called the <em>target variable</em>.</p>
+
+<p>Why does this matter? Some patients recover without medication, and some customers
+make a purchase without receiving an offer. We want to understand how much our
+intervention actually changes the outcome. This helps us use limited resources where
+they can make the greatest difference.</p>
+
+<p>To estimate a treatment effect in an experiment, we compare the same outcome across groups.</p>
+
+<ul class="simple"><li>
+<p>A <strong>treatment group</strong> includes the participants assigned to receive the intervention being tested. If we test several interventions, each can have its own treatment group.</p></li>
+<li>
+<p>The <strong>control group</strong> provides the baseline for comparison. Its members may receive no intervention, a placebo or the usual care.</p></li></ul>
+<p id="treatment-assignment">The process of deciding which group each participant belongs to is called <strong>treatment assignment</strong>. When chance determines which group each participant joins, we call it <strong>random assignment</strong>.</p>
+
+<p>This is where <strong>scikit-uplift</strong>, a Python library for uplift modeling, comes in. It helps you estimate treatment effects and identify customers who are most likely to benefit from a treatment.</p>
+
+<p>Let’s look at a real marketing experiment. The treatment is sending an email and the outcome is a visit to the retailer’s website.</p>
+
+<section id="a-real-marketing-experiment-hillstrom">
+<span id="what-does-a-three-point-increase-mean"></span><span id="how-much-did-the-email-change-the-visit-rate"></span>
+<h2>A real marketing experiment: Hillstrom</h2>
+
+<p>In the <a class="reference internal" href="../datasets/index.html#hillstrom"><span class="std std-ref">Hillstrom experiment</span></a>, 64,000 customers were randomly assigned to three groups. The two treatment groups were sent emails promoting men’s merchandise (<code>Mens E-Mail</code>) or women’s merchandise (<code>Womens E-Mail</code>). The control group received no campaign email (<code>No E-Mail</code>).</p>
+
+<p>We count each customer in their assigned group, even if they never opened the email. The outcome is whether they visited the website at least once in the following two weeks (<code>visit = 1</code>) or did not visit (<code>visit = 0</code>). No purchase was required.</p>
+
+<div class="hillstrom-wide docutils container">
+<a class="reference internal image-reference" href="../../images/ug_hillstrom_trial.svg">
+<img alt="Of 64,000 customers, 2,262 of 21,306 in No E-Mail, 3,894 of 21,307 in Mens E-Mail and 3,238 of 21,387 in Womens E-Mail visited within two weeks. A check means visit = 1, no check means visit = 0." class="align-center" src="../../images/ug_hillstrom_trial.svg" width="1120px"/></a>
+</div>
+
+<div class="hillstrom-narrow docutils container">
+<a class="reference internal image-reference" href="../../images/ug_hillstrom_trial_mobile.svg">
+<img alt="Of 64,000 customers, 2,262 of 21,306 in No E-Mail, 3,894 of 21,307 in Mens E-Mail and 3,238 of 21,387 in Womens E-Mail visited within two weeks. A check means visit = 1, no check means visit = 0." class="align-center" src="../../images/ug_hillstrom_trial_mobile.svg" width="520px"/></a>
+</div>
+
+<p>Random assignment lets us compare groups that are similar on average before the campaign. For more on designing experiments, see <a class="reference internal" href="data_collection.html">Data collection for uplift modeling</a>.</p>
+<p>For simplicity, let’s focus on two groups: <code class="docutils literal notranslate"><span class="pre">Mens</span> <span class="pre">E-Mail</span></code> and <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">E-Mail</span></code>. How much did the email promoting men’s merchandise change the visit rate?</p>
+
+<ul class="simple">
+<li>
+<p><strong>Email</strong> (<code class="docutils literal notranslate"><span class="pre">Mens</span> <span class="pre">E-Mail</span></code>). 3,894 of 21,307 customers visited (18.28%).</p></li>
+<li>
+<p><strong>Control</strong> (<code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">E-Mail</span></code>). 2,262 of 21,306 customers visited (10.62%).</p></li>
+</ul>
+<a class="reference internal image-reference" href="../../images/ug_hillstrom_gap.svg">
+<img alt="Two-week visits: 2,262 of 21,306 without email and 3,894 of 21,307 with email. The difference is 7.66 percentage points." class="align-center" src="../../images/ug_hillstrom_gap.svg" style="max-width:100%;height:auto" width="520px"/></a>
+
+<p id="uplift-and-modeling">The estimated uplift is <strong>18.28% − 10.62% = 7.66 percentage points</strong> (pp). Relative to the control group, this is an increase of approximately 72%. If we sent 1,000 emails to a similar audience, we would expect about <strong>77 additional visitors</strong>.</p>
+
+<p>In business, the term <em>uplift</em> is often used to describe an increase in a metric, such as conversion rate, revenue or customer retention. In our example, because customers were randomly assigned to groups, we can interpret this difference as an estimate of the average causal effect of sending an email.</p>
+
+<p>Notice that we have calculated uplift without building a single machine learning model. <strong>So why do we need uplift modeling?</strong></p>
+</section>
+<span id="who-gets-the-next-100-emails"></span>
+<section id="email-effect">
+<h2>Does the email have the same effect on everyone?</h2>
+<p>The average uplift of 7.66 percentage points tells us how effective the campaign was overall. It tells us little about which customers were most influenced by the email.</p>
+<p>Some customers may visit the website whether or not they receive an email. Others may visit only because of it, and some may even be discouraged by it. We explore these possibilities in <a class="reference internal" href="clients.html">Four customer types</a>.</p>
+
+<p>Can we see any differences in the effect of the email across groups? The Hillstrom feature <code>recency</code> tells us how many months had passed since each customer’s last purchase when the experiment began. Let’s use it to divide customers into two groups:</p>
+<ul class="simple"><li>
+<p>Customers who made their last purchase 1–6 months ago.</p></li><li>
+<p>Customers who made their last purchase 7–12 months ago.</p></li></ul>
+
+<p>For each group, we can estimate uplift in exactly the same way as before.</p>
+<img alt="Visit rates without and with email. 1–6 months: 12.53% to 20.68% (+8.15 pp). 7–12 months: 8.05% to 15.09% (+7.04 pp)." src="../../images/ug_visit_recency.svg" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto 24px"/>
+<p>The estimated uplift is higher among customers who purchased more recently (8.15 pp vs. 7.04 pp). However, the difference is small and could be due to chance. We cannot confidently conclude that the email works better for this group.</p></section><span id="fit-a-t-learner"></span><span id="would-the-ranking-work-again"></span>
+<section id="from-experiments-to-uplift-modeling">
+<h2>From experiments to uplift modeling</h2>
+<p>We started by estimating the average effect of the email across <strong>the entire population</strong> in our comparison. We then divided customers into <strong>segments</strong> based on a single feature and estimated the effect for each segment.</p>
+
+<p>What if we also consider how much customers spent, what they bought and where they shopped? As we combine more features, the number of groups grows. Some may have too few customers to estimate the effect reliably.</p>
+
+<p>An uplift model learns from experimental data how the effect varies with customer characteristics. For <strong>each customer</strong>, it uses information available before the campaign to predict how much sending an email would change their probability of visiting the website.</p><picture><source media="(max-width: 680px), (min-width: 769px) and (max-width: 1000px)" srcset="../../images/profile_mobile.svg"/>
+<img alt="Illustrative customer who bought menswear online, last purchased three months ago and spent $245 last year. Predicted visit probability rises from 10% without email to 22% with email, an uplift of 12 percentage points." src="../../images/profile.svg" style="display:block;width:100%;max-width:100%;height:auto;margin:0 auto 24px"/></picture>
+<p>What does a predicted uplift of <strong>+12 percentage points</strong> mean? For customers with similar characteristics, the model estimates that sending an email would increase the probability of visiting the website from 10% to 22%.</p>
+
+<p>We can give each customer a prediction, but we can never observe what the same customer would have done both with and without the email.</p>
+
+<p>What do the 7.66 percentage points for the whole audience and the 12 percentage points for one profile actually measure? The next chapter explains <a href="cate.html">ATE, CATE and ITE</a>.</p>
+<div class="toctree-wrapper compound">
+
+<p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cate.html">ATE, CATE and ITE</a>
+<ul><li class="toctree-l2"><a class="reference internal" href="cate.html#potential-outcomes">Potential outcomes and counterfactuals</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#fundamental-problem">The fundamental problem of causal inference</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#one-customer">Individual Treatment Effect (ITE)</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#the-target-population">Average Treatment Effect (ATE)</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#a-group-of-similar-customers">Conditional Average Treatment Effect (CATE)</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#model-prediction">What does an uplift model predict?</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#when-can-we-compare-visit-rates">When can we estimate causal effects?</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#references">References</a></li></ul>
+</li><li class="toctree-l1"><a class="reference internal" href="clients.html">Four customer types</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="clients.html#responses">How do customers respond to treatment?</a></li><li class="toctree-l2"><a class="reference internal" href="clients.html#what-can-an-experiment-tell-us">Can we identify a customer’s type?</a></li><li class="toctree-l2"><a class="reference internal" href="clients.html#types-and-uplift">How do customer types relate to uplift?</a></li><li class="toctree-l2"><a class="reference internal" href="clients.html#same-uplift">Same uplift, different customers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="clients.html#references">References</a></li>
+</ul>
+</li><li class="toctree-l1"><a class="reference internal" href="comparison.html">Uplift vs. response vs. look-alike modeling</a>
+<ul><li class="toctree-l2"><a class="reference internal" href="comparison.html#notation">From customers to training data</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#look-alike">Look-alike modeling</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#response">Response modeling</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#uplift">Uplift modeling</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#who-should-get-the-next-100-messages">Who gets the 10,000 emails?</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#hillstrom-recency-groups">When do response and uplift models agree?</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#key-differences">Key differences</a></li></ul>
+</li><li class="toctree-l1"><a class="reference internal" href="data_collection.html">Data collection for uplift modeling</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="data_collection.html#references">References</a></li>
+</ul>
+</li></ul>
+</div>
+</section>
+</section>

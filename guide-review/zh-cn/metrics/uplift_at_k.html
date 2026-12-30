@@ -1,0 +1,67 @@
+<section id="metric-uplift_at_k">
+<h1>Uplift@k</h1>
+
+<section id="uplift-k">
+<span id="uplift-at-k"></span>
+
+<p>如果只能给 <strong>20% 的顾客</strong>发邮件，邮件会使入选顾客的访问率改变多少？</p>
+<p><strong>Uplift@k</strong> 估计排名靠前的顾客的平均干预效应。<em>k</em> 可以是顾客比例或人数。</p>
+<h2 id="calculation">如何计算 Uplift@k？</h2>
+<p>沿用<a href="index.html#compare">上一个示例</a>的模型 A 和随机实验测试集，估计邮件对两周内访问率的影响。</p>
+<section class="carousel-step carousel-start" id="calc-1">
+<h3>1. 使用留出的实验数据</h3>
+<p>测试集中每位顾客的特征 X、分组 W 和访问结果 Y。</p><a href="../../images/zh-cn/met67_0.svg">
+<img alt="使用留出的实验数据" src="../../images/zh-cn/met67_0.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="calc-2">
+<h3>2. 用特征预测增量</h3>
+<p>训练好的模型仅使用 X 预测增量，保留 W 和 Y 用于评估。</p><a href="../../images/zh-cn/met67_1.svg">
+<img alt="用特征预测增量" src="../../images/zh-cn/met67_1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="calc-3">
+<h3>3. 按预测增量排序</h3>
+<p>按预测增量从高到低排列整个测试集。</p><a href="../../images/zh-cn/met67_2.svg">
+<img alt="按预测增量排序" src="../../images/zh-cn/met67_2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="calc-4">
+<h3>4. 选出前 20%</h3>
+<p>查看结果之前选择前 20%。本例中两组各入选 10 人。</p><a href="../../images/zh-cn/met67_3.svg">
+<img alt="选出前 20%" src="../../images/zh-cn/met67_3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="calc-5">
+<h3>5. 计算转化率</h3>
+<p>按原始分组划分入选顾客。分别计算两组在两周内访问网站的顾客占比，即转化率。</p><a href="../../images/zh-cn/met67_4.svg">
+<img alt="计算转化率" src="../../images/zh-cn/met67_4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="calc-6">
+<h3>6. 计算增量</h3>
+<p>用干预组的转化率减去对照组的转化率。</p><a href="../../images/zh-cn/met69_result.svg">
+<img alt="计算增量" src="../../images/zh-cn/met69_result.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="calc-7">
+<h3>7. 改变覆盖比例</h3>
+<p>将覆盖比例从 20% 逐步提高到 100%。每次估计都包含此前选中的所有顾客。</p><a href="../../images/zh-cn/met67_6.svg">
+<img alt="改变覆盖比例" src="../../images/zh-cn/met67_6.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<div class="math notranslate nohighlight">
+\[\operatorname{uplift@k} = \frac{R_T}{N_T} - \frac{R_C}{N_C}.\]</div>
+<p>在入选顾客中，<span class="math notranslate nohighlight">\(N_T\)</span> 和 <span class="math notranslate nohighlight">\(N_C\)</span> 分别为干预组和对照组人数，<span class="math notranslate nohighlight">\(R_T\)</span> 和 <span class="math notranslate nohighlight">\(R_C\)</span> 是各组结果之和。本例中 <strong>4/10 − 2/10 = 0.20</strong>，即估计增加 20 个百分点。</p>
+<p>如果结果为消费金额，公式给出人均消费之差。未消费的顾客也要计入。</p>
+<h2 id="strategies">两种筛选方式</h2>
+<p>同一比例 <em>k</em> 有两种用法。每位顾客下方的数字表示在全部 <em>n</em> 人中的原始排名。本例中干预组与对照组人数相同。</p>
+<ul><li><strong>overall</strong> — 在全部顾客中选取前 <em>k</em> 比例。</li><li><strong>by_group</strong> — 在每组内分别选取前 <em>k</em> 比例。</li></ul><a href="../../images/zh-cn/met69_strategies72.svg">
+<img alt="总体筛选选中第 1、2、3、4 名。分组筛选选中干预组第 1、2 名和对照组第 3、6 名。" src="../../images/zh-cn/met69_strategies72.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>两种方法都选中前三名。使用 <strong>by_group</strong> 时，第 6 名是对照组中排名第二的顾客，因此取代第 4 名。即使 <em>k</em> 相同，增量估计也可能改变。</p>
+<div class="admonition hint" id="api-hint">
+
+<p class="admonition-title">提示</p>
+
+<p>在 scikit-uplift 中设置筛选策略和阈值请参阅 <a class="reference external" href="../../../en/api/metrics/uplift_at_k.html#sklift.metrics.metrics.uplift_at_k"><code class="xref py py-func docutils literal notranslate"><span class="pre">uplift_at_k()</span></code>（英文）</a>。</p>
+
+<p><code class="docutils literal notranslate"><span class="pre">k</span></code> 为浮点数时表示入选比例，为整数时表示入选人数。若 <code class="docutils literal notranslate"><span class="pre">k</span></code> 为整数，<code class="docutils literal notranslate"><span class="pre">overall</span></code> 指定的是两组合计的入选人数，<code class="docutils literal notranslate"><span class="pre">by_group</span></code> 指定的是每组各自的入选人数。使用 <code class="docutils literal notranslate"><span class="pre">overall</span></code> 时，如果入选人群缺少其中一组，函数会抛出 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>。</p>
+</div>
+<h2 id="choice">如何选择策略？</h2>
+<p>如果营销预算固定，可使用 <strong>overall</strong>。例如，只能给 10% 的顾客发邮件时，对全部测试顾客排序，选取前 10%。这与实际生成一份统一邮件名单的方式一致。</p>
+<p>如果需要控制每个实验组的入选人数，可使用 <strong>by_group</strong>。当统一筛选导致对照组入选人数过少时，可以在各组内分别选取一定比例或人数。这样两组的分数阈值可能不同。</p>
+<p><strong>by_group 用于在实验数据上评估模型。</strong>在生产环境中为新受众打分时，顾客尚未被分配到本次活动的干预组或对照组。此时统一排序，决定联系哪些顾客。</p>
+<p>在每人接受干预的概率相同的大型随机实验中，如果选取相同比例，两种策略的估计结果通常接近。</p>
+<table class="docutils" style="width:100%">
+<tr><th>k</th><th>overall</th><th>by_group</th></tr>
+<tr><td>0.2</td><td>总体 20%</td><td>每组 20%</td></tr>
+<tr><td>4</td><td>共 4 人</td><td>每组 4 人</td></tr></table>
+<h2 id="limitations">局限性</h2>
+<p>比较模型时固定筛选比例和策略。小样本估计不稳定。上例使用 overall 时，一次访问即可使对照组访问率变化 100 个百分点。缺少任意一组时无法估计差值。</p>
+<p>Uplift@k 包含所有入选者。要分别比较前 20% 和接下来的 20%，请参阅<a href="uplift_by_percentile.html">按百分位区间计算增量</a>。</p></section></section>

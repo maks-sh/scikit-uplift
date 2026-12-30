@@ -1,0 +1,105 @@
+<section id="r-learner-for-one-or-more-treatments">
+<h1>R-learner</h1>
+<p class="tex2jax_process"><strong>How much does an email change the chance of a visit when some customers already visit every week?</strong> The <a href="x_learner.html">X-learner</a> uses predictions from the opposite group. The R-learner starts by asking what we can predict from customer features alone.</p>
+<p class="tex2jax_process">It subtracts what we expect from what we observe, for both visits and assignment. These differences are <strong>residuals</strong>. The name R-learner refers to Robinson’s transformation and regularization.</p>
+<h2 id="what-is-a-residual">What is a residual?</h2>
+<p class="tex2jax_process">In the <a href="../introduction/index.html#a-real-marketing-experiment-hillstrom">Hillstrom experiment</a>, compare Mens E-Mail with No E-Mail and count visits within 14 days. We’ll use illustrative predictions and assume equal assignment probabilities within this pair.</p><a href="../../images/rlearn57_visit.svg">
+<img alt="A visit minus a 14% prediction gives a residual of 0.86." src="../../images/rlearn57_visit.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">The 14% prediction \(m(x)\) averages over both groups for customers with these features. It includes customers who received an email. If this customer had not visited, the residual would be \(0-0.14=-0.14\).</p>
+<h2 id="how-it-works">How does the R-learner work?</h2>
+<p class="tex2jax_process">Write \(\widetilde Y=Y-m(X)\) for the visit residual and \(\widetilde W=W-e(X)\) for the assignment residual. The <a href="x_learner.html#how-much-weight-does-each-estimate-get">propensity score</a> \(e(X)\) is the chance of receiving the email. How much does the first residual change with the second?</p>
+<section class="carousel-step carousel-start" id="r57-0"><span id="how-likely-is-a-visit"></span><span id="r-learner-step-1"></span>
+<h3>1. Start with both groups</h3>
+<p>Keep the email and control rows together. Follow the same four customers through the next steps. The columns show features, assignment and visits.</p><a href="../../images/rlearn57_0.svg">
+<img alt="Start with both groups" src="../../images/rlearn57_0.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-1"><span id="predict-visits-without-using-the-email"></span><span id="r-learner-step-2"></span>
+<h3>2. Predict visits from features alone</h3>
+<p>Fit a classifier without the email flag. Use <a href="#cross-fitting">cross-fitting</a> so each prediction comes from a model trained on other rows.</p><a href="../../images/rlearn57_1.svg">
+<img alt="Predict visits from features alone" src="../../images/rlearn57_1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-2"><span id="subtract-what-we-expected"></span><span id="r-learner-step-3"></span>
+<h3>3. Find the outcome residuals</h3>
+<p>Subtract the predicted visit probability from the observed outcome. Customer 1 visited, so their residual is 1 − 0.14 = 0.86.</p><a href="../../images/rlearn57_2.svg">
+<img alt="Find the outcome residuals" src="../../images/rlearn57_2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-3">
+<h3>4. Find the assignment residuals</h3>
+<p>Subtract the chance of assignment from the email flag. With equal chances, recipients get +0.5 and controls get −0.5.</p><a href="../../images/rlearn57_3.svg">
+<img alt="Find the assignment residuals" src="../../images/rlearn57_3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-4">
+<h3>5. Read uplift from the slope</h3>
+<p>Zoom out to many customers with the same profile. Each dot is a group average. The line rises by 0.08 over one unit of assignment residual, giving 8 percentage points of uplift.</p><a href="../../images/rlearn57_4.svg">
+<img alt="Read uplift from the slope" src="../../images/rlearn57_4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-5">
+<h3>6. Build the new targets</h3>
+<p>Back to our four rows. Divide each outcome residual by its assignment residual. The lilac targets can exceed 1 in magnitude. They are neither probabilities nor individual causal effects.</p><a href="../../images/rlearn57_5.svg">
+<img alt="Build the new targets" src="../../images/rlearn57_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-6"><span id="give-each-row-a-target-and-a-weight"></span><span id="r-learner-step-4"></span>
+<h3>7. Fit a weighted regressor</h3>
+<p>Use the original features and the new targets. Each row gets the square of its assignment residual as its weight. All four weights equal 0.25 here.</p><a href="../../images/rlearn57_6.svg">
+<img alt="Fit a weighted regressor" src="../../images/rlearn57_6.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-7"><span id="use-the-slopes-for-a-new-customer"></span><span id="r-learner-step-6"></span>
+<h3>8. Predict for new customers</h3>
+<p>A new customer needs only pre-assignment features. The fitted effect regressor predicts uplift directly, with no visit or email flag required.</p><a href="../../images/rlearn57_7.svg">
+<img alt="Predict for new customers" src="../../images/rlearn57_7.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<h2 id="how-do-two-residuals-give-us-uplift">Why does the slope measure uplift?</h2><span id="r-learner-residuals"></span>
+<p class="tex2jax_process">The two dots on slide 5 represent <strong>group averages for one customer profile</strong>. Suppose 18% visit with email and 10% without. With equal allocation the pooled rate is 14%. Subtracting it leaves +0.04 and −0.04. The assignment residuals are +0.5 and −0.5.</p>
+<div class="math notranslate nohighlight">\[\text{Slope}=\frac{0.04-(-0.04)}{0.5-(-0.5)}=0.08\]</div>
+<p class="tex2jax_process">That gives <strong>+8 percentage points</strong> of uplift. Subtracting the same baseline from both groups preserves the difference. The R-learner lets this slope vary with customer features.</p>
+<div class="math notranslate nohighlight">\[\widetilde Y \approx \widetilde W \cdot \mathrm{Uplift}(X)\]</div>
+<h2 id="why-does-the-regressor-need-weights">Why do we need sample weights?</h2>
+<p class="tex2jax_process">In a balanced experiment, every row has the same weight. What happens when one assignment is much more likely?</p>
+<section class="carousel-step carousel-start" id="r57-8">
+<h3>1. Change the assignment probability</h3>
+<p>Imagine a different campaign. Each customer has a 10% chance of receiving an email. What changes for a training row?</p><a href="../../images/rlearn57_8.svg">
+<img alt="Change the assignment probability" src="../../images/rlearn57_8.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-9">
+<h3>2. Compare the assignment residuals</h3>
+<p>Subtract 0.10 from the assignment flag. An email is now relatively unexpected. Its assignment residual is nine times as large in magnitude.</p><a href="../../images/rlearn57_9.svg">
+<img alt="Compare the assignment residuals" src="../../images/rlearn57_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-10">
+<h3>3. Divide by the residual</h3>
+<p>Suppose both customers visited and each had a predicted visit probability of 20%. Dividing the same 0.80 by a smaller absolute residual produces a much larger target in magnitude.</p><a href="../../images/rlearn57_10.svg">
+<img alt="Divide by the residual" src="../../images/rlearn57_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="r57-11">
+<h3>4. Weight the training rows</h3>
+<p>Square each assignment residual. The control row with target −8 gets weight 0.01. Both rows stay in training, but their errors contribute differently.</p><a href="../../images/rlearn57_11.svg">
+<img alt="Weight the training rows" src="../../images/rlearn57_11.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">The X-learner weights two predictions for a new customer. The R-learner weights <strong>training rows</strong> when fitting a single effect model for this pair.</p>
+<details><summary>A closer look at the R-loss</summary>
+<p class="tex2jax_process">Let \(f(x)\) predict uplift. For each row, the R-loss squares the gap between the observed residual and the residual explained by the estimated slope.</p>
+<div class="math notranslate nohighlight">\[\mathcal L(f)=\sum_i\big(\tilde y_i-\tilde w_i f(x_i)\big)^2\]</div>
+<p>Factor out the assignment residual before squaring. With nonzero residuals this gives exactly the same loss.</p>
+<div class="math notranslate nohighlight">\[\mathcal L(f)=\sum_i\underbrace{\tilde w_i^2}_{s_i}\left(\underbrace{\frac{\tilde y_i}{\tilde w_i}}_{D_i}-f(x_i)\right)^2\]</div>
+<p class="tex2jax_process">Use \(D_i\) as the target and \(s_i\) as the sample weight.</p></details>
+<h2 id="cross-fitting">Why do we need cross-fitting?</h2>
+<p class="tex2jax_process">A flexible classifier can memorize training visits and leave almost no residual to learn from. With <strong>cross-fitting</strong>, each row gets a prediction from a model trained on other rows. Both folds contain recipients and controls.</p><a href="../../images/rlearn57_folds.svg">
+<img alt="Fit on fold 1 and predict fold 2, then swap." src="../../images/rlearn57_folds.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p><a href="../../../en/api/models/RLearner.html"><code>RLearner</code></a> uses <code>cv=2</code> by default. Pass known assignment probabilities via <code>propensity</code> in <code>fit</code>. If unknown, supply a classifier as <code>propensity_estimator</code> for cross-fitting.</p></div>
+<h2 id="how-do-i-fit-the-model">Putting it all together</h2><span id="r-learner-workflow"></span><span id="how-do-i-use-a-pipeline-for-the-effect-model"></span>
+<p class="tex2jax_process">For \(n\) training rows, build the target vector \(D\) and sample weights \(s\). The final regressor predicts uplift for \(m\) new customers. Select the diagram to enlarge it.</p><a href="../../images/rlearn57_overview.svg">
+<img alt="Fit the visit model on other folds. Train on X with target D and weight s. Predict on new X." src="../../images/rlearn57_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>For visits, give <a href="../../../en/api/models/RLearner.html"><code>RLearner</code></a> a classifier as <code>outcome_estimator</code>. For spending, use a regressor. The <code>effect_estimator</code> must be a squared-error regressor with explicit <code>sample_weight</code> support in <code>fit</code>.</p></div>
+<h2 id="which-customers-enter-each-comparison">Multiple treatments</h2><span id="fit-a-new-slope-for-b"></span><span id="r-learner-step-5"></span>
+<p class="tex2jax_process">Bring back Womens E-Mail. Each email is paired with No E-Mail. The pairs share control rows, but each has its own pooled visit model, assignment probabilities, residuals and weighted fit. A control customer can therefore have different targets in the two comparisons.</p><a href="../../images/rlearn57_multi.svg">
+<img alt="Mens and Womens each use the same control rows in separate fits." src="../../images/rlearn57_multi.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>With Hillstrom labels, set <code>control="No E-Mail"</code>. Give <a href="../../../en/api/models/RLearner.html"><code>RLearner</code></a> the full allocation including control. It normalizes probabilities within each pair and returns one uplift column per email.</p></div>
+<h2 id="when-to-use">When should you use an R-learner?</h2>
+<p class="tex2jax_process">Try it when past behavior explains much of the outcome and the effect is small. Check that both assignments are plausible for the customers you compare. Near-certain assignment leaves little information about the alternative, even with weighting. A causal interpretation also requires assignment to be independent of potential outcomes given the pre-treatment features.</p>
+<p class="tex2jax_process">The <a href="dr_learner.html">DR-learner</a> also uses assignment probabilities. What changes when we predict the outcome separately for each group?</p>
+<section id="references">
+
+<h2>References</h2>
+
+<p>Nie, X. and Wager, S. (2021).
+<a class="reference external" href="https://arxiv.org/abs/1712.04912">Quasi-oracle estimation of heterogeneous treatment effects</a>.
+We apply the binary R-loss in equation (4) separately to each treatment
+and control. See also the discussion of the binarized R-learner in
+Appendix C of <a class="reference external" href="https://proceedings.mlr.press/v202/acharki23a.html">Acharki et al. (2023)</a>.</p>
+</section>
+<h2 id="examples">Examples</h2>
+<p class="tex2jax_process">The <a href="../../tutorials/r-learner-weights.html">Hillstrom tutorial</a> shows how to pass weights through a pipeline and what changes when both emails are pooled.</p></section>

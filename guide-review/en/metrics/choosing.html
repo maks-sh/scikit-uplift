@@ -1,0 +1,143 @@
+<section id="metric-choosing">
+<h1>Choosing an uplift metric</h1>
+
+<p>An uplift model ranks customers by how much a treatment is expected to change
+their outcome. A store that can send messages to only 10% of its customers
+needs to know how much the messages help that selected audience. It may also
+want to compare models across several possible campaign sizes.</p>
+<p>We cannot observe the same customer’s outcome both with and without a message.
+Instead, evaluate predictions on a held-out experiment with treatment and
+control groups. The comparisons below assume random assignment.
+For <a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">cumulative gain</span></a>, the known assignment probabilities
+can vary by customer. Other metrics in the table assume a common probability. See
+<a class="reference internal" href="../introduction/data_collection.html"><span class="doc">how to collect treatment and control data</span></a>.</p>
+<table class="colwidths-given docutils align-default" id="id3">
+<caption><span class="caption-text">Choose a metric for the decision</span></caption>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 50%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+
+<tr class="row-odd"><th class="head">
+<p>Metric</p></th>
+<th class="head">
+<p>What it measures</p></th>
+<th class="head">
+<p>Scale</p></th>
+</tr>
+</thead>
+<tbody>
+
+<tr class="row-even"><td>
+<p><a class="reference internal" href="uplift_at_k.html#uplift-at-k"><span class="std std-ref">Uplift@k</span></a></p></td>
+<td>
+<p>The treatment effect among the highest-ranked customers at a chosen budget</p></td>
+<td>
+<p>Difference in mean outcomes</p></td>
+</tr>
+
+<tr class="row-odd"><td>
+<p><a class="reference internal" href="uplift_by_percentile.html#uplift-by-percentile"><span class="std std-ref">Uplift by percentile</span></a></p></td>
+<td>
+<p>Treatment effects in separate score bands</p></td>
+<td>
+<p>Difference in mean outcomes</p></td>
+</tr>
+
+<tr class="row-even"><td>
+<p><a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">Cumulative gain</span></a></p></td>
+<td>
+<p>Extra outcome relative to treating nobody, at each coverage level</p></td>
+<td>
+<p>Outcome units per eligible customer</p></td>
+</tr>
+
+<tr class="row-odd"><td>
+<p><a class="reference internal" href="auuc.html"><span class="doc">Uplift curve and AUUC</span></a></p></td>
+<td>
+<p>Ranking quality across audience sizes, based on estimated extra buyers</p></td>
+<td>
+<p>Normalized area</p></td>
+</tr>
+
+<tr class="row-even"><td>
+<p><a class="reference internal" href="qini.html"><span class="doc">Qini curve and coefficient</span></a></p></td>
+<td>
+<p>How well the ranking concentrates extra buyers among treated customers</p></td>
+<td>
+<p>Normalized area</p></td>
+</tr>
+
+<tr class="row-odd"><td>
+<p><a class="reference internal" href="weighted_average_uplift.html#weighted-average-uplift"><span class="std std-ref">Weighted average uplift</span></a></p></td>
+<td>
+<p>The average of band uplifts weighted by treatment-group size</p></td>
+<td>
+<p>Difference in mean outcomes</p></td>
+</tr>
+</tbody>
+</table>
+<section id="area-under-uplift-curve">
+<span id="uplift-auc"></span>
+<h2>Area Under Uplift Curve</h2>
+
+<p>Use the uplift curve to estimate the effect of treating everyone in the
+selected audience. Normalized AUUC compares rankings across audience sizes.
+A higher AUUC can still mean lower <a class="reference internal" href="uplift_at_k.html#uplift-at-k"><span class="std std-ref">uplift at your budget</span></a>.
+See <a class="reference internal" href="auuc.html"><span class="doc">why the uplift curve can rise as average uplift falls</span></a>.</p>
+
+<div class="toctree-wrapper compound">
+</div>
+</section>
+<section id="area-under-qini-curve">
+<span id="qini-auc"></span>
+<h2>Area Under Qini Curve</h2>
+
+<p>Use the Qini curve to estimate how many extra buyers there are among the
+treated customers near the top of the ranking. The Qini coefficient
+summarizes the area above random selection relative to a perfect ranking.
+See <a class="reference internal" href="qini.html"><span class="doc">how to calculate Qini and compare it with the uplift curve</span></a>.</p>
+
+<figure class="align-center" id="qini-reference-areas">
+<span id="id6"></span><span id="id5"></span><a class="reference internal image-reference" href="../../images/ug_qini_coefficient.png">
+<img alt="Qini diagram with a blue model curve, red perfect curve, black random baseline and normalized coefficient S1 divided by S2." src="../../images/ug_qini_coefficient.png" style="width: 600px;"/></a>
+<figcaption>
+
+<p><span class="caption-text">Original illustration from our metrics article. Blue is the model, red is
+the perfect reference and black is random targeting. <span class="math notranslate nohighlight">\(S_1\)</span> is the
+area between the model and random curves. <span class="math notranslate nohighlight">\(S_2\)</span> is the entire area
+between the perfect and random curves, including the part covered by
+<span class="math notranslate nohighlight">\(S_1\)</span>. Their ratio is the normalized Qini coefficient.</span></p>
+</figcaption>
+</figure>
+
+<div class="toctree-wrapper compound">
+</div>
+</section>
+<section id="worked-example">
+
+<h2>Worked example</h2>
+
+<p><a class="reference internal" href="../../tutorials/uplift-metrics.html"><span class="doc">Evaluate an uplift model on the Lenta campaign</span></a>
+to calculate these metrics and read their plots. See the
+<a class="reference internal" href="../../api/metrics/index.html"><span class="doc">metrics API</span></a> for function parameters and the
+<a class="reference internal" href="../../api/viz/index.html"><span class="doc">visualization API</span></a> for plotting options.</p>
+
+<p>You can now <a class="reference internal" href="../../tutorials/compare-uplift-models-with-qini.html"><span class="doc">compare models at a fixed budget and across the full ranking</span></a>. Next, use a <a class="reference internal" href="../policies/index.html"><span class="doc">treatment policy</span></a> to decide which action to take for each customer.</p>
+</section>
+<section id="references">
+
+<h2>References</h2>
+
+<p>Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager.
+<a class="reference external" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/">Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects</a>, Example 3.
+Journal of the American Statistical Association, 2025.</p>
+
+<p><a class="reference external" href="https://habr.com/ru/companies/ru_mts/articles/538934/">Uplift modeling tutorial: metrics, Part 3 (Russian)</a>.
+Irina Elisova and Maksim Shevchenko, 2021.</p>
+
+<div class="toctree-wrapper compound">
+</div>
+</section></section>

@@ -1,0 +1,22 @@
+<section id="uplift-metrics">
+<span id="uplift-metrics-guide"></span>
+<h1>Uplift metrics</h1>
+
+<p>We trained several uplift models for the Hillstrom email campaign. Each predicts how much sending the email would change a customer’s probability of visiting the website. <strong>How can we tell which model ranks customers better?</strong></p>
+<h2 id="evaluation">Why is evaluating uplift models different?</h2>
+<p>For a classifier, we can check a predicted probability against whether the customer visited. For a regressor, we can compare predicted spending with the amount they spent. What would we compare an uplift prediction with?</p><a href="../../images/met67_truth.svg">
+<img alt="We observe the visit with email. The outcome without email is unknown." src="../../images/met67_truth.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>For each customer we observe only one of the two <a href="../introduction/cate.html">potential outcomes</a>. We cannot calculate the error against a known individual treatment effect. We can, however, estimate the <strong>average effect for a group</strong>.</p>
+<h2 id="ranking">How can we evaluate an uplift model?</h2>
+<p>Rank customers by predicted uplift. Within each part of the ranking, compare treatment and control outcomes. We’ll illustrate this with fictional data based on the Hillstrom email campaign.</p>
+<h2 id="compare">How do we compare uplift models?</h2>
+<p>Suppose we train a second model. Both models rank the same test customers, but they may put different people at the top. For each audience size, select the highest-ranked customers under each model and compare the estimated uplift in the two selections.</p><a href="../../images/met67_compare.svg">
+<img alt="At 20, 40, 60, 80 and 100 percent coverage, uplift in pp is 20, 15, 10, 5, 4 for A and 0, 5, 16.67, 7.5, 4 for B." src="../../images/met67_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>Model A leads for a small audience. As the campaign grows, Model B overtakes it. At full coverage both rankings include everyone, so the estimates agree. <strong>The best model can depend on how many customers we plan to contact.</strong></p>
+<p id="calibration">A ranking tells us whom to contact first. Can we also trust the predicted size of the effect? <a href="calibration.html">Uplift calibration</a> checks whether predicted effects agree with estimates from the experiment.</p>
+<div class="toctree-wrapper compound" id="choose">
+
+<p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+
+<ul><li class="toctree-l1"><a class="reference internal" href="uplift_at_k.html">Uplift@k</a></li><li class="toctree-l1"><a class="reference internal" href="uplift_by_percentile.html">Uplift by percentile</a></li><li class="toctree-l1"><a class="reference internal" href="weighted_average_uplift.html">Weighted average uplift</a></li><li class="toctree-l1"><a class="reference internal" href="auuc.html">Uplift curve and AUUC</a></li><li class="toctree-l1"><a class="reference internal" href="qini.html">Qini curve and Qini coefficient</a></li><li class="toctree-l1"><a class="reference internal" href="gain.html">Cumulative gain and gain AUC</a></li><li class="toctree-l1"><a class="reference internal" href="rate.html">Rank-weighted average treatment effects (RATE)</a></li><li class="toctree-l1"><a class="reference internal" href="calibration.html">Uplift calibration</a></li><li class="toctree-l1"><a class="reference internal" href="choosing.html">Choosing an uplift metric</a></li></ul>
+</div></section>

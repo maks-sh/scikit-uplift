@@ -1,0 +1,120 @@
+<section id="metric-choosing">
+<h1>选择增量评估指标</h1>
+
+<p>增量模型按预测的干预效应从高到低对顾客排序。假设一家商店只能给 10% 的顾客发消息，它需要知道发消息对选出的这部分顾客有多大作用。商店可能还想比较不同模型在多种发送规模下的表现。</p>
+<p>我们无法同时观察同一名顾客收到消息和未收到消息时的结果。因此，应使用包含干预组和对照组的留出实验数据来评估预测。以下比较假设采用随机分配。计算 <a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">累计增益</span></a> 时，已知的分配概率可以因人而异。表中的其他指标假设分配概率相同。参见 <a class="reference internal" href="../introduction/data_collection.html"><span class="doc">如何收集干预组和对照组的数据</span></a>。</p>
+<table class="colwidths-given docutils align-default" id="id3">
+<caption><span class="caption-text">增量评估中如何根据决策需求选择指标</span></caption>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 50%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+
+<tr class="row-odd"><th class="head">
+<p>指标</p></th>
+<th class="head">
+<p>衡量的内容</p></th>
+<th class="head">
+<p>数值含义</p></th>
+</tr>
+</thead>
+<tbody>
+
+<tr class="row-even"><td>
+<p><a class="reference internal" href="uplift_at_k.html#uplift-at-k"><span class="std std-ref">Uplift@k</span></a></p></td>
+<td>
+<p>在给定预算下，对排名靠前的入选顾客实施干预的平均效果</p></td>
+<td>
+<p>两组结果的均值之差</p></td>
+</tr>
+
+<tr class="row-odd"><td>
+<p><a class="reference internal" href="uplift_by_percentile.html#uplift-by-percentile"><span class="std std-ref">按百分位区间计算增量</span></a></p></td>
+<td>
+<p>各个得分区间内的干预效应</p></td>
+<td>
+<p>两组结果的均值之差</p></td>
+</tr>
+
+<tr class="row-even"><td>
+<p><a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">累计增益</span></a></p></td>
+<td>
+<p>在不同覆盖率下，相对于不给任何人干预，结果增加了多少</p></td>
+<td>
+<p>以原结果的单位计，按所有符合条件的顾客取平均</p></td>
+</tr>
+
+<tr class="row-odd"><td>
+<p><a class="reference internal" href="auuc.html"><span class="doc">增量曲线与 AUUC</span></a></p></td>
+<td>
+<p>根据各覆盖比例下预计新增的购买人数评估整体排序效果</p></td>
+<td>
+<p>归一化面积</p></td>
+</tr>
+
+<tr class="row-even"><td>
+<p><a class="reference internal" href="qini.html"><span class="doc">Qini 曲线与系数</span></a></p></td>
+<td>
+<p>排序能否让干预组中因干预而新增的买家集中在前列</p></td>
+<td>
+<p>归一化面积</p></td>
+</tr>
+
+<tr class="row-odd"><td>
+<p><a class="reference internal" href="weighted_average_uplift.html#weighted-average-uplift"><span class="std std-ref">加权平均增量</span></a></p></td>
+<td>
+<p>以各区间内干预组人数为权重计算的增量平均值</p></td>
+<td>
+<p>两组结果的均值之差</p></td>
+</tr>
+</tbody>
+</table>
+<section id="area-under-uplift-curve">
+<span id="uplift-auc"></span>
+<h2>增量曲线下面积</h2>
+
+<p>增量曲线用来估算对所有入选顾客实施干预的效果。归一化 AUUC 综合不同的覆盖比例来比较排序。AUUC 较高的模型在 <a class="reference internal" href="uplift_at_k.html#uplift-at-k"><span class="std std-ref">给定预算下的增量</span></a> 仍可能更小。请参见 <a class="reference internal" href="auuc.html"><span class="doc">为什么平均增量下降时增量曲线仍可能上升</span></a>。</p>
+
+<div class="toctree-wrapper compound">
+</div>
+</section>
+<section id="area-under-qini-curve">
+<span id="qini-auc"></span>
+<h2>Qini 曲线下面积</h2>
+
+<p>Qini 曲线用来估计排名靠前的干预组顾客中新增的购买人数。Qini 系数用模型曲线超出随机基准的面积除以理想曲线超出基准的面积，概括整体排序效果。请参见 <a class="reference internal" href="qini.html"><span class="doc">如何计算 Qini 并与增量曲线比较</span></a>。</p>
+
+<figure class="align-center" id="qini-reference-areas">
+<span id="id6"></span><span id="id5"></span><a class="reference internal image-reference" href="../../images/ug_qini_coefficient.png">
+<img alt="Qini 曲线示意图。蓝色为模型曲线，红色为理想曲线，黑色为随机基准线。归一化 Qini 系数为 S1 除以 S2。" src="../../images/ug_qini_coefficient.png" style="width: 600px;"/></a>
+<figcaption>
+
+<p><span class="caption-text">原图出自我们介绍评估指标的文章。蓝色代表模型，红色代表理想排序，黑色代表随机选择顾客。<span class="math notranslate nohighlight">\(S_1\)</span> 是模型曲线与随机基准线之间的面积。<span class="math notranslate nohighlight">\(S_2\)</span> 是理想曲线与随机基准线之间的全部面积，其中包含 <span class="math notranslate nohighlight">\(S_1\)</span> 所覆盖的部分。两者的比值就是归一化 Qini 系数。</span></p>
+</figcaption>
+</figure>
+
+<div class="toctree-wrapper compound">
+</div>
+</section>
+<section id="worked-example">
+
+<h2>实例分析</h2>
+
+<p>通过 <a class="reference internal" href="../../tutorials/uplift-metrics.html"><span class="doc">评估 Lenta 营销活动中的增量模型</span></a>，了解如何计算这些指标并解读图表。函数参数见 <a class="reference external" href="../../../en/api/metrics/index.html"><span class="xref std std-doc">评估指标 API</span>（英文）</a>，绘图选项见 <a class="reference external" href="../../../en/api/viz/index.html"><span class="xref std std-doc">可视化 API</span>（英文）</a>。</p>
+
+<p>现在你可以 <a class="reference internal" href="../../tutorials/compare-uplift-models-with-qini.html"><span class="doc">比较不同模型在固定预算下的表现和整体排序效果</span></a>。接下来，用 <a class="reference internal" href="../policies/index.html"><span class="doc">干预策略</span></a> 决定对每位顾客采取什么行动。</p>
+</section>
+<section id="references">
+
+<h2>参考文献</h2>
+
+<p>Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager. <a class="reference external" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/">Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects</a>, 例 3。 Journal of the American Statistical Association, 2025.</p>
+
+<p><a class="reference external" href="https://habr.com/ru/companies/ru_mts/articles/538934/">Uplift modeling tutorial: metrics, Part 3 (Russian)</a>.
+Irina Elisova and Maksim Shevchenko, 2021.</p>
+
+<div class="toctree-wrapper compound">
+</div>
+</section></section>

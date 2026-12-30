@@ -1,0 +1,61 @@
+<section id="metric-calibration">
+<h1>Uplift calibration</h1>
+
+<section id="plotting-uplift-calibration">
+<span id="uplift-calibration-plot"></span>
+
+<p>Suppose we double every predicted uplift. The same customers still make the top 20%, yet the predicted number of additional visits doubles. Which forecast should we trust?</p><a href="../../images/met67_cal.svg">
+<img alt="Doubling +10, +7, +3 and −2 pp leaves the four customers in the same order." src="../../images/met67_cal.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>To check the
+size of the effects, compare the mean prediction in each score band with
+the estimated uplift for the same customers on a randomized holdout.</p>
+
+<figure class="align-center" id="uplift-calibration-bands">
+<a class="reference internal image-reference" href="../../images/ug_uplift_calibration.png">
+<img alt="Five score bands. The lowest scores fall below the diagonal and the highest scores lie above it." src="../../images/ug_uplift_calibration.png" style="width: 480px;"/></a>
+<figcaption>
+
+<p><span class="caption-text">Each point represents one band. On the dashed line, prediction and estimate
+agree. In the highest-scoring band, the model predicts an increase of
+<strong>8 percentage points</strong> in the purchase rate. The estimate is <strong>13 points</strong>.</span></p>
+</figcaption>
+</figure>
+
+<p>The model predicts effects too close to zero at both ends in this example.
+Look for a pattern across bands, since sampling noise can move any one point.</p>
+
+<p>The <a class="reference download internal" download="uplift_calibration.py" href="data:application/octet-stream;base64,aW1wb3J0IG1hdHBsb3RsaWIucHlwbG90IGFzIHBsdAppbXBvcnQgbnVtcHkgYXMgbnAKZnJvbSBtYXRwbG90bGliLnRpY2tlciBpbXBvcnQgUGVyY2VudEZvcm1hdHRlcgoKZnJvbSBza2xpZnQudml6IGltcG9ydCBwbG90X3BvbGljeV9jYWxpYnJhdGlvbgoKcm5nID0gbnAucmFuZG9tLmRlZmF1bHRfcm5nKDQyKQp4ID0gcm5nLnVuaWZvcm0oLTEsIDEsIDUwXzAwMCkKcHJlZGljdGVkID0gMC4xMCAqIHgKdHJlYXRtZW50ID0gcm5nLmJpbm9taWFsKDEsIDAuNSwgc2l6ZT14LnNpemUpCnBfcHVyY2hhc2UgPSAwLjMwICsgdHJlYXRtZW50ICogMC4xNSAqIHgKeSA9IHJuZy5iaW5vbWlhbCgxLCBwX3B1cmNoYXNlKQoKYXggPSBwbG90X3BvbGljeV9jYWxpYnJhdGlvbigKICAgIHksIHByZWRpY3RlZFs6LCBOb25lXSwgdHJlYXRtZW50LAogICAgY29udHJvbD0wLCB0cmVhdG1lbnRfbGFiZWxzPVsxXSwgcHJvcGVuc2l0eT17MDogMC41LCAxOiAwLjV9LCBiaW5zPTUsCikKCiMgRGlzcGxheSBjaGFuZ2VzIGluIHB1cmNoYXNlIHByb2JhYmlsaXR5IGluIHBlcmNlbnRhZ2UgcG9pbnRzLgpmb3IgYXhpcyBpbiAoYXgueGF4aXMsIGF4LnlheGlzKToKICAgIGF4aXMuc2V0X21ham9yX2Zvcm1hdHRlcihQZXJjZW50Rm9ybWF0dGVyKHhtYXg9MSwgZGVjaW1hbHM9MCwgc3ltYm9sPSIiKSkKYXguc2V0KHhsYWJlbD0iTWVhbiBwcmVkaWN0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiLAogICAgICAgeWxhYmVsPSJFc3RpbWF0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiKQpheC5maWd1cmUudGlnaHRfbGF5b3V0KCkKcGx0LnNob3coKQo="><code class="xref download docutils literal notranslate"><span class="pre">Python</span> <span class="pre">example</span></code></a> fixes
+the predictions before simulating purchases. Each customer has a 50% chance
+of receiving an email. <a class="reference internal" href="../../api/metrics/policy_calibration_table.html"><span class="doc">policy_calibration_table</span></a>
+uses these assignment probabilities to estimate uplift by
+<a class="reference internal" href="validation.html"><span class="doc">inverse propensity scoring (IPS)</span></a>.</p>
+
+<div class="highlight-python notranslate">
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">PercentFormatter</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklift.viz</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_policy_calibration</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">50_000</span><span class="p">)</span>
+<span class="n">predicted</span> <span class="o">=</span> <span class="mf">0.10</span> <span class="o">*</span> <span class="n">x</span>
+<span class="n">treatment</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+<span class="n">p_purchase</span> <span class="o">=</span> <span class="mf">0.30</span> <span class="o">+</span> <span class="n">treatment</span> <span class="o">*</span> <span class="mf">0.15</span> <span class="o">*</span> <span class="n">x</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">p_purchase</span><span class="p">)</span>
+
+<span class="n">ax</span> <span class="o">=</span> <span class="n">plot_policy_calibration</span><span class="p">(</span>
+    <span class="n">y</span><span class="p">,</span> <span class="n">predicted</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">treatment</span><span class="p">,</span>
+    <span class="n">control</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">treatment_labels</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">propensity</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span> <span class="n">bins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># Display changes in purchase probability in percentage points.</span>
+<span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="p">):</span>
+    <span class="n">axis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">PercentFormatter</span><span class="p">(</span><span class="n">xmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">symbol</span><span class="o">=</span><span class="s2">""</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Mean predicted uplift (percentage points)"</span><span class="p">,</span>
+       <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Estimated uplift (percentage points)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section></section>

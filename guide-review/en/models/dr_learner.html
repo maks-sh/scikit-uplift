@@ -1,0 +1,97 @@
+<section id="dr-learner-for-multiple-treatments">
+<h1>DR-learner</h1>
+<p class="tex2jax_process"><strong>What if our outcome models make mistakes?</strong> The <a href="two_models.html">T-learner</a> subtracts two predicted outcomes. The <strong>doubly robust learner (DR-learner)</strong> starts with that difference and uses the observed outcome and the probability of the assigned option to correct it.</p>
+<h2 id="start-with-a-t-learner">Start with a T-learner</h2>
+<p class="tex2jax_process">In the <a href="../introduction/index.html#a-real-marketing-experiment-hillstrom">Hillstrom experiment</a>, compare <code>Mens E-Mail</code> with <code>No E-Mail</code>. We count a visit within 14 days. The probabilities below are illustrative, with equal assignment chances in this comparison.</p><a href="../../images/drlearn58_start.svg">
+<img alt="With email 18%, without email 10%, a difference of 8 percentage points." src="../../images/drlearn58_start.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="how-does-cross-fitting-work">How does the DR-learner work?</h2><span id="dr-cross-fitting"></span><span id="why-hold-out-the-whole-fold"></span>
+<p class="tex2jax_process">For each training customer, we also know what happened under the assigned option. <strong>How can we use that observation?</strong> As in the <a href="r_learner.html#cross-fitting">R-learner</a>, hold out a whole fold at a time. All customers in that fold get predictions from the same set of models trained on other customers.</p>
+<section class="carousel-step carousel-start" id="dr58-0"><span id="what-can-a-single-visit-tell-us"></span><span id="dr-learner-step-1"></span>
+<h3>1. Train two visit models</h3>
+<p>Train one classifier per group on the training folds. Each uses its own customers’ features and visit labels. Here n denotes the number of training rows in that group.</p><a href="../../images/drlearn58_0.svg">
+<img alt="Train two visit models" src="../../images/drlearn58_0.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-1"><span id="predict-all-three-options-for-each-row"></span><span id="dr-learner-step-2"></span>
+<h3>2. Predict both scenarios</h3>
+<p>Apply both models to every held-out row. Suppose customers i and j both have predicted visit probabilities of 18% with email and 10% without.</p><a href="../../images/drlearn58_1.svg">
+<img alt="Predict both scenarios" src="../../images/drlearn58_1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-2">
+<h3>3. Check who visited</h3>
+<p>Customer i received the email and visited. Customer j received no email and did not visit. We can check only the prediction for the assigned option.</p><a href="../../images/drlearn58_2.svg">
+<img alt="Check who visited" src="../../images/drlearn58_2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-3"><span id="what-if-the-visitor-received-a"></span><span id="dr-learner-step-4"></span>
+<h3>4. Find the prediction errors</h3>
+<p>Subtract that prediction from the observed visit indicator. The model underestimated the outcome for i and overestimated it for j.</p><a href="../../images/drlearn58_3.svg">
+<img alt="Find the prediction errors" src="../../images/drlearn58_3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-4"><span id="correct-the-score-for-a-control-visitor"></span><span id="dr-learner-step-3"></span>
+<h3>5. Correct the assigned score</h3>
+<p>Divide each error by the probability of the observed assignment and add it to that option’s prediction. At 50% allocation the correction doubles the error. Leave the other score alone.</p><a href="../../images/drlearn58_4.svg">
+<img alt="Correct the assigned score" src="../../images/drlearn58_4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-5">
+<h3>6. Build the pseudo-outcomes</h3>
+<p>Subtract the no-email score from the email score. These lilac targets can fall outside [−1, 1]. Neither value tells us the actual effect on that person.</p><a href="../../images/drlearn58_5.svg">
+<img alt="Build the pseudo-outcomes" src="../../images/drlearn58_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-6"><span id="learn-from-all-80-customers"></span><span id="dr-learner-step-5"></span>
+<h3>7. Train one effect regressor</h3>
+<p>After swapping folds, every row has a target. Train a regressor on all customer features to learn the average target for similar customers.</p><a href="../../images/drlearn58_6.svg">
+<img alt="Train one effect regressor" src="../../images/drlearn58_6.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-7">
+<h3>8. Predict uplift directly</h3>
+<p>For a new customer, pass only pre-assignment features to the regressor. The visit classifiers and assignment probabilities were needed during training.</p><a href="../../images/drlearn58_7.svg">
+<img alt="Predict uplift directly" src="../../images/drlearn58_7.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>For visits, give <a href="../../../en/api/models/DRLearner.html"><code>DRLearner</code></a> a classifier as <code>outcome_estimator</code> and a regressor as <code>effect_estimator</code>. For <a href="index.html#hillstrom-spend-models">spending</a>, use a regressor for both stages.</p></div>
+<h2 id="why-doubly-robust">Why is it called doubly robust?</h2>
+<p class="tex2jax_process">Zoom out from individual rows to customers with the same features. The <strong>mean pseudo-outcome</strong> equals their average treatment effect if either both visit models are correct or the assignment probabilities are correct. Let’s see how a prediction of +3 percentage points (pp) can recover a true effect of +8 pp.</p>
+<section class="carousel-step carousel-start" id="dr58-8"><span id="what-does-doubly-robust-mean"></span><span id="dr-learner-step-6"></span>
+<h3>1. Set a benchmark</h3>
+<p>Imagine many customers with the same profile and a 50% chance of email. Suppose we know the true visit rates in both groups. Their difference is 8 percentage points.</p><a href="../../images/drlearn58_8.svg">
+<img alt="Set a benchmark" src="../../images/drlearn58_8.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-9">
+<h3>2. Try biased visit models</h3>
+<p>Suppose the models predict 15% with email and 12% without. The initial estimate misses 5 percentage points. Can the observed visits recover the difference?</p><a href="../../images/drlearn58_9.svg">
+<img alt="Try biased visit models" src="../../images/drlearn58_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-10">
+<h3>3. Use the true assignment chances</h3>
+<p>Half the customers contribute to each correction. Dividing by the true assignment probability cancels that fraction in expectation. The two corrected means recover 18% and 10%.</p><a href="../../images/drlearn58_10.svg">
+<img alt="Use the true assignment chances" src="../../images/drlearn58_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-11">
+<h3>4. Try a wrong assignment probability</h3>
+<p>Now the visit models are correct, but we use 25% instead of 50% for email. Within each group the mean error is zero, so the wrong weights still multiply zero.</p><a href="../../images/drlearn58_11.svg">
+<img alt="Try a wrong assignment probability" src="../../images/drlearn58_11.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="dr58-12"><span id="check-the-dr-predictions"></span><span id="dr-learner-step-7"></span>
+<h3>5. When does the correction work?</h3>
+<p>Either component can suffice. If both are wrong, there is no guarantee. With the biased visit models and a 25% assumed email probability, the expected target is about 10.33 percentage points instead of 8.</p><a href="../../images/drlearn58_12.svg">
+<img alt="When does the correction work?" src="../../images/drlearn58_12.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">This result assumes well-defined treatments, no interference, no unmeasured confounding given the features and a positive chance of each option. It concerns the <strong>conditional mean of the target</strong>. A finite sample can still be noisy, and the final regressor can still miss that mean.</p>
+<details id="dr-formula"><summary>A closer look at the DR pseudo-outcome</summary>
+<p class="tex2jax_process">For one row, let \(m_1\) and \(m_0\) be the two predicted visit probabilities and \(e\) the probability of email. The assignment flag \(W\) selects which correction survives.</p>
+<div class="math notranslate nohighlight">\[\begin{aligned}D={}&amp;m_1-m_0\\&amp;+W\cdot\frac{Y-m_1}{e}\\&amp;-(1-W)\cdot\frac{Y-m_0}{1-e}.\end{aligned}\]</div><a href="../../images/drlearn58_cancel.svg">
+<img alt="With email the control correction vanishes. Without email the email correction vanishes." src="../../images/drlearn58_cancel.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></details>
+<h2 id="predicting-uplift-for-new-customers">Putting it all together</h2><span id="dr-prediction"></span>
+<p class="tex2jax_process">For each fold, fit one classifier per group. Here \(n\) denotes the row count of the matrix shown. Stack the held-out scores \(S_1,S_0\) in the original row order, then train on all rows. Only the effect regressor scores the \(m\) new customers. Select the diagram to enlarge it.</p><a href="../../images/drlearn58_overview.svg">
+<img alt="Cross-fit both visit models, subtract corrected scores, fit on X and D, then predict uplift on new X." src="../../images/drlearn58_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p><a href="../../../en/api/models/DRLearner.html"><code>DRLearner</code></a> uses <code>cv=2</code> by default. Pass the experiment’s allocation to <code>fit</code> via <code>propensity</code>. If unknown, use <code>propensity_estimator</code> to estimate it within folds.</p></div>
+<h2 id="one-visit-two-training-targets">Multiple treatments</h2>
+<p class="tex2jax_process">Bring back <code>Womens E-Mail</code> (B) alongside <code>Mens E-Mail</code> (A) and <code>No E-Mail</code> (C). The R-learner fits on pairs. Here both effect regressors use <strong>all three groups</strong>. A control visit changes both targets because both subtract the same control score. The orange lines mark which targets receive the correction.</p><a href="../../images/drlearn58_multi.svg">
+<img alt="Underlines mark targets affected by each correction. Correcting C affects both." src="../../images/drlearn58_multi.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>With Hillstrom labels, set <code>control="No E-Mail"</code>. <a href="../../../en/api/models/DRLearner.html"><code>DRLearner</code></a> uses the full experiment’s assignment probabilities without pairwise normalization. Each email gets its own column in <code>predict(X)</code>.</p></div>
+<h2 id="which-data-do-we-need">When should you use a DR-learner?</h2>
+<p class="tex2jax_process">Try it when assignment probabilities are known or you can estimate both outcome and assignment models reliably. A rare assignment can amplify a single error. Check overlap and compare models on held-out data. Fit any outcome-based preprocessing inside each training fold.</p>
+<p class="tex2jax_process">For <a href="../metrics/policy.html">doubly robust policy evaluation</a>, obtain separate outcome predictions on an independent sample. Next, <a href="revert_label.html">Class Transformation</a> shows how to turn binary outcomes and assignments into classification labels.</p>
+<section id="references">
+
+<h2>References</h2>
+
+<p>1️⃣ Acharki, Naoufal &amp; Lugo, Ramiro &amp; Bertoncello, Antoine &amp; Garnier, Josselin. (2023). <a class="reference external" href="https://proceedings.mlr.press/v202/acharki23a.html">Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects</a>. Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132.</p>
+
+<p>We use the DR targets from Section 4.2 with cross-fitting. The paper
+fits the first stage on the full sample.</p>
+
+<p>Kennedy, E. H. (2023). <a href="https://arxiv.org/abs/2004.14497">Towards optimal doubly robust estimation of heterogeneous causal effects</a>.</p></section>
+<h2 id="examples">Examples</h2>
+<p class="tex2jax_process">Compare the two emails with a shared control in the <a href="../../tutorials/multi-treatment-uplift.html">Hillstrom tutorial</a>.</p></section>

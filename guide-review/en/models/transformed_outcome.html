@@ -1,0 +1,73 @@
+<section id="transformed-outcome">
+<h1>Transformed Outcome</h1><span id="classtransformationreg"></span>
+<p class="tex2jax_process"><strong>What if only 20% of our customers receive an email?</strong> In the <a href="revert_label.html#unequal-assignment">Class Transformation example</a>, applying the 50/50 formula gave us 51.2 percentage points of uplift. The visit rates were 18% with email and 10% without, a difference of just <strong>8 percentage points</strong>.</p>
+<p class="tex2jax_process">Can we recover that difference with one model? <strong>Transformed Outcome</strong> builds the assignment probabilities into a numeric training target. A single regressor learns its average for customers with similar features.</p>
+<h2 id="training-on-transformed-outcomes">How do we transform the outcome?</h2>
+<p class="tex2jax_process">Keep the same hypothetical 20/80 split and the 14-day visit outcome from our Hillstrom example. Divide each outcome by the probability of the assigned group. Give controls a minus sign because we subtract their visit rate when we estimate uplift.</p><span id="quarter-assignment"></span><span id="id1"></span><a href="../../images/to60_visit.svg">
+<img alt="A visit contributes +5 with email or −1.25 without it. No visit contributes zero." src="../../images/to60_visit.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="workflow">How does Transformed Outcome work?</h2>
+<p class="tex2jax_process">The <strong>propensity score</strong> \(e(x)\) is the probability of receiving the email. It is 0.2 for everyone here. The probability of the group a customer actually joined is 0.2 for email recipients and \(1-0.2=0.8\) for controls.</p>
+<section class="carousel-step carousel-start" id="to60-0">
+<h3>1. Follow four customers</h3>
+<p>These four rows illustrate all combinations of assignment W and visit Y. They are examples from a larger experiment with a 20% chance of email.</p><a href="../../images/to60_0.svg">
+<img alt="Follow four customers" src="../../images/to60_0.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="to60-1">
+<h3>2. Find the assigned group probability</h3>
+<p>Use the email probability for i and j. For k and l, use the probability of no email. The assigned group determines the denominator.</p><a href="../../images/to60_1.svg">
+<img alt="Find the assigned group probability" src="../../images/to60_1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="to60-2">
+<h3>3. Transform email outcomes</h3>
+<p>Customer i visited, so the target is 1 divided by 0.2, or 5. Customer j did not visit and contributes zero.</p><a href="../../images/to60_2.svg">
+<img alt="Transform email outcomes" src="../../images/to60_2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="to60-3">
+<h3>4. Subtract control outcomes</h3>
+<p>Customer k visited without an email. Dividing by 0.8 and reversing the sign gives −1.25. Customer l contributes zero. Keep both non-visitors in training.</p><a href="../../images/to60_3.svg">
+<img alt="Subtract control outcomes" src="../../images/to60_3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="to60-4">
+<h3>5. Train one regressor</h3>
+<p>Fit a squared-error regressor on all n rows using features X and the lilac targets Z. The probabilities are already in Z. No extra inverse-probability sample weights are needed.</p><a href="../../images/to60_4.svg">
+<img alt="Train one regressor" src="../../images/to60_4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<section class="carousel-step" id="to60-5">
+<h3>6. Predict uplift directly</h3>
+<p>For a new customer the regressor needs only pre-assignment features. A prediction of 0.08 means an estimated increase of 8 percentage points in visit probability.</p><a href="../../images/to60_5.svg">
+<img alt="Predict uplift directly" src="../../images/to60_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<h2 id="putting-it-all-together">Putting it all together</h2><a href="../../images/to60_overview.svg">
+<img alt="Transform Y using W and the propensity vector, train on X and Z, then predict uplift directly." src="../../images/to60_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p><a href="../../../en/api/models/ClassTransformationReg.html"><code>ClassTransformationReg</code></a> takes a regressor and one of two options. Use <code>propensity_val=0.2</code> for this experiment. To estimate customer-specific probabilities from pre-assignment features, pass a classifier as <code>propensity_estimator</code> instead.</p></div>
+<h2 id="predicting-uplift">Why does the transformation work?</h2>
+<p class="tex2jax_process">Imagine 500 customers with the same features. Exactly 100 receive an email and 400 do not. We keep the visit rates from the previous page. Check marks show the visitors whose targets contribute to the sum.</p><a href="../../images/to60_grids.svg">
+<img alt="18 email visits contribute 90 and 40 control visits contribute −50. The mean across 500 customers is 0.08." src="../../images/to60_grids.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">The sum is 40. Divide by <strong>all 500 customers</strong>, including the 442 who did not visit. The mean transformed outcome is 0.08, exactly the difference between 18% and 10% in this example.</p><a href="../../images/to60_compare.svg">
+<img alt="The 50/50 formula gives 51.2 percentage points. Both the transformed mean and visit rate difference give 8 points." src="../../images/to60_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="formula">Two ways to write the same target</h2>
+<p class="tex2jax_process">Write \(e_i=e(x_i)\) for the probability of treatment. We need \(0&lt;e_i&lt;1\) so either group is possible. The two rules from the carousel are</p>
+<div class="math notranslate nohighlight">\[Z_i=\begin{cases}Y_i/e_i,&amp; W_i=1,\\[4pt]-Y_i/(1-e_i),&amp; W_i=0.\end{cases}\]</div>
+<p class="tex2jax_process">One expression covers both groups. Substitute 1 or 0 for the assignment flag and cancel the common factor.</p>
+<div class="math notranslate nohighlight">\[\boxed{Z_i=Y_i\cdot\frac{W_i-e_i}{e_i(1-e_i)}}\]</div><a href="../../images/to60_cancel.svg">
+<img alt="Cancel one minus e for treatment and e for control. The control minus sign remains." src="../../images/to60_cancel.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">A squared-error regressor estimates the conditional mean of this target. With correct assignment probabilities, random assignment given the features and overlap, this mean is the <a href="../introduction/cate.html">conditional average treatment effect</a>. Estimating the propensity cannot remove unmeasured confounding.</p>
+<details><summary>A closer look at the transformed outcome</summary>
+<p class="tex2jax_process">For a fixed profile \(x\), write \(e=e(x)\) and let \(p_1,p_0\) denote the visit probabilities with and without email. Each group’s probability cancels its denominator.</p>
+<div class="math notranslate nohighlight">\[\begin{aligned}E[Z\mid X=x]&amp;=e\cdot\frac{p_1}{e}\\&amp;\quad-(1-e)\cdot\frac{p_0}{1-e}\\&amp;=p_1-p_0.\end{aligned}\]</div></details>
+<h2 id="continuous">Can we use continuous outcomes?</h2>
+<p class="tex2jax_process">Replace the visit flag with the amount each customer spent. Suppose two customers each spent $20. The same rule gives them different training targets.</p><a href="../../images/to60_spend.svg">
+<img alt="Spending of $20 gives targets +$100 and −$25." src="../../images/to60_spend.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">The +$100 target is one contribution to the average. It does not tell us how much extra revenue that customer generated. The regressor predicts the expected change in spending for customers with similar features.</p>
+<h2 id="when-to-use">When should you use Transformed Outcome?</h2>
+<p class="tex2jax_process">Try it when you know the assignment probabilities and want one regressor for visits or spending. Unlike the original Class Transformation, it works with unequal probabilities and predicts uplift directly. The trade-off is noise. How large can the target for one email visitor get?</p><a href="../../images/to60_rare.svg">
+<img alt="As the chance of email falls from 50% to 0.1%, a single visit target grows from 2 to 1,000." src="../../images/to60_rare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">Near zero, a few email recipients can dominate the fit. Near one, the same happens to controls. Check overlap and the quality of your probabilities. Compare with the <a href="dr_learner.html">DR-learner</a>, which also uses outcome predictions.</p>
+<h2 id="from-models-to-metrics">From uplift models to uplift metrics</h2>
+<p class="tex2jax_process">Which model should we choose if we never observe both potential outcomes for the same customer? In <a href="../metrics/index.html">Uplift metrics</a>, we’ll see how to evaluate predictions using treatment and control groups.</p>
+<section id="references">
+
+<h2>References</h2>
+
+<p>1️⃣  Susan Athey and Guido W Imbens. Machine learning methods for estimating heterogeneous causal effects. arXiv:1504.01132, 2015.</p>
+
+<p>2️⃣  P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. Bayesian regression tree models for causal inference: regularization, confounding, and heterogeneous effects. 2019.</p>
+</section>
+<h2 id="examples">Examples</h2>
+<p><a href="../../tutorials/uplift-model-shap-values.html">Explain a transformed-outcome prediction with SHAP</a></p></section>

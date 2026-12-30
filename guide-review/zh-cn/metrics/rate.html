@@ -1,0 +1,36 @@
+<section id="metric-rate">
+<h1>秩加权平均干预效应 (RATE)</h1>
+
+<section id="comparing-two-rankings">
+<span id="rank-average-treatment-effect"></span>
+
+<p>假设商店目前按优先级将顾客分成两组。改用模型得分排序，在不同的营销规模下是否更有效？先确定两种排序，再查看同一批八名顾客的测试结果。秩加权平均干预效应（RATE）衡量一种排序相对于随机选择的优势。用模型排序的 RATE 减去现有排序的 RATE，即可估计改用模型后的变化。</p>
+
+<p><a class="reference external" href="../../../en/api/metrics/rank_average_treatment_effect.html#sklift.metrics.rate.rank_average_treatment_effect"><code class="xref py py-func docutils literal notranslate"><span class="pre">rank_average_treatment_effect()</span></code>（英文）</a> 默认的 QINI 指标使用 <a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">累计增益</span></a> 曲线与随机选择基线之间的有符号面积，单位与每名符合条件的顾客带来的收入相同。它不同于针对二元结果的归一化 Qini 得分。</p>
+
+<div class="highlight-python notranslate">
+<div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklift.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">rank_average_treatment_effect</span>
+
+<span class="n">current</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">rank_average_treatment_effect</span><span class="p">(</span>
+    <span class="n">revenue</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">propensity</span><span class="o">=</span><span class="n">design</span><span class="p">,</span>
+    <span class="n">reference_uplift</span><span class="o">=</span><span class="n">current</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">estimate</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">standard_error</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>  <span class="c1"># 0.59 1.05</span>
+</pre></div>
+</div>
+
+<p>估计的优势为每名符合条件的顾客 0.59 英镑，标准误约为 1.05 英镑。仅凭这八名顾客，很难判断是否值得更换排序方式。每次随机抽取一半顾客，两种排序都使用这批顾客。在每个子样本中重新计算排名，并对并列名次取平均。配对差值的样本标准差用于估计这两种固定排序下的抽样不确定性。</p>
+
+<p>评估前先选定指标。使用 <code class="docutils literal notranslate"><span class="pre">target="autoc"</span></code> 时，对于排名前 <span class="math notranslate nohighlight">\(q=k/n\)</span> 比例的顾客，用他们的平均干预效应减去总体平均干预效应。这个差值称为定向算子特征（TOC）。AUTOC 对 <span class="math notranslate nohighlight">\(k=1,\ldots,n\)</span> 的这些差值取平均。</p>
+
+<p>请使用相互独立的顾客和已知的分配概率。分配到干预组的概率很小时，排名靠前的顾客中可能只有极少数接受了干预。此时即使标准误很小也可能产生误导。该计算无法反映按家庭统一分配干预、训练模型或利用测试数据选择模型所带来的不确定性。参见 <a class="reference internal" href="../../tutorials/compare-targeting-policies.html"><span class="doc">邮件营销配对示例</span></a> 和 <a class="reference external" href="https://arxiv.org/abs/2111.07966">Yadlowsky 等人关于 RATE 的研究</a>。</p>
+</section>
+<details id="population-qini-limit"><summary><strong>总体 RATE QINI 的上限是多少？</strong></summary>
+<div class="admonition note">
+
+<p class="admonition-title">备注</p>
+
+<p><strong>总体 RATE QINI 的上限取决于什么？</strong> 给定干预前可用的特征，按真实的条件平均干预效应从高到低排序，得分最高。从总体中独立随机抽取两名顾客，记他们的效应为 <span class="math notranslate nohighlight">\(\tau\)</span> 和 <span class="math notranslate nohighlight">\(\tau'\)</span>。两者之差的绝对值取平均，再除以 4，就得到最大值 <span class="math notranslate nohighlight">\(Q^* = E[|\tau - \tau'|]/4\)</span>。如果所有人的效应相同，最大值就是零。</p>
+
+<p>对于二元结果，当一半人的效应为 +1、另一半为 −1 时，达到上限 <strong>0.25</strong>。如果效应都非负，则上限为 <strong>0.125</strong>，在一半人的效应为 0、另一半为 +1 时达到。这些上限适用于各覆盖比例下相对随机选择的人均增益的平均值，分母为全体符合条件的顾客人数。抽样波动可能使估计值超过这些上限。RATE QINI 的定义参见 <a class="reference external" href="https://arxiv.org/pdf/2111.07966#page=6">Yadlowsky 等人的示例 3</a>。</p>
+</div></details></section>

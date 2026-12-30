@@ -1,0 +1,22 @@
+<section id="uplift-metrics">
+<span id="uplift-metrics-guide"></span>
+<h1>增量评估指标</h1>
+
+<p>我们为 Hillstrom 邮件营销训练了多个增量模型，预测发邮件会使顾客访问网站的概率改变多少。<strong>怎样判断哪个模型的排序更好？</strong></p>
+<h2 id="evaluation">为什么增量模型的评估有所不同？</h2>
+<p>评估分类模型时，可以对照预测概率和实际访问情况。评估回归模型时，可以比较预测和实际消费金额。增量预测又该和什么比较呢？</p><a href="../../images/zh-cn/met67_truth.svg">
+<img alt="已知发邮件后的结果，未知不发邮件的结果。" src="../../images/zh-cn/met67_truth.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>每位顾客只能观测到一种<a href="../introduction/cate.html">潜在结果</a>，无法直接计算个体效应的预测误差。但我们可以估计<strong>一组顾客的平均效应</strong>。</p>
+<h2 id="ranking">如何评估增量模型？</h2>
+<p>按预测增量排序，在各段内比较干预组和对照组的结果。以下沿用 Hillstrom 邮件营销场景，以虚构数据演示。</p>
+<h2 id="compare">如何比较增量模型？</h2>
+<p>假设我们训练了第二个模型。两个模型对同一批测试顾客排序，但排在前面的顾客可能不同。在每个覆盖比例下，分别选出两种排序中靠前的顾客，比较两组的估计增量。</p><a href="../../images/zh-cn/met67_compare.svg">
+<img alt="覆盖比例每增加 20%，模型 A 的增量依次为 20、15、10、5、4 个百分点，B 为 0、5、16.67、7.5、4。" src="../../images/zh-cn/met67_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>覆盖较小时模型 A 领先。扩大覆盖后，模型 B 反超。覆盖所有顾客时，两者的估计一致。<strong>模型选择取决于计划联系多少顾客。</strong></p>
+<p id="calibration">排序告诉我们先联系谁。预测的效应大小也可信吗？<a href="calibration.html">增量校准</a>检验预测效应与实验估计是否一致。</p>
+<div class="toctree-wrapper compound" id="choose">
+
+<p class="caption" role="heading"><span class="caption-text">目录</span></p>
+
+<ul><li class="toctree-l1"><a class="reference internal" href="uplift_at_k.html">Uplift@k</a></li><li class="toctree-l1"><a class="reference internal" href="uplift_by_percentile.html">按百分位区间计算增量</a></li><li class="toctree-l1"><a class="reference internal" href="weighted_average_uplift.html">加权平均增量</a></li><li class="toctree-l1"><a class="reference internal" href="auuc.html">增量曲线与 AUUC</a></li><li class="toctree-l1"><a class="reference internal" href="qini.html">Qini 曲线与 Qini 系数</a></li><li class="toctree-l1"><a class="reference internal" href="gain.html">累计增益与增益曲线下面积</a></li><li class="toctree-l1"><a class="reference internal" href="rate.html">秩加权平均干预效应 (RATE)</a></li><li class="toctree-l1"><a class="reference internal" href="calibration.html">增量校准</a></li><li class="toctree-l1"><a class="reference internal" href="choosing.html">选择增量评估指标</a></li></ul>
+</div></section>

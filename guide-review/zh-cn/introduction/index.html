@@ -1,0 +1,136 @@
+<style>
+.hillstrom-narrow {
+    display: none;
+}
+
+@media (max-width: 680px), (min-width: 769px) and (max-width: 960px) {
+    .hillstrom-wide {
+        display: none;
+    }
+
+    .hillstrom-narrow {
+        display: block;
+    }
+}
+</style>
+<style>
+.hillstrom-wide,
+.hillstrom-narrow {
+    margin: 1.5rem -0.5rem 1.75rem;
+}
+
+.hillstrom-wide a,
+.hillstrom-narrow a {
+    display: block;
+    cursor: zoom-in;
+}
+
+@media screen and (min-width: 961px) {
+    .hillstrom-wide {
+        margin-inline: -2rem;
+    }
+}
+</style>
+
+<section id="what-is-uplift-modeling">
+<span id="introduction"></span>
+<h1>什么是增量建模？</h1>
+
+<p>增量建模是一种机器学习方法，用来估计干预对不同个体或群体的结果有多大的因果影响。它能帮助我们决定应该对谁进行干预，而不只是预测谁更可能作出响应。</p>
+
+<p><strong>干预（treatment，也称 intervention）</strong>是我们采取的行动，例如给患者用药、发送推送通知或提供折扣。<strong>结果（outcome）</strong>是我们随后测量的内容，例如患者是否康复，或顾客消费了多少钱。在机器学习中，我们希望预测的结果通常称为<em>目标变量（target variable）</em>。</p>
+
+<p>为什么要关注干预的效果？有些患者不吃药也会康复，有些顾客即使没收到优惠也会购物。我们想知道，干预究竟能让结果改变多少。这样就能把有限的资源用在最能发挥作用的地方。</p>
+
+<p>为了估计干预效果，我们在实验中比较不同组的同一项结果指标。</p>
+
+<ul class="simple"><li>
+<p><strong>干预组（treatment group）</strong>由被分配接受某项干预的参与者组成。如果要测试多种干预，可以为每种干预分别设置一个干预组。</p></li><li>
+<p><strong>对照组（control group）</strong>提供比较基准。组内成员可以不接受干预，也可以接受安慰剂或常规治疗。</p></li></ul>
+<p id="treatment-assignment">决定每位参与者进入哪个组的过程称为<strong>干预分配</strong>（treatment assignment）。如果用随机方式决定每位参与者的分组，就称为<strong>随机分配</strong>（random assignment）。</p>
+
+<p>这正是 <strong>scikit-uplift</strong> 能帮上忙的地方。这个用于增量建模的 Python 库可以帮助你估计干预效果，找出最有可能从干预中受益的顾客。</p>
+
+<p>来看一个真实的营销实验。干预是发送邮件，结果是顾客是否访问了零售商的网站。</p>
+
+<section id="a-real-marketing-experiment-hillstrom">
+<span id="what-does-a-three-point-increase-mean"></span><span id="how-much-did-the-email-change-the-visit-rate"></span>
+<h2>真实营销实验：Hillstrom</h2>
+
+<p>在 <a class="reference internal" href="../datasets/index.html#hillstrom"><span class="std std-ref">Hillstrom 实验</span></a> 中，64,000 位顾客被随机分到三组。两个干预组分别收到男士商品推广邮件（<code>Mens E-Mail</code>）和女士商品推广邮件（<code>Womens E-Mail</code>）。对照组没有收到推广邮件（<code>No E-Mail</code>）。</p>
+
+<p>即使顾客从未打开邮件，我们也按原来的分组统计。这里的结果是顾客在接下来两周内是否访问过网站。至少访问一次记为 <code>visit = 1</code>，没有访问记为 <code>visit = 0</code>，无需购买。</p>
+
+<div class="hillstrom-wide docutils container">
+<a class="reference internal image-reference" href="../../images/ug_hillstrom_trial.zh_CN.svg">
+<img alt="64,000 位顾客中，两周内到访的人数分别为 No E-Mail 组 21,306 人中的 2,262 人、Mens E-Mail 组 21,307 人中的 3,894 人、Womens E-Mail 组 21,387 人中的 3,238 人。打勾表示 visit = 1，未打勾表示 visit = 0。" class="align-center" src="../../images/ug_hillstrom_trial.zh_CN.svg" width="1120px"/></a>
+</div>
+
+<div class="hillstrom-narrow docutils container">
+<a class="reference internal image-reference" href="../../images/ug_hillstrom_trial_mobile.zh_CN.svg">
+<img alt="64,000 位顾客中，两周内到访的人数分别为 No E-Mail 组 21,306 人中的 2,262 人、Mens E-Mail 组 21,307 人中的 3,894 人、Womens E-Mail 组 21,387 人中的 3,238 人。打勾表示 visit = 1，未打勾表示 visit = 0。" class="align-center" src="../../images/ug_hillstrom_trial_mobile.zh_CN.svg" width="520px"/></a>
+</div>
+
+<p>随机分组使各组顾客在活动开始前的特征平均而言具有可比性。有关实验设计的介绍，请参阅《<a class="reference internal" href="data_collection.html">增量建模的数据收集</a>》。</p>
+<p>为简单起见，我们只看两组：<code class="docutils literal notranslate"><span class="pre">Mens</span> <span class="pre">E-Mail</span></code> 和 <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">E-Mail</span></code>。男士商品推广邮件使访问率改变了多少？</p>
+
+<ul class="simple">
+<li>
+<p><strong>发邮件</strong> （<code class="docutils literal notranslate"><span class="pre">Mens</span> <span class="pre">E-Mail</span></code>）。21,307 人中有 3,894 人访问网站（18.28%）。</p></li>
+<li>
+<p><strong>对照组</strong> （<code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">E-Mail</span></code>）。21,306 人中有 2,262 人访问网站（10.62%）。</p></li>
+</ul>
+<a class="reference internal image-reference" href="../../images/ug_hillstrom_gap.zh_CN.svg">
+<img alt="两周内，对照组 21,306 人中有 2,262 人到访，邮件组 21,307 人中有 3,894 人到访。到访率相差 7.66 个百分点。" class="align-center" src="../../images/ug_hillstrom_gap.zh_CN.svg" style="max-width:100%;height:auto" width="520px"/></a>
+
+<p id="uplift-and-modeling">估计的增量为 <strong>18.28% − 10.62% = 7.66 个百分点</strong>（pp）。相对于对照组，访问率提高了约 72%。如果向类似的顾客群体发送 1,000 封邮件，预计会有约 <strong>77 位额外访客</strong>。</p>
+
+<p>在商业场景中，<em>uplift</em> 通常指某项指标的提升，例如转化率、收入或顾客留存率的提高。在这个实验中，由于顾客是随机分组的，我们可以用两组访问率的差异来估计发送邮件对访问网站这一行为的平均因果效应。</p>
+
+<p>注意，我们还没有构建任何机器学习模型，就已经算出了增量。<strong>那么，为什么还需要增量建模呢？</strong></p>
+</section>
+<span id="who-gets-the-next-100-emails"></span>
+<section id="email-effect">
+<h2>邮件对每位顾客的影响都一样吗？</h2>
+<p>平均增量为 7.66 个百分点，反映了这次邮件推广的整体效果。但仅凭这个平均值，很难判断哪些顾客受邮件的影响最大。</p>
+<p>有些顾客无论是否收到邮件都会访问网站，有些顾客只有收到邮件才会访问，还有些顾客反而会因为收到邮件而放弃访问。我们在《<a class="reference internal" href="clients.html">四种顾客类型</a>》中详细介绍了这些情况。</p>
+<p>邮件对不同群体的效果有差异吗？Hillstrom 数据集中的 <code>recency</code> 表示实验开始时距顾客上次购买的月数。我们据此将顾客分成两组：</p>
+<ul class="simple"><li>
+<p>上次购买在 1–6 个月前的顾客。</p></li><li>
+<p>上次购买在 7–12 个月前的顾客。</p></li></ul>
+<p>对每一组，我们都可以用之前的方法估计增量。</p>
+<img alt="未发邮件与发送邮件的访问率。1–6 个月组为 12.53% 和 20.68%，提升 8.15 个百分点。7–12 个月组为 8.05% 和 15.09%，提升 7.04 个百分点。" src="../../images/zh-cn/ug_visit_recency.svg" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto 24px"/>
+<p>最近购买过商品的顾客所在组的估计增量较高（8.15 个百分点，另一组为 7.04 个百分点）。但两组差距很小，可能只是随机波动。我们还不能确定邮件对这组顾客更有效。</p></section><span id="fit-a-t-learner"></span><span id="would-the-ranking-work-again"></span>
+<section id="from-experiments-to-uplift-modeling">
+<h2>从实验到增量建模</h2>
+<p>我们先估计了邮件对<strong>参与比较的全体顾客</strong>的平均影响，再根据一个特征把顾客分成不同的<strong>细分群体</strong>，分别估计每个群体的平均效果。</p>
+<p>如果还要考虑顾客过去花了多少钱、买过哪些商品、通常在哪里购物呢？组合的特征越多，分出的群体就越多。有些群体的人数可能太少，难以可靠地估计干预效果。</p>
+<p>增量模型从实验数据中学习干预效果如何随顾客特征而变化。对于<strong>每位顾客</strong>，模型利用活动开始前已知的信息，预测发送邮件会让其访问网站的概率改变多少。</p><picture><source media="(max-width: 680px), (min-width: 769px) and (max-width: 1000px)" srcset="../../images/zh-cn/profile_mobile.svg"/>
+<img alt="示例顾客在网上购买过男装，上次购买在三个月前，过去一年消费了 245 美元。预测访问概率从不发邮件时的 10% 提高到发邮件时的 22%，增量为 12 个百分点。" src="../../images/zh-cn/profile.svg" style="display:block;width:100%;max-width:100%;height:auto;margin:0 auto 24px"/></picture>
+<p>预测增量为 <strong>+12 个百分点</strong>意味着什么？模型估计，对于特征相似的顾客，发送邮件会将访问网站的概率从 10% 提高到 22%。</p>
+
+<p>我们可以为每位顾客给出预测，但无法同时观察同一位顾客在发邮件和不发邮件两种情况下的行为。</p>
+
+<p>整个人群的 7.66 个百分点和某一画像的 12 个百分点分别衡量什么？下一章将介绍 <a href="cate.html">ATE、CATE 与 ITE</a>。</p>
+<div class="toctree-wrapper compound">
+
+<p class="caption" role="heading"><span class="caption-text">目录</span></p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cate.html">ATE、CATE 与 ITE</a>
+<ul><li class="toctree-l2"><a class="reference internal" href="cate.html#potential-outcomes">潜在结果与反事实</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#fundamental-problem">因果推断的基本问题</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#one-customer">个体干预效应（ITE）</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#the-target-population">平均干预效应（ATE）</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#a-group-of-similar-customers">条件平均干预效应（CATE）</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#model-prediction">增量模型预测什么？</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#when-can-we-compare-visit-rates">何时可以估计因果效应？</a></li><li class="toctree-l2"><a class="reference internal" href="cate.html#references">参考文献</a></li></ul>
+</li><li class="toctree-l1"><a class="reference internal" href="clients.html">四种顾客类型</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="clients.html#responses">顾客如何响应干预？</a></li><li class="toctree-l2"><a class="reference internal" href="clients.html#what-can-an-experiment-tell-us">能确定某位顾客的类型吗？</a></li><li class="toctree-l2"><a class="reference internal" href="clients.html#types-and-uplift">顾客类型与增量有什么关系？</a></li><li class="toctree-l2"><a class="reference internal" href="clients.html#same-uplift">增量相同，顾客构成不同</a></li>
+<li class="toctree-l2"><a class="reference internal" href="clients.html#references">参考文献</a></li>
+</ul>
+</li><li class="toctree-l1"><a class="reference internal" href="comparison.html">增量模型、响应模型与相似人群模型的区别</a>
+<ul><li class="toctree-l2"><a class="reference internal" href="comparison.html#notation">从顾客到训练数据</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#look-alike">相似人群模型</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#response">响应模型</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#uplift">增量模型</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#who-should-get-the-next-100-messages">这 10,000 封邮件该发给谁？</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#hillstrom-recency-groups">响应模型和增量模型何时会给出相同排序？</a></li><li class="toctree-l2"><a class="reference internal" href="comparison.html#key-differences">主要区别</a></li></ul>
+</li><li class="toctree-l1"><a class="reference internal" href="data_collection.html">增量建模的数据收集</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="data_collection.html#references">参考文献</a></li>
+</ul>
+</li></ul>
+</div>
+</section>
+</section>

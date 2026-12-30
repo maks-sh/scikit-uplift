@@ -1,0 +1,93 @@
+<section id="ate-cate-and-ite">
+<span id="causal-inference-basics"></span>
+<h1>ATE, CATE and ITE</h1>
+
+<p>In the <a href="index.html#a-real-marketing-experiment-hillstrom">Hillstrom experiment</a>, we estimated that the email raised the visit rate by <strong>7.66 percentage points</strong>. Does that tell us whether the email caused a particular customer to visit? To answer this question, we need to distinguish three kinds of treatment effects.</p>
+<section id="potential-outcomes">
+<h2>Potential outcomes and counterfactuals</h2>
+<p>Imagine one customer <span class="math notranslate">\(i\)</span> at the start of the campaign. Would they visit the website in the next two weeks if we assigned them to <code>Mens E-Mail</code>? What if we assigned them to <code>No E-Mail</code>? We call the two answers <strong>potential outcomes</strong>. We write them as <span class="math notranslate">\(Y_i(1)\)</span> and <span class="math notranslate">\(Y_i(0)\)</span>. In each case, 1 means a visit and 0 means no visit.</p><a href="../../images/mail33_cate27_paths.svg">
+<img alt="Customer i visited under email assignment. Their outcome without email is unknown." src="../../images/mail33_cate27_paths.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a>
+<p>Suppose we assigned this customer to the email group and they visited. We know what happened. What would have happened without the email is the <strong>counterfactual</strong>.</p></section>
+<section id="fundamental-problem">
+<h2>The fundamental problem of causal inference</h2>
+<p>Why can’t we just try both options for the same customer?</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://habrastorage.org/webt/fl/fi/dz/flfidz416o7of5j0nmgdjqqkzfe.jpeg">
+<img alt="Schrödinger’s cat presses both buttons, one for each possible outcome." src="../../images/cat27.jpeg" style="width: 275px;"/></a>
+<figcaption>
+
+<p><span class="caption-text">Unlike the cat, we cannot try both alternatives for the same customer at the same time. We observe only one outcome.</span></p>
+</figcaption>
+</figure>
+<p>Even if we repeat the campaign next month, the timing and the customer’s history will have changed. For this decision at this moment, we observe only one potential outcome. This is the <strong>fundamental problem of causal inference</strong>.</p></section>
+<section id="one-customer">
+<h2>Individual Treatment Effect (ITE)</h2>
+<p>How much did the email change this customer’s outcome? The <strong>individual treatment effect</strong> is the difference between their two potential outcomes.</p>
+<div class="math notranslate">\[\tau_i=Y_i(1)-Y_i(0)\]</div><a href="../../images/cate27_ite.svg">
+<img alt="The email can cause a visit (+1), leave the outcome unchanged (0), or prevent a visit (−1)." src="../../images/cate27_ite.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a>
+<p>For the visitor above, the effect could be +1 if the email prompted the visit, or 0 if they would have visited anyway. For someone who would have visited only without the email, the effect would be −1. Even random assignment cannot tell us an individual’s ITE. What can it tell us about the audience as a whole?</p></section>
+<section id="the-target-population">
+<h2>Average Treatment Effect (ATE)</h2>
+<p>The <strong>average treatment effect</strong> is the average of the individual effects in the population we care about. The symbol <span class="math notranslate">\(\mathbb E\)</span> means an average.</p>
+<div class="math notranslate">\[\mathrm{ATE}=\mathbb E[Y(1)-Y(0)]\]</div>
+<p>Random assignment makes the groups comparable on average. We can therefore estimate the average effect by comparing their visit rates. That’s the calculation we made in the <a href="index.html">Hillstrom experiment</a>.</p>
+<div class="math notranslate">\[\begin{aligned}\widehat{\mathrm{ATE}}&amp;=\bar Y_{W=1}-\bar Y_{W=0}\\&amp;=\frac{3894}{21307}-\frac{2262}{21306}\\&amp;\approx18.28\%-10.62\%\\&amp;=7.66\ \mathrm{pp}\end{aligned}\]</div>
+<p>The hat marks an <strong>estimate</strong> from a sample. The increase of 7.66 percentage points (pp) amounts to about 77 extra visitors per 1,000 emails for a similar audience. Does the effect vary with purchase history?</p></section>
+<section id="a-group-of-similar-customers">
+<h2>Conditional Average Treatment Effect (CATE)</h2>
+<p>The <strong>conditional average treatment effect</strong> answers the same question for customers who share features <span class="math notranslate">\(X=x\)</span> measured before assignment. The vertical bar tells us which customers to average over.</p>
+<div class="math notranslate">\[\tau(x)=\mathbb E[Y(1)-Y(0)\mid X=x]\]</div>
+<p>Start with one feature, time since the last purchase. Compare email and control <strong>within each group</strong>. Among recent buyers, 2,511 of 12,142 visited with email and 1,529 of 12,204 without it.</p><a href="../../images/visits34.svg">
+<img alt="Two-week visit rates, no email versus men’s email. Last order 1–6 months ago: 12.53% vs 20.68% (+8.15 pp). 7–12 months ago: 8.05% vs 15.09% (+7.04 pp)." src="../../images/visits34.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a>
+<p>The estimated increases are <strong>8.15 pp</strong> for buyers from 1–6 months ago and <strong>7.04 pp</strong> for buyers from 7–12 months ago. The difference is 1.11 pp, with an approximate 95% confidence interval from −0.19 to +2.42 pp. It includes zero, so the experiment gives no clear evidence that one group benefits more.</p>
+<details style="margin-bottom:22px"><summary style="cursor:pointer;font-weight:bold">How is the confidence interval calculated?</summary>
+<p>Treat the four sample rates as independent. For each unrounded rate <span class="math notranslate">\(r\)</span> on a 0–1 scale with group size <span class="math notranslate">\(n\)</span>, compute <span class="math notranslate">\(r(1-r)/n\)</span>. Add the four values and take the square root to get the standard error. Add and subtract 1.96 standard errors from the unrounded difference in effects, then multiply by 100 to report percentage points.</p></details>
+<p>If the next audience is split equally between these groups and both effects carry over, averaging the unrounded estimates gives <strong>7.59 pp</strong>. The mix of customers determines how much each group contributes to the new ATE.</p></section>
+<section id="model-prediction">
+<h2>What does an uplift model predict?</h2>
+<p>A model can combine purchase history, spending and shopping channel. It returns a score for each customer. When trained to estimate uplift on the probability scale, that score estimates the <strong>average change in visit probability for customers with that profile</strong>.</p><a href="../../images/cate27_levels.svg">
+<img alt="Estimated ATE +7.66 pp, CATE for recent buyers +8.15 pp. The individual effect remains unknown." src="../../images/cate27_levels.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a>
+<p>For the customer profile in the introduction, the illustrative prediction of <strong>+12 pp</strong> means a net gain of about 12 visitors per 100 similar customers emailed. We still cannot identify which customers would change their behavior, or whether the estimate is accurate for a new campaign.</p></section>
+<section id="when-can-we-compare-visit-rates">
+<h2>When can we estimate causal effects?</h2><span id="when-can-we-compare-purchase-rates"></span>
+<p>We observe visits <span class="math notranslate">\(Y\)</span> and assignment <span class="math notranslate">\(W\)</span>. When can the difference in visit rates tell us what the email caused? Check four conditions within the audience you want to score.</p>
+<section class="carousel-step carousel-start" id="assumption-1">
+<h3>1. Consistency</h3>
+<p>Define the exact campaign and outcome window. The outcome we observe must match the potential outcome for the assigned option. For an assignment effect, even an unopened email stays in the email group.</p><a href="../../images/mail33_cate27_assumption1.svg">
+<img alt="Use the same visit window — Start at assignment · Count visits for 14 days" src="../../images/mail33_cate27_assumption1.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<section class="carousel-step" id="assumption-2">
+<h3>2. No interference</h3>
+<p>One customer’s assignment should not affect another customer’s visit. If a recipient forwards the offer to a friend in the control group, the friend may visit because of it.</p><a href="../../images/mail33_cate27_assumption2.svg">
+<img alt="What if the offer gets shared? — A forwarded offer can affect the control group" src="../../images/mail33_cate27_assumption2.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<section class="carousel-step" id="assumption-3">
+<h3>3. Exchangeability</h3>
+<p>Within a profile, assignment should be independent of both potential outcomes. Random assignment achieves this. If staff email only customers who sound interested, unrecorded interest could explain a higher visit rate.</p><a href="../../images/cate27_assumption3.svg">
+<img alt="How were customers assigned? — Hidden interest can bias the comparison" src="../../images/cate27_assumption3.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<section class="carousel-step" id="assumption-4">
+<h3>4. Overlap</h3>
+<p>Each profile must have a chance of either assignment. If all recent buyers always receive email, we lack a control group for them. A model would have to extrapolate.</p><a href="../../images/mail33_cate27_assumption4.svg">
+<img alt="Can either assignment occur? — No control for recent buyers in this design" src="../../images/mail33_cate27_assumption4.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<div id="observed-outcome">
+<p>Under consistency and no interference, the assignment <span class="math notranslate">\(W\)</span> tells us which potential outcome we observe for each customer.</p>
+<div class="math notranslate">\[Y=W\cdot Y(1)+(1-W)\cdot Y(0)\]</div>
+<p><strong>Mens E-Mail</strong> <span class="math notranslate">\((W=1)\)</span></p>
+<div class="math notranslate">\[Y=1\cdot Y(1)+0\cdot Y(0)=Y(1)\]</div>
+<p><strong>No E-Mail</strong> <span class="math notranslate">\((W=0)\)</span></p>
+<div class="math notranslate">\[Y=0\cdot Y(1)+1\cdot Y(0)=Y(0)\]</div>
+<p>The zero in the formula comes from the assignment. The other potential outcome is still unknown.</p></div>
+<p>Exchangeability means that, within a profile, knowing the assignment tells us nothing about the pair of potential outcomes.</p>
+<div class="math notranslate">\[(Y(0),Y(1))\perp\!\!\!\perp W\mid X\]</div>
+<p>The <strong>propensity score</strong> is the probability of assignment to treatment given the profile. Overlap requires it to lie strictly between zero and one.</p>
+<div class="math notranslate">\[0 &lt; p(x)=P(W=1\mid X=x) &lt; 1\]</div>
+<p>If each of the three original groups had an equal chance of assignment, the chance of <code>Mens E-Mail</code> among the two groups we kept would be <span class="math notranslate">\((1/3)/(1/3+1/3)=1/2\)</span>. Check the experiment design. Similar group sizes alone do not establish equal probabilities.</p>
+<p>Under these conditions, we can compare observed outcomes for customers with the same profile. For a binary visit indicator, the two averages are visit probabilities. Their difference gives us the CATE that an uplift model aims to estimate.</p>
+<div class="math notranslate">\[\begin{aligned}\tau(x)&amp;=\mathbb E[Y\mid X=x,W=1]\\&amp;\quad-\mathbb E[Y\mid X=x,W=0]\end{aligned}\]</div>
+<p>Even a zero average effect can hide customers who benefit and others who are put off. The next chapter explores the <a href="clients.html">four customer types</a> behind these averages.</p></section>
+<section id="references">
+
+<h2>References</h2>
+
+<p>1️⃣ Gutierrez, P., &amp; Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13).</p>
+
+<p>2️⃣ Hernán, M. A., &amp; Robins, J. M. (2020). Causal Inference: What If. Chapman &amp; Hall/CRC, chapters 1–3.</p>
+</section></section>

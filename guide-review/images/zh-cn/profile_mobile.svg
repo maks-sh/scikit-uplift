@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="647" viewBox="0 0 420 647" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle"><title>一位顾客，一个预测</title><defs>
+  <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z"/>
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23
+             C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33
+             C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13"/>
+  </g>
+  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
+  <g id="mail" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#paper)"/>
+    <path d="M1 22L17 8 33 22" fill="none"/>
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)"/>
+  </g>
+  <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</defs><rect width="100%" height="100%" fill="#f4ce24"/><rect width="100%" height="54" fill="#111018"/><text x="210.0" y="36" font-size="26" fill="white" text-anchor="middle">一位顾客，一个预测</text><g transform="translate(210.0 84)"><text x="0" y="0" font-size="24" fill="#111018" text-anchor="middle">顾客特征</text><use href="#buyer" color="#4b2494" transform="translate(-137 40) scale(2.7)"/><path d="M-99 79L-83 29h8" fill="none" stroke="#4b2494" stroke-width="2"/><text x="-68" y="35" font-size="17" fill="#111018" text-anchor="start">上次购买</text><text x="173" y="35" font-size="17" fill="#4b2494" text-anchor="end">3 个月前</text><path d="M-99 79L-83 60h8" fill="none" stroke="#4b2494" stroke-width="2"/><text x="-68" y="66" font-size="17" fill="#111018" text-anchor="start">过去一年消费</text><text x="173" y="66" font-size="17" fill="#4b2494" text-anchor="end">$245</text><path d="M-99 79L-83 91h8" fill="none" stroke="#4b2494" stroke-width="2"/><text x="-68" y="97" font-size="17" fill="#111018" text-anchor="start">购物渠道</text><text x="173" y="97" font-size="17" fill="#4b2494" text-anchor="end">线上</text><path d="M-99 79L-83 122h8" fill="none" stroke="#4b2494" stroke-width="2"/><text x="-68" y="128" font-size="17" fill="#111018" text-anchor="start">买过男装</text><text x="173" y="128" font-size="17" fill="#4b2494" text-anchor="end">是</text></g><use href="#arrow" transform="translate(210 232) rotate(90) scale(1.25)"/><use href="#arrow" transform="translate(210 381) rotate(90) scale(1.25)"/><g transform="translate(210 292)"><text x="0" y="0" font-size="24" fill="#111018" text-anchor="middle">增量模型</text><path d="M0 24v19h-31v17m31-17h31v17" stroke="#111018" stroke-width="3" fill="none"/><circle cx="0" cy="24" r="9" fill="#111018"/><circle cx="-31" cy="60" r="9" fill="#164b49"/><circle cx="31" cy="60" r="9" fill="#4b2494"/><text x="0" y="86" font-size="17" fill="#111018" text-anchor="middle">用实验数据训练</text></g><g transform="translate(210 447)"><text x="0" y="0" font-size="23" fill="#111018" text-anchor="middle">预测访问概率</text><use href="#buyer" color="#4b2494" transform="translate(-136 28) scale(2.2)"/><g transform="translate(-91 29)"><use href="#mail"/>
+<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+</g><text x="-44" y="47" font-size="19" fill="#164b49" text-anchor="start">No E-Mail</text><text x="153" y="47" font-size="24" fill="#164b49" text-anchor="end">10%</text><g transform="translate(-91 73)"><use href="#mail"/>
+<circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">M</text>
+</g><text x="-44" y="91" font-size="19" fill="#4b2494" text-anchor="start">Mens E-Mail</text><text x="153" y="91" font-size="24" fill="#4b2494" text-anchor="end">22%</text><text x="0" y="139" font-size="24" fill="#4b2494" text-anchor="middle">预测增量：+12 个百分点</text></g><rect y="605" width="100%" height="42" fill="#111018"/><text x="210.0" y="632" font-size="18" fill="#f4ce24" text-anchor="middle">顾客资料和预测数值仅供示例</text></svg>

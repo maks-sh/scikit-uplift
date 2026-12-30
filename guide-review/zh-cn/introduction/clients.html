@@ -1,0 +1,62 @@
+<section id="four-customer-types">
+<span id="types-of-customers"></span>
+<h1>四种顾客类型</h1>
+
+<p>在<a href="cate.html#one-customer">上一章</a>中，邮件可能促成访问、阻止访问，也可能没有影响。为什么会有<strong>四种顾客类型</strong>？因为没有影响包含两种情况：无论是否发邮件，这位顾客都来访问，或者在这两周内都不访问。</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../images/ug_clients_types.jpg">
+<img alt="从左上角顺时针依次为勿扰型、不购买型、可说服型和必买型。" src="../../images/ug_clients_types.jpg" style="width:420px;max-width:100%;height:auto"/></a>
+<figcaption>
+
+<p><span class="caption-text">左上角的 Do Not Disturbs 也称为 Sleeping Dogs（反感型顾客）。</span></p>
+</figcaption>
+</figure>
+<h2 id="responses">顾客如何响应干预？</h2>
+<p>假设我们能看到同一位顾客的两种<a href="cate.html#potential-outcomes">潜在结果</a>。不发邮件时 \(Y_i(0)\) 和发邮件时 \(Y_i(1)\)，顾客会在两周内访问网站吗？每个结果只有两种取值：1（访问）和 0（未访问）。下面是四种组合。</p>
+<section class="carousel-step carousel-start" id="type-1">
+<h3>1. 可说服型 · Persuadables</h3>
+<p>只有发邮件才会访问。给这位顾客发邮件会新增一位访客。</p><a href="../../images/zh-cn/mail33_types32_pair0.svg">
+<img alt="可说服型 · Persuadables. Y(0) = 0, Y(1) = 1, ITE = +1." src="../../images/zh-cn/mail33_types32_pair0.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<section class="carousel-step" id="type-2">
+<h3>2. 必然响应型 · Sure Things</h3>
+<p>无论是否发邮件都会访问。发邮件后能观察到访问，但邮件并未带来新增访客。</p><a href="../../images/zh-cn/mail33_types32_pair1.svg">
+<img alt="必然响应型 · Sure Things. Y(0) = 1, Y(1) = 1, ITE = 0." src="../../images/zh-cn/mail33_types32_pair1.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<section class="carousel-step" id="type-3">
+<h3>3. 无响应型 · Lost Causes</h3>
+<p>两种情形下都不会访问。换一种优惠仍可能有效。</p><a href="../../images/zh-cn/mail33_types32_pair2.svg">
+<img alt="无响应型 · Lost Causes. Y(0) = 0, Y(1) = 0, ITE = 0." src="../../images/zh-cn/mail33_types32_pair2.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<section class="carousel-step" id="type-4">
+<h3>4. 反感型 · Sleeping Dogs</h3>
+<p>不发邮件时会访问，发邮件反而损失一位访客。此类顾客也称为 Do-Not-Disturbs。</p><a href="../../images/zh-cn/mail33_types32_pair3.svg">
+<img alt="反感型 · Sleeping Dogs. Y(0) = 1, Y(1) = 0, ITE = −1." src="../../images/zh-cn/mail33_types32_pair3.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>类型取决于具体决策。同一位顾客对一种优惠可能属于可说服型，对另一种优惠可能属于反感型。即使邮件相同，改为衡量购买或延长观察期也可能改变类型。</p>
+<h2 id="what-can-an-experiment-tell-us">能确定某位顾客的类型吗？</h2>
+<p>假设一位顾客收到邮件后访问了网站。我们观察到 \(Y_i(1)=1\)。要判断是否是邮件促成了访问，还需要知道 \(Y_i(0)\)。</p><a href="../../images/zh-cn/mail33_types32_fork.svg">
+<img alt="这位访客可能属于可说服型或必然响应型。" src="../../images/zh-cn/mail33_types32_fork.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a>
+<p><strong>增量建模不是四分类问题。</strong>即使在随机实验中，每条记录也对应两种可能的类型。我们无法直接获得每位顾客的类型标签。</p>
+<table class="docutils" style="width:100%;table-layout:fixed"><thead>
+<tr><th style="padding:6px;white-space:normal;width:29%">分组</th><th style="padding:6px;white-space:normal;width:23%">访问</th><th style="padding:6px;white-space:normal;width:48%">可能的类型</th></tr></thead><tbody>
+<tr><td style="padding:6px;white-space:normal">发邮件</td><td style="padding:6px;white-space:normal">1</td><td style="padding:6px;white-space:normal">可说服型或必然响应型</td></tr>
+<tr><td style="padding:6px;white-space:normal">发邮件</td><td style="padding:6px;white-space:normal">0</td><td style="padding:6px;white-space:normal">无响应型或反感型</td></tr>
+<tr><td style="padding:6px;white-space:normal">不发邮件</td><td style="padding:6px;white-space:normal">1</td><td style="padding:6px;white-space:normal">必然响应型或反感型</td></tr>
+<tr><td style="padding:6px;white-space:normal">不发邮件</td><td style="padding:6px;white-space:normal">0</td><td style="padding:6px;white-space:normal">可说服型或无响应型</td></tr></tbody></table>
+<h2 id="types-and-uplift">顾客类型与增量有什么关系？</h2>
+<p>对于画像为 \(x\) 的顾客，每位可说服型顾客贡献 +1，每位反感型顾客贡献 −1，另外两类都贡献 0。取平均就得到<a href="cate.html#a-group-of-similar-customers">条件平均干预效应</a>。</p>
+<div class="math notranslate">\[\begin{aligned}\tau(x)&amp;=P(\text{Persuadable}\mid X=x)\\&amp;\quad-P(\text{Sleeping Dog}\mid X=x)\end{aligned}\]</div>
+<p>两类顾客占比之差告诉我们预期净增量，但仅凭这个差值无法推断各自的占比。</p>
+<h2 id="same-uplift">增量相同，顾客构成不同</h2>
+<p>假设有两个人群，各 100 人。无论哪个人群，不发邮件会有 20 人访问，发邮件会有 26 人访问。下图展示两种可能的构成。这是教学示例，并非 Hillstrom 的观测结果。</p><a href="../../images/zh-cn/types32_groups.svg">
+<img alt="按可说服型、反感型、必然响应型、无响应型的顺序，A 组分别有 8、2、18、72 人，B 组有 6、0、20、74 人。" src="../../images/zh-cn/types32_groups.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a>
+<p><strong>A 组</strong>有 18 人无论如何都会访问。邮件带来 8 位访客，又使 2 人放弃访问。<strong>B 组</strong>有 20 人无论如何都会访问，邮件带来 6 位访客，没有人因此放弃访问。两组每发 100 封邮件都净增 6 位访客。</p>
+<p>随机分配让我们能估计两种访问率。即使精确知道这两个数，没有额外假设也无法推断四种类型各占多少。<a href="data_collection.html">收集训练数据</a>时，记录每位顾客的分组和实际结果，另一种结果保留为未知。</p>
+<p>我们希望联系可说服型顾客，避免打扰反感型顾客。在不知道个人类型的情况下，该给谁发邮件？下一章将比较<a href="comparison.html">增量模型、响应模型和相似人群模型</a>。</p>
+<section id="references">
+
+<h2>参考文献</h2>
+
+<p>1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238. 2014.</p>
+
+<p>2️⃣ Verbeke, Wouter &amp; Baesens, Bart &amp; Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner’s Guide to Transforming Big Data into Added Value.</p>
+
+<p>3️⃣ Holland, P. W. (1986). Statistics and Causal Inference. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354.</p>
+</section></section>
