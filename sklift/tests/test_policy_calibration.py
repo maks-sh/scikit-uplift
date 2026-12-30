@@ -14,7 +14,9 @@ def test_calibration_includes_customers_assigned_to_other_actions():
         control="C", propensity={"A": .25, "B": .25, "C": .5},
     )
     row, = table.itertuples()
-    assert (row.treatment, row.bin, row.n_samples, row.n_treatment, row.n_control) == ("A", 1, 100, 20, 50)
+    assert (
+        row.treatment, row.bin, row.n_samples, row.n_treatment, row.n_control
+    ) == ("A", 1, 100, 20, 50)
     assert row.predicted_uplift == pytest.approx(.06)
     assert row.estimated_uplift == pytest.approx((6 * 4 - 10 * 2) / 100)
 
@@ -24,7 +26,11 @@ def test_calibration_ranks_each_arm_separately_and_uses_row_probabilities():
     scores = pd.DataFrame({"A": [.4] * 3 + [.1] * 3, "B": [.1] * 3 + [.3] * 3}, index=ids)
     outcome = pd.Series([1, 0, 1, 0, 1, 0], index=ids)
     logged = pd.Series(list("ABCABC"), index=ids)
-    p = pd.DataFrame({"C": [.5] * 6, "B": [.25] * 3 + [.4] * 3, "A": [.25] * 3 + [.1] * 3}, index=ids)
+    p = pd.DataFrame({
+        "C": [.5] * 6,
+        "B": [.25] * 3 + [.4] * 3,
+        "A": [.25] * 3 + [.1] * 3
+    }, index=ids)
     table = policy_calibration_table(outcome, scores, logged, control="C", propensity=p, bins=2)
     assert table.treatment.tolist() == ["A", "A", "B", "B"]
     assert table.bin.tolist() == [1, 2, 1, 2]

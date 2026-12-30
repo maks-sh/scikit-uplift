@@ -21,7 +21,8 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
         log (bool): Logarithm of source samples. Default is False.
         bins (integer or sequence): Number of histogram bins to be used. Default is 100.
             If an integer is given, bins + 1 bin edges are calculated and returned.
-            If bins is a sequence, gives bin edges, including left edge of first bin and right edge of last bin.
+            If bins is a sequence, gives bin edges,
+            including left edge of first bin and right edge of last bin.
             In this case, bins is returned unmodified. Default is 100.
 
     Returns:
@@ -88,8 +89,10 @@ class UpliftCurveDisplay:
 
     Args:
         x_actual, y_actual (array (shape = [>2]), array (shape = [>2])): Points on a curve
-        x_baseline, y_baseline (array (shape = [>2]), array (shape = [>2])): Points on a random curve
-        x_perfect, y_perfect (array (shape = [>2]), array (shape = [>2])): Points on a perfect curve
+        x_baseline, y_baseline (array (shape = [>2]), array (shape = [>2])):
+            Points on a random curve
+        x_perfect, y_perfect (array (shape = [>2]), array (shape = [>2])):
+            Points on a perfect curve
         random (bool): Plotting a random curve
         perfect (bool): Plotting a perfect curve
         estimator_name (str): Name of estimator. If None, the estimator name is not shown.
@@ -113,8 +116,10 @@ class UpliftCurveDisplay:
 
         Args:
             auc_score (float): Area under curve.§
-            ax (matplotlib axes): Axes object to plot on. If `None`, a new figure and axes is created. Default is None.
-            name (str): Name of ROC Curve for labeling. If `None`, use the name of the estimator. Default is None.
+            ax (matplotlib axes): Axes object to plot on.
+                If `None`, a new figure and axes is created. Default is None.
+            name (str): Name of ROC Curve for labeling.
+                If `None`, use the name of the estimator. Default is None.
             title (str): Title plot. Default is None.
 
         Returns:
@@ -450,7 +455,8 @@ def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
         uplift (1d array-like): Predicted uplift, as returned by a model.
         treatment (1d array-like): Treatment labels.
         random (bool): Draw a random curve. Default is True.
-        winsize (float): Size of the sliding window to apply. Should be between 0 and 1, extremes excluded. Default is 0.1.
+        winsize (float): Size of the sliding window to apply.
+            Should be between 0 and 1, extremes excluded. Default is 0.1.
 
     Returns:
         Object that stores computed values.

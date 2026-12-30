@@ -34,7 +34,8 @@ def fetch_lazada(split="train", data_home=None, dest_subdir=None, download_if_mi
     """Load one original Lazada voucher experiment split (83 features).
 
     Args:
-        split (str): ``'train'`` for the targeted production sample or ``'test'`` for the randomized sample.
+        split (str): ``'train'`` for the targeted production sample
+            or ``'test'`` for the randomized sample.
         data_home (str): Cache directory. Defaults to the scikit-uplift data directory.
         dest_subdir (str): Optional cache subdirectory.
         download_if_missing (bool): Download the original ZIP on a cache miss.
@@ -64,7 +65,8 @@ def fetch_michigan(data_home=None, dest_subdir=None, download_if_missing=True, r
     Args:
         data_home (str): Cache directory. Defaults to the scikit-uplift data directory.
         dest_subdir (str): Optional cache subdirectory.
-        download_if_missing (bool): Download the compressed TAB from the Michigan v1 mirror on a cache miss.
+        download_if_missing (bool): Download the compressed TAB
+            from the Michigan v1 mirror on a cache miss.
         return_X_y_t (bool): Return only (features, turnout, assignment), without group keys.
 
     Returns:

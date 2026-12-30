@@ -6,7 +6,13 @@ from zipfile import ZipFile
 import pandas as pd
 import pytest
 
-from sklift.datasets import fetch_criteo_uvet, fetch_gym, fetch_lazada, fetch_michigan, fetch_orange
+from sklift.datasets import (
+    fetch_criteo_uvet,
+    fetch_gym,
+    fetch_lazada,
+    fetch_michigan,
+    fetch_orange
+)
 from sklift.datasets import _benchmarks
 
 
@@ -49,14 +55,19 @@ def test_orange_verified_download_and_offline_tuple(tmp_path, monkeypatch):
     bunch = fetch_orange(data_home=tmp_path, dest_subdir="cache")
     assert bunch.feature_names == ["PC1", "FACTOR1"]
     assert (bunch.target_name, bunch.treatment_name) == ("y", "t")
-    X, y, t = fetch_orange(data_home=tmp_path / "cache", download_if_missing=False, return_X_y_t=True)
+    X, y, t = fetch_orange(
+        data_home=tmp_path / "cache", download_if_missing=False, return_X_y_t=True
+    )
     pd.testing.assert_frame_equal(X, bunch.data)
     assert (y.iloc[0], t.iloc[0]) == (0, 1)
 
 
 def test_failed_checksum_does_not_cache_partial_file(tmp_path, monkeypatch):
     from sklift.datasets import datasets
-    monkeypatch.setattr(datasets, "_download", lambda url, path, *args: Path(path).write_bytes(b"partial"))
+    monkeypatch.setattr(
+        datasets, "_download",
+        lambda url, path, *args: Path(path).write_bytes(b"partial")
+    )
     with pytest.raises(ValueError, match="SHA-256"):
         fetch_orange(data_home=tmp_path)
     assert list(tmp_path.iterdir()) == []
@@ -148,7 +159,9 @@ def test_michigan_assignment_groups_and_cache(tmp_path, monkeypatch):
     for series in (study.target, study.treatment, study.hh_id, study.cluster):
         pd.testing.assert_index_equal(study.data.index, series.index)
 
-    X, y, t = fetch_michigan(data_home=tmp_path / "study", download_if_missing=False, return_X_y_t=True)
+    X, y, t = fetch_michigan(
+        data_home=tmp_path / "study", download_if_missing=False, return_X_y_t=True
+    )
     pd.testing.assert_frame_equal(X, study.data)
     pd.testing.assert_series_equal(y, study.target)
     pd.testing.assert_series_equal(t, study.treatment)
@@ -159,7 +172,10 @@ def test_michigan_missing_and_corrupt_files(tmp_path, monkeypatch):
 
     with pytest.raises(OSError, match="Dataset missing"):
         fetch_michigan(data_home=tmp_path, download_if_missing=False)
-    monkeypatch.setattr(datasets, "_download", lambda url, path, *args: Path(path).write_bytes(b"truncated"))
+    monkeypatch.setattr(
+        datasets, "_download",
+        lambda url, path, *args: Path(path).write_bytes(b"truncated")
+    )
     with pytest.raises(ValueError, match="SHA-256 mismatch"):
         fetch_michigan(data_home=tmp_path)
     path = tmp_path / _MICHIGAN_NAME
