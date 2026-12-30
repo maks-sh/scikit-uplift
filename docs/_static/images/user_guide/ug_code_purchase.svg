@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="242" viewBox="0 0 412 242"
+     lang="en" role="img" aria-labelledby="title desc"
+     font-family="Arial, 'Liberation Sans', sans-serif"
+     font-size="18" fill="#233645" text-anchor="middle">
+  <title id="title">Did the code bring in an extra buyer?</title>
+  <desc id="desc">A customer buys with a code. Without the email, they might have bought anyway or made no purchase. Only the second case adds a buyer.</desc>
+  <rect width="412" height="242" fill="white"/>
+  <rect x="6" y="6" width="400" height="58" rx="8" fill="#e5f4f1"/>
+  <text x="206" y="29" font-weight="bold">With email · Observed</text>
+  <text x="206" y="52">One customer buys with the code</text>
+  <text x="206" y="96" font-weight="bold">Without email · Two possibilities</text>
+  <g stroke="#788994" stroke-dasharray="5 4" stroke-width="1.5" fill="#f8fafc">
+    <path d="M206 108V119 M104 135V119H308V135" fill="none"/>
+    <rect x="6" y="135" width="196" height="100" rx="8"/>
+    <rect x="210" y="135" width="196" height="100" rx="8"/>
+  </g>
+  <text x="104" y="166" font-weight="bold">Buys anyway</text>
+  <text x="308" y="166" font-weight="bold">Does not buy</text>
+  <text x="104" y="194">No code used</text>
+  <text x="308" y="194">No code used</text>
+  <text x="104" y="220" font-weight="bold">0 extra buyers</text>
+  <text x="308" y="220" font-weight="bold" fill="#036c73">1 extra buyer</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="388" viewBox="0 0 412 388"
+     lang="zh-CN" role="img" aria-labelledby="title desc"
+     font-family="'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif"
+     font-size="18" fill="#233645" text-anchor="middle">
+  <title id="title">每种得分来自哪些数据？</title>
+  <desc id="desc">相似人群模型参考以往的访客。响应模型使用邮件组的数据。T-learner 同时用邮件组和不发邮件的对照组估计增量。</desc>
+  <rect width="412" height="388" fill="white"/>
+  <rect x="6" y="6" width="400" height="56" rx="8" fill="#f0f4f6"/>
+  <text x="206" y="28" font-weight="bold">相似人群模型 · 以往的记录</text>
+  <text x="206" y="50">已知访客 → 相似度得分</text>
+  <text x="206" y="96" font-weight="bold">Hillstrom · 64,000 位顾客</text>
+  <text x="206" y="120">随机分成三组</text>
+  <text x="206" y="143">暂不使用女士商品邮件组的 21,387 人</text>
+  <path d="M206 151V163 M104 179V163H308V179" stroke="#788994" stroke-width="2" fill="none"/>
+  <rect x="6" y="178" width="196" height="84" rx="8" fill="#e5f4f1"/>
+  <rect x="210" y="178" width="196" height="84" rx="8" fill="#f0f4f6"/>
+  <text x="104" y="202" font-weight="bold">男士商品邮件</text>
+  <text x="308" y="202" font-weight="bold">不发邮件</text>
+  <text x="104" y="227">3,894 / 21,307</text>
+  <text x="308" y="227">2,262 / 21,306</text>
+  <text x="104" y="251" font-weight="bold" fill="#036c73">访问率 18.28%</text>
+  <text x="308" y="251" font-weight="bold">访问率 10.62%</text>
+  <text x="206" y="293" font-weight="bold">针对相同的顾客特征</text>
+  <rect x="6" y="307" width="400" height="75" rx="8" fill="#e5f4f1"/>
+  <text x="206" y="335">响应 = 发邮件时的访问概率</text>
+  <text x="206" y="364" font-weight="bold" fill="#036c73">增量 = 响应 − 不发邮件时的访问概率</text>
+</svg>
