@@ -1,6 +1,8 @@
 <section id="metric-gain">
 <h1>累计增益与增益曲线下面积</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
-<p><strong>累计增益曲线</strong>按预测增量从高到低逐步扩大受众，估计每位符合条件的顾客平均能带来多少额外收益。<strong>增益曲线下面积</strong>衡量不同覆盖率下模型相对于随机选择的优势。</p>
+<p>在 scikit-uplift 中，<a href="auuc.html">增量曲线</a>和 <a href="qini.html">Qini 曲线</a>仅支持<strong>二元结果</strong>，例如顾客是否访问网站或购买商品。</p>
+<p>如果我们想用顾客的消费金额这样的<strong>连续结果</strong>来评估增量模型，该怎么办？</p>
+<p><strong>累计增益曲线</strong>同时支持二元结果和连续结果。随着目标受众逐步扩大，它估计每位符合条件的顾客的平均增量。<strong>增益曲线下面积</strong>衡量模型在不同覆盖率下相对于随机选择的优势。</p>
 <p>假设有八位顾客，我们根据发送消息对七天净消费额的预测影响排序。给前四人发消息和给所有人发消息，哪种策略带来的净收入更高？</p><a href="../../images/zh-cn/gain81_overview.svg">
 <img alt="向前四人发消息时人均净收入增加 £1.50，全发时减少 £0.50。" src="../../images/zh-cn/gain81_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="eligible-customers">为什么要除以全部八位顾客？</h2>

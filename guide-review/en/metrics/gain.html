@@ -1,6 +1,8 @@
 <section id="metric-gain">
 <h1>Cumulative gain and gain AUC</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
-<p>The <strong>cumulative gain curve</strong> estimates how much a targeting strategy adds to the outcome per eligible customer as we reach further down an uplift ranking. <strong>Gain AUC</strong> measures the advantage over random selection across audience sizes.</p>
+<p>In scikit-uplift, the <a href="auuc.html">uplift curve</a> and the <a href="qini.html">Qini curve</a> support only <strong>binary outcomes</strong>, such as whether a customer visited a website or made a purchase.</p>
+<p>But what if we want to evaluate an uplift model with a <strong>continuous outcome</strong>, such as how much a customer spent?</p>
+<p>The <strong>cumulative gain curve</strong> supports both binary and continuous outcomes. It estimates the incremental outcome per eligible customer as we expand the target audience. <strong>Gain AUC</strong> summarizes how much better the model performs than random selection across audience sizes.</p>
 <p>Suppose we rank eight customers by the predicted effect of a message on their net spending over seven days. We’ll use illustrative scores and purchases. Would the store earn more by messaging four customers or all eight?</p><a href="../../images/gain81_overview.svg">
 <img alt="Messaging the top four adds £1.50 per eligible customer. Messaging everyone costs £0.50 in lost revenue per customer." src="../../images/gain81_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="eligible-customers">Why divide by all eight customers?</h2>
