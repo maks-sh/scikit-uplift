@@ -62,6 +62,30 @@
 <details><summary>Doubly robust estimation and cross-validation</summary>
 <p>For a <a href="policy.html">doubly robust estimate</a>, also provide out-of-sample outcome predictions under both actions. For cross-validation, pass the design to <a href="../../api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> with <code>metric_name="gain_auc_score"</code>. Align row-specific probabilities and predictions with the treatment index.</p></details>
 <h2 id="compare-curves">How do the three curves differ?</h2>
-<p>In scikit-uplift, the <a href="auuc.html">uplift curve</a> estimates the total effect of treating everyone selected. The <a href="qini.html">Qini curve</a> estimates the total effect among those treated. <strong>Cumulative gain</strong> spreads the estimated effect of targeting the selected group over everyone eligible. It supports numeric outcomes and customer-specific assignment probabilities.</p>
+<p>The table compares the three implementations in scikit-uplift.</p>
+<style>
+#metric-gain .gain-grid{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.35;margin-bottom:14px}
+#metric-gain .gain-grid :is(td,th){padding:10px 6px;vertical-align:middle;text-align:center;border-bottom:1px solid #ccd6de;overflow-wrap:anywhere}
+#metric-gain .gain-grid th:first-child{text-align:left;width:30%}
+#metric-gain .gain-grid thead{background:#e6f5ef}
+@media(max-width:620px){
+#metric-gain .gain-grid{font-size:14px}
+#metric-gain .gain-grid tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#metric-gain .gain-grid :is(td,th){padding:6px 3px}
+#metric-gain .gain-grid th:first-child{grid-column:1/-1;width:auto;background:#eff3f6;text-align:center}
+#metric-gain .gain-grid thead th:first-child{display:none}
+}
+</style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
+<tr><th scope="col">Comparison</th><th scope="col"><a href="auuc.html">Uplift curve</a></th><th scope="col"><a href="qini.html">Qini curve</a></th><th scope="col"><a href="#cumulative-gain">Cumulative gain</a></th></tr></thead><tbody>
+<tr><th scope="row">Estimated effect</th><td>Total for all selected customers</td><td>Total for selected customers who received treatment</td><td>Average per eligible customer</td></tr>
+<tr><th scope="row">Binary outcomes</th><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
+<tr><th scope="row">Continuous outcomes</th><td>No</td><td>No</td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
+<tr><th scope="row">Variable treatment probabilities¹</th><td>No</td><td>No</td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
+<tr><th scope="row">Doubly robust estimation</th><td>No</td><td>No</td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
+<tr><th scope="row">Random baseline</th><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
+<tr><th scope="row">Perfect curve normalization²</th><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td>No</td></tr>
+<tr><th scope="row">Area metric</th><td><a href="../../api/metrics/uplift_auc_score.html">AUUC</a></td><td><a href="../../api/metrics/qini_auc_score.html">Qini coefficient</a></td><td><a href="../../api/metrics/gain_auc_score.html">Gain AUC</a></td></tr></tbody></table>
+<p><small>¹ Explicit adjustment for each customer’s treatment assignment probability.<br/>² Normalization applies to the area metric.</small></p>
+<p>For binary outcomes in a randomized experiment with a constant treatment probability, you can use any of the three curves. Choose <strong>cumulative gain</strong> for continuous outcomes or when treatment probabilities vary across customers.</p>
 <p>To give different parts of the ranking more weight, continue to <a href="rate.html">RATE</a>.</p>
 </section>

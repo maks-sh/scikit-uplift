@@ -62,6 +62,30 @@
 <details><summary>双重稳健估计与交叉验证</summary>
 <p>使用<a href="policy.html">双重稳健估计</a>时，还需提供两种行动下的样本外结果预测。交叉验证时，通过 <a href="../../../en/api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> 传入分配概率并设置 <code>metric_name="gain_auc_score"</code>。逐行概率和预测应与分组索引对齐。</p></details>
 <h2 id="compare-curves">三种曲线有何区别？</h2>
-<p>在 scikit-uplift 中，<a href="auuc.html">增量曲线</a>估计对所有入选者实施干预的总效应，<a href="qini.html">Qini 曲线</a>估计实际接受干预者的总效应。<strong>累计增益</strong>将针对入选者的估计总效应分摊到所有符合条件的顾客，支持数值型结果和个人分配概率。</p>
+<p>下表比较 scikit-uplift 中三种曲线的实现。</p>
+<style>
+#metric-gain .gain-grid{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.35;margin-bottom:14px}
+#metric-gain .gain-grid :is(td,th){padding:10px 6px;vertical-align:middle;text-align:center;border-bottom:1px solid #ccd6de;overflow-wrap:anywhere}
+#metric-gain .gain-grid th:first-child{text-align:left;width:30%}
+#metric-gain .gain-grid thead{background:#e6f5ef}
+@media(max-width:620px){
+#metric-gain .gain-grid{font-size:14px}
+#metric-gain .gain-grid tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#metric-gain .gain-grid :is(td,th){padding:6px 3px}
+#metric-gain .gain-grid th:first-child{grid-column:1/-1;width:auto;background:#eff3f6;text-align:center}
+#metric-gain .gain-grid thead th:first-child{display:none}
+}
+</style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
+<tr><th scope="col">比较项</th><th scope="col"><a href="auuc.html">增量曲线</a></th><th scope="col"><a href="qini.html">Qini 曲线</a></th><th scope="col"><a href="#cumulative-gain">累计增益</a></th></tr></thead><tbody>
+<tr><th scope="row">估计效应</th><td>全部入选者的总效应</td><td>入选者中接受干预者的总效应</td><td>每位符合条件顾客的平均效应</td></tr>
+<tr><th scope="row">二元结果</th><td><span style="color:#087448;font-weight:bold">✓ 是</span></td><td><span style="color:#087448;font-weight:bold">✓ 是</span></td><td><span style="color:#087448;font-weight:bold">✓ 是</span></td></tr>
+<tr><th scope="row">连续结果</th><td>否</td><td>否</td><td><span style="color:#087448;font-weight:bold">✓ 是</span></td></tr>
+<tr><th scope="row">可变干预概率¹</th><td>否</td><td>否</td><td><span style="color:#087448;font-weight:bold">✓ 是</span></td></tr>
+<tr><th scope="row">双重稳健估计</th><td>否</td><td>否</td><td><span style="color:#087448;font-weight:bold">✓ 是</span></td></tr>
+<tr><th scope="row">随机基线</th><td><span style="color:#087448;font-weight:bold">✓ 是</span></td><td><span style="color:#087448;font-weight:bold">✓ 是</span></td><td><span style="color:#087448;font-weight:bold">✓ 是</span></td></tr>
+<tr><th scope="row">理想曲线归一化²</th><td><span style="color:#087448;font-weight:bold">✓ 是</span></td><td><span style="color:#087448;font-weight:bold">✓ 是</span></td><td>否</td></tr>
+<tr><th scope="row">面积指标</th><td><a href="../../../en/api/metrics/uplift_auc_score.html">AUUC</a></td><td><a href="../../../en/api/metrics/qini_auc_score.html">Qini 系数</a></td><td><a href="../../../en/api/metrics/gain_auc_score.html">增益曲线下面积</a></td></tr></tbody></table>
+<p><small>¹ 显式校正每位顾客的干预分配概率。<br/>² 归一化适用于面积指标。</small></p>
+<p>如果随机实验的结果为二元变量且干预概率固定，三种曲线均可使用。对于连续结果或干预概率因人而异的实验，请选择<strong>累计增益</strong>。</p>
 <p>若要为排名中的不同部分赋予不同权重，请继续阅读 <a href="rate.html">RATE</a>。</p>
 </section>
