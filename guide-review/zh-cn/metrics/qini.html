@@ -47,8 +47,9 @@
 <img alt="计算其他覆盖率下的结果" src="../../images/zh-cn/qn80_qini-step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <p>每个截点都要重新计算两组人数。没有对照样本时，<a href="../../../en/api/metrics/qini_curve.html"><code>qini_curve</code></a> 减去零。只有<strong>两组都有样本</strong>时才能解读该点。小样本估计可能波动很大。</p>
 <h2 id="treatment-share">Qini 曲线总是增量曲线的一半吗？</h2>
-<p>在 <span class="math notranslate nohighlight">\(k=40\)</span> 时，干预组占比为 <span class="math notranslate nohighlight">\(24/40=60\%\)</span>，因此 <span class="math notranslate nohighlight">\(Q(40)=0.6\cdot 5=3\)</span>。在任一截点，将增量曲线高度乘以前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中干预组的占比即可。</p>
-<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=\frac{N_T(k)}{k}\cdot U(k)\]</div><a href="../../images/zh-cn/qn80_share.svg">
+<p>对于排名前 <span class="math notranslate nohighlight">\(k\)</span> 位的顾客，<span class="math notranslate nohighlight">\(U(k)\)</span> 是<strong>增量曲线</strong>的高度，<span class="math notranslate nohighlight">\(Q(k)\)</span> 是 <strong>Qini 曲线</strong>的高度。将 <span class="math notranslate nohighlight">\(U(k)\)</span> 乘以其中收到邮件的顾客占比，就得到 <span class="math notranslate nohighlight">\(Q(k)\)</span>。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[\underbrace{Q(k)}_{\text{Qini 曲线}}=\underbrace{\frac{N_T(k)}{k}}_{\text{干预组占比}}\cdot\underbrace{U(k)}_{\text{增量曲线}}\]</div>
+<p>在 <span class="math notranslate nohighlight">\(k=40\)</span> 时，增量曲线显示预计新增 5 位访客。40 人中有 24 人收到邮件，因此 <span class="math notranslate nohighlight">\(Q(40)=\frac{24}{40}\cdot 5=3\)</span>。</p><a href="../../images/zh-cn/qn80_share.svg">
 <img alt="覆盖率从 40% 增至 60% 时，增量曲线从 5 升至 6.17，Qini 从 3 降至 2.57。" src="../../images/zh-cn/qn80_share.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>接下来的 20 人中只有 1 人收到邮件。干预组占比从 24/40（60%）降到 25/60（约 42%）。如果给所有入选顾客发邮件，预计新增访客从 <strong>5 增至 6.17</strong>，而实际收到邮件的人群中预计新增访客从 <strong>3 降至 2.57</strong>。</p>
 <p>当入选顾客中恰好一半接受干预时，Qini 高度是增量曲线的一半。即使实验按 50/50 随机分组，排名靠前的人群中两组人数也可能不同。</p>
