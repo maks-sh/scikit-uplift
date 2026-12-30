@@ -78,12 +78,12 @@
 </style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
 <tr><th scope="col">Comparison</th><th scope="col"><a href="auuc.html">Uplift curve</a></th><th scope="col"><a href="qini.html">Qini curve</a></th><th scope="col"><a href="#cumulative-gain">Cumulative gain</a></th></tr></thead><tbody>
 <tr><th scope="row">Estimated effect</th><td>Total for all selected customers</td><td>Total for selected customers who received treatment</td><td>Average per eligible customer</td></tr>
-<tr><th scope="row">Binary outcomes</th><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
-<tr><th scope="row">Continuous outcomes</th><td>No</td><td>No</td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
-<tr><th scope="row">Variable treatment probabilities¹</th><td>No</td><td>No</td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
-<tr><th scope="row">Doubly robust estimation</th><td>No</td><td>No</td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
-<tr><th scope="row">Random baseline</th><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td></tr>
-<tr><th scope="row">Perfect curve normalization²</th><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td><span style="color:#087448;font-weight:bold">✓ Yes</span></td><td>No</td></tr>
+<tr><th scope="row">Binary outcomes</th><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Continuous outcomes</th><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Variable treatment probabilities¹</th><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Doubly robust estimation</th><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Random baseline</th><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Perfect curve normalization²</th><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="No" role="img">❌</span></td></tr>
 <tr><th scope="row">Area metric</th><td><a href="../../api/metrics/uplift_auc_score.html">AUUC</a></td><td><a href="../../api/metrics/qini_auc_score.html">Qini coefficient</a></td><td><a href="../../api/metrics/gain_auc_score.html">Gain AUC</a></td></tr></tbody></table>
 <p><small>¹ Explicit adjustment for each customer’s treatment assignment probability.<br/>² Normalization applies to the area metric.</small></p>
 <p>For binary outcomes in a randomized experiment with a constant treatment probability, you can use any of the three curves. Choose <strong>cumulative gain</strong> for continuous outcomes or when treatment probabilities vary across customers.</p>
