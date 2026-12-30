@@ -17,25 +17,26 @@
 .q-pair mjx-container{margin:0!important}
 </style><div class="q-pair"><div class="q-strip q-head"><a href="../../images/qn80_compare.svg"><img alt="Uplift 40 × 0.15 = 6. Qini 20 × 0.15 = 3." src="../../images/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></div><div class="q-row"><div class="math notranslate">\[U(k)={\color{#49ed81}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><div class="math notranslate">\[Q(k)={\color{#be9aff}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div></div><div class="q-strip q-body"><img alt="Uplift 40 × 0.15 = 6. Qini 20 × 0.15 = 3." aria-hidden="true" src="../../images/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></div></div>
 <h2 id="how-to-calculate-a-point">How is the Qini curve constructed?</h2>
-<p>Rearranging the formula gives us a way to count additional visitors directly. Start with the observed visits in treatment and subtract the number we would expect in that group without the email.</p>
+<p>Expand the brackets in the Qini formula above. The first term simplifies to the number of visitors in the email group.</p>
 <div class="q-identity" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:.3em;margin:1em 0"><span><span class="math notranslate nohighlight">\(\displaystyle Q(k)=N_T\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\)</span></span><span><span class="math notranslate nohighlight">\(\displaystyle {}=Y_T-Y_C\cdot\frac{N_T}{N_C}\)</span></span></div>
-<p>We keep the same 100 customers and five score bands as before. Everyone in a band has the same score and enters the curve together.</p>
+<p>Why multiply the control visitor count <span class="math notranslate nohighlight">\(Y_C\)</span> by <span class="math notranslate nohighlight">\(N_T/N_C\)</span>? The groups can differ in size. Dividing <span class="math notranslate nohighlight">\(Y_C\)</span> by <span class="math notranslate nohighlight">\(N_C\)</span> gives the control visit rate. Multiplying that rate by <span class="math notranslate nohighlight">\(N_T\)</span> estimates how many people in the email group would have visited without the email. Subtract that estimate from the observed count <span class="math notranslate nohighlight">\(Y_T\)</span>.</p>
+<p>We use the same 100 customers and five score bands. Customers with the same score enter together.</p>
 <section class="carousel-step carousel-start" id="qini-step-1">
 <h3>1. Select the top 40%</h3>
 <p>Let’s consider the top 40% of customers (<span class="math notranslate nohighlight">\(k = 40\)</span>). Of these, 20 received the email and 20 did not.</p><a href="../../images/qn80_qini-step1.svg">
 <img alt="Select the top 40%" src="../../images/qn80_qini-step1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="qini-step-2">
-<h3>2. Estimate visits without email</h3>
-<p>Apply the control visit rate to the email group. We can estimate a count without knowing who would have visited.</p><a href="../../images/qn80_qini-step2.svg">
-<img alt="Estimate visits without email" src="../../images/qn80_qini-step2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<h3>2. Calculate Qini at k = 40</h3>
+<p>Both groups have 20 customers, so <span class="math notranslate nohighlight">\(N_T/N_C=1\)</span>. Subtracting 4 from 7 gives 3 additional visitors.</p><a href="../../images/qn80_qini-step2.svg">
+<img alt="Calculate Qini at k = 40" src="../../images/qn80_qini-step2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="qini-step-3">
-<h3>3. Subtract expected visits</h3>
-<p>The difference gives the estimated number of additional visitors among the 20 email recipients.</p><a href="../../images/qn80_qini-step3.svg">
-<img alt="Subtract expected visits" src="../../images/qn80_qini-step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<h3>3. Plot the point</h3>
+<p>Selecting 40 of 100 customers gives 40% coverage. The height of the point is 3 additional visitors in the email group.</p><a href="../../images/qn80_qini-step3.svg">
+<img alt="Plot the point" src="../../images/qn80_qini-step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="qini-step-4">
-<h3>4. Expand the audience</h3>
-<p>Repeat the calculation for each cumulative selection. The estimate peaks at 3 and ends at 2.</p><a href="../../images/qn80_qini-step4.svg">
-<img alt="Expand the audience" src="../../images/qn80_qini-step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<h3>4. Repeat for other audience sizes</h3>
+<p>Recount customers and visitors in both groups at each cutoff. Connect the points in order of increasing coverage.</p><a href="../../images/qn80_qini-step4.svg">
+<img alt="Repeat for other audience sizes" src="../../images/qn80_qini-step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <p>Recalculate the group sizes at each cutoff. If there are no controls, <a href="../../api/metrics/qini_curve.html"><code>qini_curve</code></a> subtracts zero. Only interpret the point when <strong>both groups are present</strong>. Small groups can give noisy estimates.</p>
 <h2 id="treatment-share">Is the Qini curve always half the uplift curve?</h2>
 <p>In our example, half of each score band received the email. What if the treatment share changes as we move down the ranking? At each cutoff <span class="math notranslate nohighlight">\(k\)</span>, multiply the height of the uplift curve by the fraction of treated customers among the top <span class="math notranslate nohighlight">\(k\)</span>.</p>
