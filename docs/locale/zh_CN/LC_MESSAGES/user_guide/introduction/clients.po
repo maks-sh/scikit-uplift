@@ -9,54 +9,118 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/introduction/clients.rst:3
-msgid "Types of customers"
-msgstr "顾客类型"
-
 #: user_guide/introduction/clients.rst:5
+msgid "Four customer types"
+msgstr "四种顾客类型"
+
+#: user_guide/introduction/clients.rst:7
 msgid "Compare four customer types in uplift modeling. See how persuadables, sure things, lost causes and sleeping dogs would respond with and without a message."
 msgstr "比较增量建模中的四类顾客，了解可说服型、必买型、不购买型和勿扰型顾客在收到消息与没收到消息时各有什么反应。"
 
-#: user_guide/introduction/clients.rst:10
-msgid "Consider whether a customer would buy a product with and without a particular message. The two possible outcomes define four customer types."
-msgstr "考虑顾客在收到和没有收到某条消息时是否会购买商品。两种情况下的结果组合起来，可以将顾客分为四类。"
+#: user_guide/introduction/clients.rst:11
+msgid "A customer bought a product after a message. Did the message make the difference? They might have bought it anyway."
+msgstr "一位顾客收到消息后买了商品。是这条消息促成了购买吗？即使没收到消息，这位顾客也可能会买。"
 
-#: user_guide/introduction/clients.rst
-msgid "Classification of customers based on their response to a treatment"
-msgstr "按干预对购买行为的影响将顾客分为四类。左上为勿扰型，右上为不购买型，左下为必买型，右下为可说服型。"
-
-#: user_guide/introduction/clients.rst:18
-msgid ":guilabel:`Do-Not-Disturbs` (also called *Sleeping Dogs*) would buy only without a message."
-msgstr ":guilabel:`勿扰型（Do-Not-Disturbs，也称 Sleeping Dogs）` 顾客只有在没收到消息时才会购买。"
+#: user_guide/introduction/clients.rst:14
+msgid "Fix one message, one alternative (no message) and one outcome (buying the product within a week). Each of the two :doc:`potential outcomes <cate>` is either 1 for a purchase or 0 for no purchase. That gives four possible pairs. A different offer or time window could change someone's type."
+msgstr "先确定一条具体的消息、一个对照条件（不发消息）和一个结果（是否在一周内购买该商品）。两种 :doc:`潜在结果 <cate>` 各有两个取值，1 表示购买，0 表示未购买。因此共有四种组合。换一种优惠或改变观察期限，同一位顾客的类型也可能改变。"
 
 #: user_guide/introduction/clients.rst:19
-msgid ":guilabel:`Lost Causes` would buy in neither case."
-msgstr ":guilabel:`不购买型（Lost Causes）` 顾客无论是否收到消息，都不会购买这件商品。"
+msgid "Write **Y(0)** for the outcome without a message and **Y(1)** for the outcome with it. The individual effect is **Y(1) − Y(0)**."
+msgstr "用 **Y(0)** 表示不发消息时的结果，用 **Y(1)** 表示发消息时的结果。个体效应为 **Y(1) − Y(0)** 。"
 
-#: user_guide/introduction/clients.rst:20
-msgid ":guilabel:`Sure Things` would buy with or without the message."
-msgstr ":guilabel:`必买型（Sure Things）` 顾客无论是否收到消息，都会购买。"
+#: user_guide/introduction/clients.rst:25
+msgid "Type"
+msgstr "类型"
 
-#: user_guide/introduction/clients.rst:21
-msgid ":guilabel:`Persuadables` would buy only if they received the message."
-msgstr ":guilabel:`可说服型（Persuadables）` 顾客只有收到消息才会购买。"
-
-#: user_guide/introduction/clients.rst:23
-msgid "We observe only one of the two :doc:`potential outcomes <cate>` for each customer. A customer who bought after receiving the message could be a Sure Thing or a Persuadable."
-msgstr "对每位顾客，我们只能观测到两种 :doc:`潜在结果 <cate>` 中的一种。收到消息后购买的顾客可能是必买型，也可能是可说服型。"
+#: user_guide/introduction/clients.rst:26
+msgid "Y(0)"
+msgstr "Y(0)"
 
 #: user_guide/introduction/clients.rst:27
-msgid "Uplift estimates the net effect for customers with similar characteristics. For example, suppose a message persuades 8 out of 100 customers to buy and discourages 2 others. The purchase rate increases by 6 percentage points. This increase alone cannot tell us how many customers belong to each type."
-msgstr "增量估计的是消息对特征相似的顾客的净影响。例如，假设在 100 位顾客中，消息让原本不会购买的 8 人改为购买，也让原本会购买的 2 人放弃购买。购买率提高了 6 个百分点。仅凭这一增幅，无法判断每类顾客各有多少人。"
+msgid "Y(1)"
+msgstr "Y(1)"
 
-#: user_guide/introduction/clients.rst:30
+#: user_guide/introduction/clients.rst:28
+msgid "Effect"
+msgstr "个体效应"
+
+#: user_guide/introduction/clients.rst:29
+msgid "Persuadables"
+msgstr "可说服型"
+
+#: user_guide/introduction/clients.rst:30 user_guide/introduction/clients.rst:36 user_guide/introduction/clients.rst:38 user_guide/introduction/clients.rst:39 user_guide/introduction/clients.rst:40 user_guide/introduction/clients.rst:43
+msgid "0"
+msgstr "0"
+
+#: user_guide/introduction/clients.rst:31 user_guide/introduction/clients.rst:34 user_guide/introduction/clients.rst:35 user_guide/introduction/clients.rst:42
+msgid "1"
+msgstr "1"
+
+#: user_guide/introduction/clients.rst:32
+msgid "+1"
+msgstr "+1"
+
+#: user_guide/introduction/clients.rst:33
+msgid "Sure Things"
+msgstr "必买型"
+
+#: user_guide/introduction/clients.rst:37
+msgid "Lost Causes"
+msgstr "不购买型"
+
+#: user_guide/introduction/clients.rst:41
+msgid "Sleeping Dogs"
+msgstr "勿扰型"
+
+#: user_guide/introduction/clients.rst:44
+msgid "−1"
+msgstr "−1"
+
+#: user_guide/introduction/clients.rst:46
+msgid "Persuadables buy only with the message. Sleeping Dogs (also called *Do-Not-Disturbs*) buy only without it. For the other two types, sending the message makes no difference."
+msgstr "可说服型（Persuadables）只在收到消息时购买。勿扰型（Sleeping Dogs，也称 Do-Not-Disturbs）只在没收到消息时购买。对必买型（Sure Things）和不购买型（Lost Causes），发消息不会改变结果。"
+
+#: user_guide/introduction/clients.rst:50
+msgid "What can an experiment tell us?"
+msgstr "实验能告诉我们什么？"
+
+#: user_guide/introduction/clients.rst:52
+msgid "Imagine two possible groups of 100 customers. In both groups, 20 people would buy without the message and 26 would buy with it."
+msgstr "假设有两种可能的顾客构成，每种都有 100 人。两种情况下，不发消息都会有 20 人购买，发消息都会有 26 人购买。"
+
+#: user_guide/introduction/clients.rst:55
+msgid "**Group A** has 18 Sure Things, 8 Persuadables, 2 Sleeping Dogs and 72 Lost Causes. The net gain is **8 − 2 = 6** buyers."
+msgstr "**甲组** 有 18 人必买，8 人可说服，2 人属勿扰型，72 人不购买。净增买家 **8 − 2 = 6** 人。"
+
+#: user_guide/introduction/clients.rst:57
+msgid "**Group B** has 20 Sure Things, 6 Persuadables, no Sleeping Dogs and 74 Lost Causes. The net gain is **6 − 0 = 6** buyers."
+msgstr "**乙组** 有 20 人必买，6 人可说服，没人属勿扰型，74 人不购买。净增买家 **6 − 0 = 6** 人。"
+
+#: user_guide/introduction/clients.rst:60
+msgid "Both groups have **+6 percentage points** of uplift. Even a perfectly randomized trial reveals only one outcome per customer. Randomization lets us estimate both purchase rates, but without extra assumptions we cannot recover the four proportions or identify each person's type."
+msgstr "两组的增量都是 **+6 个百分点** 。即使随机分组完全理想，每位顾客也只能观测到一种结果。随机分组使我们能估计两种购买率。如果没有额外假设，就无法还原四类顾客各自的占比，也无法确定每个人的类型。"
+
+#: user_guide/introduction/clients.rst:65
+msgid "A customer who buys after a message could be a Sure Thing or a Persuadable. A high conditional average treatment effect (CATE) suggests a larger **net gain** among similar customers. It cannot tell us which of these two types the buyer belongs to."
+msgstr "收到消息后购买的顾客可能是必买型，也可能是可说服型。条件平均处理效应（CATE）较高，说明相似顾客中的 **净增量** 可能较大。它无法判断这位买家究竟属于哪一类。"
+
+#: user_guide/introduction/clients.rst:69
+msgid "When you :doc:`collect training data <data_collection>`, record the assignment and the observed outcome for every customer. Leave the missing outcome unknown."
+msgstr ":doc:`收集训练数据 <data_collection>` 时，记录每位顾客的分组和实际观测到的结果。没有观测到的结果仍是未知的。"
+
+#: user_guide/introduction/clients.rst:73
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/introduction/clients.rst:32
+#: user_guide/introduction/clients.rst:75
 msgid "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238. 2014."
 msgstr "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238. 2014."
 
-#: user_guide/introduction/clients.rst:34
+#: user_guide/introduction/clients.rst:77
 msgid "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
 msgstr "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
+
+#: user_guide/introduction/clients.rst:79
+msgid "3️⃣ Holland, P. W. (1986). Statistics and Causal Inference. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354."
+msgstr "3️⃣ Holland, P. W. (1986). Statistics and Causal Inference. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354."
