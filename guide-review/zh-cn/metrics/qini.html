@@ -79,6 +79,15 @@
 <p>在 scikit-uplift 中，<a href="../../../en/api/metrics/qini_auc_score.html"><code>qini_auc_score</code></a> 返回<strong>归一化 Qini 系数</strong>。用 <a href="../../../en/api/metrics/qini_curve.html"><code>qini_curve</code></a> 获取坐标，用 <a href="../../../en/api/viz/plot_qini_curve.html"><code>plot_qini_curve</code></a> 绘图。</p></div>
 <h2 id="normalization">为什么 Qini 与归一化 AUUC 不同？</h2>
 <p>各截点的干预组占比不同，两条曲线超出随机基线的面积并非固定的两倍关系。两种指标各有自己的理想参考曲线。归一化 AUUC 为 223.43 / 2,678.4 ≈ <strong>0.083</strong>，Qini 系数为 111.43 / 978 ≈ <strong>0.114</strong>。</p>
+<h2 id="comparing-models">AUUC 和 Qini 总会选出同一个模型吗？</h2>
+<p>不一定。沿用上面 100 位顾客的示例，将原排序称为<strong>模型 A</strong>。<strong>模型 B</strong> 将第三组和第四组（各 20 人）互换。邮件分配和访问记录保持不变，只有前 60 人这个截点的入选名单发生变化。</p><a href="../../images/zh-cn/qn80_winners.svg">
+<img alt="模型 A 的归一化 AUUC 更高（0.083 对 0.078），模型 B 的 Qini 系数更高（0.134 对 0.114）。" src="../../images/zh-cn/qn80_winners.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>覆盖率为 60% 时，<strong>A 的增量曲线更高</strong>（6.17 对 5.49）。但 A 的前 60 人中只有 25 人收到邮件，B 则有 39 人。乘以各自的干预组占比后，结果反转。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[\begin{aligned}Q_A(60)&amp;=\tfrac{25}{60}\cdot U_A(60)\approx 2.57\\Q_B(60)&amp;=\tfrac{39}{60}\cdot U_B(60)\approx 3.57\end{aligned}\]</div>
+<p>在其他所有绘制的截点上，两种排序的结果都相同，因此这一个差异决定了曲线下面积的大小。<strong>归一化 AUUC 选择 A，Qini 系数选择 B。</strong>在归一化之前就已经发生了反转。</p>
+<p>如果两种排序在所有截点的干预组占比都等于同一常数，两项指标给出的模型顺序就一致。随机分组时，大样本中的占比往往相近，但无法保证每个截点的比例完全相同。</p>
+<details><summary><strong>在 scikit-uplift 中复现分数</strong></summary>
+<p>使用上表的累计人数，每组 20 人同分。按原组序，A 的分数为 (5, 4, 3, 2, 1)，B 为 (5, 4, 2, 3, 1)。保持结果和干预分配不变，使用默认参数调用 <a href="../../../en/api/metrics/uplift_auc_score.html"><code>uplift_auc_score</code></a> 和 <a href="../../../en/api/metrics/qini_auc_score.html"><code>qini_auc_score</code></a>。</p></details>
 <h2 id="negative-effect">negative_effect 改变了什么？</h2>
 <p><code>negative_effect</code> 参数改变<strong>参考曲线</strong>。模型曲线、随机基线和分子保持不变。默认参考曲线允许下降。设为 <code>False</code> 时假设不存在负效应，参考曲线达到最终增量后保持水平。</p><a href="../../images/zh-cn/qn80_reference.svg">
 <img alt="紫色参考曲线不同，绿色模型曲线和随机基线相同。" src="../../images/zh-cn/qn80_reference.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
