@@ -18,7 +18,7 @@
 </style><div class="q-pair"><div class="q-strip q-head"><a href="../../images/zh-cn/qn80_compare.svg"><img alt="Uplift 40 × 0.15 = 6. Qini 20 × 0.15 = 3." src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></div><div class="q-row"><div class="math notranslate">\[U(k)={\color{#49ed81}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><div class="math notranslate">\[Q(k)={\color{#be9aff}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div></div><div class="q-strip q-body"><img alt="Uplift 40 × 0.15 = 6. Qini 20 × 0.15 = 3." aria-hidden="true" src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></div></div>
 <h2 id="how-to-calculate-a-point">如何构建 Qini 曲线？</h2>
 <p>将公式重新整理，就能直接计算新增访客数。从干预组的实际访客数中减去该组未收到邮件时的预计访客数。</p>
-<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=Y_T-Y_C\cdot\frac{N_T}{N_C}\]</div>
+<div class="q-identity" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:.3em;margin:1em 0"><span><span class="math notranslate nohighlight">\(\displaystyle Q(k)=N_T\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\)</span></span><span><span class="math notranslate nohighlight">\(\displaystyle {}=Y_T-Y_C\cdot\frac{N_T}{N_C}\)</span></span></div>
 <p>继续使用前面的 100 位顾客和五个分数段。同一段的顾客分数相同，同时进入曲线。</p>
 <section class="carousel-step carousel-start" id="qini-step-1">
 <h3>1. 选择前 40%</h3>
