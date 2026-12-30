@@ -211,7 +211,7 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
 
     if _get_file_hash(csv_path) != lenta_metadata['hash']:
         raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
+                         f"with the clear_data_dir() function, and run the function again")
 
     target_col = 'response_att'
     treatment_col = 'group'
@@ -447,7 +447,7 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
 
     if _get_file_hash(csv_path) != criteo_metadata['hash']:
         raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
+                         f"with the clear_data_dir() function, and run the function again")
 
     dtypes = {
         'exposure': 'Int8',
@@ -557,7 +557,7 @@ def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, downlo
 
     if _get_file_hash(csv_path) != hillstrom_metadata['hash']:
         raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
+                         f"with the clear_data_dir() function, and run the function again")
 
     treatment_col = 'segment'
 
@@ -649,7 +649,7 @@ def fetch_megafon(data_home=None, dest_subdir=None, download_if_missing=True,
 
     if _get_file_hash(csv_path) != megafon_metadata['hash']:
         raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
+                         f"with the clear_data_dir() function, and run the function again")
 
     train = pd.read_csv(csv_path)
 
