@@ -29,9 +29,10 @@
 <img alt="扩大覆盖范围" src="../../images/zh-cn/qn80_qini-step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <p>每个截点都要重新计算两组人数。没有对照样本时，<a href="../../../en/api/metrics/qini_curve.html"><code>qini_curve</code></a> 减去零。只有<strong>两组都有样本</strong>时才能解读该点。小样本估计可能波动很大。</p>
 <h2 id="treatment-share">Qini 曲线总是增量曲线的一半吗？</h2>
-<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=\frac{N_T(k)}{k}\cdot U(k)\]</div>
-<p>只有每个入选范围中恰好一半的人接受干预时才成立。本例五段中每段两组各有 10 人。但在原始排序的前 30 人中，16 人收到了邮件。即使随机分配概率为 50%，不同截点的干预比例也可能不同。</p><a href="../../images/zh-cn/qn80_share.svg">
-<img alt="每 20 人的截点干预占比为 50%，更细的截点会显示比例变化。" src="../../images/zh-cn/qn80_share.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>本例中，每个分数段恰好有一半顾客收到邮件。如果干预组占比随覆盖范围变化呢？在每个截点 <span class="math notranslate nohighlight">\(k\)</span>，将增量曲线的高度乘以前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中干预组的占比。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=\frac{N_T(k)}{k}\cdot U(k)\]</div><a href="../../images/zh-cn/qn80_share.svg">
+<img alt="干预占比固定为 50% 时 Qini 高度减半。占比变化时，增量曲线持平而 Qini 可能下降。" src="../../images/zh-cn/qn80_share.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>两图的增量曲线相同，在覆盖率从 40% 增至 60% 时保持水平。右图中干预组占比在这段区间下降，Qini 也随之下降。即使随机分配概率为 50%，前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中干预组占比也可能偏离 50%，尤其是当 <span class="math notranslate nohighlight">\(k\)</span> 较小时。</p>
 <h2 id="reading-the-curve">如何解读 Qini 曲线</h2>
 <p>覆盖率为 40% 时，模型在干预组中预计新增 3 位访客。随机基线为最终增量的 40%，即 0.8 人。反转排序后，最低分优先，结果为 −1。相同数据和预算下，排序会显著改变结果。</p><span id="id1"></span><a href="../../images/zh-cn/qn80_reverse.svg">
 <img alt="覆盖 40% 时模型比随机多 2.2 位访客，三条曲线终点均为 2。" src="../../images/zh-cn/qn80_reverse.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
