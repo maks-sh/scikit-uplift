@@ -598,7 +598,6 @@ def prepare_chinese_page(app, doctree):
     titles = {
         'user_guide/datasets/index': '用于 Python 增量建模的数据集',
         'user_guide/models/index': '用 Python 实现增量建模方法',
-        'user_guide/introduction/cate': '因果推断：条件平均处理效应（CATE）',
     }
     if app.env.docname in titles:
         doctree['title'] = titles[app.env.docname]
