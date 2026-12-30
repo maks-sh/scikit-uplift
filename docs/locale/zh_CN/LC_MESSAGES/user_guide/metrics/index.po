@@ -97,12 +97,12 @@ msgid "Outcome units per eligible customer"
 msgstr "以原结果的单位计，按所有符合条件的顾客取平均"
 
 #: user_guide/metrics/index.rst:54
-msgid ":ref:`Area Under Uplift Curve <uplift-auc>`"
-msgstr ":ref:`增量曲线下面积 <uplift-auc>`"
+msgid ":doc:`Uplift curve and AUUC <auuc>`"
+msgstr ":doc:`增量曲线与 AUUC <auuc>`"
 
 #: user_guide/metrics/index.rst:55
-msgid "Ranking quality across audience sizes, using an uplift curve"
-msgstr "用增量曲线衡量不同人群规模下的排序质量"
+msgid "Ranking quality across audience sizes, based on estimated extra buyers"
+msgstr "根据各覆盖比例下预计新增的购买人数评估整体排序效果"
 
 #: user_guide/metrics/index.rst:56
 #: user_guide/metrics/index.rst:59
@@ -315,47 +315,8 @@ msgid "Area Under Uplift Curve"
 msgstr "增量曲线下面积"
 
 #: user_guide/metrics/index.rst:326
-msgid "Use the area under the uplift curve to summarize a ranking across audience sizes. For each prefix of the ranked audience, the uplift curve multiplies the treatment-minus-control response rate by the number of selected customers. For a prefix containing both arms, its height is:"
-msgstr "增量曲线下面积（AUUC）可以概括不同入选人数下的整体排序效果。从排名第一的顾客开始，逐步扩大入选范围。每一步都用入选顾客总数乘以干预组与对照组的响应率之差。只要入选人群中两组都有顾客，增量曲线在该点的高度就可以按下式计算。"
-
-#: user_guide/metrics/index.rst:331
-#, python-brace-format
-msgid "U(n) = n\\left(\\frac{R_T(n)}{N_T(n)} - \\frac{R_C(n)}{N_C(n)}\\right)."
-msgstr "U(n) = n\\left(\\frac{R_T(n)}{N_T(n)} - \\frac{R_C(n)}{N_C(n)}\\right)."
-
-#: user_guide/metrics/index.rst:335
-msgid "Here, :math:`n` is the total number of selected customers; the counts in parentheses use only those customers. A higher curve indicates more estimated extra responses if an audience like that prefix receives treatment."
-msgstr "其中，:math:`n` 是入选顾客总数，括号内的各项计数都只统计这些顾客。入选人数相同时，曲线越高，表明对类似人群实施干预预计能带来更多额外响应。"
-
-#: user_guide/metrics/index.rst:339
-msgid "scikit-uplift reports a **normalized** area under this curve, rather than its raw area. It subtracts the area under the random-targeting line and divides by the corresponding area for a perfect reference:"
-msgstr "scikit-uplift 给出的是 **归一化** 后的增量曲线下面积。先从模型的曲线下面积中减去随机选择顾客时的基准面积，再除以理想曲线下面积与同一基准面积之差。"
-
-#: user_guide/metrics/index.rst:343
-msgid ""
-"\\operatorname{AUUC}_{\\mathrm{normalized}} =\n"
-"\\frac{A_{\\mathrm{model}} - A_{\\mathrm{random}}}\n"
-"     {A_{\\mathrm{perfect}} - A_{\\mathrm{random}}}."
-msgstr ""
-"\\operatorname{AUUC}_{\\mathrm{normalized}} =\n"
-"\\frac{A_{\\mathrm{model}} - A_{\\mathrm{random}}}\n"
-"     {A_{\\mathrm{perfect}} - A_{\\mathrm{random}}}."
-
-#: user_guide/metrics/index.rst:349
-msgid "The random line connects the origin to the full-audience endpoint. The perfect reference is constructed from observed outcomes and treatment labels; it does not reveal any customer's unobserved outcome. When the denominator is nonzero, 0 matches the random reference area and 1 matches the perfect reference area. A negative score means less area than the random reference. If the perfect and random reference areas coincide, the normalized score is undefined."
-msgstr "随机基准线连接原点和全体顾客入选时的终点。理想曲线根据观测结果和干预标记构造，无法据此得知任何顾客在另一种干预条件下未被观测到的结果。当分母不为零时，得分为 0 表示模型的曲线下面积与随机基准相同，得分为 1 表示与理想曲线相同，负分则表示低于随机基准。若理想曲线与随机基准的面积相等，归一化得分就没有定义。"
-
-#: user_guide/metrics/index.rst:356
-msgid "The perfect AUUC reference maximizes trapezoidal area, including rankings with tied scores. It puts treated responders and control nonresponders first, then compares the two orders of the remaining categories: treated nonresponders and control responders. Each category forms a tied score group. The order with the larger area is used; equal areas retain the historical order."
-msgstr "理想 AUUC 参考曲线使梯形积分面积达到最大值，其中也考虑了预测得分相同的排序。它先排列干预组中有响应的样本和对照组中无响应的样本，然后比较其余两类样本的两种排列顺序：干预组中无响应的样本和对照组中有响应的样本。每类样本使用相同的得分。选择面积更大的顺序；如果两种顺序的面积相等，则保留原有顺序。"
-
-#: user_guide/metrics/index.rst:363
-msgid "In sklift, the normalized area corresponds to :func:`.uplift_auc_score`. The curve values are available through :func:`.uplift_curve`."
-msgstr "在 sklift 中，用 :func:`.uplift_auc_score` 计算归一化面积，用 :func:`.uplift_curve` 获取增量曲线上各点的数值。"
-
-#: user_guide/metrics/index.rst:366
-msgid "A model with a higher AUUC can still have a lower uplift at your particular contact budget. Check :ref:`uplift@k <uplift-at-k>` for that budget as well."
-msgstr "即使一个模型的 AUUC 更高，在你实际能联系的顾客人数下，它的增量仍可能更低。因此，还要查看该预算对应的 :ref:`uplift@k <uplift-at-k>`。"
+msgid "Use the uplift curve to estimate the effect of treating everyone in the selected audience. Normalized AUUC compares rankings across audience sizes. A higher AUUC can still mean lower :ref:`uplift at your budget <uplift-at-k>`. See :doc:`why the uplift curve can rise as average uplift falls <auuc>`."
+msgstr "增量曲线用来估算对所有入选顾客实施干预的效果。归一化 AUUC 综合不同的覆盖比例来比较排序。AUUC 较高的模型在 :ref:`给定预算下的增量 <uplift-at-k>` 仍可能更小。请参见 :doc:`为什么平均增量下降时增量曲线仍可能上升 <auuc>`。"
 
 #: user_guide/metrics/index.rst:372
 msgid "Area Under Qini Curve"
