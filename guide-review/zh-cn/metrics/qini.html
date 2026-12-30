@@ -1,6 +1,8 @@
 <section id="qini-curve-and-qini-coefficient">
 <h1>Qini 曲线与 Qini 系数</h1>
 <p><strong>Qini 曲线</strong>展示了按预测增量从高到低逐步扩大受众时，干预预计在实际接受干预的顾客中带来多少额外转化。<strong>Qini 系数</strong>衡量增量模型的顾客排序相对于随机选择的表现。</p>
+<a id="qini-sketch" href="../../images/ug_qini_coefficient.png">
+<img alt="原始手绘图，蓝色为模型面积 S1，红色为理想面积 S2。" src="../../images/ug_qini_coefficient.png" style="display:block;background:white;width:100%;max-width:540px;height:auto;margin:0 auto 24px"/></a>
 <p>以邮件营销为例，<a href="auuc.html"><strong>增量曲线</strong></a>估计向所有入选顾客发送邮件能带来多少新增访客。Qini 估计的是实际收到邮件的顾客中有多少新增访客。</p>
 <p>下面看看这一区别如何影响两条曲线的构建。</p>
 <h2 id="qini-curve-vs-uplift-curve">Qini 曲线与增量曲线</h2>
@@ -68,10 +70,8 @@
 <p>下降的曲线仍可能高于随机基线。全覆盖时所有排序都包含相同的 50 位干预组顾客。50 乘以估计效应 4 个百分点就得到共同终点。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(N)=N_T\cdot\widehat{\mathrm{ATE}}=50\cdot0.04=2\]</div>
 <h2 id="what-does-the-coefficient-mean">Qini 系数</h2>
-<p>与<a href="auuc.html#area-under-the-uplift-curve">归一化 AUUC</a>一样，这里比较两块超出随机基线的面积。图中 <span class="math notranslate nohighlight">\(S_1\)</span> 是模型与随机基线之间的面积，<span class="math notranslate nohighlight">\(S_2\)</span> 是理想曲线与随机基线之间的全部面积，包括 <span class="math notranslate nohighlight">\(S_1\)</span>。</p>
-<div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Qini}=\frac{S_1}{S_2}=\frac{A_{\mathrm{model}}-A_{\mathrm{random}}}{A_{\mathrm{perfect}}-A_{\mathrm{random}}}\]</div><a href="../../images/ug_qini_coefficient.png">
-<img alt="原始手绘图，蓝色为模型面积 S1，红色为理想面积 S2。" src="../../images/ug_qini_coefficient.png" style="display:block;background:white;width:100%;max-width:540px;height:auto;margin:0 auto 24px"/></a>
-<p>以顾客人数为横轴，模型曲线下五个梯形的总面积为 211.43。随机基线下的三角形面积为 100 × 2 ÷ 2 = 100。默认理想曲线下面积为 1,078。</p><a href="../../images/zh-cn/qn80_fraction.svg">
+<p>与<a href="auuc.html#area-under-the-uplift-curve">归一化 AUUC</a>一样，这里比较两块超出随机基线的面积。<a href="#qini-sketch">图中</a> <span class="math notranslate nohighlight">\(S_1\)</span> 是模型与随机基线之间的面积，<span class="math notranslate nohighlight">\(S_2\)</span> 是理想曲线与随机基线之间的全部面积，包括 <span class="math notranslate nohighlight">\(S_1\)</span>。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Qini}=\frac{S_1}{S_2}=\frac{A_{\mathrm{model}}-A_{\mathrm{random}}}{A_{\mathrm{perfect}}-A_{\mathrm{random}}}\]</div><p>以顾客人数为横轴，模型曲线下五个梯形的总面积为 211.43。随机基线下的三角形面积为 100 × 2 ÷ 2 = 100。默认理想曲线下面积为 1,078。</p><a href="../../images/zh-cn/qn80_fraction.svg">
 <img alt="111.43 除以 978，Qini 系数约为 0.114。" src="../../images/zh-cn/qn80_fraction.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>面积与随机基线相同得 0，与理想曲线相同得 1。本例反向排序得 −0.087。参考面积等于随机面积时系数无定义。</p><span id="calculate-qini-in-python"></span>
 <div class="admonition hint">

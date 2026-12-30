@@ -1,6 +1,8 @@
 <section id="qini-curve-and-qini-coefficient">
 <h1>Qini curve and Qini coefficient</h1>
 <p>The <strong>Qini curve</strong> shows how many additional conversions a treatment is estimated to generate among treated customers as we expand the audience from highest to lowest predicted uplift. The <strong>Qini coefficient</strong> summarizes how well an uplift model ranks customers compared with random selection.</p>
+<a id="qini-sketch" href="../../images/ug_qini_coefficient.png">
+<img alt="Original Qini sketch with model area S1 in blue and perfect area S2 in red." src="../../images/ug_qini_coefficient.png" style="display:block;background:white;width:100%;max-width:540px;height:auto;margin:0 auto 24px"/></a>
 <p>In an email campaign, for example, the <a href="auuc.html"><strong>uplift curve</strong></a> estimates how many additional visitors we would get by emailing everyone in the selected audience. Qini counts the estimated gain among those who actually received the email.</p>
 <p>Let’s see how this difference affects the way we construct the two curves.</p>
 <h2 id="qini-curve-vs-uplift-curve">Qini curve vs. uplift curve</h2>
@@ -68,10 +70,8 @@
 <p>A falling curve can still be above random. At full coverage every ranking includes the same 50 treated customers. Multiplying the estimated effect of 4 percentage points by 50 gives the common endpoint.</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(N)=N_T\cdot\widehat{\mathrm{ATE}}=50\cdot0.04=2\]</div>
 <h2 id="what-does-the-coefficient-mean">Qini coefficient</h2>
-<p>As with <a href="auuc.html#area-under-the-uplift-curve">normalized AUUC</a>, we compare two areas above the random baseline. In the sketch, <span class="math notranslate nohighlight">\(S_1\)</span> is the area between the model and random selection. <span class="math notranslate nohighlight">\(S_2\)</span> is the entire area between the perfect curve and random selection, including <span class="math notranslate nohighlight">\(S_1\)</span>.</p>
-<div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Qini}=\frac{S_1}{S_2}=\frac{A_{\mathrm{model}}-A_{\mathrm{random}}}{A_{\mathrm{perfect}}-A_{\mathrm{random}}}\]</div><a href="../../images/ug_qini_coefficient.png">
-<img alt="Original Qini sketch with model area S1 in blue and perfect area S2 in red." src="../../images/ug_qini_coefficient.png" style="display:block;background:white;width:100%;max-width:540px;height:auto;margin:0 auto 24px"/></a>
-<p>Using customer counts on the horizontal axis, the five trapezoids under the model curve sum to 211.43. The random triangle has area 100 × 2 ÷ 2 = 100. The default perfect curve has area 1,078.</p><a href="../../images/qn80_fraction.svg">
+<p>As with <a href="auuc.html#area-under-the-uplift-curve">normalized AUUC</a>, we compare two areas above the random baseline. In the <a href="#qini-sketch">Qini curve sketch</a>, <span class="math notranslate nohighlight">\(S_1\)</span> is the area between the model and random selection. <span class="math notranslate nohighlight">\(S_2\)</span> is the entire area between the perfect curve and random selection, including <span class="math notranslate nohighlight">\(S_1\)</span>.</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Qini}=\frac{S_1}{S_2}=\frac{A_{\mathrm{model}}-A_{\mathrm{random}}}{A_{\mathrm{perfect}}-A_{\mathrm{random}}}\]</div><p>Using customer counts on the horizontal axis, the five trapezoids under the model curve sum to 211.43. The random triangle has area 100 × 2 ÷ 2 = 100. The default perfect curve has area 1,078.</p><a href="../../images/qn80_fraction.svg">
 <img alt="111.43 divided by 978 gives a Qini coefficient of about 0.114." src="../../images/qn80_fraction.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>Matching the random area gives 0. Matching the perfect area gives 1. In this example reversing the order gives −0.087. If the reference and random areas coincide, the coefficient is undefined.</p><span id="calculate-qini-in-python"></span>
 <div class="admonition hint">
