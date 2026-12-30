@@ -81,6 +81,9 @@
   {% endblock %}
 
 {%- if pagename in ("user_guide/datasets/index", "user_guide/models/index",
-                     "user_guide/introduction/cate", "api/datasets/index") or pagename.startswith("api/datasets/fetch_") %}
+                     "user_guide/introduction/cate", "api/datasets/index",
+                     "api/metrics/qini_curve", "api/metrics/qini_auc_score",
+                     "api/metrics/uplift_auc_score", "api/metrics/uplift_at_k",
+                     "api/viz/plot_qini_curve") or pagename.startswith("api/datasets/fetch_") %}
   {%- set docstitle = project %}
 {%- endif %}

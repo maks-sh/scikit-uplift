@@ -45,8 +45,12 @@ output shapes, fitted attributes and exceptions in the public symbol's Google-st
 Run examples through the public import. Keep exhaustive option lists in the API reference.
 Use the matching autodoc directive under [api](api/), following [SLearner](api/models/SLearner.rst)
 or [uplift_at_k](api/metrics/uplift_at_k.rst). Add new pages to the subpackage's `index.rst`
-toctree. Inspect the rendered signature, members and links. Link to the guide for interpretation
-and to a notebook for the full workflow.
+toctree. Inspect the rendered signature, members and links.
+
+Near the function or class summary, link to the specific User Guide section that explains
+the concept and how to interpret the result. Use a Sphinx `:ref:` with a descriptive caption.
+Keep the API example short and runnable on its own. When a tutorial covers the workflow,
+also link to the relevant notebook section after the example.
 
 For release changes, describe the user-visible effect in [the changelog](changelog.md).
 Keep repository instructions out of Sphinx's published pages and search index.

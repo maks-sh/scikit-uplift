@@ -289,32 +289,57 @@ def perfect_uplift_curve(y_true, treatment):
 
 
 def uplift_auc_score(y_true, uplift, treatment):
-    """Compute normalized Area Under the Uplift Curve from prediction scores.
+    """Compute the normalized area under the uplift curve (AUUC).
 
-    By computing the area under the Uplift curve, the curve information is summarized in one number.
-    For binary outcomes the ratio of the actual uplift gains curve above the diagonal to that of
-    the optimum Uplift Curve.
+    Use AUUC to compare rankings across audience sizes. Subtract the
+    area under the random targeting line from both the model area
+    and the perfect reference area. Divide the first difference by
+    the second. The User Guide explains
+    :ref:`how to interpret normalized AUUC <uplift-auc>`.
 
     Pandas inputs must have the same index in the same order. Other inputs
     are matched by position.
 
     Args:
-        y_true (1d array-like): Correct (true) binary target values.
+        y_true (1d array-like): Observed binary outcomes (0 or 1).
         uplift (array-like): One predicted score per sample, with shape
             (n_samples,) or (n_samples, 1).
-        treatment (1d array-like): Treatment labels.
+        treatment (1d array-like): Treatment (1) and control (0) labels.
 
     Returns:
-        float: Area Under the Uplift Curve.
+        float: Normalized AUUC. A score of 0 matches the area for
+        random targeting. A score of 1 matches the perfect reference.
+        A negative score means the model has less area than random
+        targeting.
+
+    Raises:
+        ZeroDivisionError: With scikit-learn 1.7 or later, if the perfect
+            and random reference curves have the same area. The normalized
+            score is undefined in this case. Earlier versions can return
+            NaN or infinity with a runtime warning instead.
 
     See also:
-        :func:`.uplift_curve`: Compute Uplift curve.
+        :func:`.uplift_curve`: Compute the points of the uplift curve.
 
-        :func:`.perfect_uplift_curve`: Compute the perfect (optimum) Uplift curve.
+        :func:`.perfect_uplift_curve`: Compute the perfect uplift curve.
 
-        :func:`.plot_uplift_curve`: Plot Uplift curves from predictions.
+        :func:`.plot_uplift_curve`: Plot the uplift curve.
 
-        :func:`.qini_auc_score`: Compute normalized Area Under the Qini Curve from prediction scores.
+        :func:`.qini_auc_score`: Compute the Qini coefficient.
+
+    Example::
+
+        from sklift.metrics import uplift_auc_score
+
+        purchased = [0, 1, 0, 1, 1, 0, 0, 1]
+        scores = [0.4, 0.3, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
+        treatment = [0, 1, 1, 1, 0, 0, 1, 0]
+        print(uplift_auc_score(purchased, scores, treatment))
+
+    The normalized AUUC is about 0.565. The model captures about
+    56% of the area between the random and perfect uplift curves.
+    For a fixed budget, use :func:`.uplift_at_k` to check the
+    selected audience.
     """
 
     check_consistent_length(y_true, uplift, treatment)
@@ -336,30 +361,51 @@ def uplift_auc_score(y_true, uplift, treatment):
 
 
 def qini_curve(y_true, uplift, treatment):
-    """Compute Qini curve.
+    """Compute the points of the Qini curve for a binary outcome.
 
-    For computing the area under the Qini Curve, see :func:`.qini_auc_score`.
+    At each score threshold, count the responses in the treatment
+    group and subtract the number expected at the control response
+    rate. Interpret a point only when the selected audience includes
+    both groups. The User Guide explains
+    :ref:`how to read a Qini curve <qini-auc>`.
 
     Pandas inputs must have the same index in the same order. Other inputs
     are matched by position.
 
     Args:
-        y_true (1d array-like): Correct (true) binary target values.
+        y_true (1d array-like): Observed binary outcomes (0 or 1).
         uplift (array-like): One predicted score per sample, with shape
             (n_samples,) or (n_samples, 1).
-        treatment (1d array-like): Treatment labels.
+        treatment (1d array-like): Treatment (1) and control (0) labels.
 
     Returns:
-        array (shape = [>2]), array (shape = [>2]): Points on a curve.
+        tuple of two arrays: Audience sizes and the estimated number
+        of extra responses among treated customers. The curve starts
+        at (0, 0) and adds customers with equal scores together.
 
     See also:
-        :func:`.uplift_curve`: Compute the area under the Qini curve.
+        :func:`.qini_auc_score`: Compute the normalized Qini coefficient.
 
         :func:`.perfect_qini_curve`: Compute the perfect Qini curve.
 
-        :func:`.plot_qini_curves`: Plot Qini curves from predictions..
+        :func:`.plot_qini_curve`: Plot the Qini curve.
 
-        :func:`.uplift_curve`: Compute Uplift curve.
+        :func:`.uplift_curve`: Compute the uplift curve for the same ranking.
+
+    Example::
+
+        from sklift.metrics import qini_curve
+
+        purchased = [0, 1, 0, 1, 1, 0, 0, 1]
+        scores = [0.4, 0.3, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
+        treatment = [0, 1, 1, 1, 0, 0, 1, 0]
+        size, gain = qini_curve(purchased, scores, treatment)
+        print(gain[size == 4].item())
+
+    Among the top four customers, two of the three treated customers
+    bought the product. The one control customer did not. The estimated
+    gain is 2 extra purchases. With only one control customer, this
+    estimate is very uncertain.
 
     References:
         Nicholas J Radcliffe. (2007). Using control groups to target on predicted lift:
@@ -488,19 +534,22 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
 
 
 def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
-    """Compute normalized Area Under the Qini curve (aka Qini coefficient) from prediction scores.
+    """Compute the Qini coefficient from the area under the Qini curve.
 
-    Subtract the random baseline area from both the observed and reference
-    Qini areas, then divide the first difference by the second.
+    The coefficient summarizes the whole ranking. Subtract the area
+    under the random targeting line from both the model area and
+    the reference area. Divide the first difference by the second.
+    The User Guide explains
+    :ref:`how the Qini coefficient is normalized <qini-auc>`.
 
     Pandas inputs must have the same index in the same order. Other inputs
     are matched by position.
 
     Args:
-        y_true (1d array-like): Correct (true) binary target values.
+        y_true (1d array-like): Observed binary outcomes (0 or 1).
         uplift (array-like): One predicted score per sample, with shape
             (n_samples,) or (n_samples, 1).
-        treatment (1d array-like): Treatment labels.
+        treatment (1d array-like): Treatment (1) and control (0) labels.
         negative_effect (bool): If True, normalize by the maximum attainable
             area above random, allowing ties and negative effects. If False,
             use the theoretical reference without negative effects. In that
@@ -509,20 +558,36 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
             .. versionadded:: 0.2.0
 
     Returns:
-        float: Qini coefficient.
+        float: Normalized Qini coefficient. A score of 0 matches
+        random targeting and 1 matches the reference area. A negative
+        score means the model has less area than random targeting.
+        The score is undefined if the random and reference areas are equal.
 
     Raises:
         ValueError: If ``negative_effect=False`` and the observed net gain is
             negative, or the theoretical reference area above random is zero.
 
     See also:
-        :func:`.qini_curve`: Compute Qini curve.
+        :func:`.qini_curve`: Compute the points of the Qini curve.
 
         :func:`.perfect_qini_curve`: Compute the perfect (optimum) Qini curve.
 
-        :func:`.plot_qini_curves`: Plot Qini curves from predictions..
+        :func:`.plot_qini_curve`: Plot the Qini curve.
 
-        :func:`.uplift_auc_score`: Compute normalized Area Under the Uplift curve from prediction scores.
+        :func:`.uplift_auc_score`: Compute normalized AUUC.
+
+    Example::
+
+        from sklift.metrics import qini_auc_score
+
+        purchased = [0, 1, 0, 1, 1, 0, 0, 1]
+        scores = [0.4, 0.3, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
+        treatment = [0, 1, 1, 1, 0, 0, 1, 0]
+        print(qini_auc_score(purchased, scores, treatment))
+
+    The coefficient is about 0.514. The model captures about 51% of
+    the area between the random and perfect Qini curves. To estimate
+    extra purchases at a specific audience size, use :func:`.qini_curve`.
 
     References:
         Nicholas J Radcliffe. (2007). Using control groups to target on predicted lift:
@@ -830,7 +895,12 @@ def _weighted_uplift(n_treatment, uplift_scores, binary):
 
 
 def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
-    """Subtract the mean control outcome from the mean treated outcome at the top of the ranking.
+    """Compute uplift@k for the customers with the highest predicted uplift.
+
+    Subtract the mean control outcome from the mean treated outcome
+    among the selected customers. For binary outcomes, this gives the
+    difference in response rates. The User Guide explains
+    :ref:`how to choose the audience for uplift@k <uplift-at-k>`.
 
     Args:
         y_true (1D array-like): Finite real outcomes, including binary responses.
@@ -843,6 +913,8 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
             (``'overall'``) or from each group separately (``'by_group'``).
         k (float or int): Fraction strictly between 0 and 1, rounded down
             to a row count, or a positive count below the sample size.
+            With ``'by_group'``, the fraction or count applies to each
+            group separately.
 
     Returns:
         float: Difference in outcome units. For binary outcomes with
@@ -854,6 +926,27 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
 
     .. versionchanged:: 0.1.0
         Added integer counts for ``k`` and the ``strategy`` parameter.
+
+    Example::
+
+        from sklift.metrics import uplift_at_k
+
+        purchased = [0, 1, 0, 1, 1, 0, 0, 1]
+        scores = [0.4, 0.3, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
+        treatment = [0, 1, 1, 1, 0, 0, 1, 0]
+        for strategy in ("overall", "by_group"):
+            value = uplift_at_k(
+                purchased, scores, treatment, strategy=strategy, k=0.5
+            )
+            print(strategy, value)
+
+    With ``"overall"``, we take the top four customers. Two of the
+    three treated customers bought the product. The only customer
+    in the control group did not. Uplift is about 0.667, or 66.7
+    percentage points.
+
+    With ``"by_group"``, we take the top two from each group. One
+    customer in each pair bought the product, so uplift is 0.
     """
     y, groups, binary = _ranked_outcomes(y_true, uplift, treatment)
     if strategy not in ('overall', 'by_group'):
