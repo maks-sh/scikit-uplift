@@ -1,11 +1,13 @@
 <section id="qini-curve-and-qini-coefficient">
 <h1>Qini 曲线与 Qini 系数</h1>
-<p>在<a href="auuc.html">增量曲线</a>一节的 Hillstrom 示例中，给排名前 40 位顾客全部发送男装推广邮件，预计两周内会多出 6 位访客。实际只有 20 人被分配到邮件组。<strong>邮件让这 20 人中多了多少位访客？</strong></p>
-<p><strong>Qini 曲线</strong>估计扩大覆盖范围时干预组的新增访客数。<strong>Qini 系数</strong>汇总不同覆盖范围下排序相对于随机选择的表现。</p>
+<p><a href="auuc.html"><strong>增量曲线</strong></a>与 <strong>Qini 曲线</strong>密切相关。两者都评估模型按预测增量对顾客排序的效果，区别在于对哪些顾客估计干预效应。</p>
+<p>增量曲线估计对所有入选顾客实施干预的总效应。Qini 曲线估计入选顾客中实际接受干预者的总效应。</p>
+<p>下面看看这一区别如何影响两条曲线的构建。</p>
 <h2 id="qini-curve-vs-uplift-curve">Qini 曲线与增量曲线</h2>
 <p>两条曲线都使用访问率之差。排名前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中，<span class="math notranslate nohighlight">\(N_T\)</span> 和 <span class="math notranslate nohighlight">\(N_C\)</span> 分别表示干预组和对照组的人数，<span class="math notranslate nohighlight">\(Y_T\)</span> 和 <span class="math notranslate nohighlight">\(Y_C\)</span> 表示各组访客数。增量曲线将差值乘以全部 <span class="math notranslate nohighlight">\(k\)</span> 人，Qini 则只乘以干预组人数 <span class="math notranslate nohighlight">\(N_T\)</span>。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[U(k)={\color{#08794c}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div>
-<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)={\color{#8653bd}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><a href="../../images/zh-cn/qn80_compare.svg">
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)={\color{#8653bd}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><p>在 Hillstrom 示例中，排名前 40 位的顾客中有 20 位收到了男装推广邮件。邮件组的访问率为 35%，对照组为 20%。将 15 个百分点的差值乘以全部 40 人，预计两周内新增 6 位访客。只计算收到邮件的 20 人，则预计新增 3 位访客。</p>
+<a href="../../images/zh-cn/qn80_compare.svg">
 <img alt="增量曲线覆盖全部 40 人，Qini 只计算干预组的 20 人。" src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="how-to-calculate-a-point">如何构建 Qini 曲线？</h2>
 <p>将公式重新整理，就能直接计算新增访客数。从干预组的实际访客数中减去该组未收到邮件时的预计访客数。</p>
