@@ -15,7 +15,15 @@
 .q-pair .q-row{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:2.5cqw 0 3cqw;background:linear-gradient(to right,transparent 49.85%,#435163 49.85% 50.15%,transparent 50.15%)}
 .q-pair .math{font-size:3.22cqw;line-height:1;color:#fff}
 .q-pair mjx-container{margin:0!important}
-</style><div class="q-pair"><div class="q-strip q-head"><a href="../../images/zh-cn/qn80_compare.svg"><img alt="Uplift 40 × 0.125 = 5. Qini 24 × 0.125 = 3." src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></div><div class="q-row"><div class="math notranslate">\[U(k)={\color{#49ed81}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><div class="math notranslate">\[Q(k)={\color{#be9aff}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div></div><div class="q-strip q-body"><img alt="Uplift 40 × 0.125 = 5. Qini 24 × 0.125 = 3." aria-hidden="true" src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></div></div>
+</style>
+<div class="q-pair">
+<div class="q-strip q-head"><a href="../../images/zh-cn/qn80_compare.svg">
+<img alt="Uplift 40 × 0.125 = 5. Qini 24 × 0.125 = 3." src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></div>
+<div class="q-row">
+<div class="math notranslate">\[U(k)={\color{#49ed81}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div>
+<div class="math notranslate">\[Q(k)={\color{#be9aff}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div></div>
+<div class="q-strip q-body">
+<img alt="Uplift 40 × 0.125 = 5. Qini 24 × 0.125 = 3." aria-hidden="true" src="../../images/zh-cn/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></div></div>
 <h2 id="how-to-calculate-a-point">如何构建 Qini 曲线？</h2>
 <p>展开上方 Qini 公式的括号。第一项约简为邮件组实际访客数。</p>
 <div class="q-identity" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:.3em;margin:1em 0"><span><span class="math notranslate nohighlight">\(\displaystyle Q(k)=N_T\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\)</span></span><span><span class="math notranslate nohighlight">\(\displaystyle {}=Y_T-Y_C\cdot\frac{N_T}{N_C}\)</span></span></div>
@@ -41,10 +49,20 @@
 <h2 id="treatment-share">Qini 曲线总是增量曲线的一半吗？</h2>
 <p>在 <span class="math notranslate nohighlight">\(k=40\)</span> 时，干预组占比为 <span class="math notranslate nohighlight">\(24/40=60\%\)</span>，因此 <span class="math notranslate nohighlight">\(Q(40)=0.6\cdot 5=3\)</span>。在任一截点，将增量曲线高度乘以前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中干预组的占比即可。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=\frac{N_T(k)}{k}\cdot U(k)\]</div><a href="../../images/zh-cn/qn80_share.svg">
-<img alt="干预占比固定为 50% 时 Qini 高度减半。占比变化时，增量曲线持平而 Qini 可能下降。" src="../../images/zh-cn/qn80_share.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<p>两图的增量曲线相同，在覆盖率从 40% 增至 60% 时保持水平。右图中干预组占比在这段区间下降，Qini 也随之下降。即使随机分配概率为 50%，前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中干预组占比也可能偏离 50%，尤其是当 <span class="math notranslate nohighlight">\(k\)</span> 较小时。</p>
+<img alt="覆盖率从 40% 增至 60% 时，增量曲线从 5 升至 6.17，Qini 从 3 降至 2.57。" src="../../images/zh-cn/qn80_share.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>接下来的 20 人中只有 1 人收到邮件。干预组占比从 24/40（60%）降到 25/60（约 42%）。如果给所有入选顾客发邮件，预计新增访客从 <strong>5 增至 6.17</strong>，而实际收到邮件的人群中预计新增访客从 <strong>3 降至 2.57</strong>。</p>
+<p>当入选顾客中恰好一半接受干预时，Qini 高度是增量曲线的一半。即使实验按 50/50 随机分组，排名靠前的人群中两组人数也可能不同。</p>
+<details><summary><strong>查看各截点的累计人数</strong></summary>
+<div style="overflow-x:auto">
+<table class="docutils"><thead>
+<tr><th>k</th><th>N<sub>T</sub></th><th>N<sub>C</sub></th><th>Y<sub>T</sub></th><th>Y<sub>C</sub></th><th>U(k)</th><th>Q(k)</th></tr></thead><tbody>
+<tr><td>20</td><td>10</td><td>10</td><td>4</td><td>2</td><td>4.00</td><td>2.00</td></tr>
+<tr><td>40</td><td>24</td><td>16</td><td>9</td><td>4</td><td>5.00</td><td>3.00</td></tr>
+<tr><td>60</td><td>25</td><td>35</td><td>9</td><td>9</td><td>6.17</td><td>2.57</td></tr>
+<tr><td>80</td><td>40</td><td>40</td><td>11</td><td>9</td><td>4.00</td><td>2.00</td></tr>
+<tr><td>100</td><td>50</td><td>50</td><td>12</td><td>10</td><td>4.00</td><td>2.00</td></tr></tbody></table></div></details>
 <h2 id="reading-the-curve">如何解读 Qini 曲线</h2>
-<p>接下来回到增量曲线页面的均衡示例。每个分数段有 10 位邮件组顾客和 10 位对照组顾客。覆盖率为 40% 时，模型在干预组中预计新增 3 位访客。随机基线为最终增量的 40%，即 0.8 人。反转排序后，最低分优先，结果为 −1。相同数据和预算下，排序会显著改变结果。</p><span id="id1"></span><a href="../../images/zh-cn/qn80_reverse.svg">
+<p>覆盖率为 40% 时，模型在干预组中预计新增 3 位访客。随机基线为最终增量的 40%，即 0.8 人。反转排序后，最低分优先，结果为 1.33。相同数据和预算下，排序会显著改变结果。</p><span id="id1"></span><a href="../../images/zh-cn/qn80_reverse.svg">
 <img alt="覆盖 40% 时模型比随机多 2.2 位访客，三条曲线终点均为 2。" src="../../images/zh-cn/qn80_reverse.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>下降的曲线仍可能高于随机基线。全覆盖时所有排序都包含相同的 50 位干预组顾客。50 乘以估计效应 4 个百分点就得到共同终点。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(N)=N_T\cdot\widehat{\mathrm{ATE}}=50\cdot0.04=2\]</div>
@@ -52,18 +70,18 @@
 <p>与<a href="auuc.html#area-under-the-uplift-curve">归一化 AUUC</a>一样，这里比较两块超出随机基线的面积。图中 <span class="math notranslate nohighlight">\(S_1\)</span> 是模型与随机基线之间的面积，<span class="math notranslate nohighlight">\(S_2\)</span> 是理想曲线与随机基线之间的全部面积，包括 <span class="math notranslate nohighlight">\(S_1\)</span>。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Qini}=\frac{S_1}{S_2}=\frac{A_{\mathrm{model}}-A_{\mathrm{random}}}{A_{\mathrm{perfect}}-A_{\mathrm{random}}}\]</div><a href="../../images/ug_qini_coefficient.png">
 <img alt="原始手绘图，蓝色为模型面积 S1，红色为理想面积 S2。" src="../../images/ug_qini_coefficient.png" style="display:block;background:white;width:100%;max-width:540px;height:auto;margin:0 auto 24px"/></a>
-<p>以顾客人数为横轴，模型曲线下五个梯形的总面积为 220。随机基线下的三角形面积为 100 × 2 ÷ 2 = 100。默认理想曲线下面积为 1,078。</p><a href="../../images/zh-cn/qn80_fraction.svg">
-<img alt="120 除以 978，Qini 系数约为 0.123。" src="../../images/zh-cn/qn80_fraction.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<p>面积与随机基线相同得 0，与理想曲线相同得 1。本例反向排序得 −0.123。参考面积等于随机面积时系数无定义。</p><span id="calculate-qini-in-python"></span>
+<p>以顾客人数为横轴，模型曲线下五个梯形的总面积为 211.43。随机基线下的三角形面积为 100 × 2 ÷ 2 = 100。默认理想曲线下面积为 1,078。</p><a href="../../images/zh-cn/qn80_fraction.svg">
+<img alt="111.43 除以 978，Qini 系数约为 0.114。" src="../../images/zh-cn/qn80_fraction.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>面积与随机基线相同得 0，与理想曲线相同得 1。本例反向排序得 −0.087。参考面积等于随机面积时系数无定义。</p><span id="calculate-qini-in-python"></span>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>
 <p>在 scikit-uplift 中，<a href="../../../en/api/metrics/qini_auc_score.html"><code>qini_auc_score</code></a> 返回<strong>归一化 Qini 系数</strong>。用 <a href="../../../en/api/metrics/qini_curve.html"><code>qini_curve</code></a> 获取坐标，用 <a href="../../../en/api/viz/plot_qini_curve.html"><code>plot_qini_curve</code></a> 绘图。</p></div>
 <h2 id="normalization">为什么 Qini 与归一化 AUUC 不同？</h2>
-<p>本例每个绘制点的 Qini 高度都是增量曲线的一半，超出随机基线的面积也从 240 减半到 120。但理想排序使用实际分组和结果，各截点的干预组占比可能变化。参考面积从 2,678.4 变为 978。因此同一排序的 <strong>AUUC 为 0.090，Qini 为 0.123</strong>。</p>
+<p>各截点的干预组占比不同，两条曲线超出随机基线的面积并非固定的两倍关系。两种指标各有自己的理想参考曲线。归一化 AUUC 为 223.43 / 2,678.4 ≈ <strong>0.083</strong>，Qini 系数为 111.43 / 978 ≈ <strong>0.114</strong>。</p>
 <h2 id="negative-effect">negative_effect 改变了什么？</h2>
 <p><code>negative_effect</code> 参数改变<strong>参考曲线</strong>。模型曲线、随机基线和分子保持不变。默认参考曲线允许下降。设为 <code>False</code> 时假设不存在负效应，参考曲线达到最终增量后保持水平。</p><a href="../../images/zh-cn/qn80_reference.svg">
 <img alt="紫色参考曲线不同，绿色模型曲线和随机基线相同。" src="../../images/zh-cn/qn80_reference.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<p>右侧紫色参考曲线下面积为 198，超出随机基线的面积仅 98，小于模型的 120。因此该设定下系数可以<strong>超过 1</strong>。比较模型时应固定测试集、参考设置和软件包版本。</p>
+<p>右侧紫色参考曲线下面积为 198，超出随机基线的面积仅 98，小于模型的 111.43。因此该设定下系数可以<strong>超过 1</strong>。比较模型时应固定测试集、参考设置和软件包版本。</p>
 <details><summary><strong>scikit-uplift 如何构建参考曲线</strong></summary>
 <p><a href="../../../en/api/metrics/perfect_qini_curve.html"><code>perfect_qini_curve</code></a> 默认允许同分并最大化梯形面积。本例先排 12 位邮件组访客，再排同分的 78 位未访问者，最后排 10 位对照组访客。坐标为 (0, 0)、(12, 12)、(90, 12)、(100, 2)。当对照组访客很多时，最后放邮件组未访问者可能得到更大面积。</p>
 <p>设为 <code>negative_effect=False</code> 时，坐标为 (0, 0)、(2, 2)、(100, 2)。此设置要求观测净增量非负。</p></details>
