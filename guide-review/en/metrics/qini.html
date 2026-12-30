@@ -5,10 +5,17 @@
 <p>Let’s see how this difference affects the way we construct the two curves.</p>
 <h2 id="qini-curve-vs-uplift-curve">Qini curve vs. uplift curve</h2>
 <p>Both curves use the same difference in visit rates. Among the top <span class="math notranslate nohighlight">\(k\)</span> customers, let <span class="math notranslate nohighlight">\(N_T\)</span> and <span class="math notranslate nohighlight">\(N_C\)</span> count customers in treatment and control, and <span class="math notranslate nohighlight">\(Y_T\)</span> and <span class="math notranslate nohighlight">\(Y_C\)</span> count visitors in each group. The uplift curve applies the difference to all <span class="math notranslate nohighlight">\(k\)</span> customers. Qini applies it to the <span class="math notranslate nohighlight">\(N_T\)</span> treated customers.</p>
-<div class="math notranslate nohighlight" style="overflow-x:auto">\[U(k)={\color{#08794c}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div>
-<div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)={\color{#8653bd}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><p>In our Hillstrom example, 20 of the top 40 customers received the men’s merchandise email. The visit rate was 35% with email and 20% without it. Applying that 15 percentage point difference to all 40 customers gives 6 additional visitors within two weeks. Applying it to the 20 email recipients gives 3.</p>
-<a href="../../images/qn80_compare.svg">
-<img alt="Uplift applies 15 percentage points to all 40 customers. Qini applies it to the 20 treated customers." src="../../images/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>In our Hillstrom example, 20 of the top 40 customers received the men’s merchandise email. The visit rate was 35% with email and 20% without it. Applying that 15 percentage point difference to all 40 customers gives 6 additional visitors within two weeks. Applying it to the 20 email recipients gives 3.</p><style>
+.q-pair{container-type:inline-size;background:#10111b;color:white;margin:0 0 24px;text-align:center}
+.q-pair .q-strip{overflow:hidden}
+.q-pair .q-strip img{display:block;width:100%;height:auto;margin:0!important}
+.q-pair .q-head{height:16.6cqw}
+.q-pair .q-body{height:39.65cqw}
+.q-pair .q-body img{transform:translateY(-16.6cqw)}
+.q-pair .q-row{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:2.5cqw 0 3cqw;background:linear-gradient(to right,transparent 49.85%,#435163 49.85% 50.15%,transparent 50.15%)}
+.q-pair .math{font-size:3.22cqw;line-height:1;color:#fff}
+.q-pair mjx-container{margin:0!important}
+</style><div class="q-pair"><div class="q-strip q-head"><a href="../../images/qn80_compare.svg"><img alt="Uplift 40 × 0.15 = 6. Qini 20 × 0.15 = 3." src="../../images/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></div><div class="q-row"><div class="math notranslate">\[U(k)={\color{#49ed81}k}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div><div class="math notranslate">\[Q(k)={\color{#be9aff}N_T}\cdot\left(\frac{Y_T}{N_T}-\frac{Y_C}{N_C}\right)\]</div></div><div class="q-strip q-body"><img alt="Uplift 40 × 0.15 = 6. Qini 20 × 0.15 = 3." aria-hidden="true" src="../../images/qn80_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></div></div>
 <h2 id="how-to-calculate-a-point">How is the Qini curve constructed?</h2>
 <p>Rearranging the formula gives us a way to count additional visitors directly. Start with the observed visits in treatment and subtract the number we would expect in that group without the email.</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(k)=Y_T-Y_C\cdot\frac{N_T}{N_C}\]</div>
