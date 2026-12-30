@@ -1,57 +1,64 @@
 <section id="metric-gain">
-<h1>Cumulative gain and gain AUC</h1>
-
-<section id="cumulative-gain-by-audience-size">
-<span id="cumulative-gain"></span>
-
-<p>How much extra revenue would the store earn per eligible customer by
-messaging the top half instead of nobody? Keep the eight customers and
-seven-day outcomes from the <a class="reference internal" href="uplift_by_percentile.html#continuous-outcome-metrics"><span class="std std-ref">revenue example</span></a>.
-Suppose each customer had a 50% chance of receiving a message.</p>
-
-<p>In the top half, recipients spent £22 in total and controls spent £16.
-Each observed outcome represents two customers because the probability
-of either assignment was one half. The estimated extra revenue is
-<span class="math notranslate nohighlight">\(2(22-16) = 12\)</span> pounds. Divide by <strong>all eight</strong> eligible customers.
-The gain is £1.50 per customer. Uplift@k gave £3 per selected customer.</p>
-
-<div class="highlight-python notranslate">
-<div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklift.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">gain_auc_score</span><span class="p">,</span> <span class="n">gain_curve</span>
-
-<span class="n">design</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
-<span class="n">fraction</span><span class="p">,</span> <span class="n">gain</span> <span class="o">=</span> <span class="n">gain_curve</span><span class="p">(</span><span class="n">revenue</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">propensity</span><span class="o">=</span><span class="n">design</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">gain</span><span class="p">[</span><span class="n">fraction</span> <span class="o">==</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># [1.5]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">gain_auc_score</span><span class="p">(</span><span class="n">revenue</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">propensity</span><span class="o">=</span><span class="n">design</span><span class="p">))</span>  <span class="c1"># 1.46875</span>
-</pre></div>
-</div>
-
-<p>At coverage <span class="math notranslate nohighlight">\(q\)</span>, <a class="reference internal" href="../../api/metrics/gain_curve.html#sklift.metrics.metrics.gain_curve" title="sklift.metrics.metrics.gain_curve"><code class="xref py py-func docutils literal notranslate"><span class="pre">gain_curve()</span></code></a> adds up the estimated effects
-of the highest-ranked customers and divides by the sample size.
-Each score threshold includes everyone tied at that score. A straight line
-between two points gives the expected gain from selecting uniformly within
-the tied group. The curve reaches everyone, even customers with negative scores.</p>
-
-<p>Messaging everyone gives an estimated gain of −£0.50 per customer.
-Choosing half at random would give half that amount, −£0.25.
-At half coverage the ranking improves on random selection by £1.75.
-To compare messaging half with messaging nobody, use <strong>£1.50</strong>.</p>
-
-<p>To compare rankings across all coverage levels, <a class="reference internal" href="../../api/metrics/gain_auc_score.html#sklift.metrics.metrics.gain_auc_score" title="sklift.metrics.metrics.gain_auc_score"><code class="xref py py-func docutils literal notranslate"><span class="pre">gain_auc_score()</span></code></a>
-integrates the gap between gain <span class="math notranslate nohighlight">\(G(q)\)</span> and the random line
-<span class="math notranslate nohighlight">\(q G(1)\)</span> by trapezoids. In this example the signed area is about
-£1.47 per eligible customer. It can exceed one or be negative. It needs
-no perfect ranking and remains defined at zero average effect.</p>
-
-<p>Use the assignment probabilities from the experiment. When these vary,
-pass one row of probabilities per customer. Both actions need positive
-probability for every customer. Inverse propensity scoring weights each
-observed outcome by the reciprocal of its assignment probability. This
-works even if a small top group has no controls, but the estimate can be
-noisy. For doubly robust estimation, also supply held-out predictions
-of the outcome under each action. See <a class="reference internal" href="policy.html"><span class="doc">Choosing and evaluating a policy</span></a> for both estimators.</p>
-
-<p>Try the <a class="reference internal" href="../../tutorials/compare-targeting-policies.html"><span class="doc">email profit example</span></a>.
-For cross-validation, pass the design to <a class="reference internal" href="../../api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer" title="sklift.metrics.metrics.make_uplift_scorer"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_uplift_scorer()</span></code></a> with
-<code class="docutils literal notranslate"><span class="pre">metric_name="gain_auc_score"</span></code>. Keep row-specific probabilities and any
-independently fitted outcome predictions indexed like the treatment Series.</p>
-</section></section>
+<h1>Cumulative gain and gain AUC</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
+<p>The <strong>cumulative gain curve</strong> estimates how much a targeting strategy adds to the outcome per eligible customer as we reach further down an uplift ranking. <strong>Gain AUC</strong> measures the advantage over random selection across audience sizes.</p>
+<p>Suppose we rank eight customers by the predicted effect of a message on their net spending over seven days. We’ll use illustrative scores and purchases. Would the store earn more by messaging four customers or all eight?</p><a href="../../images/gain81_overview.svg">
+<img alt="Messaging the top four adds £1.50 per eligible customer. Messaging everyone costs £0.50 in lost revenue per customer." src="../../images/gain81_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="eligible-customers">Why divide by all eight customers?</h2>
+<p>In the <a href="uplift_by_percentile.html#continuous-outcome-metrics">revenue example</a>, the top half spent £11 on average with a message and £8 without one. That gives an estimated £3 extra per selected customer, or £12 across the four.</p><a href="../../images/gain81_eight.svg">
+<img alt="£12 divided by four selected customers gives £3. Dividing by all eight gives £1.50." src="../../images/gain81_eight.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>When we compare strategies, the number of people we contact changes. Keeping the denominator fixed lets us compare their impact on the same population. Customers outside the top four receive no message under either strategy, so their contribution to the difference is zero.</p>
+<h2 id="calculate-gain">How do we calculate cumulative gain?</h2>
+<p>Use a held-out experiment. For each customer, we know the observed net revenue <span class="math notranslate nohighlight">\(Y_i\)</span>, the message assignment <span class="math notranslate nohighlight">\(W_i\)</span> and the probability <span class="math notranslate nohighlight">\(e_i\)</span> of being assigned a message. The <a href="../models/transformed_outcome.html">transformed outcome</a> gives us a contribution we can add up.</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Y_i^*=\frac{W_i\cdot Y_i}{e_i}-\frac{(1-W_i)\cdot Y_i}{1-e_i}\]</div>
+<p>Rank the <span class="math notranslate nohighlight">\(n\)</span> customers by predicted uplift. At coverage <span class="math notranslate nohighlight">\(q=k/n\)</span>, sum the contributions of the top <span class="math notranslate nohighlight">\(k\)</span> customers and divide by <span class="math notranslate nohighlight">\(n\)</span>. Each contribution is a weighted observation, not an individual causal effect.</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[G(q)=\frac{1}{n}\sum_{i=1}^{k}Y_{(i)}^*\]</div>
+<section class="carousel-step carousel-start" id="gain-example-1">
+<h3>1. Rank the eight customers</h3>
+<p>Higher scores come first. Customers with the same score enter together. E spent nothing. G had a net refund of £2.</p><a href="../../images/gain81_step1.svg">
+<img alt="Higher scores come first. Customers with the same score enter together. E spent nothing. G had a net refund of £2." src="../../images/gain81_step1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="gain-example-2">
+<h3>2. Weight each outcome</h3>
+<p>Each customer had a 50% chance of receiving a message. Multiply revenue by 2 for recipients and by −2 for controls.</p><a href="../../images/gain81_step2.svg">
+<img alt="Each customer had a 50% chance of receiving a message. Multiply revenue by 2 for recipients and by −2 for controls." src="../../images/gain81_step2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="gain-example-3">
+<h3>3. Select the top half</h3>
+<p>Keep scores 4 and 3. A and C received the message. B and D did not.</p><a href="../../images/gain81_step3.svg">
+<img alt="Keep scores 4 and 3. A and C received the message. B and D did not." src="../../images/gain81_step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="gain-example-4">
+<h3>4. Calculate gain at 50% coverage</h3>
+<p>Adding £24 − £16 + £20 − £16 gives £12. Spread that gain across the eight eligible customers.</p><a href="../../images/gain81_step4.svg">
+<img alt="Adding £24 − £16 + £20 − £16 gives £12. Spread that gain across the eight eligible customers." src="../../images/gain81_step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="gain-example-5">
+<h3>5. Expand the audience</h3>
+<p>Add the next pair at each threshold. The cumulative totals are £8, £12, £8 and −£4. Divide each by eight to plot the curve.</p><a href="../../images/gain81_step5.svg">
+<img alt="Add the next pair at each threshold. The cumulative totals are £8, £12, £8 and −£4. Divide each by eight to plot the curve." src="../../images/gain81_step5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>In scikit-uplift, <a href="../../api/metrics/gain_curve.html#sklift.metrics.metrics.gain_curve"><code>gain_curve</code></a> returns coverage and gain at each distinct score. Pass the assignment probabilities from the experiment as <code>propensity</code>.</p></div>
+<h2 id="read-gain">What does the top half gain over random selection?</h2>
+<p>Messaging everyone reduces estimated net revenue by £0.50 per eligible customer. Messaging half at random gives half that change, or −£0.25. How much does the model add compared with no messages or random selection?</p><a href="../../images/gain81_gap.svg">
+<img alt="At 50% coverage the model gains £1.50 over no messages and £1.75 over random selection." src="../../images/gain81_gap.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p><strong>Compared with sending no messages</strong>, the estimated gain is £1.50 per eligible customer. <strong>Compared with messaging four customers at random</strong>, it is £1.50 − (−£0.25) = £1.75. Both figures measure revenue before messaging costs.</p>
+<h2 id="gain-auc">Gain AUC</h2>
+<p>What if we have no fixed audience size? <strong>Gain AUC</strong> combines the gaps at all coverage levels. At coverage <span class="math notranslate nohighlight">\(q\)</span>, random selection gives <span class="math notranslate nohighlight">\(q\cdot G(1)\)</span>. Areas above this line count positively and areas below it count negatively.</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Gain\ AUC}=\int_0^1 [G(q)-q\cdot G(1)]\,dq\]</div><a href="../../images/gain81_area.svg">
+<img alt="The shaded area between the gain curve and random selection is £1.0625 per eligible customer." src="../../images/gain81_area.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>The four trapezoids add up to <strong>£1.0625 per eligible customer</strong>. Unlike normalized AUUC and the Qini coefficient, this score stays in the units of the outcome. It can exceed one or be negative, and it remains defined when the average effect is zero.</p>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>In scikit-uplift, <a href="../../api/metrics/gain_auc_score.html#sklift.metrics.metrics.gain_auc_score"><code>gain_auc_score</code></a> integrates the signed gap using trapezoids. See the <a href="../../tutorials/compare-targeting-policies.html">email profit tutorial</a> to include costs.</p></div>
+<h2 id="propensity">What if message probabilities differ?</h2>
+<p>Suppose a new experiment sends messages to 80% of new customers and 20% of returning customers. Even before ranking, the message group will tend to include a larger share of new customers. If the two segments spend differently, comparing raw averages can give a misleading result.</p><a href="../../images/gain81_weights.svg">
+<img alt="Recipients get weights of 1.25 for new customers and 5 for returning customers." src="../../images/gain81_weights.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p><strong>Inverse propensity scoring</strong> gives more weight to outcomes observed under less likely assignments. Use <span class="math notranslate nohighlight">\(1/e_i\)</span> for recipients and <span class="math notranslate nohighlight">\(1/(1-e_i)\)</span> for controls. Both actions must be possible for every customer. Small probabilities can make estimates noisy, especially near the top of the ranking.</p>
+<details><summary>Doubly robust estimation and cross-validation</summary>
+<p>For a <a href="policy.html">doubly robust estimate</a>, also provide out-of-sample outcome predictions under both actions. For cross-validation, pass the design to <a href="../../api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> with <code>metric_name="gain_auc_score"</code>. Align row-specific probabilities and predictions with the treatment index.</p></details>
+<h2 id="compare-curves">How do the three curves differ?</h2>
+<p>In scikit-uplift, the <a href="auuc.html">uplift curve</a> estimates the total effect of treating everyone selected. The <a href="qini.html">Qini curve</a> estimates the total effect among those treated. <strong>Cumulative gain</strong> spreads the estimated effect of targeting the selected group over everyone eligible. It supports numeric outcomes and customer-specific assignment probabilities.</p>
+<p>To give different parts of the ranking more weight, continue to <a href="rate.html">RATE</a>.</p>
+</section>

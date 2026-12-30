@@ -1,30 +1,64 @@
 <section id="metric-gain">
-<h1>累计增益与增益曲线下面积</h1>
-
-<section id="cumulative-gain-by-audience-size">
-<span id="cumulative-gain"></span>
-
-<p>如果商店只给排名前一半的顾客发消息，与谁都不发相比，平均每名符合条件的顾客能带来多少额外收入？沿用 <a class="reference internal" href="uplift_by_percentile.html#continuous-outcome-metrics"><span class="std std-ref">收入示例</span></a> 中的八名顾客和七天内的观测结果。假设每名顾客收到消息的概率都是 50%。</p>
-
-<p>在排名前一半的顾客中，收到消息的顾客共消费 £22，对照组顾客共消费 £16。由于分到任一组的概率都是一半，每个观测结果代表两名顾客。估计额外收入为 <span class="math notranslate nohighlight">\(2(22-16) = 12\)</span> 英镑。将其除以 <strong>全部八名</strong> 符合条件的顾客，得到每人 £1.50 的增益。此前计算的 Uplift@k 是每名入选顾客 £3。</p>
-
-<div class="highlight-python notranslate">
-<div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklift.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">gain_auc_score</span><span class="p">,</span> <span class="n">gain_curve</span>
-
-<span class="n">design</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
-<span class="n">fraction</span><span class="p">,</span> <span class="n">gain</span> <span class="o">=</span> <span class="n">gain_curve</span><span class="p">(</span><span class="n">revenue</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">propensity</span><span class="o">=</span><span class="n">design</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">gain</span><span class="p">[</span><span class="n">fraction</span> <span class="o">==</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># [1.5]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">gain_auc_score</span><span class="p">(</span><span class="n">revenue</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">propensity</span><span class="o">=</span><span class="n">design</span><span class="p">))</span>  <span class="c1"># 1.46875</span>
-</pre></div>
-</div>
-
-<p>在覆盖率为 <span class="math notranslate nohighlight">\(q\)</span> 时，<a class="reference external" href="../../../en/api/metrics/gain_curve.html#sklift.metrics.metrics.gain_curve"><code class="xref py py-func docutils literal notranslate"><span class="pre">gain_curve()</span></code>（英文）</a> 将排名靠前的入选顾客的估计效应相加，再除以总样本量。每个阈值都包含该得分下的所有并列顾客。两点之间的直线表示从并列顾客中等概率随机选取时的期望增益。曲线一直延伸到覆盖全部顾客，包括得分为负的顾客。</p>
-
-<p>给所有顾客发消息时，估计每人的增益为 −£0.50。随机选取一半顾客时，估计增益为原来的一半，即 −£0.25。在覆盖率为 50% 时，按排名选取比随机选取每人多带来 £1.75。如果要比较给前一半顾客发消息与完全不发消息，应使用 <strong>£1.50</strong>。</p>
-
-<p>要在所有覆盖率下比较排序，<a class="reference external" href="../../../en/api/metrics/gain_auc_score.html#sklift.metrics.metrics.gain_auc_score"><code class="xref py py-func docutils literal notranslate"><span class="pre">gain_auc_score()</span></code>（英文）</a> 使用梯形法对增益曲线 <span class="math notranslate nohighlight">\(G(q)\)</span> 与随机选择直线 <span class="math notranslate nohighlight">\(q G(1)\)</span> 之差进行积分。本例中，有符号面积约为每名符合条件的顾客 £1.47。其值可以大于 1，也可以为负。它不需要完美排序，在平均干预效应为零时仍有定义。</p>
-
-<p>请使用实验中的分配概率。如果概率因人而异，请为每名顾客提供一行概率。每名顾客分到任一组的概率都必须大于零。逆倾向评分法用实际分配概率的倒数对各观测结果加权。即使排名靠前的小群体中没有对照组顾客，也能计算估计值，但结果可能波动很大。若要使用双重稳健估计，还需提供两种行动下的样本外结果预测。两种估计方法详见 <a class="reference internal" href="policy.html"><span class="doc">如何选择和评估干预策略</span></a>。</p>
-
-<p>请尝试 <a class="reference internal" href="../../tutorials/compare-targeting-policies.html"><span class="doc">邮件营销利润示例</span></a>。进行交叉验证时，向 <a class="reference external" href="../../../en/api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_uplift_scorer()</span></code>（英文）</a> 传入实验分配概率，并设置 <code class="docutils literal notranslate"><span class="pre">metric_name="gain_auc_score"</span></code>。每行的分配概率以及独立训练得到的结果预测应与干预分配 Series 使用相同的索引和顺序。</p>
-</section></section>
+<h1>累计增益与增益曲线下面积</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
+<p><strong>累计增益曲线</strong>按预测增量从高到低逐步扩大受众，估计每位符合条件的顾客平均能带来多少额外收益。<strong>增益曲线下面积</strong>衡量不同覆盖率下模型相对于随机选择的优势。</p>
+<p>假设有八位顾客，我们根据发送消息对七天净消费额的预测影响排序。给前四人发消息和给所有人发消息，哪种策略带来的净收入更高？</p><a href="../../images/zh-cn/gain81_overview.svg">
+<img alt="向前四人发消息时人均净收入增加 £1.50，全发时减少 £0.50。" src="../../images/zh-cn/gain81_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="eligible-customers">为什么要除以全部八位顾客？</h2>
+<p>在<a href="uplift_by_percentile.html#continuous-outcome-metrics">收入示例</a>中，前四人中收到消息的顾客平均消费 £11，未收到消息的顾客平均消费 £8。每位入选顾客的估计增量为 £3，四人合计 £12。</p><a href="../../images/zh-cn/gain81_eight.svg">
+<img alt="£12 除以四人为 £3，除以八人为 £1.50。" src="../../images/zh-cn/gain81_eight.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>比较不同策略时，联系的人数会变化。固定分母能让我们在同一总体上比较策略。与完全不发消息相比，只向前四人发消息时，后四人都不会收到消息，因此对差值的贡献为零。</p>
+<h2 id="calculate-gain">如何计算累计增益？</h2>
+<p>使用独立测试集。我们知道每位顾客的实际净收入、分组和收到消息的概率。利用<a href="../models/transformed_outcome.html">转换结果</a>计算可以累加的贡献。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[Y_i^*=\frac{W_i\cdot Y_i}{e_i}-\frac{(1-W_i)\cdot Y_i}{1-e_i}\]</div>
+<p>将 <span class="math notranslate nohighlight">\(n\)</span> 位顾客按预测增量降序排列。在覆盖率 <span class="math notranslate nohighlight">\(q=k/n\)</span> 时，累加前 <span class="math notranslate nohighlight">\(k\)</span> 人的贡献并除以 <span class="math notranslate nohighlight">\(n\)</span>。每项贡献是加权观测值，不能当作个人因果效应。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[G(q)=\frac{1}{n}\sum_{i=1}^{k}Y_{(i)}^*\]</div>
+<section class="carousel-step carousel-start" id="gain-example-1">
+<h3>1. 对八位顾客排序</h3>
+<p>按分数降序排列，同分顾客一起入选。净收入包含零消费和退款。</p><a href="../../images/zh-cn/gain81_step1.svg">
+<img alt="按分数降序排列，同分顾客一起入选。净收入包含零消费和退款。" src="../../images/zh-cn/gain81_step1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="gain-example-2">
+<h3>2. 对观测结果加权</h3>
+<p>每人收到消息的概率为 50%。消息组收入乘以 2，对照组收入乘以 −2。</p><a href="../../images/zh-cn/gain81_step2.svg">
+<img alt="每人收到消息的概率为 50%。消息组收入乘以 2，对照组收入乘以 −2。" src="../../images/zh-cn/gain81_step2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="gain-example-3">
+<h3>3. 选择前一半</h3>
+<p>保留分数为 4 和 3 的顾客。A 和 C 收到消息，B 和 D 未收到。</p><a href="../../images/zh-cn/gain81_step3.svg">
+<img alt="保留分数为 4 和 3 的顾客。A 和 C 收到消息，B 和 D 未收到。" src="../../images/zh-cn/gain81_step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="gain-example-4">
+<h3>4. 计算覆盖率为 50% 时的增益</h3>
+<p>四人的贡献合计 £12，按全部八人计算人均增益。</p><a href="../../images/zh-cn/gain81_step4.svg">
+<img alt="四人的贡献合计 £12，按全部八人计算人均增益。" src="../../images/zh-cn/gain81_step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="gain-example-5">
+<h3>5. 扩大受众</h3>
+<p>每次增加两人，累计增量依次为 £8、£12、£8 和 −£4。分别除以八得到曲线上的点。</p><a href="../../images/zh-cn/gain81_step5.svg">
+<img alt="每次增加两人，累计增量依次为 £8、£12、£8 和 −£4。分别除以八得到曲线上的点。" src="../../images/zh-cn/gain81_step5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<div class="admonition hint">
+<p class="admonition-title">提示</p>
+<p>在 scikit-uplift 中，<a href="../../../en/api/metrics/gain_curve.html#sklift.metrics.metrics.gain_curve"><code>gain_curve</code></a> 返回每个不同分数对应的覆盖率和增益。通过 <code>propensity</code> 传入实验分配概率。</p></div>
+<h2 id="read-gain">选择前一半比随机选择多带来多少收益？</h2>
+<p>全发时每位顾客的估计净收入减少 £0.50。随机选择一半顾客时，预期变化为 −£0.25。根据模型选择前一半时，可以从两个角度比较。</p><a href="../../images/zh-cn/gain81_gap.svg">
+<img alt="覆盖率为 50% 时，模型比不发消息多 £1.50，比随机选择多 £1.75。" src="../../images/zh-cn/gain81_gap.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p><strong>与不发消息相比</strong>，每位顾客的估计增益为 £1.50。<strong>与随机选择四人发消息相比</strong>，增益为 £1.50 − (−£0.25) = £1.75。两者都未扣除发送消息的成本。</p>
+<h2 id="gain-auc">增益曲线下面积</h2>
+<p>如果没有固定的受众规模，可以用增益曲线下面积汇总所有覆盖率下的差距。在覆盖率 <span class="math notranslate nohighlight">\(q\)</span> 时，随机选择的增益为 <span class="math notranslate nohighlight">\(q\cdot G(1)\)</span>。基线上方的面积为正，下方为负。</p>
+<div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Gain\ AUC}=\int_0^1 [G(q)-q\cdot G(1)]\,dq\]</div><a href="../../images/zh-cn/gain81_area.svg">
+<img alt="增益曲线与随机基线之间的阴影面积为每位顾客 £1.0625。" src="../../images/zh-cn/gain81_area.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>四个梯形面积之和为<strong>每位顾客 £1.0625</strong>。与归一化 AUUC 和 Qini 系数不同，该分数保留结果的单位，可以大于 1 或为负，平均效应为零时仍有定义。</p>
+<div class="admonition hint">
+<p class="admonition-title">提示</p>
+<p>在 scikit-uplift 中，<a href="../../../en/api/metrics/gain_auc_score.html#sklift.metrics.metrics.gain_auc_score"><code>gain_auc_score</code></a> 用梯形法计算有符号面积。若要计入成本，请参阅<a href="../../tutorials/compare-targeting-policies.html">邮件利润教程</a>。</p></div>
+<h2 id="propensity">如果消息分配概率不同怎么办？</h2>
+<p>假设另一个实验向 80% 的新顾客和 20% 的老顾客发送消息。消息组中新顾客的占比通常更高。若两类顾客消费水平不同，直接比较平均值可能产生偏差。</p><a href="../../images/zh-cn/gain81_weights.svg">
+<img alt="消息组中新顾客的权重为 1.25，老顾客为 5。" src="../../images/zh-cn/gain81_weights.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p><strong>逆倾向评分</strong>给较少出现的分配结果更大的权重。消息组使用 <span class="math notranslate nohighlight">\(1/e_i\)</span>，对照组使用 <span class="math notranslate nohighlight">\(1/(1-e_i)\)</span>。每位顾客都必须有可能进入任一组。概率很小时，特别是在排名靠前的小样本中，估计可能不稳定。</p>
+<details><summary>双重稳健估计与交叉验证</summary>
+<p>使用<a href="policy.html">双重稳健估计</a>时，还需提供两种行动下的样本外结果预测。交叉验证时，通过 <a href="../../../en/api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> 传入分配概率并设置 <code>metric_name="gain_auc_score"</code>。逐行概率和预测应与分组索引对齐。</p></details>
+<h2 id="compare-curves">三种曲线有何区别？</h2>
+<p>在 scikit-uplift 中，<a href="auuc.html">增量曲线</a>估计对所有入选者实施干预的总效应，<a href="qini.html">Qini 曲线</a>估计实际接受干预者的总效应。<strong>累计增益</strong>将针对入选者的估计总效应分摊到所有符合条件的顾客，支持数值型结果和个人分配概率。</p>
+<p>若要为排名中的不同部分赋予不同权重，请继续阅读 <a href="rate.html">RATE</a>。</p>
+</section>
