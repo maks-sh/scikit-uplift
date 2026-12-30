@@ -1,7 +1,7 @@
 <section id="qini-curve-and-qini-coefficient">
 <h1>Qini 曲线与 Qini 系数</h1>
-<p><a href="auuc.html"><strong>增量曲线</strong></a>与 <strong>Qini 曲线</strong>密切相关。两者都评估模型按预测增量对顾客排序的效果，区别在于对哪些顾客估计干预效应。</p>
-<p>增量曲线估计对所有入选顾客实施干预的总效应。Qini 曲线估计入选顾客中实际接受干预者的总效应。</p>
+<p><strong>Qini 曲线</strong>展示了按预测增量从高到低逐步扩大受众时，干预预计在实际接受干预的顾客中带来多少额外转化。<strong>Qini 系数</strong>衡量增量模型的顾客排序相对于随机选择的表现。</p>
+<p>以邮件营销为例，<a href="auuc.html"><strong>增量曲线</strong></a>估计向所有入选顾客发送邮件能带来多少新增访客。Qini 估计的是实际收到邮件的顾客中有多少新增访客。</p>
 <p>下面看看这一区别如何影响两条曲线的构建。</p>
 <h2 id="qini-curve-vs-uplift-curve">Qini 曲线与增量曲线</h2>
 <p>两条曲线都使用访问率之差。排名前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客中，<span class="math notranslate nohighlight">\(N_T\)</span> 和 <span class="math notranslate nohighlight">\(N_C\)</span> 分别表示干预组和对照组的人数，<span class="math notranslate nohighlight">\(Y_T\)</span> 和 <span class="math notranslate nohighlight">\(Y_C\)</span> 表示各组访客数。增量曲线将差值乘以全部 <span class="math notranslate nohighlight">\(k\)</span> 人，Qini 则只乘以干预组人数 <span class="math notranslate nohighlight">\(N_T\)</span>。</p>
