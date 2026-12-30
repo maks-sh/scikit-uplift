@@ -110,12 +110,12 @@ msgid "Normalized area"
 msgstr "归一化面积"
 
 #: user_guide/metrics/index.rst:57
-msgid ":ref:`Area Under Qini Curve <qini-auc>`"
-msgstr ":ref:`Qini 曲线下面积 <qini-auc>`"
+msgid ":doc:`Qini curve and coefficient <qini>`"
+msgstr ":doc:`Qini 曲线与系数 <qini>`"
 
 #: user_guide/metrics/index.rst:58
-msgid "Ranking quality across audience sizes, using a Qini curve"
-msgstr "用 Qini 曲线衡量不同人群规模下的排序质量"
+msgid "How well the ranking concentrates extra buyers among treated customers"
+msgstr "排序能否让干预组中因干预而新增的买家集中在前列"
 
 #: user_guide/metrics/index.rst:60
 msgid ":ref:`Weighted average uplift <weighted-average-uplift>`"
@@ -254,8 +254,8 @@ msgid "The :download:`Python example <../../_examples/uplift_calibration.py>` fi
 msgstr "在 :download:`Python 示例 <../../_examples/uplift_calibration.py>` 中，先确定预测值，再模拟购买行为。每位顾客都有 50% 的概率收到邮件。 :doc:`policy_calibration_table </api/metrics/policy_calibration_table>` 根据这些分配概率，通过 :doc:`逆倾向评分法（IPS） <validation>` 估计各组的增量。"
 
 #: user_guide/metrics/index.rst:220
-msgid "Cumulative gain"
-msgstr "累计增益"
+msgid "Cumulative gain by audience size"
+msgstr "不同受众规模下的累计增益"
 
 #: user_guide/metrics/index.rst:222
 #, python-format
@@ -362,47 +362,18 @@ msgid "Area Under Qini Curve"
 msgstr "Qini 曲线下面积"
 
 #: user_guide/metrics/index.rst:374
-msgid "The **Qini coefficient** is another summary of the whole ranking. For a prefix containing both arms, the Qini curve subtracts control responses scaled to the treatment-group size from the observed treatment responses:"
-msgstr "**Qini 系数** 也可以衡量整体排序效果。当入选人群同时包含干预组和对照组时，先将对照组的响应人数按干预组人数等比例折算，再从干预组实际观测到的响应人数中减去这个折算值，就得到 Qini 曲线在该点的高度。"
+msgid "Use the Qini curve to estimate how many extra buyers there are among the treated customers near the top of the ranking. The Qini coefficient summarizes the area above random selection relative to a perfect ranking. See :doc:`how to calculate Qini and compare it with the uplift curve <qini>`."
+msgstr "Qini 曲线用来估计排名靠前的干预组顾客中新增的购买人数。Qini 系数用模型曲线超出随机基准的面积除以理想曲线超出基准的面积，概括整体排序效果。请参见 :doc:`如何计算 Qini 并与增量曲线比较 <qini>`。"
 
-#: user_guide/metrics/index.rst:378
-#, python-brace-format
-msgid "Q(n) = R_T(n) - R_C(n)\\frac{N_T(n)}{N_C(n)}."
-msgstr "Q(n) = R_T(n) - R_C(n)\\frac{N_T(n)}{N_C(n)}."
-
-#: user_guide/metrics/index.rst:382
-msgid "The Qini curve therefore scales the response-rate difference by the number of treated customers in the prefix. The uplift curve scales it by the total number of customers. The two curves can differ as the treatment share varies along the ranking."
-msgstr "因此，Qini 曲线用两组响应率之差乘以入选顾客中的干预组人数，增量曲线则乘以入选顾客总数。随着入选范围扩大，如果干预组所占比例发生变化，两条曲线的形状也可能不同。"
-
-#: user_guide/metrics/index.rst:387
-msgid "The Qini coefficient uses the same area normalization described above: subtract the random reference area, then divide by the perfect reference area above random. It also needs a nonzero denominator. Its values describe ranking quality, rather than a response-rate difference or a number of purchases."
-msgstr "Qini 系数沿用上述面积归一化方法。先减去随机基准面积，再除以理想曲线下面积与随机基准面积之差。这里也要求分母不为零。Qini 系数衡量的是排序质量，不能把它解读为响应率之差或购买次数。"
-
-#: user_guide/metrics/index.rst:398
+#: user_guide/metrics/index.rst:391
 msgid ""
 "Qini diagram with a blue model curve, red perfect curve, black random\n"
 "baseline and normalized coefficient S1 divided by S2."
 msgstr "Qini 曲线示意图。蓝色为模型曲线，红色为理想曲线，黑色为随机基准线。归一化 Qini 系数为 S1 除以 S2。"
 
-#: user_guide/metrics/index.rst:398
+#: user_guide/metrics/index.rst:391
 msgid "Original illustration from our metrics article. Blue is the model, red is the perfect reference and black is random targeting. :math:`S_1` is the area between the model and random curves. :math:`S_2` is the entire area between the perfect and random curves, including the part covered by :math:`S_1`. Their ratio is the normalized Qini coefficient."
 msgstr "原图出自我们介绍评估指标的文章。蓝色代表模型，红色代表理想排序，黑色代表随机选择顾客。:math:`S_1` 是模型曲线与随机基准线之间的面积。:math:`S_2` 是理想曲线与随机基准线之间的全部面积，其中包含 :math:`S_1` 所覆盖的部分。两者的比值就是归一化 Qini 系数。"
-
-#: user_guide/metrics/index.rst:404
-msgid "Keep the perfect-reference definition fixed when comparing scores. For a fixed campaign budget, also inspect :ref:`uplift@k <uplift-at-k>`."
-msgstr "比较得分时，请使用相同的理想曲线定义。如果营销预算已确定，还要查看 :ref:`uplift@k <uplift-at-k>`。"
-
-#: user_guide/metrics/index.rst:408
-msgid "In sklift, the Qini coefficient corresponds to :func:`.qini_auc_score`. The curve values are available through :func:`.qini_curve`."
-msgstr "在 sklift 中，用 :func:`.qini_auc_score` 计算 Qini 系数，用 :func:`.qini_curve` 获取 Qini 曲线上各点的数值。"
-
-#: user_guide/metrics/index.rst:411
-msgid "With ``negative_effect=True`` (the default), the reference maximizes trapezoidal area over rankings of the observed sample, including tied scores. When many control customers respond, ranking treated non-responders last can increase that area. Earlier versions always ranked control responders last for signed labels. Compare scores using the same version and setting."
-msgstr "默认设置 ``negative_effect=True`` 下，理想曲线在观测样本的所有排序中取得最大的梯形积分面积，包括存在并列得分的排序。当对照组中响应的顾客较多时，把干预组中未响应的顾客排在最后可能会增大面积。早期版本使用有符号标签时，总是把对照组中响应的顾客排在最后。比较得分时，请使用相同的版本和设置。"
-
-#: user_guide/metrics/index.rst:418
-msgid "With ``negative_effect=False``, the reference assumes no negative effects. For a positive net gain it rises to that gain and then stays flat. This theoretical reference can give a coefficient above 1."
-msgstr "设置 ``negative_effect=False`` 时，理想曲线假设干预没有负面效应。净增量为正时，曲线上升到净增量后保持水平。采用这一理论基准时，Qini 系数可能大于 1。"
 
 #: user_guide/metrics/index.rst:425
 msgid "Weighted average uplift"

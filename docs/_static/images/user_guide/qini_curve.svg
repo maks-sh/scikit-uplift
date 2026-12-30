@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="391" viewBox="0 0 480 391"
+     lang="en" role="img" aria-labelledby="title desc"
+     font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#253f50">
+  <title id="title">Qini for two orders of the same customers</title>
+  <desc id="desc">The model rises to 90 extra buyers. The reverse order falls to −60. Both end at 30.</desc>
+  <rect width="480" height="391" fill="white"/>
+  <path d="M14 20h32" stroke="#036c73" stroke-width="4"/>
+  <circle cx="30" cy="20" r="5" fill="#036c73"/>
+  <text x="54" y="26">Model</text>
+  <path d="M157 20h32" stroke="#596373" stroke-width="3" stroke-dasharray="7 4"/>
+  <text x="197" y="26">Random</text>
+  <path d="M313 20h32" stroke="#a34122" stroke-width="3"/>
+  <rect x="324" y="15" width="10" height="10" fill="#a34122"/>
+  <text x="353" y="26">Reversed</text>
+  <text x="54" y="63" font-weight="bold">Extra buyers among email recipients</text>
+  <path d="M54 88H454 M54 184H454 M54 280H454 M54 328H454" stroke="#dce3e8"/>
+  <path d="M54 82V328 M54 232H454" stroke="#8294a1" fill="none"/>
+  <g text-anchor="end">
+    <text x="44" y="94">90</text><text x="44" y="190">30</text>
+    <text x="44" y="238">0</text><text x="44" y="334">−60</text>
+  </g>
+  <path d="M54 232L94 184 214 88 454 184Z" fill="#daf2ef"/>
+  <path d="M54 232L294 328 414 232 454 184" fill="none" stroke="#a34122" stroke-width="3"/>
+  <g fill="#a34122">
+    <rect x="289" y="323" width="10" height="10"/>
+    <rect x="409" y="227" width="10" height="10"/>
+  </g>
+  <path d="M54 232L454 184" stroke="#596373" stroke-width="3" stroke-dasharray="8 5"/>
+  <path d="M54 232L94 184 214 88 454 184" stroke="#036c73" stroke-width="4" fill="none"/>
+  <g fill="#036c73">
+    <circle cx="94" cy="184" r="6"/><circle cx="214" cy="88" r="6"/><circle cx="454" cy="184" r="6"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="94" y="353">10%</text><text x="214" y="353">40%</text>
+    <text x="294" y="353">60%</text><text x="450" y="353">100%</text>
+    <text x="250" y="383">Share of customers selected</text>
+  </g>
+</svg>
