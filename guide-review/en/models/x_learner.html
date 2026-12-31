@@ -8,8 +8,8 @@
 <p class="tex2jax_process">Use the <strong>other group’s model</strong> to estimate the missing outcome. Always subtract no email from email. Here, pp means percentage points. The numbers below illustrate the calculation and are not fitted Hillstrom results.</p>
 <section class="carousel-step carousel-start" id="x56-0"><span id="can-one-group-fill-a-gap-in-another"></span><span id="x-learner-step-1"></span>
 <h3>1. Start with the T-learner</h3>
-<p>Fit a visit classifier in each group. Model 1 learns from email recipients and model 0 from controls. Each matrix has n rows for its own group.</p><a href="../../images/xlearn56_0.svg">
-<img alt="Start with the T-learner" src="../../images/xlearn56_0.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Fit a visit classifier in each group. Model 1 learns from email recipients and model 0 from controls. The email group has p rows and the control group has q.</p><a href="../../images/xlearn56_0.svg?v=a1ec60742f">
+<img alt="Start with the T-learner" src="../../images/xlearn56_0.svg?v=a1ec60742f" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-1"><span id="predict-the-missing-outcome"></span><span id="x-learner-step-2"></span>
 <h3>2. Cross-predict the missing outcomes</h3>
 <p>Apply each classifier to the opposite group. The crossed arrows show where the predictions go. A probability estimates what happens on average for similar customers.</p><a href="../../images/xlearn56_1.svg">
@@ -28,16 +28,16 @@
 <img alt="Build two target vectors" src="../../images/xlearn56_4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-5"><span id="learn-the-effect-from-each-side"></span><span id="x-learner-step-4"></span>
 <h3>6. Fit two effect regressors</h3>
-<p>Keep the features and replace the binary visit labels with the lilac targets. Fit a regressor in each group because these targets can take fractional and negative values.</p><a href="../../images/xlearn56_5.svg">
-<img alt="Fit two effect regressors" src="../../images/xlearn56_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Keep the features and replace the binary visit labels with the lilac targets. Fit a regressor in each group because these targets can take fractional and negative values.</p><a href="../../images/xlearn56_5.svg?v=3e7292a814">
+<img alt="Fit two effect regressors" src="../../images/xlearn56_5.svg?v=3e7292a814" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-6">
 <h3>7. Two estimates for one customer</h3>
-<p>Give the same new customer’s features to both regressors. Both estimate how much the email changes visit probability. Suppose they predict increases of 10 and 6 percentage points.</p><a href="../../images/xlearn56_6.svg">
-<img alt="Two estimates for one customer" src="../../images/xlearn56_6.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Give the same new customer’s features to both regressors. Both estimate how much the email changes visit probability. Suppose they predict increases of 10 and 6 percentage points.</p><a href="../../images/xlearn56_6.svg?v=cad61f7033">
+<img alt="Two estimates for one customer" src="../../images/xlearn56_6.svg?v=cad61f7033" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-7"><span id="combine-the-two-predictions"></span><span id="x-learner-step-5"></span>
 <h3>8. Combine the estimates</h3>
-<p>Assume an equal chance of email and no email. The average of the two predictions gives an estimated increase of 8 percentage points for customers with this profile.</p><a href="../../images/xlearn56_7.svg">
-<img alt="Combine the estimates" src="../../images/xlearn56_7.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Assume an equal chance of email and no email. The average of the two predictions gives an estimated increase of 8 percentage points for customers with this profile.</p><a href="../../images/xlearn56_7.svg?v=d500f6f86f">
+<img alt="Combine the estimates" src="../../images/xlearn56_7.svg?v=d500f6f86f" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <h2 id="putting-it-all-together">Putting it all together</h2>
 <p class="tex2jax_process">The visit models <i>P<sub>1</sub></i> and <i>P<sub>0</sub></i> help build the targets for the effect models <i>model<sup>T</sup></i> and <i>model<sup>C</sup></i>. The left column uses <i>p</i> treated customers (group 1), the right column <i>q</i> controls (group 0). Both use <i>d</i> features. Both effect models score the same <i>m</i> new customers. Select the diagram to enlarge it.</p><a href="../../images/xlearn56_overview.svg?v=c50d4b07db">
 <img alt="Train two visit models, cross-predict to build D, fit two regressors and average their predictions." src="../../images/xlearn56_overview.svg?v=c50d4b07db" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
@@ -48,20 +48,20 @@
 <p class="tex2jax_process">What if far more customers get no email? In this hypothetical campaign, we change the assignment probabilities to see how the X-learner combines its two estimates.</p>
 <section class="carousel-step carousel-start" id="x56-8">
 <h3>1. Equal assignment probabilities</h3>
-<p>Imagine a new campaign with a 50% chance of email for everyone. Each regressor contributes half of the final estimate.</p><a href="../../images/xlearn56_8.svg">
-<img alt="Equal assignment probabilities" src="../../images/xlearn56_8.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Imagine a new campaign with a 50% chance of email for everyone. Each regressor contributes half of the final estimate.</p><a href="../../images/xlearn56_8.svg?v=9f5551f50a">
+<img alt="Equal assignment probabilities" src="../../images/xlearn56_8.svg?v=9f5551f50a" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-9">
 <h3>2. A smaller email group</h3>
-<p>Now suppose each customer has a 10% chance of email and a 90% chance of no email. The control classifier has more observations to learn from.</p><a href="../../images/xlearn56_9.svg">
-<img alt="A smaller email group" src="../../images/xlearn56_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Now suppose each customer has a 10% chance of email and a 90% chance of no email. The control classifier has more observations to learn from.</p><a href="../../images/xlearn56_9.svg?v=92b515d7bd">
+<img alt="A smaller email group" src="../../images/xlearn56_9.svg?v=92b515d7bd" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-10">
 <h3>3. Follow the predictions</h3>
 <p>The larger control group may give us a better control classifier. Its predictions help construct the targets on the smaller email side. That is why the email-row regressor gets the larger weight here.</p><a href="../../images/xlearn56_10.svg">
 <img alt="Follow the predictions" src="../../images/xlearn56_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-11">
 <h3>4. Apply the weights</h3>
-<p>Hold the two predictions fixed to isolate the effect of weighting. The email-row estimate gets 90% and the control-row estimate gets 10%. The result changes from 8 to 9.6 percentage points.</p><a href="../../images/xlearn56_11.svg">
-<img alt="Apply the weights" src="../../images/xlearn56_11.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section><span id="which-probabilities-should-i-supply"></span>
+<p>Hold the two predictions fixed to isolate the effect of weighting. The email-row estimate gets 90% and the control-row estimate gets 10%. The result changes from 8 to 9.6 percentage points.</p><a href="../../images/xlearn56_11.svg?v=0e0e3ee13e">
+<img alt="Apply the weights" src="../../images/xlearn56_11.svg?v=0e0e3ee13e" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section><span id="which-probabilities-should-i-supply"></span>
 <p class="tex2jax_process">The <strong>propensity score</strong> <i>e(x)</i> is the probability of assignment to email given the features <i>x</i>. It weights the estimate trained on control rows. The email-row estimate gets <i>1-e(x)</i>. These are assignment probabilities, not visit rates. This weighting can help with unequal groups, but it cannot guarantee better predictions.</p>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>

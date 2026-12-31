@@ -18,12 +18,12 @@
 <img alt="Split the rows by assignment" src="../../images/tlearner55_1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-2">
 <h3>3. Fit two independent models</h3>
-<p class="tex2jax_process">Each classifier learns from its own group’s features and visit labels. Within each matrix, \(n\) is the number of rows in that group. The groups can have different sizes.</p><a href="../../images/tlearner55_2.svg">
-<img alt="Fit two independent models" src="../../images/tlearner55_2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">Each classifier learns from its own group’s features and visit labels. The email group has \(p\) rows and the control group has \(q\).</p><a href="../../images/tlearner55_2.svg?v=f452b2b116">
+<img alt="Fit two independent models" src="../../images/tlearner55_2.svg?v=f452b2b116" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-3">
 <h3>4. Score the same customer twice</h3>
-<p class="tex2jax_process">Pass exactly the same features to both models. For a customer whose last order was three months ago, each model estimates the probability of a visit under its own scenario.</p><a href="../../images/tlearner55_3.svg">
-<img alt="Score the same customer twice" src="../../images/tlearner55_3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">Pass exactly the same features to both models. For a customer whose last order was three months ago, each model estimates the probability of a visit under its own scenario.</p><a href="../../images/tlearner55_3.svg?v=02e55b1d5c">
+<img alt="Score the same customer twice" src="../../images/tlearner55_3.svg?v=02e55b1d5c" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-4">
 <h3>5. Subtract the control prediction</h3>
 <p class="tex2jax_process">Suppose the email model predicts 18% and the control model predicts 10%. The estimated uplift is 8 percentage points. These predictions are illustrative.</p><a href="../../images/tlearner55_4.svg">
@@ -47,8 +47,8 @@
 <img alt="Choose which model to fit first" src="../../images/tlearner55_6.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-7">
 <h3>2. Fit the control model</h3>
-<p class="tex2jax_process">Train on the No E-Mail rows only. The target is still a website visit within 14 days.</p><a href="../../images/tlearner55_7.svg">
-<img alt="Fit the control model" src="../../images/tlearner55_7.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">Train on the No E-Mail rows only. The target is still a website visit within 14 days.</p><a href="../../images/tlearner55_7.svg?v=d200ce0b05">
+<img alt="Fit the control model" src="../../images/tlearner55_7.svg?v=d200ce0b05" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-8">
 <h3>3. Score the email group</h3>
 <p class="tex2jax_process">Apply the control model to customers assigned to Mens E-Mail. It estimates their visit probabilities without an email. The numbers here are illustrative.</p><a href="../../images/tlearner55_8.svg">
@@ -59,8 +59,8 @@
 <img alt="Add the prediction as a feature" src="../../images/tlearner55_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-10">
 <h3>5. Fit the email model</h3>
-<p class="tex2jax_process">Train on the extended email-group matrix. Each row now has the original \(d\) features and one extra probability. Here \(n\) counts customers in the email group.</p><a href="../../images/tlearner55_10.svg">
-<img alt="Fit the email model" src="../../images/tlearner55_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">Train on the extended email-group matrix. Each row now has the original \(d\) features and one extra probability. Here \(p\) counts customers in the email group.</p><a href="../../images/tlearner55_10.svg?v=35ade26b85">
+<img alt="Fit the email model" src="../../images/tlearner55_10.svg?v=35ade26b85" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-11">
 <h3>6. Use both models in sequence</h3>
 <p class="tex2jax_process">For a new customer, predict the no-email probability first. Pass it to the email model alongside the original features, then subtract it from the email prediction.</p><a href="../../images/tlearner55_11.svg">
@@ -83,8 +83,8 @@
 <section id="when-to-use-a-t-learner">
 <h2>When should you use a T-learner?</h2>
 <p>Try a T-learner when each group has enough data and the same feature may matter differently across groups. For example, recent purchases may predict visits more strongly without an email. If one group is small, compare against an S-learner that can share information across groups.</p>
-<p><strong>How can two small errors reverse the decision?</strong> Suppose we know the true visit probabilities in a hypothetical example. Each model misses by just two percentage points, in opposite directions.</p><a href="../../images/tlearner55_errors.svg">
-<img alt="True uplift +3 pp, estimated uplift −1 pp." src="../../images/tlearner55_errors.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p><strong>How can two small errors reverse the decision?</strong> Suppose we know the true visit probabilities in a hypothetical example. Each model misses by just two percentage points, in opposite directions.</p><a href="../../images/tlearner55_errors.svg?v=ffbff8836c">
+<img alt="True uplift +3 pp, estimated uplift −1 pp." src="../../images/tlearner55_errors.svg?v=ffbff8836c" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>The true uplift is +3 percentage points, but the models predict −1. A rule that sends email only for positive uplift would skip this customer. Check calibration in each group and evaluate uplift on held-out randomized data.</p>
 <p>Could we use the difference between observed outcomes and model predictions to learn treatment effects? That’s the idea behind the <a href="x_learner.html">X-learner</a>.</p>
 <div id="migrating-from-twomodels"><span id="two-models-migration"></span>In version 0.8.0, <code>TLearner</code> replaced the original <code>TwoModels</code> name.

@@ -2,14 +2,14 @@
 <h1>DR-learner</h1>
 <p class="tex2jax_process"><strong>如果结果模型预测有误怎么办？</strong> <a href="two_models.html">T-learner</a> 将两个预测结果相减。<strong>双重稳健学习器（DR-learner）</strong>从这个差值出发，利用观测结果和实际分组的概率进行校正。</p>
 <h2 id="start-with-a-t-learner">从 T-learner 开始</h2>
-<p class="tex2jax_process">在 <a href="../introduction/index.html#a-real-marketing-experiment-hillstrom">Hillstrom 实验</a>中，比较男装邮件组与对照组 14 天内的访问情况。以下概率用于演示，假设两组等概率分配。</p><a href="../../images/zh-cn/drlearn58_start.svg">
-<img alt="发邮件 18%，不发邮件 10%，相差 8 个百分点。" src="../../images/zh-cn/drlearn58_start.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">在 <a href="../introduction/index.html#a-real-marketing-experiment-hillstrom">Hillstrom 实验</a>中，比较男装邮件组与对照组 14 天内的访问情况。以下概率用于演示，假设两组等概率分配。</p><a href="../../images/zh-cn/drlearn58_start.svg?v=0cfdf985bf">
+<img alt="发邮件 18%，不发邮件 10%，相差 8 个百分点。" src="../../images/zh-cn/drlearn58_start.svg?v=0cfdf985bf" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="how-does-cross-fitting-work">DR-learner 如何工作？</h2><span id="dr-cross-fitting"></span><span id="why-hold-out-the-whole-fold"></span>
 <p class="tex2jax_process">对于每位训练样本，我们还知道实际分组下的结果。<strong>如何利用这个观测值？</strong>与 <a href="r_learner.html#cross-fitting">R-learner</a> 一样，每次留出一整折。该折所有顾客的预测均来自用其他折训练的同一组模型。</p>
 <section class="carousel-step carousel-start" id="dr58-0"><span id="what-can-a-single-visit-tell-us"></span><span id="dr-learner-step-1"></span>
 <h3>1. 训练两个访问模型</h3>
-<p>在训练折中为每组分别训练一个分类器。各模型使用本组顾客的特征和访问标签，n 表示各组的训练行数。</p><a href="../../images/zh-cn/drlearn58_0.svg">
-<img alt="训练两个访问模型" src="../../images/zh-cn/drlearn58_0.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>在训练折中为每组分别训练一个分类器。各模型使用本组顾客的特征和访问标签，p 和 q 分别表示邮件组和对照组的训练行数。</p><a href="../../images/zh-cn/drlearn58_0.svg?v=25c894aaa0">
+<img alt="训练两个访问模型" src="../../images/zh-cn/drlearn58_0.svg?v=25c894aaa0" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="dr58-1"><span id="predict-all-three-options-for-each-row"></span><span id="dr-learner-step-2"></span>
 <h3>2. 预测两种情形</h3>
 <p>两个模型都为留出折中的每位顾客预测。假设 i 和 j 发邮件时的预测访问概率均为 18%，不发时均为 10%。</p><a href="../../images/zh-cn/drlearn58_1.svg">
@@ -53,8 +53,8 @@
 <img alt="访问模型有偏差" src="../../images/zh-cn/drlearn58_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="dr58-10">
 <h3>3. 使用真实分组概率</h3>
-<p>一半顾客参与每项校正。在期望上，除以真实分组概率抵消了该比例，校正后的均值为 18% 和 10%。</p><a href="../../images/zh-cn/drlearn58_10.svg">
-<img alt="使用真实分组概率" src="../../images/zh-cn/drlearn58_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>一半顾客参与每项校正。在期望上，除以真实分组概率抵消了该比例，校正后的均值为 18% 和 10%。</p><a href="../../images/zh-cn/drlearn58_10.svg?v=d5cfcb146c">
+<img alt="使用真实分组概率" src="../../images/zh-cn/drlearn58_10.svg?v=d5cfcb146c" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="dr58-11">
 <h3>4. 分组概率估计错误</h3>
 <p>现在访问模型正确，但邮件分配概率误用 25%。各组平均误差为零，因此错误的权重乘上零仍然是零。</p><a href="../../images/zh-cn/drlearn58_11.svg">

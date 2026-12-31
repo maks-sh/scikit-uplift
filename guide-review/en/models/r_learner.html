@@ -49,16 +49,16 @@
 <p class="tex2jax_process">In a balanced experiment, every row has the same weight. What happens when one assignment is much more likely?</p>
 <section class="carousel-step carousel-start" id="r57-8">
 <h3>1. Change the assignment probability</h3>
-<p>Imagine a different campaign. Each customer has a 10% chance of receiving an email. What changes for a training row?</p><a href="../../images/rlearn57_8.svg">
-<img alt="Change the assignment probability" src="../../images/rlearn57_8.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Imagine a different campaign. Each customer has a 10% chance of receiving an email. What changes for a training row?</p><a href="../../images/rlearn57_8.svg?v=126510ac71">
+<img alt="Change the assignment probability" src="../../images/rlearn57_8.svg?v=126510ac71" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="r57-9">
 <h3>2. Compare the assignment residuals</h3>
 <p>Subtract 0.10 from the assignment flag. An email is now relatively unexpected. Its assignment residual is nine times as large in magnitude.</p><a href="../../images/rlearn57_9.svg">
 <img alt="Compare the assignment residuals" src="../../images/rlearn57_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="r57-10">
 <h3>3. Divide by the residual</h3>
-<p>Suppose both customers visited and each had a predicted visit probability of 20%. Dividing the same 0.80 by a smaller absolute residual produces a much larger target in magnitude.</p><a href="../../images/rlearn57_10.svg">
-<img alt="Divide by the residual" src="../../images/rlearn57_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Suppose both customers visited and each had a predicted visit probability of 20%. Dividing the same 0.80 by a smaller absolute residual produces a much larger target in magnitude.</p><a href="../../images/rlearn57_10.svg?v=029fcc4713">
+<img alt="Divide by the residual" src="../../images/rlearn57_10.svg?v=029fcc4713" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="r57-11">
 <h3>4. Weight the training rows</h3>
 <p>Square each assignment residual. The control row with target −8 gets weight 0.01. Both rows stay in training, but their errors contribute differently.</p><a href="../../images/rlearn57_11.svg">

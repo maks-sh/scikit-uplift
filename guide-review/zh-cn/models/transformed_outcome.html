@@ -37,8 +37,8 @@
 <p class="admonition-title">提示</p>
 <p><a href="../../../en/api/models/ClassTransformationReg.html"><code>ClassTransformationReg</code></a> 接受一个回归模型和以下两个参数之一。本例使用 <code>propensity_val=0.2</code>。若要根据分组前特征估计各顾客的概率，则用 <code>propensity_estimator</code> 传入分类器。</p></div>
 <h2 id="predicting-uplift">为什么这种变换有效？</h2>
-<p class="tex2jax_process">假设有 500 位特征相同的顾客，100 人收到邮件，400 人未收到。沿用上一页的访问率。只有访问者的目标值非零。</p><a href="../../images/zh-cn/to60_grids.svg">
-<img alt="18 次邮件组访问贡献 90，40 次对照组访问贡献 −50。500 人的均值为 0.08。" src="../../images/zh-cn/to60_grids.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">假设有 500 位特征相同的顾客，100 人收到邮件，400 人未收到。沿用上一页的访问率。只有访问者的目标值非零。</p><a href="../../images/zh-cn/to60_grids.svg?v=99c77c4032">
+<img alt="18 次邮件组访问贡献 90，40 次对照组访问贡献 −50。500 人的均值为 0.08。" src="../../images/zh-cn/to60_grids.svg?v=99c77c4032" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p class="tex2jax_process">总和为 40。分母是<strong>全部 500 人</strong>，包括 442 位未访问者。变换结果的均值为 0.08，与本例中 18% 和 10% 的差值相同。</p><a href="../../images/zh-cn/to60_compare.svg">
 <img alt="等概率公式得到 51.2 个百分点。结果变换法与访问率差值均为 8 个百分点。" src="../../images/zh-cn/to60_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="formula">同一目标的两种写法</h2>

@@ -18,12 +18,12 @@
 <img alt="按分组拆分数据" src="../../images/zh-cn/tlearner55_1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-2">
 <h3>3. 独立训练两个模型</h3>
-<p class="tex2jax_process">两个分类器各自使用本组的特征和访问标签。每个矩阵的 \(n\) 表示本组人数，两组人数可以不同。</p><a href="../../images/zh-cn/tlearner55_2.svg">
-<img alt="独立训练两个模型" src="../../images/zh-cn/tlearner55_2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">两个分类器各自使用本组的特征和访问标签。邮件组有 \(p\) 行，对照组有 \(q\) 行。</p><a href="../../images/zh-cn/tlearner55_2.svg?v=c12e177dba">
+<img alt="独立训练两个模型" src="../../images/zh-cn/tlearner55_2.svg?v=c12e177dba" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-3">
 <h3>4. 用两个模型预测同一位顾客</h3>
-<p class="tex2jax_process">将同一位顾客的相同特征输入两个模型。上次购买距今三个月，两种情况下访问网站的概率各是多少？</p><a href="../../images/zh-cn/tlearner55_3.svg">
-<img alt="用两个模型预测同一位顾客" src="../../images/zh-cn/tlearner55_3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">将同一位顾客的相同特征输入两个模型。上次购买距今三个月，两种情况下访问网站的概率各是多少？</p><a href="../../images/zh-cn/tlearner55_3.svg?v=c4fee0cd39">
+<img alt="用两个模型预测同一位顾客" src="../../images/zh-cn/tlearner55_3.svg?v=c4fee0cd39" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-4">
 <h3>5. 减去对照组的预测值</h3>
 <p class="tex2jax_process">假设发送邮件时预测访问概率为 18%，不发送时为 10%，则预计增量为 8 个百分点。数字仅供演示。</p><a href="../../images/zh-cn/tlearner55_4.svg">
@@ -47,8 +47,8 @@
 <img alt="选择先训练的模型" src="../../images/zh-cn/tlearner55_6.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-7">
 <h3>2. 训练对照组模型</h3>
-<p class="tex2jax_process">仅使用未发邮件组的数据训练。目标仍是 14 天内是否访问网站。</p><a href="../../images/zh-cn/tlearner55_7.svg">
-<img alt="训练对照组模型" src="../../images/zh-cn/tlearner55_7.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">仅使用未发邮件组的数据训练。目标仍是 14 天内是否访问网站。</p><a href="../../images/zh-cn/tlearner55_7.svg?v=d764afca9c">
+<img alt="训练对照组模型" src="../../images/zh-cn/tlearner55_7.svg?v=d764afca9c" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-8">
 <h3>3. 为邮件组预测</h3>
 <p class="tex2jax_process">对邮件组顾客应用对照组模型，估计不发邮件时的访问概率。数字仅供演示。</p><a href="../../images/zh-cn/tlearner55_8.svg">
@@ -59,8 +59,8 @@
 <img alt="将预测值作为新特征" src="../../images/zh-cn/tlearner55_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-10">
 <h3>5. 训练邮件组模型</h3>
-<p class="tex2jax_process">用扩展后的邮件组矩阵训练。每行包含原来的 \(d\) 个特征和一个预测概率。这里的 \(n\) 表示邮件组人数。</p><a href="../../images/zh-cn/tlearner55_10.svg">
-<img alt="训练邮件组模型" src="../../images/zh-cn/tlearner55_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p class="tex2jax_process">用扩展后的邮件组矩阵训练。每行包含原来的 \(d\) 个特征和一个预测概率。这里的 \(p\) 表示邮件组人数。</p><a href="../../images/zh-cn/tlearner55_10.svg?v=5f433a27eb">
+<img alt="训练邮件组模型" src="../../images/zh-cn/tlearner55_10.svg?v=5f433a27eb" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="tl55-11">
 <h3>6. 依次使用两个模型</h3>
 <p class="tex2jax_process">先预测新顾客不收到邮件时的访问概率。将该值和原始特征一起输入邮件组模型，再从邮件组的预测值中减去该值。</p><a href="../../images/zh-cn/tlearner55_11.svg">
@@ -83,8 +83,8 @@
 <section id="when-to-use-a-t-learner">
 <h2>何时使用 T-learner？</h2>
 <p>当各组数据充足且同一特征在不同组的作用不同时，可以尝试 T-learner。例如，近期购买记录可能在不发邮件时更能预测访问。若某组样本较少，可与能共享信息的 S-learner 比较。</p>
-<p><strong>两个小误差为何能改变决策？</strong> 假设我们知道真实访问概率。两个模型各偏差两个百分点，方向相反。</p><a href="../../images/zh-cn/tlearner55_errors.svg">
-<img alt="真实增量 +3 个百分点，估计增量 −1 个百分点。" src="../../images/zh-cn/tlearner55_errors.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p><strong>两个小误差为何能改变决策？</strong> 假设我们知道真实访问概率。两个模型各偏差两个百分点，方向相反。</p><a href="../../images/zh-cn/tlearner55_errors.svg?v=cac0e4470e">
+<img alt="真实增量 +3 个百分点，估计增量 −1 个百分点。" src="../../images/zh-cn/tlearner55_errors.svg?v=cac0e4470e" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>真实增量为 +3 个百分点，估计值为 −1 个百分点。如果只向预计增量为正的顾客发邮件，就会跳过这位顾客。应分别检查两组的校准情况，并用留出的随机实验数据评估增量。</p>
 <p>能否利用观测结果和模型预测之间的差异学习干预效果？这就是 <a href="x_learner.html">X-learner</a> 的思路。</p>
 <div id="migrating-from-twomodels"><span id="two-models-migration"></span>0.8.0 版引入 <code>TLearner</code>，原名称为 <code>TwoModels</code>。

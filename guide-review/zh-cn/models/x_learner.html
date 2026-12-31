@@ -8,8 +8,8 @@
 <p class="tex2jax_process">用<strong>另一组的模型</strong>估计缺失结果。始终用发邮件减去不发邮件。下列数字仅用于演示，并非 Hillstrom 实际拟合结果。</p>
 <section class="carousel-step carousel-start" id="x56-0"><span id="can-one-group-fill-a-gap-in-another"></span><span id="x-learner-step-1"></span>
 <h3>1. 从 T-learner 开始</h3>
-<p>分别训练两个访问分类器。模型 1 使用邮件组，模型 0 使用对照组。每个矩阵的 n 表示本组人数。</p><a href="../../images/zh-cn/xlearn56_0.svg">
-<img alt="从 T-learner 开始" src="../../images/zh-cn/xlearn56_0.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>分别训练两个访问分类器。模型 1 使用邮件组，模型 0 使用对照组。邮件组有 p 行，对照组有 q 行。</p><a href="../../images/zh-cn/xlearn56_0.svg?v=032deedbbd">
+<img alt="从 T-learner 开始" src="../../images/zh-cn/xlearn56_0.svg?v=032deedbbd" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-1"><span id="predict-the-missing-outcome"></span><span id="x-learner-step-2"></span>
 <h3>2. 交叉预测缺失的结果</h3>
 <p>将各分类器用于另一组。交叉箭头表示预测值的去向。预测概率描述相似顾客的平均行为。</p><a href="../../images/zh-cn/xlearn56_1.svg">
@@ -28,16 +28,16 @@
 <img alt="构建两个目标向量" src="../../images/zh-cn/xlearn56_4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-5"><span id="learn-the-effect-from-each-side"></span><span id="x-learner-step-4"></span>
 <h3>6. 训练两个效应回归模型</h3>
-<p>保留原始特征，用紫色目标替换访问标签。目标可为小数或负数，因此每组各训练一个回归模型。</p><a href="../../images/zh-cn/xlearn56_5.svg">
-<img alt="训练两个效应回归模型" src="../../images/zh-cn/xlearn56_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>保留原始特征，用紫色目标替换访问标签。目标可为小数或负数，因此每组各训练一个回归模型。</p><a href="../../images/zh-cn/xlearn56_5.svg?v=4f79bf6f8c">
+<img alt="训练两个效应回归模型" src="../../images/zh-cn/xlearn56_5.svg?v=4f79bf6f8c" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-6">
 <h3>7. 同一位顾客的两个估计值</h3>
-<p>将同一位新顾客的特征输入两个回归模型。假设它们估计邮件使访问概率分别提高 10 和 6 个百分点。</p><a href="../../images/zh-cn/xlearn56_6.svg">
-<img alt="同一位顾客的两个估计值" src="../../images/zh-cn/xlearn56_6.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>将同一位新顾客的特征输入两个回归模型。假设它们估计邮件使访问概率分别提高 10 和 6 个百分点。</p><a href="../../images/zh-cn/xlearn56_6.svg?v=3b6ac3e109">
+<img alt="同一位顾客的两个估计值" src="../../images/zh-cn/xlearn56_6.svg?v=3b6ac3e109" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-7"><span id="combine-the-two-predictions"></span><span id="x-learner-step-5"></span>
 <h3>8. 合并估计值</h3>
-<p>假设发送和不发送的概率相等。两个预测的平均值表明，对具有这些特征的顾客，预计访问概率提高 8 个百分点。</p><a href="../../images/zh-cn/xlearn56_7.svg">
-<img alt="合并估计值" src="../../images/zh-cn/xlearn56_7.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>假设发送和不发送的概率相等。两个预测的平均值表明，对具有这些特征的顾客，预计访问概率提高 8 个百分点。</p><a href="../../images/zh-cn/xlearn56_7.svg?v=a5b77d2a19">
+<img alt="合并估计值" src="../../images/zh-cn/xlearn56_7.svg?v=a5b77d2a19" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <h2 id="putting-it-all-together">完整流程</h2>
 <p class="tex2jax_process">用访问模型 <i>P<sub>1</sub></i> 和 <i>P<sub>0</sub></i> 构造效应模型 <i>model<sup>T</sup></i> 和 <i>model<sup>C</sup></i> 的训练目标。左列为干预组（1）的 <i>p</i> 位顾客，右列为对照组（0）的 <i>q</i> 位顾客，两组均有 <i>d</i> 个特征。两个效应模型对相同的 <i>m</i> 位新顾客进行预测。点击图片可放大。</p><a href="../../images/zh-cn/xlearn56_overview.svg?v=2cabd3681e">
 <img alt="训练两个访问模型，交叉预测构造 D，再拟合两个回归模型并平均预测。" src="../../images/zh-cn/xlearn56_overview.svg?v=2cabd3681e" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
@@ -48,20 +48,20 @@
 <p class="tex2jax_process">如果大多数人都不收邮件呢？在这个假设的活动中，我们改变分组概率，观察 X-learner 如何组合两个估计值。</p>
 <section class="carousel-step carousel-start" id="x56-8">
 <h3>1. 分组概率相同</h3>
-<p>假设新活动中每人收到邮件的概率为 50%。两个回归模型各占一半权重。</p><a href="../../images/zh-cn/xlearn56_8.svg">
-<img alt="分组概率相同" src="../../images/zh-cn/xlearn56_8.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>假设新活动中每人收到邮件的概率为 50%。两个回归模型各占一半权重。</p><a href="../../images/zh-cn/xlearn56_8.svg?v=35ff5a0471">
+<img alt="分组概率相同" src="../../images/zh-cn/xlearn56_8.svg?v=35ff5a0471" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-9">
 <h3>2. 邮件组更小</h3>
-<p>现在每人收到邮件的概率为 10%，不收邮件为 90%。对照组分类器可利用更多数据。</p><a href="../../images/zh-cn/xlearn56_9.svg">
-<img alt="邮件组更小" src="../../images/zh-cn/xlearn56_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>现在每人收到邮件的概率为 10%，不收邮件为 90%。对照组分类器可利用更多数据。</p><a href="../../images/zh-cn/xlearn56_9.svg?v=dc2c405b75">
+<img alt="邮件组更小" src="../../images/zh-cn/xlearn56_9.svg?v=dc2c405b75" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-10">
 <h3>3. 追踪预测值的来源</h3>
 <p>较大的对照组可能得到更好的对照组分类器。它的预测值用于构造邮件组的目标，因此这里邮件组回归模型的权重较大。</p><a href="../../images/zh-cn/xlearn56_10.svg">
 <img alt="追踪预测值的来源" src="../../images/zh-cn/xlearn56_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="x56-11">
 <h3>4. 使用权重</h3>
-<p>保持两个预测值不变，仅改变权重。邮件组估计值占 90%，对照组占 10%。结果从 8 变为 9.6 个百分点。</p><a href="../../images/zh-cn/xlearn56_11.svg">
-<img alt="使用权重" src="../../images/zh-cn/xlearn56_11.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section><span id="which-probabilities-should-i-supply"></span>
+<p>保持两个预测值不变，仅改变权重。邮件组估计值占 90%，对照组占 10%。结果从 8 变为 9.6 个百分点。</p><a href="../../images/zh-cn/xlearn56_11.svg?v=7f0eeb5b5c">
+<img alt="使用权重" src="../../images/zh-cn/xlearn56_11.svg?v=7f0eeb5b5c" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section><span id="which-probabilities-should-i-supply"></span>
 <p class="tex2jax_process"><strong>倾向得分</strong> <i>e(x)</i> 是给定特征 <i>x</i> 时分到邮件组的概率。它作为对照组估计值的权重，邮件组估计值的权重为 <i>1-e(x)</i>。分组概率不同于访问率。这种加权可能有助于处理组间不平衡，但不能保证预测更好。</p>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>

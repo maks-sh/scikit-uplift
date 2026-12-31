@@ -2,14 +2,14 @@
 <h1>DR-learner</h1>
 <p class="tex2jax_process"><strong>What if our outcome models make mistakes?</strong> The <a href="two_models.html">T-learner</a> subtracts two predicted outcomes. The <strong>doubly robust learner (DR-learner)</strong> starts with that difference and uses the observed outcome and the probability of the assigned option to correct it.</p>
 <h2 id="start-with-a-t-learner">Start with a T-learner</h2>
-<p class="tex2jax_process">In the <a href="../introduction/index.html#a-real-marketing-experiment-hillstrom">Hillstrom experiment</a>, compare <code>Mens E-Mail</code> with <code>No E-Mail</code>. We count a visit within 14 days. The probabilities below are illustrative, with equal assignment chances in this comparison.</p><a href="../../images/drlearn58_start.svg">
-<img alt="With email 18%, without email 10%, a difference of 8 percentage points." src="../../images/drlearn58_start.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">In the <a href="../introduction/index.html#a-real-marketing-experiment-hillstrom">Hillstrom experiment</a>, compare <code>Mens E-Mail</code> with <code>No E-Mail</code>. We count a visit within 14 days. The probabilities below are illustrative, with equal assignment chances in this comparison.</p><a href="../../images/drlearn58_start.svg?v=a5b045547f">
+<img alt="With email 18%, without email 10%, a difference of 8 percentage points." src="../../images/drlearn58_start.svg?v=a5b045547f" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="how-does-cross-fitting-work">How does the DR-learner work?</h2><span id="dr-cross-fitting"></span><span id="why-hold-out-the-whole-fold"></span>
 <p class="tex2jax_process">For each training customer, we also know what happened under the assigned option. <strong>How can we use that observation?</strong> As in the <a href="r_learner.html#cross-fitting">R-learner</a>, hold out a whole fold at a time. All customers in that fold get predictions from the same set of models trained on other customers.</p>
 <section class="carousel-step carousel-start" id="dr58-0"><span id="what-can-a-single-visit-tell-us"></span><span id="dr-learner-step-1"></span>
 <h3>1. Train two visit models</h3>
-<p>Train one classifier per group on the training folds. Each uses its own customers’ features and visit labels. Here n denotes the number of training rows in that group.</p><a href="../../images/drlearn58_0.svg">
-<img alt="Train two visit models" src="../../images/drlearn58_0.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Train one classifier per group on the training folds. Each uses its own customers’ features and visit labels. Here p and q count the email and control rows in the training folds.</p><a href="../../images/drlearn58_0.svg?v=034b861542">
+<img alt="Train two visit models" src="../../images/drlearn58_0.svg?v=034b861542" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="dr58-1"><span id="predict-all-three-options-for-each-row"></span><span id="dr-learner-step-2"></span>
 <h3>2. Predict both scenarios</h3>
 <p>Apply both models to every held-out row. Suppose customers i and j both have predicted visit probabilities of 18% with email and 10% without.</p><a href="../../images/drlearn58_1.svg">
@@ -53,8 +53,8 @@
 <img alt="Try biased visit models" src="../../images/drlearn58_9.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="dr58-10">
 <h3>3. Use the true assignment chances</h3>
-<p>Half the customers contribute to each correction. Dividing by the true assignment probability cancels that fraction in expectation. The two corrected means recover 18% and 10%.</p><a href="../../images/drlearn58_10.svg">
-<img alt="Use the true assignment chances" src="../../images/drlearn58_10.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
+<p>Half the customers contribute to each correction. Dividing by the true assignment probability cancels that fraction in expectation. The two corrected means recover 18% and 10%.</p><a href="../../images/drlearn58_10.svg?v=04cc4a9264">
+<img alt="Use the true assignment chances" src="../../images/drlearn58_10.svg?v=04cc4a9264" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <section class="carousel-step" id="dr58-11">
 <h3>4. Try a wrong assignment probability</h3>
 <p>Now the visit models are correct, but we use 25% instead of 50% for email. Within each group the mean error is zero, so the wrong weights still multiply zero.</p><a href="../../images/drlearn58_11.svg">
