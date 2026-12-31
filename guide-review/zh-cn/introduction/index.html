@@ -74,11 +74,11 @@
 
 <p>随机分组使各组顾客在活动开始前的特征平均而言具有可比性。有关实验设计的介绍，请参阅《<a class="reference internal" href="data_collection.html">增量建模的数据收集</a>》。</p>
 </section>
-<section id="notation"><h2>从顾客到训练数据</h2>
+<section id="notation" class="tex2jax_process"><h2>从顾客到训练数据</h2>
 <p>为简单起见，我们只看两组：<code class="docutils literal notranslate"><span class="pre">Mens</span> <span class="pre">E-Mail</span></code> 和 <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">E-Mail</span></code>。</p>
 <section class="carousel-start carousel-step" id="ml-data-1">
 <h3>1. 顾客特征</h3>
-<p>我们用 d 个特征（也称协变量）描述顾客 i。活动前已知的这些特征值组成特征向量 <span class="math notranslate">\(\mathbf{x}_i\)</span>。</p><a href="../../images/zh-cn/pen_symbol_data1.svg?v=8e7270224d">
+<p>我们用 <span class="math notranslate">\(d\)</span> 个特征（也称协变量）描述顾客 <span class="math notranslate">\(i\)</span>。活动前已知的这些特征值组成特征向量 <span class="math notranslate">\(\mathbf{x}_i\)</span>。</p><a href="../../images/zh-cn/pen_symbol_data1.svg?v=8e7270224d">
 <img alt="一位顾客，一个向量 — 每位顾客有 d 个特征" src="../../images/zh-cn/pen_symbol_data1.svg?v=8e7270224d"/></a></section>
 <section class="carousel-step" id="ml-data-2">
 <h3>2. 两位顾客，两条记录</h3>
@@ -86,7 +86,7 @@
 <img alt="顾客 i 收到邮件但未访问，顾客 j 没收到邮件却访问了网站。" src="../../images/zh-cn/assignment25.svg?v=16761d4e57"/></a></section>
 <section class="carousel-step" id="ml-data-3">
 <h3>3. 从顾客到数据集</h3>
-<p>将 n 位顾客的特征向量逐行排列成矩阵 <span class="math notranslate">\(\mathbf{X}\)</span>，每列对应 d 个特征中的一个。向量 <span class="math notranslate">\(W\)</span> 记录是否分配到邮件组，向量 <span class="math notranslate">\(Y\)</span> 记录是否访问网站。沿高亮行横向查看 <span class="math notranslate">\(\mathbf{X}\)</span>、<span class="math notranslate">\(W\)</span> 和 <span class="math notranslate">\(Y\)</span>，就能找到刚才两位顾客的记录。</p><a href="../../images/zh-cn/pen_symbol_data3.svg?v=b579e63944">
+<p>将 <span class="math notranslate">\(n\)</span> 位顾客的特征向量逐行排列成矩阵 <span class="math notranslate">\(\mathbf{X}\)</span>，每列对应 <span class="math notranslate">\(d\)</span> 个特征中的一个。向量 <span class="math notranslate">\(W\)</span> 记录是否分配到邮件组，向量 <span class="math notranslate">\(Y\)</span> 记录是否访问网站。沿高亮行横向查看 <span class="math notranslate">\(\mathbf{X}\)</span>、<span class="math notranslate">\(W\)</span> 和 <span class="math notranslate">\(Y\)</span>，就能找到刚才两位顾客的记录。</p><a href="../../images/zh-cn/pen_symbol_data3.svg?v=b579e63944">
 <img alt="X 的高亮行 i 和 j 对应的 W 和 Y 分别为 (1, 0) 和 (0, 1)。" src="../../images/zh-cn/pen_symbol_data3.svg?v=b579e63944"/></a></section>
 </section>
 <section id="how-do-we-measure-uplift"><h2>如何衡量增量？</h2>
