@@ -52,6 +52,11 @@ probability and statistics. The guide introduces causal inference as you go.
    ./policies/index
    Datasets <./datasets/index>
 
+References
+----------
+
+1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ . In International Conference on Predictive Applications and APIs (pp. 1-13).
+
 Credits
 --------
 

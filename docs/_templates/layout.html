@@ -6,7 +6,7 @@
   {% endblock %}
   {%- block htmltitle %}
     {%- if guide_title %}
-      <title>{{ guide_title|e }} — {{ project|e }}</title>
+      <title>{{ guide_title|e }} — {{ docstitle|e }}</title>
     {%- elif pagename == root_doc %}
       <title>{{ title|striptags|e }}</title>
     {%- else %}

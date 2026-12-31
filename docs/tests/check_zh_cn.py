@@ -329,6 +329,8 @@ def check_pages(en, zh, templates, complete=False):
             assert CHINESE.search(html.select_one('meta[name="description"]')["content"]), filename
         for image in html.select('[role="main"] img'):
             assert CHINESE.search(image.get("alt", "")), (filename, image)
+            if filename == "user_guide/metrics/uplift-calibration.html" and image["src"].endswith(".svg"):
+                assert image["src"].endswith(".zh_CN.svg"), (filename, image)
         for ref in html.select('[role="main"] .xref'):
             assert ref.find_parent("a", href=True), (filename, ref)
         if filename.removesuffix(".html") in tutorials:
