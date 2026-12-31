@@ -18,5 +18,8 @@ def test_check_is_binary_rejects_missing_or_invalid_labels(values):
 
 def test_missing_matplotlib_names_caller_and_install_command(monkeypatch):
     monkeypatch.setitem(sys.modules, "matplotlib", None)
-    with pytest.raises(ImportError, match=r"UpliftCurveDisplay.plot requires matplotlib.*pip install matplotlib"):
+    with pytest.raises(
+        ImportError,
+        match=r"UpliftCurveDisplay.plot requires matplotlib.*pip install matplotlib"
+    ):
         check_matplotlib_support("UpliftCurveDisplay.plot")

@@ -100,4 +100,7 @@ def test_finite_outcomes_can_overflow_effect_targets(learner):
     limit = np.finfo(float).max
     model = learner(DummyRegressor(strategy="constant", constant=-limit), DummyRegressor())
     with pytest.raises(ValueError, match="Non-finite"):
-        model.fit(np.zeros((8, 1)), np.full(8, limit), np.tile([0, 1], 4), propensity={0: .5, 1: .5})
+        model.fit(
+            np.zeros((8, 1)), np.full(8, limit), np.tile([0, 1], 4),
+            propensity={0: .5, 1: .5}
+        )

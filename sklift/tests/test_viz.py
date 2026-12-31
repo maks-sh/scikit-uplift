@@ -3,8 +3,20 @@ import numpy as np
 
 from numpy.testing import assert_allclose
 
-from ..viz import plot_qini_curve, plot_uplift_curve, plot_uplift_preds, plot_uplift_by_percentile, plot_treatment_balance_curve
-from ..metrics import qini_curve, perfect_qini_curve, uplift_curve, perfect_uplift_curve, weighted_average_uplift
+from ..viz import (
+    plot_qini_curve,
+    plot_uplift_curve,
+    plot_uplift_preds,
+    plot_uplift_by_percentile,
+    plot_treatment_balance_curve
+)
+from ..metrics import (
+    qini_curve,
+    perfect_qini_curve,
+    uplift_curve,
+    perfect_uplift_curve,
+    weighted_average_uplift
+)
 from ..viz import UpliftCurveDisplay
 
 from sklearn.tree import DecisionTreeClassifier
@@ -21,10 +33,16 @@ def close_figures():
 
 
 def make_predictions():
-    X_train, y_train, treat_train = (np.array([[5.1, 3.5, 1.4, 0.2], [4.9, 3.0, 1.4, 0.2], [4.7, 3.2, 1.3, 0.2]]),
-                                     np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 1.0]))
-    X_val, y_val, treat_val = (np.array([[5.1, 3.4, 1.5, 0.2], [5.0, 3.5, 1.3, 0.3], [4.5, 2.3, 1.3, 0.3]]),
-                               np.array([0.0, 1.0, 0.0]), np.array([0.0, 1.0, 1.0]))
+    X_train, y_train, treat_train = (
+        np.array([[5.1, 3.5, 1.4, 0.2], [4.9, 3.0, 1.4, 0.2], [4.7, 3.2, 1.3, 0.2]]),
+        np.array([0.0, 0.0, 1.0]),
+        np.array([0.0, 1.0, 1.0])
+    )
+    X_val, y_val, treat_val = (
+        np.array([[5.1, 3.4, 1.5, 0.2], [5.0, 3.5, 1.3, 0.3], [4.5, 2.3, 1.3, 0.3]]),
+        np.array([0.0, 1.0, 0.0]),
+        np.array([0.0, 1.0, 1.0])
+    )
 
     model = DecisionTreeClassifier(random_state=0)
 
@@ -145,7 +163,9 @@ def test_plot_models_on_shared_axes(plot):
     references = list(ax.lines[1:])
     second = plot(y_true, [1, 2, 3, 4], treatment, ax=ax, name="Second")
     third = plot(y_true, [1, 3, 2, 4], treatment, ax=ax, name="Third", perfect=False)
-    fourth = plot(y_true, [2, 3, 4, 1], treatment, ax=ax, name="Fourth", random=False, perfect=False)
+    fourth = plot(
+        y_true, [2, 3, 4, 1], treatment, ax=ax, name="Fourth", random=False, perfect=False
+    )
 
     assert [line.get_label() for line in references] == ["Random", "Perfect"]
     assert list(ax.lines) == [first.line_, *references, second.line_, third.line_, fourth.line_]
@@ -157,7 +177,9 @@ def test_plot_models_on_shared_axes(plot):
     ("overall", [1, 1, 1, 0, 1, 0, 0, 0], [0, 0], 0),
     ("by_group", [1, 1, 0, 0, 0, 1, 0, 0], [1 / 3, 0], 2 / 9),
 ])
-def test_percentile_plot_weighted_average(kind, string_percentiles, strategy, treatment, bands, expected):
+def test_percentile_plot_weighted_average(
+    kind, string_percentiles, strategy, treatment, bands, expected
+):
     args = ([1] * 4 + [0] * 4, list(range(8, 0, -1)), treatment)
     score = weighted_average_uplift(*args, strategy=strategy, bins=2)
     assert score == pytest.approx(expected)
@@ -167,7 +189,11 @@ def test_percentile_plot_weighted_average(kind, string_percentiles, strategy, tr
     )
     ax = axes if kind == "line" else axes[0]
     assert ax.get_title() == f"Uplift by percentile\nweighted average uplift = {score:.4f}"
-    values = ax.lines[2].get_ydata() if kind == "line" else [bar.get_height() for bar in ax.patches]
+    values = (
+        ax.lines[2].get_ydata()
+        if kind == "line"
+        else [bar.get_height() for bar in ax.patches]
+    )
     assert_allclose(values, bands)
 
 
@@ -191,7 +217,9 @@ def test_percentile_plot_shows_mean_outcomes_and_standard_errors(kind):
         assert_allclose([bar.get_height() for bar in top.patches], [10, -6])
 
     assert bottom.get_xlabel() == "Percentile"
-    assert bottom.get_legend_handles_labels()[1][:2] == ["treatment\nmean outcome", "control\nmean outcome"]
+    assert bottom.get_legend_handles_labels()[1][:2] == [
+        "treatment\nmean outcome", "control\nmean outcome"
+    ]
     # Treatment counts are 3 and 2. The pooled difference is 7.2 - 4.4 = 2.8.
     assert top.get_title() == "Uplift by percentile\nweighted average uplift = 3.6000"
     errors = [c for c in top.collections if isinstance(c, mpl.collections.LineCollection)]
@@ -334,7 +362,9 @@ def test_plot_treatment_balance_curve(random):
     assert viz.get_xlabel() == "Percentage targeted"
     assert viz.get_ylabel() == "Balance: treatment / (treatment + control)"
     assert isinstance(viz, mpl.axes.Axes)
-    assert [line.get_label() for line in viz.lines] == (["Model", "Random"] if random else ["Model"])
+    assert [line.get_label() for line in viz.lines] == (
+        ["Model", "Random"] if random else ["Model"]
+    )
     if random:
         assert_allclose(viz.lines[1].get_ydata(), treatment.mean())
 

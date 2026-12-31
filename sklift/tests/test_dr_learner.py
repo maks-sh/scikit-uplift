@@ -144,7 +144,9 @@ def test_cross_fit_excludes_every_held_out_id_and_aligns_reversed_classes(sample
             calls.append((self.seen_, set(X.index)))
             return np.tile(self.proba_, (len(X), 1))
 
-    model = learner(propensity_estimator=SpyClassifier()).set_params(outcome_estimator=SpyClassifier())
+    model = learner(
+        propensity_estimator=SpyClassifier()
+    ).set_params(outcome_estimator=SpyClassifier())
     model.fit(frame, y, groups)
     assert not hasattr(model.propensity_estimator, "seen_")
     # Each ID needs three outcome predictions and one assignment prediction.

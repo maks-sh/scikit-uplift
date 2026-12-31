@@ -46,7 +46,8 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
             as DataFrames in the same row order as treatment.
 
     Returns:
-        scorer (callable): An uplift scorer with passed treatment variable (and kwargs, optionally) that returns a scalar score.
+        scorer (callable): An uplift scorer with passed treatment variable
+        (and kwargs, optionally) that returns a scalar score.
 
     Raises:
         TypeError: If treatment or validation outcomes lack a Series index.
@@ -164,7 +165,8 @@ def uplift_curve(y_true, uplift, treatment):
         array (shape = [>2]), array (shape = [>2]): Points on a curve.
 
     See also:
-        :func:`.uplift_auc_score`: Compute normalized Area Under the Uplift curve from prediction scores.
+        :func:`.uplift_auc_score`: Compute normalized
+        Area Under the Uplift curve from prediction scores.
 
         :func:`.perfect_uplift_curve`: Compute the perfect Uplift curve.
 
@@ -173,7 +175,8 @@ def uplift_curve(y_true, uplift, treatment):
         :func:`.qini_curve`: Compute Qini curve.
 
     References:
-        Devriendt, F., Guns, T., & Verbeke, W. (2020). Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
+        Devriendt, F., Guns, T., & Verbeke, W. (2020).
+        Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
     """
 
     check_consistent_length(y_true, uplift, treatment)
@@ -239,7 +242,8 @@ def perfect_uplift_curve(y_true, treatment):
     See also:
         :func:`.uplift_curve`: Compute the area under the Qini curve.
 
-        :func:`.uplift_auc_score`: Compute normalized Area Under the Uplift curve from prediction scores.
+        :func:`.uplift_auc_score`: Compute normalized
+        Area Under the Uplift curve from prediction scores.
 
         :func:`.plot_uplift_curve`: Plot Uplift curves from predictions.
     """
@@ -411,7 +415,8 @@ def qini_curve(y_true, uplift, treatment):
         Nicholas J Radcliffe. (2007). Using control groups to target on predicted lift:
         Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007.
 
-        Devriendt, F., Guns, T., & Verbeke, W. (2020). Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
+        Devriendt, F., Guns, T., & Verbeke, W. (2020).
+        Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
     """
 
     check_consistent_length(y_true, uplift, treatment)
@@ -1185,13 +1190,15 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
 
 
 def treatment_balance_curve(uplift, treatment, winsize):
-    """Compute the treatment balance curve: proportion of treatment group in the ordered predictions.
+    """Compute the treatment balance curve: proportion of treatment group
+    in the ordered predictions.
 
     Args:
         uplift (array-like): One predicted score per sample, with shape
             (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
-        winsize(int): Size of the sliding window for calculating the balance between treatment and control.
+        winsize(int): Size of the sliding window
+            for calculating the balance between treatment and control.
 
     Returns:
         array (shape = [>2]), array (shape = [>2]): Points on a curve.
@@ -1241,7 +1248,8 @@ def average_squared_deviation(y_true_train, uplift_train, treatment_train, y_tru
             within a sample.
 
     References:
-        René Michel, Igor Schnakenburg, Tobias von Martens. Targeting Uplift. An Introduction to Net Scores.
+        René Michel, Igor Schnakenburg, Tobias von Martens.
+        Targeting Uplift. An Introduction to Net Scores.
     """
     train = uplift_by_percentile(y_true_train, uplift_train, treatment_train, strategy, bins)
     valid = uplift_by_percentile(y_true_val, uplift_val, treatment_val, strategy, bins)
@@ -1268,11 +1276,16 @@ def max_prof_uplift(
     This can be visualised by plotting plt.plot(perc, cumulative_profit)
 
     Args:
-      df_sorted (pandas dataframe): dataframe with descending uplift predictions for each customer (i.e. highest 1st)
+      df_sorted (pandas dataframe): dataframe
+          with descending uplift predictions for each customer
+          (i.e. highest 1st)
       treatment_name (string): column name of the treatment indicator (0 or 1)
       churn_name (string): column name of the binary outcome (0 or 1)
-      pos_outcome (int or float): 1 or 0 value in churn column indicating a positive outcome (i.e. purchase = 1, whereas churn = 0)
-      benefit (int or float): the benefit of retaining a customer (e.g., the average customer lifetime value)
+      pos_outcome (int or float): 1 or 0 value in churn column
+          indicating a positive outcome
+          (i.e. purchase = 1, whereas churn = 0)
+      benefit (int or float): the benefit of retaining a customer
+          (e.g., the average customer lifetime value)
       c_incentive (int or float): the cost of the incentive if a customer accepts the offer
       c_contact (int or float): the cost of contacting a customer regardless of conversion
       a_cost (int or float): the fixed administration cost for the campaign
@@ -1285,7 +1298,9 @@ def max_prof_uplift(
       ValueError: If the outcome or treatment column contains values other than 0 and 1.
 
     References:
-        Floris Devriendt, Jeroen Berrevoets, Wouter Verbeke. Why you should stop predicting customer churn and start using uplift models.
+        Floris Devriendt, Jeroen Berrevoets, Wouter Verbeke.
+        Why you should stop predicting customer churn
+        and start using uplift models.
   """
     #   VARIABLES
 
