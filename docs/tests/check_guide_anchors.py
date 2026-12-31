@@ -25,16 +25,22 @@ def check(directory, pages):
             if counts[anchor] != 1:
                 failures.append(f"{file}#{anchor} has {counts[anchor]} targets")
         if path == "metrics/index.html":
-            # Automatic numbering can leave a valid ID on the wrong figure.
-            for anchor, selector in {
-                "id1": "#uplift-by-percentile #id1",
-                "id2": "#uplift-by-percentile #id2",
-                "id3": "#id3 + table#metric-decision-table",
-                "id4": "#percentile-response-bars #id4",
-                "id5": "#qini-reference-areas #id5",
-            }.items():
-                if not main.select_one(selector):
+            # A surviving numeric ID must still land on its original topic.
+            expected = {
+                "id1": "uplift-by-percentile.html#id1",
+                "id2": "uplift-by-percentile.html#weighted-average-uplift",
+                "id3": "choosing-an-uplift-metric.html#cheat-sheet",
+                "id4": "uplift-by-percentile.html#id4",
+                "id5": "choosing-an-uplift-metric.html#compare-curves",
+            }
+            for anchor, href in expected.items():
+                if not main.find("a", id=anchor, href=href):
                     failures.append(f"Wrong metrics target at {file}#{anchor}")
+            for link in main.select("a.metric-bookmark"):
+                target, fragment = link["href"].split("#")
+                destination = BeautifulSoup((file.parent / target).read_text(encoding="utf-8"), "html.parser")
+                if len(destination.find_all(id=fragment)) != 1:
+                    failures.append(f"Invalid destination for {file}#{link['id']}")
     if failures:
         raise SystemExit("\n".join(failures))
     print(f"{directory}: {len(pages)} pages, {sum(map(len, pages.values()))} anchors")

@@ -1,0 +1,243 @@
+.. _#metric-choosing:
+
+Choosing an uplift metric
+*************************
+
+You can email 25% of your customers. Model A has higher estimated gain at that cutoff, but model B has a higher gain AUC. **Which model should you use?** Compare gains at 25% if that is the only campaign you plan to run. The rest of the curve matters when other audience sizes are possible.
+
+.. _choosing-an-uplift-metric-id3:
+
+Start with the decision
+=======================
+
+.. image:: ../../_static/images/user_guide/metrics/choose88_tree.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Check calibration for effect size, percentiles for segments and campaign coverage for ranking.
+
+Jump to the :ref:`metric cheat sheet <#cheat-sheet>` for links to each method. If you already have a rule that assigns actions to customers, evaluate the :doc:`treatment policy <../policies/index>` directly.
+
+.. _#campaign-size:
+
+Does campaign size matter?
+==========================
+
+Take the two rankings of eight customers from :ref:`RATE <#model-choice>`. Each curve shows estimated extra net revenue per eligible customer compared with sending no email. The dashed gray line shows random selection. Only the way we summarize the curves changes.
+
+.. container:: budgets
+
+   .. image:: ../../_static/images/user_guide/metrics/choose88_0.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: A leads at 25%.
+
+   .. image:: ../../_static/images/user_guide/metrics/choose88_1.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: B leads for two equally likely budgets.
+
+   .. image:: ../../_static/images/user_guide/metrics/choose88_2.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: B has higher gain AUC.
+
+**One fixed share.** At 25%, A adds £1.00 per eligible customer and B adds £0.50. At 75%, A adds £0.00 and B adds £1.00. The better ranking depends on the mailing limit.
+
+**Several possible shares.** Suppose both campaigns have the same eligible audience size and each limit occurs half the time. A averages (£1.00 + £0.00) / 2 = £0.50 per customer. B averages (£0.50 + £1.00) / 2 = **£0.75**. In general, weight the gain at each coverage by how often you expect to use it.
+
+.. math::
+
+   \mathbb{E}[G(Q)]=\sum_{j=1}^{m}p_j\,G(q_j)
+
+Here *q* is the fraction contacted and *p* is the probability of that campaign size. These weights describe campaign plans, independently of the treatment assignment probabilities in the experiment.
+
+**Full ranking.** If you want to compare performance evenly across all coverage levels, :ref:`gain AUC <#gain-auc>` measures the area above random. B leads overall even though A leads at 25%. These eight customers illustrate the calculation. Check uncertainty before switching models.
+
+.. _#econml-hillstrom:
+
+Can uplift be positive when Qini is negative?
+---------------------------------------------
+
+In the :doc:`Hillstrom tutorial </tutorials/evaluate-causalml-econml>`, an EconML causal forest ranks 12,784 test customers. Among the top 1,278, 137 of 642 customers assigned the men’s email visited within two weeks, compared with 95 of 636 controls.
+
+**Uplift@10% = 21.34% − 14.94% = +6.40 percentage points.**
+
+That compares email with no email among the selected customers. Would the ranking beat choosing 10% at random? The full test set gives an estimated average effect of **+7.35 percentage points**, our benchmark for random selection. The top 10% estimate is 0.95 points lower on this split.
+
+Across audience sizes, **Qini = −0.0035** and **normalized AUUC = −0.0031**. Both areas fall slightly below their random baselines. Neither area tells us the effect at a particular budget. These estimates alone cannot establish whether the differences persist beyond this sample.
+
+.. _choosing-an-uplift-metric-area-under-uplift-curve:
+.. _choosing-an-uplift-metric-uplift-auc:
+.. _choosing-an-uplift-metric-area-under-qini-curve:
+.. _choosing-an-uplift-metric-qini-auc:
+.. _#qini-reference-areas:
+.. _id6:
+.. _id5:
+.. _choosing-an-uplift-metric-compare-curves:
+
+How do uplift curves differ?
+============================
+
+At coverage :math:`q`, the random baseline for uplift, Qini and cumulative gain is the same fraction of each curve’s value at full coverage. The :ref:`targeting operator characteristic (TOC) <#toc>` already subtracts the average effect for everyone, so its random baseline is zero.
+
+.. list-table::
+   :header-rows: 1
+   :class: intro-table metric-grid
+
+   * - Comparison
+     - :doc:`Uplift curve <uplift-curve>`
+     - :doc:`Qini curve <qini-curve>`
+     - :ref:`Cumulative gain <cumulative-gain>`
+     - :ref:`TOC <#toc>` (:ref:`RATE <#from-toc-to-rate>`)
+   * - Estimated effect
+     - Total for all selected customers
+     - Total for selected customers who received treatment
+     - Average per eligible customer
+     - Advantage over random per selected customer
+   * - Binary outcomes
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+   * - Continuous outcomes
+     - ❌
+     - ❌
+     - ✅
+     - ✅
+   * - Variable treatment probabilities¹
+     - ❌
+     - ❌
+     - ✅
+     - ✅
+   * - Doubly robust estimation
+     - ❌
+     - ❌
+     - ✅
+     - ✅
+   * - Random baseline
+     - :math:`q\cdot U(1)`
+     - :math:`q\cdot Q(1)`
+     - :math:`q\cdot G(1)`
+     - :math:`0`
+   * - Perfect curve normalization²
+     - ✅
+     - ✅
+     - ❌
+     - ❌
+   * - Area metric
+     - :doc:`AUUC </api/metrics/uplift_auc_score>`
+     - :doc:`Qini coefficient </api/metrics/qini_auc_score>`
+     - :doc:`Gain AUC </api/metrics/gain_auc_score>`
+     - :ref:`AUTOC <#autoc-vs-qini>` / :ref:`RATE QINI <#rate-qini>`
+   * - Paired SE for area differences³
+     - ❌
+     - ❌
+     - ✅
+     - ✅
+
+¹ Explicit adjustment for each customer’s treatment assignment probability. / ² Normalization applies to the area metric. / ³ For two rankings, use :ref:`rank_average_treatment_effect <#comparing-two-rankings>` with ``reference_uplift``. For gain AUC use ``target="qini"`` with the same inputs. The standard error applies to the area difference across the ranking, not to a single cutoff.
+
+In scikit-uplift, all four support binary outcomes with constant assignment probability. For continuous outcomes or varying assignment probabilities, use cumulative gain or RATE. AUTOC integrates TOC directly. RATE QINI weights TOC by coverage before integrating.
+
+.. _#rate-choice:
+
+Should I use AUTOC or QINI?
+===========================
+
+Choose **AUTOC** when finding a small group with a large effect is your main priority. It averages the advantage per selected customer over random selection across coverage levels. Choose **RATE QINI** when you care about that advantage per eligible customer. It equals gain AUC for the same inputs in scikit-uplift.
+
+In the :ref:`eight-customer example <#model-choice>`, AUTOC favors A and RATE QINI favors B. The :ref:`classic Qini coefficient <qini-curve-normalization>` uses a different curve and a perfect reference.
+
+.. _#ranking-calibration:
+
+Do you trust the order or the forecast?
+=======================================
+
+Doubling every prediction leaves the ranking unchanged but doubles the forecast. A model that predicts the population average effect for everyone can be perfectly calibrated while giving every customer the same priority. Check :doc:`uplift calibration <uplift-calibration>` when you need a forecast as well as a contact list.
+
+.. _#cheat-sheet:
+
+Uplift metrics cheat sheet
+==========================
+
+.. list-table::
+   :header-rows: 1
+   :class: intro-table metric-table
+
+   * - I want to…
+     - Use
+   * - Estimate average uplift in the top 10%
+     - :doc:`Uplift@k <uplift-at-k>`
+   * - Compare separate score bands
+     - :doc:`Uplift by percentile <uplift-by-percentile>`
+   * - Estimate extra visits if everyone selected gets an email
+     - :doc:`Uplift curve <uplift-curve>`
+   * - Estimate extra visits among treated customers
+     - :doc:`Qini curve <qini-curve>`
+   * - Compare rankings for binary outcomes
+     - :doc:`AUUC <uplift-curve>` or :doc:`Qini coefficient <qini-curve>`
+   * - Estimate extra revenue at a given coverage
+     - :doc:`Cumulative gain <cumulative-gain-curve>`
+   * - Compare the top group with random selection at the same coverage
+     - :ref:`TOC <#toc>`
+   * - Compare gains across all coverage levels
+     - :ref:`Gain AUC / RATE QINI <#rate-qini>`
+   * - Give small audiences more weight relative to QINI
+     - :ref:`AUTOC <#autoc-vs-qini>`
+   * - Estimate a paired standard error for a ranking difference
+     - :ref:`RATE <#comparing-two-rankings>`
+   * - Check predicted effect sizes
+     - :doc:`Uplift calibration <uplift-calibration>`
+   * - Estimate the value of a decision rule
+     - :doc:`Policy evaluation <../policies/index>`
+
+.. _#before-comparing:
+
+Before comparing models
+=======================
+
+* Choose the metric and coverage before inspecting test outcomes.
+* Use the same customers from a :doc:`held-out randomized experiment <../introduction/data_collection>`.
+* Keep the treatment, outcome and observation window fixed.
+* Check whether assignment probabilities vary across customers.
+* Count treated and control customers at small cutoffs.
+* Estimate uncertainty in the difference before declaring a winner.
+
+.. _choosing-an-uplift-metric-worked-example:
+
+Worked examples
+===============
+
+.. list-table::
+   :header-rows: 1
+   :class: intro-table metric-table
+
+   * - Your goal
+     - Tutorial
+   * - Calculate metrics and read plots
+     - :doc:`Lenta campaign </tutorials/uplift-metrics>`
+   * - Compare rankings at one budget and across budgets
+     - :doc:`Compare models with Qini </tutorials/compare-uplift-models-with-qini>`
+   * - Evaluate predictions from other libraries
+     - :doc:`CausalML and EconML on Hillstrom </tutorials/evaluate-causalml-econml>`
+   * - Plan a campaign and an A/B test
+     - `Hillstrom case study <https://github.com/maks-sh/scikit-uplift/blob/f8860a4353d386cf6cea7c34a1c1d4809c952d7b/notebooks/hillstrom_campaign.ipynb>`__\
+
+For parameters, see the :doc:`metrics API </api/metrics/index>` and :doc:`visualization API </api/viz/index>`. Next, use a :doc:`treatment policy <../policies/index>` to decide which action to take for each customer.
+
+.. _choosing-an-uplift-metric-references:
+
+References
+==========
+
+1️⃣ Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager. `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__\ , Example 3. Journal of the American Statistical Association, 2025.
+
+2️⃣ `Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`__\ . Irina Elisova and Maksim Shevchenko, 2021.
+
+3️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Significance-Based Uplift Trees <https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10>`__\ , §§4.1–4.3.
+
+4️⃣ Xu & Yadlowsky (2022). `Calibration Error for Heterogeneous Treatment Effects <https://proceedings.mlr.press/v151/xu22c.html>`__\ .

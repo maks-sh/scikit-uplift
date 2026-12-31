@@ -54,6 +54,7 @@
 
 .rst-content img.intro-w680 { max-width: 680px; }
 .rst-content img.intro-w560 { max-width: 560px; }
+.rst-content img.intro-w540 { max-width: 540px; }
 .rst-content img.intro-w520 { max-width: 520px; }
 .rst-content img.intro-w420 { max-width: 420px; }
 .rst-content img.intro-w275 { max-width: 275px; }
@@ -83,4 +84,66 @@
 .rst-content table.intro-table :is(th, td) {
     white-space: normal;
     overflow-wrap: anywhere;
+}
+
+/* Show a working fallback link when a visitor opens an old bookmark without JS. */
+.metric-bookmarks { margin: 0; }
+.metric-bookmark:not(:target) { display: none; }
+
+/* Keep the two equations selectable between the halves of the Qini illustration. */
+.q-pair {
+    container-type: inline-size;
+    background: #10111b;
+    color: white;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.q-pair .q-strip { overflow: hidden; }
+.q-pair .q-strip img { margin: 0 !important; }
+.q-pair .q-head { height: 16.6cqw; }
+.q-pair .q-body { height: 39.65cqw; }
+.q-pair .q-body img { transform: translateY(-16.6cqw); }
+
+.q-pair .q-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    padding: 2.5cqw 0 3cqw;
+    background: linear-gradient(to right, transparent 49.85%, #435163 49.85% 50.15%, transparent 50.15%);
+}
+
+.rst-content .q-pair .math { font-size: 3.22cqw; line-height: 1; color: white; margin: 0; }
+.q-pair mjx-container { margin: 0 !important; }
+.q-identity p { text-align: center; }
+
+.budgets {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rst-content table:is(.metric-grid, .metric-table) { width: 100%; }
+.rst-content table.metric-grid { table-layout: fixed; }
+.rst-content table.metric-grid :is(th, td) {
+    text-align: center;
+    padding: 10px 6px;
+    vertical-align: middle;
+}
+.rst-content table.metric-grid :is(th, td):first-child { text-align: left; font-weight: bold; }
+.rst-content table.metric-grid thead { background: #e6f5ef; }
+
+@media screen and (max-width: 680px) {
+    .budgets { grid-template-columns: 1fr; }
+    .rst-content table.metric-grid, .metric-grid tbody { display: block; }
+    .metric-grid thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+    .metric-grid tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rst-content table.metric-grid td:first-child { grid-column: 1 / -1; text-align: center; background: #eff3f6; }
+    .metric-grid td::before { display: block; font-weight: bold; color: #216256; }
+    .metric-grid td:nth-child(2)::before { content: "Uplift"; }
+    .metric-grid td:nth-child(3)::before { content: "Qini"; }
+    .metric-grid td:nth-child(4)::before { content: "Gain"; }
+    .metric-grid td:nth-child(5)::before { content: "TOC"; }
+    :lang(zh) .metric-grid td:nth-child(2)::before { content: "增量曲线"; }
+    :lang(zh) .metric-grid td:nth-child(4)::before { content: "累计增益"; }
 }

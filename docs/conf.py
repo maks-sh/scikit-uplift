@@ -425,6 +425,12 @@ CHINESE_PAGES = [
     'user_guide/models/x_learner',
     'user_guide/metrics/qini-curve',
     'user_guide/metrics/index',
+    'user_guide/metrics/uplift-at-k',
+    'user_guide/metrics/uplift-by-percentile',
+    'user_guide/metrics/cumulative-gain-curve',
+    'user_guide/metrics/rate',
+    'user_guide/metrics/uplift-calibration',
+    'user_guide/metrics/choosing-an-uplift-metric',
     'user_guide/policies/index',
     'user_guide/metrics/policy',
     'user_guide/metrics/uplift-curve',
@@ -656,8 +662,8 @@ def configure_chinese_docs(app, config):
         app.connect('html-page-context', chinese_archive_context)
 
 
-def keep_model_chapters_in_menu(app, doctree):
-    if app.env.docname != 'user_guide/models/index':
+def keep_chapters_in_menu(app, doctree):
+    if app.env.docname not in ('user_guide/models/index', 'user_guide/metrics/index'):
         return
     # Sphinx nests the chapter list under the last H2 (References). Keep only
     # the chapter links in the navigation, leaving the page headings intact.
@@ -699,7 +705,7 @@ def setup(app):
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
-    app.connect("doctree-read", keep_model_chapters_in_menu, priority=900)
+    app.connect("doctree-read", keep_chapters_in_menu, priority=900)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)

@@ -40,20 +40,71 @@ def preserve_model_fragments(app, doctree, docname):
                 existing.add(alias)
 
 
+# Preserve bookmarks from the former single-page metrics chapter. Values
+# without a fragment keep the old fragment on the destination page.
+METRIC_BOOKMARKS = {
+    "uplift-at-k": "uplift-at-k",
+    "uplift-k": "uplift-at-k",
+    "uplift-by-percentile": "uplift-by-percentile",
+    "id1": "uplift-by-percentile",
+    "id2": "uplift-by-percentile#weighted-average-uplift",
+    "id4": "uplift-by-percentile",
+    "weighted-average-uplift": "uplift-by-percentile",
+    "continuous-outcomes-and-counts": "uplift-by-percentile",
+    "continuous-outcome-metrics": "uplift-by-percentile",
+    "area-under-uplift-curve": "uplift-curve",
+    "uplift-auc": "uplift-curve",
+    "area-under-qini-curve": "qini-curve",
+    "qini-auc": "qini-curve",
+    "cumulative-gain": "cumulative-gain-curve",
+    "cumulative-gain-by-audience-size": "cumulative-gain-curve",
+    "hillstrom-spend-ranking": "cumulative-gain-curve",
+    "comparing-two-rankings": "rate",
+    "rank-average-treatment-effect": "rate",
+    "plotting-uplift-calibration": "uplift-calibration",
+    "uplift-calibration-plot": "uplift-calibration",
+    "uplift-calibration-bands": "uplift-calibration",
+    "id3": "choosing-an-uplift-metric#cheat-sheet",
+    "id5": "choosing-an-uplift-metric#compare-curves",
+    "id6": "choosing-an-uplift-metric#compare-curves",
+    "qini-reference-areas": "choosing-an-uplift-metric#compare-curves",
+    "worked-example": "choosing-an-uplift-metric",
+}
+
+
 def preserve_metric_fragments(app, doctree, docname):
-    # Numeric IDs were published by Docutils. Keep them page-local because
-    # the tutorial catalog already defines global labels with the same names.
-    if app.builder.name != "html" or docname != "user_guide/metrics/index":
+    if app.builder.name != "html" or not docname.startswith("user_guide/metrics/"):
         return
-    aliases = {
-        "weighted-average-uplift": "id2",
-        "metric-decision-table": "id3",
-        "percentile-response-bars": "id4",
-    }
+    # Section labels are global in Sphinx, while HTML fragments are page-local.
+    prefix = docname.rsplit("/", 1)[-1] + "-"
+    existing = {key for node in doctree.findall(nodes.Element) for key in node["ids"]}
     for node in doctree.findall(nodes.Element):
-        for target, alias in aliases.items():
-            if target in node["ids"] and alias not in node["ids"]:
-                node["ids"].append(alias)
+        for key in list(node["ids"]):
+            if key.startswith(prefix):
+                alias = key[len(prefix):]
+                if alias not in existing:
+                    node["ids"].append(alias)
+                    existing.add(alias)
+    # The review used underscores in these two page IDs.
+    if docname.endswith(("/uplift-at-k", "/uplift-by-percentile")):
+        first = next(doctree.findall(nodes.section))
+        first["ids"].append("metric-" + prefix[:-1].replace("-", "_"))
+    if docname != "user_guide/metrics/index":
+        return
+    section = next(doctree.findall(nodes.section))
+    bookmarks = nodes.paragraph(classes=["metric-bookmarks"])
+    section += bookmarks
+    for old, target in METRIC_BOOKMARKS.items():
+        page, _, anchor = target.partition("#")
+        dest = "user_guide/metrics/" + page
+        url = app.builder.get_relative_uri(docname, dest) + "#" + (anchor or old)
+        bookmarks += nodes.reference("", app.env.titles[dest].astext(), internal=True,
+                                   refuri=url, ids=[old], classes=["metric-bookmark"])
+
+
+def metric_scripts(app, pagename, templatename, context, doctree):
+    if app.builder.name == "html" and pagename == "user_guide/metrics/index":
+        app.add_js_file("js/metric-bookmarks.js", loading_method="defer")
 
 
 def open_details(translator, node):
@@ -78,5 +129,6 @@ def setup(app):
     app.connect("doctree-resolved", prepare_details)
     app.connect("doctree-resolved", preserve_model_fragments)
     app.connect("doctree-resolved", preserve_metric_fragments)
+    app.connect("html-page-context", metric_scripts)
     app.add_css_file("css/guide-components.css")
     return {"parallel_read_safe": True, "parallel_write_safe": True}

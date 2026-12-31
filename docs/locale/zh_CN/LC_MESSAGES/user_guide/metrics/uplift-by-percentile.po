@@ -1,0 +1,160 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Uplift by percentile"
+msgstr "按百分位区间计算增量"
+
+msgid "The :doc:`Uplift@k <uplift-at-k>` example showed what happens if we email the top 20% of customers. Suppose we can double the campaign size. How much would the email help the **next 20%**?"
+msgstr "在 :doc:`Uplift@k <uplift-at-k>` 的例子中，我们估计了向前 20% 的顾客发送邮件的效应。如果现在可以将覆盖人数翻倍，邮件对\\ **接下来 20%** 的顾客有多大作用？"
+
+msgid "**Uplift by percentile** estimates the treatment effect separately for each part of the ranking. The 20–40% band excludes customers in the first 20%."
+msgstr "**按百分位区间计算增量**\\ 分别估计排序中每个区间的干预效应。20–40% 区间不包含前 20% 的顾客。"
+
+msgid "Top 40% including the first band gives +15 pp. The second band alone gives +10 pp."
+msgstr "前 40% 的增量为 +15 个百分点，第二段单独为 +10 个百分点。"
+
+msgid "How is uplift by percentile calculated?"
+msgstr "如何按百分位区间计算增量？"
+
+msgid "Use the same illustrative email experiment and Model A ranking. With **overall** selection, we split the full ranking into roughly equal-sized groups called **bins**. Each customer belongs to just one bin."
+msgstr "沿用邮件实验示例和模型 A 的排序。使用 **overall** 策略，将所有顾客按排名划分成大小大致相等的区间，每人只属于一个区间。"
+
+msgid "1. Split the ranking into five bins"
+msgstr "1. 将排序分成五段"
+
+msgid "Sort from highest to lowest predicted uplift. Each bin covers one fifth of the audience."
+msgstr "按预测增量降序排列，每段占顾客总数的五分之一。"
+
+msgid "Split the ranking into five bins. Sort from highest to lowest predicted uplift. Each bin covers one fifth of the audience."
+msgstr "将排序分成五段. 按预测增量降序排列，每段占顾客总数的五分之一。"
+
+msgid "2. Select the 20–40% band"
+msgstr "2. 选择 20–40% 区间"
+
+msgid "Skip the first fifth. Keep only the customers in the second bin."
+msgstr "跳过第一段，只保留第二段的顾客。"
+
+msgid "Select the 20–40% band. Skip the first fifth. Keep only the customers in the second bin."
+msgstr "选择 20–40% 区间. 跳过第一段，只保留第二段的顾客。"
+
+msgid "3. Calculate visit rates"
+msgstr "3. 计算访问率"
+
+msgid "Count customers who visited within two weeks in each experimental group."
+msgstr "分别统计两组中两周内访问过网站的人数。"
+
+msgid "Calculate visit rates. Count customers who visited within two weeks in each experimental group."
+msgstr "计算访问率. 分别统计两组中两周内访问过网站的人数。"
+
+msgid "4. Estimate uplift in this band"
+msgstr "4. 估计该区间的增量"
+
+msgid "Subtract the control visit rate from the email visit rate."
+msgstr "用邮件组访问率减去对照组访问率。"
+
+msgid "Estimate uplift in this band. Subtract the control visit rate from the email visit rate."
+msgstr "估计该区间的增量. 用邮件组访问率减去对照组访问率。"
+
+msgid "5. Repeat for each band"
+msgstr "5. 对每一段重复计算"
+
+msgid "Read each row independently. The total uses all customers in the experiment."
+msgstr "各行独立计算。总计使用整个实验的顾客。"
+
+msgid "Repeat for each band. Read each row independently. The total uses all customers in the experiment."
+msgstr "对每一段重复计算. 各行独立计算。总计使用整个实验的顾客。"
+
+msgid "In sklift, use :doc:`uplift_by_percentile() </api/metrics/uplift_by_percentile>` with ``bins`` and ``std=True``. :doc:`plot_uplift_by_percentile() </api/viz/plot_uplift_by_percentile>` plots the bands. ``total=True`` in the table reports full-audience uplift, rather than a sum of band uplifts. Set bins=5 to reproduce the five bands above."
+msgstr "在 sklift 中，调用 :doc:`uplift_by_percentile()（英文） </api/metrics/uplift_by_percentile>` 时可用 ``bins`` 指定区间数，并设置 ``std=True``。用 :doc:`plot_uplift_by_percentile()（英文） </api/viz/plot_uplift_by_percentile>` 绘制各区间的结果。设置 ``total=True`` 后，表格中的汇总行会用全体顾客的数据计算增量，不能把各区间的增量直接相加。 设置 bins=5 可得到上面的五个区间。"
+
+msgid "The :ref:`selection strategy <uplift-at-k-strategies>` also applies here. With **by_group**, split treatment and control rankings separately and compare matching bands."
+msgstr "这里也适用\\ :ref:`筛选策略 <uplift-at-k-strategies>`。选择 **by_group** 时分别划分干预组和对照组，再比较对应区间。"
+
+msgid "How do I read the plot?"
+msgstr "如何解读图表？"
+
+msgid "Visit rates with email are 40%, 30%, 20%, 10% and 20%. Without email they are 20% in every band."
+msgstr "邮件组访问率依次为 40%、30%、20%、10%、20%，对照组各段均为 20%。"
+
+msgid "Read each column from the bottom up. In the second band, the gap between 30% and 20% gives **+10 percentage points**. In the 60–80% band the email group visited less often, giving **−10 points**. The final band returns to zero. Sampling variation can interrupt a downward trend."
+msgstr "从下往上读每列。第二段中 30% 与 20% 之差为 **+10 个百分点**。60–80% 区间邮件组访问率更低，差值为 **−10 个百分点**。最后一段回到零。抽样波动可能打断下降趋势。"
+
+msgid "Where do the four customer types fit?"
+msgstr "四类顾客与排序有什么关系？"
+
+msgid "Imagine we knew both potential outcomes for every customer. An ideal ranking would put :doc:`Persuadables <../introduction/clients>` first and Do-Not-Disturbs last. Sure Things and Lost Causes would fall between them. This sketch illustrates that intuition."
+msgstr "假设已知每位顾客的两种潜在结果。在理想排序中，:doc:`可说服型顾客 <../introduction/clients>`\\ 排在最前，受干扰型顾客排在最后，始终响应和始终不响应的顾客居中。下图展示这一概念。"
+
+msgid "Hand-drawn uplift and response rates for Persuadables, Sure Things, Lost Causes and Do-Not-Disturbs."
+msgstr "手绘图展示四类顾客的增量和响应率。"
+
+msgid "In a real experiment we observe only one outcome per customer. A band with zero uplift could contain customers whose behavior never changes, or positive and negative effects that cancel out. The plot cannot identify individual types."
+msgstr "实际实验中每位顾客只能观测到一个结果。零增量可能来自行为不变的顾客，也可能是正负效应抵消。图表无法识别个人类型。"
+
+msgid "How many bins should I use?"
+msgstr "如何选择区间数量？"
+
+msgid "The default is ten bins, called **deciles**. More bins reveal finer differences but leave fewer customers per estimate. Check the treatment and control counts in each bin, especially when visits are rare."
+msgstr "默认使用十个区间，即十分位组。区间越多，划分越细，每次估计使用的顾客就越少。尤其在访问较少时，请检查每个区间的干预组和对照组人数。"
+
+msgid "For 30% versus 20%, the standard error rises from 6.1 pp with 100 per group to 19.2 pp with 10."
+msgstr "访问率为 30% 和 20% 时，每组人数从 100 降至 10，标准误从 6.1 上升到 19.2 个百分点。"
+
+msgid "At the same visit rates, reducing each group from 100 to 10 customers increases the standard error from 6.1 to 19.2 percentage points. Each whisker extends **one standard error** from the estimate. A 95% confidence interval would generally be wider."
+msgstr "在访问率相同的情况下，每组人数从 100 降到 10，标准误从 6.1 上升到 19.2 个百分点。误差线向两侧各延伸\\ **一个标准误**。95% 置信区间通常更宽。"
+
+msgid "How is the standard error calculated?"
+msgstr "标准误如何计算？"
+
+msgid "For independent binary observations in band b, use the observed visit rates and the number of customers in each group. T denotes treatment and C denotes control."
+msgstr "对于区间 b 内的独立二元观测，使用两组的访问率和人数。T 表示干预组，C 表示对照组。"
+
+msgid "\\widehat{\\operatorname{SE}}(\\Delta_b) =\n\\sqrt{\\frac{\\hat p_{T,b}(1-\\hat p_{T,b})}{N_{T,b}}\n    + \\frac{\\hat p_{C,b}(1-\\hat p_{C,b})}{N_{C,b}}}."
+msgstr "\\widehat{\\operatorname{SE}}(\\Delta_b) =\n\\sqrt{\\frac{\\hat p_{T,b}(1-\\hat p_{T,b})}{N_{T,b}}\n    + \\frac{\\hat p_{C,b}(1-\\hat p_{C,b})}{N_{C,b}}}."
+
+msgid "Continuous outcomes and counts"
+msgstr "连续结果与计数"
+
+msgid "For revenue, compare **mean revenue per customer** in each band. Include zero spending and subtract refunds. In a separate example, the top half averages £11 with a message and £8 without it. The lower half averages −£1 and £3 respectively."
+msgstr "对于收入，比较各段的\\ **人均收入**，包括零消费并扣除退款。在另一个例子中，排名前半段的消息组和对照组人均收入为 £11 和 £8，后半段分别为 −£1 和 £3。"
+
+msgid "Estimated revenue gain per customer is £3 in the top half and −£4 in the lower half."
+msgstr "前半段人均收入增量为 £3，后半段为 −£4。"
+
+msgid "For counts such as orders per customer, use ``outcome_type=\"continuous\"`` when a sample might contain only zeros and ones. Otherwise automatic detection treats that sample as binary."
+msgstr "对于人均订单数等计数数据，如果样本可能只有 0 和 1，请使用 ``outcome_type=\"continuous\"``，否则自动检测会将该样本视为二元结果。"
+
+msgid "Mean outcomes and missing estimates"
+msgstr "均值与缺失估计"
+
+msgid "The table reports ``mean_outcome_treatment`` and ``mean_outcome_control``. With independent observations, each group’s mean has estimated variance :math:`s^2/n`, where :math:`s^2` is the sample variance and :math:`n` is the group size. The ``std_*`` columns show standard errors. In the top half, the two means have standard errors of £1 and £2. The standard error of uplift is :math:`\\sqrt{1^2 + 2^2}`, about £2.24."
+msgstr "表格中的 ``mean_outcome_treatment`` 和 ``mean_outcome_control`` 分别表示干预组和对照组的均值。当各观测值相互独立时，组均值的方差估计为 :math:`s^2/n`，其中 :math:`s^2` 为样本方差，:math:`n` 为组内人数。``std_*`` 各列给出的是标准误。在排名前一半的顾客中，两组均值的标准误分别为 1 英镑和 2 英镑。增量的标准误为 :math:`\\sqrt{1^2 + 2^2}`，约为 2.24 英镑。"
+
+msgid "With one observation, the group mean is available but its standard error and the standard error of uplift are ``NaN``. With no observations, the group mean and uplift are also ``NaN``. The total row uses all observations in each group to estimate its mean and standard error."
+msgstr "如果组内只有一个观测值，仍能计算组均值，但均值和增量的标准误均为 ``NaN``。如果组内没有观测值，组均值和增量也为 ``NaN``。汇总行使用各组的全部观测值估计该组的均值和标准误。"
+
+msgid "Related API — :doc:`response_rate_by_percentile() </api/metrics/response_rate_by_percentile>`"
+msgstr "相关接口 — :doc:`response_rate_by_percentile()（英文） </api/metrics/response_rate_by_percentile>`"
+
+msgid "How many additional visitors can we expect as we expand the audience? See :doc:`Uplift curve and AUUC <uplift-curve>`."
+msgstr "如果逐步扩大目标人群，预计能增加多少访客？请参阅\\ :doc:`增量曲线与 AUUC <uplift-curve>`。"
+
+msgid "References"
+msgstr "参考文献"
+
+msgid "1️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Significance-Based Uplift Trees <https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10>`__\\ , §4.1."
+msgstr "1️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Significance-Based Uplift Trees <https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10>`__\\ , §4.1."
+
+msgid "2️⃣ Chernozhukov et al. (2025). `Generic Machine Learning Inference on Heterogeneous Treatment Effects in Randomized Experiments <https://doi.org/10.3982/ECTA19303>`__\\ ."
+msgstr "2️⃣ Chernozhukov et al. (2025). `Generic Machine Learning Inference on Heterogeneous Treatment Effects in Randomized Experiments <https://doi.org/10.3982/ECTA19303>`__\\ ."
+
+msgid "3️⃣ Bokelmann & Lessmann (2024). `Improving uplift model evaluation on randomized controlled trial data <https://doi.org/10.1016/j.ejor.2023.09.018>`__\\ ."
+msgstr "3️⃣ Bokelmann & Lessmann (2024). `Improving uplift model evaluation on randomized controlled trial data <https://doi.org/10.1016/j.ejor.2023.09.018>`__\\ ."

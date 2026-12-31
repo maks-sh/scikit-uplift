@@ -24,7 +24,8 @@ def download_sources(language):
     docs = PROJECT / "docs"
     sources = {
         "index.html": PROJECT / "CITATION.bib",
-        "user_guide/metrics/index.html": docs / "_examples/uplift_calibration.py",
+        "user_guide/metrics/uplift-calibration.html": docs / "_examples/uplift_calibration.py",
+        "user_guide/models/two_models.html": docs / "_static/images/TwoModels_multiple_treatments.png",
     }
     if language == "zh-cn":
         lessons = json.loads((docs / "locale/zh_CN/tutorials.json").read_text(encoding="utf-8"))

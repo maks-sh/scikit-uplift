@@ -209,6 +209,18 @@ def check_templates(sites):
                 assert not cards, filename
 
 
+def translated_math(formula):
+    # Only the explanatory labels under the braces are localized.
+    labels = {
+        "Selected customers": "入选顾客", "Everyone": "全部顾客",
+        "Weight": "权重", "Advantage": "优势", "Qini curve": "Qini 曲线",
+        "Treatment share": "干预组占比", "Uplift curve": "增量曲线",
+    }
+    for source, translation in labels.items():
+        formula = formula.replace(r"\text{" + source + "}", r"\text{" + translation + "}")
+    return formula
+
+
 def check_pages(en, zh, templates, complete=False):
     lessons = read_registry(complete)
     tutorials = set(lessons) | {"tutorials"}
@@ -321,7 +333,12 @@ def check_pages(en, zh, templates, complete=False):
             # The catalog is shorter and the notebook has its own headings and examples.
             continue
         for selector in ('[role="main"] pre', '[role="main"] .math'):
-            assert [s.text for s in original.select(selector)] == [s.text for s in html.select(selector)], filename
+            expected = [s.text for s in original.select(selector)]
+            if selector.endswith(".math") and filename in {
+                "user_guide/metrics/rate.html", "user_guide/metrics/qini-curve.html"
+            }:
+                expected = [translated_math(formula) for formula in expected]
+            assert expected == [s.text for s in html.select(selector)], filename
         for node in original.select('[role="main"] [id]'):
             assert html.find(id=node["id"]), (filename, node["id"])
     print(f"Checked {len(pages)} translated documents, search, navigation, assets and English targets.")
