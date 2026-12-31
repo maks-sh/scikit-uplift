@@ -7,7 +7,7 @@
 <p>Suppose we can email only <strong>20% of our customers</strong>. How much would sending the email change the visit rate among those we select?</p>
 <p><strong>Uplift@k</strong> estimates the average treatment effect among the highest-ranked customers. The cutoff <em>k</em> can be a fraction of the audience or a number of customers.</p>
 <h2 id="calculation">How is Uplift@k calculated?</h2>
-<p>Use Model A from the <a href="../introduction/evaluation.html#compare">Introduction example</a>. We’ll estimate the effect on visits within two weeks using the same randomized test set.</p>
+<p>Use Model A from the <a href="../introduction/evaluating-uplift-models.html#compare">Introduction example</a>. We’ll estimate the effect on visits within two weeks using the same randomized test set.</p>
 <section class="carousel-step carousel-start" id="calc-1">
 <h3>1. Start with a held-out experiment</h3>
 <p>Each customer in the test set has features X, an assignment W and a visit outcome Y.</p><a href="../../images/met67_0.svg">
@@ -67,7 +67,7 @@ if the selected audience is missing one arm.</p>
 <tr><td>4</td><td>4 total</td><td>4 per group</td></tr></table>
 <h2 id="limitations">Limitations</h2>
 <p>Compare models at the same cutoff and with the same strategy. Small groups make estimates unstable. In the example above, a single visit changes the control rate under <strong>overall</strong> by 100 percentage points. If either group is missing, the difference cannot be estimated.</p>
-<p>Uplift@k includes everyone above the cutoff. To compare the first 20% with the <em>next</em> 20% separately, see <a href="uplift_by_percentile.html">Uplift by percentile</a>.</p></section>
+<p>Uplift@k includes everyone above the cutoff. To compare the first 20% with the <em>next</em> 20% separately, see <a href="uplift-by-percentile.html">Uplift by percentile</a>.</p></section>
 <section id="references">
 <h2>References</h2>
 <p>1️⃣ Radcliffe &amp; Surry (2011). <a class="reference external" href="https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10">Real-World Uplift Modelling with Significance-Based Uplift Trees</a>, §4.3.</p>

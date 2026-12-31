@@ -5,15 +5,15 @@
 <h2 id="ranking">需要哪些数据？</h2>
 <p>大多数排序指标使用三个逐行对齐的向量。对顾客 <em>i</em>，记录两周内是否访问、模型预测的访问概率变化和实验中的邮件分配。三个向量中的顾客顺序必须一致。</p>
 <a href="../../images/zh-cn/eval90_vectors.svg"><img src="../../images/zh-cn/eval90_vectors.svg" alt="观测结果、预测增量和干预分配须按顾客一一对应。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<div class="admonition hint"><p class="admonition-title">提示</p><p>在 scikit-uplift 中，这三个输入分别为 <code>y_true</code>（观测结果）、<code>uplift</code>（预测效应）和 <code>treatment</code>（分组）。<a href="gain.html#propensity">累计增益</a>和 <a href="rate.html">RATE</a> 还需提供分配概率。</p>
+<div class="admonition hint"><p class="admonition-title">提示</p><p>在 scikit-uplift 中，这三个输入分别为 <code>y_true</code>（观测结果）、<code>uplift</code>（预测效应）和 <code>treatment</code>（分组）。<a href="cumulative-gain-curve.html#propensity">累计增益</a>和 <a href="rate.html">RATE</a> 还需提供分配概率。</p>
 </div>
-<span id="compare"></span><p>从 <a href="uplift_at_k.html">Uplift@k</a> 开始。对<a href="../introduction/evaluation.html#compare">导论示例中的 100 位顾客</a>，给排名前 20% 的人发邮件会使他们的访问率改变多少？</p>
-<span id="calibration"></span><p>如需检验效应大小，请参阅<a href="calibration.html">增量校准</a>。快速比较各指标，请参阅<a href="choosing.html">该选择哪个增量评估指标？</a>。</p>
+<span id="compare"></span><p>从 <a href="uplift-at-k.html">Uplift@k</a> 开始。对<a href="../introduction/evaluating-uplift-models.html#compare">导论示例中的 100 位顾客</a>，给排名前 20% 的人发邮件会使他们的访问率改变多少？</p>
+<span id="calibration"></span><p>如需检验效应大小，请参阅<a href="uplift-calibration.html">增量校准</a>。快速比较各指标，请参阅<a href="choosing-an-uplift-metric.html">该选择哪个增量评估指标？</a>。</p>
 <div class="toctree-wrapper compound" id="choose">
 
 <p class="caption" role="heading"><span class="caption-text">目录</span></p>
 
-<ul><li class="toctree-l1"><a class="reference internal" href="uplift_at_k.html">Uplift@k</a></li><li class="toctree-l1"><a class="reference internal" href="uplift_by_percentile.html">按百分位区间计算增量</a></li><li class="toctree-l1"><a class="reference internal" href="auuc.html">增量曲线与 AUUC</a></li><li class="toctree-l1"><a class="reference internal" href="qini.html">Qini 曲线与 Qini 系数</a></li><li class="toctree-l1"><a class="reference internal" href="gain.html">累计增益与增益曲线下面积</a></li><li class="toctree-l1"><a class="reference internal" href="rate.html">秩加权平均干预效应 (RATE)</a></li><li class="toctree-l1"><a class="reference internal" href="calibration.html">增量校准</a></li><li class="toctree-l1"><a class="reference internal" href="choosing.html">该选择哪个增量评估指标？</a></li></ul>
+<ul><li class="toctree-l1"><a class="reference internal" href="uplift-at-k.html">Uplift@k</a></li><li class="toctree-l1"><a class="reference internal" href="uplift-by-percentile.html">按百分位区间计算增量</a></li><li class="toctree-l1"><a class="reference internal" href="uplift-curve.html">增量曲线与 AUUC</a></li><li class="toctree-l1"><a class="reference internal" href="qini-curve.html">Qini 曲线与 Qini 系数</a></li><li class="toctree-l1"><a class="reference internal" href="cumulative-gain-curve.html">累计增益与增益曲线下面积</a></li><li class="toctree-l1"><a class="reference internal" href="rate.html">秩加权平均干预效应 (RATE)</a></li><li class="toctree-l1"><a class="reference internal" href="uplift-calibration.html">增量校准</a></li><li class="toctree-l1"><a class="reference internal" href="choosing-an-uplift-metric.html">该选择哪个增量评估指标？</a></li></ul>
 </div>
 <section id="references">
 <h2>参考文献</h2>
@@ -21,3 +21,49 @@
 <p>2️⃣ Yadlowsky et al. (2025). <a class="reference external" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/">Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects</a>.</p>
 </section>
 </section>
+<script>
+function metricAnchor() {
+    const targets = {
+        "uplift-k": "uplift-at-k.html",
+        "uplift-at-k": "uplift-at-k.html",
+        "uplift-by-percentile": "uplift-by-percentile.html",
+        "id1": "uplift-by-percentile.html",
+        "id4": "uplift-by-percentile.html",
+        "continuous-outcomes-and-counts": "uplift-by-percentile.html",
+        "continuous-outcome-metrics": "uplift-by-percentile.html",
+        "weighted-average-uplift": "uplift-by-percentile.html",
+        "id2": "qini-curve.html",
+        "cumulative-gain-by-audience-size": "cumulative-gain-curve.html",
+        "cumulative-gain": "cumulative-gain-curve.html",
+        "comparing-two-rankings": "rate.html",
+        "rank-average-treatment-effect": "rate.html",
+        "plotting-uplift-calibration": "uplift-calibration.html",
+        "uplift-calibration-plot": "uplift-calibration.html",
+        "uplift-calibration-bands": "uplift-calibration.html",
+        "who-should-get-the-men-s-email": "hillstrom.html",
+        "hillstrom-spend-ranking": "hillstrom.html",
+        "keep-customers-who-spent-nothing": "hillstrom.html",
+        "set-the-rankings-before-evaluation": "hillstrom.html",
+        "read-the-curve-at-the-mailing-limit": "hillstrom.html",
+        "id7": "hillstrom.html",
+        "id8": "hillstrom.html",
+        "compare-across-mailing-limits": "hillstrom.html",
+        "id3": "choosing-an-uplift-metric.html",
+        "area-under-uplift-curve": "choosing-an-uplift-metric.html",
+        "uplift-auc": "choosing-an-uplift-metric.html",
+        "area-under-qini-curve": "choosing-an-uplift-metric.html",
+        "qini-auc": "choosing-an-uplift-metric.html",
+        "qini-reference-areas": "choosing-an-uplift-metric.html",
+        "id6": "choosing-an-uplift-metric.html",
+        "id5": "choosing-an-uplift-metric.html",
+        "worked-example": "choosing-an-uplift-metric.html",
+        "references": "choosing-an-uplift-metric.html"
+    }
+    const key = location.hash.slice(1);
+    if (Object.prototype.hasOwnProperty.call(targets, key)) {
+        location.replace(targets[key] + location.hash);
+    }
+}
+metricAnchor();
+window.addEventListener("hashchange", metricAnchor);
+</script>

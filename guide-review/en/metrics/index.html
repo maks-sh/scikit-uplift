@@ -5,15 +5,15 @@
 <h2 id="ranking">What data do we need?</h2>
 <p>Most ranking metrics take three aligned vectors. For customer <em>i</em>, record whether they visited within two weeks, the model’s predicted change in visit probability and their original email assignment. Keep the same customer order in all three vectors.</p>
 <a href="../../images/eval90_vectors.svg"><img src="../../images/eval90_vectors.svg" alt="metric takes observed outcomes, predicted uplift and treatment assignments in matching customer order." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<div class="admonition hint"><p class="admonition-title">Hint</p><p>In scikit-uplift, these inputs are <code>y_true</code> (observed outcomes), <code>uplift</code> (predicted effects) and <code>treatment</code> (assignment). <a href="gain.html#propensity">Cumulative gain</a> and <a href="rate.html">RATE</a> also require assignment probabilities.</p>
+<div class="admonition hint"><p class="admonition-title">Hint</p><p>In scikit-uplift, these inputs are <code>y_true</code> (observed outcomes), <code>uplift</code> (predicted effects) and <code>treatment</code> (assignment). <a href="cumulative-gain-curve.html#propensity">Cumulative gain</a> and <a href="rate.html">RATE</a> also require assignment probabilities.</p>
 </div>
-<span id="compare"></span><p>Let’s start with <a href="uplift_at_k.html">Uplift@k</a>. For the <a href="../introduction/evaluation.html#compare">100 customers in the Introduction example</a>, how much would emailing the top 20% change their visit rate?</p>
-<span id="calibration"></span><p>To check the size of predicted effects, see <a href="calibration.html">uplift calibration</a>. For a quick comparison, jump to <a href="choosing.html">Which uplift metric should I use?</a></p>
+<span id="compare"></span><p>Let’s start with <a href="uplift-at-k.html">Uplift@k</a>. For the <a href="../introduction/evaluating-uplift-models.html#compare">100 customers in the Introduction example</a>, how much would emailing the top 20% change their visit rate?</p>
+<span id="calibration"></span><p>To check the size of predicted effects, see <a href="uplift-calibration.html">uplift calibration</a>. For a quick comparison, jump to <a href="choosing-an-uplift-metric.html">Which uplift metric should I use?</a></p>
 <div class="toctree-wrapper compound" id="choose">
 
 <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
 
-<ul><li class="toctree-l1"><a class="reference internal" href="uplift_at_k.html">Uplift@k</a></li><li class="toctree-l1"><a class="reference internal" href="uplift_by_percentile.html">Uplift by percentile</a></li><li class="toctree-l1"><a class="reference internal" href="auuc.html">Uplift curve and AUUC</a></li><li class="toctree-l1"><a class="reference internal" href="qini.html">Qini curve and Qini coefficient</a></li><li class="toctree-l1"><a class="reference internal" href="gain.html">Cumulative gain and gain AUC</a></li><li class="toctree-l1"><a class="reference internal" href="rate.html">Rank-weighted average treatment effects (RATE)</a></li><li class="toctree-l1"><a class="reference internal" href="calibration.html">Uplift calibration</a></li><li class="toctree-l1"><a class="reference internal" href="choosing.html">Which uplift metric should I use?</a></li></ul>
+<ul><li class="toctree-l1"><a class="reference internal" href="uplift-at-k.html">Uplift@k</a></li><li class="toctree-l1"><a class="reference internal" href="uplift-by-percentile.html">Uplift by percentile</a></li><li class="toctree-l1"><a class="reference internal" href="uplift-curve.html">Uplift curve and AUUC</a></li><li class="toctree-l1"><a class="reference internal" href="qini-curve.html">Qini curve and Qini coefficient</a></li><li class="toctree-l1"><a class="reference internal" href="cumulative-gain-curve.html">Cumulative gain and gain AUC</a></li><li class="toctree-l1"><a class="reference internal" href="rate.html">Rank-weighted average treatment effects (RATE)</a></li><li class="toctree-l1"><a class="reference internal" href="uplift-calibration.html">Uplift calibration</a></li><li class="toctree-l1"><a class="reference internal" href="choosing-an-uplift-metric.html">Which uplift metric should I use?</a></li></ul>
 </div>
 <section id="references">
 <h2>References</h2>
@@ -21,3 +21,49 @@
 <p>2️⃣ Yadlowsky et al. (2025). <a class="reference external" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/">Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects</a>.</p>
 </section>
 </section>
+<script>
+function metricAnchor() {
+    const targets = {
+        "uplift-k": "uplift-at-k.html",
+        "uplift-at-k": "uplift-at-k.html",
+        "uplift-by-percentile": "uplift-by-percentile.html",
+        "id1": "uplift-by-percentile.html",
+        "id4": "uplift-by-percentile.html",
+        "continuous-outcomes-and-counts": "uplift-by-percentile.html",
+        "continuous-outcome-metrics": "uplift-by-percentile.html",
+        "weighted-average-uplift": "uplift-by-percentile.html",
+        "id2": "qini-curve.html",
+        "cumulative-gain-by-audience-size": "cumulative-gain-curve.html",
+        "cumulative-gain": "cumulative-gain-curve.html",
+        "comparing-two-rankings": "rate.html",
+        "rank-average-treatment-effect": "rate.html",
+        "plotting-uplift-calibration": "uplift-calibration.html",
+        "uplift-calibration-plot": "uplift-calibration.html",
+        "uplift-calibration-bands": "uplift-calibration.html",
+        "who-should-get-the-men-s-email": "hillstrom.html",
+        "hillstrom-spend-ranking": "hillstrom.html",
+        "keep-customers-who-spent-nothing": "hillstrom.html",
+        "set-the-rankings-before-evaluation": "hillstrom.html",
+        "read-the-curve-at-the-mailing-limit": "hillstrom.html",
+        "id7": "hillstrom.html",
+        "id8": "hillstrom.html",
+        "compare-across-mailing-limits": "hillstrom.html",
+        "id3": "choosing-an-uplift-metric.html",
+        "area-under-uplift-curve": "choosing-an-uplift-metric.html",
+        "uplift-auc": "choosing-an-uplift-metric.html",
+        "area-under-qini-curve": "choosing-an-uplift-metric.html",
+        "qini-auc": "choosing-an-uplift-metric.html",
+        "qini-reference-areas": "choosing-an-uplift-metric.html",
+        "id6": "choosing-an-uplift-metric.html",
+        "id5": "choosing-an-uplift-metric.html",
+        "worked-example": "choosing-an-uplift-metric.html",
+        "references": "choosing-an-uplift-metric.html"
+    }
+    const key = location.hash.slice(1);
+    if (Object.prototype.hasOwnProperty.call(targets, key)) {
+        location.replace(targets[key] + location.hash);
+    }
+}
+metricAnchor();
+window.addEventListener("hashchange", metricAnchor);
+</script>

@@ -14,7 +14,7 @@
 <p><strong>几种可能的覆盖率。</strong>假设候选人数相同，两种上限各出现一半时间。A 的人均增益为 (£1.00 + £0.00) / 2 = £0.50，B 为 (£0.50 + £1.00) / 2 = <strong>£0.75</strong>。一般情况下，按各覆盖率预计出现的频率对增益加权。</p>
 <div class="math notranslate nohighlight">\[\mathbb{E}[G(Q)]=\sum_{j=1}^{m}p_j\,G(q_j)\]</div>
 <p>这里的 <em>q</em> 为覆盖率，<em>p</em> 为该覆盖率出现的概率。权重由营销计划决定，与实验中的干预分配概率含义不同。</p>
-<p><strong>整个排序。</strong>若要均等考虑各覆盖率下的增益，可用<a href="gain.html#gain-auc">增益曲线下面积</a>衡量高于随机基线的面积。尽管 A 在 25% 领先，B 的总体面积更大。八位顾客仅用于演示，更换模型前应评估不确定性。</p>
+<p><strong>整个排序。</strong>若要均等考虑各覆盖率下的增益，可用<a href="cumulative-gain-curve.html#gain-auc">增益曲线下面积</a>衡量高于随机基线的面积。尽管 A 在 25% 领先，B 的总体面积更大。八位顾客仅用于演示，更换模型前应评估不确定性。</p>
 <span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><span id="area-under-qini-curve"></span><span id="qini-auc"></span><span id="qini-reference-areas"></span><span id="id6"></span><span id="id5"></span><h2 id="compare-curves">各类增量曲线有何区别？</h2>
 <p>覆盖率为 <span class="math notranslate nohighlight">\(q\)</span> 时，增量曲线、Qini 曲线和累计增益曲线的随机基线均为各自全覆盖值乘以覆盖率。<a href="rate.html#toc">TOC 曲线</a>已减去总体平均效应，因此随机基线为零。</p>
 <style>
@@ -31,7 +31,7 @@
 #metric-choosing .gain-grid td::before{content:attr(data-curve);display:block;font-weight:700;color:#216256;margin-bottom:3px}
 }
 </style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
-<tr><th scope="col">比较项</th><th scope="col"><a href="auuc.html">增量曲线</a></th><th scope="col"><a href="qini.html">Qini 曲线</a></th><th scope="col"><a href="gain.html#cumulative-gain">累计增益</a></th><th scope="col"><a href="rate.html#toc">TOC (RATE)</a></th></tr></thead><tbody>
+<tr><th scope="col">比较项</th><th scope="col"><a href="uplift-curve.html">增量曲线</a></th><th scope="col"><a href="qini-curve.html">Qini 曲线</a></th><th scope="col"><a href="cumulative-gain-curve.html#cumulative-gain">累计增益</a></th><th scope="col"><a href="rate.html#toc">TOC (RATE)</a></th></tr></thead><tbody>
 <tr><th scope="row">估计效应</th><td data-curve="增量曲线">全部入选者的总效应</td><td data-curve="Qini">入选者中接受干预者的总效应</td><td data-curve="累计增益">每位符合条件顾客的平均效应</td><td data-curve="TOC">每位入选顾客相对随机选择的额外效应</td></tr>
 <tr><th scope="row">二元结果</th><td data-curve="增量曲线"><span aria-label="是" role="img">✅</span></td><td data-curve="Qini"><span aria-label="是" role="img">✅</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr>
 <tr><th scope="row">连续结果</th><td data-curve="增量曲线"><span aria-label="否" role="img">❌</span></td><td data-curve="Qini"><span aria-label="否" role="img">❌</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr>
@@ -44,21 +44,21 @@
 <p>在 scikit-uplift 中，分配概率固定且结果为二元时，四种方法都适用。对于连续结果或不同的分配概率，可使用累计增益或 RATE。AUTOC 直接对 TOC 积分，RATE QINI 则先按覆盖率加权再积分。</p>
 <h2 id="rate-choice">该用 AUTOC 还是 QINI？</h2>
 <p>若尤其重视识别效应较大的小群体，可选 <strong>AUTOC</strong>。它对不同覆盖率下每位入选顾客相对随机选择的优势取平均。若关注平均每位候选顾客的优势，可选 <strong>RATE QINI</strong>。在 scikit-uplift 中，输入相同时它等于增益曲线下面积。</p>
-<p>在<a href="rate.html#model-choice">八位顾客的例子</a>中，AUTOC 更看好 A，RATE QINI 更看好 B。<a href="qini.html#normalization">经典 Qini 系数</a>使用不同的曲线和理想排序基准。</p>
+<p>在<a href="rate.html#model-choice">八位顾客的例子</a>中，AUTOC 更看好 A，RATE QINI 更看好 B。<a href="qini-curve.html#normalization">经典 Qini 系数</a>使用不同的曲线和理想排序基准。</p>
 <h2 id="ranking-calibration">要检验排序还是预测值？</h2>
-<p>所有预测翻倍后，排序不变，预计增量却翻倍。对所有人都预测总体平均效应的模型可以校准完美，却无法区分优先级。若还要预测总增量，请检查<a href="calibration.html">增量校准</a>。</p>
+<p>所有预测翻倍后，排序不变，预计增量却翻倍。对所有人都预测总体平均效应的模型可以校准完美，却无法区分优先级。若还要预测总增量，请检查<a href="uplift-calibration.html">增量校准</a>。</p>
 <h2 id="cheat-sheet">增量指标速查表</h2>
 <table class="lookup"><thead><tr><th>目标</th><th>指标或方法</th></tr></thead><tbody>
-<tr><td>估计前 10% 的平均增量</td><td><a href="uplift_at_k.html">Uplift@k</a></td></tr>
-<tr><td>比较不同分数组</td><td><a href="uplift_by_percentile.html">分位数增量</a></td></tr>
-<tr><td>估计给入选顾客全发邮件的新增访问人数</td><td><a href="auuc.html">增量曲线</a></td></tr>
-<tr><td>估计入选干预组的新增访问人数</td><td><a href="qini.html">Qini 曲线</a></td></tr>
-<tr><td>比较二元结果排序</td><td><a href="auuc.html">AUUC</a> 或 <a href="qini.html">Qini 系数</a></td></tr>
-<tr><td>估计特定覆盖率下的额外收入</td><td><a href="gain.html">累计增益</a></td></tr>
+<tr><td>估计前 10% 的平均增量</td><td><a href="uplift-at-k.html">Uplift@k</a></td></tr>
+<tr><td>比较不同分数组</td><td><a href="uplift-by-percentile.html">分位数增量</a></td></tr>
+<tr><td>估计给入选顾客全发邮件的新增访问人数</td><td><a href="uplift-curve.html">增量曲线</a></td></tr>
+<tr><td>估计入选干预组的新增访问人数</td><td><a href="qini-curve.html">Qini 曲线</a></td></tr>
+<tr><td>比较二元结果排序</td><td><a href="uplift-curve.html">AUUC</a> 或 <a href="qini-curve.html">Qini 系数</a></td></tr>
+<tr><td>估计特定覆盖率下的额外收入</td><td><a href="cumulative-gain-curve.html">累计增益</a></td></tr>
 <tr><td>比较所有覆盖率下的增益</td><td><a href="rate.html#rate-qini">增益曲线下面积 / RATE QINI</a></td></tr>
 <tr><td>相较 QINI 更重视小群体</td><td><a href="rate.html#autoc-vs-qini">AUTOC</a></td></tr>
 <tr><td>估计排序差异的配对标准误</td><td><a href="rate.html#comparing-two-rankings">RATE</a></td></tr>
-<tr><td>检验预测效应大小</td><td><a href="calibration.html">增量校准</a></td></tr>
+<tr><td>检验预测效应大小</td><td><a href="uplift-calibration.html">增量校准</a></td></tr>
 <tr><td>估计决策规则的价值</td><td><a href="../policies/index.html">策略评估</a></td></tr>
 </tbody></table>
 <h2 id="before-comparing">比较模型前的检查清单</h2>

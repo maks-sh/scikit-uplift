@@ -5,13 +5,18 @@
     {{ super() }}
   {% endblock %}
   {%- block htmltitle %}
-    {%- if pagename == root_doc %}
+    {%- if guide_title %}
+      <title>{{ guide_title|e }} — {{ project|e }}</title>
+    {%- elif pagename == root_doc %}
       <title>{{ title|striptags|e }}</title>
     {%- else %}
       {{ super() }}
     {%- endif %}
   {%- endblock %}
   {%- block extrahead %}
+    {%- if guide_description %}
+    <meta name="description" content="{{ guide_description|e }}" />
+    {%- endif %}
     {{ super() }}
     {%- if dev_docs %}
     <meta name="robots" content="noindex,follow,noimageindex" />

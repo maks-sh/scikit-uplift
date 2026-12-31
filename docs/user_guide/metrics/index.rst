@@ -49,10 +49,10 @@ The uplift and Qini curves on this page require binary outcomes.
    * - :ref:`Cumulative gain <cumulative-gain>`
      - Extra outcome relative to treating nobody, at each coverage level
      - Outcome units per eligible customer
-   * - :doc:`Uplift curve and AUUC <auuc>`
+   * - :doc:`Uplift curve and AUUC <uplift-curve>`
      - Ranking quality across audience sizes, based on estimated extra buyers
      - Normalized area
-   * - :doc:`Qini curve and coefficient <qini>`
+   * - :doc:`Qini curve and coefficient <qini-curve>`
      - How well the ranking concentrates extra buyers among treated customers
      - Normalized area
 
@@ -94,6 +94,7 @@ before interpreting its treatment effect.
     arm with ``by_group``. With ``overall``, the function raises ``ValueError``
     if the selected audience is missing one arm.
 
+.. _weighted-average-uplift:
 .. _uplift-by-percentile:
 
 Uplift by percentile
@@ -321,12 +322,12 @@ Area Under Uplift Curve
 Use the uplift curve to estimate the effect of treating everyone in the
 selected audience. Normalized AUUC compares rankings across audience sizes.
 A higher AUUC can still mean lower :ref:`uplift at your budget <uplift-at-k>`.
-See :doc:`why the uplift curve can rise as average uplift falls <auuc>`.
+See :doc:`why the uplift curve can rise as average uplift falls <uplift-curve>`.
 
 .. toctree::
    :hidden:
 
-   auuc
+   uplift-curve
 
 .. _qini-auc:
 
@@ -336,7 +337,7 @@ Area Under Qini Curve
 Use the Qini curve to estimate how many extra buyers there are among the
 treated customers near the top of the ranking. The Qini coefficient
 summarizes the area above random selection relative to a perfect ranking.
-See :doc:`how to calculate Qini and compare it with the uplift curve <qini>`.
+See :doc:`how to calculate Qini and compare it with the uplift curve <qini-curve>`.
 
 .. Keep the Qini diagram links from the published guide and dev.
 
@@ -359,7 +360,7 @@ See :doc:`how to calculate Qini and compare it with the uplift curve <qini>`.
 .. toctree::
    :hidden:
 
-   qini
+   qini-curve
 
 Cross-validation and stability
 ==============================

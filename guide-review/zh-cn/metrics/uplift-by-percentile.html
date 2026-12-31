@@ -1,8 +1,8 @@
 <section id="metric-uplift_by_percentile">
 <h1>按百分位区间计算增量</h1>
 
-<section id="uplift-by-percentile">
-<p>在 <a href="uplift_at_k.html">Uplift@k</a> 的例子中，我们估计了向前 20% 的顾客发送邮件的效应。如果现在可以将覆盖人数翻倍，邮件对<strong>接下来 20%</strong> 的顾客有多大作用？</p>
+<section id="uplift-by-percentile"><span id="weighted-average-uplift"></span>
+<p>在 <a href="uplift-at-k.html">Uplift@k</a> 的例子中，我们估计了向前 20% 的顾客发送邮件的效应。如果现在可以将覆盖人数翻倍，邮件对<strong>接下来 20%</strong> 的顾客有多大作用？</p>
 <p><strong>按百分位区间计算增量</strong>分别估计排序中每个区间的干预效应。20–40% 区间不包含前 20% 的顾客。</p><a href="../../images/zh-cn/pct75_compare.svg">
 <img alt="前 40% 的增量为 +15 个百分点，第二段单独为 +10 个百分点。" src="../../images/zh-cn/pct75_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="calculation">如何按百分位区间计算增量？</h2>
@@ -33,7 +33,7 @@
 
 <p>在 sklift 中，调用 <a class="reference external" href="../../../en/api/metrics/uplift_by_percentile.html#sklift.metrics.metrics.uplift_by_percentile"><code class="xref py py-func docutils literal notranslate"><span class="pre">uplift_by_percentile()</span></code>（英文）</a> 时可用 <code class="docutils literal notranslate"><span class="pre">bins</span></code> 指定区间数，并设置 <code class="docutils literal notranslate"><span class="pre">std=True</span></code>。用 <a class="reference external" href="../../../en/api/viz/plot_uplift_by_percentile.html#sklift.viz.base.plot_uplift_by_percentile"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_uplift_by_percentile()</span></code>（英文）</a> 绘制各区间的结果。设置 <code class="docutils literal notranslate"><span class="pre">total=True</span></code> 后，表格中的汇总行会用全体顾客的数据计算增量，不能把各区间的增量直接相加。 设置 bins=5 可得到上面的五个区间。</p>
 </div>
-<p>这里也适用<a href="uplift_at_k.html#strategies">筛选策略</a>。选择 <strong>by_group</strong> 时分别划分干预组和对照组，再比较对应区间。</p>
+<p>这里也适用<a href="uplift-at-k.html#strategies">筛选策略</a>。选择 <strong>by_group</strong> 时分别划分干预组和对照组，再比较对应区间。</p>
 <h2 id="interpretation">如何解读图表？</h2><a href="../../images/zh-cn/pct75_bars.svg">
 <img alt="邮件组访问率依次为 40%、30%、20%、10%、20%，对照组各段均为 20%。" src="../../images/zh-cn/pct75_bars.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>从下往上读每列。第二段中 30% 与 20% 之差为 <strong>+10 个百分点</strong>。60–80% 区间邮件组访问率更低，差值为 <strong>−10 个百分点</strong>。最后一段回到零。抽样波动可能打断下降趋势。</p>
@@ -59,7 +59,7 @@
 <p>表格中的 <code class="docutils literal notranslate"><span class="pre">mean_outcome_treatment</span></code> 和 <code class="docutils literal notranslate"><span class="pre">mean_outcome_control</span></code> 分别表示干预组和对照组的均值。当各观测值相互独立时，组均值的方差估计为 <span class="math notranslate nohighlight">\(s^2/n\)</span>，其中 <span class="math notranslate nohighlight">\(s^2\)</span> 为样本方差，<span class="math notranslate nohighlight">\(n\)</span> 为组内人数。<code class="docutils literal notranslate"><span class="pre">std_*</span></code> 各列给出的是标准误。在排名前一半的顾客中，两组均值的标准误分别为 1 英镑和 2 英镑。增量的标准误为 <span class="math notranslate nohighlight">\(\sqrt{1^2 + 2^2}\)</span>，约为 2.24 英镑。</p>
 <p>如果组内只有一个观测值，仍能计算组均值，但均值和增量的标准误均为 <code class="docutils literal notranslate"><span class="pre">NaN</span></code>。如果组内没有观测值，组均值和增量也为 <code class="docutils literal notranslate"><span class="pre">NaN</span></code>。汇总行使用各组的全部观测值估计该组的均值和标准误。</p>
 <p>相关接口 — <a class="reference external" href="../../../en/api/metrics/response_rate_by_percentile.html#sklift.metrics.metrics.response_rate_by_percentile"><code class="xref py py-func docutils literal notranslate"><span class="pre">response_rate_by_percentile()</span></code>（英文）</a></p></details>
-<p>如果逐步扩大目标人群，预计能增加多少访客？请参阅<a href="auuc.html">增量曲线与 AUUC</a>。</p></section>
+<p>如果逐步扩大目标人群，预计能增加多少访客？请参阅<a href="uplift-curve.html">增量曲线与 AUUC</a>。</p></section>
 <section id="references">
 <h2>参考文献</h2>
 <p>1️⃣ Radcliffe &amp; Surry (2011). <a class="reference external" href="https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10">Real-World Uplift Modelling with Significance-Based Uplift Trees</a>, §4.1.</p>

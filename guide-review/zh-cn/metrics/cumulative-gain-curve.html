@@ -1,6 +1,6 @@
 <section id="metric-gain">
 <h1>累计增益与增益曲线下面积</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
-<p>在 scikit-uplift 中，<a href="auuc.html">增量曲线</a>和 <a href="qini.html">Qini 曲线</a>仅支持<strong>二元结果</strong>，例如顾客是否访问网站或购买商品。</p>
+<p>在 scikit-uplift 中，<a href="uplift-curve.html">增量曲线</a>和 <a href="qini-curve.html">Qini 曲线</a>仅支持<strong>二元结果</strong>，例如顾客是否访问网站或购买商品。</p>
 <p>如果我们想用顾客的消费金额这样的<strong>连续结果</strong>来评估增量模型，该怎么办？</p>
 <p><strong>累计增益曲线</strong>同时支持二元结果和连续结果。随着目标受众逐步扩大，它估计每位符合条件的顾客的平均增量。<strong>增益曲线下面积</strong>衡量模型在不同覆盖率下相对于随机选择的优势。</p><a href="../../images/zh-cn/gain81_overview.svg">
 <img alt="累计增益在覆盖一半顾客时达到峰值，全覆盖时降至零以下。虚线表示随机选择。" src="../../images/zh-cn/gain81_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
@@ -14,7 +14,7 @@
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Y_i^*=\frac{W_i\cdot Y_i}{e_i}-\frac{(1-W_i)\cdot Y_i}{1-e_i}\]</div>
 <p>将 <span class="math notranslate nohighlight">\(n\)</span> 位顾客按预测增量降序排列。在覆盖率 <span class="math notranslate nohighlight">\(q=k/n\)</span> 时，累加前 <span class="math notranslate nohighlight">\(k\)</span> 人的贡献并除以 <span class="math notranslate nohighlight">\(n\)</span>。每项贡献是加权观测值，不能当作个人因果效应。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[G(q)=\frac{1}{n}\sum_{i=1}^{k}Y_{(i)}^*\]</div>
-<p>下面用八位顾客构建曲线。示例中的分数和七天消费金额用于演示，各组平均消费额与<a href="uplift_by_percentile.html#continuous-outcome-metrics">收入示例</a>一致。</p>
+<p>下面用八位顾客构建曲线。示例中的分数和七天消费金额用于演示，各组平均消费额与<a href="uplift-by-percentile.html#continuous-outcome-metrics">收入示例</a>一致。</p>
 <section class="carousel-step carousel-start" id="gain-example-1">
 <h3>1. 对八位顾客排序</h3>
 <p>按分数降序排列，同分顾客一起入选。净收入包含零消费和退款。</p><a href="../../images/zh-cn/gain81_step1.svg">
@@ -44,7 +44,7 @@
 <p class="admonition-title">提示</p>
 <p>在 scikit-uplift 中，<a href="../../../en/api/metrics/gain_curve.html#sklift.metrics.metrics.gain_curve"><code>gain_curve</code></a> 返回每个不同分数对应的覆盖率和增益。通过 <code>propensity</code> 传入实验分配概率。</p></div>
 <h2 id="eligible-customers">为什么要除以全部八位顾客？</h2>
-<p>在<a href="uplift_by_percentile.html#continuous-outcome-metrics">收入示例</a>中，前四人中收到消息的顾客平均消费 £11，未收到消息的顾客平均消费 £8。每位入选顾客的估计增量为 £3，四人合计 £12。</p><a href="../../images/zh-cn/gain81_eight.svg">
+<p>在<a href="uplift-by-percentile.html#continuous-outcome-metrics">收入示例</a>中，前四人中收到消息的顾客平均消费 £11，未收到消息的顾客平均消费 £8。每位入选顾客的估计增量为 £3，四人合计 £12。</p><a href="../../images/zh-cn/gain81_eight.svg">
 <img alt="£12 除以四人为 £3，除以八人为 £1.50。" src="../../images/zh-cn/gain81_eight.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>比较不同策略时，联系的人数会变化。固定分母能让我们在同一总体上比较策略。与完全不发消息相比，只向前四人发消息时，后四人都不会收到消息，因此对差值的贡献为零。</p>
 <h2 id="gain-auc">增益曲线下面积</h2>
@@ -61,7 +61,7 @@
 <p><strong>逆倾向评分</strong>给较少出现的分配结果更大的权重。消息组使用 <span class="math notranslate nohighlight">\(1/e_i\)</span>，对照组使用 <span class="math notranslate nohighlight">\(1/(1-e_i)\)</span>。每位顾客都必须有可能进入任一组。概率很小时，特别是在排名靠前的小样本中，估计可能不稳定。</p>
 <details><summary>双重稳健估计与交叉验证</summary>
 <p>使用<a href="policy.html">双重稳健估计</a>时，还需提供两种行动下的样本外结果预测。交叉验证时，通过 <a href="../../../en/api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> 传入分配概率并设置 <code>metric_name="gain_auc_score"</code>。逐行概率和预测应与分组索引对齐。</p></details>
-<span id="compare-curves"></span><p>参阅<a href="choosing.html#compare-curves">各类增量曲线有何区别？</a>，比较结果类型、单位和归一化方式。</p>
+<span id="compare-curves"></span><p>参阅<a href="choosing-an-uplift-metric.html#compare-curves">各类增量曲线有何区别？</a>，比较结果类型、单位和归一化方式。</p>
 <p>若要为排名中的不同部分赋予不同权重，请继续阅读 <a href="rate.html">RATE</a>。</p>
 <section id="references">
 <h2>参考文献</h2>

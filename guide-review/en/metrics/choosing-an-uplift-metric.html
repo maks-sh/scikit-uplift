@@ -14,7 +14,7 @@
 <p><strong>Several possible shares.</strong> Suppose both campaigns have the same eligible audience size and each limit occurs half the time. A averages (£1.00 + £0.00) / 2 = £0.50 per customer. B averages (£0.50 + £1.00) / 2 = <strong>£0.75</strong>. In general, weight the gain at each coverage by how often you expect to use it.</p>
 <div class="math notranslate nohighlight">\[\mathbb{E}[G(Q)]=\sum_{j=1}^{m}p_j\,G(q_j)\]</div>
 <p>Here <em>q</em> is the fraction contacted and <em>p</em> is the probability of that campaign size. These weights describe campaign plans, independently of the treatment assignment probabilities in the experiment.</p>
-<p><strong>Full ranking.</strong> If you want to compare performance evenly across all coverage levels, <a href="gain.html#gain-auc">gain AUC</a> measures the area above random. B leads overall even though A leads at 25%. These eight customers illustrate the calculation. Check uncertainty before switching models.</p>
+<p><strong>Full ranking.</strong> If you want to compare performance evenly across all coverage levels, <a href="cumulative-gain-curve.html#gain-auc">gain AUC</a> measures the area above random. B leads overall even though A leads at 25%. These eight customers illustrate the calculation. Check uncertainty before switching models.</p>
 <span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><span id="area-under-qini-curve"></span><span id="qini-auc"></span><span id="qini-reference-areas"></span><span id="id6"></span><span id="id5"></span><h2 id="compare-curves">How do uplift curves differ?</h2>
 <p>At coverage <span class="math notranslate nohighlight">\(q\)</span>, the random baseline for uplift, Qini and cumulative gain is the same fraction of each curve’s value at full coverage. The <a href="rate.html#toc">targeting operator characteristic (TOC)</a> already subtracts the average effect for everyone, so its random baseline is zero.</p>
 <style>
@@ -31,7 +31,7 @@
 #metric-choosing .gain-grid td::before{content:attr(data-curve);display:block;font-weight:700;color:#216256;margin-bottom:3px}
 }
 </style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
-<tr><th scope="col">Comparison</th><th scope="col"><a href="auuc.html">Uplift curve</a></th><th scope="col"><a href="qini.html">Qini curve</a></th><th scope="col"><a href="gain.html#cumulative-gain">Cumulative gain</a></th><th scope="col"><a href="rate.html#toc">TOC (RATE)</a></th></tr></thead><tbody>
+<tr><th scope="col">Comparison</th><th scope="col"><a href="uplift-curve.html">Uplift curve</a></th><th scope="col"><a href="qini-curve.html">Qini curve</a></th><th scope="col"><a href="cumulative-gain-curve.html#cumulative-gain">Cumulative gain</a></th><th scope="col"><a href="rate.html#toc">TOC (RATE)</a></th></tr></thead><tbody>
 <tr><th scope="row">Estimated effect</th><td data-curve="Uplift">Total for all selected customers</td><td data-curve="Qini">Total for selected customers who received treatment</td><td data-curve="Gain">Average per eligible customer</td><td data-curve="TOC">Advantage over random per selected customer</td></tr>
 <tr><th scope="row">Binary outcomes</th><td data-curve="Uplift"><span aria-label="Yes" role="img">✅</span></td><td data-curve="Qini"><span aria-label="Yes" role="img">✅</span></td><td data-curve="Gain"><span aria-label="Yes" role="img">✅</span></td><td data-curve="TOC"><span aria-label="Yes" role="img">✅</span></td></tr>
 <tr><th scope="row">Continuous outcomes</th><td data-curve="Uplift"><span aria-label="No" role="img">❌</span></td><td data-curve="Qini"><span aria-label="No" role="img">❌</span></td><td data-curve="Gain"><span aria-label="Yes" role="img">✅</span></td><td data-curve="TOC"><span aria-label="Yes" role="img">✅</span></td></tr>
@@ -44,21 +44,21 @@
 <p>In scikit-uplift, all four support binary outcomes with constant assignment probability. For continuous outcomes or varying assignment probabilities, use cumulative gain or RATE. AUTOC integrates TOC directly. RATE QINI weights TOC by coverage before integrating.</p>
 <h2 id="rate-choice">Should I use AUTOC or QINI?</h2>
 <p>Choose <strong>AUTOC</strong> when finding a small group with a large effect is your main priority. It averages the advantage per selected customer over random selection across coverage levels. Choose <strong>RATE QINI</strong> when you care about that advantage per eligible customer. It equals gain AUC for the same inputs in scikit-uplift.</p>
-<p>In the <a href="rate.html#model-choice">eight-customer example</a>, AUTOC favors A and RATE QINI favors B. The <a href="qini.html#normalization">classic Qini coefficient</a> uses a different curve and a perfect reference.</p>
+<p>In the <a href="rate.html#model-choice">eight-customer example</a>, AUTOC favors A and RATE QINI favors B. The <a href="qini-curve.html#normalization">classic Qini coefficient</a> uses a different curve and a perfect reference.</p>
 <h2 id="ranking-calibration">Do you trust the order or the forecast?</h2>
-<p>Doubling every prediction leaves the ranking unchanged but doubles the forecast. A model that predicts the population average effect for everyone can be perfectly calibrated while giving every customer the same priority. Check <a href="calibration.html">uplift calibration</a> when you need a forecast as well as a contact list.</p>
+<p>Doubling every prediction leaves the ranking unchanged but doubles the forecast. A model that predicts the population average effect for everyone can be perfectly calibrated while giving every customer the same priority. Check <a href="uplift-calibration.html">uplift calibration</a> when you need a forecast as well as a contact list.</p>
 <h2 id="cheat-sheet">Uplift metrics cheat sheet</h2>
 <table class="lookup"><thead><tr><th>I want to…</th><th>Use</th></tr></thead><tbody>
-<tr><td>Estimate average uplift in the top 10%</td><td><a href="uplift_at_k.html">Uplift@k</a></td></tr>
-<tr><td>Compare separate score bands</td><td><a href="uplift_by_percentile.html">Uplift by percentile</a></td></tr>
-<tr><td>Estimate extra visits if everyone selected gets an email</td><td><a href="auuc.html">Uplift curve</a></td></tr>
-<tr><td>Estimate extra visits among treated customers</td><td><a href="qini.html">Qini curve</a></td></tr>
-<tr><td>Compare rankings for binary outcomes</td><td><a href="auuc.html">AUUC</a> or <a href="qini.html">Qini coefficient</a></td></tr>
-<tr><td>Estimate extra revenue at a given coverage</td><td><a href="gain.html">Cumulative gain</a></td></tr>
+<tr><td>Estimate average uplift in the top 10%</td><td><a href="uplift-at-k.html">Uplift@k</a></td></tr>
+<tr><td>Compare separate score bands</td><td><a href="uplift-by-percentile.html">Uplift by percentile</a></td></tr>
+<tr><td>Estimate extra visits if everyone selected gets an email</td><td><a href="uplift-curve.html">Uplift curve</a></td></tr>
+<tr><td>Estimate extra visits among treated customers</td><td><a href="qini-curve.html">Qini curve</a></td></tr>
+<tr><td>Compare rankings for binary outcomes</td><td><a href="uplift-curve.html">AUUC</a> or <a href="qini-curve.html">Qini coefficient</a></td></tr>
+<tr><td>Estimate extra revenue at a given coverage</td><td><a href="cumulative-gain-curve.html">Cumulative gain</a></td></tr>
 <tr><td>Compare gains across all coverage levels</td><td><a href="rate.html#rate-qini">Gain AUC / RATE QINI</a></td></tr>
 <tr><td>Give small audiences more weight relative to QINI</td><td><a href="rate.html#autoc-vs-qini">AUTOC</a></td></tr>
 <tr><td>Estimate a paired standard error for a ranking difference</td><td><a href="rate.html#comparing-two-rankings">RATE</a></td></tr>
-<tr><td>Check predicted effect sizes</td><td><a href="calibration.html">Uplift calibration</a></td></tr>
+<tr><td>Check predicted effect sizes</td><td><a href="uplift-calibration.html">Uplift calibration</a></td></tr>
 <tr><td>Estimate the value of a decision rule</td><td><a href="../policies/index.html">Policy evaluation</a></td></tr>
 </tbody></table>
 <h2 id="before-comparing">Before comparing models</h2>

@@ -1,6 +1,6 @@
 <section id="metric-gain">
 <h1>Cumulative gain and gain AUC</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
-<p>In scikit-uplift, the <a href="auuc.html">uplift curve</a> and the <a href="qini.html">Qini curve</a> support only <strong>binary outcomes</strong>, such as whether a customer visited a website or made a purchase.</p>
+<p>In scikit-uplift, the <a href="uplift-curve.html">uplift curve</a> and the <a href="qini-curve.html">Qini curve</a> support only <strong>binary outcomes</strong>, such as whether a customer visited a website or made a purchase.</p>
 <p>But what if we want to evaluate an uplift model with a <strong>continuous outcome</strong>, such as how much a customer spent?</p>
 <p>The <strong>cumulative gain curve</strong> supports both binary and continuous outcomes. It estimates the incremental outcome per eligible customer as we expand the target audience. <strong>Gain AUC</strong> summarizes how much better the model performs than random selection across audience sizes.</p><a href="../../images/gain81_overview.svg">
 <img alt="Gain peaks halfway through the ranking and falls below zero at full coverage. The dashed line shows random selection." src="../../images/gain81_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
@@ -14,7 +14,7 @@
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Y_i^*=\frac{W_i\cdot Y_i}{e_i}-\frac{(1-W_i)\cdot Y_i}{1-e_i}\]</div>
 <p>Rank the <span class="math notranslate nohighlight">\(n\)</span> customers by predicted uplift. At coverage <span class="math notranslate nohighlight">\(q=k/n\)</span>, sum the contributions of the top <span class="math notranslate nohighlight">\(k\)</span> customers and divide by <span class="math notranslate nohighlight">\(n\)</span>. Each contribution is a weighted observation, not an individual causal effect.</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[G(q)=\frac{1}{n}\sum_{i=1}^{k}Y_{(i)}^*\]</div>
-<p>Let’s build the curve for eight customers. We’ll use illustrative scores and seven-day spending amounts that match the group averages in the <a href="uplift_by_percentile.html#continuous-outcome-metrics">revenue example</a>.</p>
+<p>Let’s build the curve for eight customers. We’ll use illustrative scores and seven-day spending amounts that match the group averages in the <a href="uplift-by-percentile.html#continuous-outcome-metrics">revenue example</a>.</p>
 <section class="carousel-step carousel-start" id="gain-example-1">
 <h3>1. Rank the eight customers</h3>
 <p>Higher scores come first. Customers with the same score enter together. E spent nothing. G had a net refund of £2.</p><a href="../../images/gain81_step1.svg">
@@ -44,7 +44,7 @@
 <p class="admonition-title">Hint</p>
 <p>In scikit-uplift, <a href="../../api/metrics/gain_curve.html#sklift.metrics.metrics.gain_curve"><code>gain_curve</code></a> returns coverage and gain at each distinct score. Pass the assignment probabilities from the experiment as <code>propensity</code>.</p></div>
 <h2 id="eligible-customers">Why divide by all eight customers?</h2>
-<p>In the <a href="uplift_by_percentile.html#continuous-outcome-metrics">revenue example</a>, the top half spent £11 on average with a message and £8 without one. That gives an estimated £3 extra per selected customer, or £12 across the four.</p><a href="../../images/gain81_eight.svg">
+<p>In the <a href="uplift-by-percentile.html#continuous-outcome-metrics">revenue example</a>, the top half spent £11 on average with a message and £8 without one. That gives an estimated £3 extra per selected customer, or £12 across the four.</p><a href="../../images/gain81_eight.svg">
 <img alt="£12 divided by four selected customers gives £3. Dividing by all eight gives £1.50." src="../../images/gain81_eight.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>When we compare strategies, the number of people we contact changes. Keeping the denominator fixed lets us compare their impact on the same population. Customers outside the top four receive no message under either strategy, so their contribution to the difference is zero.</p>
 <h2 id="gain-auc">Gain AUC</h2>
@@ -61,7 +61,7 @@
 <p><strong>Inverse propensity scoring</strong> gives more weight to outcomes observed under less likely assignments. Use <span class="math notranslate nohighlight">\(1/e_i\)</span> for recipients and <span class="math notranslate nohighlight">\(1/(1-e_i)\)</span> for controls. Both actions must be possible for every customer. Small probabilities can make estimates noisy, especially near the top of the ranking.</p>
 <details><summary>Doubly robust estimation and cross-validation</summary>
 <p>For a <a href="policy.html">doubly robust estimate</a>, also provide out-of-sample outcome predictions under both actions. For cross-validation, pass the design to <a href="../../api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> with <code>metric_name="gain_auc_score"</code>. Align row-specific probabilities and predictions with the treatment index.</p></details>
-<span id="compare-curves"></span><p>For a side-by-side comparison of outcomes, units and normalization, see <a href="choosing.html#compare-curves">How do uplift curves differ?</a></p>
+<span id="compare-curves"></span><p>For a side-by-side comparison of outcomes, units and normalization, see <a href="choosing-an-uplift-metric.html#compare-curves">How do uplift curves differ?</a></p>
 <p>To give different parts of the ranking more weight, continue to <a href="rate.html">RATE</a>.</p>
 <section id="references">
 <h2>References</h2>

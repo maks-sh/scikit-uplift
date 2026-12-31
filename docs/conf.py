@@ -416,11 +416,11 @@ CHINESE_PAGES = [
     'user_guide/models/r_learner',
     'user_guide/models/dr_learner',
     'user_guide/models/x_learner',
-    'user_guide/metrics/qini',
+    'user_guide/metrics/qini-curve',
     'user_guide/metrics/index',
     'user_guide/policies/index',
     'user_guide/metrics/policy',
-    'user_guide/metrics/auuc',
+    'user_guide/metrics/uplift-curve',
     'user_guide/metrics/budget',
     'user_guide/metrics/validation',
     'user_guide/policies/ab_test',
@@ -660,7 +660,25 @@ def keep_model_chapters_in_menu(app, doctree):
         sections[:] = list(sections.findall(addnodes.toctree))
 
 
+guide_metadata = json.loads(
+    (Path(__file__).parent / "_ext" / "guide_metadata.json").read_text(encoding="utf-8")
+)
+
+
+def set_guide_metadata(app, pagename, templatename, context, doctree):
+    if not pagename.startswith("user_guide/") or app.builder.name != "html":
+        return
+    language = (app.config.language or "en").lower().replace("_", "-")
+    entry = guide_metadata.get(language, {}).get(pagename[len("user_guide/"):])
+    if entry:
+        context["guide_title"], context["guide_description"] = entry
+        context["metatags"] = re.sub(
+            r'<meta\b[^>]*name="description"[^>]*>', '', context.get("metatags", ""), flags=re.I
+        )
+
+
 def setup(app):
+    app.connect("html-page-context", set_guide_metadata)
     app.add_config_value("notebook_revision", "", "env")
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)

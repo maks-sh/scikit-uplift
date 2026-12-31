@@ -1,6 +1,6 @@
 <section id="uplift-curve-and-auuc">
 <h1>Uplift curve and AUUC</h1>
-<p>With <a href="uplift_at_k.html">Uplift@k</a>, we estimate the <strong>average treatment effect</strong> among the top <span class="math notranslate nohighlight">\(k\)</span> customers ranked by predicted uplift. But what if we don’t know in advance how many customers we want to target?</p>
+<p>With <a href="uplift-at-k.html">Uplift@k</a>, we estimate the <strong>average treatment effect</strong> among the top <span class="math notranslate nohighlight">\(k\)</span> customers ranked by predicted uplift. But what if we don’t know in advance how many customers we want to target?</p>
 <p>The <strong>uplift curve</strong> shows how the estimated <strong>total treatment effect</strong> changes as we expand the audience, starting with customers with the highest predicted uplift.</p>
 <p>Let’s return to the Hillstrom email campaign. Should we send the men’s merchandise email to the top 20% of customers, the top 40% or everyone? In this example, the curve shows how many additional customers we expect to visit the website within two weeks at each level of coverage.</p>
 <h2 id="construction">How is the uplift curve constructed?</h2>
@@ -8,7 +8,7 @@
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[U(k)=k\cdot\mathrm{Uplift@}k\]</div>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[U(k)=k\cdot\left(\frac{Y_T(k)}{N_T(k)}-\frac{Y_C(k)}{N_C(k)}\right)\]</div>
 <p>Within that selection, <span class="math notranslate nohighlight">\(Y_T\)</span> and <span class="math notranslate nohighlight">\(Y_C\)</span> count visitors and <span class="math notranslate nohighlight">\(N_T\)</span> and <span class="math notranslate nohighlight">\(N_C\)</span> count customers in treatment and control. For example, a 20 percentage point increase among 20 customers means an estimated 4 additional visitors.</p>
-<p>We reuse the 100 customers from <a href="uplift_by_percentile.html">Uplift by percentile</a>. For this example we give everyone in each band the same score. Tied customers enter together, so the curve has five points after the origin. The original scores would give a more detailed curve and could change the area.</p>
+<p>We reuse the 100 customers from <a href="uplift-by-percentile.html">Uplift by percentile</a>. For this example we give everyone in each band the same score. Tied customers enter together, so the curve has five points after the origin. The original scores would give a more detailed curve and could change the area.</p>
 <section class="carousel-step carousel-start" id="reach-1">
 <h3>1. Rank by predicted uplift</h3>
 <p>Start with the highest scores. Each row represents one fifth of the audience.</p><a href="../../images/au79_reach1.svg">
@@ -85,7 +85,7 @@
 <h2 id="how-to-read-normalized-auuc">How to interpret normalized AUUC</h2><a href="../../images/au79_scores.svg">
 <img alt="Schematic curves with different vertical scales for negative, zero and perfect scores" src="../../images/au79_scores.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>A negative score means less area than random. Zero means equal areas, even if the curves cross. One matches the perfect area. The score is undefined when the perfect and random areas coincide. The sketches use different vertical scales.</p>
-<p>An AUUC of 0.30 does <strong>not</strong> mean a 30% increase in visits. A higher score can still lose at your <a href="budget.html">campaign budget</a>. Choose coverage on validation data and check it on an independent test set. Next, the <a href="qini.html">Qini curve</a> scales the rate difference by the number of treated customers in the selection.</p>
+<p>An AUUC of 0.30 does <strong>not</strong> mean a 30% increase in visits. A higher score can still lose at your <a href="budget.html">campaign budget</a>. Choose coverage on validation data and check it on an independent test set. Next, the <a href="qini-curve.html">Qini curve</a> scales the rate difference by the number of treated customers in the selection.</p>
 <section id="references">
 <h2>References</h2>
 <p>1️⃣ Diemert et al. (2018). <a class="reference external" href="https://lig-pimlig.liglab.fr/_amini/Publis/large-scale-benchmark.pdf#page=4">A Large Scale Benchmark for Uplift Modeling</a>, §2.2.</p>

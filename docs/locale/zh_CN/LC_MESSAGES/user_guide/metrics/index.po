@@ -97,8 +97,8 @@ msgid "Outcome units per eligible customer"
 msgstr "以原结果的单位计，按所有符合条件的顾客取平均"
 
 #: user_guide/metrics/index.rst:54
-msgid ":doc:`Uplift curve and AUUC <auuc>`"
-msgstr ":doc:`增量曲线与 AUUC <auuc>`"
+msgid ":doc:`Uplift curve and AUUC <uplift-curve>`"
+msgstr ":doc:`增量曲线与 AUUC <uplift-curve>`"
 
 #: user_guide/metrics/index.rst:55
 msgid "Ranking quality across audience sizes, based on estimated extra buyers"
@@ -110,8 +110,8 @@ msgid "Normalized area"
 msgstr "归一化面积"
 
 #: user_guide/metrics/index.rst:57
-msgid ":doc:`Qini curve and coefficient <qini>`"
-msgstr ":doc:`Qini 曲线与系数 <qini>`"
+msgid ":doc:`Qini curve and coefficient <qini-curve>`"
+msgstr ":doc:`Qini 曲线与系数 <qini-curve>`"
 
 #: user_guide/metrics/index.rst:58
 msgid "How well the ranking concentrates extra buyers among treated customers"
@@ -307,16 +307,16 @@ msgid "Area Under Uplift Curve"
 msgstr "增量曲线下面积"
 
 #: user_guide/metrics/index.rst:326
-msgid "Use the uplift curve to estimate the effect of treating everyone in the selected audience. Normalized AUUC compares rankings across audience sizes. A higher AUUC can still mean lower :ref:`uplift at your budget <uplift-at-k>`. See :doc:`why the uplift curve can rise as average uplift falls <auuc>`."
-msgstr "增量曲线用来估算对所有入选顾客实施干预的效果。归一化 AUUC 综合不同的覆盖比例来比较排序。AUUC 较高的模型在 :ref:`给定预算下的增量 <uplift-at-k>` 仍可能更小。请参见 :doc:`为什么平均增量下降时增量曲线仍可能上升 <auuc>`。"
+msgid "Use the uplift curve to estimate the effect of treating everyone in the selected audience. Normalized AUUC compares rankings across audience sizes. A higher AUUC can still mean lower :ref:`uplift at your budget <uplift-at-k>`. See :doc:`why the uplift curve can rise as average uplift falls <uplift-curve>`."
+msgstr "增量曲线用来估算对所有入选顾客实施干预的效果。归一化 AUUC 综合不同的覆盖比例来比较排序。AUUC 较高的模型在 :ref:`给定预算下的增量 <uplift-at-k>` 仍可能更小。请参见 :doc:`为什么平均增量下降时增量曲线仍可能上升 <uplift-curve>`。"
 
 #: user_guide/metrics/index.rst:372
 msgid "Area Under Qini Curve"
 msgstr "Qini 曲线下面积"
 
 #: user_guide/metrics/index.rst:374
-msgid "Use the Qini curve to estimate how many extra buyers there are among the treated customers near the top of the ranking. The Qini coefficient summarizes the area above random selection relative to a perfect ranking. See :doc:`how to calculate Qini and compare it with the uplift curve <qini>`."
-msgstr "Qini 曲线用来估计排名靠前的干预组顾客中新增的购买人数。Qini 系数用模型曲线超出随机基准的面积除以理想曲线超出基准的面积，概括整体排序效果。请参见 :doc:`如何计算 Qini 并与增量曲线比较 <qini>`。"
+msgid "Use the Qini curve to estimate how many extra buyers there are among the treated customers near the top of the ranking. The Qini coefficient summarizes the area above random selection relative to a perfect ranking. See :doc:`how to calculate Qini and compare it with the uplift curve <qini-curve>`."
+msgstr "Qini 曲线用来估计排名靠前的干预组顾客中新增的购买人数。Qini 系数用模型曲线超出随机基准的面积除以理想曲线超出基准的面积，概括整体排序效果。请参见 :doc:`如何计算 Qini 并与增量曲线比较 <qini-curve>`。"
 
 #: user_guide/metrics/index.rst:391
 msgid ""

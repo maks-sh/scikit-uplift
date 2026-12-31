@@ -9,81 +9,81 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/metrics/auuc.rst:3
+#: user_guide/metrics/uplift-curve.rst:3
 msgid "Uplift curve and AUUC"
 msgstr "增量曲线与 AUUC"
 
-#: user_guide/metrics/auuc.rst:5
+#: user_guide/metrics/uplift-curve.rst:5
 msgid "Learn how to read an uplift curve, estimate extra buyers at different campaign sizes and calculate normalized AUUC in Python."
 msgstr "了解如何读懂增量曲线，估算不同营销规模下新增的购买人数，并用 Python 计算归一化 AUUC。"
 
-#: user_guide/metrics/auuc.rst:10
+#: user_guide/metrics/uplift-curve.rst:10
 #, python-format
 msgid "Should a store email the top 10% of customers, the top 40% or everyone? The **uplift curve** estimates how many extra customers would buy if the store emailed everyone in the selected audience instead of emailing nobody. The **area under the uplift curve (AUUC)** summarizes the ranking across audience sizes."
 msgstr "商店该给排名前 10% 的顾客发邮件，扩大到前 40%，还是发给所有人？**增量曲线** 估算的是，给选中的顾客全部发邮件，相比不给任何人发邮件，会多出多少人购买。**增量曲线下面积（AUUC）** 概括了不同入选人数下的整体排序效果。"
 
-#: user_guide/metrics/auuc.rst:17
+#: user_guide/metrics/uplift-curve.rst:17
 msgid "Why can the curve rise as uplift falls?"
 msgstr "为什么人均增量在下降，曲线却在上升？"
 
-#: user_guide/metrics/auuc.rst:19
+#: user_guide/metrics/uplift-curve.rst:19
 #, python-format
 msgid "Consider a hypothetical randomized test with 10,000 customers. Each had a 50% chance of receiving an email and a 50% chance of receiving none. The outcome is whether the customer bought anything within seven days. A model trained on other customers ranked them using only information available before the experiment."
 msgstr "假设有 10,000 名顾客参加随机实验，每人都有 50% 的概率收到邮件。我们记录每位顾客在七天内是否购买。模型用其他顾客的数据训练，只用实验开始前已有的信息给这批顾客排序。"
 
-#: user_guide/metrics/auuc.rst:25
+#: user_guide/metrics/uplift-curve.rst:25
 msgid "Start with the highest scores. Among the first :math:`n` customers, subtract the purchase rate without email (:math:`p_C`) from the rate with email (:math:`p_T`). Multiply by the **total number** selected to get the curve height."
 msgstr "从得分最高的顾客开始。在前 :math:`n` 名顾客中，分别计算对照组（没收到邮件）的购买率 :math:`p_C` 和干预组（收到邮件）的购买率 :math:`p_T`，然后用干预组的购买率减去对照组的购买率。再乘以入选顾客的 **总人数**，就得到曲线的高度。"
 
-#: user_guide/metrics/auuc.rst:30
+#: user_guide/metrics/uplift-curve.rst:30
 msgid "U(n) = n\\,(p_T - p_C)."
 msgstr "U(n) = n\\,(p_T - p_C)."
 
-#: user_guide/metrics/auuc.rst:34
+#: user_guide/metrics/uplift-curve.rst:34
 msgid "**Top 10%.** There are 120 buyers among 500 email recipients and 90 among 500 controls. The difference is 24% − 18% = 6 percentage points. For 1,000 customers, that gives **60 extra buyers**."
 msgstr "**前 10%**。收到邮件的 500 人中有 120 人购买，对照组的 500 人中有 90 人购买。购买率相差 24% − 18% = 6 个百分点。按 1,000 人计算，预计 **多出 60 人购买**。"
 
-#: user_guide/metrics/auuc.rst:38
+#: user_guide/metrics/uplift-curve.rst:38
 msgid "**Top 40%.** The next 3,000 customers have a smaller difference of 4 percentage points. The top 4,000 now have 450 buyers among 2,000 recipients and 360 among 2,000 controls. Average uplift falls to 4.5 percentage points, yet 4,000 × 0.045 gives **180 extra buyers**."
 msgstr "**前 40%**。接下来 3,000 人的购买率差距较小，只有 4 个百分点。合计前 4,000 人，干预组 2,000 人中有 450 人购买，对照组 2,000 人中有 360 人购买。人均增量降至 4.5 个百分点，但 4,000 × 0.045 表示预计 **多出 180 人购买**。"
 
-#: user_guide/metrics/auuc.rst:43
+#: user_guide/metrics/uplift-curve.rst:43
 msgid "**Everyone.** Among the last 6,000 customers the rates are 16% with email and 18% without. Including them reduces the estimate by 120 buyers, leaving **60 extra buyers** overall."
 msgstr "**全体顾客**。在最后 6,000 人中，干预组的购买率为 16%，对照组为 18%。把这批人也纳入后，预计新增的购买人数减少 120 人，合计只 **多出 60 人购买**。"
 
-#: user_guide/metrics/auuc.rst:53
+#: user_guide/metrics/uplift-curve.rst:53
 msgid ""
 "The uplift curve rises from zero to 60 extra buyers at 10%\n"
 "coverage, peaks at 180 at 40% and falls to 60 at full coverage."
 msgstr "增量曲线从零开始，覆盖 10% 的顾客时预计新增 60 名买家，覆盖 40% 时达到峰值 180 人，覆盖全体顾客时回落至 60 人。"
 
-#: user_guide/metrics/auuc.rst:53
+#: user_guide/metrics/uplift-curve.rst:53
 #, python-format
 msgid "At 40% coverage the random line gives 40% of the final gain, or 24 extra buyers. The model estimates 180 at the same coverage."
 msgstr "覆盖 40% 的顾客时，随机基准线的高度是最终增量的 40%，即新增 24 名买家。相同覆盖率下，模型估计可新增 180 名买家。"
 
-#: user_guide/metrics/auuc.rst:56
+#: user_guide/metrics/uplift-curve.rst:56
 msgid "An audience needs both groups to estimate uplift. If a group is missing, :func:`.uplift_curve` uses zero for its rate when drawing the curve. Skip that point when interpreting the effect."
 msgstr "要估计增量，入选顾客中必须同时有干预组和对照组。若缺少其中一组，:func:`.uplift_curve` 绘图时会将该组的购买率按零计算。解读干预效果时应跳过这个点。"
 
-#: user_guide/metrics/auuc.rst:60
+#: user_guide/metrics/uplift-curve.rst:60
 #, python-format
 msgid "The :ref:`Qini curve <qini-auc>` scales the same rate difference by the number of treated customers. At 10% coverage its height is 500 × 0.06 = 30. The two curves need not stay in a fixed proportion if the treatment share changes."
 msgstr ":ref:`Qini 曲线 <qini-auc>` 把同一个购买率差乘以入选的干预组人数。覆盖 10% 时，曲线高度为 500 × 0.06 = 30。如果干预组所占比例随入选人数变化，两条曲线的高度比也可能变化。"
 
-#: user_guide/metrics/auuc.rst:66
+#: user_guide/metrics/uplift-curve.rst:66
 msgid "How to read normalized AUUC"
 msgstr "如何解读归一化 AUUC"
 
-#: user_guide/metrics/auuc.rst:68
+#: user_guide/metrics/uplift-curve.rst:68
 msgid "Join successive points with straight lines and add the areas of the trapezoids underneath. The model area here is 1,110,000. The random line joins the origin to the full audience, so its area is 10,000 × 60 / 2 = 300,000."
 msgstr "把相邻点用直线连接，再把下方各个梯形的面积相加。这个例子中模型曲线下的面积为 1,110,000。随机基准线连接原点和全体顾客入选时的终点，线下的面积为 10,000 × 60 / 2 = 300,000。"
 
-#: user_guide/metrics/auuc.rst:73
+#: user_guide/metrics/uplift-curve.rst:73
 msgid ":func:`.uplift_auc_score` compares the area above random selection with the area a perfect ranking gains over the same baseline. Write :math:`A` for each area before subtracting the baseline."
 msgstr ":func:`.uplift_auc_score` 比较的是模型曲线和理想曲线各自超出随机基准的面积。用 :math:`A` 表示扣除基准前各条曲线下方的面积。"
 
-#: user_guide/metrics/auuc.rst:77
+#: user_guide/metrics/uplift-curve.rst:77
 msgid ""
 "\\mathrm{AUUC} =\n"
 "\\frac{A_{\\mathrm{model}} - A_{\\mathrm{random}}}\n"
@@ -93,23 +93,23 @@ msgstr ""
 "\\frac{A_{\\mathrm{model}} - A_{\\mathrm{random}}}\n"
 "     {A_{\\mathrm{perfect}} - A_{\\mathrm{random}}}."
 
-#: user_guide/metrics/auuc.rst:83
+#: user_guide/metrics/uplift-curve.rst:83
 #, python-format
 msgid "Here the perfect area is 27,119,611. The score is **0.0302**, about 3% of the available area above random. This score has no units. A score of 0 matches the random area, 1 matches the perfect area and a negative score falls below random. If the perfect and random areas coincide, the score is undefined."
 msgstr "本例中理想曲线下的面积为 27,119,611。归一化得分为 **0.0302**，约占理想曲线超出随机基准面积的 3%。得分没有单位。0 表示面积与随机基准相同，1 表示与理想曲线相同，负分表示低于随机基准。若理想曲线和随机基准的面积相等，得分就没有定义。"
 
-#: user_guide/metrics/auuc.rst:89
+#: user_guide/metrics/uplift-curve.rst:89
 msgid ":func:`.perfect_uplift_curve` uses observed assignments and purchases to maximize trapezoidal area, allowing tied scores. It puts treated buyers first, followed by control nonbuyers. It tries both orders for the remaining groups, treated nonbuyers and control buyers. Customers in each category share one score. The larger area wins, with the historical order kept for equal areas. This reference cannot reveal who bought because of the email."
 msgstr ":func:`.perfect_uplift_curve` 利用实际分组和购买结果，找出使梯形面积之和最大的排序，允许得分并列。先排干预组中购买的顾客，接着排对照组中未购买的顾客。剩下的两类是干预组中未购买的顾客和对照组中的买家。函数比较这两类的两种排列顺序，每一类顾客的得分相同。选取面积更大的顺序，面积相等时沿用原有顺序。理想曲线无法告诉我们哪些顾客是因为收到邮件才购买的。"
 
-#: user_guide/metrics/auuc.rst:97
+#: user_guide/metrics/uplift-curve.rst:97
 msgid "Calculate the curve and score in Python"
 msgstr "用 Python 计算增量曲线和得分"
 
-#: user_guide/metrics/auuc.rst:99
+#: user_guide/metrics/uplift-curve.rst:99
 msgid "Rebuild the three score bands from their counts. Each band has the same number of customers in each group in this example. Customers with equal scores enter together, so there are three points after the origin."
 msgstr "用各组人数还原三个得分区间。本例中每个区间里的干预组和对照组人数相等。得分相同的顾客同时入选，因此原点后只有三个点。"
 
-#: user_guide/metrics/auuc.rst:129
+#: user_guide/metrics/uplift-curve.rst:129
 msgid "A higher AUUC can still mean lower :ref:`uplift at your budget <uplift-at-k>`. Choose the cutoff on validation data and check it once on an independent test set. See how to :doc:`compare two models </tutorials/compare-uplift-models-with-qini>` at a fixed budget and across the ranking."
 msgstr "AUUC 较高的模型在 :ref:`给定预算下的增量 <uplift-at-k>` 仍可能更小。请用验证集选定截点，再用独立测试集做一次最终评估。参见如何在固定预算下和整个排序范围内 :doc:`比较两个模型 </tutorials/compare-uplift-models-with-qini>`。"

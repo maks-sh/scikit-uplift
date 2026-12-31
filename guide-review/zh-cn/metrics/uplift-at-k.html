@@ -7,7 +7,7 @@
 <p>如果只能给 <strong>20% 的顾客</strong>发邮件，邮件会使入选顾客的访问率改变多少？</p>
 <p><strong>Uplift@k</strong> 估计排名靠前的顾客的平均干预效应。<em>k</em> 可以是顾客比例或人数。</p>
 <h2 id="calculation">如何计算 Uplift@k？</h2>
-<p>沿用<a href="../introduction/evaluation.html#compare">导论示例</a>的模型 A 和随机实验测试集，估计邮件对两周内访问率的影响。</p>
+<p>沿用<a href="../introduction/evaluating-uplift-models.html#compare">导论示例</a>的模型 A 和随机实验测试集，估计邮件对两周内访问率的影响。</p>
 <section class="carousel-step carousel-start" id="calc-1">
 <h3>1. 使用留出的实验数据</h3>
 <p>测试集中每位顾客的特征 X、分组 W 和访问结果 Y。</p><a href="../../images/zh-cn/met67_0.svg">
@@ -64,7 +64,7 @@
 <tr><td>4</td><td>共 4 人</td><td>每组 4 人</td></tr></table>
 <h2 id="limitations">局限性</h2>
 <p>比较模型时固定筛选比例和策略。小样本估计不稳定。上例使用 overall 时，一次访问即可使对照组访问率变化 100 个百分点。缺少任意一组时无法估计差值。</p>
-<p>Uplift@k 包含所有入选者。要分别比较前 20% 和接下来的 20%，请参阅<a href="uplift_by_percentile.html">按百分位区间计算增量</a>。</p></section>
+<p>Uplift@k 包含所有入选者。要分别比较前 20% 和接下来的 20%，请参阅<a href="uplift-by-percentile.html">按百分位区间计算增量</a>。</p></section>
 <section id="references">
 <h2>参考文献</h2>
 <p>1️⃣ Radcliffe &amp; Surry (2011). <a class="reference external" href="https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10">Real-World Uplift Modelling with Significance-Based Uplift Trees</a>, §4.3.</p>

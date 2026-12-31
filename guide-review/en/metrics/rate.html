@@ -6,7 +6,7 @@
 <h2 id="toc">What is the targeting operator characteristic (TOC)?</h2>
 <p>If we pick customers at random, their expected average treatment effect is the population <strong>ATE</strong>. The <strong>TOC</strong> asks how much larger the average effect is among the top fraction <span class="math notranslate nohighlight">\(q\)</span> of the ranking. A negative value means random selection does better at that coverage.</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{TOC}(q)=\underbrace{\mathrm{ATE}_{\mathrm{top}\ q}}_{\text{Selected customers}}-\underbrace{\mathrm{ATE}}_{\text{Everyone}}\]</div>
-<p>Start with the original ranking from <a href="gain.html#cumulative-gain">Cumulative gain</a>. We’ll calculate TOC at 25% coverage for the same eight customers, then repeat the calculation at every possible audience size.</p>
+<p>Start with the original ranking from <a href="cumulative-gain-curve.html#cumulative-gain">Cumulative gain</a>. We’ll calculate TOC at 25% coverage for the same eight customers, then repeat the calculation at every possible audience size.</p>
 <section class="carousel-step carousel-start" id="toc-example-1">
 <h3>1. Rank by predicted uplift</h3>
 <p>Each customer had a 50% chance of receiving a message. The last column shows weighted revenue, twice the observed amount for recipients and its negative double for controls.</p><a href="../../images/rate82_step1.svg">
@@ -45,9 +45,9 @@
 <h2 id="rate-qini">Is RATE QINI the same as the Qini coefficient?</h2>
 <p>No. In scikit-uplift, <strong>RATE QINI equals gain AUC</strong> for one ranking evaluated with the same inputs. Recall that <span class="math notranslate nohighlight">\(G(q)\)</span> measures gain per eligible customer. Dividing by <span class="math notranslate nohighlight">\(q&gt;0\)</span> gives the average effect per selected customer. Subtract the overall effect <span class="math notranslate nohighlight">\(G(1)\)</span> to get TOC.</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\begin{aligned}\mathrm{TOC}(q)&amp;=\frac{G(q)}{q}-G(1)\\q\cdot\mathrm{TOC}(q)&amp;=G(q)-q\cdot G(1)\end{aligned}\]</div>
-<p>The right-hand side is the gap between the gain curve and its random baseline. Integrating it gives the same shaded area we saw in <a href="gain.html#gain-auc">Gain AUC</a>.</p><a href="../../images/gain81_area.svg">
+<p>The right-hand side is the gap between the gain curve and its random baseline. Integrating it gives the same shaded area we saw in <a href="cumulative-gain-curve.html#gain-auc">Gain AUC</a>.</p><a href="../../images/gain81_area.svg">
 <img alt="The signed area above random is £1.0625 per eligible customer." src="../../images/gain81_area.svg" style="width:100%;height:auto"/></a>
-<p>The <a href="qini.html#what-does-the-coefficient-mean">Qini coefficient</a> uses the Qini curve and normalizes its area above random by a perfect reference. Its value has no currency units.</p><table style="width:100%;table-layout:fixed;line-height:1.4;margin-bottom:24px"><thead>
+<p>The <a href="qini-curve.html#what-does-the-coefficient-mean">Qini coefficient</a> uses the Qini curve and normalizes its area above random by a perfect reference. Its value has no currency units.</p><table style="width:100%;table-layout:fixed;line-height:1.4;margin-bottom:24px"><thead>
 <tr><th style="width:42%">scikit-uplift</th><th>Qini coefficient</th><th>RATE QINI</th></tr></thead><tbody>
 <tr style="border-top:1px solid #cbd5df"><th scope="row" style="padding:8px 3px;text-align:left">Binary outcomes</th><td style="text-align:center"><span aria-label="Yes" role="img">✅</span></td><td style="text-align:center"><span aria-label="Yes" role="img">✅</span></td></tr>
 <tr style="border-top:1px solid #cbd5df"><th scope="row" style="padding:8px 3px;text-align:left">Continuous outcomes</th><td style="text-align:center"><span aria-label="No" role="img">❌</span></td><td style="text-align:center"><span aria-label="Yes" role="img">✅</span></td></tr>
@@ -58,7 +58,7 @@
 <p>Return to the opening graph. We keep all eight outcomes and assignments fixed and change only the order of the four tied pairs. At 25% coverage, A leads by £2 per selected customer. At 75%, B leads by about £1.33. Both select the same customers at 50% and 100%.</p><a href="../../images/rate82_winners.svg">
 <img alt="A ranks AB, CD, GH, EF and wins AUTOC (£2.3435 vs £2.0982). B ranks CD, AB, EF, GH and wins QINI (£0.9375 vs £0.8125)." src="../../images/rate82_winners.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>Each box contains two equally ranked customers. <strong>A wins on AUTOC</strong> because of its early lead. QINI weights each lead by coverage. At 25%, A’s lead becomes 0.25 × £2 = £0.50 per eligible customer. At 75%, B’s lead becomes 0.75 × £1.33 ≈ £1 per eligible customer. Across the full curve, <strong>B wins on QINI</strong>. These are illustrative rankings, not evidence that either model generalizes better.</p>
-<p>Choose the metric before looking at the test results. See <a href="choosing.html">Which uplift metric should I use?</a> for guidance on matching the metric to your campaign.</p>
+<p>Choose the metric before looking at the test results. See <a href="choosing-an-uplift-metric.html">Which uplift metric should I use?</a> for guidance on matching the metric to your campaign.</p>
 <h2 id="comparing-two-rankings">Is one ranking really better than another?</h2>
 <p>Suppose the store currently groups customers into two priority tiers, A–D and E–H. Should it switch to the original four scores from the carousel? Evaluate both rankings on the same customers. The two-tier rule has a QINI of £0.8750. The four-score model has a QINI of £1.0625.</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\Delta=1.0625-0.8750=0.1875\]</div><a href="../../images/rate82_error.svg">

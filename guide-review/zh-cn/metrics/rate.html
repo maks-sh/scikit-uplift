@@ -6,7 +6,7 @@
 <h2 id="toc">什么是目标选择特征（TOC）？</h2>
 <p>随机选择顾客时，入选者的预期平均处理效应等于总体的 <strong>ATE</strong>。<strong>TOC</strong> 衡量排名前 <span class="math notranslate nohighlight">\(q\)</span> 比例顾客的平均效应比总体平均效应高多少。负值表示在该覆盖率下随机选择更好。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{TOC}(q)=\underbrace{\mathrm{ATE}_{\mathrm{top}\ q}}_{\text{入选顾客}}-\underbrace{\mathrm{ATE}}_{\text{全部顾客}}\]</div>
-<p>先沿用<a href="gain.html#cumulative-gain">累计增益</a>。先用同样的八位顾客计算覆盖率为 25% 时的 TOC，再逐一计算所有可能的覆盖率。</p>
+<p>先沿用<a href="cumulative-gain-curve.html#cumulative-gain">累计增益</a>。先用同样的八位顾客计算覆盖率为 25% 时的 TOC，再逐一计算所有可能的覆盖率。</p>
 <section class="carousel-step carousel-start" id="toc-example-1">
 <h3>1. 按预测增量排序</h3>
 <p>每人收到消息的概率为 50%。最后一列为加权贡献，消息组收入乘以 2，对照组乘以 −2。</p><a href="../../images/zh-cn/rate82_step1.svg">
@@ -45,9 +45,9 @@
 <h2 id="rate-qini">RATE QINI 与 Qini 系数相同吗？</h2>
 <p>不同。在 scikit-uplift 中，对同一排序使用相同输入时，<strong>RATE QINI 等于增益曲线下面积</strong>。<span class="math notranslate nohighlight">\(G(q)\)</span> 表示每位符合条件顾客的增益。除以 <span class="math notranslate nohighlight">\(q&gt;0\)</span> 得到入选顾客的平均效应，再减去总体效应 <span class="math notranslate nohighlight">\(G(1)\)</span> 就得到 TOC。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\begin{aligned}\mathrm{TOC}(q)&amp;=\frac{G(q)}{q}-G(1)\\q\cdot\mathrm{TOC}(q)&amp;=G(q)-q\cdot G(1)\end{aligned}\]</div>
-<p>等式右侧是累计增益曲线与随机基线的差距。积分后就得到<a href="gain.html#gain-auc">增益曲线下面积</a>中相同的阴影面积。</p><a href="../../images/zh-cn/gain81_area.svg">
+<p>等式右侧是累计增益曲线与随机基线的差距。积分后就得到<a href="cumulative-gain-curve.html#gain-auc">增益曲线下面积</a>中相同的阴影面积。</p><a href="../../images/zh-cn/gain81_area.svg">
 <img alt="高出随机基线的有符号面积为每位顾客 £1.0625。" src="../../images/zh-cn/gain81_area.svg" style="width:100%;height:auto"/></a>
-<p><a href="qini.html#what-does-the-coefficient-mean">Qini 系数</a>使用 Qini 曲线，并以理想曲线高出随机基线的面积进行归一化，结果没有货币单位。</p><table style="width:100%;table-layout:fixed;line-height:1.4;margin-bottom:24px"><thead>
+<p><a href="qini-curve.html#what-does-the-coefficient-mean">Qini 系数</a>使用 Qini 曲线，并以理想曲线高出随机基线的面积进行归一化，结果没有货币单位。</p><table style="width:100%;table-layout:fixed;line-height:1.4;margin-bottom:24px"><thead>
 <tr><th style="width:42%">scikit-uplift</th><th>Qini 系数</th><th>RATE QINI</th></tr></thead><tbody>
 <tr style="border-top:1px solid #cbd5df"><th scope="row" style="padding:8px 3px;text-align:left">二元结果</th><td style="text-align:center"><span aria-label="是" role="img">✅</span></td><td style="text-align:center"><span aria-label="是" role="img">✅</span></td></tr>
 <tr style="border-top:1px solid #cbd5df"><th scope="row" style="padding:8px 3px;text-align:left">连续结果</th><td style="text-align:center"><span aria-label="否" role="img">❌</span></td><td style="text-align:center"><span aria-label="是" role="img">✅</span></td></tr>
@@ -58,7 +58,7 @@
 <p>回到开头的图。保持八位顾客的结果和分组不变，仅改变四对同分顾客的排序。覆盖率为 25% 时，A 每位入选顾客领先 £2。覆盖率为 75% 时，B 领先约 £1.33。覆盖率为 50% 和 100% 时，两者选中的顾客相同。</p><a href="../../images/zh-cn/rate82_winners.svg">
 <img alt="A 按 AB、CD、GH、EF 排序，AUTOC 胜出（£2.3435 对 £2.0982）。B 按 CD、AB、EF、GH 排序，QINI 胜出（£0.9375 对 £0.8125）。" src="../../images/zh-cn/rate82_winners.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>每个方框代表一对同分顾客。<strong>A 凭前段优势赢得 AUTOC</strong>。QINI 按覆盖率加权。按全体顾客计算，A 在 25% 处的人均优势为 0.25 × £2 = £0.50，B 在 75% 处的人均优势为 0.75 × £1.33 ≈ £1。综合整条曲线，<strong>B 赢得 QINI</strong>。这个排序示例不能证明哪个模型泛化能力更好。</p>
-<p>在查看测试结果前确定评估指标。如何根据营销目标选择指标，请参阅<a href="choosing.html">如何选择 uplift 指标</a>。</p>
+<p>在查看测试结果前确定评估指标。如何根据营销目标选择指标，请参阅<a href="choosing-an-uplift-metric.html">如何选择 uplift 指标</a>。</p>
 <h2 id="comparing-two-rankings">一种排序真的优于另一种吗？</h2>
 <p>假设商店目前将顾客分为 A–D 和 E–H 两档。是否应该改用轮播图中的四档评分？在同一批顾客上评估，原两档规则的 QINI 为 £0.8750，四档模型为 £1.0625。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\Delta=1.0625-0.8750=0.1875\]</div><a href="../../images/zh-cn/rate82_error.svg">

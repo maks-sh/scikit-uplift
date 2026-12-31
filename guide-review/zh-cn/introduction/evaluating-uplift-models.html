@@ -9,7 +9,7 @@
 <a href="../../images/zh-cn/eval90_group.svg"><img src="../../images/zh-cn/eval90_group.svg" alt="前 20 人中，邮件组 10 人有 4 人访问，对照组 10 人有 2 人访问。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>这组顾客的访问率估计提高了 <strong>20 个百分点（pp）</strong>。每个实验组只有十人，一次访问就会改变 10 个百分点。这个小例子用来说明计算过程。</p>
 <h2 id="calibration">怎样判断增量模型的好坏？</h2>
-<p><strong>排序</strong>关注排名靠前的顾客平均是否受益更多。<a href="../metrics/calibration.html">校准</a>关注预测的效应大小是否可信。例如，预测增量接近 +10 个百分点的顾客，估计增量是否也接近 10 个百分点？</p>
+<p><strong>排序</strong>关注排名靠前的顾客平均是否受益更多。<a href="../metrics/uplift-calibration.html">校准</a>关注预测的效应大小是否可信。例如，预测增量接近 +10 个百分点的顾客，估计增量是否也接近 10 个百分点？</p>
 <a href="../../images/zh-cn/eval90_questions.svg"><img src="../../images/zh-cn/eval90_questions.svg" alt="示意图展示按分数分组的平均效应以及靠近对角线的校准点。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="compare">该用哪个模型排序？</h2>
 <p>用模型 B 对同样的 100 位顾客排序。两个模型各自选出的前 20 人没有重合。比较模型时固定入选人数，分别估计各自入选人群的平均效应。</p>

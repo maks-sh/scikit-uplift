@@ -1,8 +1,8 @@
 <section id="metric-uplift_by_percentile">
 <h1>Uplift by percentile</h1>
 
-<section id="uplift-by-percentile">
-<p>The <a href="uplift_at_k.html">Uplift@k</a> example showed what happens if we email the top 20% of customers. Suppose we can double the campaign size. How much would the email help the <strong>next 20%</strong>?</p>
+<section id="uplift-by-percentile"><span id="weighted-average-uplift"></span>
+<p>The <a href="uplift-at-k.html">Uplift@k</a> example showed what happens if we email the top 20% of customers. Suppose we can double the campaign size. How much would the email help the <strong>next 20%</strong>?</p>
 <p><strong>Uplift by percentile</strong> estimates the treatment effect separately for each part of the ranking. The 20–40% band excludes customers in the first 20%.</p><a href="../../images/pct75_compare.svg">
 <img alt="Top 40% including the first band gives +15 pp. The second band alone gives +10 pp." src="../../images/pct75_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="calculation">How is uplift by percentile calculated?</h2>
@@ -35,7 +35,7 @@
 <a class="reference internal" href="../../api/viz/plot_uplift_by_percentile.html#sklift.viz.base.plot_uplift_by_percentile" title="sklift.viz.base.plot_uplift_by_percentile"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_uplift_by_percentile()</span></code></a> plots the bands. <code class="docutils literal notranslate"><span class="pre">total=True</span></code> in the
 table reports full-audience uplift, rather than a sum of band uplifts. Set bins=5 to reproduce the five bands above.</p>
 </div>
-<p>The <a href="uplift_at_k.html#strategies">selection strategy</a> also applies here. With <strong>by_group</strong>, split treatment and control rankings separately and compare matching bands.</p>
+<p>The <a href="uplift-at-k.html#strategies">selection strategy</a> also applies here. With <strong>by_group</strong>, split treatment and control rankings separately and compare matching bands.</p>
 <h2 id="interpretation">How do I read the plot?</h2><a href="../../images/pct75_bars.svg">
 <img alt="Visit rates with email are 40%, 30%, 20%, 10% and 20%. Without email they are 20% in every band." src="../../images/pct75_bars.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>Read each column from the bottom up. In the second band, the gap between 30% and 20% gives <strong>+10 percentage points</strong>. In the 60–80% band the email group visited less often, giving <strong>−10 points</strong>. The final band returns to zero. Sampling variation can interrupt a downward trend.</p>
@@ -69,7 +69,7 @@ and the standard error of uplift are <code class="docutils literal notranslate">
 group mean and uplift are also <code class="docutils literal notranslate"><span class="pre">NaN</span></code>. The total row uses all observations
 in each group to estimate its mean and standard error.</p>
 <p>Related API — <a class="reference internal" href="../../api/metrics/response_rate_by_percentile.html#sklift.metrics.metrics.response_rate_by_percentile" title="sklift.metrics.metrics.response_rate_by_percentile"><code class="xref py py-func docutils literal notranslate"><span class="pre">response_rate_by_percentile()</span></code></a></p></details>
-<p>How many additional visitors can we expect as we expand the audience? See <a href="auuc.html">Uplift curve and AUUC</a>.</p></section>
+<p>How many additional visitors can we expect as we expand the audience? See <a href="uplift-curve.html">Uplift curve and AUUC</a>.</p></section>
 <section id="references">
 <h2>References</h2>
 <p>1️⃣ Radcliffe &amp; Surry (2011). <a class="reference external" href="https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10">Real-World Uplift Modelling with Significance-Based Uplift Trees</a>, §4.1.</p>

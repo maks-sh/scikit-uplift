@@ -1,6 +1,6 @@
 <section id="uplift-curve-and-auuc">
 <h1>增量曲线与 AUUC</h1>
-<p>使用 <a href="uplift_at_k.html">Uplift@k</a>，我们可以估计按预测增量排名前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客的<strong>平均干预效应</strong>。如果事先不知道要覆盖多少位顾客，该怎么办？</p>
+<p>使用 <a href="uplift-at-k.html">Uplift@k</a>，我们可以估计按预测增量排名前 <span class="math notranslate nohighlight">\(k\)</span> 位顾客的<strong>平均干预效应</strong>。如果事先不知道要覆盖多少位顾客，该怎么办？</p>
 <p><strong>增量曲线</strong>展示从预测增量最高的顾客开始，逐步扩大覆盖范围时，估计的<strong>总干预效应</strong>如何变化。</p>
 <p>回到 Hillstrom 邮件营销实验。我们应该给排名前 20%、前 40% 还是全部顾客发送男装推广邮件？在这个例子中，曲线表示不同覆盖率下预计两周内会新增多少位网站访客。</p>
 <h2 id="construction">如何构建增量曲线？</h2>
@@ -8,7 +8,7 @@
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[U(k)=k\cdot\mathrm{Uplift@}k\]</div>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[U(k)=k\cdot\left(\frac{Y_T(k)}{N_T(k)}-\frac{Y_C(k)}{N_C(k)}\right)\]</div>
 <p>在入选顾客中，<span class="math notranslate nohighlight">\(Y_T\)</span> 和 <span class="math notranslate nohighlight">\(Y_C\)</span> 表示两组访客数，<span class="math notranslate nohighlight">\(N_T\)</span> 和 <span class="math notranslate nohighlight">\(N_C\)</span> 表示两组人数。20 位顾客的访问率提高 20 个百分点，预计会多出 4 位访客。</p>
-<p>沿用<a href="uplift_by_percentile.html">按百分位计算增量</a>中的 100 位顾客。为方便演示，每段顾客使用同一分数。同分顾客同时入选，因此原点之后有五个点。原始分数会产生更细的曲线，面积也可能改变。</p>
+<p>沿用<a href="uplift-by-percentile.html">按百分位计算增量</a>中的 100 位顾客。为方便演示，每段顾客使用同一分数。同分顾客同时入选，因此原点之后有五个点。原始分数会产生更细的曲线，面积也可能改变。</p>
 <section class="carousel-step carousel-start" id="reach-1">
 <h3>1. 按预测增量排序</h3>
 <p>从最高分开始，每行代表总人数的五分之一。</p><a href="../../images/zh-cn/au79_reach1.svg">
@@ -85,7 +85,7 @@
 <h2 id="how-to-read-normalized-auuc">如何解读归一化 AUUC</h2><a href="../../images/zh-cn/au79_scores.svg">
 <img alt="负分、零分和理想得分示意图，纵轴比例不同" src="../../images/zh-cn/au79_scores.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>负分表示面积低于随机基线。零分表示面积相等，即使曲线相交也可能如此。1 表示达到理想面积。理想面积与随机面积相等时，分数无定义。示意图使用不同的纵轴比例。</p>
-<p>AUUC 为 0.30 并<strong>不</strong>表示访问量提高 30%。得分更高的模型在<a href="budget.html">固定预算</a>下仍可能表现较差。请用验证集选择覆盖率，再用独立测试集评估。下一节的 <a href="qini.html">Qini 曲线</a>将访问率之差乘以入选的干预组人数。</p>
+<p>AUUC 为 0.30 并<strong>不</strong>表示访问量提高 30%。得分更高的模型在<a href="budget.html">固定预算</a>下仍可能表现较差。请用验证集选择覆盖率，再用独立测试集评估。下一节的 <a href="qini-curve.html">Qini 曲线</a>将访问率之差乘以入选的干预组人数。</p>
 <section id="references">
 <h2>参考文献</h2>
 <p>1️⃣ Diemert et al. (2018). <a class="reference external" href="https://lig-pimlig.liglab.fr/_amini/Publis/large-scale-benchmark.pdf#page=4">A Large Scale Benchmark for Uplift Modeling</a>, §2.2.</p>
