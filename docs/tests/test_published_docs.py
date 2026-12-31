@@ -41,6 +41,26 @@ class PublishedDocsTest(unittest.TestCase):
             with self.assertRaises(checks.CheckError):
                 checks.page(self.session, path, latest, version="0.4.1")
 
+    def test_latest_checks_release_independently_of_the_title(self):
+        meta = '<meta name="sklift-release" content="0.9.0">'
+        for language in ("en", "zh-cn"):
+            path = f"/{language}/latest/guide.html"
+            old = document(path)
+            short = old.replace(" 0.8.0 documentation", "")
+            current = short.replace("</head>", meta + "</head>")
+            self.session.get.return_value = response(body=old)
+            checks.page(self.session, path, path, version="0.8.0")
+            self.session.get.return_value = response(body=current)
+            checks.page(self.session, path, path, version="0.9.0")
+            for bad in (old, short, current.replace("0.9.0", "0.8.0"),
+                        current.replace(meta, meta * 2), old.replace("</head>", meta + "</head>")):
+                self.session.get.return_value = response(body=bad)
+                with self.assertRaises(checks.CheckError):
+                    checks.page(self.session, path, path, version="0.9.0")
+            self.session.get.return_value = response(body=current)
+            with self.assertRaises(checks.CheckError):
+                checks.page(self.session, f"/{language}/stable/guide.html", path, version="0.9.0")
+
     def test_robots_and_alternate_links(self):
         path = "/en/latest/demo.html"
         for bad in (response(body=document(path), **{"X-Robots-Tag": "noindex,follow"}),
