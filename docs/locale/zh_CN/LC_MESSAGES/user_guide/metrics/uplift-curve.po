@@ -242,3 +242,15 @@ msgstr "2️⃣ Devriendt et al. (2022). `Learning to Rank for Uplift Modeling <
 
 msgid "3️⃣ Elisova & Shevchenko (2021). `Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`__\\ ."
 msgstr "3️⃣ Elisova & Shevchenko (2021). `Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`__\\ ."
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
+msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "Plot cumulative incremental visits and compute the normalized AUUC. Where does the model curve rise above random targeting?"
+msgstr "绘制累计新增访问人数曲线并计算归一化 AUUC。模型曲线在哪些位置高于随机选择基线？"
+
+msgid "**Full notebook** · :doc:`Lenta uplift metrics </tutorials/uplift-metrics>`"
+msgstr "**完整笔记本** · :doc:`Lenta 增量指标 </tutorials/uplift-metrics>`"

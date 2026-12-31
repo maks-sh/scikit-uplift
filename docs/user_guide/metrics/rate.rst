@@ -242,6 +242,44 @@ The estimated improvement of **£0.19** is small compared with its **standard er
 
       For a binary outcome, the upper limit is **0.25** when half have effect +1 and half −1. With only nonnegative effects, the limit is **0.125**, attained with half at 0 and half at +1. These limits apply to gain above random per eligible customer averaged over coverage fractions. Sampling noise can push estimates above them. See `Yadlowsky et al., Example 3 <https://arxiv.org/pdf/2111.07966#page=6>`__\  for the definition of RATE QINI.
 
+Python examples
+===============
+
+Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+
+Compare AUTOC and RATE QINI with their standard errors in percentage points. Check how large each estimate is relative to its uncertainty.
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import TLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
+   model = TLearner(tree)
+   model.fit(X.loc[train], y.loc[train], w.loc[train])
+   score = model.predict(X.loc[test]).reshape(-1)
+   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
+
+   from sklift.metrics import rank_average_treatment_effect
+
+   for target in ["autoc", "qini"]:
+       result = rank_average_treatment_effect(
+           y_test, score, w_test, propensity={0: 0.5, 1: 0.5},
+           target=target, n_resamples=500, random_state=42,
+       )
+       print(target, "estimate (pp):", 100 * result.estimate,
+             "SE (pp):", 100 * result.standard_error)
+
+**Full notebook** · :doc:`Compare targeting policies </tutorials/compare-targeting-policies>`
+
 .. _rate-references:
 
 References

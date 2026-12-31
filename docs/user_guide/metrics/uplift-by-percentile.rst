@@ -187,6 +187,43 @@ Use the :doc:`Lenta metrics tutorial </tutorials/uplift-metrics>` to plot uplift
 
 How many additional visitors can we expect as we expand the audience? See :doc:`Uplift curve and AUUC <uplift-curve>`.
 
+Python examples
+===============
+
+Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+
+Split the ranking into five bands. Compare the first two bands and their standard errors. Each customer appears in just one band.
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import TLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
+   model = TLearner(tree)
+   model.fit(X.loc[train], y.loc[train], w.loc[train])
+   score = model.predict(X.loc[test]).reshape(-1)
+   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
+
+   from sklift.metrics import uplift_by_percentile
+   from sklift.viz import plot_uplift_by_percentile
+   import matplotlib.pyplot as plt
+
+   bands = uplift_by_percentile(y_test, score, w_test, bins=5, std=True)
+   print(bands)
+   plot_uplift_by_percentile(y_test, score, w_test, bins=5)
+   plt.show()
+
+**Full notebook** · :doc:`Lenta uplift metrics </tutorials/uplift-metrics>`
+
 .. _uplift-by-percentile-references:
 
 References

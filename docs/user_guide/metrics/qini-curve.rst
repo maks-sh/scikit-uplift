@@ -614,6 +614,45 @@ Use the classic Qini coefficient for a binary outcome with a common random assig
 
 :ref:`RATE QINI <#population-qini-limit>` measures gain above random in outcome units per eligible customer, averaged across coverage levels, without a perfect denominator. For spending or varying assignment probabilities, continue to :ref:`cumulative gain <cumulative-gain>`.
 
+Python examples
+===============
+
+Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+
+Keep the predictions fixed and plot both Qini strategies on the same axes. Each coefficient uses its own perfect curve.
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import TLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
+   model = TLearner(tree)
+   model.fit(X.loc[train], y.loc[train], w.loc[train])
+   score = model.predict(X.loc[test]).reshape(-1)
+   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
+
+   from sklift.metrics import qini_auc_score
+   from sklift.viz import plot_qini_curve
+   import matplotlib.pyplot as plt
+
+   fig, ax = plt.subplots()
+   for strategy in ["overall", "by_group"]:
+       q = qini_auc_score(y_test, score, w_test, strategy=strategy)
+       print(strategy, round(q, 5))
+       plot_qini_curve(y_test, score, w_test, strategy=strategy, ax=ax, name=strategy)
+   plt.show()
+
+**Full notebook** · :doc:`Compare two models with Qini </tutorials/compare-uplift-models-with-qini>`
+
 .. _qini-curve-references:
 
 References

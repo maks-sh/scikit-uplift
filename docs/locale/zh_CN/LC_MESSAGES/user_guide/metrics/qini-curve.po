@@ -608,3 +608,15 @@ msgstr "8️⃣ Betlei, Diemert & Amini (2020). `Uplift Modeling with Generaliza
 
 msgid "To compare trained models, :doc:`plot the two Lenta Qini curves </tutorials/compare-uplift-models-with-qini>`. Does the model you prefer at one budget also lead across the full ranking?"
 msgstr "要比较训练好的模型，请在 :doc:`Lenta 教程中绘制两条 Qini 曲线 </tutorials/compare-uplift-models-with-qini>`。在某个预算下表现更好的模型，在整个排序中也领先吗？"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
+msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "Keep the predictions fixed and plot both Qini strategies on the same axes. Each coefficient uses its own perfect curve."
+msgstr "保持预测值不变，将两种策略的 Qini 曲线画在同一坐标系中。每个系数都用各自的理想曲线归一化。"
+
+msgid "**Full notebook** · :doc:`Compare two models with Qini </tutorials/compare-uplift-models-with-qini>`"
+msgstr "**完整笔记本** · :doc:`用 Qini 比较两个模型 </tutorials/compare-uplift-models-with-qini>`"

@@ -245,3 +245,15 @@ msgstr "3️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Ru
 
 msgid "4️⃣ Radcliffe. `Hillstrom Challenge <https://www.stochasticsolutions.com/pdf/HillstromChallenge.pdf>`__\\  (Tables 1, 2, 7, 10)."
 msgstr "4️⃣ Radcliffe. `Hillstrom Challenge <https://www.stochasticsolutions.com/pdf/HillstromChallenge.pdf>`__\\  (Tables 1, 2, 7, 10)."
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
+msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "Does a ranking trained on visits also improve spending? Evaluate two-week spending, including zeros. The first result is the estimated extra dollars per eligible customer at 20% coverage."
+msgstr "用访问数据训练的排序也能提高消费额吗？使用两周内的消费额（包括零消费）评估。第一项结果是覆盖率为 20% 时每位符合条件的顾客的估计新增消费额（美元）。"
+
+msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"

@@ -188,6 +188,42 @@ The plot skips bands with undefined estimates and warns you. Check the assignmen
 
 The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks through these checks for a real email campaign.
 
+Python examples
+===============
+
+Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+
+Compare the mean prediction with the experimental estimate in each band. Multiply both by 100 to read percentage points. Tied predictions stay together, so band sizes can differ.
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import TLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
+   model = TLearner(tree)
+   model.fit(X.loc[train], y.loc[train], w.loc[train])
+   score = model.predict(X.loc[test]).reshape(-1)
+   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
+
+   from sklift.metrics import policy_calibration_table
+
+   table = policy_calibration_table(
+       y_test, score[:, None], w_test, control=0, treatment_labels=[1],
+       propensity={0: 0.5, 1: 0.5}, bins=5,
+   )
+   print(table[["bin", "n_samples", "predicted_uplift", "estimated_uplift"]])
+
+**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
+
 .. _uplift-calibration-references:
 
 References

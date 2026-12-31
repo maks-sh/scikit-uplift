@@ -182,3 +182,15 @@ msgstr "2️⃣ Elisova & Shevchenko (2021). `Uplift modeling tutorial: metrics,
 
 msgid "In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, the store can email 10,000 of 50,000 customers. Check which model wins at 20% coverage, then compare the same models at 10%."
 msgstr "在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中，商店可以向 50,000 位顾客中的 10,000 位发送邮件。先看哪个模型在覆盖率为 20% 时表现最好，再用 10% 的覆盖率比较这些模型。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
+msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "Compare the top 10% and 20% under both selection strategies. The output is the difference in visit rates in percentage points."
+msgstr "用两种选择策略比较排名前 10% 和 20% 的顾客。输出为访问率之差，单位为百分点。"
+
+msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"

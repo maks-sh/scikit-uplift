@@ -326,3 +326,9 @@ msgstr "3️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Sign
 
 msgid "4️⃣ Xu & Yadlowsky (2022). `Calibration Error for Heterogeneous Treatment Effects <https://proceedings.mlr.press/v151/xu22c.html>`__\\ ."
 msgstr "4️⃣ Xu & Yadlowsky (2022). `Calibration Error for Heterogeneous Treatment Effects <https://proceedings.mlr.press/v151/xu22c.html>`__\\ ."
+
+msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
+msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "Compare the T-learner with a rule that ranks recent buyers first. If you can email only 20%, compare uplift at that cutoff. Use Qini to compare the full rankings."
+msgstr "将 T 学习器与优先选择近期买家的规则进行比较。若只能向 20% 的顾客发邮件，请比较该阈值处的增量。用 Qini 比较完整排序。"

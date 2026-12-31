@@ -200,3 +200,15 @@ msgstr "参考文献"
 
 msgid "1️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__\\ ."
 msgstr "1️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__\\ ."
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
+msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "Compare AUTOC and RATE QINI with their standard errors in percentage points. Check how large each estimate is relative to its uncertainty."
+msgstr "比较 AUTOC 和 RATE QINI 及其标准误，单位为百分点。观察各估计值相对于其不确定性的大小。"
+
+msgid "**Full notebook** · :doc:`Compare targeting policies </tutorials/compare-targeting-policies>`"
+msgstr "**完整笔记本** · :doc:`比较目标人群选择策略 </tutorials/compare-targeting-policies>`"
