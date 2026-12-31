@@ -22,6 +22,7 @@ REDIRECTS = Path(__file__).with_name("published_redirects.txt")
 CHINESE_REGISTRY = "docs/locale/zh_CN/tutorials.json"
 SITEMAP_SOURCE = "docs/_ext/page_sitemaps.py"
 ROBOTS_SOURCE = "docs/_extra/robots.txt"
+LAYOUT_SOURCE = "docs/_templates/layout.html"
 CLASSIFICATION_SOURCE = "docs/user_guide/models/classification.rst"
 CLASSIFICATION_REDIRECTS = {
     "/en/latest/user_guide/models/classification.html",
@@ -72,9 +73,14 @@ def page(session, path, canonical, *, version=None, anchor=None, alternates=None
     require(title and "404 Page Not Found" not in title and ".dev" not in title, f"{path}: invalid title {title!r}")
     if version:
         releases = [meta.get("content") for meta in html.select('head meta[name="sklift-release"]')]
-        if "/latest/" in path and releases:
+        home = path.endswith("/latest/index.html")
+        if home or ("/latest/" in path and releases):
             require(releases == [version], f"{path}: expected version {version}, got {releases!r}")
-            require(title.endswith(" — scikit-uplift"), f"{path}: unexpected title {title!r}")
+            if home:
+                require(title.startswith("scikit-uplift — ") and title.count("scikit-uplift") == 1,
+                        f"{path}: unexpected title {title!r}")
+            else:
+                require(title.endswith(" — scikit-uplift"), f"{path}: unexpected title {title!r}")
         else:
             # Archives and releases published before the shorter titles carry the version here.
             require(f"scikit-uplift {version} " in title, f"{path}: expected version {version}, got {title!r}")
@@ -214,10 +220,16 @@ def site_checks(session, tag, deployed_files):
     version = tag[1:]
     if SITEMAP_SOURCE in deployed_files:
         yield partial(check_sitemaps, session, tag)
+    # A cached home page can predate the marker. Check the deployed template to decide whether to require it.
+    home_version = None
+    if LAYOUT_SOURCE in deployed_files and "sklift-release" in git("show", f"refs/tags/{tag}:{LAYOUT_SOURCE}"):
+        home_version = version
     for language in (["en", "zh-cn"] if chinese else ["en"]):
         root = f"/{language}/latest/"
-        for name in ("index.html", "quick_start.html", COMPARISON, "tutorials.html"):
-            yield partial(page, session, root + name, root + name, version=version if name != "index.html" else None)
+        home = root + "index.html"
+        yield partial(page, session, home, home, version=home_version)
+        for name in ("quick_start.html", COMPARISON, "tutorials.html"):
+            yield partial(page, session, root + name, root + name, version=version)
         if language == "zh-cn":
             yield partial(page, session, root + METRICS, root + METRICS, version=version)
         yield partial(check_404, session, root)
@@ -298,7 +310,7 @@ def main():
     parser.add_argument("--wait-seconds", type=int, default=0)
     args = parser.parse_args()
     commit, tag = deployed_release()
-    sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE, ROBOTS_SOURCE)
+    sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE, ROBOTS_SOURCE, LAYOUT_SOURCE)
     deployed_files = set(git("ls-tree", "--name-only", commit, *sources).splitlines())
     with requests.Session() as session:
         session.headers["User-Agent"] = "scikit-uplift published documentation check"
