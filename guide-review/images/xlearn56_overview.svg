@@ -1,159 +1,159 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 712" font-family="Times New Roman, Times, PingFang SC, serif"><rect width="100%" height="100%" fill="white"/>
-<text x="16" y="36" font-size="30" fill="#111" font-style="normal" text-anchor="start">Training the visit models</text>
-<text x="67" y="124" font-size="29" fill="#111" font-style="italic" text-anchor="middle">P<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
-<path d="M147 63q-18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="189" y="87" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">11</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="189" y="158" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">p1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="189" cy="108" r="2.3" fill="#386dd4"/>
-<circle cx="189" cy="115" r="2.3" fill="#386dd4"/>
-<circle cx="189" cy="122" r="2.3" fill="#386dd4"/>
-<text x="319" y="87" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="319" y="158" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">pd</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="319" cy="108" r="2.3" fill="#386dd4"/>
-<circle cx="319" cy="115" r="2.3" fill="#386dd4"/>
-<circle cx="319" cy="122" r="2.3" fill="#386dd4"/>
-<text x="254" y="81" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<text x="254" y="152" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<circle cx="247" cy="108" r="2.3" fill="#386dd4"/>
-<circle cx="254" cy="115" r="2.3" fill="#386dd4"/>
-<circle cx="261" cy="122" r="2.3" fill="#386dd4"/>
-<text x="254" y="199" font-size="24" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="16.56">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="367" y="123" font-size="34" fill="#111" font-style="italic" text-anchor="middle">,</text>
-<text x="417" y="87" font-size="27" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="18.63">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="417" cy="108" r="2.3" fill="#bd7700"/>
-<circle cx="417" cy="115" r="2.3" fill="#bd7700"/>
-<circle cx="417" cy="122" r="2.3" fill="#bd7700"/>
-<text x="417" y="158" font-size="27" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="18.63">p</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="417" y="199" font-size="24" fill="#bd7700" font-style="italic" text-anchor="middle">Y<tspan dy="7" font-size="16.56">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path d="M474 63q18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="567" y="124" font-size="29" fill="#111" font-style="italic" text-anchor="middle">P<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
-<path d="M647 63q-18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="689" y="87" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">11</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="689" y="158" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">q1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="689" cy="108" r="2.3" fill="#386dd4"/>
-<circle cx="689" cy="115" r="2.3" fill="#386dd4"/>
-<circle cx="689" cy="122" r="2.3" fill="#386dd4"/>
-<text x="819" y="87" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="819" y="158" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">qd</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="819" cy="108" r="2.3" fill="#386dd4"/>
-<circle cx="819" cy="115" r="2.3" fill="#386dd4"/>
-<circle cx="819" cy="122" r="2.3" fill="#386dd4"/>
-<text x="754" y="81" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<text x="754" y="152" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<circle cx="747" cy="108" r="2.3" fill="#386dd4"/>
-<circle cx="754" cy="115" r="2.3" fill="#386dd4"/>
-<circle cx="761" cy="122" r="2.3" fill="#386dd4"/>
-<text x="754" y="199" font-size="24" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="16.56">0</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="867" y="123" font-size="34" fill="#111" font-style="italic" text-anchor="middle">,</text>
-<text x="917" y="87" font-size="27" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="18.63">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="917" cy="108" r="2.3" fill="#bd7700"/>
-<circle cx="917" cy="115" r="2.3" fill="#bd7700"/>
-<circle cx="917" cy="122" r="2.3" fill="#bd7700"/>
-<text x="917" y="158" font-size="27" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="18.63">q</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="917" y="199" font-size="24" fill="#bd7700" font-style="italic" text-anchor="middle">Y<tspan dy="7" font-size="16.56">0</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path d="M974 63q18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="16" y="253" font-size="30" fill="#111" font-style="normal" text-anchor="start">Training the effect models</text>
-<text x="250" y="300" font-size="30" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="20.7">1</tspan><tspan dy="-7">&#8203;</tspan> = Y<tspan dy="7" font-size="20.7">1</tspan><tspan dy="-7">&#8203;</tspan> − P<tspan dy="7" font-size="20.7">0</tspan><tspan dy="-7">&#8203;</tspan>(X<tspan dy="7" font-size="20.7">1</tspan><tspan dy="-7">&#8203;</tspan>)</text>
-<text x="750" y="300" font-size="30" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="20.7">0</tspan><tspan dy="-7">&#8203;</tspan> = P<tspan dy="7" font-size="20.7">1</tspan><tspan dy="-7">&#8203;</tspan>(X<tspan dy="7" font-size="20.7">0</tspan><tspan dy="-7">&#8203;</tspan>) − Y<tspan dy="7" font-size="20.7">0</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="67" y="384" font-size="29" fill="#111" font-style="italic" text-anchor="middle">F<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
-<path d="M147 323q-18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="189" y="347" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">11</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="189" y="418" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">p1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="189" cy="368" r="2.3" fill="#386dd4"/>
-<circle cx="189" cy="375" r="2.3" fill="#386dd4"/>
-<circle cx="189" cy="382" r="2.3" fill="#386dd4"/>
-<text x="319" y="347" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="319" y="418" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">pd</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="319" cy="368" r="2.3" fill="#386dd4"/>
-<circle cx="319" cy="375" r="2.3" fill="#386dd4"/>
-<circle cx="319" cy="382" r="2.3" fill="#386dd4"/>
-<text x="254" y="341" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<text x="254" y="412" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<circle cx="247" cy="368" r="2.3" fill="#386dd4"/>
-<circle cx="254" cy="375" r="2.3" fill="#386dd4"/>
-<circle cx="261" cy="382" r="2.3" fill="#386dd4"/>
-<text x="254" y="459" font-size="24" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="16.56">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="367" y="383" font-size="34" fill="#111" font-style="italic" text-anchor="middle">,</text>
-<text x="417" y="347" font-size="27" fill="#8344b7" font-style="italic" text-anchor="middle">d<tspan dy="7" font-size="18.63">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="417" cy="368" r="2.3" fill="#8344b7"/>
-<circle cx="417" cy="375" r="2.3" fill="#8344b7"/>
-<circle cx="417" cy="382" r="2.3" fill="#8344b7"/>
-<text x="417" y="418" font-size="27" fill="#8344b7" font-style="italic" text-anchor="middle">d<tspan dy="7" font-size="18.63">p</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="417" y="459" font-size="24" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="16.56">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path d="M474 323q18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="567" y="384" font-size="29" fill="#111" font-style="italic" text-anchor="middle">F<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
-<path d="M647 323q-18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="689" y="347" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">11</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="689" y="418" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">q1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="689" cy="368" r="2.3" fill="#386dd4"/>
-<circle cx="689" cy="375" r="2.3" fill="#386dd4"/>
-<circle cx="689" cy="382" r="2.3" fill="#386dd4"/>
-<text x="819" y="347" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="819" y="418" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">qd</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="819" cy="368" r="2.3" fill="#386dd4"/>
-<circle cx="819" cy="375" r="2.3" fill="#386dd4"/>
-<circle cx="819" cy="382" r="2.3" fill="#386dd4"/>
-<text x="754" y="341" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<text x="754" y="412" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<circle cx="747" cy="368" r="2.3" fill="#386dd4"/>
-<circle cx="754" cy="375" r="2.3" fill="#386dd4"/>
-<circle cx="761" cy="382" r="2.3" fill="#386dd4"/>
-<text x="754" y="459" font-size="24" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="16.56">0</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="867" y="383" font-size="34" fill="#111" font-style="italic" text-anchor="middle">,</text>
-<text x="917" y="347" font-size="27" fill="#8344b7" font-style="italic" text-anchor="middle">d<tspan dy="7" font-size="18.63">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="917" cy="368" r="2.3" fill="#8344b7"/>
-<circle cx="917" cy="375" r="2.3" fill="#8344b7"/>
-<circle cx="917" cy="382" r="2.3" fill="#8344b7"/>
-<text x="917" y="418" font-size="27" fill="#8344b7" font-style="italic" text-anchor="middle">d<tspan dy="7" font-size="18.63">q</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="917" y="459" font-size="24" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="16.56">0</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path d="M974 323q18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="16" y="523" font-size="30" fill="#111" font-style="normal" text-anchor="start">Predicting uplift with equal weights</text>
-<text x="101" y="614" font-size="29" fill="#111" font-style="italic" text-anchor="middle">0.5 × F<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path d="M177 553q-18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="222" y="577" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">11</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="222" y="648" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">m1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="222" cy="598" r="2.3" fill="#386dd4"/>
-<circle cx="222" cy="605" r="2.3" fill="#386dd4"/>
-<circle cx="222" cy="612" r="2.3" fill="#386dd4"/>
-<text x="352" y="577" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="352" y="648" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">md</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="352" cy="598" r="2.3" fill="#386dd4"/>
-<circle cx="352" cy="605" r="2.3" fill="#386dd4"/>
-<circle cx="352" cy="612" r="2.3" fill="#386dd4"/>
-<text x="287" y="571" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<text x="287" y="642" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<circle cx="280" cy="598" r="2.3" fill="#386dd4"/>
-<circle cx="287" cy="605" r="2.3" fill="#386dd4"/>
-<circle cx="294" cy="612" r="2.3" fill="#386dd4"/>
-<text x="287" y="689" font-size="24" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="16.56">test</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path d="M397 553q18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="442" y="614" font-size="36" fill="#111" font-style="italic" text-anchor="middle">+</text>
-<text x="532" y="614" font-size="29" fill="#111" font-style="italic" text-anchor="middle">0.5 × F<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path d="M608 553q-18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="653" y="577" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">11</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="653" y="648" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">m1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="653" cy="598" r="2.3" fill="#386dd4"/>
-<circle cx="653" cy="605" r="2.3" fill="#386dd4"/>
-<circle cx="653" cy="612" r="2.3" fill="#386dd4"/>
-<text x="783" y="577" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="783" y="648" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="18.63">md</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="783" cy="598" r="2.3" fill="#386dd4"/>
-<circle cx="783" cy="605" r="2.3" fill="#386dd4"/>
-<circle cx="783" cy="612" r="2.3" fill="#386dd4"/>
-<text x="718" y="571" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<text x="718" y="642" font-size="27" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<circle cx="711" cy="598" r="2.3" fill="#386dd4"/>
-<circle cx="718" cy="605" r="2.3" fill="#386dd4"/>
-<circle cx="725" cy="612" r="2.3" fill="#386dd4"/>
-<text x="718" y="689" font-size="24" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="16.56">test</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path d="M828 553q18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="862" y="614" font-size="35" fill="#111" font-style="italic" text-anchor="middle">=</text>
-<path d="M918 553q-18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
-<text x="950" y="577" font-size="27" fill="#498828" font-style="italic" text-anchor="middle">u<tspan dy="7" font-size="18.63">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="950" cy="598" r="2.3" fill="#498828"/>
-<circle cx="950" cy="605" r="2.3" fill="#498828"/>
-<circle cx="950" cy="612" r="2.3" fill="#498828"/>
-<text x="950" y="648" font-size="27" fill="#498828" font-style="italic" text-anchor="middle">u<tspan dy="7" font-size="18.63">m</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="950" y="689" font-size="24" fill="#498828" font-style="italic" text-anchor="middle">uplift</text>
-<path d="M982 553q18 52 0 104" stroke="#111" stroke-width="3" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 579" font-family="Times New Roman, Times, PingFang SC, serif"><rect width="100%" height="100%" fill="white"/>
+<text x="16" y="32" font-size="30" fill="#111" font-style="normal" text-anchor="start">Training the visit models</text>
+<text x="124" y="105" font-size="32" fill="#111" font-style="italic" text-anchor="middle">P<tspan dy="7" font-size="22.08">1</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<path fill="#111" d="M198 53q-24 43 0 86q-16 -43 0 -86"/>
+<text x="225" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="225" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">p1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="225" cy="91" r="2" fill="#386dd4"/>
+<circle cx="225" cy="97" r="2" fill="#386dd4"/>
+<circle cx="225" cy="103" r="2" fill="#386dd4"/>
+<text x="323" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="323" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">pd</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="323" cy="91" r="2" fill="#386dd4"/>
+<circle cx="323" cy="97" r="2" fill="#386dd4"/>
+<circle cx="323" cy="103" r="2" fill="#386dd4"/>
+<text x="274" y="72" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<text x="274" y="126" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<circle cx="267" cy="91" r="2" fill="#386dd4"/>
+<circle cx="274" cy="97" r="2" fill="#386dd4"/>
+<circle cx="281" cy="103" r="2" fill="#386dd4"/>
+<text x="274" y="167" font-size="25" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="17.25">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="352" y="103" font-size="35" fill="#111" font-style="italic" text-anchor="middle">,</text>
+<text x="388" y="75" font-size="28" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="19.32">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="388" cy="91" r="2" fill="#bd7700"/>
+<circle cx="388" cy="97" r="2" fill="#bd7700"/>
+<circle cx="388" cy="103" r="2" fill="#bd7700"/>
+<text x="388" y="132" font-size="28" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="19.32">p</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="388" y="167" font-size="25" fill="#bd7700" font-style="italic" text-anchor="middle">Y<tspan dy="7" font-size="17.25">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<path fill="#111" d="M410 53q24 43 0 86q16 -43 0 -86"/>
+<text x="544" y="105" font-size="32" fill="#111" font-style="italic" text-anchor="middle">P<tspan dy="7" font-size="22.08">0</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<path fill="#111" d="M618 53q-24 43 0 86q-16 -43 0 -86"/>
+<text x="645" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="645" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">q1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="645" cy="91" r="2" fill="#386dd4"/>
+<circle cx="645" cy="97" r="2" fill="#386dd4"/>
+<circle cx="645" cy="103" r="2" fill="#386dd4"/>
+<text x="743" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="743" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">qd</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="743" cy="91" r="2" fill="#386dd4"/>
+<circle cx="743" cy="97" r="2" fill="#386dd4"/>
+<circle cx="743" cy="103" r="2" fill="#386dd4"/>
+<text x="694" y="72" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<text x="694" y="126" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<circle cx="687" cy="91" r="2" fill="#386dd4"/>
+<circle cx="694" cy="97" r="2" fill="#386dd4"/>
+<circle cx="701" cy="103" r="2" fill="#386dd4"/>
+<text x="694" y="167" font-size="25" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="17.25">0</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="772" y="103" font-size="35" fill="#111" font-style="italic" text-anchor="middle">,</text>
+<text x="808" y="75" font-size="28" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="19.32">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="808" cy="91" r="2" fill="#bd7700"/>
+<circle cx="808" cy="97" r="2" fill="#bd7700"/>
+<circle cx="808" cy="103" r="2" fill="#bd7700"/>
+<text x="808" y="132" font-size="28" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="19.32">q</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="808" y="167" font-size="25" fill="#bd7700" font-style="italic" text-anchor="middle">Y<tspan dy="7" font-size="17.25">0</tspan><tspan dy="-7">&#8203;</tspan></text>
+<path fill="#111" d="M830 53q24 43 0 86q16 -43 0 -86"/>
+<text x="16" y="212" font-size="30" fill="#111" font-style="normal" text-anchor="start">Training the effect models</text>
+<text x="246" y="251" font-size="29" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan> = Y<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan> − P<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan>(X<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan>)</text>
+<text x="666" y="251" font-size="29" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan> = P<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan>(X<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan>) − Y<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="124" y="319" font-size="32" fill="#111" font-style="italic" text-anchor="middle">F<tspan dy="7" font-size="22.08">1</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<path fill="#111" d="M198 267q-24 43 0 86q-16 -43 0 -86"/>
+<text x="225" y="289" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="225" y="346" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">p1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="225" cy="305" r="2" fill="#386dd4"/>
+<circle cx="225" cy="311" r="2" fill="#386dd4"/>
+<circle cx="225" cy="317" r="2" fill="#386dd4"/>
+<text x="323" y="289" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="323" y="346" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">pd</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="323" cy="305" r="2" fill="#386dd4"/>
+<circle cx="323" cy="311" r="2" fill="#386dd4"/>
+<circle cx="323" cy="317" r="2" fill="#386dd4"/>
+<text x="274" y="286" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<text x="274" y="340" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<circle cx="267" cy="305" r="2" fill="#386dd4"/>
+<circle cx="274" cy="311" r="2" fill="#386dd4"/>
+<circle cx="281" cy="317" r="2" fill="#386dd4"/>
+<text x="274" y="381" font-size="25" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="17.25">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="352" y="317" font-size="35" fill="#111" font-style="italic" text-anchor="middle">,</text>
+<text x="388" y="289" font-size="28" fill="#8344b7" font-style="italic" text-anchor="middle">d<tspan dy="7" font-size="19.32">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="388" cy="305" r="2" fill="#8344b7"/>
+<circle cx="388" cy="311" r="2" fill="#8344b7"/>
+<circle cx="388" cy="317" r="2" fill="#8344b7"/>
+<text x="388" y="346" font-size="28" fill="#8344b7" font-style="italic" text-anchor="middle">d<tspan dy="7" font-size="19.32">p</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="388" y="381" font-size="25" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="17.25">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<path fill="#111" d="M410 267q24 43 0 86q16 -43 0 -86"/>
+<text x="544" y="319" font-size="32" fill="#111" font-style="italic" text-anchor="middle">F<tspan dy="7" font-size="22.08">0</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<path fill="#111" d="M618 267q-24 43 0 86q-16 -43 0 -86"/>
+<text x="645" y="289" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="645" y="346" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">q1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="645" cy="305" r="2" fill="#386dd4"/>
+<circle cx="645" cy="311" r="2" fill="#386dd4"/>
+<circle cx="645" cy="317" r="2" fill="#386dd4"/>
+<text x="743" y="289" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="743" y="346" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">qd</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="743" cy="305" r="2" fill="#386dd4"/>
+<circle cx="743" cy="311" r="2" fill="#386dd4"/>
+<circle cx="743" cy="317" r="2" fill="#386dd4"/>
+<text x="694" y="286" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<text x="694" y="340" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<circle cx="687" cy="305" r="2" fill="#386dd4"/>
+<circle cx="694" cy="311" r="2" fill="#386dd4"/>
+<circle cx="701" cy="317" r="2" fill="#386dd4"/>
+<text x="694" y="381" font-size="25" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="17.25">0</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="772" y="317" font-size="35" fill="#111" font-style="italic" text-anchor="middle">,</text>
+<text x="808" y="289" font-size="28" fill="#8344b7" font-style="italic" text-anchor="middle">d<tspan dy="7" font-size="19.32">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="808" cy="305" r="2" fill="#8344b7"/>
+<circle cx="808" cy="311" r="2" fill="#8344b7"/>
+<circle cx="808" cy="317" r="2" fill="#8344b7"/>
+<text x="808" y="346" font-size="28" fill="#8344b7" font-style="italic" text-anchor="middle">d<tspan dy="7" font-size="19.32">q</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="808" y="381" font-size="25" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="17.25">0</tspan><tspan dy="-7">&#8203;</tspan></text>
+<path fill="#111" d="M830 267q24 43 0 86q16 -43 0 -86"/>
+<text x="16" y="425" font-size="30" fill="#111" font-style="normal" text-anchor="start">Predicting uplift with equal weights</text>
+<text x="122" y="496" font-size="31" fill="#111" font-style="italic" text-anchor="middle">0.5 × F<tspan dy="7" font-size="21.39">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<path fill="#111" d="M200 444q-24 43 0 86q-16 -43 0 -86"/>
+<text x="227" y="466" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="227" y="523" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">m1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="227" cy="482" r="2" fill="#386dd4"/>
+<circle cx="227" cy="488" r="2" fill="#386dd4"/>
+<circle cx="227" cy="494" r="2" fill="#386dd4"/>
+<text x="325" y="466" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="325" y="523" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">md</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="325" cy="482" r="2" fill="#386dd4"/>
+<circle cx="325" cy="488" r="2" fill="#386dd4"/>
+<circle cx="325" cy="494" r="2" fill="#386dd4"/>
+<text x="276" y="463" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<text x="276" y="517" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<circle cx="269" cy="482" r="2" fill="#386dd4"/>
+<circle cx="276" cy="488" r="2" fill="#386dd4"/>
+<circle cx="283" cy="494" r="2" fill="#386dd4"/>
+<text x="276" y="558" font-size="25" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="17.25">test</tspan><tspan dy="-7">&#8203;</tspan></text>
+<path fill="#111" d="M352 444q24 43 0 86q16 -43 0 -86"/>
+<text x="401" y="496" font-size="36" fill="#111" font-style="italic" text-anchor="middle">+</text>
+<text x="496" y="496" font-size="31" fill="#111" font-style="italic" text-anchor="middle">0.5 × F<tspan dy="7" font-size="21.39">0</tspan><tspan dy="-7">&#8203;</tspan></text>
+<path fill="#111" d="M574 444q-24 43 0 86q-16 -43 0 -86"/>
+<text x="601" y="466" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="601" y="523" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">m1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="601" cy="482" r="2" fill="#386dd4"/>
+<circle cx="601" cy="488" r="2" fill="#386dd4"/>
+<circle cx="601" cy="494" r="2" fill="#386dd4"/>
+<text x="699" y="466" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="699" y="523" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">md</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="699" cy="482" r="2" fill="#386dd4"/>
+<circle cx="699" cy="488" r="2" fill="#386dd4"/>
+<circle cx="699" cy="494" r="2" fill="#386dd4"/>
+<text x="650" y="463" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<text x="650" y="517" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<circle cx="643" cy="482" r="2" fill="#386dd4"/>
+<circle cx="650" cy="488" r="2" fill="#386dd4"/>
+<circle cx="657" cy="494" r="2" fill="#386dd4"/>
+<text x="650" y="558" font-size="25" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="17.25">test</tspan><tspan dy="-7">&#8203;</tspan></text>
+<path fill="#111" d="M726 444q24 43 0 86q16 -43 0 -86"/>
+<text x="773" y="496" font-size="34" fill="#111" font-style="italic" text-anchor="middle">=</text>
+<path fill="#111" d="M810 444q-24 43 0 86q-16 -43 0 -86"/>
+<text x="832" y="466" font-size="28" fill="#498828" font-style="italic" text-anchor="middle">u<tspan dy="7" font-size="19.32">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="832" cy="482" r="2" fill="#498828"/>
+<circle cx="832" cy="488" r="2" fill="#498828"/>
+<circle cx="832" cy="494" r="2" fill="#498828"/>
+<text x="832" y="523" font-size="28" fill="#498828" font-style="italic" text-anchor="middle">u<tspan dy="7" font-size="19.32">m</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="832" y="558" font-size="25" fill="#498828" font-style="italic" text-anchor="middle">uplift</text>
+<path fill="#111" d="M854 444q24 43 0 86q16 -43 0 -86"/>
 </svg>
