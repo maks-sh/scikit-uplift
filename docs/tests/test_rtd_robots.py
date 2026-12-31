@@ -33,6 +33,12 @@ class RobotsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check(self.policy.replace("/en/docs-navigation-preview/", "/"))
 
+    def test_version_and_latest_page_sitemaps_are_required(self):
+        for path in ("sitemap.xml", "en/latest/pages.xml", "zh-cn/latest/pages.xml"):
+            directive = f"Sitemap: {checks.ORIGIN}/{path}"
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Sitemap"):
+                self.check(self.policy.replace(directive, ""))
+
     def test_image_rules_are_required_and_limited_to_dev(self):
         for lang in ("en", "zh-cn"):
             for path in ("_images/", "_static/*.png", "_static/*.svg"):
@@ -69,14 +75,14 @@ class RobotsTest(unittest.TestCase):
             self.check(self.policy, [path])
         with self.assertRaisesRegex(ValueError, path):
             self.check(self.policy, pages=pages)
-        updated = self.policy.replace("Sitemap:", f"Disallow: {path}\nSitemap:")
+        updated = self.policy.replace("Sitemap:", f"Disallow: {path}\nSitemap:", 1)
         self.check(updated, [path])
         self.check(updated, pages=pages)
 
     def test_visible_branch_cannot_be_blocked_in_place(self):
         path = "/zh-cn/preview/"
         visible = page("latest", "preview").replace(b'"hidden": true', b'"hidden": false')
-        policy = self.policy.replace("Sitemap:", f"Disallow: {path}\nSitemap:")
+        policy = self.policy.replace("Sitemap:", f"Disallow: {path}\nSitemap:", 1)
         with self.assertRaisesRegex(ValueError, "active and visible"):
             self.check(policy, [path], pages=[self.en, visible])
 

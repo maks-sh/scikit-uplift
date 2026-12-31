@@ -244,7 +244,7 @@ class PublishedDocsTest(unittest.TestCase):
         check, = [probe for probe in probes if probe.func == checks.check_robots]
         # The deployed tag has a rule for a planned branch absent from RTD.
         policy = checks.check_rtd_robots.ROBOTS.read_bytes().replace(
-            b"Sitemap:", b"Disallow: /zh-cn/preview/\nSitemap:")
+            b"Sitemap:", b"Disallow: /zh-cn/preview/\nSitemap:", 1)
         git.return_value = policy
         inventory.return_value = {"latest": {"hidden": False},
                                   "dev": {"hidden": True, "type": "branch", "identifier": "dev"}}
