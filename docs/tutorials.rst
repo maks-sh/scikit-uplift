@@ -4,6 +4,11 @@ Tutorials
 Basic
 -----
 
+Start with the Hillstrom case study after reading the :doc:`Introduction
+<user_guide/introduction/index>`, :doc:`Uplift models <user_guide/models/index>`
+and :doc:`Uplift metrics <user_guide/metrics/index>`. Follow one randomized
+experiment from choosing 10,000 recipients to sizing the next A/B test.
+
 .. toctree::
    :maxdepth: 1
 

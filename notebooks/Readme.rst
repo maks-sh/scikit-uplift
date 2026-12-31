@@ -8,9 +8,9 @@ Each tutorial includes links to download the notebook and open it in Colab.
 Basic
 -----
 
-* **From a randomized experiment to an uplift campaign.** Compare seven uplift
-  learners on Hillstrom, choose 10,000 recipients and check how the list changes
-  when the goal shifts from visits to revenue.
+* **From a randomized experiment to an uplift campaign: the Hillstrom case study.**
+  Start here after the User Guide. Compare seven uplift models, choose 10,000
+  recipients for visits or revenue and size the next randomized policy test.
   `English <hillstrom_campaign.ipynb>`__ ·
   `简体中文 <hillstrom_campaign_ZH.ipynb>`__.
 
