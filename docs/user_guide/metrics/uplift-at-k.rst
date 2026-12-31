@@ -143,7 +143,9 @@ Both strategies select ranks 1, 2 and 3. With **by_group**, rank 6 replaces rank
 
    In scikit-uplift, set the strategy and cutoff with :doc:`uplift_at_k() </api/metrics/uplift_at_k>`.
 
-   A float ``k`` selects a proportion; an integer selects a number of customers. Integer ``k`` applies to the whole audience with ``overall`` and to each arm with ``by_group``. With ``overall``, the function raises ``ValueError`` if the selected audience is missing one arm.
+   A fraction ``0 < k < 1`` gives a customer count rounded down. An integer ``k`` specifies the count directly. The cutoff applies to the full ranking with ``overall`` and to each group with ``by_group``. With ``overall``, a selection missing either group raises ``ValueError``.
+
+   For the 100% point in the illustration, subtract the two full-group visit rates directly. ``uplift_at_k`` rejects both ``k=1.0`` and a count equal to the full sample size.
 
 .. _#choice:
 
@@ -154,7 +156,7 @@ Use **overall** to evaluate a campaign with a fixed budget. If you can email 10%
 
 Use **by_group** to control how many observations each experimental group contributes. Selecting a fraction or count separately can help when a single cutoff leaves too few controls. The trade-off is that the groups may have different score thresholds.
 
-**Use by_group for model evaluation on experimental data.** When you score a new audience in production, customers have yet to be assigned to treatment or control for that campaign. You rank them together to decide whom to contact.
+Both strategies work for offline evaluation on randomized data. In a new campaign, customers have yet to be assigned to groups. Rank the whole audience together to decide whom to contact.
 
 In large randomized experiments where everyone has the same chance of receiving treatment, both strategies usually give similar estimates when you select the same fraction.
 
@@ -179,7 +181,9 @@ Limitations
 
 Compare models at the same cutoff and with the same strategy. Small groups make estimates unstable. In the example above, a single visit changes the control rate under **overall** by 100 percentage points. If either group is missing, the difference cannot be estimated.
 
-In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, the store can email 10,000 of 50,000 customers. Check which model wins at 20% coverage, then compare the same models at 10%.
+**What if scores tie at the cutoff?** ``uplift_at_k`` takes tied customers in reverse input order. Fix a random row order before checking outcomes and use it for every model. Keep each customer’s outcome, score and assignment together. See the :ref:`Hillstrom comparison <choosing-an-uplift-metric-worked-example>`.
+
+The :doc:`Hillstrom campaign tutorial </tutorials/hillstrom-campaign>` plans a new mailing for 10,000 of 50,000 eligible customers. Check which model leads at 20%, then compare the same models at 10%.
 
 Uplift@k includes everyone above the cutoff. To compare the first 20% with the *next* 20% separately, see :doc:`Uplift by percentile <uplift-by-percentile>`.
 

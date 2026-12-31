@@ -72,8 +72,8 @@ msgstr "综合各覆盖率，**Qini = −0.0035**，**归一化 AUUC = −0.0031
 msgid "How do uplift curves differ?"
 msgstr "各类增量曲线有何区别？"
 
-msgid "At coverage :math:`q`, the random baseline for uplift, Qini and cumulative gain is the same fraction of each curve’s value at full coverage. The :ref:`targeting operator characteristic (TOC) <#toc>` already subtracts the average effect for everyone, so its random baseline is zero."
-msgstr "覆盖率为 :math:`q` 时，增量曲线、Qini 曲线和累计增益曲线的随机基线均为各自全覆盖值乘以覆盖率。:ref:`TOC 曲线 <#toc>`\\ 已减去总体平均效应，因此随机基线为零。"
+msgid "Selecting :math:`k` out of :math:`N` customers gives coverage :math:`q=k/N`. Here the uplift and Qini curves use customer counts, so full coverage is :math:`k=N`. Cumulative gain uses fractions, so full coverage is :math:`q=1`. Each random baseline is :math:`q` times the corresponding endpoint. The :ref:`targeting operator characteristic (TOC) <#toc>` already subtracts the average effect for everyone, so its random baseline is zero."
+msgstr "选中的顾客有 :math:`k` 位，顾客总数为 :math:`N`，覆盖率为 :math:`q=k/N`。增量曲线和 Qini 曲线以顾客人数为横轴，全覆盖时 :math:`k=N`。累计增益曲线以比例为横轴，全覆盖时 :math:`q=1`。这三条曲线的随机基线均为各自终点值乘以 :math:`q`。:ref:`TOC 曲线 <#toc>` 已减去总体平均效应，因此随机基线为零。"
 
 msgid "Comparison"
 msgstr "比较项"
@@ -126,11 +126,11 @@ msgstr "双重稳健估计"
 msgid "Random baseline"
 msgstr "随机基线"
 
-msgid ":math:`q\\cdot U(1)`"
-msgstr ":math:`q\\cdot U(1)`"
+msgid ":math:`q\\cdot U(N)`"
+msgstr ":math:`q\\cdot U(N)`"
 
-msgid ":math:`q\\cdot Q(1)`"
-msgstr ":math:`q\\cdot Q(1)`"
+msgid ":math:`q\\cdot Q(N)`"
+msgstr ":math:`q\\cdot Q(N)`"
 
 msgid ":math:`q\\cdot G(1)`"
 msgstr ":math:`q\\cdot G(1)`"
@@ -332,3 +332,18 @@ msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 
 
 msgid "Compare the T-learner with a rule that ranks recent buyers first. If you can email only 20%, compare uplift at that cutoff. Use Qini to compare the full rankings."
 msgstr "将 T 学习器与优先选择近期买家的规则进行比较。若只能向 20% 的顾客发邮件，请比较该阈值处的增量。用 Qini 比较完整排序。"
+
+msgid "Who gets the email? :ref:`Compare gains at 25% <#campaign-size>` or :ref:`compare full rankings with AUUC, Qini or RATE <choosing-an-uplift-metric-compare-curves>`."
+msgstr "给谁发邮件？ :ref:`比较覆盖率为 25% 时的增益 <#campaign-size>`，或 :ref:`用 AUUC、Qini 或 RATE 比较完整排序 <choosing-an-uplift-metric-compare-curves>`。"
+
+msgid "Which segments benefit? :doc:`Compare uplift by percentile <uplift-by-percentile>`."
+msgstr "哪些群体会受益？ :doc:`按百分位区间比较增量 <uplift-by-percentile>`。"
+
+msgid "Can you trust the forecast? :doc:`Check uplift calibration <uplift-calibration>`."
+msgstr "预测值可靠吗？ :doc:`检查增量校准情况 <uplift-calibration>`。"
+
+msgid "The split fixes a random test order with ``random_state=42``. Keep this order for both rankings. If scores tie at the cutoff, :doc:`uplift_at_k </api/metrics/uplift_at_k>` takes the last rows in the tie first. The Qini curve includes the entire tie at once."
+msgstr "划分数据时，``random_state=42`` 固定了测试集的随机行序。两种排序都沿用这一行序。如果分界处有同分顾客，:doc:`uplift_at_k </api/metrics/uplift_at_k>` 优先选取同分组中靠后的行。Qini 曲线则一次纳入整组同分顾客。"
+
+msgid "On this split, **Recency leads at 20%** (8.90 pp vs. 8.22 pp) and on Qini (0.0269 vs. 0.0050). The cutoff selects 2,556 customers. For Recency, 1,783 customers rank above the cutoff, leaving 773 places for 1,543 tied customers. A different tie order can change the winner at 20% while leaving Qini unchanged."
+msgstr "在这次划分中，**按最近购买时间排序在覆盖率为 20% 时领先** （8.90 对 8.22 个百分点），Qini 系数也更高（0.0269 对 0.0050）。共选出 2,556 人。按最近购买时间排序时，1,783 人的分数高于阈值，剩余 773 个名额需从 1,543 位同分顾客中选出。改变同分顾客的顺序可能使另一种排序在 20% 时胜出，而 Qini 系数保持不变。"

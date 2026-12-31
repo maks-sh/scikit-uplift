@@ -14,6 +14,8 @@ The **Qini curve** shows how many additional conversions a treatment is estimate
       :class: intro-art intro-w540
       :alt: Original Qini sketch with model area S1 in blue and perfect area S2 in red.
 
+:ref:`Build the curve <#how-to-calculate-a-point>` · :ref:`overall vs. by_group <#qini-implementations>` · :ref:`Normalization <qini-auc>` · :ref:`ROC AUC <#roc-auc>` · :ref:`Python examples <qini-python-examples>`
+
 .. hint::
    :name: calculate-qini-in-python
 
@@ -34,7 +36,9 @@ Start with ``strategy="overall"``, the default in scikit-uplift. One score thres
 
 Both curves use the same difference in visit rates. Among the top :math:`k` customers, let :math:`N_T` and :math:`N_C` count customers in treatment and control, and :math:`Y_T` and :math:`Y_C` count visitors in each group. The uplift curve applies the difference to all :math:`k` customers. Qini applies it to the :math:`N_T` treated customers.
 
-Consider a different split in the Hillstrom example. Of the top 40 customers, 24 received the email and 16 did not. Within two weeks, 9 of 24 email recipients visited (37.5%), compared with 4 of 16 controls (25%). The difference is 12.5 percentage points.
+We’ll use a **second fictional example** with 100 customers. In the :doc:`uplift curve example <uplift-curve>`, the top 40 included 20 email recipients and 20 controls. Now we’ll vary the treatment share along the ranking to see how the curves differ.
+
+This time, 24 of the top 40 received the email and 16 did not. Within two weeks, 9 of 24 recipients visited (37.5%), compared with 4 of 16 controls (25%). The difference is **12.5 percentage points**.
 
 .. container:: q-pair
 
@@ -223,7 +227,7 @@ We selected 40% of the 100 customers. Did we select 40% of each group? The email
    :class: intro-art
    :alt: Overall selects 48% and 32%. By group selects 40% of each arm.
 
-The yellow lines mark score cutoffs. With ``overall``, we apply one cutoff and scale control visits by the ratio of selected group sizes.
+The yellow marks show where we cut the five score bands. The bars below show what fraction of each group we select. With ``overall``, we use one cutoff and scale control visits by the ratio of selected group sizes.
 
 .. math::
 
@@ -487,7 +491,7 @@ Can we calculate Qini using two ordinary ROC AUC scores? **Yes, for by_group wit
 Two groups, two ranking problems
 --------------------------------
 
-Pick a visitor and a nonvisitor from the same group. ROC AUC measures how often the visitor ranks higher, giving half credit for ties. Each row below has 4 visitors and 5 nonvisitors, so we can compare 20 pairs.
+Pick a visitor and a nonvisitor from the same group. A win means the visitor ranks higher. ROC AUC gives one point for a win and half a point for a tie, averaged over all pairs. In this small example each group has 4 visitors and 5 nonvisitors, giving **20 pairs per group**.
 
 .. image:: ../../_static/images/user_guide/metrics/qini_roc_pairs.svg
    :align: center
@@ -613,6 +617,8 @@ Which measure fits your experiment?
 Use the classic Qini coefficient for a binary outcome with a common random assignment probability. For a fixed budget, check :doc:`Uplift@k <uplift-at-k>` or :doc:`read the Lenta curve at 10% coverage </tutorials/uplift-metrics>`.
 
 :ref:`RATE QINI <#population-qini-limit>` measures gain above random in outcome units per eligible customer, averaged across coverage levels, without a perfect denominator. For spending or varying assignment probabilities, continue to :ref:`cumulative gain <cumulative-gain>`.
+
+.. _qini-python-examples:
 
 Python examples
 ===============

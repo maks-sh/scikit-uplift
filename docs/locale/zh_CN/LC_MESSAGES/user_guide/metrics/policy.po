@@ -12,11 +12,11 @@ msgstr ""
 msgid "Evaluating a treatment policy"
 msgstr "评估干预策略"
 
-msgid "We’ve :doc:`chosen an email for each customer <../policies/choosing-a-treatment>`. Would more people visit within two weeks if we followed these recommendations than if we sent everyone the men’s email (M)?"
-msgstr "我们已经\\ :doc:`为每位顾客选好了邮件 <../policies/choosing-a-treatment>`。与统一发送男装邮件 (M) 相比，按推荐发送能让更多人在两周内访问网站吗？"
+msgid "**Policy value** is the expected outcome across all eligible customers if we follow a given rule. In the Hillstrom experiment, we can estimate the share who would visit within two weeks if we :doc:`chose an email for each customer <../policies/choosing-a-treatment>`."
+msgstr "**策略价值** 是执行某条规则时所有符合条件顾客的平均预期结果。利用 Hillstrom 实验，我们可以估计如果 :doc:`为每位顾客选择一封邮件 <../policies/choosing-a-treatment>`，有多大比例的顾客会在两周内访问网站。"
 
-msgid "**Can we estimate the difference before sending another email?** The original Hillstrom experiment gives us a way to do that. We used 70% of the customers to train the T-learner and choose the best single email. We kept the other 30% for evaluation."
-msgstr "**能在新一轮邮件发出前估计这个差异吗？**\\ 我们可以使用 Hillstrom 原始实验。用 70% 的顾客训练 T-learner 并选出效果最好的固定邮件，留下另外 30% 进行评估。"
+msgid "Would personalization bring more visitors? Our doubly robust estimates depend on the comparison. The gain is **+8.17 percentage points** over sending no email and **−0.16 percentage points** relative to sending everyone the men’s email (M). The second difference is too uncertain to declare a winner."
+msgstr "个性化推荐能带来更多访客吗？双重稳健估计的增益取决于比较基准。与不发邮件相比，增益为 **+8.17 个百分点**。与统一发送男装邮件 (M) 相比，增益为 **−0.16 个百分点**。第二个差值的不确定性较大，无法判定哪种策略更好。"
 
 msgid "44,800 customers for training and 19,200 for evaluation."
 msgstr "44,800 位顾客用于训练，19,200 位用于评估。"
@@ -27,8 +27,8 @@ msgstr "我们能观察到哪些结果？"
 msgid "1. Recall the recommendations"
 msgstr "1. 回顾推荐结果"
 
-msgid "Return to the three customers from the previous page and add #17366. We keep both emails available. M stands for men’s merchandise and W for women’s."
-msgstr "回到上一页的三位顾客，再加上 #17366。两种邮件均可用。M 代表男装，W 代表女装。"
+msgid "Our policy recommends the men’s email (M) for #33042, #30038 and #17366 and the women’s email (W) for #21955."
+msgstr "策略建议给 #33042、#30038 和 #17366 发送男装邮件 (M)，给 #21955 发送女装邮件 (W)。"
 
 msgid "2. Reveal the experiment"
 msgstr "2. 查看随机分配结果"
@@ -39,8 +39,8 @@ msgstr "实验随机分配行动。我们知道每位顾客接受该行动后是
 msgid "3. Find the matches"
 msgstr "3. 找出匹配的顾客"
 
-msgid "A match means that the experiment assigned the action our policy recommends. Both #33042 and #17366 match, although only one visited."
-msgstr "实验分配的行动与策略推荐相同就是匹配。#33042 和 #17366 都匹配，但只有一位访问了网站。"
+msgid "A match means the experiment assigned the recommended action. Customers #33042, #21955 and #17366 all match. Only #17366 visited."
+msgstr "实验分配的行动与策略推荐相同就是匹配。#33042、#21955 和 #17366 都匹配，但只有 #17366 访问了网站。"
 
 msgid "4. What about a mismatch?"
 msgstr "4. 不匹配时会怎样？"
@@ -48,8 +48,8 @@ msgstr "4. 不匹配时会怎样？"
 msgid "Customer #30038 received W and did not visit. Would they have visited with M? That outcome is missing. This is the :ref:`fundamental problem of causal inference <#fundamental-problem>`."
 msgstr "顾客 #30038 收到 W 后没有访问。如果收到 M 呢？这个结果无法观察。这就是\\ :ref:`因果推断的根本问题 <#fundamental-problem>`。"
 
-msgid "Customer #30038 received W and did not visit. Would they have visited with M? That outcome is missing. This is the"
-msgstr "顾客 #30038 收到 W 后没有访问。如果收到 M 呢？这个结果无法观察。这就是"
+msgid "The policy recommends M for #30038. We observed no visit with W and cannot observe what would have happened with M."
+msgstr "策略建议给 #30038 发送 M。我们观察到这位顾客收到 W 后没有访问，无法观察收到 M 后会怎样。"
 
 msgid "5. Count matches across the test set"
 msgstr "5. 统计整个测试集的匹配情况"
@@ -60,8 +60,8 @@ msgstr "在分配与推荐匹配的 6,381 位顾客中，1,174 位访问了网�
 msgid "Policy value and policy gain"
 msgstr "策略价值与策略增益"
 
-msgid "**Policy value** is the expected outcome averaged over everyone eligible for the campaign if we follow the policy. Here it is the share who would visit within two weeks."
-msgstr "**策略价值**\\ 是在全部符合条件的顾客中执行该策略时的预期平均结果。这里指两周内访问网站的顾客比例。"
+msgid "To estimate the value of a policy, we need to account for all 19,200 test customers, including those whose assignments did not match its recommendations."
+msgstr "估计策略价值时，必须考虑全部 19,200 位测试顾客，包括实验分配与策略推荐不匹配的顾客。"
 
 msgid "**Policy gain** measures how much that outcome changes compared with a reference policy. We’ll start with no email, then compare with sending M to everyone."
 msgstr "**策略增益**\\ 衡量相对于参照策略的平均结果变化。我们先与不发邮件比较，再与统一发送 M 比较。"
@@ -267,8 +267,11 @@ msgstr "2️⃣ Athey & Wager (2021)。`Policy Learning with Observational Data 
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Use the three equally likely assignments in Hillstrom to estimate visit rates with the doubly robust estimator. The gain compares personalized email with sending no email. Requires scikit-uplift 0.9.0 or later."
-msgstr "Hillstrom 的三种分配等概率。使用双重稳健估计量估计访问率，并计算个性化邮件相对于不发邮件的增量。需要 scikit-uplift 0.9.0 或更高版本。"
+msgid "Use the same personalized recommendations and outcome predictions for both comparisons. Change the reference action from no email to the men’s email. Requires scikit-uplift 0.9.0 or later."
+msgstr "两次比较使用相同的个性化推荐和结果预测，只将基准行动从不发邮件改为统一发送男装邮件。需要 scikit-uplift 0.9.0 或更高版本。"
 
 msgid "**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 多干预案例 </tutorials/multi-treatment-uplift>`"
+
+msgid "How can we estimate both differences before sending another email? We used 70% of Hillstrom customers to train the T-learner and choose the best single email. We kept the other 30% for evaluation."
+msgstr "怎样在发出新邮件前估计这两个差值？我们用 Hillstrom 实验中 70% 的顾客来训练 T-learner 并选出效果最好的固定邮件，留下其余 30% 进行评估。"

@@ -5,9 +5,9 @@
 T-learner (separate models)
 ***************************
 
-**What if we train a separate model for each group?** In the :doc:`S-learner <solo_model>`, we added the treatment assignment :math:`W` to the customer features. A **T-learner** uses :math:`W` to split the training rows by group.
+A **T-learner** fits a separate outcome model for each group. To estimate uplift for one customer, subtract the control model’s prediction from the treatment model’s prediction for that same customer.
 
-The T stands for **two**. In our :ref:`Hillstrom example <#a-real-marketing-experiment-hillstrom>`, one model learns from ``Mens E-Mail`` and the other from ``No E-Mail``. We give both models the same customer’s features and compare their predictions.
+The T stands for **two**. In the :ref:`Hillstrom example <#a-real-marketing-experiment-hillstrom>`, one model learns from ``Mens E-Mail`` and the other from ``No E-Mail``. The :doc:`S-learner <solo_model>` uses the assignment :math:`W` as a feature. The T-learner uses it to split the training rows.
 
 .. _#two-independent-models:
 
@@ -115,7 +115,7 @@ Putting it all together
 Two dependent models
 ====================
 
-Can one model help the other? If the email group is small, the control model’s estimate of how likely a customer is to visit anyway may be useful. **Dependent data representation (DDR)** gives the second model that estimate as an extra feature.
+**Dependent data representation (DDR)** is an optional variant for one treatment and one control group. If the email group is small, the control model’s prediction can help the email model. See :ref:`how the email model uses this extra feature <#tl55-10>` in step 5.
 
 .. carousel::
    :local:
@@ -183,7 +183,7 @@ Can one model help the other? If the email group is small, the control model’s
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Fit the email model
+      :alt: Fit the email model on p rows with d customer features and one predicted no-email probability per row.
 
    .. _#tl55-11:
 
@@ -227,7 +227,7 @@ Multiple treatments
 .. _#how-reliable-are-the-two-differences:
 .. _#t-learner-step-4:
 
-Let’s bring back ``Womens E-Mail``. The S-learner used two flags. Here we train **three independent models**, one per group. For the same customer, compare each email with the same no-email prediction. We reuse the illustrative probabilities from the S-learner example.
+With both emails in Hillstrom, we train **three independent models** for ``Mens E-Mail`` (M), ``Womens E-Mail`` (W) and ``No E-Mail`` (C). For the same customer, compare each email with the same no-email prediction. We reuse the illustrative probabilities from the S-learner example.
 
 .. image:: ../../_static/images/user_guide/models/tlearner55_multi.svg
    :align: center

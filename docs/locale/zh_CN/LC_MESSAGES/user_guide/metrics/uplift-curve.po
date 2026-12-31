@@ -12,14 +12,14 @@ msgstr ""
 msgid "Uplift curve and AUUC"
 msgstr "增量曲线与 AUUC"
 
-msgid "With :doc:`Uplift@k <uplift-at-k>`, we estimate the **average treatment effect** among the top :math:`k` customers ranked by predicted uplift. But what if we don’t know in advance how many customers we want to target?"
-msgstr "使用 :doc:`Uplift@k <uplift-at-k>`，我们可以估计按预测增量排名前 :math:`k` 位顾客的\\ **平均干预效应**。如果事先不知道要覆盖多少位顾客，该怎么办？"
+msgid "The **uplift curve** plots the size of the audience on the horizontal axis and the estimated total effect of treating that audience on the vertical axis. **AUUC** stands for *area under the uplift curve*. It summarizes the ranking across audience sizes."
+msgstr "**增量曲线** 的横轴表示选中的顾客人数或占比，纵轴表示对这些顾客实施干预的估计总效应。**AUUC** 是增量曲线下的面积，用来概括排序在不同覆盖范围下的表现。"
 
-msgid "The **uplift curve** shows how the estimated **total treatment effect** changes as we expand the audience, starting with customers with the highest predicted uplift."
-msgstr "**增量曲线**\\ 展示从预测增量最高的顾客开始，逐步扩大覆盖范围时，估计的\\ **总干预效应**\\ 如何变化。"
+msgid "Suppose we rank customers by predicted uplift. :doc:`Uplift@k <uplift-at-k>` estimates the average effect among the top :math:`k` customers. How many extra visits could we expect in total if we emailed the top 20%, the top 40% or everyone?"
+msgstr "假设按预测增量从高到低排列顾客。:doc:`Uplift@k <uplift-at-k>` 估计排名前 :math:`k` 位顾客的平均干预效应。如果给前 20%、前 40% 或所有顾客发送邮件，预计总共能增加多少位访客？"
 
-msgid "Let’s return to the Hillstrom email campaign. Should we send the men’s merchandise email to the top 20% of customers, the top 40% or everyone? In this example, the curve shows how many additional customers we expect to visit the website within two weeks at each level of coverage."
-msgstr "回到 Hillstrom 邮件营销实验。我们应该给排名前 20%、前 40% 还是全部顾客发送男装推广邮件？在这个例子中，曲线表示不同覆盖率下预计两周内会新增多少位网站访客。"
+msgid "We’ll use Model A and the :ref:`100 fictional customers <#compare>` from the Introduction. As in Hillstrom, we compare the men’s email with no email and count customers who visit the website within two weeks."
+msgstr "沿用引言中的模型 A 和 :ref:`100 名虚构顾客 <#compare>`。与 Hillstrom 示例一样，我们比较发送男装推广邮件和不发邮件两种情况，统计两周内访问网站的顾客人数。"
 
 msgid "How is the uplift curve constructed?"
 msgstr "如何构建增量曲线？"
@@ -36,8 +36,8 @@ msgstr "U(k)=k\\cdot\\left(\\frac{Y_T(k)}{N_T(k)}-\\frac{Y_C(k)}{N_C(k)}\\right)
 msgid "Within that selection, :math:`Y_T` and :math:`Y_C` count visitors and :math:`N_T` and :math:`N_C` count customers in treatment and control. For example, a 20 percentage point increase among 20 customers means an estimated 4 additional visitors."
 msgstr "在入选顾客中，:math:`Y_T` 和 :math:`Y_C` 表示两组访客数，:math:`N_T` 和 :math:`N_C` 表示两组人数。20 位顾客的访问率提高 20 个百分点，预计会多出 4 位访客。"
 
-msgid "We reuse the 100 customers from :doc:`Uplift by percentile <uplift-by-percentile>`. For this example we give everyone in each band the same score. Tied customers enter together, so the curve has five points after the origin. The original scores would give a more detailed curve and could change the area."
-msgstr "沿用\\ :doc:`按百分位计算增量 <uplift-by-percentile>`\\ 中的 100 位顾客。为方便演示，每段顾客使用同一分数。同分顾客同时入选，因此原点之后有五个点。原始分数会产生更细的曲线，面积也可能改变。"
+msgid "Keep the five bands from :doc:`Uplift by percentile <uplift-by-percentile>` and give everyone in each band the same score. Tied customers enter together, so the curve has five points after the origin. Using the original scores could change the area."
+msgstr "保留 :doc:`按百分位区间计算增量 <uplift-by-percentile>` 中的五个区间，并给每个区间内的顾客相同的分数。同分顾客同时入选，因此曲线在原点之后有五个点。使用原始分数时，面积可能会变化。"
 
 msgid "1. Rank by predicted uplift"
 msgstr "1. 按预测增量排序"
@@ -102,8 +102,8 @@ msgstr "如何解读增量曲线"
 msgid "**Why can the curve rise as uplift falls?** From 20% to 40% coverage, average uplift drops from 20 to 15 percentage points. The audience doubles, so the estimated number of additional visitors grows from 4 to 6."
 msgstr "**为什么平均增量下降，曲线却会上升？**\\ 覆盖率从 20% 提高到 40% 时，平均增量从 20 降至 15 个百分点，但人数翻倍，预计新增访客从 4 人升至 6 人。"
 
-msgid "Estimated extra visitors at each coverage level"
-msgstr "不同覆盖率下的预计新增访客"
+msgid "At 40% coverage, the model adds an estimated 6 visitors compared with 1.6 under random selection, a difference of 4.4."
+msgstr "覆盖率为 40% 时，按模型排序预计新增 6 位访客，随机选择预计新增 1.6 位，相差 4.4 位。"
 
 msgid "What if we select customers at random?"
 msgstr "随机选择顾客会怎样？"
@@ -138,8 +138,8 @@ msgstr "\\mathrm{AUUC}_{\\mathrm{norm}}=\\frac{A_{\\mathrm{model}}-A_{\\mathrm{r
 msgid "1. Area under the model curve"
 msgstr "1. 模型曲线下面积"
 
-msgid "The first triangle contributes 20 × 4 ÷ 2 = 40. Add all five regions."
-msgstr "第一个三角形面积为 20 × 4 ÷ 2 = 40。将五块面积相加。"
+msgid "The first triangle contributes 20 × 4 ÷ 2 = 40. The **raw AUUC** is 40 + 100 + 120 + 100 + 80 = **440**."
+msgstr "第一个三角形的面积为 20 × 4 ÷ 2 = 40。五块面积相加得到原始 AUUC，即 40 + 100 + 120 + 100 + 80 = 440。"
 
 msgid "Area under the model curve"
 msgstr "模型曲线下面积"
@@ -147,8 +147,8 @@ msgstr "模型曲线下面积"
 msgid "2. Area under random selection"
 msgstr "2. 随机基线下面积"
 
-msgid "The baseline forms a triangle with a base of 100 and a height of 4."
-msgstr "随机基线下的三角形底为 100，高为 4。"
+msgid "The baseline forms a triangle with a base of 100 and a height of 4. Its area is 100 × 4 ÷ 2 = **200**."
+msgstr "基线下方是底为 100、高为 4 的三角形，面积为 100 × 4 ÷ 2 = 200。"
 
 msgid "Area under random selection"
 msgstr "随机基线下面积"
@@ -156,8 +156,8 @@ msgstr "随机基线下面积"
 msgid "3. Subtract the baseline"
 msgstr "3. 减去随机基线"
 
-msgid "Keep the area between the curves. Any area below random counts against the model."
-msgstr "保留两条曲线间的面积。模型低于随机基线的部分按负值计入。"
+msgid "The **area above random** is 440 − 200 = **240**. Any area below the baseline counts against the model."
+msgstr "模型曲线超出随机基线的面积为 440 − 200 = 240。低于基线的部分要扣除。"
 
 msgid "Subtract the baseline"
 msgstr "减去随机基线"
@@ -165,8 +165,8 @@ msgstr "减去随机基线"
 msgid "4. Compare with a perfect ranking"
 msgstr "4. 与理想排序比较"
 
-msgid "The reference uses observed outcomes. Notice the larger vertical scale."
-msgstr "参考排序使用已观测结果。注意纵轴范围扩大了。"
+msgid "The perfect ranking uses observed outcomes. Its area above random is 2,878.4 − 200 = **2,678.4**. Notice the larger vertical scale."
+msgstr "完美排序使用已观测的结果。超出随机基线的面积为 2,878.4 − 200 = 2,678.4。注意纵轴刻度变大了。"
 
 msgid "Compare with a perfect ranking"
 msgstr "与理想排序比较"
@@ -174,8 +174,8 @@ msgstr "与理想排序比较"
 msgid "5. Normalize the area"
 msgstr "5. 归一化面积"
 
-msgid "Both plots now use the same scale. The model captures about 9% of the reference gain over random."
-msgstr "两图使用相同刻度。模型达到参考排序超出随机基线面积的约 9%。"
+msgid "Both plots now use the same scale. The **normalized AUUC** is 240 ÷ 2,678.4 ≈ **0.090**. The model captures about 9% of the reference gain over random."
+msgstr "两幅图现在使用相同的刻度。归一化 AUUC 为 240 ÷ 2,678.4 ≈ 0.090。模型取得了完美排序相对随机选择的增益的约 9%。"
 
 msgid "Normalize the area"
 msgstr "归一化面积"
@@ -254,3 +254,6 @@ msgstr "绘制累计新增访问人数曲线并计算归一化 AUUC。模型曲�
 
 msgid "**Full notebook** · :doc:`Lenta uplift metrics </tutorials/uplift-metrics>`"
 msgstr "**完整笔记本** · :doc:`Lenta 增量指标 </tutorials/uplift-metrics>`"
+
+msgid "The curve peaks at 6 additional visitors from 40% to 60% coverage and ends at 4."
+msgstr "覆盖率从 40% 到 60% 时，曲线达到峰值，新增访客为 6 人。覆盖全部顾客时为 4 人。"

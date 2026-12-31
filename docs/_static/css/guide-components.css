@@ -28,6 +28,11 @@
     min-width: 0;
 }
 
+/* Keep raw TeX inside the page when MathJax is unavailable. */
+.rst-content div.math:not(:has(mjx-container)) {
+    overflow-wrap: anywhere;
+}
+
 .rst-content :is(.guide-details, .guide-pair, .carousel-step) div.math {
     overflow-x: auto;
     max-width: 100%;

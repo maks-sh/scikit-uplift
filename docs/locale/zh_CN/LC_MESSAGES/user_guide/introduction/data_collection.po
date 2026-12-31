@@ -12,8 +12,8 @@ msgstr ""
 msgid "Data collection for uplift modeling"
 msgstr "增量建模的数据收集"
 
-msgid "In the :ref:`previous chapter <#uplift>`, we trained an uplift model on customer features :math:`X`, treatment assignments :math:`W` and observed outcomes :math:`Y`. What if we’ve never run a randomized experiment? Can we use old campaign records? And once a model chooses whom to email, how do we keep learning?"
-msgstr "在\\ :ref:`上一章 <#uplift>`，我们用顾客特征 :math:`X`、干预分配 :math:`W` 和观测结果 :math:`Y` 训练增量模型。如果从未做过随机实验，能用过去的活动记录吗？模型开始选择收件人后，我们又该如何继续收集数据？"
+msgid "To train an :ref:`uplift model <#uplift>`, record one row per customer. Save their features :math:`X` before the campaign, their assigned treatment :math:`W` and the outcome :math:`Y` over the same follow-up period for everyone. For an email campaign, we’ll count a visit to the website within 14 days of assignment."
+msgstr "训练 :ref:`增量模型 <#uplift>` 时，每位顾客对应一行数据。记录活动前的特征 :math:`X`、分配的干预 :math:`W` 和结果 :math:`Y`。所有顾客的观察期长度应一致。在邮件营销示例中，我们记录顾客在分组后 14 天内是否访问过网站。"
 
 msgid "Can we use historical campaign data?"
 msgstr "能用过去的营销活动数据吗？"
@@ -30,8 +30,8 @@ msgstr "无法判断。活跃顾客本来就可能更常访问。所有活跃顾
 msgid "Collecting data for your first uplift model"
 msgstr "为第一个增量模型收集数据"
 
-msgid "In :ref:`Hillstrom <#hillstrom>`, the two groups we used contain 42,613 customers. We know assignment was random, but that alone tells us nothing about how customers entered the experiment. Let’s design a new campaign with a budget of 1,000 emails. All numbers and rules below are illustrative."
-msgstr "在 :ref:`Hillstrom <#hillstrom>` 实验中，我们使用的两组合计 42,613 人。知道分组是随机的，并不能说明顾客如何入选实验。下面设计一次可以发 1,000 封邮件的新活动。以下数字和规则均为示例。"
+msgid "The two groups we used from :ref:`Hillstrom <#hillstrom>` contain 42,613 customers. Random assignment tells us how they received their group labels. It does not tell us how they entered the experiment. Let’s design a separate experiment with **2,000 participants and 1,000 emails**. The numbers below are illustrative."
+msgstr "我们从 :ref:`Hillstrom <#hillstrom>` 选取的两组共包含 42,613 名顾客。随机分组说明了如何分配干预，但没有说明顾客是如何入选实验的。下面另外设计一个示例实验，共有 2,000 名参与者，可发送 1,000 封邮件。"
 
 msgid "**Random sampling** decides who participates. **Random assignment** decides which participants get the email."
 msgstr "**随机抽样**\\ 决定谁参加实验，**随机分配**\\ 决定参加者中哪些人被分到邮件组。"
@@ -69,8 +69,8 @@ msgstr "4. 观察两组顾客两周"
 msgid "Count each visitor once, whatever brought them to the site. Control customers cannot click this email, but they can still visit. Use site records linked to both groups. Email clicks alone would miss visits."
 msgstr "无论通过何种渠道访问，每人只计一次。对照组无法点击这封邮件，但仍可能访问网站。应关联两组顾客的网站记录，仅用邮件点击记录会漏掉访问。"
 
-msgid "130 visitors with email and 100 without, an estimated increase of 3 percentage points."
-msgstr "邮件组 130 人访问，对照组 100 人访问，估计提高 3 个百分点。"
+msgid "Within 14 days, 130 of 1,000 in the email group visited (13%) and 100 of 1,000 in control visited (10%). The estimated effect is +3 percentage points."
+msgstr "14 天内，邮件组 1,000 人中有 130 人访问网站（13%），对照组 1,000 人中有 100 人访问（10%）。估计效应为 +3 个百分点。"
 
 msgid "5. Build the training dataset"
 msgstr "5. 构建训练数据集"

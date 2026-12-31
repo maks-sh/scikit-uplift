@@ -4,7 +4,7 @@
 Sharing a campaign budget
 *************************
 
-On the :doc:`previous page <policy>`, both email policies contacted all 19,200 Hillstrom test customers. Suppose the next campaign can reach only **25% of them, or 4,800 people**. Who should get an email, and which one?
+Both :doc:`email policies <policy>` would email all 19,200 Hillstrom test customers. Now suppose the next campaign has **one shared limit of 4,800 emails** for the men’s and women’s offers combined. We can reach at most 25% of customers. Who should get an email, and which one?
 
 .. _#equal-treatment-costs:
 
@@ -13,7 +13,7 @@ When both emails cost the same
 
 **Coverage** is the share of eligible customers we contact. The **budget** limits how much we can spend. When each email costs one unit, a budget of 4,800 units caps coverage at 25% of 19,200 customers.
 
-Each email costs one budget unit. Sending nothing is free. Our goal is to maximize additional visitors within two weeks. The predictions below are illustrative.
+Sending nothing is free. Our goal is to maximize additional visitors within two weeks. The predictions below are illustrative.
 
 .. carousel::
    :local:
@@ -149,7 +149,7 @@ With £3, calling customer 1 alone gives the highest predicted gain (£8). In a 
 Reading the multi-treatment Qini curve
 ======================================
 
-The :doc:`Qini curve <qini-curve>` in Uplift metrics follows one ranked list. Here a larger budget can also change the action for someone already on the list. A customer might switch from a postcard to a call.
+The :doc:`Qini curve <qini-curve>` compares one active treatment with control. The ``overall`` strategy uses one ranking. The ``by_group`` strategy selects the same fraction from separate treatment and control rankings. A multi-treatment Qini curve can compare several actions with control. A larger budget can even change the action for a customer we already planned to contact, for example from a postcard to a call.
 
 .. list-table::
    :header-rows: 1
@@ -162,7 +162,7 @@ The :doc:`Qini curve <qini-curve>` in Uplift metrics follows one ranked list. He
      - One
      - One or more
    * - Horizontal axis
-     - Customers selected
+     - Audience size (possibly fractional with ``by_group``)
      - Expected total cost
    * - Vertical axis
      - Extra responses in treatment
@@ -197,7 +197,7 @@ At zero spend, each customer gets the best available free action. If everyone ge
 
 Between points the line represents randomized choices. Estimated gain can fall even when predicted uplift rises. For a hard budget, evaluate the actual assignments separately.
 
-In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`, :doc:`plot the curve </api/viz/plot_multi_treatment_qini>` to see how the estimated gain in visit rate changes as the shop sends more emails.
+The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` uses a smaller budget of 1,920 emails (10%). When you :doc:`plot the curve </api/viz/plot_multi_treatment_qini>`, compare the gain at that limit with the gain at 4,800 emails (25%) here.
 
 .. hint::
 

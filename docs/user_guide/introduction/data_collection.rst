@@ -4,7 +4,7 @@
 Data collection for uplift modeling
 ***********************************
 
-In the :ref:`previous chapter <#uplift>`, we trained an uplift model on customer features :math:`X`, treatment assignments :math:`W` and observed outcomes :math:`Y`. What if we’ve never run a randomized experiment? Can we use old campaign records? And once a model chooses whom to email, how do we keep learning?
+To train an :ref:`uplift model <#uplift>`, record one row per customer. Save their features :math:`X` before the campaign, their assigned treatment :math:`W` and the outcome :math:`Y` over the same follow-up period for everyone. For an email campaign, we’ll count a visit to the website within 14 days of assignment.
 
 .. _#historical-data:
 
@@ -26,7 +26,7 @@ We can’t tell. Active customers might visit more often anyway. No active custo
 Collecting data for your first uplift model
 ===========================================
 
-In :ref:`Hillstrom <#hillstrom>`, the two groups we used contain 42,613 customers. We know assignment was random, but that alone tells us nothing about how customers entered the experiment. Let’s design a new campaign with a budget of 1,000 emails. All numbers and rules below are illustrative.
+The two groups we used from :ref:`Hillstrom <#hillstrom>` contain 42,613 customers. Random assignment tells us how they received their group labels. It does not tell us how they entered the experiment. Let’s design a separate experiment with **2,000 participants and 1,000 emails**. The numbers below are illustrative.
 
 **Random sampling** decides who participates. **Random assignment** decides which participants get the email.
 
@@ -84,7 +84,7 @@ In :ref:`Hillstrom <#hillstrom>`, the two groups we used contain 42,613 customer
       :align: center
       :width: 100%
       :class: intro-art intro-w680
-      :alt: 130 visitors with email and 100 without, an estimated increase of 3 percentage points.
+      :alt: Within 14 days, 130 of 1,000 in the email group visited (13%) and 100 of 1,000 in control visited (10%). The estimated effect is +3 percentage points.
 
    .. _#train-the-uplift-model:
 

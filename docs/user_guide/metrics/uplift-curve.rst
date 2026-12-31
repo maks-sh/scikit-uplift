@@ -3,11 +3,11 @@
 Uplift curve and AUUC
 *********************
 
-With :doc:`Uplift@k <uplift-at-k>`, we estimate the **average treatment effect** among the top :math:`k` customers ranked by predicted uplift. But what if we don’t know in advance how many customers we want to target?
+The **uplift curve** plots the size of the audience on the horizontal axis and the estimated total effect of treating that audience on the vertical axis. **AUUC** stands for *area under the uplift curve*. It summarizes the ranking across audience sizes.
 
-The **uplift curve** shows how the estimated **total treatment effect** changes as we expand the audience, starting with customers with the highest predicted uplift.
+Suppose we rank customers by predicted uplift. :doc:`Uplift@k <uplift-at-k>` estimates the average effect among the top :math:`k` customers. How many extra visits could we expect in total if we emailed the top 20%, the top 40% or everyone?
 
-Let’s return to the Hillstrom email campaign. Should we send the men’s merchandise email to the top 20% of customers, the top 40% or everyone? In this example, the curve shows how many additional customers we expect to visit the website within two weeks at each level of coverage.
+We’ll use Model A and the :ref:`100 fictional customers <#compare>` from the Introduction. As in Hillstrom, we compare the men’s email with no email and count customers who visit the website within two weeks.
 
 .. _#construction:
 
@@ -26,7 +26,7 @@ Rank customers by predicted uplift. For the top :math:`k` customers, multiply th
 
 Within that selection, :math:`Y_T` and :math:`Y_C` count visitors and :math:`N_T` and :math:`N_C` count customers in treatment and control. For example, a 20 percentage point increase among 20 customers means an estimated 4 additional visitors.
 
-We reuse the 100 customers from :doc:`Uplift by percentile <uplift-by-percentile>`. For this example we give everyone in each band the same score. Tied customers enter together, so the curve has five points after the origin. The original scores would give a more detailed curve and could change the area.
+Keep the five bands from :doc:`Uplift by percentile <uplift-by-percentile>` and give everyone in each band the same score. Tied customers enter together, so the curve has five points after the origin. Using the original scores could change the area.
 
 .. carousel::
    :local:
@@ -122,7 +122,7 @@ How to read an uplift curve
    :align: center
    :width: 100%
    :class: intro-art
-   :alt: Estimated extra visitors at each coverage level
+   :alt: The curve peaks at 6 additional visitors from 40% to 60% coverage and ends at 4.
 
 .. _#random-selection:
 
@@ -135,7 +135,7 @@ Emailing everyone gives an estimated 4 additional visitors. A random 40% of the 
    :align: center
    :width: 100%
    :class: intro-art
-   :alt: Estimated extra visitors at each coverage level
+   :alt: At 40% coverage, the model adds an estimated 6 visitors compared with 1.6 under random selection, a difference of 4.4.
 
 .. _#shared-endpoint:
 
@@ -173,7 +173,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
    1. Area under the model curve
    -----------------------------
 
-   The first triangle contributes 20 × 4 ÷ 2 = 40. Add all five regions.
+   The first triangle contributes 20 × 4 ÷ 2 = 40. The **raw AUUC** is 40 + 100 + 120 + 100 + 80 = **440**.
 
    .. image:: ../../_static/images/user_guide/metrics/au79_area1.svg
       :align: center
@@ -186,7 +186,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
    2. Area under random selection
    ------------------------------
 
-   The baseline forms a triangle with a base of 100 and a height of 4.
+   The baseline forms a triangle with a base of 100 and a height of 4. Its area is 100 × 4 ÷ 2 = **200**.
 
    .. image:: ../../_static/images/user_guide/metrics/au79_area2.svg
       :align: center
@@ -199,7 +199,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
    3. Subtract the baseline
    ------------------------
 
-   Keep the area between the curves. Any area below random counts against the model.
+   The **area above random** is 440 − 200 = **240**. Any area below the baseline counts against the model.
 
    .. image:: ../../_static/images/user_guide/metrics/au79_area3.svg
       :align: center
@@ -212,7 +212,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
    4. Compare with a perfect ranking
    ---------------------------------
 
-   The reference uses observed outcomes. Notice the larger vertical scale.
+   The perfect ranking uses observed outcomes. Its area above random is 2,878.4 − 200 = **2,678.4**. Notice the larger vertical scale.
 
    .. image:: ../../_static/images/user_guide/metrics/au79_area4.svg
       :align: center
@@ -225,7 +225,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
    5. Normalize the area
    ---------------------
 
-   Both plots now use the same scale. The model captures about 9% of the reference gain over random.
+   Both plots now use the same scale. The **normalized AUUC** is 240 ÷ 2,678.4 ≈ **0.090**. The model captures about 9% of the reference gain over random.
 
    .. image:: ../../_static/images/user_guide/metrics/au79_area5.svg
       :align: center

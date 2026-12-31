@@ -12,11 +12,11 @@ msgstr ""
 msgid "T-learner (separate models)"
 msgstr "T-learner（分组建模）"
 
-msgid "**What if we train a separate model for each group?** In the :doc:`S-learner <solo_model>`, we added the treatment assignment :math:`W` to the customer features. A **T-learner** uses :math:`W` to split the training rows by group."
-msgstr "**如果为每组分别训练一个模型呢？** :doc:`S-learner <solo_model>` 将分组标记 :math:`W` 加入特征，而 **T-learner** 用 :math:`W` 拆分训练数据。"
+msgid "A **T-learner** fits a separate outcome model for each group. To estimate uplift for one customer, subtract the control model’s prediction from the treatment model’s prediction for that same customer."
+msgstr "**T-learner** 为每组分别训练一个结果模型。要估计某位顾客的增量，用干预组模型对该顾客的预测值减去对照组模型对同一位顾客的预测值。"
 
-msgid "The T stands for **two**. In our :ref:`Hillstrom example <#a-real-marketing-experiment-hillstrom>`, one model learns from ``Mens E-Mail`` and the other from ``No E-Mail``. We give both models the same customer’s features and compare their predictions."
-msgstr "T 代表两个模型。在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 中，一个模型使用 ``Mens E-Mail`` 组，另一个使用 ``No E-Mail`` 组。我们向两个模型输入同一位顾客的特征，比较预测值。"
+msgid "The T stands for **two**. In the :ref:`Hillstrom example <#a-real-marketing-experiment-hillstrom>`, one model learns from ``Mens E-Mail`` and the other from ``No E-Mail``. The :doc:`S-learner <solo_model>` uses the assignment :math:`W` as a feature. The T-learner uses it to split the training rows."
+msgstr "T 代表两个模型。在 :ref:`Hillstrom 示例 <#a-real-marketing-experiment-hillstrom>` 中，一个模型使用 ``Mens E-Mail`` 组的数据，另一个使用 ``No E-Mail`` 组的数据。:doc:`S-learner <solo_model>` 把分组标记 :math:`W` 作为特征，T-learner 用它拆分训练数据。"
 
 msgid "Two independent models"
 msgstr "两个相互独立的模型"
@@ -90,8 +90,8 @@ msgstr ":doc:`TLearner </api/models/TLearner>` 默认使用 ``method=\"vanilla\"
 msgid "Two dependent models"
 msgstr "两个有依赖关系的模型"
 
-msgid "Can one model help the other? If the email group is small, the control model’s estimate of how likely a customer is to visit anyway may be useful. **Dependent data representation (DDR)** gives the second model that estimate as an extra feature."
-msgstr "一个模型能帮助另一个模型吗？当邮件组样本较少时，对照组模型估计的自然访问概率可能很有用。**依赖数据表示（DDR）**\\ 将该预测值作为第二个模型的额外特征。"
+msgid "**Dependent data representation (DDR)** is an optional variant for one treatment and one control group. If the email group is small, the control model’s prediction can help the email model. See :ref:`how the email model uses this extra feature <#tl55-10>` in step 5."
+msgstr "**依赖数据表示（DDR）** 是只有一个干预组和一个对照组时可选的变体。如果邮件组的样本较少，对照组模型的预测值可能有助于训练邮件组模型。第 5 步展示了 :ref:`邮件组模型如何使用这个额外特征 <#tl55-10>`。"
 
 msgid "1. Choose which model to fit first"
 msgstr "1. 选择先训练的模型"
@@ -135,8 +135,8 @@ msgstr "5. 训练邮件组模型"
 msgid "Train on the extended email-group matrix. Each row now has the original :math:`d` features and one extra probability. Here :math:`p` counts customers in the email group."
 msgstr "用扩展后的邮件组矩阵训练。每行包含原来的 :math:`d` 个特征和一个预测概率。这里的 :math:`p` 表示邮件组人数。"
 
-msgid "Fit the email model"
-msgstr "训练邮件组模型"
+msgid "Fit the email model on p rows with d customer features and one predicted no-email probability per row."
+msgstr "用邮件组的 p 行数据训练模型，每行包含 d 个顾客特征和一个不发邮件时的预测访问概率。"
 
 msgid "6. Use both models in sequence"
 msgstr "6. 依次使用两个模型"
@@ -159,8 +159,8 @@ msgstr "对于一个干预组和一个对照组，:doc:`TLearner </api/models/TL
 msgid "Multiple treatments"
 msgstr "多种干预"
 
-msgid "Let’s bring back ``Womens E-Mail``. The S-learner used two flags. Here we train **three independent models**, one per group. For the same customer, compare each email with the same no-email prediction. We reuse the illustrative probabilities from the S-learner example."
-msgstr "现在加回 ``Womens E-Mail``。S-learner 使用两个标记，这里则为每组各训练一个模型。对同一位顾客，两种邮件都减去相同的对照组预测值。图中沿用 S-learner 示例中的假设概率。"
+msgid "With both emails in Hillstrom, we train **three independent models** for ``Mens E-Mail`` (M), ``Womens E-Mail`` (W) and ``No E-Mail`` (C). For the same customer, compare each email with the same no-email prediction. We reuse the illustrative probabilities from the S-learner example."
+msgstr "在 Hillstrom 中同时考虑两种邮件时，为 ``Mens E-Mail`` （M）、``Womens E-Mail`` （W）和 ``No E-Mail`` （C）分别训练一个模型，共有 **三个独立模型**。对同一位顾客，两种邮件都减去相同的对照组预测值。图中沿用 S-learner 示例中的假设概率。"
 
 msgid "No email 10%, Mens 18% (+8 pp), Womens 13% (+3 pp)."
 msgstr "对照组 10%，男装 18%（+8 个百分点），女装 13%（+3 个百分点）。"

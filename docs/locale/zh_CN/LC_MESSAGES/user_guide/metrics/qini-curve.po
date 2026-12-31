@@ -33,8 +33,8 @@ msgstr "先看 scikit-uplift 默认的 ``strategy=\"overall\"``。两组共用�
 msgid "Both curves use the same difference in visit rates. Among the top :math:`k` customers, let :math:`N_T` and :math:`N_C` count customers in treatment and control, and :math:`Y_T` and :math:`Y_C` count visitors in each group. The uplift curve applies the difference to all :math:`k` customers. Qini applies it to the :math:`N_T` treated customers."
 msgstr "两条曲线都使用访问率之差。排名前 :math:`k` 位顾客中，:math:`N_T` 和 :math:`N_C` 分别表示干预组和对照组的人数，:math:`Y_T` 和 :math:`Y_C` 表示各组访客数。增量曲线将差值乘以全部 :math:`k` 人，Qini 则只乘以干预组人数 :math:`N_T`。"
 
-msgid "Consider a different split in the Hillstrom example. Of the top 40 customers, 24 received the email and 16 did not. Within two weeks, 9 of 24 email recipients visited (37.5%), compared with 4 of 16 controls (25%). The difference is 12.5 percentage points."
-msgstr "假设 Hillstrom 示例中前 40 位顾客的分组有所不同。24 人收到邮件，16 人未收到。两周内，邮件组有 9 人访问（37.5%），对照组有 4 人访问（25%），相差 12.5 个百分点。"
+msgid "We’ll use a **second fictional example** with 100 customers. In the :doc:`uplift curve example <uplift-curve>`, the top 40 included 20 email recipients and 20 controls. Now we’ll vary the treatment share along the ranking to see how the curves differ."
+msgstr "下面换用另一个包含 100 名虚构顾客的示例。在 :doc:`增量曲线示例 <uplift-curve>` 中，前 40 人包括邮件组和对照组各 20 人。现在让干预组占比随覆盖范围变化，看看两条曲线有何不同。"
 
 msgid "Uplift 40 × 0.125 = 5. Qini 24 × 0.125 = 3."
 msgstr "增量曲线：40 × 0.125 = 5。Qini 曲线：24 × 0.125 = 3。"
@@ -219,8 +219,8 @@ msgstr "我们选中了 100 位顾客中的 40%。两组也各选了 40% 吗？�
 msgid "Overall selects 48% and 32%. By group selects 40% of each arm."
 msgstr "整体排序选取 48% 和 32%，分组排序各取 40%。"
 
-msgid "The yellow lines mark score cutoffs. With ``overall``, we apply one cutoff and scale control visits by the ratio of selected group sizes."
-msgstr "黄线表示分数阈值。``overall`` 使用同一阈值，按入选人数之比调整对照组访客数。"
+msgid "The yellow marks show where we cut the five score bands. The bars below show what fraction of each group we select. With ``overall``, we use one cutoff and scale control visits by the ratio of selected group sizes."
+msgstr "黄色标记表示在五个分数段中的截取位置。下方条形图表示各组的入选比例。使用 ``overall`` 时，两组共用一个阈值，并按入选人数之比对对照组的访客数进行缩放。"
 
 msgid "Q_{\\rm overall}(k)=Y_T(k)-Y_C(k)\\cdot{\\color{#08794c}\\frac{N_T(k)}{N_C(k)}}"
 msgstr "Q_{\\rm overall}(k)=Y_T(k)-Y_C(k)\\cdot{\\color{#08794c}\\frac{N_T(k)}{N_C(k)}}"
@@ -495,8 +495,8 @@ msgstr "能用两个普通 ROC AUC 算出 Qini 吗？**当策略为 by_group 且
 msgid "Two groups, two ranking problems"
 msgstr "两组顾客，两个排序问题"
 
-msgid "Pick a visitor and a nonvisitor from the same group. ROC AUC measures how often the visitor ranks higher, giving half credit for ties. Each row below has 4 visitors and 5 nonvisitors, so we can compare 20 pairs."
-msgstr "从同一组中选一位访客和一位未访问者。ROC AUC 衡量访客排名更高的比例，同分计一半。下图每行有 4 位访客和 5 位未访问者，共 20 对。"
+msgid "Pick a visitor and a nonvisitor from the same group. A win means the visitor ranks higher. ROC AUC gives one point for a win and half a point for a tie, averaged over all pairs. In this small example each group has 4 visitors and 5 nonvisitors, giving **20 pairs per group**."
+msgstr "从同一组中选出一位访客和一位未访问者。如果访客排名更高，就算一次胜出。ROC AUC 对胜出计 1 分，同分计半分，再对所有配对取平均。本例每组有 4 位访客和 5 位未访问者，每组共 20 对。"
 
 msgid "Visitors rank above nonvisitors in 16 of 20 email pairs and 7 of 20 control pairs."
 msgstr "20 对访客与非访客中，邮件组有 16 对访客在前，对照组有 7 对。"
@@ -620,3 +620,9 @@ msgstr "保持预测值不变，将两种策略的 Qini 曲线画在同一坐标
 
 msgid "**Full notebook** · :doc:`Compare two models with Qini </tutorials/compare-uplift-models-with-qini>`"
 msgstr "**完整笔记本** · :doc:`用 Qini 比较两个模型 </tutorials/compare-uplift-models-with-qini>`"
+
+msgid ":ref:`Build the curve <#how-to-calculate-a-point>` · :ref:`overall vs. by_group <#qini-implementations>` · :ref:`Normalization <qini-auc>` · :ref:`ROC AUC <#roc-auc>` · :ref:`Python examples <qini-python-examples>`"
+msgstr ":ref:`绘制曲线 <#how-to-calculate-a-point>` · :ref:`overall 与 by_group <#qini-implementations>` · :ref:`归一化 <qini-auc>` · :ref:`ROC AUC <#roc-auc>` · :ref:`Python 示例 <qini-python-examples>`"
+
+msgid "This time, 24 of the top 40 received the email and 16 did not. Within two weeks, 9 of 24 recipients visited (37.5%), compared with 4 of 16 controls (25%). The difference is **12.5 percentage points**."
+msgstr "这次前 40 人中有 24 人收到邮件，16 人未收到。两周内，邮件组有 9 人访问网站（9/24 = 37.5%），对照组有 4 人访问网站（4/16 = 25%），相差 12.5 个百分点。"

@@ -117,8 +117,8 @@ msgstr "两种方法都选中前三名。使用 **by_group** 时，第 6 名是�
 msgid "In scikit-uplift, set the strategy and cutoff with :doc:`uplift_at_k() </api/metrics/uplift_at_k>`."
 msgstr "在 scikit-uplift 中设置筛选策略和阈值请参阅 :doc:`uplift_at_k()（英文） </api/metrics/uplift_at_k>`。"
 
-msgid "A float ``k`` selects a proportion; an integer selects a number of customers. Integer ``k`` applies to the whole audience with ``overall`` and to each arm with ``by_group``. With ``overall``, the function raises ``ValueError`` if the selected audience is missing one arm."
-msgstr "``k`` 为浮点数时表示入选比例，为整数时表示入选人数。若 ``k`` 为整数，``overall`` 指定的是两组合计的入选人数，``by_group`` 指定的是每组各自的入选人数。使用 ``overall`` 时，如果入选人群缺少其中一组，函数会抛出 ``ValueError``。"
+msgid "A fraction ``0 < k < 1`` gives a customer count rounded down. An integer ``k`` specifies the count directly. The cutoff applies to the full ranking with ``overall`` and to each group with ``by_group``. With ``overall``, a selection missing either group raises ``ValueError``."
+msgstr "若 ``0 < k < 1``，按比例计算入选人数并向下取整。整数 ``k`` 直接指定人数。``overall`` 在总体排序中筛选，``by_group`` 在每组内分别筛选。使用 ``overall`` 时，如果入选顾客中缺少任意一组，函数会抛出 ``ValueError``。"
 
 msgid "Which strategy should I use?"
 msgstr "如何选择策略？"
@@ -129,8 +129,8 @@ msgstr "如果营销预算固定，可使用 **overall**。例如，只能给 10
 msgid "Use **by_group** to control how many observations each experimental group contributes. Selecting a fraction or count separately can help when a single cutoff leaves too few controls. The trade-off is that the groups may have different score thresholds."
 msgstr "如果需要控制每个实验组的入选人数，可使用 **by_group**。当统一筛选导致对照组入选人数过少时，可以在各组内分别选取一定比例或人数。这样两组的分数阈值可能不同。"
 
-msgid "**Use by_group for model evaluation on experimental data.** When you score a new audience in production, customers have yet to be assigned to treatment or control for that campaign. You rank them together to decide whom to contact."
-msgstr "**by_group 用于在实验数据上评估模型。**\\ 在生产环境中为新受众打分时，顾客尚未被分配到本次活动的干预组或对照组。此时统一排序，决定联系哪些顾客。"
+msgid "Both strategies work for offline evaluation on randomized data. In a new campaign, customers have yet to be assigned to groups. Rank the whole audience together to decide whom to contact."
+msgstr "两种策略都适用于随机实验数据的离线评估。开展新活动时，顾客尚未分组，需对所有顾客统一排序，再决定联系谁。"
 
 msgid "In large randomized experiments where everyone has the same chance of receiving treatment, both strategies usually give similar estimates when you select the same fraction."
 msgstr "在每人接受干预的概率相同的大型随机实验中，如果选取相同比例，两种策略的估计结果通常接近。"
@@ -180,8 +180,8 @@ msgstr "1️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Sign
 msgid "2️⃣ Elisova & Shevchenko (2021). `Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`__\\ ."
 msgstr "2️⃣ Elisova & Shevchenko (2021). `Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`__\\ ."
 
-msgid "In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, the store can email 10,000 of 50,000 customers. Check which model wins at 20% coverage, then compare the same models at 10%."
-msgstr "在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中，商店可以向 50,000 位顾客中的 10,000 位发送邮件。先看哪个模型在覆盖率为 20% 时表现最好，再用 10% 的覆盖率比较这些模型。"
+msgid "The :doc:`Hillstrom campaign tutorial </tutorials/hillstrom-campaign>` plans a new mailing for 10,000 of 50,000 eligible customers. Check which model leads at 20%, then compare the same models at 10%."
+msgstr ":doc:`Hillstrom 营销教程 </tutorials/hillstrom-campaign>` 计划在新活动中向 50,000 位符合条件的顾客中的 10,000 位发送邮件。先看哪个模型在覆盖率为 20% 时领先，再用 10% 的覆盖率比较这些模型。"
 
 msgid "Python examples"
 msgstr "Python 示例"
@@ -194,3 +194,9 @@ msgstr "用两种选择策略比较排名前 10% 和 20% 的顾客。输出为�
 
 msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
+
+msgid "For the 100% point in the illustration, subtract the two full-group visit rates directly. ``uplift_at_k`` rejects both ``k=1.0`` and a count equal to the full sample size."
+msgstr "要计算图中覆盖率为 100% 的点，直接将两组全体顾客的访问率相减。``uplift_at_k`` 不接受 ``k=1.0``，也不接受等于样本总量的整数。"
+
+msgid "**What if scores tie at the cutoff?** ``uplift_at_k`` takes tied customers in reverse input order. Fix a random row order before checking outcomes and use it for every model. Keep each customer’s outcome, score and assignment together. See the :ref:`Hillstrom comparison <choosing-an-uplift-metric-worked-example>`."
+msgstr "**如果分界处有同分顾客怎么办？** ``uplift_at_k`` 按输入行的逆序选取同分顾客。查看结果前先固定一个随机行序，对所有模型使用相同的行序。每位顾客的结果、分数和分组必须保持对齐。参见 :ref:`Hillstrom 比较示例 <choosing-an-uplift-metric-worked-example>`。"

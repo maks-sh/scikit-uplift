@@ -16,6 +16,10 @@ Start with the decision
    :class: intro-art
    :alt: Check calibration for effect size, percentiles for segments and campaign coverage for ranking.
 
+* Who gets the email? :ref:`Compare gains at 25% <#campaign-size>` or :ref:`compare full rankings with AUUC, Qini or RATE <choosing-an-uplift-metric-compare-curves>`.
+* Which segments benefit? :doc:`Compare uplift by percentile <uplift-by-percentile>`.
+* Can you trust the forecast? :doc:`Check uplift calibration <uplift-calibration>`.
+
 Jump to the :ref:`metric cheat sheet <#cheat-sheet>` for links to each method. If you already have a rule that assigns actions to customers, evaluate the :doc:`treatment policy <../policies/index>` directly.
 
 .. _#campaign-size:
@@ -82,7 +86,7 @@ Across audience sizes, **Qini = −0.0035** and **normalized AUUC = −0.0031**.
 How do uplift curves differ?
 ============================
 
-At coverage :math:`q`, the random baseline for uplift, Qini and cumulative gain is the same fraction of each curve’s value at full coverage. The :ref:`targeting operator characteristic (TOC) <#toc>` already subtracts the average effect for everyone, so its random baseline is zero.
+Selecting :math:`k` out of :math:`N` customers gives coverage :math:`q=k/N`. Here the uplift and Qini curves use customer counts, so full coverage is :math:`k=N`. Cumulative gain uses fractions, so full coverage is :math:`q=1`. Each random baseline is :math:`q` times the corresponding endpoint. The :ref:`targeting operator characteristic (TOC) <#toc>` already subtracts the average effect for everyone, so its random baseline is zero.
 
 .. list-table::
    :header-rows: 1
@@ -119,8 +123,8 @@ At coverage :math:`q`, the random baseline for uplift, Qini and cumulative gain 
      - ✅
      - ✅
    * - Random baseline
-     - :math:`q\cdot U(1)`
-     - :math:`q\cdot Q(1)`
+     - :math:`q\cdot U(N)`
+     - :math:`q\cdot Q(N)`
      - :math:`q\cdot G(1)`
      - :math:`0`
    * - Perfect curve normalization²
@@ -216,6 +220,8 @@ Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to pr
 
 Compare the T-learner with a rule that ranks recent buyers first. If you can email only 20%, compare uplift at that cutoff. Use Qini to compare the full rankings.
 
+The split fixes a random test order with ``random_state=42``. Keep this order for both rankings. If scores tie at the cutoff, :doc:`uplift_at_k </api/metrics/uplift_at_k>` takes the last rows in the tie first. The Qini curve includes the entire tie at once.
+
 .. code-block:: python
 
    from sklearn.model_selection import train_test_split
@@ -242,6 +248,8 @@ Compare the T-learner with a rule that ranks recent buyers first. If you can ema
        top = uplift_at_k(y_test, ranking, w_test, strategy="overall", k=0.2)
        qini = qini_auc_score(y_test, ranking, w_test, strategy="overall")
        print(f"{name}: top 20% = {100 * top:.2f} pp, Qini = {qini:.4f}")
+
+On this split, **Recency leads at 20%** (8.90 pp vs. 8.22 pp) and on Qini (0.0269 vs. 0.0050). The cutoff selects 2,556 customers. For Recency, 1,783 customers rank above the cutoff, leaving 773 places for 1,543 tied customers. A different tie order can change the winner at 20% while leaving Qini unchanged.
 
 .. list-table::
    :header-rows: 1

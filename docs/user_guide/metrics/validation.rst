@@ -6,6 +6,8 @@ Validating a treatment policy
 
 In the :doc:`Hillstrom campaign <budget>`, we could email up to 25% of customers. Should we use every slot, or would contacting only the top 10% bring more visitors? If we try several cutoffs, **can we trust the highest gain we see?**
 
+To **choose a limit**, :ref:`split the data <#which-rule-should-we-use>` and compare candidate policies on validation folds. To **measure uncertainty** for two fixed policies, use a :ref:`paired bootstrap <#how-precise-is-the-gain>` on independent test customers.
+
 .. _#when-should-we-choose-the-cutoff:
 
 Why do we need a separate test set?
@@ -338,7 +340,7 @@ Let’s rewind to the original Hillstrom split. How would we choose a limit befo
 How precise is the estimated gain?
 ==================================
 
-For a paired bootstrap, return to the :doc:`original Hillstrom comparison <policy>` without a budget cap. The estimated visit rates were 18.36% for personalized emails and 18.52% for always sending M. How much could the difference of −0.16 percentage points vary across test samples?
+Now switch from choosing a budget to comparing :doc:`two fixed Hillstrom policies <policy>` without a budget cap. The estimated visit rates were 18.36% for personalized emails and 18.52% for always sending the men’s email (M). How much could the difference of −0.16 percentage points vary across test samples?
 
 Draw 19,200 test customers with replacement. Whenever a customer appears, take both policy contributions together. Compute the difference of the two means on that draw. Repeat and keep the middle 95% of the differences.
 
@@ -376,7 +378,7 @@ The next campaign may reach different customers at a different time. Will the se
 Python examples
 ===============
 
-Compare personalization with sending the men’s email to everyone. The paired bootstrap resamples the same customers for both policies. The 95% interval includes zero, so the data do not establish a winner. Requires scikit-uplift 0.9.0 or later.
+Reproduce the interval for the two fixed policies without a budget cap. The paired bootstrap uses the same customers for both policies in each of 2,000 draws. The 95% interval includes zero, so the data do not establish a winner. Requires scikit-uplift 0.9.0 or later.
 
 .. code-block:: python
 
@@ -410,7 +412,7 @@ Compare personalization with sending the men’s email to everyone. The paired b
 
    result = evaluate_policy(
        y.loc[test], arm.loc[test], actions, control="Mens E-Mail",
-       n_bootstrap=1000, random_state=42, **options,
+       n_bootstrap=2000, random_state=42, **options,
    )
    low, high = result.gain_interval
    print(f"Gain vs men's email: {100 * result.gain:+.2f} pp")

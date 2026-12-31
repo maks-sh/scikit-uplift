@@ -15,6 +15,9 @@ msgstr "如何验证干预策略"
 msgid "In the :doc:`Hillstrom campaign <budget>`, we could email up to 25% of customers. Should we use every slot, or would contacting only the top 10% bring more visitors? If we try several cutoffs, **can we trust the highest gain we see?**"
 msgstr "在 :doc:`Hillstrom 活动 <budget>`\\ 中，预算允许我们最多联系 25% 的顾客。应该用完所有名额，还是只联系排名前 10% 的顾客就能带来更多访客？如果尝试多个阈值，**能相信其中最高的增益吗？**"
 
+msgid "To **choose a limit**, :ref:`split the data <#which-rule-should-we-use>` and compare candidate policies on validation folds. To **measure uncertainty** for two fixed policies, use a :ref:`paired bootstrap <#how-precise-is-the-gain>` on independent test customers."
+msgstr "要 **选择上限**，先 :ref:`划分数据 <#which-rule-should-we-use>`，再用验证折比较候选策略。要 **衡量两条固定策略之间差值的不确定性**，则在独立测试顾客上使用 :ref:`配对自助法 <#how-precise-is-the-gain>`。"
+
 msgid "Why do we need a separate test set?"
 msgstr "为什么需要独立测试集？"
 
@@ -189,8 +192,8 @@ msgstr "如需在同一批顾客上比较两条规则，请参阅 :doc:`邮件�
 msgid "How precise is the estimated gain?"
 msgstr "增益估计有多精确？"
 
-msgid "For a paired bootstrap, return to the :doc:`original Hillstrom comparison <policy>` without a budget cap. The estimated visit rates were 18.36% for personalized emails and 18.52% for always sending M. How much could the difference of −0.16 percentage points vary across test samples?"
-msgstr "以\\ :doc:`最初的 Hillstrom 比较 <policy>`\\ 说明配对自助法。这里没有预算上限。个性化策略的访问率估计为 18.36%，统一发送 M 为 18.52%。换一批测试顾客时，−0.16 个百分点的差值会如何波动？"
+msgid "Now switch from choosing a budget to comparing :doc:`two fixed Hillstrom policies <policy>` without a budget cap. The estimated visit rates were 18.36% for personalized emails and 18.52% for always sending the men’s email (M). How much could the difference of −0.16 percentage points vary across test samples?"
+msgstr "现在从选择预算转到比较 :doc:`两条固定的 Hillstrom 策略 <policy>`，这里没有预算上限。个性化策略的访问率估计为 18.36%，统一发送男装邮件 (M) 为 18.52%。换一批测试顾客时，−0.16 个百分点的差值会如何波动？"
 
 msgid "Draw 19,200 test customers with replacement. Whenever a customer appears, take both policy contributions together. Compute the difference of the two means on that draw. Repeat and keep the middle 95% of the differences."
 msgstr "从测试集有放回地抽取 19,200 位顾客。每次抽到一位顾客时，同时取出两种策略的贡献。计算两个均值之差，重复抽样并保留中间 95% 的差值。"
@@ -243,8 +246,8 @@ msgstr "4️⃣ Yadlowsky et al. (2025)。`Evaluating Treatment Prioritization R
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Compare personalization with sending the men’s email to everyone. The paired bootstrap resamples the same customers for both policies. The 95% interval includes zero, so the data do not establish a winner. Requires scikit-uplift 0.9.0 or later."
-msgstr "比较个性化策略与向所有人发送男士商品邮件的策略。配对自助法每次为两种策略抽取同一批顾客。95% 区间包含零，因此无法确定哪种策略更好。需要 scikit-uplift 0.9.0 或更高版本。"
+msgid "Reproduce the interval for the two fixed policies without a budget cap. The paired bootstrap uses the same customers for both policies in each of 2,000 draws. The 95% interval includes zero, so the data do not establish a winner. Requires scikit-uplift 0.9.0 or later."
+msgstr "复现两条无预算上限的固定策略之间差值的区间。配对自助法重复抽样 2,000 次，每次为两种策略抽取同一批顾客。95% 区间包含零，因此无法确定哪种策略更好。需要 scikit-uplift 0.9.0 或更高版本。"
 
 msgid "**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 多干预案例 </tutorials/multi-treatment-uplift>`"

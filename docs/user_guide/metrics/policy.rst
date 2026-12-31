@@ -4,9 +4,11 @@
 Evaluating a treatment policy
 *****************************
 
-We’ve :doc:`chosen an email for each customer <../policies/choosing-a-treatment>`. Would more people visit within two weeks if we followed these recommendations than if we sent everyone the men’s email (M)?
+**Policy value** is the expected outcome across all eligible customers if we follow a given rule. In the Hillstrom experiment, we can estimate the share who would visit within two weeks if we :doc:`chose an email for each customer <../policies/choosing-a-treatment>`.
 
-**Can we estimate the difference before sending another email?** The original Hillstrom experiment gives us a way to do that. We used 70% of the customers to train the T-learner and choose the best single email. We kept the other 30% for evaluation.
+Would personalization bring more visitors? Our doubly robust estimates depend on the comparison. The gain is **+8.17 percentage points** over sending no email and **−0.16 percentage points** relative to sending everyone the men’s email (M). The second difference is too uncertain to declare a winner.
+
+How can we estimate both differences before sending another email? We used 70% of Hillstrom customers to train the T-learner and choose the best single email. We kept the other 30% for evaluation.
 
 .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-split.svg
    :align: center
@@ -27,13 +29,13 @@ Which outcomes can we observe?
    1. Recall the recommendations
    -----------------------------
 
-   Return to the three customers from the previous page and add #17366. We keep both emails available. M stands for men’s merchandise and W for women’s.
+   Our policy recommends the men’s email (M) for #33042, #30038 and #17366 and the women’s email (W) for #21955.
 
    .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-1.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Return to the three customers from the previous page and add #17366. We keep both emails available. M stands for men’s merchandise and W for women’s.
+      :alt: Our policy recommends the men’s email (M) for #33042, #30038 and #17366 and the women’s email (W) for #21955.
 
    .. _#evaluation-2:
 
@@ -53,13 +55,13 @@ Which outcomes can we observe?
    3. Find the matches
    -------------------
 
-   A match means that the experiment assigned the action our policy recommends. Both #33042 and #17366 match, although only one visited.
+   A match means the experiment assigned the recommended action. Customers #33042, #21955 and #17366 all match. Only #17366 visited.
 
    .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-3.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: A match means that the experiment assigned the action our policy recommends. Both #33042 and #17366 match, although only one visited.
+      :alt: A match means the experiment assigned the recommended action. Customers #33042, #21955 and #17366 all match. Only #17366 visited.
 
    .. _#evaluation-4:
 
@@ -72,7 +74,7 @@ Which outcomes can we observe?
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Customer #30038 received W and did not visit. Would they have visited with M? That outcome is missing. This is the
+      :alt: The policy recommends M for #30038. We observed no visit with W and cannot observe what would have happened with M.
 
    .. _#evaluation-5:
 
@@ -92,7 +94,7 @@ Which outcomes can we observe?
 Policy value and policy gain
 ============================
 
-**Policy value** is the expected outcome averaged over everyone eligible for the campaign if we follow the policy. Here it is the share who would visit within two weeks.
+To estimate the value of a policy, we need to account for all 19,200 test customers, including those whose assignments did not match its recommendations.
 
 **Policy gain** measures how much that outcome changes compared with a reference policy. We’ll start with no email, then compare with sending M to everyone.
 
@@ -312,7 +314,7 @@ Both email policies contact everyone. :doc:`What if the budget only covers part 
 Python examples
 ===============
 
-Use the three equally likely assignments in Hillstrom to estimate visit rates with the doubly robust estimator. The gain compares personalized email with sending no email. Requires scikit-uplift 0.9.0 or later.
+Use the same personalized recommendations and outcome predictions for both comparisons. Change the reference action from no email to the men’s email. Requires scikit-uplift 0.9.0 or later.
 
 .. code-block:: python
 
@@ -344,11 +346,13 @@ Use the three equally likely assignments in Hillstrom to estimate visit rates wi
    options = dict(propensity={label: 1 / 3 for label in predictions},
                   outcome_predictions=predictions)
 
-   result = evaluate_policy(y.loc[test], arm.loc[test], actions,
-                            control=control, **options)
-   print(f"Policy: {result.value:.2%}")
-   print(f"No email: {result.control_value:.2%}")
-   print(f"Gain: {100 * result.gain:+.2f} pp")
+   for reference in [control, "Mens E-Mail"]:
+       result = evaluate_policy(
+           y.loc[test], arm.loc[test], actions, control=reference, **options
+       )
+       print(f"Personalized: {result.value:.2%}")
+       print(f"{reference}: {result.control_value:.2%}")
+       print(f"Gain vs {reference}: {100 * result.gain:+.2f} pp")
 
 **Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`
 
