@@ -39,11 +39,11 @@ Install with `python -m pip install scikit-uplift` and import `sklift`. The link
 
 - [Choose an uplift metric](https://www.uplift-modeling.com/en/latest/user_guide/metrics/index.html) — Evaluate the top part of a ranking or compare rankings across budgets.
 - [Uplift at a fixed budget](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_at_k.html) — Use `strategy="overall"` and `k=0.10` for the top 10% of a single ranked audience.
-- [Qini curve and Qini coefficient](https://www.uplift-modeling.com/en/latest/user_guide/metrics/qini.html) — Calculate extra buyers among treated customers and interpret a negative coefficient.
+- [Qini curve and Qini coefficient](https://www.uplift-modeling.com/en/latest/user_guide/metrics/qini-curve.html) — Calculate extra buyers among treated customers and interpret a negative coefficient.
 - [Qini curve coordinates](https://www.uplift-modeling.com/en/latest/api/metrics/qini_curve.html) — Get the points of the curve, including tied scores.
 - [Plot a Qini curve](https://www.uplift-modeling.com/en/latest/api/viz/plot_qini_curve.html) — Use `from sklift.viz import plot_qini_curve`.
 - [Normalized Qini coefficient](https://www.uplift-modeling.com/en/latest/api/metrics/qini_auc_score.html) — Compare the area above random targeting with a reference curve.
-- [Uplift curve and AUUC](https://www.uplift-modeling.com/en/latest/user_guide/metrics/auuc.html) — Estimate extra buyers if everyone in the selected audience receives treatment. See why the curve can rise as average uplift falls.
+- [Uplift curve and AUUC](https://www.uplift-modeling.com/en/latest/user_guide/metrics/uplift-curve.html) — Estimate extra buyers if everyone in the selected audience receives treatment. See why the curve can rise as average uplift falls.
 - [Normalized AUUC](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_auc_score.html) — Calculate the normalized area under the uplift curve.
 - [sklift.metrics.gain_auc_score](https://www.uplift-modeling.com/en/latest/api/metrics/gain_auc_score.html) — Evaluate rankings for continuous outcomes such as revenue. Pass the known assignment probabilities as `propensity`. The score is in outcome units.
 - [Worked example in Python](https://www.uplift-modeling.com/en/latest/tutorials/uplift-metrics.html) — Compare the Qini coefficient, AUUC and uplift at a fixed contact budget.
