@@ -77,7 +77,7 @@
 <p class="admonition-title">提示</p>
 <p><a href="../../../en/api/models/RLearner.html"><code>RLearner</code></a> 默认使用 <code>cv=2</code>。已知分组概率时通过 <code>fit</code> 的 <code>propensity</code> 传入。未知时可用 <code>propensity_estimator</code> 交叉拟合。</p></div>
 <h2 id="how-do-i-fit-the-model">完整流程</h2><span id="r-learner-workflow"></span><span id="how-do-i-use-a-pipeline-for-the-effect-model"></span>
-<p class="tex2jax_process">为 \(n\) 行训练数据构造目标 \(D\) 和样本权重 \(s\)。最终回归模型预测 \(m\) 位新顾客的增量。点击可放大。</p><a href="../../images/zh-cn/rlearn57_overview.svg">
+<p class="tex2jax_process">每次用 \(p\) 行拟合访问模型，在留出折上计算残差。再为全部 \(n\) 行训练数据构造目标 \(D\) 和样本权重 \(s\)。最终回归模型预测 \(m\) 位新顾客的增量。点击可放大。</p><a href="../../images/zh-cn/rlearn57_overview.svg">
 <img alt="用其他折拟合访问模型，再用特征 X、目标 D 和权重 s 训练效应模型。" src="../../images/zh-cn/rlearn57_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>

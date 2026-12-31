@@ -39,7 +39,7 @@
 <p>假设发送和不发送的概率相等。两个预测的平均值表明，对具有这些特征的顾客，预计访问概率提高 8 个百分点。</p><a href="../../images/zh-cn/xlearn56_7.svg">
 <img alt="合并估计值" src="../../images/zh-cn/xlearn56_7.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <h2 id="putting-it-all-together">完整流程</h2>
-<p class="tex2jax_process">在组 <i>g</i> 中，<i>P<sub>g</sub></i> 预测访问概率，<i>F<sub>g</sub></i> 预测效应。每组有 <i>n</i> 行和 <i>d</i> 个特征。两个效应模型对相同的 <i>m</i> 位新顾客进行预测。点击图片可放大。</p><a href="../../images/zh-cn/xlearn56_overview.svg">
+<p class="tex2jax_process">在组 <i>g</i> 中，<i>P<sub>g</sub></i> 预测访问概率，<i>F<sub>g</sub></i> 预测效应。左列为干预组（1）的 <i>p</i> 位顾客，右列为对照组（0）的 <i>q</i> 位顾客，两组均有 <i>d</i> 个特征。两个效应模型对相同的 <i>m</i> 位新顾客进行预测。点击图片可放大。</p><a href="../../images/zh-cn/xlearn56_overview.svg">
 <img alt="训练两个访问模型，交叉预测构造 D，再拟合两个回归模型并平均预测。" src="../../images/zh-cn/xlearn56_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>
