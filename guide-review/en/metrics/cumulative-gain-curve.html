@@ -1,5 +1,5 @@
 <section id="metric-gain">
-<h1>Cumulative gain and gain AUC</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
+<h1>Cumulative gain curve and gain AUC</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
 <p>In scikit-uplift, the <a href="uplift-curve.html">uplift curve</a> and the <a href="qini-curve.html">Qini curve</a> support only <strong>binary outcomes</strong>, such as whether a customer visited a website or made a purchase.</p>
 <p>But what if we want to evaluate an uplift model with a <strong>continuous outcome</strong>, such as how much a customer spent?</p>
 <p>The <strong>cumulative gain curve</strong> supports both binary and continuous outcomes. It estimates the incremental outcome per eligible customer as we expand the target audience. <strong>Gain AUC</strong> summarizes how much better the model performs than random selection across audience sizes.</p><a href="../../images/gain81_overview.svg">

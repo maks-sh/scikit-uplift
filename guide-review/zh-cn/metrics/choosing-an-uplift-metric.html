@@ -1,4 +1,4 @@
-<section id="metric-choosing"><h1>该选择哪个增量评估指标？</h1>
+<section id="metric-choosing"><h1>如何选择增量评估指标</h1>
 <p>如果只能给 25% 的顾客发邮件，模型 A 在这个覆盖率下带来更多额外收入，模型 B 的增益曲线下面积却更大。<strong>该选哪个模型？</strong>如果只按这个比例发送，就比较 25% 处的增益。若覆盖率可能变化，再考虑曲线的其他部分。</p>
 <h2 id="id3">从实际决策出发</h2>
 <a href="../../images/zh-cn/choose88_tree.svg"><img style="display:block;width:100%;height:auto" alt="检验预测值用校准，分析群体用分位数，比较排序时考虑覆盖率。" src="../../images/zh-cn/choose88_tree.svg"/></a>
@@ -32,7 +32,7 @@
 #metric-choosing .gain-grid td::before{content:attr(data-curve);display:block;font-weight:700;color:#216256;margin-bottom:3px}
 }
 </style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
-<tr><th scope="col">比较项</th><th scope="col"><a href="uplift-curve.html">增量曲线</a></th><th scope="col"><a href="qini-curve.html">Qini 曲线</a></th><th scope="col"><a href="cumulative-gain-curve.html#cumulative-gain">累计增益</a></th><th scope="col"><a href="rate.html#toc">TOC (RATE)</a></th></tr></thead><tbody>
+<tr><th scope="col">比较项</th><th scope="col"><a href="uplift-curve.html">增量曲线</a></th><th scope="col"><a href="qini-curve.html">Qini 曲线</a></th><th scope="col"><a href="cumulative-gain-curve.html#cumulative-gain">累计增益</a></th><th scope="col"><a href="rate.html#toc">TOC</a> (<a href="rate.html#from-toc-to-rate">RATE</a>)</th></tr></thead><tbody>
 <tr><th scope="row">估计效应</th><td data-curve="增量曲线">全部入选者的总效应</td><td data-curve="Qini">入选者中接受干预者的总效应</td><td data-curve="累计增益">每位符合条件顾客的平均效应</td><td data-curve="TOC">每位入选顾客相对随机选择的额外效应</td></tr>
 <tr><th scope="row">二元结果</th><td data-curve="增量曲线"><span aria-label="是" role="img">✅</span></td><td data-curve="Qini"><span aria-label="是" role="img">✅</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr>
 <tr><th scope="row">连续结果</th><td data-curve="增量曲线"><span aria-label="否" role="img">❌</span></td><td data-curve="Qini"><span aria-label="否" role="img">❌</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr>
@@ -40,7 +40,7 @@
 <tr><th scope="row">双重稳健估计</th><td data-curve="增量曲线"><span aria-label="否" role="img">❌</span></td><td data-curve="Qini"><span aria-label="否" role="img">❌</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr>
 <tr><th scope="row">随机基线</th><td data-curve="增量曲线"><span class="math notranslate nohighlight">\(q\cdot U(1)\)</span></td><td data-curve="Qini"><span class="math notranslate nohighlight">\(q\cdot Q(1)\)</span></td><td data-curve="累计增益"><span class="math notranslate nohighlight">\(q\cdot G(1)\)</span></td><td data-curve="TOC"><span class="math notranslate nohighlight">\(0\)</span></td></tr>
 <tr><th scope="row">理想曲线归一化²</th><td data-curve="增量曲线"><span aria-label="是" role="img">✅</span></td><td data-curve="Qini"><span aria-label="是" role="img">✅</span></td><td data-curve="累计增益"><span aria-label="否" role="img">❌</span></td><td data-curve="TOC"><span aria-label="否" role="img">❌</span></td></tr>
-<tr><th scope="row">面积指标</th><td data-curve="增量曲线"><a href="../../../en/api/metrics/uplift_auc_score.html">AUUC</a></td><td data-curve="Qini"><a href="../../../en/api/metrics/qini_auc_score.html">Qini 系数</a></td><td data-curve="累计增益"><a href="../../../en/api/metrics/gain_auc_score.html">增益曲线下面积</a></td><td data-curve="TOC"><a href="rate.html#autoc-vs-qini">AUTOC<br/>RATE QINI</a></td></tr><tr><th scope="row">面积差的配对标准误³</th><td data-curve="增量曲线"><span aria-label="否" role="img">❌</span></td><td data-curve="Qini"><span aria-label="否" role="img">❌</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr></tbody></table>
+<tr><th scope="row">面积指标</th><td data-curve="增量曲线"><a href="../../../en/api/metrics/uplift_auc_score.html">AUUC</a></td><td data-curve="Qini"><a href="../../../en/api/metrics/qini_auc_score.html">Qini 系数</a></td><td data-curve="累计增益"><a href="../../../en/api/metrics/gain_auc_score.html">增益曲线下面积</a></td><td data-curve="TOC"><a href="rate.html#autoc-vs-qini">AUTOC</a><br/><a href="rate.html#rate-qini">RATE QINI</a></td></tr><tr><th scope="row">面积差的配对标准误³</th><td data-curve="增量曲线"><span aria-label="否" role="img">❌</span></td><td data-curve="Qini"><span aria-label="否" role="img">❌</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr></tbody></table>
 <p><small>¹ 显式校正每位顾客的干预分配概率。<br/>² 归一化适用于面积指标。<br/>³ 比较两种排序时，向 <a href="rate.html#comparing-two-rankings">rank_average_treatment_effect</a> 传入 <code>reference_uplift</code>。比较增益曲线下面积时，使用相同输入并设置 <code>target="qini"</code>。标准误针对整个排序的面积差，不适用于单个截点。</small></p>
 <p>在 scikit-uplift 中，分配概率固定且结果为二元时，四种方法都适用。对于连续结果或不同的分配概率，可使用累计增益或 RATE。AUTOC 直接对 TOC 积分，RATE QINI 则先按覆盖率加权再积分。</p>
 <h2 id="rate-choice">该用 AUTOC 还是 QINI？</h2>
@@ -56,6 +56,7 @@
 <tr><td>估计入选干预组的新增访问人数</td><td><a href="qini-curve.html">Qini 曲线</a></td></tr>
 <tr><td>比较二元结果排序</td><td><a href="uplift-curve.html">AUUC</a> 或 <a href="qini-curve.html">Qini 系数</a></td></tr>
 <tr><td>估计特定覆盖率下的额外收入</td><td><a href="cumulative-gain-curve.html">累计增益</a></td></tr>
+<tr><td>在相同覆盖率下比较排名靠前的群体与随机选择群体的平均干预效应</td><td><a href="rate.html#toc">TOC</a></td></tr>
 <tr><td>比较所有覆盖率下的增益</td><td><a href="rate.html#rate-qini">增益曲线下面积 / RATE QINI</a></td></tr>
 <tr><td>相较 QINI 更重视小群体</td><td><a href="rate.html#autoc-vs-qini">AUTOC</a></td></tr>
 <tr><td>估计排序差异的配对标准误</td><td><a href="rate.html#comparing-two-rankings">RATE</a></td></tr>

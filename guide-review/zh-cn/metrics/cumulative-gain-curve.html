@@ -1,5 +1,5 @@
 <section id="metric-gain">
-<h1>累计增益与增益曲线下面积</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
+<h1>累计增益曲线与增益曲线下面积（Gain AUC）</h1><span id="cumulative-gain-by-audience-size"></span><span id="cumulative-gain"></span>
 <p>在 scikit-uplift 中，<a href="uplift-curve.html">增量曲线</a>和 <a href="qini-curve.html">Qini 曲线</a>仅支持<strong>二元结果</strong>，例如顾客是否访问网站或购买商品。</p>
 <p>如果我们想用顾客的消费金额这样的<strong>连续结果</strong>来评估增量模型，该怎么办？</p>
 <p><strong>累计增益曲线</strong>同时支持二元结果和连续结果。随着目标受众逐步扩大，它估计每位符合条件的顾客的平均增量。<strong>增益曲线下面积</strong>衡量模型在不同覆盖率下相对于随机选择的优势。</p><a href="../../images/zh-cn/gain81_overview.svg">

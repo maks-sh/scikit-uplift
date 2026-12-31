@@ -26,7 +26,7 @@
     ],
     "introduction/evaluating-uplift-models": [
       "How to evaluate an uplift model",
-      "Compare customer rankings on a held-out experiment and see why the best model can change with the size of the target audience."
+      "Learn why you cannot observe one customer’s uplift directly. Compare two models on a randomized test set at 20% and 60% campaign coverage."
     ],
     "introduction/index": [
       "What is uplift modeling?",
@@ -37,12 +37,12 @@
       "Allocate a campaign budget across customers and treatments, compare hard and average spending limits and read a multi-treatment Qini curve."
     ],
     "metrics/choosing-an-uplift-metric": [
-      "Uplift@k, AUUC or Qini? How to choose a metric",
-      "Choose a metric for a fixed contact budget or a full ranking. See when to use uplift@k, AUUC, the Qini coefficient or cumulative gain."
+      "Choosing an uplift metric: Uplift@k, Qini, AUUC or RATE",
+      "Compare Uplift@k, AUUC, Qini, cumulative gain and RATE. Learn how TOC, AUTOC and calibration help evaluate uplift models for different business goals."
     ],
     "metrics/cumulative-gain-curve": [
       "Cumulative gain curve and gain AUC for uplift models",
-      "Estimate extra revenue per eligible customer as you expand a campaign. Calculate gain AUC in Python to compare your ranking with random targeting."
+      "Estimate extra revenue per eligible customer in the Hillstrom email experiment. See how gain AUC compares a ranking with random targeting."
     ],
     "metrics/index": [
       "Uplift metrics for model evaluation",
@@ -54,11 +54,11 @@
     ],
     "metrics/qini-curve": [
       "Qini curve and Qini coefficient explained",
-      "Calculate Qini curves and coefficients with overall and by_group ranking. See how Qini relates to ROC AUC and verify it on Hillstrom in Python."
+      "Learn how to read a Qini curve and calculate the Qini coefficient. See why the uplift curve can rise while the Qini curve falls."
     ],
     "metrics/rate": [
       "RATE, AUTOC and QINI for uplift model evaluation",
-      "Use QINI or AUTOC to compare customer rankings with random selection. Estimate the difference between two rankings and its standard error."
+      "Compare AUTOC and QINI on the same customer rankings. Learn why they can favor different models and how to estimate the uncertainty in a ranking difference."
     ],
     "metrics/uplift-at-k": [
       "How to calculate uplift@k",
@@ -66,15 +66,15 @@
     ],
     "metrics/uplift-by-percentile": [
       "Uplift by percentile and standard errors",
-      "Compare the top 20% of customers with the next 20%. Estimate uplift in each group and learn what the error bars tell you."
+      "Compare uplift for the top 20% of customers with the next 20%. See how percentile bands differ from uplift@k and how to read the error bars."
     ],
     "metrics/uplift-calibration": [
-      "Uplift calibration plots in Python",
-      "Can a model rank customers correctly but overestimate the effect of an email? Plot predicted uplift against estimates from a randomized test."
+      "How to read an uplift calibration plot",
+      "Can a model rank customers correctly but overestimate the effect of an email? Compare predicted uplift with estimates for each group in a randomized test."
     ],
     "metrics/uplift-curve": [
       "Uplift curve and AUUC explained",
-      "Estimate how many extra visitors an email campaign brings in. Use random and perfect rankings to normalize the area under the uplift curve (AUUC)."
+      "Calculate the area under the uplift curve (AUUC) in a 100-customer example. See what a normalized score of 0.09 means for an email campaign."
     ],
     "metrics/validation": [
       "How to validate uplift policies with cross-validation",
@@ -121,8 +121,8 @@
       "Learn how uplift predictions guide treatment decisions, from choosing an email to evaluating a campaign budget and running an A/B test."
     ],
     "policies/choosing-a-treatment": [
-      "How to choose a treatment with uplift models",
-      "Compare predicted uplift for multiple treatments, include the option of no email and use recommend_treatment to choose an action for each customer."
+      "How to choose between treatments with uplift models",
+      "Use predicted uplift to choose between two emails and no email for each customer. See how the decision changes when an offer is unavailable."
     ]
   },
   "zh-cn": {
@@ -152,7 +152,7 @@
     ],
     "introduction/evaluating-uplift-models": [
       "如何用随机实验评估增量模型",
-      "在留出的实验数据上比较顾客排序，了解目标人群规模如何影响模型选择。"
+      "为什么无法直接观察单个顾客的干预效应？用预留的随机实验数据比较两个模型，看看覆盖率从 20% 提高到 60% 时，哪个模型表现更好。"
     ],
     "introduction/index": [
       "什么是增量建模？",
@@ -163,12 +163,12 @@
       "在顾客与干预方式之间分配营销预算，比较硬性预算与平均预算，并解读多干预 Qini 曲线。"
     ],
     "metrics/choosing-an-uplift-metric": [
-      "如何选择增量评估指标",
-      "比较 Uplift@k、AUUC、Qini 系数和累计增益，根据营销预算、结果类型和实验分配概率选择合适的评估指标。"
+      "如何选择增量评估指标：Uplift@k、Qini、AUUC 还是 RATE？",
+      "比较 Uplift@k、AUUC、Qini、累计增益和 RATE，了解如何结合 TOC、AUTOC 和校准图，根据不同业务目标评估增量模型。"
     ],
     "metrics/cumulative-gain-curve": [
       "增量模型的累计增益曲线与增益曲线下面积",
-      "用 Python 估计不同覆盖比例下每位符合条件的顾客带来的额外收入，并计算增益曲线与随机选择基线之间的有符号面积。"
+      "用 Hillstrom 邮件实验估算每位符合条件的顾客带来的额外收入，了解增益曲线下面积（Gain AUC）如何衡量排序相对随机选择的优势。"
     ],
     "metrics/index": [
       "如何评估增量模型",
@@ -180,11 +180,11 @@
     ],
     "metrics/qini-curve": [
       "Qini 曲线的解读与 Qini 系数的计算",
-      "比较整体与分组排序，计算 Qini 曲线与系数，了解 Qini 与 ROC AUC 的关系，并用 Python 在 Hillstrom 数据上验证。"
+      "了解如何解读 Qini 曲线、计算 Qini 系数，以及为什么扩大目标人群时，增量曲线可能上升而 Qini 曲线却下降。"
     ],
     "metrics/rate": [
       "如何用 RATE、AUTOC 和 QINI 评估增量模型",
-      "用 QINI 或 AUTOC 衡量排序相对随机选择的优势，并通过配对抽样估计两种排序之间差异的标准误。"
+      "为什么 AUTOC 和 QINI 可能选出不同的模型？了解两者如何权衡不同覆盖率，并用配对标准误衡量两种排序之间差异的不确定性。"
     ],
     "metrics/uplift-at-k": [
       "如何计算 Uplift@k",
@@ -192,15 +192,15 @@
     ],
     "metrics/uplift-by-percentile": [
       "按百分位区间计算增量与标准误",
-      "将顾客按预测增量分为五组，比较排名前 20% 和接下来 20% 的顾客，了解如何估计各组的增量并解读误差线。"
+      "比较排名前 20% 和接下来 20% 的顾客，了解分组增量与 Uplift@k 的区别，以及如何解读各组的误差线。"
     ],
     "metrics/uplift-calibration": [
-      "如何用 Python 绘制增量校准图",
+      "如何解读增量校准图",
       "按得分区间比较模型预测的增量与随机实验估计值，判断模型是否高估或低估了干预效应。"
     ],
     "metrics/uplift-curve": [
       "增量曲线与 AUUC 的计算方法",
-      "用 100 位顾客的邮件实验示例绘制增量曲线，估计不同覆盖比例下的新增访客数，并计算归一化 AUUC。"
+      "用 100 位顾客的邮件实验示例计算增量曲线下面积（AUUC），并解读归一化 AUUC 为 0.09 的含义。"
     ],
     "metrics/validation": [
       "如何用交叉验证选择和验证干预策略",
@@ -247,8 +247,8 @@
       "了解如何根据增量预测选择邮件、评估干预策略、分配预算，并通过 A/B 测试验证效果。"
     ],
     "policies/choosing-a-treatment": [
-      "如何用增量模型选择干预方式",
-      "比较不同干预的预测增量，将不发邮件作为选项，用 recommend_treatment 为每位顾客选择行动。"
+      "如何用增量模型为每位顾客选择干预方式",
+      "比较两封邮件的预测增量，了解何时最好不发邮件，以及某个选项不可用时如何为每位顾客选择合适的行动。"
     ]
   }
 }
