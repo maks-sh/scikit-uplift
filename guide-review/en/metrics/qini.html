@@ -157,7 +157,47 @@ across coverage levels. Each group is split evenly, with a 50% chance of email.
 So double the extra buyers to estimate the effect of emailing everyone
 selected. Divide both axes by 300 to get coverage and gain per eligible
 customer. The area is 600 × 2 / 300², with no perfect reference.</p></details>
+<details id="qini-implementations"><summary><strong>Why can Qini scores disagree?</strong></summary>
+<p>The Qini coefficient has several definitions. Two choices can change the score for the same predictions. Who counts as the top half of the ranking? How much should each control purchase count?</p>
+<p>Consider two models that rank the same eight customers. <strong>Adjusted Qini</strong> uses one list and adjusts for the treatment and control counts at each cutoff. <strong>Separate Qini</strong> takes the same fraction from each group’s list. Changing only the definition reverses the model order.</p>
+<div class="wy-table-responsive"><table class="docutils align-default">
+<tr><th>Qini definition</th><th>Model A</th><th>Model B</th></tr>
+<tr><td>Adjusted Qini</td><td><strong>0.5139</strong></td><td>0.3472</td></tr>
+<tr><td>Separate Qini</td><td>0.2500</td><td><strong>0.5000</strong></td></tr></table></div>
+<h3>Who makes the top half?</h3>
+<p>Start with <strong>model B</strong>. In one combined list, the top four include one treated customer and three controls. If we take the top half of each group separately, customer F replaces C. This is the same selection choice we saw in <a href="uplift_at_k.html">Uplift@k</a>.</p>
+<a href="../../images/q85_selection.svg"><img src="../../images/q85_selection.svg" alt="One list selects E, G, D, C. Two lists select E, F and G, D." style="width:100%;height:auto;margin-bottom:18px"/></a>
+<h3>How much does a control purchase count?</h3>
+<p>In both selections, E and D bought something. E received treatment and D was in control. To estimate how many purchases the treated customers would have made without treatment, multiply the control purchase count by a ratio. <strong>Which customers determine that ratio?</strong></p>
+<a href="../../images/q85_ratios.svg"><img src="../../images/q85_ratios.svg" alt="Local scaling gives two thirds. Overall scaling and separate lists both give zero here." style="width:100%;height:auto;margin-bottom:18px"/></a>
+<p>The local ratio uses the selected group, so each control purchase counts as one third of a treated purchase. The overall ratio uses all four treated customers and all four controls. Separate lists use that same overall ratio here, but select different customers. <strong>These are curve heights at 50% coverage.</strong> The coefficient summarizes the entire curve.</p>
+<h3>Why does the model order reverse?</h3>
+<a href="../../images/q85_curves.svg"><img src="../../images/q85_curves.svg" alt="A leads at 50% under Adjusted Qini. With separate lists B leads at 25% and ties thereafter." style="width:100%;height:auto;margin-bottom:18px"/></a>
+<p>With the local ratio, A reaches 2 at 50% while B reaches only ⅔. With separate lists, B leads by one purchase at 25% and the models tie at every later cutoff. The order already reverses when we compare the areas above random, before normalization by each definition’s perfect reference.</p>
+<details><summary>Check the eight observations</summary><div class="wy-table-responsive"><table class="docutils align-default">
+<tr><th>ID</th><th>W</th><th>Y</th><th>A</th><th>B</th></tr>
+<tr><td>A</td><td>1</td><td>1</td><td>6</td><td>1</td></tr>
+<tr><td>B</td><td>1</td><td>0</td><td>7</td><td>0</td></tr>
+<tr><td>C</td><td>0</td><td>0</td><td>4</td><td>4</td></tr>
+<tr><td>D</td><td>0</td><td>1</td><td>0</td><td>5</td></tr>
+<tr><td>E</td><td>1</td><td>1</td><td>5</td><td>7</td></tr>
+<tr><td>F</td><td>1</td><td>0</td><td>2</td><td>2</td></tr>
+<tr><td>G</td><td>0</td><td>0</td><td>1</td><td>6</td></tr>
+<tr><td>H</td><td>0</td><td>1</td><td>3</td><td>3</td></tr></table></div>
+<p>W = 1 means treatment. Y = 1 means purchase. Higher scores come first. These illustrative scores have no ties.</p>
+</details>
+<details><summary>Implementation details across libraries</summary>
+<div class="wy-table-responsive"><table class="docutils align-default">
+<tr><th>Selection and adjustment</th><th>Implementation</th></tr>
+<tr><td>One list · local ratio</td><td><a class="reference external" href="https://github.com/maks-sh/scikit-uplift/blob/cdd299aeb35e150393424747f7ed3f031302ae23/sklift/metrics/metrics.py#L307-L324">scikit-uplift 0.8.0</a>, <a class="reference external" href="https://github.com/uber/causalml/blob/d59bb520fc78410c01c443bad0ac57ea972844b8/causalml/metrics/visualize.py#L295-L335">CausalML 0.18.0</a>, <a class="reference external" href="https://github.com/cran/tools4uplift/blob/79b2da4daf80855f3078b9ddcf3f6d80be78279c/R/PerformanceUplift.R#L35-L60">tools4uplift 1.0.0</a>, <a class="reference external" href="https://github.com/rsyi/pylift/blob/73dd323556c0221697ffcaaadc61a35742032d78/pylift/eval.py#L413-L455">pylift 0.1.5</a> (aqini)</td></tr>
+<tr><td>One list · overall ratio</td><td><a class="reference external" href="https://github.com/rsyi/pylift/blob/73dd323556c0221697ffcaaadc61a35742032d78/pylift/eval.py#L413-L455">pylift 0.1.5</a> (qini), <a class="reference external" href="https://github.com/cran/uplift/blob/95965272e71c312623c95c439fb0b84f95c185b7/R/qini.R#L22-L61">uplift 0.3.5</a></td></tr>
+<tr><td>Separate lists</td><td><a class="reference external" href="https://github.com/jszymon/libuplift/blob/4d69aa6fe0e96f8c9ff1324a06c59eac1725d957/libuplift/metrics/curves.py#L32-L87">libuplift 0.6</a></td></tr></table></div>
+<p>The table covers observed binary outcomes with constant assignment probability. At cutoffs with no controls, scikit-uplift subtracts zero. Also check how ties are grouped, points are interpolated and the perfect curve is defined. Compare models using the same convention.</p>
+</details>
+<div class="admonition hint"><p class="admonition-title">Hint</p>
+<p>In scikit-uplift, both functions use <strong>Adjusted Qini</strong>. <a href="../../api/metrics/qini_curve.html">qini_curve</a> returns the points and <a href="../../api/metrics/qini_auc_score.html">qini_auc_score</a> returns the normalized coefficient. For continuous outcomes, continue to <a href="gain.html">cumulative gain</a>.</p>
+</div></details>
 <h2 id="related-metrics">Which measure fits your experiment?</h2>
-<p><a href="qini_implementations.html">Why can Qini scores disagree?</a> See how the definition changes the score for the same predictions.</p>
+
 <p>Use the classic Qini coefficient for a binary outcome with a common random assignment probability. For a fixed budget, check <a href="uplift_at_k.html">Uplift@k</a> or <a href="../../tutorials/uplift-metrics.html">read the Lenta curve at 10% coverage</a>.</p>
 <p><a href="rate.html#population-qini-limit">RATE QINI</a> measures gain above random in outcome units per eligible customer, averaged across coverage levels, without a perfect denominator. For spending or varying assignment probabilities, continue to <a href="gain.html#cumulative-gain">cumulative gain</a>.</p></section>
