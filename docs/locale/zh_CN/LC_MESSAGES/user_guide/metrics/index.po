@@ -318,38 +318,38 @@ msgstr "增量曲线下面积"
 msgid "Use the uplift curve to estimate the effect of treating everyone in the selected audience. Normalized AUUC compares rankings across audience sizes. A higher AUUC can still mean lower :ref:`uplift at your budget <uplift-at-k>`. See :doc:`why the uplift curve can rise as average uplift falls <auuc>`."
 msgstr "增量曲线用来估算对所有入选顾客实施干预的效果。归一化 AUUC 综合不同的覆盖比例来比较排序。AUUC 较高的模型在 :ref:`给定预算下的增量 <uplift-at-k>` 仍可能更小。请参见 :doc:`为什么平均增量下降时增量曲线仍可能上升 <auuc>`。"
 
-#: user_guide/metrics/index.rst:339
+#: user_guide/metrics/index.rst:372
 msgid "Area Under Qini Curve"
 msgstr "Qini 曲线下面积"
 
-#: user_guide/metrics/index.rst:341
+#: user_guide/metrics/index.rst:374
 msgid "Use the Qini curve to estimate how many extra buyers there are among the treated customers near the top of the ranking. The Qini coefficient summarizes the area above random selection relative to a perfect ranking. See :doc:`how to calculate Qini and compare it with the uplift curve <qini>`."
 msgstr "Qini 曲线用来估计排名靠前的干预组顾客中新增的购买人数。Qini 系数用模型曲线超出随机基准的面积除以理想曲线超出基准的面积，概括整体排序效果。请参见 :doc:`如何计算 Qini 并与增量曲线比较 <qini>`。"
 
-#: user_guide/metrics/index.rst:358
+#: user_guide/metrics/index.rst:391
 msgid ""
 "Qini diagram with a blue model curve, red perfect curve, black random\n"
 "baseline and normalized coefficient S1 divided by S2."
 msgstr "Qini 曲线示意图。蓝色为模型曲线，红色为理想曲线，黑色为随机基准线。归一化 Qini 系数为 S1 除以 S2。"
 
-#: user_guide/metrics/index.rst:358
+#: user_guide/metrics/index.rst:391
 msgid "Original illustration from our metrics article. Blue is the model, red is the perfect reference and black is random targeting. :math:`S_1` is the area between the model and random curves. :math:`S_2` is the entire area between the perfect and random curves, including the part covered by :math:`S_1`. Their ratio is the normalized Qini coefficient."
 msgstr "原图出自我们介绍评估指标的文章。蓝色代表模型，红色代表理想排序，黑色代表随机选择顾客。:math:`S_1` 是模型曲线与随机基准线之间的面积。:math:`S_2` 是理想曲线与随机基准线之间的全部面积，其中包含 :math:`S_1` 所覆盖的部分。两者的比值就是归一化 Qini 系数。"
 
-#: user_guide/metrics/index.rst:372
+#: user_guide/metrics/index.rst:425
 msgid "Weighted average uplift"
 msgstr "加权平均增量"
 
-#: user_guide/metrics/index.rst:374
+#: user_guide/metrics/index.rst:427
 msgid "Weighted average uplift summarizes the differences in mean outcomes across score bands. Sort customers by predicted uplift and split them into non-overlapping bands. Within each band, subtract the control mean from the treatment mean."
 msgstr "加权平均增量汇总了各得分区间内两组结果的均值之差。先按预测增量对顾客排序，再划分为互不重叠的区间。在每个区间内，用干预组均值减去对照组均值。"
 
-#: user_guide/metrics/index.rst:379
+#: user_guide/metrics/index.rst:432
 #, python-brace-format
 msgid "If band :math:`b` has uplift :math:`\\Delta_b` and :math:`N_{T,b}` treatment customers, the result is:"
 msgstr "如果区间 :math:`b` 的增量为 :math:`\\Delta_b`，干预组人数为 :math:`N_{T,b}`，则加权平均增量为"
 
-#: user_guide/metrics/index.rst:382
+#: user_guide/metrics/index.rst:435
 msgid ""
 "\\operatorname{weighted\\ average\\ uplift} =\n"
 "\\frac{\\sum_b N_{T,b}\\Delta_b}{\\sum_b N_{T,b}}."
@@ -357,59 +357,59 @@ msgstr ""
 "\\operatorname{weighted\\ average\\ uplift} =\n"
 "\\frac{\\sum_b N_{T,b}\\Delta_b}{\\sum_b N_{T,b}}."
 
-#: user_guide/metrics/index.rst:387
+#: user_guide/metrics/index.rst:440
 msgid "The weights are treatment-group counts. For binary outcomes, a result of 0.02 means a weighted average response-rate difference of **2 percentage points**. In the :ref:`revenue example <continuous-outcome-metrics>`, each band has two treated customers. The weighted average is (2 × £3 + 2 × (−£4)) / 4 = **−£0.50 per customer**."
 msgstr "每个区间都以该区间的干预组人数为权重。对于二元结果，0.02 表示两组响应率之差的加权平均值为 **2 个百分点**。在 :ref:`净收入示例 <continuous-outcome-metrics>` 中，两个区间的干预组各有两位顾客。加权平均增量为 (2 × 3 + 2 × (−4)) / 4 = **每位顾客 −0.50 英镑**。"
 
-#: user_guide/metrics/index.rst:393
+#: user_guide/metrics/index.rst:446
 msgid "Every band needs treatment and control observations to estimate uplift. Use fewer bands when the evaluation sample is too small."
 msgstr "每个区间都需要同时包含干预组和对照组的样本，才能估计增量。如果评估样本太少，请减少区间数。"
 
-#: user_guide/metrics/index.rst:396
+#: user_guide/metrics/index.rst:449
 msgid "The number of bands and the grouping rule can change the result. Keep them fixed when comparing models, and inspect the individual bands to understand which ones drive the average. This average does not isolate the audience at a particular contact budget."
 msgstr "区间数和划分规则都可能影响结果。比较模型时，请保持这两项设置一致，并逐个查看各区间的结果，了解哪些区间对平均值影响较大。这个平均值无法单独反映特定预算下入选人群的增量。"
 
-#: user_guide/metrics/index.rst:402
+#: user_guide/metrics/index.rst:455
 msgid "In sklift, this metric corresponds to :func:`.weighted_average_uplift`. Set the number of bands with ``bins``. The ``strategy=\"overall\"`` option splits the pooled ranking; ``strategy=\"by_group\"`` splits each arm separately and compares corresponding bands."
 msgstr "在 sklift 中，用 :func:`.weighted_average_uplift` 计算该指标，用 ``bins`` 设置区间数。``strategy=\"overall\"`` 先将两组合并排序，再划分区间。``strategy=\"by_group\"`` 在两组内分别排序和划分区间，再比较两组中对应的区间。"
 
-#: user_guide/metrics/index.rst:407
+#: user_guide/metrics/index.rst:460
 msgid "The function raises ``ValueError`` if any band is missing an arm. Use :func:`.uplift_by_percentile` to inspect the individual bands."
 msgstr "如果任一区间缺少干预组或对照组的样本，函数会抛出 ``ValueError``。可以用 :func:`.uplift_by_percentile` 查看各区间的结果。"
 
-#: user_guide/metrics/index.rst:410
+#: user_guide/metrics/index.rst:463
 msgid "For cross-validation, :func:`.make_uplift_scorer` also accepts ``\"weighted_average_uplift\"`` and ``\"uplift_at_k\"`` for numeric outcomes. Keep the same unique customer IDs on the outcome and treatment Series."
 msgstr "进行交叉验证时，:func:`.make_uplift_scorer` 还支持对数值型结果使用 ``\"weighted_average_uplift\"`` 和 ``\"uplift_at_k\"``。请为结果和干预分配的 Series 保留相同且唯一的顾客 ID。"
 
-#: user_guide/metrics/index.rst:414
+#: user_guide/metrics/index.rst:467
 msgid "To check stability, :func:`.average_squared_deviation` averages the squared differences in band uplift between training and validation data. For revenue in pounds, the result is in pounds squared. Sampling variation alone can increase this metric, so a high value does not establish overfitting."
 msgstr "要检查稳定性，可以用 :func:`.average_squared_deviation` 计算训练集和验证集中各对应区间的增量之差，分别平方后再求平均值。如果净收入以英镑计，结果的单位就是英镑的平方。仅抽样波动就可能使这个指标增大，因此数值较高并不能证明模型过拟合。"
 
-#: user_guide/metrics/index.rst:420
+#: user_guide/metrics/index.rst:473
 msgid "Worked example"
 msgstr "实例分析"
 
 #: user_guide/metrics/index.rst:422
-msgid ":doc:`Evaluate an uplift model on the Lenta campaign </tutorials/uplift-metrics>` to calculate these metrics and read their plots. See the :doc:`metrics API </api/metrics/index>` for function parameters and the :doc:`visualization API </api/viz/index>` for plotting options."
-msgstr "通过 :doc:`评估 Lenta 营销活动中的增量模型 </tutorials/uplift-metrics>`，了解如何计算这些指标并解读图表。函数参数见 :doc:`评估指标 API </api/metrics/index>`，绘图选项见 :doc:`可视化 API </api/viz/index>`。"
-
-#: user_guide/metrics/index.rst:427
 msgid "In the :doc:`Hillstrom case study </tutorials/hillstrom-campaign>`, choose 10,000 email recipients and use paired estimates to check whether an uplift ranking brings in more visitors than a response model."
 msgstr "在 :doc:`Hillstrom 案例 </tutorials/hillstrom-campaign>` 中，选出 10,000 位邮件收件人，用配对估计检验按增量排序能否比响应模型带来更多访客。"
 
-#: user_guide/metrics/index.rst:431
+#: user_guide/metrics/index.rst:475
+msgid ":doc:`Evaluate an uplift model on the Lenta campaign </tutorials/uplift-metrics>` to calculate these metrics and read their plots. See the :doc:`metrics API </api/metrics/index>` for function parameters and the :doc:`visualization API </api/viz/index>` for plotting options."
+msgstr "通过 :doc:`评估 Lenta 营销活动中的增量模型 </tutorials/uplift-metrics>`，了解如何计算这些指标并解读图表。函数参数见 :doc:`评估指标 API </api/metrics/index>`，绘图选项见 :doc:`可视化 API </api/viz/index>`。"
+
+#: user_guide/metrics/index.rst:480
 msgid "You can now :doc:`compare models at a fixed budget and across the full ranking </tutorials/compare-uplift-models-with-qini>`. Next, use a :doc:`treatment policy <../policies/index>` to decide which action to take for each customer."
 msgstr "现在你可以 :doc:`比较不同模型在固定预算下的表现和整体排序效果 </tutorials/compare-uplift-models-with-qini>`。接下来，用 :doc:`干预策略 <../policies/index>` 决定对每位顾客采取什么行动。"
 
-#: user_guide/metrics/index.rst:436
+#: user_guide/metrics/index.rst:485
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/metrics/index.rst:438
+#: user_guide/metrics/index.rst:487
 msgid "Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager. `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_, Example 3. Journal of the American Statistical Association, 2025."
 msgstr "Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager. `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`_, 例 3。 Journal of the American Statistical Association, 2025."
 
-#: user_guide/metrics/index.rst:443
+#: user_guide/metrics/index.rst:492
 msgid "`Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`_. Irina Elisova and Maksim Shevchenko, 2021."
 msgstr "`Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`_. Irina Elisova and Maksim Shevchenko, 2021."
 
