@@ -226,7 +226,6 @@
     inset: 0;
     z-index: 1;
 }
-.guide-roadmap li:hover, .guide-roadmap li:focus-within { background: #1c2436; }
 .guide-roadmap li a:focus-visible::after { outline: 2px solid white; }
 
 /* Crop the seven 111-unit rows of the original 800 by 940 SVG. */
