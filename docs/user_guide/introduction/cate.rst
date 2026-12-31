@@ -15,6 +15,7 @@ Imagine one customer :math:`i` at the start of the campaign. Would they visit th
 
 .. image:: ../../_static/images/user_guide/introduction/mail33_cate27_paths.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: Customer i visited under email assignment. Their outcome without email is unknown.
 
@@ -29,6 +30,7 @@ Why can’t we just try both options for the same customer?
 
 .. figure:: ../../_static/images/user_guide/introduction/cat27.jpeg
    :align: center
+   :width: 100%
    :class: intro-art intro-w275
    :alt: Schrödinger’s cat presses both buttons, one for each possible outcome.
 
@@ -49,6 +51,7 @@ How much did the email change this customer’s outcome? The **individual treatm
 
 .. image:: ../../_static/images/user_guide/introduction/cate27_ite.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: The email can cause a visit (+1), leave the outcome unchanged (0), or prevent a visit (−1).
 
@@ -88,6 +91,7 @@ Start with one feature, time since the last purchase. Compare email and control 
 
 .. image:: ../../_static/images/user_guide/introduction/visits34.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: Two-week visit rates, no email versus men’s email. Last order 1–6 months ago: 12.53% vs 20.68% (+8.15 pp). 7–12 months ago: 8.05% vs 15.09% (+7.04 pp).
 
@@ -110,6 +114,7 @@ A model can combine purchase history, spending and shopping channel. It returns 
 
 .. image:: ../../_static/images/user_guide/introduction/cate27_levels.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: Estimated ATE +7.66 pp, CATE for recent buyers +8.15 pp. The individual effect remains unknown.
 
@@ -136,6 +141,7 @@ We observe visits :math:`Y` and assignment :math:`W`. When can the difference in
 
    .. image:: ../../_static/images/user_guide/introduction/mail33_cate27_assumption1.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Use the same visit window — Start at assignment · Count visits for 14 days
 
@@ -148,6 +154,7 @@ We observe visits :math:`Y` and assignment :math:`W`. When can the difference in
 
    .. image:: ../../_static/images/user_guide/introduction/mail33_cate27_assumption2.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: What if the offer gets shared? — A forwarded offer can affect the control group
 
@@ -160,6 +167,7 @@ We observe visits :math:`Y` and assignment :math:`W`. When can the difference in
 
    .. image:: ../../_static/images/user_guide/introduction/cate27_assumption3.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: How were customers assigned? — Hidden interest can bias the comparison
 
@@ -172,6 +180,7 @@ We observe visits :math:`Y` and assignment :math:`W`. When can the difference in
 
    .. image:: ../../_static/images/user_guide/introduction/mail33_cate27_assumption4.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Can either assignment occur? — No control for recent buyers in this design
 

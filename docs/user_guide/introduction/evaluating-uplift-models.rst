@@ -14,6 +14,7 @@ A classifier predicts a visit probability, and we observe whether the customer v
 
 .. image:: ../../_static/images/user_guide/introduction/eval90_observed.svg
    :align: center
+   :width: 100%
    :class: intro-art
    :alt: A visit and an amount are observable. The visit outcome without email is missing for this recipient.
 
@@ -28,6 +29,7 @@ We can estimate the **average effect for a group**. Take 100 fictional customers
 
 .. image:: ../../_static/images/user_guide/introduction/eval90_group.svg
    :align: center
+   :width: 100%
    :class: intro-art
    :alt: The top 20 include 4 visitors among 10 email recipients and 2 among 10 controls.
 
@@ -42,6 +44,7 @@ What makes a good uplift model?
 
 .. image:: ../../_static/images/user_guide/introduction/eval90_questions.svg
    :align: center
+   :width: 100%
    :class: intro-art
    :alt: Illustrative score bands ordered by average effect and a calibration plot near the diagonal.
 
@@ -54,6 +57,7 @@ Now ask model B to rank the same 100 customers. The two top 20 lists have no cus
 
 .. image:: ../../_static/images/user_guide/introduction/eval90_compare.svg
    :align: center
+   :width: 100%
    :class: intro-art
    :alt: At 20% A leads by 20 pp to 0. At 60% B leads by 16.7 pp to 10. Both reach 4 pp at 100%.
 

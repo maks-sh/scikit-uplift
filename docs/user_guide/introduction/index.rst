@@ -38,6 +38,7 @@ We count each customer in their assigned group, even if they never opened the em
 
    .. image:: ../../_static/images/user_guide/introduction/ug_hillstrom_trial.svg
       :align: center
+      :width: 100%
       :class: intro-art
       :alt: Of 64,000 customers, 2,262 of 21,306 in No E-Mail, 3,894 of 21,307 in Mens E-Mail and 3,238 of 21,387 in Womens E-Mail visited within two weeks. A check means visit = 1, no check means visit = 0.
 
@@ -45,6 +46,7 @@ We count each customer in their assigned group, even if they never opened the em
 
    .. image:: ../../_static/images/user_guide/introduction/ug_hillstrom_trial_mobile.svg
       :align: center
+      :width: 100%
       :class: intro-art
       :alt: Of 64,000 customers, 2,262 of 21,306 in No E-Mail, 3,894 of 21,307 in Mens E-Mail and 3,238 of 21,387 in Womens E-Mail visited within two weeks. A check means visit = 1, no check means visit = 0.
 
@@ -69,6 +71,7 @@ For simplicity, let’s focus on two groups: ``Mens E-Mail`` and ``No E-Mail``.
 
    .. image:: ../../_static/images/user_guide/introduction/pen_symbol_data1.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: One customer, one vector — d features per customer
 
@@ -81,6 +84,7 @@ For simplicity, let’s focus on two groups: ``Mens E-Mail`` and ``No E-Mail``.
 
    .. image:: ../../_static/images/user_guide/introduction/assignment25.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Customer i: email, no visit. Customer j: no email, visited.
 
@@ -93,6 +97,7 @@ For simplicity, let’s focus on two groups: ``Mens E-Mail`` and ``No E-Mail``.
 
    .. image:: ../../_static/images/user_guide/introduction/pen_symbol_data3.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Highlighted rows i and j in X align with W and Y values (1, 0) and (0, 1), respectively.
 
@@ -108,6 +113,7 @@ Each row now tells us which group the customer was assigned to and whether they 
 
 .. image:: ../../_static/images/user_guide/introduction/ug_hillstrom_gap.svg
    :align: center
+   :width: 100%
    :class: intro-art
    :alt: Two-week visits: 2,262 of 21,306 without email and 3,894 of 21,307 with email. The difference is 7.66 percentage points.
 
@@ -138,6 +144,7 @@ For each group, we can estimate uplift in exactly the same way as before.
 
 .. image:: ../../_static/images/user_guide/introduction/ug_visit_recency.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w520
    :alt: Visit rates without and with email. 1–6 months: 12.53% to 20.68% (+8.15 pp). 7–12 months: 8.05% to 15.09% (+7.04 pp).
 
@@ -160,6 +167,7 @@ An uplift model learns from experimental data how the effect varies with custome
 
    .. image:: ../../_static/images/user_guide/introduction/profile.svg
       :align: center
+      :width: 100%
       :class: intro-art
       :alt: Illustrative customer who bought menswear online, last purchased three months ago and spent $245 last year. Predicted visit probability rises from 10% without email to 22% with email, an uplift of 12 percentage points.
 
@@ -167,6 +175,7 @@ An uplift model learns from experimental data how the effect varies with custome
 
    .. image:: ../../_static/images/user_guide/introduction/profile_mobile.svg
       :align: center
+      :width: 100%
       :class: intro-art
       :alt: Illustrative customer who bought menswear online, last purchased three months ago and spent $245 last year. Predicted visit probability rises from 10% without email to 22% with email, an uplift of 12 percentage points.
 

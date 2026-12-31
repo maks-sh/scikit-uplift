@@ -8,6 +8,7 @@ In the :ref:`previous chapter <#one-customer>`, we saw that an email can prompt 
 
 .. figure:: ../../_static/images/user_guide/introduction/ug_clients_types.jpg
    :align: center
+   :width: 100%
    :class: intro-art intro-w420
    :alt: Four types, clockwise from the top left: sleeping dogs, lost causes, persuadables and sure things.
 
@@ -32,6 +33,7 @@ Imagine we could see both :ref:`potential outcomes <#potential-outcomes>` for th
 
    .. image:: ../../_static/images/user_guide/introduction/mail33_types32_pair0.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Persuadables. Y(0) = 0, Y(1) = 1, ITE = +1.
 
@@ -44,6 +46,7 @@ Imagine we could see both :ref:`potential outcomes <#potential-outcomes>` for th
 
    .. image:: ../../_static/images/user_guide/introduction/mail33_types32_pair1.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Sure Things. Y(0) = 1, Y(1) = 1, ITE = 0.
 
@@ -56,6 +59,7 @@ Imagine we could see both :ref:`potential outcomes <#potential-outcomes>` for th
 
    .. image:: ../../_static/images/user_guide/introduction/mail33_types32_pair2.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Lost Causes. Y(0) = 0, Y(1) = 0, ITE = 0.
 
@@ -68,6 +72,7 @@ Imagine we could see both :ref:`potential outcomes <#potential-outcomes>` for th
 
    .. image:: ../../_static/images/user_guide/introduction/mail33_types32_pair3.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Sleeping Dogs. Y(0) = 1, Y(1) = 0, ITE = −1.
 
@@ -82,6 +87,7 @@ Suppose a customer received the email and visited. We observed :math:`Y_i(1)=1`.
 
 .. image:: ../../_static/images/user_guide/introduction/mail33_types32_fork.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: The visitor could be a Persuadable or a Sure Thing.
 
@@ -129,6 +135,7 @@ Imagine two possible populations of 100 customers each. In either population, 20
 
 .. image:: ../../_static/images/user_guide/introduction/types32_groups.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: A has 8 Persuadables, 2 Sleeping Dogs, 18 Sure Things and 72 Lost Causes. B has 6, 0, 20 and 74 respectively.
 

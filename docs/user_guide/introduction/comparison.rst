@@ -28,6 +28,7 @@ For the next campaign, collect the same d features for m eligible customers. We 
 
 .. image:: ../../_static/images/user_guide/introduction/abc19_future.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: For the next campaign, collect the same d features for m eligible customers. We still need to decide whom to email. We’ll observe visits only after the campaign.
 
@@ -59,6 +60,7 @@ The seed audience is often a small fraction of the customer base. We can use all
 
    .. image:: ../../_static/images/user_guide/introduction/pen_compare_seed.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Customers more similar to the seed audience rank higher.
 
@@ -71,6 +73,7 @@ The seed audience is often a small fraction of the customer base. We can use all
 
    .. image:: ../../_static/images/user_guide/introduction/abc19_sample22.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680 intro-slide
       :alt: All 3 positives and 3 randomly selected negatives remain. Selected rows: 1, 2, 3, 4, 5, 14
 
@@ -83,6 +86,7 @@ The seed audience is often a small fraction of the customer base. We can use all
 
    .. image:: ../../_static/images/user_guide/introduction/abc19_fit22.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680 intro-slide
       :alt: Rows 1, 2, 3, 4, 5, 14 with labels 1, 1, 1, 0, 0, 0.
 
@@ -95,6 +99,7 @@ The seed audience is often a small fraction of the customer base. We can use all
 
    .. image:: ../../_static/images/user_guide/introduction/pen_symbol_look-alike4.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Inference · One score per customer — model.predict_proba(X_new)[:, 1]
 
@@ -107,6 +112,7 @@ The seed audience is often a small fraction of the customer base. We can use all
 
    .. image:: ../../_static/images/user_guide/introduction/pen_ml_look-alike5.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Rank · Affinity — Top profile: C
 
@@ -143,6 +149,7 @@ A response model predicts the **probability of a visit if we send an email**. Bo
 
    .. image:: ../../_static/images/user_guide/introduction/pen_compare_response.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: A classifier uses visits and non-visits among customers assigned email.
 
@@ -155,6 +162,7 @@ A response model predicts the **probability of a visit if we send an email**. Bo
 
    .. image:: ../../_static/images/user_guide/introduction/abc19_response.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680 intro-slide
       :alt: Keep every row where wᵢ = 1, including customers who did not visit. Apply the same filter to X and Y. Let a and b denote the first and last retained row indices.
 
@@ -167,6 +175,7 @@ A response model predicts the **probability of a visit if we send an email**. Bo
 
    .. image:: ../../_static/images/user_guide/introduction/pen_symbol_response3.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Training · Response — model.fit(X[W == 1], Y[W == 1])
 
@@ -179,6 +188,7 @@ A response model predicts the **probability of a visit if we send an email**. Bo
 
    .. image:: ../../_static/images/user_guide/introduction/pen_symbol_response4.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Inference · One score per customer — model.predict_proba(X_new)[:, 1]
 
@@ -191,6 +201,7 @@ A response model predicts the **probability of a visit if we send an email**. Bo
 
    .. image:: ../../_static/images/user_guide/introduction/pen_ml_response5.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Rank · Visit probability — Top profile: A
 
@@ -225,6 +236,7 @@ Uplift modeling estimates the **causal effect** of a treatment. By comparing tre
 
    .. image:: ../../_static/images/user_guide/introduction/pen_compare_uplift.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: For the illustrative profile, subtract 10% without email from 22% with email.
 
@@ -237,6 +249,7 @@ Uplift modeling estimates the **causal effect** of a treatment. By comparing tre
 
    .. image:: ../../_static/images/user_guide/introduction/abc19_uplift.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680 intro-slide
       :alt: Keep both groups. W tells us which treatment each customer was assigned. Y contains visits. We never observe an uplift label for an individual customer.
 
@@ -249,6 +262,7 @@ Uplift modeling estimates the **causal effect** of a treatment. By comparing tre
 
    .. image:: ../../_static/images/user_guide/introduction/pen_symbol_uplift3.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Training · Uplift — model.fit(X, Y, treatment=W)
 
@@ -261,6 +275,7 @@ Uplift modeling estimates the **causal effect** of a treatment. By comparing tre
 
    .. image:: ../../_static/images/user_guide/introduction/pen_symbol_uplift4.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Inference · One score per customer — model.predict(X_new)[:, 0]
 
@@ -273,6 +288,7 @@ Uplift modeling estimates the **causal effect** of a treatment. By comparing tre
 
    .. image:: ../../_static/images/user_guide/introduction/pen_ml_uplift5.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-slide
       :alt: Rank · Estimated uplift — Top profile: B
 
@@ -293,6 +309,7 @@ Suppose we have at least 10,000 customers of each profile. Each model can fill t
 
 .. image:: ../../_static/images/user_guide/introduction/abc19_profiles.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: A, B, C have affinity scores 0.82, 0.54, 0.95. Visit rates with versus without email are 45% vs 40%, 22% vs 10%, 35% vs 33%.
 
@@ -300,6 +317,7 @@ C looks most like past visitors. A has the highest predicted visit rate with ema
 
 .. image:: ../../_static/images/user_guide/introduction/abc19_budget.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: Expected extra visitors for C, A and B are 200, 500 and 1,200.
 
@@ -321,6 +339,7 @@ Suppose the retailer emails a personal discount code that only the recipient can
 
 .. image:: ../../_static/images/user_guide/introduction/compare_code.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w560
    :alt: A code redemption adds a buyer only if the customer would not otherwise buy.
 

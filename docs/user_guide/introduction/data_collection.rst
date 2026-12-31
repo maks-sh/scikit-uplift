@@ -15,6 +15,7 @@ Suppose a retailer emailed only active customers. Within two weeks, 30% of them 
 
 .. image:: ../../_static/images/user_guide/introduction/campaign35_bias.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: Only active customers received email. We have no untreated active customers for comparison.
 
@@ -41,6 +42,7 @@ In :ref:`Hillstrom <#hillstrom>`, the two groups we used contain 42,613 customer
 
    .. image:: ../../_static/images/user_guide/introduction/campaign39_eligible.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: 10,000 eligible customers.
 
@@ -53,6 +55,7 @@ In :ref:`Hillstrom <#hillstrom>`, the two groups we used contain 42,613 customer
 
    .. image:: ../../_static/images/user_guide/introduction/campaign39_sample.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: 2,000 randomly selected, 8,000 outside the trial.
 
@@ -66,6 +69,7 @@ In :ref:`Hillstrom <#hillstrom>`, the two groups we used contain 42,613 customer
 
    .. image:: ../../_static/images/user_guide/introduction/campaign39_assign.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: 1,000 assigned to each group.
 
@@ -78,6 +82,7 @@ In :ref:`Hillstrom <#hillstrom>`, the two groups we used contain 42,613 customer
 
    .. image:: ../../_static/images/user_guide/introduction/campaign39_visit.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: 130 visitors with email and 100 without, an estimated increase of 3 percentage points.
 
@@ -90,6 +95,7 @@ In :ref:`Hillstrom <#hillstrom>`, the two groups we used contain 42,613 customer
 
    .. image:: ../../_static/images/user_guide/introduction/campaign38_rows.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Four sample rows show months since purchase, past spending and channel. The four assignment and visit pairs are (1,1), (0,1), (1,0) and (0,0).
 
@@ -104,6 +110,7 @@ Could we have known this value when deciding whom to email? Using information th
 
 .. image:: ../../_static/images/user_guide/introduction/campaign35_timeline.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: Record past behavior before assignment. Measure visits afterward. Opens and clicks from this email cannot be input features.
 
@@ -120,6 +127,7 @@ If we always email customers with high predicted uplift and never email those wi
 
 .. image:: ../../_static/images/user_guide/introduction/campaign35_feedback.svg
    :align: center
+   :width: 100%
    :class: intro-art intro-w680
    :alt: High scorers always get email and low scorers never do. Neither group has both assignments.
 
@@ -138,6 +146,7 @@ We need to balance two goals. We use what the model has learned to reach promisi
 
    .. image:: ../../_static/images/user_guide/introduction/campaign39_refresh.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: 1,000 controls plus 8,000 others give 9,000 eligible customers.
 
@@ -150,6 +159,7 @@ We need to balance two goals. We use what the model has learned to reach promisi
 
    .. image:: ../../_static/images/user_guide/introduction/campaign39_explore.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Set aside 1,000 at random and score the remaining 8,000.
 
@@ -162,6 +172,7 @@ We need to balance two goals. We use what the model has learned to reach promisi
 
    .. image:: ../../_static/images/user_guide/introduction/campaign39_rank.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Select the 2,000 highest scores out of 8,000.
 
@@ -174,6 +185,7 @@ We need to balance two goals. We use what the model has learned to reach promisi
 
    .. image:: ../../_static/images/user_guide/introduction/campaign38_split.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: Random sample: 500 email and 500 control. Top scores: 1,000 email and 1,000 control.
 
@@ -186,6 +198,7 @@ We need to balance two goals. We use what the model has learned to reach promisi
 
    .. image:: ../../_static/images/user_guide/introduction/campaign38_targets.svg
       :align: center
+      :width: 100%
       :class: intro-art intro-w680
       :alt: The random sample estimates the audience effect. The ranked sample estimates the effect among selected customers.
 
