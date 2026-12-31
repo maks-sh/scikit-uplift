@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 
 
 HILLSTROM_NOTEBOOKS = {
+    "tutorials/hillstrom-campaign": "hillstrom_campaign",
     "tutorials/multi-treatment-uplift": "multi_treatment_hillstrom",
     "tutorials/r-learner-weights": "r_learner_hillstrom",
 }

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 640 360"
+     font-family="Arial, Liberation Sans, PingFang SC, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="middle"
+     role="img" aria-labelledby="title desc">
+  <title id="title">将 64,000 位顾客分为三个独立样本</title>
+  <desc id="desc">将三个实验组的顾客一起随机分为训练集（32,000 人）、验证集（16,000 人）和测试集（16,000 人）。选好模型后，合并训练集和验证集重新拟合，再在测试集上评估。</desc>
+  <!-- Customer and envelope artwork from the User Guide, hillstrom-eval-split.svg. -->
+  <defs>
+    <linearGradient id="hill-gradient" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
+    <g id="hill-paper" stroke="#999" stroke-width=".7">
+      <rect width="34" height="23" rx="2" fill="url(#hill-gradient)"/>
+      <path d="M1 22L17 8 33 22" fill="none"/>
+      <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#hill-gradient)"/>
+    </g>
+    <g id="hill-none" transform="rotate(-6 17 12)">
+      <use href="#hill-paper"/>
+      <path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+    </g>
+    <g id="hill-mens" transform="rotate(-6 17 12)">
+      <use href="#hill-paper"/>
+      <circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
+      <text x="24" y="21" font-size="14" fill="white">M</text>
+    </g>
+    <g id="hill-womens" transform="rotate(-6 17 12)">
+      <use href="#hill-paper"/>
+      <circle cx="24" cy="16" r="10" fill="#a41053" stroke="white"/>
+      <text x="24" y="21" font-size="14" fill="white">W</text>
+    </g>
+    <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
+      <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23
+                 C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33
+                 C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
+    </g>
+  </defs>
+  <rect width="640" height="360" fill="#10111b"/>
+  <rect width="640" height="60" fill="#49ed81"/>
+  <text x="320" y="40" font-size="28" fill="#10111b">将 64,000 位顾客分为三个独立样本</text>
+  <text x="82" y="101" font-size="23" fill="#49ed81">Hillstrom</text>
+  <use href="#hill-none" transform="translate(164 77) scale(1.32)"/>
+  <text x="259" y="101" font-size="22" fill="white">21,306</text>
+  <use href="#hill-mens" transform="translate(322 77) scale(1.32)"/>
+  <text x="417" y="101" font-size="22" fill="white">21,307</text>
+  <use href="#hill-womens" transform="translate(480 77) scale(1.32)"/>
+  <text x="575" y="101" font-size="22" fill="white">21,387</text>
+  <path d="M320 118V131 M114 145V131H526V145 M320 131V145 M107 139L114 146 121 139 M313 139L320 146 327 139 M519 139L526 146 533 139" fill="none" stroke="#bec3d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="114" y="173" font-size="23" fill="#83baff">训练集</text>
+  <text x="114" y="204" font-size="26" fill="white">32,000 人</text>
+  <use href="#buyer" color="#83baff" transform="translate(51 215) scale(1.05)"/>
+  <use href="#buyer" color="#83baff" transform="translate(93 215) scale(1.05)"/>
+  <use href="#buyer" color="#83baff" transform="translate(135 215) scale(1.05)"/>
+  <use href="#buyer" color="#83baff" transform="translate(177 215) scale(1.05)"/>
+  <text x="114" y="278" font-size="20" fill="#83baff">训练模型</text>
+  <text x="320" y="173" font-size="23" fill="#be9aff">验证集</text>
+  <text x="320" y="204" font-size="26" fill="white">16,000 人</text>
+  <use href="#buyer" color="#be9aff" transform="translate(299 215) scale(1.05)"/>
+  <use href="#buyer" color="#be9aff" transform="translate(341 215) scale(1.05)"/>
+  <text x="320" y="278" font-size="20" fill="#be9aff">选择模型</text>
+  <text x="526" y="173" font-size="23" fill="#65e6b4">测试集</text>
+  <text x="526" y="204" font-size="26" fill="white">16,000 人</text>
+  <use href="#buyer" color="#65e6b4" transform="translate(505 215) scale(1.05)"/>
+  <use href="#buyer" color="#65e6b4" transform="translate(547 215) scale(1.05)"/>
+  <text x="526" y="278" font-size="20" fill="#65e6b4">留出备用</text>
+  <path d="M114 290V303H320V290 M217 303V313" fill="none" stroke="#49ed81" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="217" y="342" font-size="21" fill="#49ed81">合并训练集和验证集重新拟合</text>
+  <path d="M384 334H451 M441 326L451 334 441 342" fill="none" stroke="#49ed81" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="526" y="342" font-size="21" fill="#49ed81">评估效果</text>
+</svg>

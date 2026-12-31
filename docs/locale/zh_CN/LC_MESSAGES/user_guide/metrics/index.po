@@ -389,6 +389,10 @@ msgstr "要检查稳定性，可以用 :func:`.average_squared_deviation` 计算
 msgid "Worked example"
 msgstr "实例分析"
 
+#: user_guide/metrics/index.rst:422
+msgid "In the :doc:`Hillstrom case study </tutorials/hillstrom-campaign>`, choose 10,000 email recipients and use paired estimates to check whether an uplift ranking brings in more visitors than a response model."
+msgstr "在 :doc:`Hillstrom 案例 </tutorials/hillstrom-campaign>` 中，选出 10,000 位邮件收件人，用配对估计检验按增量排序能否比响应模型带来更多访客。"
+
 #: user_guide/metrics/index.rst:475
 msgid ":doc:`Evaluate an uplift model on the Lenta campaign </tutorials/uplift-metrics>` to calculate these metrics and read their plots. See the :doc:`metrics API </api/metrics/index>` for function parameters and the :doc:`visualization API </api/viz/index>` for plotting options."
 msgstr "通过 :doc:`评估 Lenta 营销活动中的增量模型 </tutorials/uplift-metrics>`，了解如何计算这些指标并解读图表。函数参数见 :doc:`评估指标 API </api/metrics/index>`，绘图选项见 :doc:`可视化 API </api/viz/index>`。"

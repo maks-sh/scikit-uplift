@@ -419,6 +419,10 @@ alone can increase this metric, so a high value does not establish overfitting.
 Worked example
 ==============
 
+In the :doc:`Hillstrom case study </tutorials/hillstrom-campaign>`, choose
+10,000 email recipients and use paired estimates to check whether an uplift
+ranking brings in more visitors than a response model.
+
 :doc:`Evaluate an uplift model on the Lenta campaign </tutorials/uplift-metrics>`
 to calculate these metrics and read their plots. See the
 :doc:`metrics API </api/metrics/index>` for function parameters and the
