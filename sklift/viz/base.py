@@ -9,6 +9,7 @@ from ..metrics import (
     treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve,
     policy_calibration_table
 )
+from ..metrics.metrics import _UndefinedQiniError
 
 
 def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
@@ -77,7 +78,14 @@ def _plot_reference(ax, x, y, label):
         if getattr(line, "_sklift_reference", None) != label:
             continue
         previous = _reference_points(label, *line.get_data())
-        if np.array_equal(previous, _reference_points(label, x, y)):
+        current = _reference_points(label, x, y)
+        if np.array_equal(previous, current):
+            return
+        # The two Qini strategies can round the same net gain differently.
+        # Only compare straight baselines at identical audience sizes.
+        if (label == "Random" and previous.shape == current.shape == (2, 2)
+                and np.array_equal(previous[:, 0], current[:, 0])
+                and np.allclose(previous[:, 1], current[:, 1], rtol=1e-12, atol=0)):
             return
     line, = ax.plot(x, y, label=label)
     line._sklift_reference = label
@@ -161,13 +169,20 @@ class UpliftCurveDisplay:
 
 
 def plot_qini_curve(y_true, uplift, treatment,
-                    random=True, perfect=True, negative_effect=True, ax=None, name=None, **kwargs):
+                    random=True, perfect=True, negative_effect=True, ax=None, name=None, *,
+                    strategy="overall", **kwargs):
     """Plot the Qini curve and compare it with random targeting.
 
     The horizontal axis shows how many customers were selected.
     The vertical axis estimates extra responses among the treated
     customers in that audience. The User Guide explains
     :ref:`how to interpret the Qini curve and its area <qini-auc>`.
+
+    Both strategies use the same random targeting line. The legend shows
+    the Qini coefficient relative to the selected strategy's own reference.
+    With ``'by_group'``, an undefined coefficient appears as ``AUC = undefined``.
+    The plot still shows the model curve and any requested references that
+    exist. A negative net gain rules out the reference without negative effects.
 
     Pandas inputs must have the same index in the same order. Other inputs
     are matched by position.
@@ -183,11 +198,22 @@ def plot_qini_curve(y_true, uplift, treatment,
             used by :func:`.qini_auc_score`. Default is True.
         ax (matplotlib.axes.Axes): Axes to draw on. If None, create new axes.
         name (str): Model name for the legend. Default is None.
+        strategy (str): With ``'overall'`` (default), apply one score threshold
+            to all customers. With ``'by_group'``, select the same fraction
+            of each group in separate rankings. Linear interpolation can
+            give fractional audience sizes.
+
+            .. versionadded:: 0.9.0
+
         **kwargs: Extra arguments for the model line in Matplotlib.
 
     Returns:
         UpliftCurveDisplay: The plotted curves, axes (``ax_``) and
         figure (``figure_``).
+
+    Raises:
+        ValueError: If the inputs or strategy are invalid, or if
+            ``'overall'`` cannot normalize the curve with ``negative_effect=False``.
 
     Example::
 
@@ -210,18 +236,24 @@ def plot_qini_curve(y_true, uplift, treatment,
     check_is_binary(treatment)
     check_is_binary(y_true)
 
-    x_actual, y_actual = qini_curve(y_true, uplift, treatment)
+    x_actual, y_actual = qini_curve(y_true, uplift, treatment, strategy=strategy)
 
     if random:
         x_baseline, y_baseline = x_actual, x_actual * y_actual[-1] / len(y_true)
     else:
         x_baseline, y_baseline = None, None
 
-    if perfect:
-        x_perfect, y_perfect = perfect_qini_curve(
-            y_true, treatment, negative_effect)
-    else:
-        x_perfect, y_perfect = None, None
+    x_perfect, y_perfect = None, None
+    try:
+        if perfect:
+            x_perfect, y_perfect = perfect_qini_curve(
+                y_true, treatment, negative_effect, strategy=strategy)
+        auc = qini_auc_score(y_true, uplift, treatment, negative_effect, strategy=strategy)
+    except _UndefinedQiniError:
+        # A by-group reference can exist even when it coincides with the baseline.
+        auc = None
+        label = kwargs.get("label", name)
+        kwargs["label"] = f"{label} (AUC = undefined)" if label else "AUC = undefined"
 
     viz = UpliftCurveDisplay(
         x_actual=x_actual,
@@ -231,11 +263,9 @@ def plot_qini_curve(y_true, uplift, treatment,
         x_perfect=x_perfect,
         y_perfect=y_perfect,
         random=random,
-        perfect=perfect,
+        perfect=x_perfect is not None,
         estimator_name=name,
     )
-
-    auc = qini_auc_score(y_true, uplift, treatment, negative_effect)
 
     return viz.plot(auc, ax=ax, title="AUC", **kwargs)
 

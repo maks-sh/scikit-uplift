@@ -1090,6 +1090,45 @@ def test_uplift_scorer_uses_validation_index_and_metric_options():
     assert scorer(estimator, X_val, y_val) == pytest.approx(1)
 
 
+def test_qini_strategies_use_held_out_assignments():
+    # Each fold has five customers per arm. The arms switch order in the
+    # second fold, and the scorer receives the full assignments in a third order.
+    X = pd.DataFrame({"segment": [0, 1, 2, 3, 4] * 4}, index=range(41, 81, 2))
+    treatment = pd.Series([1] * 5 + [0] * 10 + [1] * 5, index=X.index)
+    y = pd.Series([1, 1, 0, 0, 1, 0, 0, 1, 1, 0,
+                   0, 0, 1, 1, 0, 1, 1, 0, 1, 1], index=X.index)
+    ids = np.arange(len(X))
+    folds = [(ids[10:], ids[:10]), (ids[:10], ids[10:])]
+    assignments = treatment.sample(frac=1, random_state=42)
+    scoring = {
+        "overall": make_uplift_scorer("qini_auc_score", assignments),
+        "by_group": make_uplift_scorer("qini_auc_score", assignments, strategy="by_group"),
+    }
+    model = TLearner(DecisionTreeClassifier(max_depth=1, random_state=0))
+    key = "params" if "params" in signature(cross_validate).parameters else "fit_params"
+    result = cross_validate(model, X, y, cv=folds, scoring=scoring, return_estimator=True,
+                            error_score="raise", **{key: {"treatment": treatment}})
+    for i, (train, test) in enumerate(folds):
+        fitted = result["estimator"][i]
+        for arm, tree in fitted.estimators_.items():
+            assert tree.tree_.n_node_samples[0] == (treatment.iloc[train] == arm).sum()
+        scores = fitted.predict(X.iloc[test])
+        for strategy in scoring:
+            expected = qini_auc_score(y.iloc[test], scores, treatment.iloc[test], strategy=strategy)
+            assert result[f"test_{strategy}"][i] == pytest.approx(expected)
+    np.testing.assert_allclose(result["test_by_group"], [2 / 3, 3 / 5])
+
+    scorer = make_uplift_scorer("qini_auc_score", assignments,
+                                strategy="by_group", negative_effect=False)
+    grid = GridSearchCV(model, {"estimator__max_depth": [1, 2]}, cv=folds,
+                        scoring=scorer, error_score="raise").fit(X, y, treatment=treatment)
+    np.testing.assert_allclose(grid.cv_results_["split0_test_score"], [2, 3])
+    np.testing.assert_allclose(grid.cv_results_["split1_test_score"], [1, 1.5])
+    assert grid.best_params_["estimator__max_depth"] == 2
+    for tree in grid.best_estimator_.estimators_.values():
+        assert tree.tree_.max_depth == 2
+
+
 @pytest.mark.parametrize("pos_outcome, campaign_profit", [
     (1, [3, 10, 5, -12]),
     (0, [-5, -26, -25, -12]),

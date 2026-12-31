@@ -3,7 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from sklift.viz import plot_qini_curve, plot_uplift_curve
+from sklift.metrics import perfect_qini_curve, qini_curve
+from sklift.viz import UpliftCurveDisplay, plot_qini_curve, plot_uplift_curve
 
 
 @pytest.fixture
@@ -50,6 +51,96 @@ def test_distinct_perfect_qini_curves_remain_visible(ax):
     assert len(perfect) == 2
     for line, display in zip(perfect, [first, second]):
         np.testing.assert_allclose(line.get_data(), (display.x_perfect, display.y_perfect))
+
+
+def test_qini_strategies_on_shared_axes(ax):
+    y = [1, 0, 1, 0, 1]
+    treatment = [1, 1, 1, 0, 0]
+    scores = np.array([5, 3, 2, 4, 1])
+    args = (y, scores, treatment, True, True, True, ax, "First")
+    first = plot_qini_curve(*args)
+    same = plot_qini_curve(*args, strategy="overall")
+    np.testing.assert_array_equal(same.line_.get_data(), first.line_.get_data())
+    assert first.line_.get_label() == same.line_.get_label() == "First (AUC = 0.67)"
+    with pytest.raises(TypeError):
+        plot_qini_curve(*args, "by_group")
+
+    second = plot_qini_curve(y, -scores[:, None], treatment, ax=ax, name="Second",
+                             strategy="by_group", color="green", linestyle="--")
+    assert isinstance(second, UpliftCurveDisplay)
+    assert second.ax_ is ax and second.figure_ is ax.figure
+    assert ax.get_xlabel() == "Number targeted"
+    assert ax.get_ylabel() == "Number of incremental outcome"
+    assert second.line_.get_color() == "green"
+    assert second.line_.get_linestyle() == "--"
+    assert second.line_.get_label() == "Second (AUC = -0.53)"
+    np.testing.assert_allclose(second.x_actual, [0, 5 / 3, 5 / 2, 10 / 3, 5])
+    np.testing.assert_allclose(second.line_.get_ydata(), [0, 0, -.5, -.5, .5], atol=1e-15)
+    np.testing.assert_allclose(second.x_baseline, second.x_actual)
+    np.testing.assert_allclose(second.y_baseline, second.x_actual / 10)
+    assert [line.get_label() for line in ax.lines].count("Random") == 1
+    perfect = [line for line in ax.lines if line.get_label() == "Perfect"]
+    assert len(perfect) == 2
+    for line, strategy in zip(perfect, ("overall", "by_group")):
+        expected = perfect_qini_curve(y, treatment, strategy=strategy)
+        np.testing.assert_allclose(line.get_data(), expected)
+
+    third = plot_qini_curve(y, scores, treatment, False, False, False, ax, strategy="by_group")
+    assert third.line_.get_label() == "AUC = 1.80"
+    assert third.x_baseline is third.y_baseline is None
+    assert third.x_perfect is third.y_perfect is None
+    assert ax.lines[-1] is third.line_
+
+
+def test_qini_strategies_share_one_diagonal_despite_roundoff(ax):
+    treatment = [1, 1, 0, 0, 0]
+    scores = np.arange(5)
+    for strategy in ("overall", "by_group"):
+        # Net gain is 1 - 2/3 in one computation and 1/3 in the other.
+        plot_qini_curve([1, 0, 1, 0, 0], scores, treatment, ax=ax, strategy=strategy)
+    assert [line.get_label() for line in ax.lines].count("Random") == 1
+    plot_qini_curve([1, 0, 0, 0, 0], scores, treatment, ax=ax, strategy="by_group")
+    assert [line.get_label() for line in ax.lines].count("Random") == 2
+
+
+@pytest.mark.parametrize("y, negative_effect, has_reference", [
+    ([1, 1, 0, 0], True, True),
+    ([1, 1, 0, 0], False, True),
+    ([1, 0, 1, 0], False, True),
+    ([1, 0, 1, 1], False, False),
+])
+def test_qini_by_group_shows_available_curves(ax, y, negative_effect, has_reference):
+    treatment = [1, 1, 0, 0]
+    scores = [4, 3, 2, 1]
+    display = plot_qini_curve(y, scores, treatment, negative_effect=negative_effect,
+                              ax=ax, name="Model", strategy="by_group")
+    assert display.line_.get_label() == "Model (AUC = undefined)"
+    np.testing.assert_allclose(display.line_.get_data(), qini_curve(
+        y, scores, treatment, strategy="by_group"))
+    assert display.perfect is has_reference
+    assert ax.lines[1].get_label() == "Random"
+    if has_reference:
+        expected = perfect_qini_curve(y, treatment, negative_effect, strategy="by_group")
+        np.testing.assert_allclose(ax.lines[2].get_data(), expected)
+    else:
+        assert display.x_perfect is display.y_perfect is None
+        assert len(ax.lines) == 2
+
+    hidden = plot_qini_curve(y, scores, treatment, False, False, negative_effect, ax,
+                             strategy="by_group")
+    assert hidden.line_.get_label() == "AUC = undefined"
+    assert ax.lines[-1] is hidden.line_
+
+
+def test_qini_plot_propagates_validation_errors(ax):
+    args = ([1, 0, 1, 1], [4, 3, 2, 1], [1, 1, 0, 0])
+    with pytest.raises(ValueError, match="strategy"):
+        plot_qini_curve(*args, ax=ax, strategy="unknown")
+    with pytest.raises(TypeError, match="bool"):
+        plot_qini_curve(*args, ax=ax, negative_effect=1, strategy="by_group", perfect=False)
+    with pytest.raises(ValueError, match="negative_effect"):
+        plot_qini_curve(*args, ax=ax, negative_effect=False)
+    assert not ax.lines
 
 
 @pytest.mark.parametrize("plot", [plot_qini_curve, plot_uplift_curve])
