@@ -7,6 +7,10 @@
 <a href="../../images/zh-cn/eval90_vectors.svg"><img src="../../images/zh-cn/eval90_vectors.svg" alt="观测结果、预测增量和干预分配须按顾客一一对应。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <div class="admonition hint"><p class="admonition-title">提示</p><p>在 scikit-uplift 中，这三个输入分别为 <code>y_true</code>（观测结果）、<code>uplift</code>（预测效应）和 <code>treatment</code>（分组）。<a href="cumulative-gain-curve.html#propensity">累计增益</a>和 <a href="rate.html">RATE</a> 还需提供分配概率。</p>
 </div>
+<h2 id="external-predictions">已有增量预测值？</h2><p>直接使用已训练的模型。对每位测试顾客，传入发邮件相对于不发邮件的预测增量。确保每个分数与同一人的实际访问结果和邮件分配一一对应。</p>
+<a href="../../images/zh-cn/metrics_model_inputs.svg"><img style="display:block;width:100%;height:auto;margin:0 auto 20px" src="../../images/zh-cn/metrics_model_inputs.svg" alt="scikit-uplift、CausalML 或 EconML 提供 uplift 向量，实验提供 y_true 和 treatment。"/></a>
+<p>在<a class="reference internal" href="../../tutorials/evaluate-causalml-econml.html"> CausalML 与 EconML 教程</a>中，用同一份 Hillstrom 测试集评估 T-learner 和因果森林。</p>
+
 <span id="compare"></span><p>从 <a href="uplift-at-k.html">Uplift@k</a> 开始。对<a href="../introduction/evaluating-uplift-models.html#compare">导论示例中的 100 位顾客</a>，给排名前 20% 的人发邮件会使他们的访问率改变多少？</p>
 <span id="calibration"></span><p>如需检验效应大小，请参阅<a href="uplift-calibration.html">增量校准</a>。快速比较各指标，请参阅<a href="choosing-an-uplift-metric.html">该选择哪个增量评估指标？</a>。</p>
 <div class="toctree-wrapper compound" id="choose">

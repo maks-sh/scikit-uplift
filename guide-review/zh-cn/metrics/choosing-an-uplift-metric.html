@@ -15,6 +15,7 @@
 <div class="math notranslate nohighlight">\[\mathbb{E}[G(Q)]=\sum_{j=1}^{m}p_j\,G(q_j)\]</div>
 <p>这里的 <em>q</em> 为覆盖率，<em>p</em> 为该覆盖率出现的概率。权重由营销计划决定，与实验中的干预分配概率含义不同。</p>
 <p><strong>整个排序。</strong>若要均等考虑各覆盖率下的增益，可用<a href="cumulative-gain-curve.html#gain-auc">增益曲线下面积</a>衡量高于随机基线的面积。尽管 A 在 25% 领先，B 的总体面积更大。八位顾客仅用于演示，更换模型前应评估不确定性。</p>
+<h3 id="econml-hillstrom">Qini 为负时，增量能为正吗？</h3><p>在<a class="reference internal" href="../../tutorials/evaluate-causalml-econml.html"> Hillstrom 教程</a>中，EconML 因果森林对 12,784 位测试顾客排序。在前 1,278 人中，分配到男装邮件组的 642 人中有 137 人在两周内访问网站，对照组 636 人中有 95 人访问。</p><p><strong>Uplift@10% = 21.34% − 14.94% = +6.40 个百分点。</strong></p><p>这里比较的是入选顾客收到邮件和未收到邮件时的访问率。排序选出的前 10% 是否优于随机选取的 10%？整个测试集的估计平均效应为 <strong>+7.35 个百分点</strong>，可作为随机选取的基准。在这次划分中，前 10% 的估计值低了 0.95 个百分点。</p><p>综合各覆盖率，<strong>Qini = −0.0035</strong>，<strong>归一化 AUUC = −0.0031</strong>。两条曲线的面积都略低于随机基线。仅凭面积无法判断特定预算下的效应，也无法确定样本之外是否仍有这些差异。</p>
 <span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><span id="area-under-qini-curve"></span><span id="qini-auc"></span><span id="qini-reference-areas"></span><span id="id6"></span><span id="id5"></span><h2 id="compare-curves">各类增量曲线有何区别？</h2>
 <p>覆盖率为 <span class="math notranslate nohighlight">\(q\)</span> 时，增量曲线、Qini 曲线和累计增益曲线的随机基线均为各自全覆盖值乘以覆盖率。<a href="rate.html#toc">TOC 曲线</a>已减去总体平均效应，因此随机基线为零。</p>
 <style>
@@ -65,11 +66,8 @@
 <ul><li>查看测试结果前确定指标与覆盖率。</li><li>使用同一批<a href="../introduction/data_collection.html">独立随机实验</a>测试顾客。</li><li>保持干预、结果定义和观测窗口一致。</li><li>检查分配概率是否因人而异。</li><li>检查低覆盖率时干预组与对照组的人数。</li><li>判断优劣前估计差异的不确定性。</li></ul>
 <section id="worked-example">
 
-<h2>实例分析</h2>
-
-<p>通过 <a class="reference internal" href="../../tutorials/uplift-metrics.html"><span class="doc">评估 Lenta 营销活动中的增量模型</span></a>，了解如何计算这些指标并解读图表。函数参数见 <a class="reference external" href="../../../en/api/metrics/index.html"><span class="xref std std-doc">评估指标 API</span>（英文）</a>，绘图选项见 <a class="reference external" href="../../../en/api/viz/index.html"><span class="xref std std-doc">可视化 API</span>（英文）</a>。</p>
-
-<p>现在你可以 <a class="reference internal" href="../../tutorials/compare-uplift-models-with-qini.html"><span class="doc">比较不同模型在固定预算下的表现和整体排序效果</span></a>。接下来，用 <a class="reference internal" href="../policies/index.html"><span class="doc">干预策略</span></a> 决定对每位顾客采取什么行动。</p>
+<h2>实例分析</h2><table class="docutils" style="width:100%;table-layout:fixed"><thead><tr><th>目标</th><th>教程</th></tr></thead><tbody><tr><td style="white-space:normal">计算指标并解读图表</td><td style="white-space:normal"><a href="../../tutorials/uplift-metrics.html">Lenta 营销活动</a></td></tr><tr><td style="white-space:normal">比较固定预算和不同预算下的排序</td><td style="white-space:normal"><a href="../../tutorials/compare-uplift-models-with-qini.html">用 Qini 比较模型</a></td></tr><tr><td style="white-space:normal">评估其他库的预测结果</td><td style="white-space:normal"><a href="../../tutorials/evaluate-causalml-econml.html">Hillstrom 上的 CausalML 与 EconML</a></td></tr><tr><td style="white-space:normal">规划营销活动与 A/B 测试</td><td style="white-space:normal"><a href="https://github.com/maks-sh/scikit-uplift/blob/f8860a4353d386cf6cea7c34a1c1d4809c952d7b/notebooks/hillstrom_campaign_ZH.ipynb">Hillstrom 案例</a></td></tr></tbody></table>
+<p>参数详见 <a class="reference internal" href="../../../en/api/metrics/index.html">指标 API</a> 和 <a class="reference internal" href="../../../en/api/viz/index.html">可视化 API</a>。接下来使用<a class="reference internal" href="../policies/index.html">干预策略</a>决定对每位顾客采取什么行动。</p>
 </section>
 <section id="references">
 

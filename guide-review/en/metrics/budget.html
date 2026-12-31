@@ -1,0 +1,104 @@
+<section id="sharing-a-campaign-budget">
+<span id="multi-treatment-budget"></span><h1>Sharing a campaign budget<a aria-label="Link to Sharing a campaign budget" class="headerlink" href="#sharing-a-campaign-budget" title="Permalink to this heading"></a></h1><p>On the <a href="policy.html">previous page</a>, both email policies contacted all 19,200 Hillstrom test customers. Suppose the next campaign can reach only <strong>25% of them, or 4,800 people</strong>. Who should get an email, and which one?</p><h2 id="equal-treatment-costs">When both emails cost the same<a aria-label="Link to When both emails cost the same" class="headerlink" href="#equal-treatment-costs" title="Permalink to this heading"></a></h2><p><strong>Coverage</strong> is the share of eligible customers we contact. The <strong>budget</strong> limits how much we can spend. When each email costs one unit, a budget of 4,800 units caps coverage at 25% of 19,200 customers.</p><p>Each email costs one budget unit. Sending nothing is free. Our goal is to maximize additional visitors within two weeks. The predictions below are illustrative.</p><section class="carousel-step carousel-start" id="email-budget-1"><h3>1. Compare each email with no email<a aria-label="Link to 1. Compare each email with no email" class="headerlink" href="#email-budget-1" title="Permalink to this heading"></a></h3><p>Subtract the predicted visit probability without email from each prediction. For A, the men’s email (M) adds 5 percentage points and the women’s email (W) adds 2.</p><p><img alt="Subtract the predicted visit probability without email from each prediction. For A, the men’s email (M) adds 5 percentage points and the women’s email (W) adds 2." src="../../_images/hillstrom-budget-1.svg" style="width:100%"/></p></section><section class="carousel-step" id="email-budget-2"><h3>2. Keep the best action for each customer<a aria-label="Link to 2. Keep the best action for each customer" class="headerlink" href="#email-budget-2" title="Permalink to this heading"></a></h3><p>A gets M and B gets W if there is room. For C, both emails reduce the predicted visit rate. Choosing no email gives zero uplift.</p><p><img alt="A gets M and B gets W if there is room. For C, both emails reduce the predicted visit rate. Choosing no email gives zero uplift." src="../../_images/hillstrom-budget-2.svg" style="width:100%"/></p></section><section class="carousel-step" id="email-budget-3"><h3>3. Rank customers by their best uplift<a aria-label="Link to 3. Rank customers by their best uplift" class="headerlink" href="#email-budget-3" title="Permalink to this heading"></a></h3><p>B ranks above A despite a lower predicted visit probability. Send up to 4,800 emails in this order. Stop early if the remaining customers have no positive uplift.</p><p><img alt="B ranks above A despite a lower predicted visit probability. Send up to 4,800 emails in this order. Stop early if the remaining customers have no positive uplift." src="../../_images/hillstrom-budget-3.svg" style="width:100%"/></p></section><h2 id="different-treatment-costs">What if actions have different costs?<a aria-label="Link to What if actions have different costs?" class="headerlink" href="#different-treatment-costs" title="Permalink to this heading"></a></h2><p>Ranking by uplift works here because every email uses one slot. To see where that breaks down, switch to a campaign with two contact methods and measure uplift in pounds of extra sales.</p>
+<p>A shop has <strong>£3 for two customers</strong>. Mailing a postcard costs £1 and
+making a call costs £3. Should the shop send two cards or make one call?</p>
+<p>Each customer can receive at most one offer. The goal is to maximize
+<strong>predicted extra sales</strong> compared with contacting nobody. We count
+contact costs against the budget and measure sales before deducting them.</p>
+<figure id="id1"><p><img alt="Two cards predict £5 extra sales and one call £8." src="../../_images/hillstrom-budget-choices.svg" style="width:100%"/></p></figure>
+<section id="what-does-the-next-pound-buy">
+<h2>What does the next pound buy?<a aria-label="Link to What does the next pound buy?" class="headerlink" href="#what-does-the-next-pound-buy" title="Permalink to this heading"></a></h2>
+<p>For customer 1, the model predicts £4 in extra sales per pound spent
+on a postcard. A call looks less attractive at £8 ÷ 3, or about £2.67
+per pound. For customer 2, only the postcard is expected to help.
+Choosing the best ratio for each customer gives us two postcards
+and <strong>£5</strong> in predicted extra sales.</p>
+<p>Before mailing anything, consider <strong>replacing</strong> the first postcard
+with a call. The switch costs £2 more and adds £4 in predicted sales.
+That gives us £2 per extra pound, twice the return from mailing the
+second postcard. With £3 we can make the call and expect <strong>£8</strong> in
+extra sales.</p>
+<p>The <a class="reference internal" href="../../api/metrics/treatment_policy_at_budget.html"><span class="doc">allocation rule</span></a>
+ranks changes across customers by the uplift each extra pound buys.
+It skips unavailable actions. For equal positive uplift, it prefers the
+cheaper action, then the smallest label. No contact is always free and
+wins ties at zero uplift.</p>
+</section>
+<section id="what-if-we-only-have-2">
+<h2>What if we only have £2?<a aria-label="Link to What if we only have £2?" class="headerlink" href="#what-if-we-only-have-2" title="Permalink to this heading"></a></h2>
+<p>With a <strong>hard limit</strong>, take the changes in order and stop at the first
+one that would exceed the budget. Here we can afford the first postcard
+but cannot switch to a call. We spend £1 and expect £4 in extra sales.
+The rule can miss a better combination. Two postcards would fit and
+bring in £5.</p>
+<p>If the limit only needs to hold <strong>on average</strong>, flip a fair coin for
+customer 1. Send a postcard for heads and make a call for tails. Leave
+customer 2 out. Expected spend is £2 and predicted extra sales are £6.
+A single campaign can still cost £3.</p><p><img alt="The greedy rule spends £1 under a hard cap. Randomizing spends £2 on average." src="../../_images/hillstrom-budget-limit.svg" style="width:100%"/></p>
+<p>For each customer the rule skips an option if a mix of a cheaper and
+a more expensive option gives at least as much predicted uplift at the
+same expected cost. Ranking the remaining changes gives a randomized
+plan that maximizes predicted uplift under the expected spending limit.</p>
+<p>When several changes offer the same return per extra pound, they share
+the same probability at the cutoff. With a hard limit, ties follow row order.</p>
+</section>
+<section id="who-gets-the-only-call">
+<h2>Who gets the only call?<a aria-label="Link to Who gets the only call?" class="headerlink" href="#who-gets-the-only-call" title="Permalink to this heading"></a></h2>
+<p>The shop now has £6 but time for only one call. For two new customers,
+the model predicts £8 and £7 in extra sales this week from a call,
+compared with £4 and £1 from a postcard.</p>
+<p>Both calls fit the budget. Calling customer 1 and sending customer 2 a card
+gives £9 in predicted extra sales. But switching from a card to
+a call adds £4 for customer 1 and £6 for customer 2. <strong>Call customer 2</strong>
+and send customer 1 a card. We spend £4 and expect £11 in extra sales.</p>
+<p><code class="docutils literal notranslate"><span class="pre">treatment_policy_at_budget</span></code> has no separate limit on calls. We can
+check all nine pairs here. Use 0 for no contact, 1 for a card and 2 for
+a call. We rank feasible pairs by total predicted gain.</p>
+<details><summary>Check all nine combinations in Python</summary><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">product</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklift.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">treatment_policy_at_budget</span>
+
+<span class="n">gain</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">]]</span>
+<span class="n">cost</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">budget</span> <span class="o">=</span> <span class="mi">6</span>
+<span class="n">plan</span> <span class="o">=</span> <span class="n">treatment_policy_at_budget</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">gain</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">control</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">costs</span><span class="o">=</span><span class="n">cost</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">budget</span><span class="o">=</span><span class="n">budget</span>
+<span class="p">)</span>
+<span class="k">assert</span> <span class="n">plan</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">==</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+
+<span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">gain</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">a</span><span class="p">]</span> <span class="o">+</span> <span class="n">gain</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">b</span><span class="p">],</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">product</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+           <span class="k">if</span> <span class="n">cost</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">+</span> <span class="n">cost</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">budget</span> <span class="ow">and</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">best</span> <span class="o">==</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div></details>
+<p>With £3, calling customer 1 alone gives the highest predicted gain (£8).
+In a simulation we can specify the true effects. On a separate randomized
+holdout, <a class="reference internal" href="policy.html"><span class="doc">IPS and DR</span></a> estimate mean extra sales per customer
+over no contact. These estimates have sampling uncertainty.</p>
+</section><section id="reading-the-multi-treatment-qini-curve">
+<h2>Reading the multi-treatment Qini curve<a aria-label="Link to Reading the multi-treatment Qini curve" class="headerlink" href="#reading-the-multi-treatment-qini-curve" title="Permalink to this heading"></a></h2><p>The <a href="qini-curve.html">Qini curve</a> in Uplift metrics follows one ranked list. Here a larger budget can also change the action for someone already on the list. A customer might switch from a postcard to a call.</p><div class="wy-table-responsive"><table class="docutils align-default"><thead><tr><th></th><th>Qini curve</th><th>Multi-treatment Qini</th></tr></thead><tbody><tr><td>Active treatments</td><td>One</td><td>One or more</td></tr><tr><td>Horizontal axis</td><td>Customers selected</td><td>Expected total cost</td></tr><tr><td>Vertical axis</td><td>Extra responses in treatment</td><td>Mean gain per eligible customer</td></tr><tr><td>Decision</td><td>Whom to contact</td><td>Whom to contact and how</td></tr><tr><td>Costs</td><td>Implicit</td><td>Can vary by action</td></tr></tbody></table></div><p>In scikit-uplift these axes use different units. Compare policies at the same budget on the same population.</p><p>We use the same T-learner and the same 19,200 Hillstrom test customers as before. Each email costs one unit. For each budget, select the customers with the largest positive uplift for their best email. Estimate gain with DR across everyone, including those we skip.</p>
+<p>Choose the policy and budget before looking at the outcomes of a randomized
+test sample. The <a class="reference internal" href="../../api/metrics/multi_treatment_qini_curve.html"><span class="doc">curve</span></a>
+uses predictions to decide who gets what. It then uses the experiment to
+estimate how much the policy helps.</p>
+<ul class="simple">
+<li><p>The horizontal axis shows <strong>total expected spend</strong> across the sample.
+If every email costs one unit, this is the expected number of emails.</p></li>
+<li><p>The vertical axis shows <strong>estimated gain per customer</strong> over no contact,
+including everyone who received nothing. Use the same
+<a class="reference internal" href="policy.html"><span class="doc">IPS or DR estimates</span></a> as for a fixed policy.</p></li>
+</ul><p><img alt="On 19,200 Hillstrom customers, DR gain is 2.81 pp at 4,800 emails and 8.17 pp at full coverage." src="../../_images/hillstrom-budget-curve.svg" style="width:100%"/></p><p>At 4,800 emails, the estimated visit rate rises by 2.81 percentage points over no email. Across all 19,200 customers that means about 540 additional visitors within two weeks. At full coverage we recover the +8.17 points from the previous page.</p><p>The 25% cap comes from the campaign budget. We show the rest of the curve to explain the trade-off. Choosing a cutoff from these test results would bias the evaluation. <a href="validation.html">How can we compare limits using training data alone?</a></p>
+<p>At zero spend, each customer gets the best available free action.
+If everyone gets control, the curve starts at zero. Otherwise the
+estimated gain can already be positive or negative. Spending stops
+when no change improves predicted uplift.</p>
+<p>Between points the line represents randomized choices. Estimated gain
+can fall even when predicted uplift rises. For a hard budget, evaluate
+the actual assignments separately.</p>
+<p>In the <a class="reference internal" href="../../tutorials/multi-treatment-uplift.html"><span class="doc">Hillstrom tutorial</span></a>,
+<a class="reference internal" href="../../api/viz/plot_multi_treatment_qini.html"><span class="doc">plot the curve</span></a> to see how
+the estimated gain in visit rate changes as the shop sends more emails.</p>
+<div class="admonition hint"><p class="admonition-title">Hint</p><p>In scikit-uplift, use <a href="../../api/metrics/treatment_policy_at_budget.html"><code>treatment_policy_at_budget</code></a> for a single budget. Use <a href="../../api/metrics/multi_treatment_qini_curve.html"><code>multi_treatment_qini_curve</code></a> to compare budgets and <a href="../../api/viz/plot_multi_treatment_qini.html"><code>plot_multi_treatment_qini</code></a> to plot the curve.</p></div><p>Sverdrup et al. express the budget per customer. Divide total cost by the number of eligible customers to use that scale.</p></section>
+<p>Once you choose a budget, <a href="validation.html">validate the policy</a> on fresh data. Picking the highest point and reporting it on the same sample can overstate the gain.</p>
+<section id="references"><h2>References<a aria-label="Link to References" class="headerlink" href="#references" title="Permalink to this heading"></a></h2><p>1️⃣ Sverdrup et al. (2024, online). <a class="reference external" href="https://doi.org/10.1080/10618600.2024.2418820">Qini Curves for Multi-Armed Treatment Rules</a>.</p></section></section>

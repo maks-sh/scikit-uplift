@@ -61,6 +61,89 @@
 <p><strong>逆倾向评分</strong>给较少出现的分配结果更大的权重。消息组使用 <span class="math notranslate nohighlight">\(1/e_i\)</span>，对照组使用 <span class="math notranslate nohighlight">\(1/(1-e_i)\)</span>。每位顾客都必须有可能进入任一组。概率很小时，特别是在排名靠前的小样本中，估计可能不稳定。</p>
 <details><summary>双重稳健估计与交叉验证</summary>
 <p>使用<a href="policy.html">双重稳健估计</a>时，还需提供两种行动下的样本外结果预测。交叉验证时，通过 <a href="../../../en/api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> 传入分配概率并设置 <code>metric_name="gain_auc_score"</code>。逐行概率和预测应与分组索引对齐。</p></details>
+<h2 id="hillstrom-spend-ranking">Hillstrom 示例：给谁发邮件？</h2>
+<p>应该优先给去年消费最多的顾客发邮件，还是给最近购买的顾客发邮件？在 <a href="https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html">Hillstrom 实验</a>中，我们保留男装邮件组和未发邮件组，用<strong>随机分组后两周内的消费金额</strong>比较这两种规则。</p>
+<h3 id="keep-zero-spending">为什么要保留消费为零的顾客？</h3>
+<p>两组共 42,613 人，只有 389 人购买。如果去掉消费为零的人，会发生什么？</p>
+<div style="overflow-x:auto"><table class="docutils"><thead><tr><th>组别</th><th>购买人数 / 分组人数</th><th>人均消费</th><th>买家平均消费</th></tr></thead><tbody><tr><td>邮件组</td><td>267 / 21,307</td><td>$1.423</td><td>$113.53</td></tr><tr><td>未发邮件组</td><td>122 / 21,306</td><td>$0.653</td><td>$114.00</td></tr><tr><td>差值</td><td>—</td><td><strong>+$0.77</strong></td><td>−$0.47</td></tr></tbody></table></div>
+<p>邮件会影响<strong>谁会购买</strong>。只比较买家就破坏了原来的随机比较。买家均值之差为负，不能据此推断邮件减少了消费。保留所有人后，估计每位随机分组的顾客平均多消费 <strong>77 美分</strong>，尚未扣除营销成本。</p>
+<h3 id="hillstrom-spend-budgets">在相同预算下比较两种排序</h3>
+<p>先确定两种排序规则，再查看结果。用 8,522 人估计两种行动下的平均消费，供<a href="policy.html">双重稳健估计</a>使用。在其余同一批 34,091 人上评估两种排序。原预算为 64,000 人发 10,000 封邮件，即覆盖 <strong>15.625%</strong>。如果能覆盖 20% 呢？</p>
+<a href="../../images/zh-cn/gain_hillstrom_budget.svg"><img src="../../images/zh-cn/gain_hillstrom_budget.svg" alt="覆盖率为 15.625% 时历史消费排序落后 1.8 美分，覆盖率为 20% 时领先 2.6 美分。" style="display:block;width:100%;height:auto;margin:0 auto 20px"/></a>
+<p>覆盖率为 20% 时，相比不发邮件，按历史消费排序预计每位符合条件的顾客多消费 22.2 美分，随机发给 20% 的人则多消费 15.7 美分。因此相较随机选择，预计每人多消费 <strong>6.5 美分</strong>。</p>
+<p><strong>能选出胜者吗？</strong>原预算下，按最近购买时间排序领先 1.8 美分。覆盖 20% 时，按历史消费排序领先 2.6 美分。配对标准误分别为 7.9 和 8.6 美分，两个差距都不足以判断谁更好。完整邮件组中，仅 46 人就贡献了 48.5% 的消费金额。</p>
+<details><summary><strong>用 Python 复现增量、同分处理与配对标准误</strong></summary><p>最近购买时间的第一档覆盖测试集的 13.9%，加上第二档达到 25.9%。两个预算均位于第二档内，<code>np.interp</code> 计算档内随机选取时的平均增量。每次无放回随机抽取一半测试样本，在相同样本上评估两种规则。保持拟合均值固定，用 500 次配对差值的标准差估计各预算的标准误。</p>
+<p>保留原始金额中的美分。对每笔消费向下取整可以复现 <a href="https://www.stochasticsolutions.com/pdf/HillstromChallenge.pdf#page=12">Radcliffe 分析</a>中的历史均值 1.41 和 0.65 美元。请使用 scikit-uplift 0.9.0 或更高版本。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre>&quot;&quot;&quot;Compare two email rankings on the Hillstrom experiment (scikit-uplift &gt;= 0.9).&quot;&quot;&quot;
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.ticker import PercentFormatter
+from sklearn.linear_model import LinearRegression
+
+from sklift.datasets import fetch_hillstrom
+from sklift.metrics import gain_curve
+
+# Keep both arms and all zero outcomes.
+X, spend, group = fetch_hillstrom(target_col=&quot;spend&quot;, return_X_y_t=True)
+keep = group.isin([&quot;Mens E-Mail&quot;, &quot;No E-Mail&quot;])
+y = spend[keep].to_numpy()
+t = (group[keep] == &quot;Mens E-Mail&quot;).to_numpy(dtype=int)
+past = X.loc[keep, &quot;history&quot;].to_numpy()
+recent = -X.loc[keep, &quot;recency&quot;].to_numpy()
+
+# Estimate one mean per arm on a separate fifth of the data.
+order = np.random.default_rng(4126).permutation(len(y))
+split = len(y) // 5
+train, test = order[:split], np.sort(order[split:])
+model = LinearRegression().fit(t[train, None], y[train])
+means = model.predict([[0], [1]])
+
+
+def evaluation(rows):
+    return dict(propensity={0: 0.5, 1: 0.5}, outcome_labels=[0, 1],
+                outcome_predictions=np.tile(means, (len(rows), 1)))
+
+
+# Compare gains at the same coverage.
+budget = [10_000 / 64_000, 0.20]
+options = evaluation(test)
+for priority, label in [(past, &quot;Past spending&quot;), (recent, &quot;Most recent purchase&quot;)]:
+    q, gain = gain_curve(y[test], priority[test], t[test], **options)
+    print(label, np.interp(budget, q, gain))
+    line, = plt.plot(q, gain, label=label)
+    plt.plot(0.20, np.interp(0.20, q, gain), &quot;o&quot;, color=line.get_color())
+
+print(&quot;Random&quot;, np.multiply(budget, gain[-1]))
+plt.plot([0, 1], [0, gain[-1]], &quot;k--&quot;, label=&quot;Random&quot;)
+plt.axvline(0.20, color=&quot;grey&quot;, linestyle=&quot;:&quot;)
+plt.gca().xaxis.set_major_formatter(PercentFormatter(xmax=1))
+plt.xlabel(&quot;Customers emailed&quot;)
+plt.ylabel(&quot;Extra two-week spend per eligible customer ($)&quot;)
+plt.legend()
+
+# Estimate the uncertainty at each budget separately.
+def gains_at_budget(rows, priority):
+    q, gain = gain_curve(y[rows], priority[rows], t[rows], **evaluation(rows))
+    return np.interp(budget, q, gain)
+
+
+rng = np.random.default_rng(4127)
+differences = []
+for _ in range(500):
+    half = rng.choice(test, size=len(test) // 2, replace=False)
+    differences.append(gains_at_budget(half, past) - gains_at_budget(half, recent))
+print(&quot;SE of gain differences&quot;, np.std(differences, axis=0, ddof=1))
+
+# Reproduce the historical comparison separately, using both complete arms.
+for label in (&quot;Mens E-Mail&quot;, &quot;No E-Mail&quot;):
+    amounts = spend[group == label]
+    print(label, &quot;buyers / assigned&quot;, (amounts &gt; 0).sum(), &quot;/&quot;, len(amounts))
+    print(&quot;Mean spend, all and buyers only&quot;, amounts.mean(), amounts[amounts &gt; 0].mean())
+    print(&quot;Mean after dropping cents per customer&quot;, np.floor(amounts).mean())
+    large = amounts[amounts &gt; 200]
+    print(&quot;Count and share of spending over $200&quot;, len(large), large.sum() / amounts.sum())
+
+plt.show()</pre></div></div></details>
 <span id="compare-curves"></span><p>参阅<a href="choosing-an-uplift-metric.html#compare-curves">各类增量曲线有何区别？</a>，比较结果类型、单位和归一化方式。</p>
 <p>若要为排名中的不同部分赋予不同权重，请继续阅读 <a href="rate.html">RATE</a>。</p>
 <section id="references">
@@ -68,5 +151,6 @@
 <p>1️⃣ Horvitz &amp; Thompson (1952). <a class="reference external" href="https://doi.org/10.1080/01621459.1952.10483446">A Generalization of Sampling Without Replacement From a Finite Universe</a>.</p>
 <p>2️⃣ Dudík, Langford &amp; Li (2011). <a class="reference external" href="https://arxiv.org/abs/1103.4601">Doubly Robust Policy Evaluation and Learning</a>.</p>
 <p>3️⃣ Yadlowsky et al. (2025). <a class="reference external" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/">Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects</a>.</p>
+<p>4️⃣ Radcliffe. <a class="reference external" href="https://www.stochasticsolutions.com/pdf/HillstromChallenge.pdf">Hillstrom Challenge</a> (Tables 1, 2, 7, 10).</p>
 </section>
 </section>

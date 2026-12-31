@@ -33,8 +33,8 @@
       "Use the Hillstrom email experiment to calculate uplift, understand treatment and control groups and see why effects vary across customers."
     ],
     "metrics/budget": [
-      "How to optimize uplift targeting under a budget",
-      "Compare treatment costs and predicted gains to decide which customers to contact under a shared campaign budget."
+      "Campaign budgets and multi-treatment Qini curves",
+      "Allocate a campaign budget across customers and treatments, compare hard and average spending limits and read a multi-treatment Qini curve."
     ],
     "metrics/choosing-an-uplift-metric": [
       "Uplift@k, AUUC or Qini? How to choose a metric",
@@ -49,12 +49,12 @@
       "Learn how to align observed outcomes, predicted uplift and treatment assignments on a test set and choose a metric for your campaign."
     ],
     "metrics/policy": [
-      "Off-policy evaluation with IPS and doubly robust estimates",
-      "Estimate the value of a treatment rule on held-out data and compare two policies using assignment probabilities and outcome predictions."
+      "How to evaluate a treatment policy with IPS and DR",
+      "Estimate policy value and gain with inverse propensity scoring and doubly robust estimation. Compare personalized and fixed email policies on Hillstrom."
     ],
     "metrics/qini-curve": [
       "Qini curve and Qini coefficient explained",
-      "Compare the Qini curve with the uplift curve, adjust for unequal group sizes and calculate the Qini coefficient step by step."
+      "Calculate Qini curves and coefficients with overall and by_group ranking. See how Qini relates to ROC AUC and verify it on Hillstrom in Python."
     ],
     "metrics/rate": [
       "RATE, AUTOC and QINI for uplift model evaluation",
@@ -77,8 +77,8 @@
       "Estimate how many extra visitors an email campaign brings in. Use random and perfect rankings to normalize the area under the uplift curve (AUUC)."
     ],
     "metrics/validation": [
-      "How to validate uplift models and treatment policies",
-      "Check treatment assignments, separate training from evaluation and assess a targeting rule on held-out campaign data."
+      "How to validate uplift policies with cross-validation",
+      "Compare targeting cutoffs with cross-validation, avoid selection bias and use a paired bootstrap to quantify uncertainty in policy gain."
     ],
     "models/dr_learner": [
       "DR-learner and doubly robust estimation",
@@ -113,12 +113,16 @@
       "Follow the X-learner from outcome predictions to imputed effects. See how two effect estimates are combined for a new customer."
     ],
     "policies/ab_test": [
-      "How to A/B test uplift targeting policies",
-      "Compare uplift targeting with response models, random selection or another uplift model in a randomized campaign."
+      "How to A/B test uplift models against response models",
+      "Randomize customers to targeting policies, compare visit rates across full groups and calculate the sample size needed for an uplift A/B test."
     ],
     "policies/index": [
-      "How to choose a treatment policy with uplift models",
-      "Use predicted uplift to choose an email or no contact for each customer. Compare a personalized rule with sending everyone the same email."
+      "Treatment policies in uplift modeling",
+      "Learn how uplift predictions guide treatment decisions, from choosing an email to evaluating a campaign budget and running an A/B test."
+    ],
+    "policies/choosing-a-treatment": [
+      "How to choose a treatment with uplift models",
+      "Compare predicted uplift for multiple treatments, include the option of no email and use recommend_treatment to choose an action for each customer."
     ]
   },
   "zh-cn": {
@@ -155,8 +159,8 @@
       "通过 Hillstrom 邮件实验认识干预组与对照组，计算访问率增量，了解不同顾客的干预效应为何不同。"
     ],
     "metrics/budget": [
-      "如何在预算约束下优化增量营销",
-      "结合干预成本和预测增益，在固定营销预算下选择顾客和干预方式。"
+      "如何用多干预 Qini 曲线分配营销预算",
+      "在顾客与干预方式之间分配营销预算，比较硬性预算与平均预算，并解读多干预 Qini 曲线。"
     ],
     "metrics/choosing-an-uplift-metric": [
       "如何选择增量评估指标",
@@ -171,12 +175,12 @@
       "了解如何对齐测试集中的观测结果、预测增量和干预分配，并为营销活动选择评估指标。"
     ],
     "metrics/policy": [
-      "如何用 IPS 和双重稳健估计评估干预策略",
-      "利用留出数据、分配概率和结果预测估计策略价值，并比较两种干预规则。"
+      "如何用 IPS 和 DR 评估干预策略",
+      "用逆倾向得分加权和双重稳健估计计算策略价值与增益，在 Hillstrom 数据上比较个性化邮件与固定邮件策略。"
     ],
     "metrics/qini-curve": [
       "Qini 曲线的解读与 Qini 系数的计算",
-      "比较 Qini 曲线与增量曲线，了解如何校正两组人数的差异，并逐步计算 Qini 系数。"
+      "比较整体与分组排序，计算 Qini 曲线与系数，了解 Qini 与 ROC AUC 的关系，并用 Python 在 Hillstrom 数据上验证。"
     ],
     "metrics/rate": [
       "如何用 RATE、AUTOC 和 QINI 评估增量模型",
@@ -199,8 +203,8 @@
       "用 100 位顾客的邮件实验示例绘制增量曲线，估计不同覆盖比例下的新增访客数，并计算归一化 AUUC。"
     ],
     "metrics/validation": [
-      "如何验证增量模型与干预策略",
-      "检查干预分配情况，分离训练和评估数据，并在留出的营销数据上验证策略。"
+      "如何用交叉验证选择和验证干预策略",
+      "用交叉验证比较覆盖率上限，避免选择偏差，并用配对自助法估计策略增益的不确定性。"
     ],
     "models/dr_learner": [
       "DR-learner 与双重稳健估计",
@@ -235,12 +239,16 @@
       "从结果预测出发，逐步构造伪结果，了解如何为新顾客合并两个效应估计。"
     ],
     "policies/ab_test": [
-      "如何用 A/B 测试比较增量营销策略",
-      "通过随机实验比较增量模型、响应模型和随机选择顾客的营销效果。"
+      "如何用 A/B 测试比较增量模型与响应模型",
+      "将顾客随机分配给不同干预策略，比较完整组的访问率，并计算增量模型 A/B 测试所需的样本量。"
     ],
     "policies/index": [
-      "如何用增量模型选择干预策略",
-      "根据增量预测为顾客选择邮件或不发送邮件，并与统一发送同一种邮件的策略比较。"
+      "增量建模中的干预策略",
+      "了解如何根据增量预测选择邮件、评估干预策略、分配预算，并通过 A/B 测试验证效果。"
+    ],
+    "policies/choosing-a-treatment": [
+      "如何用增量模型选择干预方式",
+      "比较不同干预的预测增量，将不发邮件作为选项，用 recommend_treatment 为每位顾客选择行动。"
     ]
   }
 }

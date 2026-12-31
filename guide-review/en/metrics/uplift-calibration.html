@@ -1,28 +1,28 @@
 <section id="metric-calibration"><h1>Uplift calibration</h1>
 <section id="plotting-uplift-calibration"><span id="uplift-calibration-plot"></span>
 <p>Suppose we double every predicted uplift. The same customers still make the top 20%, and Uplift@k, AUUC, the Qini coefficient and both RATE scores stay the same. Yet a campaign forecast of 100 additional visits becomes 200. <strong>Which forecast should we trust?</strong></p>
-<a href="../../images/met67_cal.svg"><img src="../../images/met67_cal.svg" alt="Doubling all four predictions preserves customer order." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<a href="../../_images/met67_cal.svg"><img alt="Doubling all four predictions preserves customer order." src="../../_images/met67_cal.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2>What is uplift calibration?</h2>
 <p><strong>Uplift calibration</strong> tells us whether predicted effects match average treatment effects among customers with similar predictions. If a model predicts a lift of 5 percentage points (pp), do customers with that score visit the website about 5 pp more often when we email them?</p>
-<a href="../../images/cal87_match.svg"><img src="../../images/cal87_match.svg" alt="An 18% visit rate with email and 13% without agree with a prediction of +5 pp." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<a href="../../_images/cal87_match.svg"><img alt="An 18% visit rate with email and 13% without agree with a prediction of +5 pp." src="../../_images/cal87_match.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>We can observe only one outcome per customer. To check a prediction, compare treatment and control within the same score range on a randomized test set that the model has never seen.</p>
 <span id="uplift-calibration-bands"></span><h2>How do we build a calibration curve?</h2>
 <p>Return to the 100 illustrative customers from <a href="uplift-by-percentile.html">Uplift by percentile</a>. We’ll use model A and the same outcome, a website visit within two weeks. Each bin gives us one point.</p>
-<section class="carousel-step carousel-start" id="calibration-step-1"><h3>1. Rank by predicted uplift</h3><p>Sort the test customers from highest to lowest prediction. Keep each customer’s actual email assignment and visit outcome with their score.</p><a href="../../images/cal87_1.svg"><img src="../../images/cal87_1.svg" alt="Sort the test customers from highest to lowest prediction. Keep each customer’s actual email assignment and visit outcome with their score." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<section class="carousel-step carousel-start" id="calibration-step-1"><h3>1. Rank by predicted uplift</h3><p>Sort the test customers from highest to lowest prediction. Keep each customer’s actual email assignment and visit outcome with their score.</p><a href="../../_images/cal87_1.svg"><img alt="Sort the test customers from highest to lowest prediction. Keep each customer’s actual email assignment and visit outcome with their score." src="../../_images/cal87_1.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
-<section class="carousel-step" id="calibration-step-2"><h3>2. Split the ranking into five bins</h3><p>Each bin contains 20 different customers. Start with the top 20%.</p><a href="../../images/cal87_2.svg"><img src="../../images/cal87_2.svg" alt="Each bin contains 20 different customers. Start with the top 20%." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<section class="carousel-step" id="calibration-step-2"><h3>2. Split the ranking into five bins</h3><p>Each bin contains 20 different customers. Start with the top 20%.</p><a href="../../_images/cal87_2.svg"><img alt="Each bin contains 20 different customers. Start with the top 20%." src="../../_images/cal87_2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
-<section class="carousel-step" id="calibration-step-3"><h3>3. Average the predictions</h3><p>Add the 20 predictions in the first bin and divide by 20. This gives the horizontal coordinate.</p><a href="../../images/cal87_3.svg"><img src="../../images/cal87_3.svg" alt="Add the 20 predictions in the first bin and divide by 20. This gives the horizontal coordinate." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<section class="carousel-step" id="calibration-step-3"><h3>3. Average the predictions</h3><p>Add the 20 predictions in the first bin and divide by 20. This gives the horizontal coordinate.</p><a href="../../_images/cal87_3.svg"><img alt="Add the 20 predictions in the first bin and divide by 20. This gives the horizontal coordinate." src="../../_images/cal87_3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
-<section class="carousel-step" id="calibration-step-4"><h3>4. Estimate uplift in the same bin</h3><p>Four of ten email recipients visited, compared with two of ten controls. The visit rate difference gives the vertical coordinate.</p><a href="../../images/cal87_4.svg"><img src="../../images/cal87_4.svg" alt="Four of ten email recipients visited, compared with two of ten controls. The visit rate difference gives the vertical coordinate." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<section class="carousel-step" id="calibration-step-4"><h3>4. Estimate uplift in the same bin</h3><p>Four of ten email recipients visited, compared with two of ten controls. The visit rate difference gives the vertical coordinate.</p><a href="../../_images/cal87_4.svg"><img alt="Four of ten email recipients visited, compared with two of ten controls. The visit rate difference gives the vertical coordinate." src="../../_images/cal87_4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
-<section class="carousel-step" id="calibration-step-5"><h3>5. Plot the first point</h3><p>The first point lies above the diagonal. The estimated effect exceeds the prediction by 4.375 pp.</p><a href="../../images/cal87_5.svg"><img src="../../images/cal87_5.svg" alt="The first point lies above the diagonal. The estimated effect exceeds the prediction by 4.375 pp." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<section class="carousel-step" id="calibration-step-5"><h3>5. Plot the first point</h3><p>The first point lies above the diagonal. The estimated effect exceeds the prediction by 4.375 pp.</p><a href="../../_images/cal87_5.svg"><img alt="The first point lies above the diagonal. The estimated effect exceeds the prediction by 4.375 pp." src="../../_images/cal87_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
-<section class="carousel-step" id="calibration-step-6"><h3>6. Repeat for every bin</h3><p>Each color matches one bin. Compare each point with the diagonal, where the prediction and the estimate agree.</p><a href="../../images/cal87_6.svg"><img src="../../images/cal87_6.svg" alt="Each color matches one bin. Compare each point with the diagonal, where the prediction and the estimate agree." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<section class="carousel-step" id="calibration-step-6"><h3>6. Repeat for every bin</h3><p>Each color matches one bin. Compare each point with the diagonal, where the prediction and the estimate agree.</p><a href="../../_images/cal87_6.svg"><img alt="Each color matches one bin. Compare each point with the diagonal, where the prediction and the estimate agree." src="../../_images/cal87_6.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
 <h2>How do we read the curve?</h2>
 <p>Above the diagonal, the estimated effect is higher than predicted. Below it, the estimate is lower. Read negative values the same way. A prediction of −5 pp and an estimate of −2 pp put the point above the line. The model predicted too much harm.</p>
-<a href="../../images/cal87_read.svg"><img src="../../images/cal87_read.svg" alt="Points on, above and below the diagonal show agreement, underestimation and overestimation." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<a href="../../_images/cal87_read.svg"><img alt="Points on, above and below the diagonal show agreement, underestimation and overestimation." src="../../_images/cal87_read.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>Look for a pattern across bins. With only ten customers per group in each bin, one extra visit changes the estimate by 10 pp. More bins reveal finer differences but leave fewer observations in each group.</p>
 <details><summary><strong>How large are the calibration errors?</strong></summary>
 <p>For each bin, take the absolute difference between the mean prediction and the estimated uplift. Our five equal-sized bins give 4.375, 0.625, 5.625, 10.625 and 4.375 pp. Their mean is the <strong>expected uplift calibration error (EUCE)</strong>, 5.125 pp. The largest gap is the <strong>maximum uplift calibration error (MUCE)</strong>, 10.625 pp. Both depend on binning and sampling noise.</p>
@@ -31,14 +31,52 @@
 </div>
 <details><summary><strong>See the scikit-uplift plot for a larger simulation</strong></summary>
 <p>In this separate simulation, 50,000 customers each have a 50% chance of receiving an email. The outcome is a purchase. In the top bin the model predicts about +8 pp and the experiment estimates about +13 pp. At both ends the forecasts are too close to zero.</p>
-<a href="../../images/ug_uplift_calibration.png"><img src="../../images/ug_uplift_calibration.png" alt="The high and low score bins show effects farther from zero than predicted." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<a href="../../_images/ug_uplift_calibration.png"><img alt="The high and low score bins show effects farther from zero than predicted." src="../../_images/ug_uplift_calibration.png" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <a download="uplift_calibration.py" href="data:application/octet-stream;base64,aW1wb3J0IG1hdHBsb3RsaWIucHlwbG90IGFzIHBsdAppbXBvcnQgbnVtcHkgYXMgbnAKZnJvbSBtYXRwbG90bGliLnRpY2tlciBpbXBvcnQgUGVyY2VudEZvcm1hdHRlcgoKZnJvbSBza2xpZnQudml6IGltcG9ydCBwbG90X3BvbGljeV9jYWxpYnJhdGlvbgoKcm5nID0gbnAucmFuZG9tLmRlZmF1bHRfcm5nKDQyKQp4ID0gcm5nLnVuaWZvcm0oLTEsIDEsIDUwXzAwMCkKcHJlZGljdGVkID0gMC4xMCAqIHgKdHJlYXRtZW50ID0gcm5nLmJpbm9taWFsKDEsIDAuNSwgc2l6ZT14LnNpemUpCnBfcHVyY2hhc2UgPSAwLjMwICsgdHJlYXRtZW50ICogMC4xNSAqIHgKeSA9IHJuZy5iaW5vbWlhbCgxLCBwX3B1cmNoYXNlKQoKYXggPSBwbG90X3BvbGljeV9jYWxpYnJhdGlvbigKICAgIHksIHByZWRpY3RlZFs6LCBOb25lXSwgdHJlYXRtZW50LAogICAgY29udHJvbD0wLCB0cmVhdG1lbnRfbGFiZWxzPVsxXSwgcHJvcGVuc2l0eT17MDogMC41LCAxOiAwLjV9LCBiaW5zPTUsCikKCiMgRGlzcGxheSBjaGFuZ2VzIGluIHB1cmNoYXNlIHByb2JhYmlsaXR5IGluIHBlcmNlbnRhZ2UgcG9pbnRzLgpmb3IgYXhpcyBpbiAoYXgueGF4aXMsIGF4LnlheGlzKToKICAgIGF4aXMuc2V0X21ham9yX2Zvcm1hdHRlcihQZXJjZW50Rm9ybWF0dGVyKHhtYXg9MSwgZGVjaW1hbHM9MCwgc3ltYm9sPSIiKSkKYXguc2V0KHhsYWJlbD0iTWVhbiBwcmVkaWN0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiLAogICAgICAgeWxhYmVsPSJFc3RpbWF0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiKQpheC5maWd1cmUudGlnaHRfbGF5b3V0KCkKcGx0LnNob3coKQo=">Download the Python example</a></details>
 <h2>Can a perfectly calibrated model be useless for ranking?</h2>
 <p>Suppose the population average treatment effect is +4 pp. A model predicts +4 pp for every customer. Everyone with that prediction belongs to the same group, and its average effect is exactly +4 pp. The model is perfectly calibrated.</p>
-<a href="../../images/cal87_ties.svg"><img src="../../images/cal87_ties.svg" alt="All eight predictions are +4 pp. One point lies exactly on the diagonal." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<a href="../../_images/cal87_ties.svg"><img alt="All eight predictions are +4 pp. One point lies exactly on the diagonal." src="../../_images/cal87_ties.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>Now suppose we can email only 20% of customers. Every score ties, so the model gives us no reason to prioritize anyone. With random tie-breaking we do as well as random selection on average. <strong>Check ranking when deciding whom to contact. Check calibration when forecasting how many additional visits to expect.</strong></p>
 </section>
-<section id="references">
+<section id="do-the-predicted-effects-match-the-experiment">
+<h2>How do we check calibration for multiple treatments?</h2>
+<p>A model can pick the right email and still overstate its effect. To check
+the size of the predictions, the <a class="reference internal" href="../../api/metrics/policy_calibration_table.html"><span class="doc">calibration table</span></a>
+ranks <strong>all test customers</strong> separately for each email, highest predicted
+uplift first. It aims for equal-sized bands, moving each cut to the
+nearest gap between distinct scores. Tied scores stay together.</p>
+<p>Suppose the model predicts an average increase of <strong>6 percentage points</strong>
+in the visit rate for email A in a band of 100 customers. Each customer
+had a 25% chance of receiving A, a 25% chance of receiving B and a 50%
+chance of receiving no email.</p>
+<ul class="simple">
+<li><p>Of the 20 customers who received A, six visited. IPS counts 6 × 4 = 24
+weighted visits.</p></li>
+<li><p>Of the 50 who received no email, ten visited. IPS counts 10 × 2 = 20.</p></li>
+<li><p>The 30 who received B contribute zero to this comparison but still
+count in the denominator.</p></li>
+</ul>
+<p>The estimated increase is (24 − 20) / 100 = 0.04, or <strong>4 percentage
+points</strong>. One band can differ from the prediction by chance. Look for
+a pattern across bands. These averages cannot tell us how any one
+customer would have responded to a different email.</p>
+<p>On the <a class="reference internal" href="../../api/viz/plot_policy_calibration.html"><span class="doc">calibration plot</span></a>, this band
+appears at <strong>(0.06, 0.04)</strong>. It lies below the diagonal because the
+prediction exceeds the IPS estimate by 2 percentage points. Compare each
+email with the diagonal. The highest band for email B can contain different
+customers from the highest band for A.</p>
+<p>Both the email and control must have had a positive assignment probability
+for every customer. Even then, a small band may have no matches on one
+side. The table marks the estimate as undefined (NaN). A customer who
+received the email and never visited still counts as a match.</p>
+<p>The plot skips bands with undefined estimates and warns you. Check the
+assignment counts for the full test sample. If it includes both customers
+who received the email and customers who received no email, try fewer
+bands. If either group is missing, you need a test sample with both groups.
+See the <a class="reference internal" href="#uplift-calibration-plot"><span class="std std-ref">worked example</span></a> for a simulated campaign.</p>
+<p>The <a class="reference internal" href="../../tutorials/multi-treatment-uplift.html"><span class="doc">Hillstrom tutorial</span></a> walks
+through these checks for a real email campaign.</p>
+</section><section id="references">
 <h2>References</h2>
 <p>1️⃣ Xu &amp; Yadlowsky (2022). <a class="reference external" href="https://proceedings.mlr.press/v151/xu22c.html">Calibration Error for Heterogeneous Treatment Effects</a>.</p>
 <p>2️⃣ van der Laan et al. (2023). <a class="reference external" href="https://proceedings.mlr.press/v202/van-der-laan23a.html">Causal Isotonic Calibration for Heterogeneous Treatment Effects</a>.</p>
