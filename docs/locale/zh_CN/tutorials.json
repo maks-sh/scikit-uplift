@@ -65,6 +65,12 @@
     "title": "用 uplift@k 和 Qini 曲线比较两个增量模型",
     "description": "用 Lenta 营销数据比较标签变换法和双模型法。逐步扩大联系范围，查看两种方法的 uplift@k，检查训练集和验证集的差异，再比较 Qini 曲线。"
   },
+  "evaluate-causalml-econml": {
+    "file": "evaluate_causalml_econml_ZH.ipynb",
+    "section": "评估指标",
+    "title": "用 scikit-uplift 评估 CausalML 和 EconML 模型",
+    "description": "用 Python 和 scikit-uplift 评估 CausalML 和 EconML 的预测结果。在 Hillstrom 邮件实验中比较 Qini 曲线和归一化 AUUC，再用 uplift@10% 评估预算内的访问率增量。"
+  },
   "criteo-uplift-data-analysis": {
     "file": "EDA_Criteo_dataset_ZH.ipynb",
     "section": "数据探索",

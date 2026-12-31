@@ -4,6 +4,8 @@
 
 You can evaluate rankings from CausalML or EconML without retraining. On held-out data from a randomized experiment, pass one predicted effect (treatment minus control) per row. For binary outcomes, compare full rankings with Qini curves or normalized AUUC. Use uplift@k for a fixed contact budget.
 
+- [Evaluate CausalML and EconML models with scikit-uplift](https://www.uplift-modeling.com/en/latest/tutorials/evaluate-causalml-econml.html) — Score the effects from `BaseTClassifier.predict` and `CausalForestDML.effect` on the same Hillstrom test set.
+
 Install with `python -m pip install scikit-uplift` and import `sklift`. The links below cover the latest release. For existing projects, check `python -m pip show scikit-uplift` and use the matching documentation.
 
 ## Get started
