@@ -30,7 +30,7 @@ def preserve_model_fragments(app, doctree, docname):
         return
     prefix = docname.rsplit("/", 1)[-1].replace("_", "-") + "-"
     aliases = {"examples", "when-to-use", "putting-it-all-together", "how-it-works",
-               "predicting-uplift", "id1", "multiple-treatments", "four-customer-types"}
+               "predicting-uplift", "id1", "id2", "multiple-treatments", "four-customer-types"}
     existing = {key for node in doctree.findall(nodes.Element) for key in node["ids"]}
     for node in doctree.findall(nodes.Element):
         for key in list(node["ids"]):

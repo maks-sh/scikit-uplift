@@ -229,8 +229,6 @@ In a balanced experiment, every row has the same weight. What happens when one a
 
 The X-learner weights two predictions for a new customer. The R-learner weights **training rows** when fitting a single effect model for this pair.
 
-.. _#dr-formula:
-
 .. container:: guide-details
 
    A closer look at the R-loss

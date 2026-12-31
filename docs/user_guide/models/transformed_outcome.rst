@@ -176,8 +176,6 @@ One expression covers both groups. Substitute 1 or 0 for the assignment flag and
 
 A squared-error regressor estimates the conditional mean of this target. With correct assignment probabilities, random assignment given the features and overlap, this mean is the :doc:`conditional average treatment effect <../introduction/cate>`. Estimating the propensity cannot remove unmeasured confounding.
 
-.. _#dr-formula:
-
 .. container:: guide-details
 
    A closer look at the transformed outcome

@@ -20,7 +20,7 @@ We now have customer features :math:`X`, treatment assignments :math:`W` and obs
       :alt: S and T model outcomes. X, R and DR use several stages. Class Transformation and Transformed Outcome change the target. Uplift trees change how splits are chosen.
 
 .. _model-inputs:
-.. _#id2:
+.. _#index-id2:
 
 Training and predicting uplift
 ==============================
