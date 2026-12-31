@@ -42,8 +42,8 @@ msgid "By default, :doc:`qini_auc_score <api/metrics/qini_auc_score>` ranks all 
 msgstr "默认情况下，:doc:`qini_auc_score <api/metrics/qini_auc_score>` 将所有顾客放在一起排序（``strategy=\"overall\"``），用同一个分数阈值筛选顾客。设置 ``strategy=\"by_group\"`` 后，函数会对干预组和对照组分别排序，再按相同比例从两组中选取得分最高的顾客。"
 
 #: quick_start.rst:64
-msgid "Use ``\"by_group\"`` for offline evaluation on experimental data. When you choose whom to contact in a future campaign, customers have no treatment or control assignment yet. Each strategy uses its own perfect curve, so keep the strategy fixed when comparing models."
-msgstr "``\"by_group\"`` 适合用实验数据离线评估模型。在为下一次营销活动选择联系对象时，顾客还没有分到干预组或对照组。两种策略各有自己的理想曲线，因此比较模型时要使用同一种策略。"
+msgid "Use ``\"by_group\"`` for offline evaluation on experimental data. When you choose whom to contact in a future campaign, customers have no treatment or control assignment yet. Each strategy has its own perfect curve. Keep ``strategy`` and ``negative_effect`` fixed when comparing models."
+msgstr "``\"by_group\"`` 适合用实验数据离线评估模型。在为下一次营销活动选择联系对象时，顾客还没有分到干预组或对照组。两种策略各有自己的理想曲线。比较模型时，请保持 ``strategy`` 和 ``negative_effect`` 的取值不变。"
 
 #: quick_start.rst:72
 msgid "Visualize the results"

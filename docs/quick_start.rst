@@ -63,8 +63,8 @@ fraction of the treatment and control groups in separate rankings.
 
 Use ``"by_group"`` for offline evaluation on experimental data. When you
 choose whom to contact in a future campaign, customers have no treatment
-or control assignment yet. Each strategy uses its own perfect curve, so
-keep the strategy fixed when comparing models.
+or control assignment yet. Each strategy has its own perfect curve.
+Keep ``strategy`` and ``negative_effect`` fixed when comparing models.
 
 .. _vizualize-the-results:
 

@@ -40,9 +40,14 @@ can skip a size, and separate rankings can produce fractional sizes.
   group and rows 3 and 5 from the controls. The ratio is always the
   full-sample ratio, here 1 to 1. The estimate is :math:`2 - 1 = 1`.
 
-With separate rankings, the two score thresholds can differ. Use this
-strategy for offline evaluation on experimental data. When planning a
-campaign, customers have yet to be assigned to treatment or control.
+Use ``"overall"`` for a single score threshold or to reproduce earlier
+scikit-uplift results. Use ``"by_group"`` for equal coverage of both
+groups or to reproduce a study that uses separate rankings. Check
+that the study uses the same normalization when comparing coefficients.
+
+Separate rankings can give different score thresholds in the two groups.
+They describe offline evaluation on experimental data. When planning a
+new campaign, customers have yet to be assigned to treatment or control.
 
 Both strategies join points with straight lines. With ``"by_group"``,
 each boundary between scores in either group defines a coverage fraction.
