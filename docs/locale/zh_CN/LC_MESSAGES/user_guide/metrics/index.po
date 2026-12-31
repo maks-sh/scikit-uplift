@@ -14,8 +14,8 @@ msgid "Uplift metrics"
 msgstr "增量评估指标"
 
 #: user_guide/metrics/index.rst:7
-msgid "Choose uplift metrics for a campaign budget or a whole ranking. Learn how uplift@k, uplift by percentile, normalized AUUC, Qini and weighted average uplift are calculated."
-msgstr "根据营销预算或整体排序效果选择评估指标，了解如何计算 uplift@k、各百分位区间的增量、归一化 AUUC、Qini 系数和加权平均增量。"
+msgid "Choose uplift metrics for a campaign budget or a whole ranking. Learn how uplift@k, uplift by percentile, normalized AUUC and Qini are calculated."
+msgstr "根据营销预算或整体排序效果选择评估指标，了解如何计算 uplift@k、各百分位区间的增量、归一化 AUUC和 Qini 系数。"
 
 #: user_guide/metrics/index.rst:13
 #, python-format
@@ -43,8 +43,8 @@ msgid "Treatment assignments, with 1 for treatment and 0 for control."
 msgstr "干预分配情况。1 表示干预组，0 表示对照组。"
 
 #: user_guide/metrics/index.rst:31
-msgid "Keep outcomes, scores and treatment labels in the same row order. Use predictions for customers whose outcomes were not used to fit the model. For binary outcomes, the mean is the response rate. Uplift@k, uplift by percentile and weighted average uplift also accept :ref:`continuous outcomes and counts <continuous-outcome-metrics>`. The uplift and Qini curves on this page require binary outcomes."
-msgstr "请确保观测结果、预测得分和干预标记的行顺序一致。评估时应使用留出样本的预测值，训练模型时不能用这些顾客的观测结果。对于二元结果，均值就是响应率。Uplift@k、各百分位区间的增量和加权平均增量也适用于 :ref:`连续型结果和计数数据 <continuous-outcome-metrics>`。本页介绍的增量曲线和 Qini 曲线要求结果为二元变量。"
+msgid "Keep outcomes, scores and treatment labels in the same row order. Use predictions for customers whose outcomes were not used to fit the model. For binary outcomes, the mean is the response rate. Uplift@k and uplift by percentile also accept :ref:`continuous outcomes and counts <continuous-outcome-metrics>`. The uplift and Qini curves on this page require binary outcomes."
+msgstr "请确保观测结果、预测得分和干预标记的行顺序一致。评估时应使用留出样本的预测值，训练模型时不能用这些顾客的观测结果。对于二元结果，均值就是响应率。Uplift@k 和各百分位区间的增量也适用于 :ref:`连续型结果和计数数据 <continuous-outcome-metrics>`。本页介绍的增量曲线和 Qini 曲线要求结果为二元变量。"
 
 #: user_guide/metrics/index.rst:38
 msgid "Choose a metric for the decision"
@@ -116,14 +116,6 @@ msgstr ":doc:`Qini 曲线与系数 <qini>`"
 #: user_guide/metrics/index.rst:58
 msgid "How well the ranking concentrates extra buyers among treated customers"
 msgstr "排序能否让干预组中因干预而新增的买家集中在前列"
-
-#: user_guide/metrics/index.rst:60
-msgid ":ref:`Weighted average uplift <weighted-average-uplift>`"
-msgstr ":ref:`加权平均增量 <weighted-average-uplift>`"
-
-#: user_guide/metrics/index.rst:61
-msgid "The average of band uplifts weighted by treatment-group size"
-msgstr "以各区间内干预组人数为权重计算的增量平均值"
 
 #: user_guide/metrics/index.rst:67
 msgid "Uplift@k"
@@ -336,50 +328,11 @@ msgstr "Qini 曲线示意图。蓝色为模型曲线，红色为理想曲线，�
 msgid "Original illustration from our metrics article. Blue is the model, red is the perfect reference and black is random targeting. :math:`S_1` is the area between the model and random curves. :math:`S_2` is the entire area between the perfect and random curves, including the part covered by :math:`S_1`. Their ratio is the normalized Qini coefficient."
 msgstr "原图出自我们介绍评估指标的文章。蓝色代表模型，红色代表理想排序，黑色代表随机选择顾客。:math:`S_1` 是模型曲线与随机基准线之间的面积。:math:`S_2` 是理想曲线与随机基准线之间的全部面积，其中包含 :math:`S_1` 所覆盖的部分。两者的比值就是归一化 Qini 系数。"
 
-#: user_guide/metrics/index.rst:425
-msgid "Weighted average uplift"
-msgstr "加权平均增量"
+msgid "Cross-validation and stability"
+msgstr "交叉验证与稳定性"
 
-#: user_guide/metrics/index.rst:427
-msgid "Weighted average uplift summarizes the differences in mean outcomes across score bands. Sort customers by predicted uplift and split them into non-overlapping bands. Within each band, subtract the control mean from the treatment mean."
-msgstr "加权平均增量汇总了各得分区间内两组结果的均值之差。先按预测增量对顾客排序，再划分为互不重叠的区间。在每个区间内，用干预组均值减去对照组均值。"
-
-#: user_guide/metrics/index.rst:432
-#, python-brace-format
-msgid "If band :math:`b` has uplift :math:`\\Delta_b` and :math:`N_{T,b}` treatment customers, the result is:"
-msgstr "如果区间 :math:`b` 的增量为 :math:`\\Delta_b`，干预组人数为 :math:`N_{T,b}`，则加权平均增量为"
-
-#: user_guide/metrics/index.rst:435
-msgid ""
-"\\operatorname{weighted\\ average\\ uplift} =\n"
-"\\frac{\\sum_b N_{T,b}\\Delta_b}{\\sum_b N_{T,b}}."
-msgstr ""
-"\\operatorname{weighted\\ average\\ uplift} =\n"
-"\\frac{\\sum_b N_{T,b}\\Delta_b}{\\sum_b N_{T,b}}."
-
-#: user_guide/metrics/index.rst:440
-msgid "The weights are treatment-group counts. For binary outcomes, a result of 0.02 means a weighted average response-rate difference of **2 percentage points**. In the :ref:`revenue example <continuous-outcome-metrics>`, each band has two treated customers. The weighted average is (2 × £3 + 2 × (−£4)) / 4 = **−£0.50 per customer**."
-msgstr "每个区间都以该区间的干预组人数为权重。对于二元结果，0.02 表示两组响应率之差的加权平均值为 **2 个百分点**。在 :ref:`净收入示例 <continuous-outcome-metrics>` 中，两个区间的干预组各有两位顾客。加权平均增量为 (2 × 3 + 2 × (−4)) / 4 = **每位顾客 −0.50 英镑**。"
-
-#: user_guide/metrics/index.rst:446
-msgid "Every band needs treatment and control observations to estimate uplift. Use fewer bands when the evaluation sample is too small."
-msgstr "每个区间都需要同时包含干预组和对照组的样本，才能估计增量。如果评估样本太少，请减少区间数。"
-
-#: user_guide/metrics/index.rst:449
-msgid "The number of bands and the grouping rule can change the result. Keep them fixed when comparing models, and inspect the individual bands to understand which ones drive the average. This average does not isolate the audience at a particular contact budget."
-msgstr "区间数和划分规则都可能影响结果。比较模型时，请保持这两项设置一致，并逐个查看各区间的结果，了解哪些区间对平均值影响较大。这个平均值无法单独反映特定预算下入选人群的增量。"
-
-#: user_guide/metrics/index.rst:455
-msgid "In sklift, this metric corresponds to :func:`.weighted_average_uplift`. Set the number of bands with ``bins``. The ``strategy=\"overall\"`` option splits the pooled ranking; ``strategy=\"by_group\"`` splits each arm separately and compares corresponding bands."
-msgstr "在 sklift 中，用 :func:`.weighted_average_uplift` 计算该指标，用 ``bins`` 设置区间数。``strategy=\"overall\"`` 先将两组合并排序，再划分区间。``strategy=\"by_group\"`` 在两组内分别排序和划分区间，再比较两组中对应的区间。"
-
-#: user_guide/metrics/index.rst:460
-msgid "The function raises ``ValueError`` if any band is missing an arm. Use :func:`.uplift_by_percentile` to inspect the individual bands."
-msgstr "如果任一区间缺少干预组或对照组的样本，函数会抛出 ``ValueError``。可以用 :func:`.uplift_by_percentile` 查看各区间的结果。"
-
-#: user_guide/metrics/index.rst:463
-msgid "For cross-validation, :func:`.make_uplift_scorer` also accepts ``\"weighted_average_uplift\"`` and ``\"uplift_at_k\"`` for numeric outcomes. Keep the same unique customer IDs on the outcome and treatment Series."
-msgstr "进行交叉验证时，:func:`.make_uplift_scorer` 还支持对数值型结果使用 ``\"weighted_average_uplift\"`` 和 ``\"uplift_at_k\"``。请为结果和干预分配的 Series 保留相同且唯一的顾客 ID。"
+msgid "For cross-validation, :func:`.make_uplift_scorer` also accepts ``\"uplift_at_k\"`` for numeric outcomes. Keep the same unique customer IDs on the outcome and treatment Series."
+msgstr "进行交叉验证时，:func:`.make_uplift_scorer` 还支持对数值型结果使用 ``\"uplift_at_k\"``。请为结果和干预分配的 Series 保留相同且唯一的顾客 ID。"
 
 #: user_guide/metrics/index.rst:467
 msgid "To check stability, :func:`.average_squared_deviation` averages the squared differences in band uplift between training and validation data. For revenue in pounds, the result is in pounds squared. Sampling variation alone can increase this metric, so a high value does not establish overfitting."

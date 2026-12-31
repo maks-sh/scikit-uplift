@@ -60,8 +60,7 @@
 <tr><td>Estimate a paired standard error for a ranking difference</td><td><a href="rate.html#comparing-two-rankings">RATE</a></td></tr>
 <tr><td>Check predicted effect sizes</td><td><a href="calibration.html">Uplift calibration</a></td></tr>
 <tr><td>Estimate the value of a decision rule</td><td><a href="../policies/index.html">Policy evaluation</a></td></tr>
-</tbody></table><div class="admonition warning"><p class="admonition-title">Watch out for weighted average uplift</p><p>When every bin contains the same share of each group, <a href="weighted_average_uplift.html">weighted average uplift</a> equals the overall treatment effect estimate. Reversing the ranking can leave it unchanged.</p>
-</div>
+</tbody></table>
 <h2 id="before-comparing">Before comparing models</h2>
 <ul><li>Choose the metric and coverage before inspecting test outcomes.</li><li>Use the same customers from a <a href="../introduction/data_collection.html">held-out randomized experiment</a>.</li><li>Keep the treatment, outcome and observation window fixed.</li><li>Check whether assignment probabilities vary across customers.</li><li>Count treated and control customers at small cutoffs.</li><li>Estimate uncertainty in the difference before declaring a winner.</li></ul>
 <section id="worked-example">

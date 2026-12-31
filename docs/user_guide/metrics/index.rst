@@ -7,8 +7,7 @@ Uplift metrics
 .. meta::
     :description:
         Choose uplift metrics for a campaign budget or a whole ranking. Learn how
-        uplift@k, uplift by percentile, normalized AUUC, Qini and weighted average
-        uplift are calculated.
+        uplift@k, uplift by percentile, normalized AUUC and Qini are calculated.
 
 An uplift model ranks customers by how much a treatment is expected to change
 their outcome. A store that can send messages to only 10% of its customers
@@ -30,8 +29,7 @@ All metrics use the following inputs.
 
 Keep outcomes, scores and treatment labels in the same row order. Use
 predictions for customers whose outcomes were not used to fit the model.
-For binary outcomes, the mean is the response rate. Uplift@k, uplift by
-percentile and weighted average uplift also accept
+For binary outcomes, the mean is the response rate. Uplift@k and uplift by percentile also accept
 :ref:`continuous outcomes and counts <continuous-outcome-metrics>`.
 The uplift and Qini curves on this page require binary outcomes.
 
@@ -57,9 +55,6 @@ The uplift and Qini curves on this page require binary outcomes.
    * - :doc:`Qini curve and coefficient <qini>`
      - How well the ranking concentrates extra buyers among treated customers
      - Normalized area
-   * - :ref:`Weighted average uplift <weighted-average-uplift>`
-     - The average of band uplifts weighted by treatment-group size
-     - Difference in mean outcomes
 
 .. _uplift-at-k:
 
@@ -366,49 +361,11 @@ See :doc:`how to calculate Qini and compare it with the uplift curve <qini>`.
 
    qini
 
-.. _weighted-average-uplift:
-
-Weighted average uplift
-=======================
-
-Weighted average uplift summarizes the differences in mean outcomes across
-score bands. Sort customers by predicted uplift and split them into
-non-overlapping bands. Within each band, subtract the control mean from
-the treatment mean.
-
-If band :math:`b` has uplift :math:`\Delta_b` and :math:`N_{T,b}` treatment
-customers, the result is:
-
-.. math::
-
-    \operatorname{weighted\ average\ uplift} =
-    \frac{\sum_b N_{T,b}\Delta_b}{\sum_b N_{T,b}}.
-
-The weights are treatment-group counts. For binary outcomes, a result of
-0.02 means a weighted average response-rate difference of **2 percentage
-points**. In the :ref:`revenue example
-<continuous-outcome-metrics>`, each band has two treated customers.
-The weighted average is (2 × £3 + 2 × (−£4)) / 4 = **−£0.50 per customer**.
-
-Every band needs treatment and control observations to estimate uplift.
-Use fewer bands when the evaluation sample is too small.
-
-The number of bands and the grouping rule can change the result. Keep them
-fixed when comparing models, and inspect the individual bands to understand
-which ones drive the average. This average does not isolate the audience at
-a particular contact budget.
-
-.. hint::
-    In sklift, this metric corresponds to :func:`.weighted_average_uplift`.
-    Set the number of bands with ``bins``. The ``strategy="overall"`` option
-    splits the pooled ranking; ``strategy="by_group"`` splits each arm
-    separately and compares corresponding bands.
-
-    The function raises ``ValueError`` if any band is missing an arm.
-    Use :func:`.uplift_by_percentile` to inspect the individual bands.
+Cross-validation and stability
+==============================
 
 For cross-validation, :func:`.make_uplift_scorer` also accepts
-``"weighted_average_uplift"`` and ``"uplift_at_k"`` for numeric outcomes.
+``"uplift_at_k"`` for numeric outcomes.
 Keep the same unique customer IDs on the outcome and treatment Series.
 
 To check stability, :func:`.average_squared_deviation` averages the squared

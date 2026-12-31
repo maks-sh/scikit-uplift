@@ -12,6 +12,6 @@ The checkpoint excludes the separate Hillstrom spending, QINI versus AUTOC and c
 
 ## Chapter navigation
 
-Use the page order in each chapter index for the sidebar and previous/next links. The guide index lists all 24 pages across the three chapters. Use “Uplift models” (增量模型) in the menu and breadcrumbs. In Uplift metrics, link calibration directly to the metric selection guide.
+Use the page order in each chapter index for the sidebar and previous/next links. The guide index lists all 23 pages across the three chapters. Use “Uplift models” (增量模型) in the menu and breadcrumbs. In Uplift metrics, link Uplift by percentile directly to Uplift curve and AUUC. Redirect the former weighted_average_uplift.html guide URL to uplift_by_percentile.html. Link calibration directly to the metric selection guide.
 
 When rendering introduction/index.html, load MathJax and the carousel assets even if the original page template had no math. The three steps in #notation contain 3, 4 and 8 inline expressions respectively. Check all three after MathJax finishes.
