@@ -3,15 +3,27 @@
     <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
     <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
   </g>
-  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#c8c8cc" /></linearGradient>
-  <g id="mail" stroke="#999" stroke-width=".7">
-    <rect width="34" height="23" rx="2" fill="url(#paper)" />
-    <path d="M1 22L17 8 33 22" fill="none" />
-    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)" />
-  </g>
+
+
   <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
   <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</defs><rect width="800" height="450" fill="#10111b"/><rect width="800" height="68" fill="#49ed81"/>
+<!-- shared envelopes --><linearGradient id="hill-gradient" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
+<g id="hill-paper" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#hill-gradient)"/>
+    <path d="M1 22L17 8 33 22" fill="none"/>
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#hill-gradient)"/>
+  </g>
+<g id="hill-none" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+</g>
+<g id="hill-mens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">M</text>
+</g>
+<g id="hill-womens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<circle cx="24" cy="16" r="10" fill="#a41053" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">W</text>
+</g><!-- end envelopes --></defs><rect width="800" height="450" fill="#10111b"/><rect width="800" height="68" fill="#49ed81"/>
 <text x="400" y="45" font-size="30" fill="#10111b">Rank by predicted uplift</text>
 <text x="83" y="110" font-size="21" fill="white">Rank</text>
 <text x="234" y="110" font-size="21" fill="white">Customer</text>
@@ -21,30 +33,22 @@
 <text x="83" y="162" font-size="22" fill="white">1</text>
 <text x="234" y="162" font-size="22" fill="white">3</text>
 <text x="412" y="162" font-size="24" fill="#49ed81">+18.00</text>
-<use xlink:href="#mail" x="552" y="142"/>
-<circle cx="579" cy="159" r="12" fill="#5022a0" stroke="#10111b" stroke-width="2"/>
-<text x="579" y="164" font-size="14" fill="white">M</text>
+<use href="#hill-mens" transform="translate(549.96 140.56) scale(1.12)"/>
 <text x="708" y="162" font-size="22" fill="white">0</text>
 <text x="83" y="212" font-size="22" fill="white">2</text>
 <text x="234" y="212" font-size="22" fill="white">2</text>
 <text x="412" y="212" font-size="24" fill="#49ed81">+17.75</text>
-<use xlink:href="#mail" x="552" y="192"/>
-<path d="M560 194L578 214" stroke="red" stroke-width="5" stroke-dasharray="none"/>
-<path d="M578 194L560 214" stroke="red" stroke-width="5" stroke-dasharray="none"/>
+<use href="#hill-none" transform="translate(549.96 190.56) scale(1.12)"/>
 <text x="708" y="212" font-size="22" fill="white">0</text>
 <text x="83" y="262" font-size="22" fill="white">3</text>
 <text x="234" y="262" font-size="22" fill="white">1</text>
 <text x="412" y="262" font-size="24" fill="#49ed81">+17.50</text>
-<use xlink:href="#mail" x="552" y="242"/>
-<circle cx="579" cy="259" r="12" fill="#5022a0" stroke="#10111b" stroke-width="2"/>
-<text x="579" y="264" font-size="14" fill="white">M</text>
+<use href="#hill-mens" transform="translate(549.96 240.56) scale(1.12)"/>
 <text x="708" y="262" font-size="22" fill="white">1</text>
 <text x="83" y="312" font-size="22" fill="white">4</text>
 <text x="234" y="312" font-size="22" fill="white">90</text>
 <text x="412" y="312" font-size="24" fill="#49ed81">+17.25</text>
-<use xlink:href="#mail" x="552" y="292"/>
-<path d="M560 294L578 314" stroke="red" stroke-width="5" stroke-dasharray="none"/>
-<path d="M578 294L560 314" stroke="red" stroke-width="5" stroke-dasharray="none"/>
+<use href="#hill-none" transform="translate(549.96 290.56) scale(1.12)"/>
 <text x="708" y="312" font-size="22" fill="white">0</text>
 <text x="83" y="362" font-size="22" fill="white">⋮</text>
 <text x="234" y="362" font-size="22" fill="white">⋮</text>
@@ -54,8 +58,6 @@
 <text x="83" y="412" font-size="22" fill="white">100</text>
 <text x="234" y="412" font-size="22" fill="white">63</text>
 <text x="412" y="412" font-size="24" fill="#49ed81">-6.75</text>
-<use xlink:href="#mail" x="552" y="392"/>
-<circle cx="579" cy="409" r="12" fill="#5022a0" stroke="#10111b" stroke-width="2"/>
-<text x="579" y="414" font-size="14" fill="white">M</text>
+<use href="#hill-mens" transform="translate(549.96 390.56) scale(1.12)"/>
 <text x="708" y="412" font-size="22" fill="white">0</text>
 </svg>

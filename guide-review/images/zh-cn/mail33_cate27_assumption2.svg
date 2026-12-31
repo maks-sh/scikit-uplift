@@ -5,17 +5,24 @@
              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33
              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13"/>
   </g>
-  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
-  <g id="mail" stroke="#999" stroke-width=".7">
-    <rect width="34" height="23" rx="2" fill="url(#paper)"/>
-    <path d="M1 22L17 8 33 22" fill="none"/>
-    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)"/>
-  </g>
+
+
   <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</defs><rect x="0" y="0" width="520" height="332" rx="0" fill="#f7cf24"/><rect x="0" y="0" width="520" height="51" rx="0" fill="#121018"/><text x="260" y="34" font-family="Arial,PingFang SC,sans-serif" font-size="24" fill="white">如果有人转发优惠呢？</text><g transform="translate(63 81) scale(1.5) rotate(-6 17 12)"><use href="#mail"/>
+<!-- shared envelopes --><linearGradient id="hill-gradient" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
+<g id="hill-paper" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#hill-gradient)"/>
+    <path d="M1 22L17 8 33 22" fill="none"/>
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#hill-gradient)"/>
+  </g>
+<g id="hill-none" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+</g>
+<g id="hill-mens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
 <circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
 <text x="24" y="21" font-size="14" fill="white" font-weight="700">M</text>
-</g><use href="#buyer" color="#1745ad" transform="translate(88 136) rotate(-4) scale(1.5)"/><text x="88" y="235" font-family="Arial,PingFang SC,sans-serif" font-size="21" fill="#121018">Mens E-Mail</text><g transform="translate(407 81) scale(1.5) rotate(-6 17 12)"><use href="#mail"/>
-<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
-</g><use href="#buyer" color="#1745ad" transform="translate(432 136) rotate(-4) scale(1.5)"/><text x="432" y="235" font-family="Arial,PingFang SC,sans-serif" font-size="21" fill="#121018">No E-Mail</text><path d="M140 155 Q255 185 375 155 l-19 -11 M375 155 l-13 17" stroke="#a00859" stroke-width="3" stroke-linecap="round" fill="none"/><text x="260" y="132" font-family="Arial,PingFang SC,sans-serif" font-size="22" fill="#a00859">转发优惠</text><rect x="0" y="280" width="520" height="52" rx="0" fill="#121018"/><text x="260" y="314" font-family="Arial,PingFang SC,sans-serif" font-size="21" fill="#f7cf24">转发优惠可能影响对照组</text></svg>
+</g>
+<g id="hill-womens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<circle cx="24" cy="16" r="10" fill="#a41053" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">W</text>
+</g><!-- end envelopes --></defs><rect x="0" y="0" width="520" height="332" rx="0" fill="#f7cf24"/><rect x="0" y="0" width="520" height="51" rx="0" fill="#121018"/><text x="260" y="34" font-family="Arial,PingFang SC,sans-serif" font-size="24" fill="white">如果有人转发优惠呢？</text><use href="#hill-mens" transform="translate(63 81) scale(1.5)"/><use href="#buyer" color="#1745ad" transform="translate(88 136) rotate(-4) scale(1.5)"/><text x="88" y="235" font-family="Arial,PingFang SC,sans-serif" font-size="21" fill="#121018">Mens E-Mail</text><use href="#hill-none" transform="translate(407 81) scale(1.5)"/><use href="#buyer" color="#1745ad" transform="translate(432 136) rotate(-4) scale(1.5)"/><text x="432" y="235" font-family="Arial,PingFang SC,sans-serif" font-size="21" fill="#121018">No E-Mail</text><path d="M140 155 Q255 185 375 155 l-19 -11 M375 155 l-13 17" stroke="#a00859" stroke-width="3" stroke-linecap="round" fill="none"/><text x="260" y="132" font-family="Arial,PingFang SC,sans-serif" font-size="22" fill="#a00859">转发优惠</text><rect x="0" y="280" width="520" height="52" rx="0" fill="#121018"/><text x="260" y="314" font-family="Arial,PingFang SC,sans-serif" font-size="21" fill="#f7cf24">转发优惠可能影响对照组</text></svg>

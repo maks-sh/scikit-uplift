@@ -3,20 +3,24 @@
     <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
     <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
   </g>
-  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#c8c8cc" /></linearGradient>
-  <g id="mail" stroke="#999" stroke-width=".7">
-    <rect width="34" height="23" rx="2" fill="url(#paper)" />
-    <path d="M1 22L17 8 33 22" fill="none" />
-    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)" />
-  </g>
+
+
   <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
   <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</defs><rect width="640" height="360" fill="#10111b"/><path fill="#84beff" d="M0 0H640V58H0Z"/><text x="320" y="39" font-size="28" font-family="Arial,PingFang SC,sans-serif" fill="#10111b">应该发送哪种邮件？</text><text x="94" y="101" font-size="23" font-family="Arial,PingFang SC,sans-serif" fill="#84beff">顾客</text><text x="246" y="101" font-size="23" font-family="Arial,PingFang SC,sans-serif" fill="#84beff">邮件 A</text><text x="390" y="101" font-size="23" font-family="Arial,PingFang SC,sans-serif" fill="#84beff">邮件 B</text><text x="538" y="101" font-size="23" font-family="Arial,PingFang SC,sans-serif" fill="#84beff">选择</text><path d="M34 119H606" stroke="#394861" stroke-width="1.5" stroke-dasharray="7 6"/><use href="#buyer" color="#84beff" transform="translate(71 132) scale(1.3)"/><text x="115" y="163" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="white">1</text><text x="246" y="163" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">+8 pp</text><text x="390" y="163" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">+3 pp</text><g transform="translate(506.55 131.8) scale(1.85) rotate(-6 17 12)"><use href="#mail"/>
+<!-- shared envelopes --><linearGradient id="hill-gradient" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
+<g id="hill-paper" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#hill-gradient)"/>
+    <path d="M1 22L17 8 33 22" fill="none"/>
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#hill-gradient)"/>
+  </g>
+<g id="hill-none" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+</g>
+<g id="hill-mens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
 <circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
 <text x="24" y="21" font-size="14" fill="white" font-weight="700">M</text>
-</g><path d="M34 194H606" stroke="#394861" stroke-width="1.5" stroke-dasharray="7 6"/><use href="#buyer" color="#84beff" transform="translate(71 207) scale(1.3)"/><text x="115" y="238" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="white">2</text><text x="246" y="238" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">+2 pp</text><text x="390" y="238" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">+6 pp</text><g transform="translate(506.55 206.8) scale(1.85) rotate(-6 17 12)"><use href="#mail"/>
+</g>
+<g id="hill-womens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
 <circle cx="24" cy="16" r="10" fill="#a41053" stroke="white"/>
 <text x="24" y="21" font-size="14" fill="white" font-weight="700">W</text>
-</g><path d="M34 269H606" stroke="#394861" stroke-width="1.5" stroke-dasharray="7 6"/><use href="#buyer" color="#84beff" transform="translate(71 282) scale(1.3)"/><text x="115" y="313" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="white">3</text><text x="246" y="313" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#ff9199">−1 pp</text><text x="390" y="313" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#ff9199">−3 pp</text><g transform="translate(506.55 281.8) scale(1.85) rotate(-6 17 12)"><use href="#mail"/>
-<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
-</g></svg>
+</g><!-- end envelopes --></defs><rect width="640" height="360" fill="#10111b"/><path fill="#84beff" d="M0 0H640V58H0Z"/><text x="320" y="39" font-size="28" font-family="Arial,PingFang SC,sans-serif" fill="#10111b">应该发送哪种邮件？</text><text x="94" y="101" font-size="23" font-family="Arial,PingFang SC,sans-serif" fill="#84beff">顾客</text><text x="246" y="101" font-size="23" font-family="Arial,PingFang SC,sans-serif" fill="#84beff">邮件 A</text><text x="390" y="101" font-size="23" font-family="Arial,PingFang SC,sans-serif" fill="#84beff">邮件 B</text><text x="538" y="101" font-size="23" font-family="Arial,PingFang SC,sans-serif" fill="#84beff">选择</text><path d="M34 119H606" stroke="#394861" stroke-width="1.5" stroke-dasharray="7 6"/><use href="#buyer" color="#84beff" transform="translate(71 132) scale(1.3)"/><text x="115" y="163" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="white">1</text><text x="246" y="163" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">+8 pp</text><text x="390" y="163" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">+3 pp</text><use href="#hill-mens" transform="translate(506.55 131.8) scale(1.85)"/><path d="M34 194H606" stroke="#394861" stroke-width="1.5" stroke-dasharray="7 6"/><use href="#buyer" color="#84beff" transform="translate(71 207) scale(1.3)"/><text x="115" y="238" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="white">2</text><text x="246" y="238" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">+2 pp</text><text x="390" y="238" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">+6 pp</text><use href="#hill-womens" transform="translate(506.55 206.8) scale(1.85)"/><path d="M34 269H606" stroke="#394861" stroke-width="1.5" stroke-dasharray="7 6"/><use href="#buyer" color="#84beff" transform="translate(71 282) scale(1.3)"/><text x="115" y="313" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="white">3</text><text x="246" y="313" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#ff9199">−1 pp</text><text x="390" y="313" font-size="25" font-family="Arial,PingFang SC,sans-serif" fill="#ff9199">−3 pp</text><use href="#hill-none" transform="translate(506.55 281.8) scale(1.85)"/></svg>
