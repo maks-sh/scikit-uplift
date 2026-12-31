@@ -56,6 +56,8 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
         treatment (pandas.Series): Assignments for all rows. Use unique,
             nonmissing sample IDs shared with the outcome Series.
         kwargs: Metric options such as ``strategy``, ``k`` or ``bins``.
+            For ``'qini_auc_score'``, set ``strategy='by_group'`` to rank
+            treatment and control separately within each validation fold.
             For ``'gain_auc_score'``, supply ``propensity``. Pass row-specific
             probabilities and any independently trained outcome predictions
             as DataFrames in the same row order as treatment.
@@ -78,7 +80,7 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
 
         # X_cv, y_cv and trmnt_cv share the same unique pandas index.
         # estimator is an uplift learner that accepts treatment in fit.
-        qini_scorer = make_uplift_scorer("qini_auc_score", trmnt_cv)
+        qini_scorer = make_uplift_scorer("qini_auc_score", trmnt_cv, strategy="by_group")
         uplift50_scorer = make_uplift_scorer("uplift_at_k", trmnt_cv, strategy='overall', k=0.5)
 
         cross_validate(
@@ -384,13 +386,140 @@ def uplift_auc_score(y_true, uplift, treatment):
     return auc_score_actual / auc_score_perfect
 
 
-def qini_curve(y_true, uplift, treatment):
+class _UndefinedQiniError(ValueError):
+    """A valid sample has no reference or no area to normalize by."""
+
+
+def _check_qini_strategy(strategy):
+    if not isinstance(strategy, str) or strategy not in ('overall', 'by_group'):
+        raise ValueError(f"strategy must be 'overall' or 'by_group', got {strategy!r}.")
+
+
+def _qini_labels(y_true, treatment, strategy):
+    if strategy == 'by_group':
+        if np.ma.is_masked(y_true) or np.ma.is_masked(treatment):
+            raise ValueError("y_true and treatment cannot contain masked values.")
+        if np.ndim(y_true) != 1 or np.ndim(treatment) != 1:
+            raise ValueError("y_true and treatment must be one-dimensional.")
+    check_is_binary(treatment)
+    check_is_binary(y_true)
+    return np.asarray(y_true), np.asarray(treatment)
+
+
+def _qini_inputs(y_true, uplift, treatment, strategy):
+    _check_qini_strategy(strategy)
+    check_consistent_length(y_true, uplift, treatment)
+    _check_indices(y_true, uplift, treatment)
+    if strategy == 'by_group':
+        if np.ma.is_masked(uplift):
+            raise ValueError("uplift cannot contain masked scores.")
+        # Preserve integer ranks in lists that also contain floats.
+        if isinstance(uplift, (list, tuple)):
+            uplift = np.asarray(uplift, dtype=object)
+    uplift = _binary_uplift_scores(uplift)
+    y_true, treatment = _qini_labels(y_true, treatment, strategy)
+    return y_true, uplift, treatment
+
+
+def _qini_groups(y_true, uplift, treatment):
+    """Yield responses in descending score order and the ends of ties."""
+    for group in (1, 0):
+        mask = treatment == group
+        scores = uplift[mask]
+        order, ends = _gain_order(scores, len(scores))
+        yield y_true[mask][order] == 1, ends
+
+
+def _response_curve(responses, ends):
+    counts = np.cumsum(responses, dtype=np.int64)[ends]
+    return np.r_[0., np.flatnonzero(ends) + 1], np.r_[0., counts]
+
+
+def _group_qini_curve(y_true, uplift, treatment):
+    t = int(np.count_nonzero(treatment))
+    c = len(treatment) - t
+    (qt, rt), (qc, rc) = (_response_curve(*group)
+                          for group in _qini_groups(y_true, uplift, treatment))
+    # Interpolate in units of 1/(t*c) coverage and 1/c responses.
+    # Equal fractions then share an integer knot, and pure response
+    # blocks have slope 0 or 1 even when the two curves nearly cancel.
+    endpoint = (int(rt[-1]) * c - int(rc[-1]) * t) / c
+    qt *= c
+    qc *= t
+    q = np.union1d(qt, qc)
+    gain = np.interp(q, qt, rt * c) - np.interp(q, qc, rc * t)
+    gain /= c
+    gain[-1] = endpoint
+    return len(treatment) * (q / (t * c)), gain
+
+
+def _qini_delta(t, c, a, b):
+    """Return the numerator of the rate difference over t * c."""
+    delta = a * c - b * t
+    if delta < 0:
+        raise _UndefinedQiniError("negative_effect=False requires non-negative observed net gain.")
+    return delta
+
+
+def _perfect_group_qini(t, c, a, b, negative_effect):
+    if negative_effect:
+        # Treated responders first, control responders last. Either
+        # group can reach its breakpoint first, including when a/t + b/c > 1.
+        q = np.unique([0., a / t, (c - b) / c, 1.])
+        gain = np.full_like(q, min(a, t * (c - b) / c))
+        gain[0] = 0.
+        gain[-1] = (a * c - b * t) / c
+    else:
+        delta = _qini_delta(t, c, a, b)
+        q = np.unique([0., delta / (t * c), 1.])
+        gain = np.where(q == 0, 0., delta / c)
+    return (t + c) * q, gain
+
+
+def _qini_concordance(responses, ends):
+    """Count concordant minus discordant responder/non-responder pairs."""
+    n = len(responses)
+    a = int(np.count_nonzero(responses))
+    # A responder in a tied block [start, stop) contributes
+    # n - start - stop. Responder/responder comparisons cancel.
+    # Use Python integers if even the within-group sum could overflow.
+    dtype = np.int64 if n * n <= np.iinfo(np.int64).max else object
+    if ends.all():
+        ranks = np.flatnonzero(responses)
+        return a, a * (n - 1) - 2 * int(ranks.sum(dtype=dtype))
+    stop = np.flatnonzero(ends) + 1
+    start = np.r_[0, stop[:-1]]
+    positives = np.add.reduceat(responses, start, dtype=dtype)
+    return a, int(positives @ (n - stop - start))
+
+
+def _group_qini_score(y_true, uplift, treatment, negative_effect):
+    t = int(np.count_nonzero(treatment))
+    c = len(treatment) - t
+    (a, ht), (b, hc) = (_qini_concordance(*group)
+                        for group in _qini_groups(y_true, uplift, treatment))
+    # Twice the area above random in each group, on unit axes, is
+    # its signed pair count divided by group size squared. Cancel
+    # the common scale and keep products exact until the final ratio.
+    if negative_effect:
+        denominator = a * (t - a) * c**2 + b * (c - b) * t**2
+    else:
+        delta = _qini_delta(t, c, a, b)
+        denominator = delta * (t * c - delta)
+    if denominator == 0:
+        raise _UndefinedQiniError(
+            "Qini with strategy='by_group' requires a nonzero reference area above random."
+        )
+    return (ht * c**2 - hc * t**2) / denominator
+
+
+def qini_curve(y_true, uplift, treatment, *, strategy='overall'):
     """Compute the points of the Qini curve for a binary outcome.
 
-    At each score threshold, count the responses in the treatment
-    group and subtract the number expected at the control response
-    rate. Interpret a point only when the selected audience includes
-    both groups. The User Guide explains
+    Subtract the responses expected at the selected control group's
+    response rate from the responses in the selected treatment group.
+    Interpret a point only when the selected audience includes both
+    groups. The User Guide explains
     :ref:`how to read a Qini curve <qini-auc>`.
 
     Pandas inputs must have the same index in the same order. Other inputs
@@ -401,11 +530,20 @@ def qini_curve(y_true, uplift, treatment):
         uplift (array-like): One predicted score per sample, with shape
             (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment (1) and control (0) labels.
+        strategy (str): With ``'overall'`` (default, Adjusted Qini), apply
+            one score threshold and scale control responses by the local
+            treatment-to-control count ratio. Before the first control
+            enters, subtract zero. With ``'by_group'`` (separate ranking),
+            select equal fractions of the two groups and use their
+            full-sample size ratio. Interpolate linearly between the
+            ends of tied score blocks in each group.
+
+            .. versionadded:: 0.9.0
 
     Returns:
         tuple of two arrays: Audience sizes and the estimated number
         of extra responses among treated customers. The curve starts
-        at (0, 0) and adds customers with equal scores together.
+        at (0, 0). With ``'by_group'``, audience sizes can be fractional.
 
     See also:
         :func:`.qini_auc_score`: Compute the normalized Qini coefficient.
@@ -418,13 +556,14 @@ def qini_curve(y_true, uplift, treatment):
 
     Example::
 
+        import numpy as np
         from sklift.metrics import qini_curve
 
         purchased = [0, 1, 0, 1, 1, 0, 0, 1]
         scores = [0.4, 0.3, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
         treatment = [0, 1, 1, 1, 0, 0, 1, 0]
         size, gain = qini_curve(purchased, scores, treatment)
-        print(gain[size == 4].item())
+        print(np.interp(4, size, gain))
 
     Among the top four customers, two of the three treated customers
     bought the product. The one control customer did not. The estimated
@@ -432,19 +571,32 @@ def qini_curve(y_true, uplift, treatment):
     estimate is very uncertain.
 
     References:
-        Nicholas J Radcliffe. (2007). Using control groups to target on predicted lift:
-        Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007.
+        Radcliffe, N. J. (2007). Using control groups to target on
+        predicted lift: Building and assessing uplift models.
+        Direct Marketing Analytics Journal, 14–21.
+
+        Rzepakowski, P., & Jaroszewicz, S. (2010).
+        `Decision trees for uplift modeling
+        <https://home.ipipan.waw.pl/sj/pdf/ICDM10web.pdf#page=7>`_.
+        IEEE ICDM, 441–450. Section IV.A describes comparing equal
+        fractions of the treatment and control groups.
+
+        Yi, R. S., & Frost, W. T. (2020).
+        `Uplift model evaluation for randomized control trials
+        <https://ryi.me/papers/uplift_eval.pdf#page=4>`_.
+        Section 3.1.3, equation (12) gives the adjusted Qini curve.
 
         Devriendt, F., Guns, T., & Verbeke, W. (2020).
-        Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
+        `Learning to rank for uplift modeling
+        <https://arxiv.org/pdf/2002.05897#page=5>`_.
+        Section 2.2, Table 2 and equations (9) and (13) describe
+        separate and joint rankings, respectively.
     """
 
-    check_consistent_length(y_true, uplift, treatment)
-    _check_indices(y_true, uplift, treatment)
-    uplift = _binary_uplift_scores(uplift)
-    check_is_binary(treatment)
-    check_is_binary(y_true)
-    y_true, treatment = np.array(y_true), np.array(treatment)
+    y_true, uplift, treatment = _qini_inputs(y_true, uplift, treatment, strategy)
+
+    if strategy == 'by_group':
+        return _group_qini_curve(y_true, uplift, treatment)
 
     desc_score_indices = np.argsort(uplift, kind="mergesort")[::-1]
 
@@ -480,7 +632,7 @@ def qini_curve(y_true, uplift, treatment):
     return num_all, curve_values
 
 
-def perfect_qini_curve(y_true, treatment, negative_effect=True):
+def perfect_qini_curve(y_true, treatment, negative_effect=True, *, strategy='overall'):
     """Compute the perfect (optimum) Qini curve.
 
     By default, maximize trapezoidal area over rankings of the observed
@@ -494,8 +646,18 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
         treatment (1d array-like): Treatment labels.
         negative_effect (bool): If True, allow negative effects in the ranking.
             If False, use the theoretical reference without negative effects.
+        strategy (str): With ``'overall'`` (default), optimize over one
+            ranking. With ``'by_group'``, rank treated responders first
+            and control responders last in separate rankings. Without
+            negative effects, the latter reference levels off at the
+            difference in response rates multiplied by the treatment
+            group size. A finite sample may not admit that ranking.
+
+            .. versionadded:: 0.9.0
+
     Returns:
-        array (shape = [>2]), array (shape = [>2]): Points on a curve.
+        tuple of two arrays: Audience sizes and reference gains. A
+        reference can exist even when its area equals the baseline area.
 
     Raises:
         ValueError: If ``negative_effect=False`` and the observed net gain is negative.
@@ -506,27 +668,37 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
         :func:`.qini_auc_score`: Compute the normalized Qini coefficient.
 
         :func:`.plot_qini_curve`: Plot the Qini curve.
+
+    References:
+        Surry, P. D., & Radcliffe, N. J. (2011).
+        `Quality measures for uplift models
+        <https://stochasticsolutions.com/pdf/kdd2011late.pdf#page=6>`_.
+        Section 4, Theorem 2 and equations (22) and (23) give the
+        normalizations for separate rankings with and without negative
+        effects, respectively, on a per-customer scale. Equation (24)
+        uses the zero-downlift reference (``negative_effect=False``).
     """
 
+    _check_qini_strategy(strategy)
     check_consistent_length(y_true, treatment)
     _check_indices(y_true, treatment)
-    check_is_binary(treatment)
-    check_is_binary(y_true)
+    y_true, treatment = _qini_labels(y_true, treatment, strategy)
     n_samples = len(y_true)
-
-    y_true, treatment = np.array(y_true), np.array(treatment)
 
     if not isinstance(negative_effect, bool):
         raise TypeError(f'Negative_effects flag should be bool, got: {type(negative_effect)}')
 
-    # express an ideal uplift curve through y_true and treatment
-    if negative_effect:
-        treated = treatment == 1
-        responded = y_true == 1
-        n_treated = np.count_nonzero(treated)
-        tr = np.count_nonzero(treated & responded)
-        cr = np.count_nonzero(~treated & responded)
+    treated = treatment == 1
+    responded = y_true == 1
+    n_treated = np.count_nonzero(treated)
+    n_control = n_samples - n_treated
+    tr = np.count_nonzero(treated & responded)
+    cr = np.count_nonzero(~treated & responded)
+    if strategy == 'by_group':
+        return _perfect_group_qini(int(n_treated), int(n_control), int(tr), int(cr),
+                                   negative_effect)
 
+    if negative_effect:
         # After treated responders and control non-responders,
         # delaying all treated non-responders until
         # after control responders changes area by
@@ -540,11 +712,6 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
             perfect_uplift = y_true * np.where(treated, 1, -1)
         x_perfect, y_perfect = qini_curve(y_true, perfect_uplift, treatment)
     else:
-        treated = treatment == 1
-        n_treated = np.count_nonzero(treated)
-        n_control = n_samples - n_treated
-        tr = np.count_nonzero(treated & (y_true == 1))
-        cr = np.count_nonzero(~treated & (y_true == 1))
         # Use integer counts to determine the sign without cancellation.
         ratio_random = (tr * n_control - n_treated * cr) / n_control
         if ratio_random < 0:
@@ -558,7 +725,7 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
     return x_perfect, y_perfect
 
 
-def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
+def qini_auc_score(y_true, uplift, treatment, negative_effect=True, *, strategy='overall'):
     """Compute the Qini coefficient from the area under the Qini curve.
 
     The coefficient summarizes the whole ranking. Subtract the area
@@ -582,15 +749,25 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
 
             .. versionadded:: 0.2.0
 
+        strategy (str): Use one ranking with ``'overall'`` (default) or
+            equal fractions from separate treatment and control rankings
+            with ``'by_group'``. Both use the same random line but each
+            has its own :func:`.perfect_qini_curve`. With ``'by_group'``
+            and ``negative_effect=True``, scores range from -1 to 1.
+
+            .. versionadded:: 0.9.0
+
     Returns:
         float: Normalized Qini coefficient. A score of 0 matches
-        random targeting and 1 matches the reference area. A negative
-        score means the model has less area than random targeting.
+        the random line and 1 matches the reference area. A negative
+        score means the model has less area than the random line.
         The score is undefined if the random and reference areas are equal.
 
     Raises:
-        ValueError: If ``negative_effect=False`` and the observed net gain is
-            negative, or the theoretical reference area above random is zero.
+        ValueError: If ``negative_effect=False`` and the observed net gain
+            is negative or the theoretical reference area above random
+            is zero. With ``'by_group'`` and ``negative_effect=True``, the
+            area is zero if both groups have constant outcomes.
 
     See also:
         :func:`.qini_curve`: Compute the points of the Qini curve.
@@ -615,20 +792,36 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True):
     extra purchases at a specific audience size, use :func:`.qini_curve`.
 
     References:
-        Nicholas J Radcliffe. (2007). Using control groups to target on predicted lift:
-        Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007.
+        Betlei, A., Diemert, E., & Amini, M.-R. (2020).
+        `Optimization of treatment assignment with generalization guarantees
+        <https://causalrlworkshop.github.io/pdf/CLDM_13.pdf#page=4>`_.
+        `CLDM workshop at ICLR <https://causalrlworkshop.github.io/papers.html>`_.
+        Section 3.1, Proposition 1, equations (5) and (6) express the
+        normalized area using ranking losses with reversed control labels.
+
+        Betlei, A., Diemert, E., & Amini, M.-R. (2020).
+        `Treatment targeting by AUUC maximization with generalization
+        guarantees <https://arxiv.org/pdf/2012.09897v1#page=13>`_.
+        Appendix, equations (16) and (17) relate the Gini coefficient
+        and the area under a group's response curve to ROC AUC.
+
+        Betlei, A., Diemert, E., & Amini, M.-R. (2021).
+        `Uplift modeling with generalization guarantees
+        <https://doi.org/10.1145/3447548.3467395>`_. KDD, 55–65.
+        Definition 1 uses separate rankings. Equations (5)–(8) in the
+        proof of Proposition 1 relate the unnormalized area to ROC AUC.
+        See also the `author manuscript
+        <https://hal.science/hal-03268412v1/file/kdd_artem.pdf#page=6>`_.
     """
 
     # TODO: Add Continuous Outcomes
-    check_consistent_length(y_true, uplift, treatment)
-    _check_indices(y_true, uplift, treatment)
-    uplift = _binary_uplift_scores(uplift)
-    check_is_binary(treatment)
-    check_is_binary(y_true)
-    y_true, treatment = np.array(y_true), np.array(treatment)
+    y_true, uplift, treatment = _qini_inputs(y_true, uplift, treatment, strategy)
 
     if not isinstance(negative_effect, bool):
         raise TypeError(f'Negative_effects flag should be bool, got: {type(negative_effect)}')
+
+    if strategy == 'by_group':
+        return _group_qini_score(y_true, uplift, treatment, negative_effect)
 
     x_actual, y_actual = qini_curve(y_true, uplift, treatment)
     x_perfect, y_perfect = perfect_qini_curve(y_true, treatment, negative_effect)
