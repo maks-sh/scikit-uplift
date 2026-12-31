@@ -1,121 +1,68 @@
-<section id="metric-choosing">
-<h1>Choosing an uplift metric</h1>
-
-<p>An uplift model ranks customers by how much a treatment is expected to change
-their outcome. A store that can send messages to only 10% of its customers
-needs to know how much the messages help that selected audience. It may also
-want to compare models across several possible campaign sizes.</p>
-<p>We cannot observe the same customer’s outcome both with and without a message.
-Instead, evaluate predictions on a held-out experiment with treatment and
-control groups. The comparisons below assume random assignment.
-For <a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">cumulative gain</span></a>, the known assignment probabilities
-can vary by customer. Other metrics in the table assume a common probability. See
-<a class="reference internal" href="../introduction/data_collection.html"><span class="doc">how to collect treatment and control data</span></a>.</p>
-<table class="colwidths-given docutils align-default" id="id3">
-<caption><span class="caption-text">Choose a metric for the decision</span></caption>
-<colgroup>
-<col style="width: 25%"/>
-<col style="width: 50%"/>
-<col style="width: 25%"/>
-</colgroup>
-<thead>
-
-<tr class="row-odd"><th class="head">
-<p>Metric</p></th>
-<th class="head">
-<p>What it measures</p></th>
-<th class="head">
-<p>Scale</p></th>
-</tr>
-</thead>
-<tbody>
-
-<tr class="row-even"><td>
-<p><a class="reference internal" href="uplift_at_k.html#uplift-at-k"><span class="std std-ref">Uplift@k</span></a></p></td>
-<td>
-<p>The treatment effect among the highest-ranked customers at a chosen budget</p></td>
-<td>
-<p>Difference in mean outcomes</p></td>
-</tr>
-
-<tr class="row-odd"><td>
-<p><a class="reference internal" href="uplift_by_percentile.html#uplift-by-percentile"><span class="std std-ref">Uplift by percentile</span></a></p></td>
-<td>
-<p>Treatment effects in separate score bands</p></td>
-<td>
-<p>Difference in mean outcomes</p></td>
-</tr>
-
-<tr class="row-even"><td>
-<p><a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">Cumulative gain</span></a></p></td>
-<td>
-<p>Extra outcome relative to treating nobody, at each coverage level</p></td>
-<td>
-<p>Outcome units per eligible customer</p></td>
-</tr>
-
-<tr class="row-odd"><td>
-<p><a class="reference internal" href="auuc.html"><span class="doc">Uplift curve and AUUC</span></a></p></td>
-<td>
-<p>Ranking quality across audience sizes, based on estimated extra buyers</p></td>
-<td>
-<p>Normalized area</p></td>
-</tr>
-
-<tr class="row-even"><td>
-<p><a class="reference internal" href="qini.html"><span class="doc">Qini curve and coefficient</span></a></p></td>
-<td>
-<p>How well the ranking concentrates extra buyers among treated customers</p></td>
-<td>
-<p>Normalized area</p></td>
-</tr>
-
-<tr class="row-odd"><td>
-<p><a class="reference internal" href="weighted_average_uplift.html#weighted-average-uplift"><span class="std std-ref">Weighted average uplift</span></a></p></td>
-<td>
-<p>The average of band uplifts weighted by treatment-group size</p></td>
-<td>
-<p>Difference in mean outcomes</p></td>
-</tr>
-</tbody>
-</table>
-<section id="area-under-uplift-curve">
-<span id="uplift-auc"></span>
-<h2>Area Under Uplift Curve</h2>
-
-<p>Use the uplift curve to estimate the effect of treating everyone in the
-selected audience. Normalized AUUC compares rankings across audience sizes.
-A higher AUUC can still mean lower <a class="reference internal" href="uplift_at_k.html#uplift-at-k"><span class="std std-ref">uplift at your budget</span></a>.
-See <a class="reference internal" href="auuc.html"><span class="doc">why the uplift curve can rise as average uplift falls</span></a>.</p>
-
-<div class="toctree-wrapper compound">
+<section id="metric-choosing"><h1>Which uplift metric should I use?</h1>
+<p>You can email 25% of your customers. Model A has higher estimated gain at that cutoff, but model B has a higher gain AUC. <strong>Which model should you use?</strong> Compare gains at 25% if that is the only campaign you plan to run. The rest of the curve matters when other audience sizes are possible.</p>
+<h2 id="id3">Start with the decision</h2>
+<a href="../../images/choose88_tree.svg"><img style="display:block;width:100%;height:auto" alt="Check calibration for effect size, percentiles for segments and campaign coverage for ranking." src="../../images/choose88_tree.svg"/></a>
+<p>Jump to the <a href="#cheat-sheet">metric cheat sheet</a> for links to each method. If you already have a rule that assigns actions to customers, evaluate the <a href="../policies/index.html">treatment policy</a> directly.</p>
+<h2 id="campaign-size">Does campaign size matter?</h2>
+<p>Take the two rankings of eight customers from <a href="rate.html#model-choice">RATE</a>. Each curve shows estimated extra net revenue per eligible customer compared with sending no email. The dashed gray line shows random selection. Only the way we summarize the curves changes.</p>
+<style>#metric-choosing .budgets{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px}#metric-choosing .lookup{width:100%;border-collapse:collapse;margin-bottom:20px}#metric-choosing .lookup :is(th,td){text-align:left;border-bottom:1px solid #becfc8;padding:9px;overflow-wrap:anywhere}#metric-choosing .lookup th{background:#e6f5ef}@media(max-width:640px){#metric-choosing .budgets{grid-template-columns:1fr}#metric-choosing .lookup{table-layout:fixed;font-size:14px}}</style><div class="budgets">
+<a href="../../images/choose88_0.svg"><img style="display:block;width:100%;height:auto" alt="A leads at 25%." src="../../images/choose88_0.svg"/></a>
+<a href="../../images/choose88_1.svg"><img style="display:block;width:100%;height:auto" alt="B leads for two equally likely budgets." src="../../images/choose88_1.svg"/></a>
+<a href="../../images/choose88_2.svg"><img style="display:block;width:100%;height:auto" alt="B has higher gain AUC." src="../../images/choose88_2.svg"/></a>
 </div>
-</section>
-<section id="area-under-qini-curve">
-<span id="qini-auc"></span>
-<h2>Area Under Qini Curve</h2>
-
-<p>Use the Qini curve to estimate how many extra buyers there are among the
-treated customers near the top of the ranking. The Qini coefficient
-summarizes the area above random selection relative to a perfect ranking.
-See <a class="reference internal" href="qini.html"><span class="doc">how to calculate Qini and compare it with the uplift curve</span></a>.</p>
-
-<figure class="align-center" id="qini-reference-areas">
-<span id="id6"></span><span id="id5"></span><a class="reference internal image-reference" href="../../images/ug_qini_coefficient.png">
-<img alt="Qini diagram with a blue model curve, red perfect curve, black random baseline and normalized coefficient S1 divided by S2." src="../../images/ug_qini_coefficient.png" style="width: 600px;"/></a>
-<figcaption>
-
-<p><span class="caption-text">Original illustration from our metrics article. Blue is the model, red is
-the perfect reference and black is random targeting. <span class="math notranslate nohighlight">\(S_1\)</span> is the
-area between the model and random curves. <span class="math notranslate nohighlight">\(S_2\)</span> is the entire area
-between the perfect and random curves, including the part covered by
-<span class="math notranslate nohighlight">\(S_1\)</span>. Their ratio is the normalized Qini coefficient.</span></p>
-</figcaption>
-</figure>
-
-<div class="toctree-wrapper compound">
+<p><strong>One fixed share.</strong> At 25%, A adds £1.00 per eligible customer and B adds £0.50. At 75%, A adds £0.00 and B adds £1.00. The better ranking depends on the mailing limit.</p>
+<p><strong>Several possible shares.</strong> Suppose both campaigns have the same eligible audience size and each limit occurs half the time. A averages (£1.00 + £0.00) / 2 = £0.50 per customer. B averages (£0.50 + £1.00) / 2 = <strong>£0.75</strong>. In general, weight the gain at each coverage by how often you expect to use it.</p>
+<div class="math notranslate nohighlight">\[\mathbb{E}[G(Q)]=\sum_{j=1}^{m}p_j\,G(q_j)\]</div>
+<p>Here <em>q</em> is the fraction contacted and <em>p</em> is the probability of that campaign size. These weights describe campaign plans, independently of the treatment assignment probabilities in the experiment.</p>
+<p><strong>Full ranking.</strong> If you want to compare performance evenly across all coverage levels, <a href="gain.html#gain-auc">gain AUC</a> measures the area above random. B leads overall even though A leads at 25%. These eight customers illustrate the calculation. Check uncertainty before switching models.</p>
+<span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><span id="area-under-qini-curve"></span><span id="qini-auc"></span><span id="qini-reference-areas"></span><span id="id6"></span><span id="id5"></span><h2 id="compare-curves">How do the three curves differ?</h2>
+<p>The table compares the three implementations in scikit-uplift.</p>
+<style>
+#metric-choosing .gain-grid{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.35;margin-bottom:14px}
+#metric-choosing .gain-grid :is(td,th){padding:10px 6px;vertical-align:middle;text-align:center;border-bottom:1px solid #ccd6de;overflow-wrap:anywhere}
+#metric-choosing .gain-grid th:first-child{text-align:left;width:30%}
+#metric-choosing .gain-grid thead{background:#e6f5ef}
+@media(max-width:620px){
+#metric-choosing .gain-grid{font-size:14px}
+#metric-choosing .gain-grid tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#metric-choosing .gain-grid :is(td,th){padding:6px 3px}
+#metric-choosing .gain-grid th:first-child{grid-column:1/-1;width:auto;background:#eff3f6;text-align:center}
+#metric-choosing .gain-grid thead th:first-child{display:none}
+}
+</style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
+<tr><th scope="col">Comparison</th><th scope="col"><a href="auuc.html">Uplift curve</a></th><th scope="col"><a href="qini.html">Qini curve</a></th><th scope="col"><a href="gain.html#cumulative-gain">Cumulative gain</a></th></tr></thead><tbody>
+<tr><th scope="row">Estimated effect</th><td>Total for all selected customers</td><td>Total for selected customers who received treatment</td><td>Average per eligible customer</td></tr>
+<tr><th scope="row">Binary outcomes</th><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Continuous outcomes</th><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Variable treatment probabilities¹</th><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Doubly robust estimation</th><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Random baseline</th><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Perfect curve normalization²</th><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="No" role="img">❌</span></td></tr>
+<tr><th scope="row">Area metric</th><td><a href="../../api/metrics/uplift_auc_score.html">AUUC</a></td><td><a href="../../api/metrics/qini_auc_score.html">Qini coefficient</a></td><td><a href="../../api/metrics/gain_auc_score.html">Gain AUC</a></td></tr></tbody></table>
+<p><small>¹ Explicit adjustment for each customer’s treatment assignment probability.<br/>² Normalization applies to the area metric.</small></p>
+<p>For binary outcomes in a randomized experiment with a constant treatment probability, you can use any of the three curves. Choose <strong>cumulative gain</strong> for continuous outcomes or when treatment probabilities vary across customers.</p>
+<h2 id="rate-choice">Should I use AUTOC or QINI?</h2>
+<p>Choose <strong>AUTOC</strong> when finding a small group with a large effect is your main priority. It averages the advantage per selected customer over random selection across coverage levels. Choose <strong>RATE QINI</strong> when you care about that advantage per eligible customer. It equals gain AUC for the same inputs in scikit-uplift.</p>
+<p>In the <a href="rate.html#model-choice">eight-customer example</a>, AUTOC favors A and RATE QINI favors B. The <a href="qini.html#normalization">classic Qini coefficient</a> uses a different curve and a perfect reference.</p>
+<h2 id="ranking-calibration">Do you trust the order or the forecast?</h2>
+<p>Doubling every prediction leaves the ranking unchanged but doubles the forecast. A model that predicts the population average effect for everyone can be perfectly calibrated while giving every customer the same priority. Check <a href="calibration.html">uplift calibration</a> when you need a forecast as well as a contact list.</p>
+<h2 id="cheat-sheet">Uplift metrics cheat sheet</h2>
+<table class="lookup"><thead><tr><th>I want to…</th><th>Use</th></tr></thead><tbody>
+<tr><td>Estimate average uplift in the top 10%</td><td><a href="uplift_at_k.html">Uplift@k</a></td></tr>
+<tr><td>Compare separate score bands</td><td><a href="uplift_by_percentile.html">Uplift by percentile</a></td></tr>
+<tr><td>Estimate extra visits if everyone selected gets an email</td><td><a href="auuc.html">Uplift curve</a></td></tr>
+<tr><td>Estimate extra visits among treated customers</td><td><a href="qini.html">Qini curve</a></td></tr>
+<tr><td>Compare rankings for binary outcomes</td><td><a href="auuc.html">AUUC</a> or <a href="qini.html">Qini coefficient</a></td></tr>
+<tr><td>Estimate extra revenue at a given coverage</td><td><a href="gain.html">Cumulative gain</a></td></tr>
+<tr><td>Compare gains across all coverage levels</td><td><a href="rate.html#rate-qini">Gain AUC / RATE QINI</a></td></tr>
+<tr><td>Give small audiences more weight relative to QINI</td><td><a href="rate.html#autoc-vs-qini">AUTOC</a></td></tr>
+<tr><td>Estimate a paired standard error for a ranking difference</td><td><a href="rate.html#comparing-two-rankings">RATE</a></td></tr>
+<tr><td>Check predicted effect sizes</td><td><a href="calibration.html">Uplift calibration</a></td></tr>
+<tr><td>Estimate the value of a decision rule</td><td><a href="../policies/index.html">Policy evaluation</a></td></tr>
+</tbody></table><div class="admonition warning"><p class="admonition-title">Watch out for weighted average uplift</p><p>When every bin contains the same share of each group, <a href="weighted_average_uplift.html">weighted average uplift</a> equals the overall treatment effect estimate. Reversing the ranking can leave it unchanged.</p>
 </div>
-</section>
+<h2 id="before-comparing">Before comparing models</h2>
+<ul><li>Choose the metric and coverage before inspecting test outcomes.</li><li>Use the same customers from a <a href="../introduction/data_collection.html">held-out randomized experiment</a>.</li><li>Keep the treatment, outcome and observation window fixed.</li><li>Check whether assignment probabilities vary across customers.</li><li>Count treated and control customers at small cutoffs.</li><li>Estimate uncertainty in the difference before declaring a winner.</li></ul>
 <section id="worked-example">
 
 <h2>Worked example</h2>

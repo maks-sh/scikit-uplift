@@ -1,103 +1,68 @@
-<section id="metric-choosing">
-<h1>选择增量评估指标</h1>
-
-<p>增量模型按预测的干预效应从高到低对顾客排序。假设一家商店只能给 10% 的顾客发消息，它需要知道发消息对选出的这部分顾客有多大作用。商店可能还想比较不同模型在多种发送规模下的表现。</p>
-<p>我们无法同时观察同一名顾客收到消息和未收到消息时的结果。因此，应使用包含干预组和对照组的留出实验数据来评估预测。以下比较假设采用随机分配。计算 <a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">累计增益</span></a> 时，已知的分配概率可以因人而异。表中的其他指标假设分配概率相同。参见 <a class="reference internal" href="../introduction/data_collection.html"><span class="doc">如何收集干预组和对照组的数据</span></a>。</p>
-<table class="colwidths-given docutils align-default" id="id3">
-<caption><span class="caption-text">增量评估中如何根据决策需求选择指标</span></caption>
-<colgroup>
-<col style="width: 25%"/>
-<col style="width: 50%"/>
-<col style="width: 25%"/>
-</colgroup>
-<thead>
-
-<tr class="row-odd"><th class="head">
-<p>指标</p></th>
-<th class="head">
-<p>衡量的内容</p></th>
-<th class="head">
-<p>数值含义</p></th>
-</tr>
-</thead>
-<tbody>
-
-<tr class="row-even"><td>
-<p><a class="reference internal" href="uplift_at_k.html#uplift-at-k"><span class="std std-ref">Uplift@k</span></a></p></td>
-<td>
-<p>在给定预算下，对排名靠前的入选顾客实施干预的平均效果</p></td>
-<td>
-<p>两组结果的均值之差</p></td>
-</tr>
-
-<tr class="row-odd"><td>
-<p><a class="reference internal" href="uplift_by_percentile.html#uplift-by-percentile"><span class="std std-ref">按百分位区间计算增量</span></a></p></td>
-<td>
-<p>各个得分区间内的干预效应</p></td>
-<td>
-<p>两组结果的均值之差</p></td>
-</tr>
-
-<tr class="row-even"><td>
-<p><a class="reference internal" href="gain.html#cumulative-gain"><span class="std std-ref">累计增益</span></a></p></td>
-<td>
-<p>在不同覆盖率下，相对于不给任何人干预，结果增加了多少</p></td>
-<td>
-<p>以原结果的单位计，按所有符合条件的顾客取平均</p></td>
-</tr>
-
-<tr class="row-odd"><td>
-<p><a class="reference internal" href="auuc.html"><span class="doc">增量曲线与 AUUC</span></a></p></td>
-<td>
-<p>根据各覆盖比例下预计新增的购买人数评估整体排序效果</p></td>
-<td>
-<p>归一化面积</p></td>
-</tr>
-
-<tr class="row-even"><td>
-<p><a class="reference internal" href="qini.html"><span class="doc">Qini 曲线与系数</span></a></p></td>
-<td>
-<p>排序能否让干预组中因干预而新增的买家集中在前列</p></td>
-<td>
-<p>归一化面积</p></td>
-</tr>
-
-<tr class="row-odd"><td>
-<p><a class="reference internal" href="weighted_average_uplift.html#weighted-average-uplift"><span class="std std-ref">加权平均增量</span></a></p></td>
-<td>
-<p>以各区间内干预组人数为权重计算的增量平均值</p></td>
-<td>
-<p>两组结果的均值之差</p></td>
-</tr>
-</tbody>
-</table>
-<section id="area-under-uplift-curve">
-<span id="uplift-auc"></span>
-<h2>增量曲线下面积</h2>
-
-<p>增量曲线用来估算对所有入选顾客实施干预的效果。归一化 AUUC 综合不同的覆盖比例来比较排序。AUUC 较高的模型在 <a class="reference internal" href="uplift_at_k.html#uplift-at-k"><span class="std std-ref">给定预算下的增量</span></a> 仍可能更小。请参见 <a class="reference internal" href="auuc.html"><span class="doc">为什么平均增量下降时增量曲线仍可能上升</span></a>。</p>
-
-<div class="toctree-wrapper compound">
+<section id="metric-choosing"><h1>该选择哪个增量评估指标？</h1>
+<p>如果只能给 25% 的顾客发邮件，模型 A 在这个覆盖率下带来更多额外收入，模型 B 的增益曲线下面积却更大。<strong>该选哪个模型？</strong>如果只按这个比例发送，就比较 25% 处的增益。若覆盖率可能变化，再考虑曲线的其他部分。</p>
+<h2 id="id3">从实际决策出发</h2>
+<a href="../../images/zh-cn/choose88_tree.svg"><img style="display:block;width:100%;height:auto" alt="检验预测值用校准，分析群体用分位数，比较排序时考虑覆盖率。" src="../../images/zh-cn/choose88_tree.svg"/></a>
+<p><a href="#cheat-sheet">指标速查表</a>链接到各方法。若已确定如何为顾客分配干预，可以直接评估<a href="../policies/index.html">干预策略</a>。</p>
+<h2 id="campaign-size">覆盖率会影响选择吗？</h2>
+<p>沿用 <a href="rate.html#model-choice">RATE</a> 中八位顾客的两种排序。曲线表示相对于不发邮件，平均每位候选顾客的额外净收入估计值。灰色虚线表示随机选择。三图使用同一对曲线，汇总方式不同。</p>
+<style>#metric-choosing .budgets{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px}#metric-choosing .lookup{width:100%;border-collapse:collapse;margin-bottom:20px}#metric-choosing .lookup :is(th,td){text-align:left;border-bottom:1px solid #becfc8;padding:9px;overflow-wrap:anywhere}#metric-choosing .lookup th{background:#e6f5ef}@media(max-width:640px){#metric-choosing .budgets{grid-template-columns:1fr}#metric-choosing .lookup{table-layout:fixed;font-size:14px}}</style><div class="budgets">
+<a href="../../images/zh-cn/choose88_0.svg"><img style="display:block;width:100%;height:auto" alt="25% 时 A 领先。" src="../../images/zh-cn/choose88_0.svg"/></a>
+<a href="../../images/zh-cn/choose88_1.svg"><img style="display:block;width:100%;height:auto" alt="两种预算等可能时 B 领先。" src="../../images/zh-cn/choose88_1.svg"/></a>
+<a href="../../images/zh-cn/choose88_2.svg"><img style="display:block;width:100%;height:auto" alt="B 的面积更大。" src="../../images/zh-cn/choose88_2.svg"/></a>
 </div>
-</section>
-<section id="area-under-qini-curve">
-<span id="qini-auc"></span>
-<h2>Qini 曲线下面积</h2>
-
-<p>Qini 曲线用来估计排名靠前的干预组顾客中新增的购买人数。Qini 系数用模型曲线超出随机基准的面积除以理想曲线超出基准的面积，概括整体排序效果。请参见 <a class="reference internal" href="qini.html"><span class="doc">如何计算 Qini 并与增量曲线比较</span></a>。</p>
-
-<figure class="align-center" id="qini-reference-areas">
-<span id="id6"></span><span id="id5"></span><a class="reference internal image-reference" href="../../images/ug_qini_coefficient.png">
-<img alt="Qini 曲线示意图。蓝色为模型曲线，红色为理想曲线，黑色为随机基准线。归一化 Qini 系数为 S1 除以 S2。" src="../../images/ug_qini_coefficient.png" style="width: 600px;"/></a>
-<figcaption>
-
-<p><span class="caption-text">原图出自我们介绍评估指标的文章。蓝色代表模型，红色代表理想排序，黑色代表随机选择顾客。<span class="math notranslate nohighlight">\(S_1\)</span> 是模型曲线与随机基准线之间的面积。<span class="math notranslate nohighlight">\(S_2\)</span> 是理想曲线与随机基准线之间的全部面积，其中包含 <span class="math notranslate nohighlight">\(S_1\)</span> 所覆盖的部分。两者的比值就是归一化 Qini 系数。</span></p>
-</figcaption>
-</figure>
-
-<div class="toctree-wrapper compound">
+<p><strong>固定覆盖率。</strong>覆盖 25% 时，A 和 B 的人均增益为 £1.00 和 £0.50。覆盖 75% 时则为 £0.00 和 £1.00。优先选择哪个排序取决于发送上限。</p>
+<p><strong>几种可能的覆盖率。</strong>假设候选人数相同，两种上限各出现一半时间。A 的人均增益为 (£1.00 + £0.00) / 2 = £0.50，B 为 (£0.50 + £1.00) / 2 = <strong>£0.75</strong>。一般情况下，按各覆盖率预计出现的频率对增益加权。</p>
+<div class="math notranslate nohighlight">\[\mathbb{E}[G(Q)]=\sum_{j=1}^{m}p_j\,G(q_j)\]</div>
+<p>这里的 <em>q</em> 为覆盖率，<em>p</em> 为该覆盖率出现的概率。权重由营销计划决定，与实验中的干预分配概率含义不同。</p>
+<p><strong>整个排序。</strong>若要均等考虑各覆盖率下的增益，可用<a href="gain.html#gain-auc">增益曲线下面积</a>衡量高于随机基线的面积。尽管 A 在 25% 领先，B 的总体面积更大。八位顾客仅用于演示，更换模型前应评估不确定性。</p>
+<span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><span id="area-under-qini-curve"></span><span id="qini-auc"></span><span id="qini-reference-areas"></span><span id="id6"></span><span id="id5"></span><h2 id="compare-curves">三种曲线有何区别？</h2>
+<p>下表比较 scikit-uplift 中三种曲线的实现。</p>
+<style>
+#metric-choosing .gain-grid{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.35;margin-bottom:14px}
+#metric-choosing .gain-grid :is(td,th){padding:10px 6px;vertical-align:middle;text-align:center;border-bottom:1px solid #ccd6de;overflow-wrap:anywhere}
+#metric-choosing .gain-grid th:first-child{text-align:left;width:30%}
+#metric-choosing .gain-grid thead{background:#e6f5ef}
+@media(max-width:620px){
+#metric-choosing .gain-grid{font-size:14px}
+#metric-choosing .gain-grid tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#metric-choosing .gain-grid :is(td,th){padding:6px 3px}
+#metric-choosing .gain-grid th:first-child{grid-column:1/-1;width:auto;background:#eff3f6;text-align:center}
+#metric-choosing .gain-grid thead th:first-child{display:none}
+}
+</style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
+<tr><th scope="col">比较项</th><th scope="col"><a href="auuc.html">增量曲线</a></th><th scope="col"><a href="qini.html">Qini 曲线</a></th><th scope="col"><a href="gain.html#cumulative-gain">累计增益</a></th></tr></thead><tbody>
+<tr><th scope="row">估计效应</th><td>全部入选者的总效应</td><td>入选者中接受干预者的总效应</td><td>每位符合条件顾客的平均效应</td></tr>
+<tr><th scope="row">二元结果</th><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
+<tr><th scope="row">连续结果</th><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
+<tr><th scope="row">可变干预概率¹</th><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
+<tr><th scope="row">双重稳健估计</th><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
+<tr><th scope="row">随机基线</th><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
+<tr><th scope="row">理想曲线归一化²</th><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="否" role="img">❌</span></td></tr>
+<tr><th scope="row">面积指标</th><td><a href="../../../en/api/metrics/uplift_auc_score.html">AUUC</a></td><td><a href="../../../en/api/metrics/qini_auc_score.html">Qini 系数</a></td><td><a href="../../../en/api/metrics/gain_auc_score.html">增益曲线下面积</a></td></tr></tbody></table>
+<p><small>¹ 显式校正每位顾客的干预分配概率。<br/>² 归一化适用于面积指标。</small></p>
+<p>如果随机实验的结果为二元变量且干预概率固定，三种曲线均可使用。对于连续结果或干预概率因人而异的实验，请选择<strong>累计增益</strong>。</p>
+<h2 id="rate-choice">该用 AUTOC 还是 QINI？</h2>
+<p>若尤其重视识别效应较大的小群体，可选 <strong>AUTOC</strong>。它对不同覆盖率下每位入选顾客相对随机选择的优势取平均。若关注平均每位候选顾客的优势，可选 <strong>RATE QINI</strong>。在 scikit-uplift 中，输入相同时它等于增益曲线下面积。</p>
+<p>在<a href="rate.html#model-choice">八位顾客的例子</a>中，AUTOC 更看好 A，RATE QINI 更看好 B。<a href="qini.html#normalization">经典 Qini 系数</a>使用不同的曲线和理想排序基准。</p>
+<h2 id="ranking-calibration">要检验排序还是预测值？</h2>
+<p>所有预测翻倍后，排序不变，预计增量却翻倍。对所有人都预测总体平均效应的模型可以校准完美，却无法区分优先级。若还要预测总增量，请检查<a href="calibration.html">增量校准</a>。</p>
+<h2 id="cheat-sheet">增量指标速查表</h2>
+<table class="lookup"><thead><tr><th>目标</th><th>指标或方法</th></tr></thead><tbody>
+<tr><td>估计前 10% 的平均增量</td><td><a href="uplift_at_k.html">Uplift@k</a></td></tr>
+<tr><td>比较不同分数组</td><td><a href="uplift_by_percentile.html">分位数增量</a></td></tr>
+<tr><td>估计给入选顾客全发邮件的新增访问人数</td><td><a href="auuc.html">增量曲线</a></td></tr>
+<tr><td>估计入选干预组的新增访问人数</td><td><a href="qini.html">Qini 曲线</a></td></tr>
+<tr><td>比较二元结果排序</td><td><a href="auuc.html">AUUC</a> 或 <a href="qini.html">Qini 系数</a></td></tr>
+<tr><td>估计特定覆盖率下的额外收入</td><td><a href="gain.html">累计增益</a></td></tr>
+<tr><td>比较所有覆盖率下的增益</td><td><a href="rate.html#rate-qini">增益曲线下面积 / RATE QINI</a></td></tr>
+<tr><td>相较 QINI 更重视小群体</td><td><a href="rate.html#autoc-vs-qini">AUTOC</a></td></tr>
+<tr><td>估计排序差异的配对标准误</td><td><a href="rate.html#comparing-two-rankings">RATE</a></td></tr>
+<tr><td>检验预测效应大小</td><td><a href="calibration.html">增量校准</a></td></tr>
+<tr><td>估计决策规则的价值</td><td><a href="../policies/index.html">策略评估</a></td></tr>
+</tbody></table><div class="admonition warning"><p class="admonition-title">注意加权平均增量的局限</p><p>若各分箱中干预组和对照组分别占各自总体的比例相同，<a href="weighted_average_uplift.html">加权平均增量</a>等于总体效应估计值。即使将排序反转，指标也可能不变。</p>
 </div>
-</section>
+<h2 id="before-comparing">比较模型前的检查清单</h2>
+<ul><li>查看测试结果前确定指标与覆盖率。</li><li>使用同一批<a href="../introduction/data_collection.html">独立随机实验</a>测试顾客。</li><li>保持干预、结果定义和观测窗口一致。</li><li>检查分配概率是否因人而异。</li><li>检查低覆盖率时干预组与对照组的人数。</li><li>判断优劣前估计差异的不确定性。</li></ul>
 <section id="worked-example">
 
 <h2>实例分析</h2>
