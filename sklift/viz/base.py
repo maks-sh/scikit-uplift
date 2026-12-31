@@ -73,14 +73,47 @@ def _reference_points(label, x, y):
     return points
 
 
-def _plot_reference(ax, x, y, label):
+def _label_qini_references(ax, line, setting):
+    """Disambiguate distinct Qini references, including earlier calls on these axes."""
+    # Several settings can produce the same curve. Keep one line for all of them.
+    if not hasattr(line, "_sklift_qini_settings"):
+        line._sklift_qini_settings = {}
+    strategy, negative_effect = setting
+    line._sklift_qini_settings.setdefault(strategy, set()).add(negative_effect)
+
+    references = [ref for ref in ax.lines if hasattr(ref, "_sklift_qini_settings")]
+    if len(references) == 1:
+        line.set_label("Perfect")
+        return
+
+    modes = set()
+    for ref in references:
+        modes.update(*ref._sklift_qini_settings.values())
+    labels = []
+    for ref in references:
+        options = []
+        for strategy, flags in ref._sklift_qini_settings.items():
+            if len(modes) > 1:
+                value = "/".join(map(str, sorted(flags, reverse=True)))
+                options.append(f"{strategy}, negative_effect={value}")
+            else:
+                options.append(strategy)
+        labels.append(" / ".join(options))
+    for i, (ref, label) in enumerate(zip(references, labels), 1):
+        # Different samples can also give distinct curves for the same settings.
+        suffix = f" #{i}" if labels.count(label) > 1 else ""
+        ref.set_label(f"Perfect ({label}{suffix})")
+
+
+def _plot_reference(ax, x, y, label, *, qini=None):
+    reference = "Perfect Qini" if qini is not None else label
     for line in ax.lines:
-        if getattr(line, "_sklift_reference", None) != label:
+        if getattr(line, "_sklift_reference", None) != reference:
             continue
         previous = _reference_points(label, *line.get_data())
         current = _reference_points(label, x, y)
         if np.array_equal(previous, current):
-            return
+            break
         # Qini subtracts counts of order N, so even identical baselines
         # can differ by a few units of roundoff at scale N near zero.
         if (label == "Random" and previous.shape == current.shape == (2, 2)
@@ -88,8 +121,11 @@ def _plot_reference(ax, x, y, label):
                 and np.allclose(previous[:, 1], current[:, 1], rtol=0,
                                 atol=4 * np.spacing(float(current[-1, 0])))):
             return
-    line, = ax.plot(x, y, label=label)
-    line._sklift_reference = label
+    else:
+        line, = ax.plot(x, y, label=label)
+        line._sklift_reference = reference
+    if qini is not None:
+        _label_qini_references(ax, line, qini)
 
 
 class UpliftCurveDisplay:
@@ -155,7 +191,8 @@ class UpliftCurveDisplay:
             ax.fill_between(self.x_actual, self.y_actual, self.y_baseline, alpha=0.2)
 
         if self.perfect:
-            _plot_reference(ax, self.x_perfect, self.y_perfect, "Perfect")
+            _plot_reference(ax, self.x_perfect, self.y_perfect, "Perfect",
+                            qini=getattr(self, "_qini_reference", None))
 
         ax.set_xlabel('Number targeted')
         ax.set_ylabel('Number of incremental outcome')
@@ -181,6 +218,9 @@ def plot_qini_curve(y_true, uplift, treatment,
 
     Both strategies use the same random targeting line. The legend shows
     the Qini coefficient relative to the selected strategy's own reference.
+    On shared axes, distinct perfect curves are labeled by strategy and,
+    when the settings differ, by ``negative_effect``. Identical references
+    share a single line.
     With ``'by_group'``, an undefined coefficient appears as ``AUC = undefined``.
     The plot still shows the model curve and any requested references that
     exist. A negative net gain rules out the reference without negative effects.
@@ -268,6 +308,7 @@ def plot_qini_curve(y_true, uplift, treatment,
         estimator_name=name,
     )
 
+    viz._qini_reference = (strategy, negative_effect)
     return viz.plot(auc, ax=ax, title="AUC", **kwargs)
 
 

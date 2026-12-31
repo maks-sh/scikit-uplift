@@ -47,8 +47,10 @@ def test_distinct_perfect_qini_curves_remain_visible(ax):
     first = plot_qini_curve(y, uplift, treatment, ax=ax, negative_effect=True)
     second = plot_qini_curve(y, uplift, treatment, ax=ax, negative_effect=False)
 
-    perfect = [line for line in ax.lines if line.get_label() == "Perfect"]
-    assert len(perfect) == 2
+    perfect = [line for line in ax.lines if line.get_label().startswith("Perfect")]
+    assert [line.get_label() for line in perfect] == [
+        "Perfect (overall, negative_effect=True)", "Perfect (overall, negative_effect=False)"
+    ]
     for line, display in zip(perfect, [first, second]):
         np.testing.assert_allclose(line.get_data(), (display.x_perfect, display.y_perfect))
 
@@ -79,8 +81,8 @@ def test_qini_strategies_on_shared_axes(ax):
     np.testing.assert_allclose(second.x_baseline, second.x_actual)
     np.testing.assert_allclose(second.y_baseline, second.x_actual / 10)
     assert [line.get_label() for line in ax.lines].count("Random") == 1
-    perfect = [line for line in ax.lines if line.get_label() == "Perfect"]
-    assert len(perfect) == 2
+    perfect = [line for line in ax.lines if line.get_label().startswith("Perfect")]
+    assert [line.get_label() for line in perfect] == ["Perfect (overall)", "Perfect (by_group)"]
     for line, strategy in zip(perfect, ("overall", "by_group")):
         expected = perfect_qini_curve(y, treatment, strategy=strategy)
         np.testing.assert_allclose(line.get_data(), expected)
@@ -90,6 +92,59 @@ def test_qini_strategies_on_shared_axes(ax):
     assert third.x_baseline is third.y_baseline is None
     assert third.x_perfect is third.y_perfect is None
     assert ax.lines[-1] is third.line_
+
+
+@pytest.mark.parametrize("first, second", [("overall", "by_group"), ("by_group", "overall")])
+def test_qini_legend_updates_existing_references_only(ax, first, second):
+    args = ([1, 0, 1, 0], [1, 0, 0, 1], [1, 1, 0, 0])
+    labels = {"overall": "overall (AUC = 0.67)", "by_group": "by_group (AUC = 1.00)"}
+    model = plot_qini_curve(*args, ax=ax, strategy=first, name=first, color="green", ls="--")
+    assert [t.get_text() for t in ax.legend_.texts] == [labels[first], "Random", "Perfect"]
+    reference = ax.lines[-1]
+    reference.set_linestyle(":")
+    plot_qini_curve(*args, ax=ax, strategy=second, name=second)
+    expected = [labels[first], "Random", f"Perfect ({first})", labels[second],
+                f"Perfect ({second})"]
+    assert [t.get_text() for t in ax.legend_.texts] == expected
+    assert model.line_.get_color() == "green" and model.line_.get_linestyle() == "--"
+    assert ax.lines[2] is reference and reference.get_linestyle() == ":"
+
+    # A model may have a user-supplied label identical to a reference label.
+    custom = plot_qini_curve(*args, ax=ax, strategy=first, name="Model", label="Perfect")
+    assert custom.line_.get_label() == "Perfect"
+    assert [t.get_text() for t in ax.legend_.texts] == expected + ["Perfect"]
+
+
+def test_identical_qini_references_share_one_line_across_effect_modes(ax):
+    args = ([1, 0, 0, 0], [4, 3, 2, 1], [1, 1, 0, 0])
+    for negative in (True, False):
+        plot_qini_curve(*args, ax=ax, strategy="by_group", negative_effect=negative)
+    assert [line.get_label() for line in ax.lines].count("Perfect") == 1
+    assert len(ax.lines) == 4
+    plot_qini_curve(*args, ax=ax)
+    assert [line.get_label() for line in ax.lines if line.get_label().startswith("Perfect")] == [
+        "Perfect (by_group, negative_effect=True/False)",
+        "Perfect (overall, negative_effect=True)",
+    ]
+
+
+def test_different_samples_with_same_qini_settings_have_distinct_labels(ax):
+    scores, treatment = [1, 0, 0, 1], [1, 1, 0, 0]
+    for y in ([1, 0, 1, 0], [1, 0, 0, 0]):
+        plot_qini_curve(y, scores, treatment, ax=ax)
+    assert [t.get_text() for t in ax.legend_.texts if t.get_text().startswith("Perfect")] == [
+        "Perfect (overall #1)", "Perfect (overall #2)"
+    ]
+
+
+def test_qini_legend_keeps_uplift_and_user_lines_unchanged(ax):
+    args = ([1, 0, 1, 0], [1, 0, 0, 1], [1, 1, 0, 0])
+    user_line, = ax.plot([0, 1], [0, 1], label="Perfect")
+    plot_uplift_curve(*args, ax=ax)
+    uplift_reference = ax.lines[-1]
+    plot_qini_curve(*args, ax=ax)
+    plot_qini_curve(*args, ax=ax, strategy="by_group")
+    assert user_line.get_label() == uplift_reference.get_label() == "Perfect"
 
 
 @pytest.mark.parametrize("treated, control, a, b", [
