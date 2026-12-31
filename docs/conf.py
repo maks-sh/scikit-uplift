@@ -86,8 +86,12 @@ nbsphinx_widgets_path = ""
 nbsphinx_requirejs_path = ""
 # A downloaded notebook cannot link to its own revision or assume its translation is beside it.
 nbsphinx_prolog = """
-{% if env.docname in ('tutorials/multi-treatment-uplift', 'tutorials/r-learner-weights') %}
+{% if env.docname in ('tutorials/hillstrom-campaign', 'tutorials/multi-treatment-uplift', 'tutorials/r-learner-weights') %}
 {% set zh = env.config.language == 'zh_CN' %}
+{% if env.docname == 'tutorials/hillstrom-campaign' %}
+.. title:: {{ '用 Python 做增量建模：Hillstrom 邮件营销案例' if zh else 'Uplift modeling in Python: a Hillstrom case study' }}
+
+{% endif %}
 {% set zh_file = env.config.chinese_tutorials[env.docname]['file'] %}
 {% set en_file = zh_file.replace('_ZH.ipynb', '.ipynb') %}
 {% set translation = en_file if zh else zh_file %}

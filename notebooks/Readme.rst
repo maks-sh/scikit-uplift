@@ -3,14 +3,15 @@ Tutorials
 
 Read the tutorials and their saved results on the
 `documentation website <https://www.uplift-modeling.com/en/latest/tutorials.html>`__.
-Each tutorial includes links to download the notebook and open it in Colab.
+Download the notebooks to run them in Jupyter. The English tutorials also
+include links to open them in Colab.
 
 Basic
 -----
 
 * **From a randomized experiment to an uplift campaign: the Hillstrom case study.**
   Start here after the User Guide. Compare seven uplift models, choose 10,000
-  recipients for visits or revenue and size the next randomized policy test.
+  recipients from 50,000 customers for visits or revenue and plan the next A/B test.
   `English <hillstrom_campaign.ipynb>`__ ·
   `简体中文 <hillstrom_campaign_ZH.ipynb>`__.
 
