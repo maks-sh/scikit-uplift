@@ -67,6 +67,7 @@ if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn':
 # ones.
 extensions = [
     "carousel",
+    "guide_components",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinx.ext.mathjax",

@@ -34,6 +34,7 @@ For binary outcomes, the mean is the response rate. Uplift@k and uplift by perce
 The uplift and Qini curves on this page require binary outcomes.
 
 .. list-table:: Choose a metric for the decision
+   :name: metric-decision-table
    :header-rows: 1
    :widths: 25 50 25
 
@@ -105,6 +106,7 @@ audience by predicted uplift and split it into bands; ten bands are deciles.
 The 10–20% band excludes the top 10%, unlike cumulative uplift@20%.
 
 .. figure:: ../../_static/images/user_guide/ug_uplift_by_percentile_en.png
+    :name: percentile-response-bars
     :align: center
     :width: 640px
     :alt: Schematic percentile bands with positive uplift on the left and

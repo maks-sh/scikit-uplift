@@ -1,0 +1,45 @@
+.rst-content .guide-details {
+    margin-block: 1rem 1.5rem;
+    padding: .75rem 1rem;
+    border: 1px solid #b9cfdf;
+    border-radius: .5rem;
+}
+
+.rst-content .guide-details > summary {
+    cursor: pointer;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.rst-content .guide-details[open] > summary {
+    margin-bottom: 1rem;
+}
+
+.rst-content .guide-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.rst-content .guide-pair > *,
+.rst-content .guide-carousel .carousel-step {
+    min-width: 0;
+}
+
+.rst-content :is(.guide-details, .guide-pair, .carousel-step) div.math {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.rst-content :is(.guide-pair, .carousel-step) img[src*=".svg"] {
+    width: 100%;
+    height: auto;
+}
+
+@media print {
+    .rst-content .guide-details::details-content {
+        content-visibility: visible;
+    }
+}
