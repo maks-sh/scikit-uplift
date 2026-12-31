@@ -1,3 +1,5 @@
+from collections import Counter
+
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.utils.validation import check_consistent_length
@@ -63,6 +65,11 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
 
 def _reference_points(label, x, y):
     points = np.column_stack((x, y))
+    if label == "Perfect Qini" and len(points) > 2:
+        # Compare only the bends. A ranking may add a point on a straight segment.
+        dx, dy = np.diff(points, axis=0).T
+        bends = dy[:-1] * dx[1:] != dy[1:] * dx[:-1]
+        return points[np.r_[True, bends, True]]
     if label == "Random" and len(points) > 2:
         # Models with tied scores can sample the same diagonal at different x values.
         ends = points[[0, -1]]
@@ -82,10 +89,6 @@ def _label_qini_references(ax, line, setting):
     line._sklift_qini_settings.setdefault(strategy, set()).add(negative_effect)
 
     references = [ref for ref in ax.lines if hasattr(ref, "_sklift_qini_settings")]
-    if len(references) == 1:
-        line.set_label("Perfect")
-        return
-
     modes = set()
     for ref in references:
         modes.update(*ref._sklift_qini_settings.values())
@@ -99,10 +102,15 @@ def _label_qini_references(ax, line, setting):
             else:
                 options.append(strategy)
         labels.append(" / ".join(options))
+    counts = Counter(labels)
     for i, (ref, label) in enumerate(zip(references, labels), 1):
+        # Respect labels the caller has edited on the axes.
+        if ref.get_label() != getattr(ref, "_sklift_qini_label", "Perfect"):
+            continue
         # Different samples can also give distinct curves for the same settings.
-        suffix = f" #{i}" if labels.count(label) > 1 else ""
-        ref.set_label(f"Perfect ({label}{suffix})")
+        suffix = f" #{i}" if counts[label] > 1 else ""
+        ref._sklift_qini_label = f"Perfect ({label}{suffix})" if len(labels) > 1 else "Perfect"
+        ref.set_label(ref._sklift_qini_label)
 
 
 def _plot_reference(ax, x, y, label, *, qini=None):
@@ -110,8 +118,8 @@ def _plot_reference(ax, x, y, label, *, qini=None):
     for line in ax.lines:
         if getattr(line, "_sklift_reference", None) != reference:
             continue
-        previous = _reference_points(label, *line.get_data())
-        current = _reference_points(label, x, y)
+        previous = _reference_points(reference, *line.get_data())
+        current = _reference_points(reference, x, y)
         if np.array_equal(previous, current):
             break
         # Qini subtracts counts of order N, so even identical baselines

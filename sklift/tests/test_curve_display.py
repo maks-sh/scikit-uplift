@@ -143,8 +143,26 @@ def test_qini_legend_keeps_uplift_and_user_lines_unchanged(ax):
     plot_uplift_curve(*args, ax=ax)
     uplift_reference = ax.lines[-1]
     plot_qini_curve(*args, ax=ax)
+    qini_reference = ax.lines[-1]
+    qini_reference.set_label("My reference")
+    plot_qini_curve(*args, ax=ax)
     plot_qini_curve(*args, ax=ax, strategy="by_group")
     assert user_line.get_label() == uplift_reference.get_label() == "Perfect"
+    assert qini_reference.get_label() == "My reference"
+    assert [t.get_text() for t in ax.legend_.texts].count("My reference") == 1
+
+
+def test_qini_references_ignore_extra_points_on_straight_segments(ax):
+    # Both references run from (0, 0) through (6, 0) to (8, -1).
+    # The first one also has a point at (3, 0).
+    scores = np.arange(8)
+    first = plot_qini_curve([0] * 5 + [1] * 3, scores, [1] * 2 + [0] * 6, ax=ax)
+    second = plot_qini_curve([0] * 7 + [1], scores, [1] * 4 + [0] * 4, ax=ax,
+                             strategy="by_group")
+    np.testing.assert_array_equal(first.x_perfect, [0, 3, 6, 8])
+    np.testing.assert_array_equal(second.x_perfect, [0, 6, 8])
+    assert [t.get_text() for t in ax.legend_.texts].count("Perfect") == 1
+    assert len(ax.lines) == 4
 
 
 @pytest.mark.parametrize("treated, control, a, b", [
