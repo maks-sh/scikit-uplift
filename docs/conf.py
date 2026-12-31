@@ -432,6 +432,7 @@ CHINESE_PAGES = [
     'user_guide/metrics/uplift-calibration',
     'user_guide/metrics/choosing-an-uplift-metric',
     'user_guide/policies/index',
+    'user_guide/policies/choosing-a-treatment',
     'user_guide/metrics/policy',
     'user_guide/metrics/uplift-curve',
     'user_guide/metrics/budget',
@@ -663,7 +664,7 @@ def configure_chinese_docs(app, config):
 
 
 def keep_chapters_in_menu(app, doctree):
-    if app.env.docname not in ('user_guide/models/index', 'user_guide/metrics/index'):
+    if app.env.docname not in ('user_guide/models/index', 'user_guide/metrics/index', 'user_guide/policies/index'):
         return
     # Sphinx nests the chapter list under the last H2 (References). Keep only
     # the chapter links in the navigation, leaving the page headings intact.

@@ -1,144 +1,319 @@
+.. _#choosing-and-evaluating-a-policy:
 .. _treatment-policy:
 
-*********************************
-Choosing and evaluating a policy
-*********************************
+Evaluating a treatment policy
+*****************************
 
-.. meta::
-    :description:
-        Choose an email or no contact using uplift. Estimate policy value and gain
-        on a randomized holdout with inverse propensity scoring and doubly robust estimation.
+We’ve :doc:`chosen an email for each customer <../policies/choosing-a-treatment>`. Would more people visit within two weeks if we followed these recommendations than if we sent everyone the men’s email (M)?
 
-Which email should a customer receive? Would they visit the website anyway?
-A **policy** is a rule that chooses one action for each customer using
-information available before the campaign. Sending everyone the same email
-is a policy too.
+**Can we estimate the difference before sending another email?** The original Hillstrom experiment gives us a way to do that. We used 70% of the customers to train the T-learner and choose the best single email. We kept the other 30% for evaluation.
 
-From predictions to a decision
+.. image:: ../../_static/images/user_guide/policies/hillstrom-eval-split.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: 44,800 customers for training and 19,200 for evaluation.
+
+.. _policy-from-predictions-to-a-decision:
+
+Which outcomes can we observe?
 ==============================
 
-Consider two customers in the :ref:`Hillstrom email experiment <#hillstrom>`.
-The :doc:`T-learner </user_guide/models/two_models>` predicts a visit
-probability under each email (A or B) and under no email (C).
-A is the men's email and B is the women's email. The distance from C
-to each prediction shows how much the email is expected to change that
-customer's chance of visiting.
+.. carousel::
+   :local:
 
-.. figure:: ../../_static/images/user_guide/policy_choice.svg
-    :align: center
-    :width: 680px
-    :alt: Customer 33042 has predicted visit rates of 4.7% without email, 11.0% with A and 7.3% with B. For customer 30038 the rates are 29.8%, 33.7% and 22.7%.
+   .. _#evaluation-1:
 
-    Predicted visit rates for two test rows. The dotted line marks the
-    no-email prediction for each customer. Moving left means negative uplift.
+   1. Recall the recommendations
+   -----------------------------
 
-With email A, customer 30038 is more likely to visit. But customer 33042
-stands to gain more from A, **6.3 percentage points** compared with **3.9**.
-For a single customer the two emails share the same baseline, so the email
-with the higher predicted response also has the higher uplift.
+   Return to the three customers from the previous page and add #17366. We keep both emails available. M stands for men’s merchandise and W for women’s.
 
-To maximize expected visits, choose the available email with the largest
-positive uplift. If A is unavailable, that leaves B for customer 33042
-and **no email** for customer 30038. Keep control whenever no available
-email improves on it.
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-1.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Return to the three customers from the previous page and add #17366. We keep both emails available. M stands for men’s merchandise and W for women’s.
 
-What would happen if we followed the rule?
-==========================================
+   .. _#evaluation-2:
 
-**Policy value** is the mean outcome we expect if everyone follows the rule.
-For a visit indicator, it is the fraction of customers who would visit.
-**Policy gain** subtracts the value of the reference rule, which is often
-always choosing control. Multiply the difference by 100 to report it in
-percentage points.
+   2. Reveal the experiment
+   ------------------------
 
-Set aside a randomized test sample before training. Choose the rule and
-fit any outcome model without using test outcomes. Picking the best email
-on the test sample and then reporting its performance would favor whichever
-email happened to do well there.
+   The experiment assigned an action at random. We know whether each customer visited after that assignment.
 
-For each test customer, compare the chosen action with the one assigned
-in the experiment. A **match** means the actions agree, even if the customer
-never visited. The assignment probability, or **propensity**, comes from
-the experiment design. In `Hillstrom's experiment <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`_,
-each action had probability one third. The realized group sizes can differ.
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-2.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: The experiment assigned an action at random. We know whether each customer visited after that assignment.
 
-Two ways to estimate value
-==========================
+   .. _#evaluation-3:
 
-**Inverse propensity scoring (IPS)** gives each match a weight of one
-divided by its assignment probability. A visit on a match counts three
-times in Hillstrom. A non-visit or a mismatch contributes zero.
-Divide by the size of the **whole test sample**, including mismatches.
+   3. Find the matches
+   -------------------
 
-.. math::
+   A match means that the experiment assigned the action our policy recommends. Both #33042 and #17366 match, although only one visited.
 
-    \widehat V_{\rm IPS} = \frac{1}{n} \sum_{i=1}^n \frac{M_i Y_i}{p_i}.
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-3.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: A match means that the experiment assigned the action our policy recommends. Both #33042 and #17366 match, although only one visited.
 
-Here :math:`M_i` is 1 for a match and 0 otherwise, :math:`Y_i` is the
-observed outcome and :math:`p_i` is the probability of the assigned action.
-Dividing by the sum of matching weights instead gives a different,
-self-normalized estimate.
+   .. _#evaluation-4:
 
-**Doubly robust estimation (DR)** starts with the predicted outcome
-:math:`q_i` under the chosen action for every customer. On matches we can
-also measure the prediction error. Weight that error just as in IPS and
-add it to the prediction.
+   4. What about a mismatch?
+   -------------------------
 
-.. math::
+   Customer #30038 received W and did not visit. Would they have visited with M? That outcome is missing. This is the :ref:`fundamental problem of causal inference <#fundamental-problem>`.
 
-    \widehat V_{\rm DR} = \frac{1}{n} \sum_{i=1}^n
-        \left(q_i + \frac{M_i (Y_i - q_i)}{p_i}\right).
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-4.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Customer #30038 received W and did not visit. Would they have visited with M? That outcome is missing. This is the
 
-A matched non-visitor now corrects an overly optimistic prediction downwards.
-For either estimator, repeat the calculation for no email on the same rows
-and subtract its value to get the gain.
+   .. _#evaluation-5:
 
-Can we trust the comparison?
+   5. Count matches across the test set
+   ------------------------------------
+
+   Of the 6,381 customers whose assignments matched our policy, 1,174 visited. How can we use those visits to estimate a rate for all 19,200 customers?
+
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-5.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Of the 6,381 customers whose assignments matched our policy, 1,174 visited. How can we use those visits to estimate a rate for all 19,200 customers?
+
+.. _#what-would-happen-if-we-followed-the-rule:
+
+Policy value and policy gain
 ============================
 
-Both the chosen action and control must have a positive chance of assignment
-for every customer. If the experiment never allowed one of them for that
-customer, the comparison lacks **overlap**. An unavailable email that the
-policy never selects for that customer can have probability zero.
+**Policy value** is the expected outcome averaged over everyone eligible for the campaign if we follow the policy. Here it is the share who would visit within two weeks.
 
-Even with overlap, a small test sample may have few matches. Check both
-match counts, especially where the rule differs from control. With no
-matches, IPS gives zero and DR uses predictions alone. Neither tells us
-that nobody would visit. Very small assignment probabilities can give
-a few observations enough weight to push an estimate outside the usual
-range of a visit rate.
+**Policy gain** measures how much that outcome changes compared with a reference policy. We’ll start with no email, then compare with sending M to everyone.
 
-Comparing two targeting rules
-=============================
+.. math::
 
-When the current campaign already personalizes who gets contacted, use
-``reference_policy`` in :func:`~sklift.metrics.evaluate_policy` to compare a
-candidate with that rule. Supply the two action lists on the same randomized
-holdout rows. Freeze both rules before examining the outcomes. The reported
-gain is the candidate's mean outcome minus the reference's mean outcome over
-the whole holdout. Customers who receive the same recommendation from both
-rules contribute zero to that difference.
+   \text{Policy gain}=V(\text{policy})-V(\text{reference})
 
-With bootstrapping, both rules use the same resampled customers. Check
-``n_disagreements`` alongside the assignment match counts. The gain interval
-is undefined if either rule has no assignment matches where they disagree.
-Use ``control`` for a single reference action such as no email.
+.. _#two-ways-to-estimate-value:
 
-See the :doc:`worked comparison </tutorials/compare-targeting-policies>`
-for a small example with independently calculated outcomes.
+Inverse propensity scoring (IPS)
+================================
 
-The Hillstrom experiment
-========================
+We observe the outcome under the recommended action only on matches. IPS gives those observations more weight to account for the chance of seeing them.
 
-:doc:`Would choosing a different email for each customer bring in more visitors? </tutorials/multi-treatment-uplift>`
-Compare the rule with no email and with the best fixed email chosen on
-the training sample. See :func:`.recommend_treatment` and :func:`.evaluate_policy`
-for the inputs and results.
+.. carousel::
+   :local:
+
+   .. _#evaluation-6:
+
+   1. Find the probability of a match
+   ----------------------------------
+
+   Hillstrom assigned M, W or no email with equal probability. For a customer whose recommendation is M, only the first assignment matches. The same one-in-three chance applies to any fixed recommendation.
+
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-6.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Hillstrom assigned M, W or no email with equal probability. For a customer whose recommendation is M, only the first assignment matches. The same one-in-three chance applies to any fixed recommendation.
+
+   .. _#evaluation-7:
+
+   2. Weight each match
+   --------------------
+
+   The assignment probability is called the propensity. Its reciprocal gives the weight. Here each match represents three customers on average.
+
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-7.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: The assignment probability is called the propensity. Its reciprocal gives the weight. Here each match represents three customers on average.
+
+   .. _#evaluation-8:
+
+   3. Count the weighted visits
+   ----------------------------
+
+   Multiply the observed visit indicator by three on matches. A mismatch contributes zero to the IPS sum, even if the customer visited.
+
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-8.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Multiply the observed visit indicator by three on matches. A mismatch contributes zero to the IPS sum, even if the customer visited.
+
+   .. _#evaluation-9:
+
+   4. Divide by the full test size
+   -------------------------------
+
+   The 1,174 visits on matches contribute 3,522 weighted visits. Divide by all 19,200 test customers, including those whose actions did not match.
+
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-9.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: The 1,174 visits on matches contribute 3,522 weighted visits. Divide by all 19,200 test customers, including those whose actions did not match.
+
+   .. _#evaluation-10:
+
+   5. Compare with no email
+   ------------------------
+
+   Now recommend no email to everyone. Of 6,429 customers assigned no email, 659 visited. Apply the same weight and denominator to compare the two rules.
+
+   .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-10.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Now recommend no email to everyone. Of 6,429 customers assigned no email, 659 visited. Apply the same weight and denominator to compare the two rules.
+
+For customer i, let Iᵢ be 1 for a match and 0 otherwise, Yᵢ the observed visit indicator and pᵢ the probability that the experiment assigns the recommended action. Average over all n test customers.
+
+.. math::
+
+   \widehat V_{\mathrm{IPS}}=\frac{1}{n}\sum_{i=1}^n\frac{I_iY_i}{p_i}
+
+.. container:: guide-details
+
+   Why not divide by the number of matches?
+
+   Here 1,174 / 6,381 ≈ 18.40%. This is self-normalized IPS because every match has the same weight. In general, divide the weighted sum of visits by the sum of match weights. A simple average can overrepresent customers whose recommended action was more likely to be assigned.
+
+.. _#doubly-robust:
+
+Can we use the other 12,819 customers?
+======================================
+
+The **doubly robust (DR)** estimator starts with a prediction for everyone. For each customer, predict the probability of a visit under the recommended email. Call it mᵢ. On matches we can check that prediction against the observed visit and correct the average.
+
+Customer #33042 received M and did not visit. The second row shows what we would put into each estimate if the experiment had assigned W instead.
+
+.. image:: ../../_static/images/user_guide/policies/policy-ips-dr.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: For a matched nonvisitor IPS contributes 0 and DR −0.22. For a mismatch IPS contributes 0 and DR 0.11.
+
+Suppose we predicted 11% for #33042. The customer received M and didn’t visit, so we subtract 3 × 0.11. The result, −0.22, is a contribution to an average. It can be negative even though a probability cannot.
+
+.. math::
+
+   \widehat V_{\mathrm{DR}}=\frac{1}{n}\sum_{i=1}^n\left[m_i+\frac{I_i}{p_i}(Y_i-m_i)\right]
+
+Hillstrom gives us the assignment probabilities by design. This is the same protection we saw in the :doc:`DR-learner <../models/dr_learner>`.
+
+.. _#double-robustness:
+
+Why “doubly robust”?
+--------------------
+
+With overlap and randomized assignment, either component can be enough for the estimate to converge to the policy value. A correct component does not guarantee a precise estimate in a small sample.
+
+.. list-table::
+   :header-rows: 1
+   :class: intro-table metric-table
+
+   * - Outcome model
+     - Assignment probabilities
+     - Consistent DR estimate?
+   * - Correct
+     - Correct
+     - Yes
+   * - Correct
+     - Incorrect
+     - Yes
+   * - Incorrect
+     - Correct
+     - Yes
+   * - Incorrect
+     - Incorrect
+     - No guarantee
+
+.. hint::
+
+   In scikit-uplift, use :doc:`evaluate_policy </api/metrics/evaluate_policy>` to estimate policy value. Follow the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` to reproduce the comparison.
+
+.. _#the-hillstrom-experiment:
+
+Three policies on the same test set
+===================================
+
+.. list-table::
+   :header-rows: 1
+   :class: intro-table metric-table
+
+   * - Policy
+     - Matches
+     - IPS
+     - DR
+   * - No email
+     - 6,429
+     - 10.30%
+     - 10.20%
+   * - Always M
+     - 6,400
+     - 18.50%
+     - 18.52%
+   * - Personalized
+     - 6,381
+     - 18.34%
+     - 18.36%
+
+**Does sending email help?** Compared with no email, the personalized policy raises the estimated visit rate by 8.05 percentage points with IPS and 8.17 with DR. We calculate differences before rounding.
+
+.. _#comparing-two-targeting-rules:
+
+Does personalization help?
+==========================
+
+M was the best single email on the training set. Both policies recommend M to 10,669 test customers, so their contributions cancel in the difference. Only the 8,531 customers for whom the personalized policy chooses W can change the result.
+
+.. _policy-id1:
+
+.. container::
+
+   .. figure:: ../../_static/images/user_guide/policies/policy92_comparison.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: The personalized rule recommends M for 10,669 customers and W for 8,531, with an estimated visit rate of 18.36%. Sending M to all 19,200 customers gives an estimated 18.52%.
+
+      Bar widths show how many customers each policy assigns to each email. The visit rates are doubly robust estimates.
+
+Using DR, personalization comes out **0.16 percentage points behind** sending M to everyone. How precise is that estimate?
+
+.. _#can-we-trust-the-comparison:
+
+How certain is the difference?
+==============================
+
+Resample test customers with replacement, keeping both policies’ contributions together for each customer. Recalculate the difference on each sample. This paired bootstrap gives a 95% interval from −1.03 to +0.68 percentage points.
+
+.. image:: ../../_static/images/user_guide/policies/policy92_interval.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Does personalization bring more visitors? −0.16 pp (95% CI −1.03, +0.68)
+
+**The interval includes zero.** This test leaves room for both a loss and a gain from personalization. We have no clear evidence that it beats sending M to everyone.
+
+Keep the rules fixed during :doc:`validation <validation>`. Rare matches carry large weights and can make estimates unstable. If the experiment never assigned a recommended action to some customers, we cannot evaluate it for them from these data alone.
+
+Both email policies contact everyone. :doc:`What if the budget only covers part of the audience? <budget>`
+
+.. _policy-references:
 
 References
 ==========
 
-1️⃣ Miroslav Dudík, John Langford and Lihong Li (2011).
-`Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`_.
+1️⃣ Dudík, Langford & Li (2011). `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`__\ .
 
-2️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__.
+2️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\ .

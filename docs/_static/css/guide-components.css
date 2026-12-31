@@ -147,3 +147,12 @@
     :lang(zh) .metric-grid td:nth-child(2)::before { content: "增量曲线"; }
     :lang(zh) .metric-grid td:nth-child(4)::before { content: "累计增益"; }
 }
+
+/* Let the no-email baseline wrap independently on narrow screens. */
+.policy-rule p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem 1.5rem;
+}

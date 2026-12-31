@@ -210,8 +210,10 @@ def check_templates(sites):
 
 
 def translated_math(formula):
-    # Only the explanatory labels under the braces are localized.
+    # Only the explanatory labels in the equations are localized.
     labels = {
+        "Policy gain": "策略增益", "policy": "候选策略", "reference": "参照策略",
+        "Uplift": "增量", "Response": "响应",
         "Selected customers": "入选顾客", "Everyone": "全部顾客",
         "Weight": "权重", "Advantage": "优势", "Qini curve": "Qini 曲线",
         "Treatment share": "干预组占比", "Uplift curve": "增量曲线",
@@ -335,7 +337,8 @@ def check_pages(en, zh, templates, complete=False):
         for selector in ('[role="main"] pre', '[role="main"] .math'):
             expected = [s.text for s in original.select(selector)]
             if selector.endswith(".math") and filename in {
-                "user_guide/metrics/rate.html", "user_guide/metrics/qini-curve.html"
+                "user_guide/metrics/rate.html", "user_guide/metrics/qini-curve.html",
+                "user_guide/metrics/policy.html", "user_guide/policies/ab_test.html",
             }:
                 expected = [translated_math(formula) for formula in expected]
             assert expected == [s.text for s in html.select(selector)], filename

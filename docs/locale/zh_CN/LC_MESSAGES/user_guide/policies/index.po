@@ -9,44 +9,44 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/policies/index.rst:35
 msgid "Contents"
 msgstr "目录"
 
-#: user_guide/policies/index.rst:2
 msgid "Treatment policies"
 msgstr "干预策略"
 
-#: user_guide/policies/index.rst:5
-msgid "Choose a treatment for each customer, share a campaign budget and compare policies on a randomized test sample."
-msgstr "为每位顾客选择干预方式，分配营销活动的总预算，并用随机实验的测试集比较不同的策略。"
+msgid "An :doc:`uplift model <../models/index>` estimates how much each action changes an outcome. :doc:`Uplift metrics <../metrics/index>` help us evaluate those predictions. Which action should we take for each customer?"
+msgstr ":doc:`增量模型 <../models/index>`\\ 估计每种行动对结果的影响，:doc:`增量指标 <../metrics/index>`\\ 帮助我们评估这些预测。那么，该为每位顾客选择哪种行动？"
 
-#: user_guide/policies/index.rst:10
-msgid "Would choosing an email for each customer bring more visitors to a website than sending everyone the same email?"
-msgstr "为每位顾客挑选邮件，会比给所有人发同一封邮件吸引更多人访问网站吗？"
+msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, the store randomly assigned 64,000 customers to three groups. One group received a men’s merchandise email (M), another received a women’s merchandise email (W), and the third received no email."
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 中，商店将 64,000 位顾客随机分为三组。一组收到男装邮件 (M)，另一组收到女装邮件 (W)，第三组不收到邮件。"
 
-#: user_guide/policies/index.rst:13
-msgid "An uplift model estimates how much each email would change a customer's chance of visiting. A **treatment policy** turns those estimates into a decision. For example, send the email with the largest positive uplift, or send nothing if neither email helps."
-msgstr "增量模型估计每封邮件会让顾客的访问概率改变多少。**干预策略** 根据这些估计决定怎么做。例如，选择正增量最大的那封邮件。如果两封邮件都不能提高访问概率，就不发。"
+msgid "Now imagine the store is planning another campaign. The goal is to get as many customers as possible to visit the website within two weeks."
+msgstr "假设商店正在筹备下一次营销活动，希望让尽可能多的顾客在两周内访问网站。"
 
-#: user_guide/policies/index.rst:18
-msgid "In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`, we compare this rule with sending everyone email A, the better of the two emails on the training set. We evaluate both rules on the same 19,200 customers held out of training."
-msgstr "在 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 中，我们把这条规则与给所有人发邮件 A 的策略作比较。两封邮件中，A 在训练集上的访问率更高。我们用同一批未参与训练的 19,200 位顾客评估这两种策略。"
+msgid "**Which email should we send to each customer, if any?**"
+msgstr "**该给每位顾客发哪封邮件，还是不发？**"
 
-#: user_guide/policies/index.rst:28
-msgid "The personalized rule recommends A for 10,669 customers and B for 8,531, with an estimated visit rate of 18.36%. Sending A to all 19,200 customers gives an estimated 18.52%."
-msgstr "个性化策略建议给 10,669 位顾客发邮件 A，给 8,531 位顾客发邮件 B，估计访问率为 18.36%。给全部 19,200 位顾客发邮件 A 时，估计访问率为 18.52%。"
+msgid "A **treatment policy** is a rule that chooses an action for each customer using information available before treatment. For example, we could use the experiment to predict which email would increase each customer’s chance of visiting the most, and send nothing if neither email helps."
+msgstr "**干预策略**\\ 是根据干预前已知的信息为每位顾客选择行动的规则。例如，我们可以根据实验数据预测哪封邮件最能提高每位顾客的访问概率。如果两封邮件都没有帮助，就不发送。"
 
-#: user_guide/policies/index.rst:28
-msgid "The bars show how many customers would receive A or B under each rule. The percentages are doubly robust estimates of the visit rate."
-msgstr "横条显示按每种策略分别会有多少人收到邮件 A 和 B。右侧的百分比是用双重稳健估计法算出的访问率。"
+msgid "Hillstrom assigned emails at random. In the next campaign, a personalized policy uses predicted effects to choose M, W or no email."
+msgstr "Hillstrom 实验随机分配邮件。下一次活动用预测的干预效果选择男装邮件、女装邮件或不发送。"
 
-#: user_guide/policies/index.rst:31
-msgid "The personalized rule recommended B for 8,531 customers. Its estimated visit rate was **0.16 percentage points lower**. The paired 95% interval for the difference was −1.03 to +0.68 percentage points, so this test does not show that personalization improves on sending everyone A."
-msgstr "个性化策略为 8,531 位顾客选择了邮件 B。与统一发邮件 A 相比，个性化策略的估计访问率 **低了 0.16 个百分点**。差值的配对 95% 区间是 −1.03 至 +0.68 个百分点，因此这次测试没有显示个性化策略优于统一发送邮件 A。"
+msgid "**Sending the same email to everyone is also a policy.** Here’s how four rules would treat the same three customers. Only the last one uses our model’s predictions."
+msgstr "**给所有人发同一封邮件也是一种策略。**\\ 下面对同三位顾客应用四种规则，只有最后一种使用模型的预测结果。"
+
+msgid "Same customers, different policies. Only the last rule uses the predictions"
+msgstr "同一批顾客，不同的策略. 只有最后一条规则使用预测结果"
+
+msgid "How do we choose the best action for each customer? Would personalized emails bring more visitors than sending everyone the same email? What if our budget limits how many customers we can contact?"
+msgstr "如何为每位顾客选择最佳行动？与给所有人发送同一封邮件相比，个性化邮件能带来更多访客吗？如果预算有限，只能联系一部分顾客，又该怎么办？"
+
+msgid "In this chapter, we’ll build a treatment policy, compare it with other rules using experimental data and decide how to spend a limited budget. Then we’ll validate the policy on fresh data and test it in a live campaign."
+msgstr "本章将介绍如何制定干预策略，利用实验数据比较不同策略，并分配有限的预算。最后，我们将用独立数据验证策略，再在实际营销活动中开展 A/B 测试。"
 
 msgid "References"
 msgstr "参考文献"
 
-msgid "1️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__."
-msgstr "1️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__."
+msgid "1️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ ."
+msgstr "1️⃣ Athey & Wager (2021)。`Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ 。"

@@ -72,11 +72,13 @@ METRIC_BOOKMARKS = {
 }
 
 
-def preserve_metric_fragments(app, doctree, docname):
-    if app.builder.name != "html" or not docname.startswith("user_guide/metrics/"):
+def preserve_chapter_fragments(app, doctree, docname):
+    if app.builder.name != "html" or not docname.startswith(("user_guide/metrics/", "user_guide/policies/")):
         return
     # Section labels are global in Sphinx, while HTML fragments are page-local.
-    prefix = docname.rsplit("/", 1)[-1] + "-"
+    prefix = docname.rsplit("/", 1)[-1].replace("_", "-") + "-"
+    if docname == "user_guide/policies/index":
+        prefix = "policies-"
     existing = {key for node in doctree.findall(nodes.Element) for key in node["ids"]}
     for node in doctree.findall(nodes.Element):
         for key in list(node["ids"]):
@@ -128,7 +130,7 @@ def setup(app):
     app.add_node(GuideSummary, html=(open_summary, close_summary))
     app.connect("doctree-resolved", prepare_details)
     app.connect("doctree-resolved", preserve_model_fragments)
-    app.connect("doctree-resolved", preserve_metric_fragments)
+    app.connect("doctree-resolved", preserve_chapter_fragments)
     app.connect("html-page-context", metric_scripts)
     app.add_css_file("css/guide-components.css")
     return {"parallel_read_safe": True, "parallel_write_safe": True}
