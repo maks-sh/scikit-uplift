@@ -143,6 +143,8 @@ In **Group A**, 18 customers visit either way. The email brings in 8 visitors an
 
 Random assignment lets us estimate both visit rates. Even if we knew them exactly, we could not recover all four shares without extra assumptions. When you :doc:`collect training data <data_collection>`, record each customer’s assignment and observed outcome. Leave the other outcome unknown.
 
+In the :doc:`synthetic data tutorial </tutorials/synthetic-uplift-classification>`, compare the known response probabilities with the outcomes you observe. Can you tell which of the four types a customer belongs to from one observed outcome?
+
 We’d like to reach Persuadables and avoid contacting Sleeping Dogs. How can we choose whom to email without knowing each customer’s type? Next, we’ll compare :doc:`uplift, response and look-alike modeling <comparison>`.
 
 References

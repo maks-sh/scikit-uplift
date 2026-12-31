@@ -605,3 +605,6 @@ msgstr "7️⃣ Betlei, Diemert & Amini (2020). `CLDM workshop paper on uplift r
 
 msgid "8️⃣ Betlei, Diemert & Amini (2020). `Uplift Modeling with Generalization Guarantees <https://arxiv.org/pdf/2012.09897#page=13>`__\\ ."
 msgstr "8️⃣ Betlei, Diemert & Amini (2020). `Uplift Modeling with Generalization Guarantees <https://arxiv.org/pdf/2012.09897#page=13>`__\\ ."
+
+msgid "To compare trained models, :doc:`plot the two Lenta Qini curves </tutorials/compare-uplift-models-with-qini>`. Does the model you prefer at one budget also lead across the full ranking?"
+msgstr "要比较训练好的模型，请在 :doc:`Lenta 教程中绘制两条 Qini 曲线 </tutorials/compare-uplift-models-with-qini>`。在某个预算下表现更好的模型，在整个排序中也领先吗？"

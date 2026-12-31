@@ -147,4 +147,6 @@ References
    revert_label
    transformed_outcome
 
+In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, fit seven learners on the same training rows and compare their customer lists at the same budget.
+
 You can now choose a learner for your experiment and interpret its predictions. Try :doc:`fitting a model in a scikit-learn pipeline </tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics <../metrics/index>` to check how well it ranks customers.

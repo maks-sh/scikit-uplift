@@ -56,6 +56,8 @@ probability and statistics. The guide introduces causal inference as you go.
 * :doc:`Datasets <datasets/index>` — Find an experiment with the treatments and
   outcomes you want to study.
 
+For a hands-on route through the guide, :doc:`plan a Hillstrom campaign </tutorials/hillstrom-campaign>`. Choose 10,000 of 50,000 customers and design a test against the current targeting rule.
+
 .. toctree::
    :maxdepth: 3
    :caption: Contents

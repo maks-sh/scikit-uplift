@@ -158,3 +158,6 @@ msgstr "2️⃣ Chernozhukov et al. (2025). `Generic Machine Learning Inference 
 
 msgid "3️⃣ Bokelmann & Lessmann (2024). `Improving uplift model evaluation on randomized controlled trial data <https://doi.org/10.1016/j.ejor.2023.09.018>`__\\ ."
 msgstr "3️⃣ Bokelmann & Lessmann (2024). `Improving uplift model evaluation on randomized controlled trial data <https://doi.org/10.1016/j.ejor.2023.09.018>`__\\ ."
+
+msgid "Use the :doc:`Lenta metrics tutorial </tutorials/uplift-metrics>` to plot uplift by percentile. Compare the first two bands with the cumulative estimate for both bands together."
+msgstr "在 :doc:`Lenta 指标教程 </tutorials/uplift-metrics>` 中绘制分位组增量图。将前两组各自的增量与合并两组后的累计增量进行比较。"

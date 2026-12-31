@@ -183,6 +183,8 @@ For counts such as orders per customer, use ``outcome_type="continuous"`` when a
 
    Related API — :doc:`response_rate_by_percentile() </api/metrics/response_rate_by_percentile>`
 
+Use the :doc:`Lenta metrics tutorial </tutorials/uplift-metrics>` to plot uplift by percentile. Compare the first two bands with the cumulative estimate for both bands together.
+
 How many additional visitors can we expect as we expand the audience? See :doc:`Uplift curve and AUUC <uplift-curve>`.
 
 .. _uplift-by-percentile-references:

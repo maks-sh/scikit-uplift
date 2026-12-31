@@ -164,3 +164,6 @@ msgstr "4️⃣ Shalit, Johansson & Sontag (2017). `Estimating individual treatm
 
 msgid "You can now choose a learner for your experiment and interpret its predictions. Try :doc:`fitting a model in a scikit-learn pipeline </tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics <../metrics/index>` to check how well it ranks customers."
 msgstr "现在你可以根据实验设计选择合适的学习器，并解读预测结果。试着 :doc:`用 scikit-learn 流水线训练模型 </tutorials/scikit-learn-uplift-pipeline>`，再用 :doc:`增量评估指标 <../metrics/index>` 检验模型对顾客的排序效果。"
+
+msgid "In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, fit seven learners on the same training rows and compare their customer lists at the same budget."
+msgstr "在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中，用相同的训练样本拟合七种学习器，并在相同预算下比较它们选出的顾客名单。"

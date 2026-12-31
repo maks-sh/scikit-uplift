@@ -594,6 +594,8 @@ Use the full Men’s E-Mail and No E-Mail arms of Hillstrom. Rank more recent bu
 
 The last line combines the two AUCs. It reproduces ``by_group`` even with ties. The two AUCs alone do not tell us how the groups interleave in ``overall``.
 
+To compare trained models, :doc:`plot the two Lenta Qini curves </tutorials/compare-uplift-models-with-qini>`. Does the model you prefer at one budget also lead across the full ranking?
+
 .. _#choosing-qini:
 
 Which Qini strategy should I use?

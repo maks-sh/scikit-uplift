@@ -179,6 +179,8 @@ Limitations
 
 Compare models at the same cutoff and with the same strategy. Small groups make estimates unstable. In the example above, a single visit changes the control rate under **overall** by 100 percentage points. If either group is missing, the difference cannot be estimated.
 
+In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, the store can email 10,000 of 50,000 customers. Check which model wins at 20% coverage, then compare the same models at 10%.
+
 Uplift@k includes everyone above the cutoff. To compare the first 20% with the *next* 20% separately, see :doc:`Uplift by percentile <uplift-by-percentile>`.
 
 .. _uplift-at-k-references:

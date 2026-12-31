@@ -164,3 +164,6 @@ msgstr "我们可以为每位顾客给出预测，但无法同时观察同一位
 
 msgid "What do the 7.66 percentage points for the whole audience and the 12 percentage points for one profile actually measure? The next chapter explains :doc:`ATE, CATE and ITE <cate>`."
 msgstr "整个人群的 7.66 个百分点和某一画像的 12 个百分点分别衡量什么？下一章将介绍 :doc:`ATE、CATE 与 ITE <cate>`。"
+
+msgid "In the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>`, compare visit rates for each email with the no-email group before pooling the two email groups."
+msgstr "在 :doc:`Hillstrom 数据分析教程 </tutorials/hillstrom-email-data-analysis>` 中，先分别比较两种邮件与不发邮件时的访问率，再合并两个邮件组。"

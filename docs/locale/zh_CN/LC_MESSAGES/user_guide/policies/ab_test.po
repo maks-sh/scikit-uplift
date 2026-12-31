@@ -233,3 +233,6 @@ msgstr "2️⃣ Hollis & Campbell (1999)。`What is meant by intention to treat 
 
 msgid "3️⃣ Kohavi et al. (2009). `Controlled experiments on the web: survey and practical guide <https://doi.org/10.1007/s10618-008-0114-1>`__\\ ."
 msgstr "3️⃣ Kohavi et al. (2009)。`Controlled experiments on the web: survey and practical guide <https://doi.org/10.1007/s10618-008-0114-1>`__\\ 。"
+
+msgid "In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, each policy gets 25,000 customers and 5,000 emails. Change the target improvement and see how many customers the test would need."
+msgstr "在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中，每种策略分配到 25,000 位顾客和 5,000 封邮件。调整目标提升幅度，看看实验需要多少位顾客。"

@@ -32,6 +32,8 @@ How do we choose the best action for each customer? Would personalized emails br
 
 In this chapter, we’ll build a treatment policy, compare it with other rules using experimental data and decide how to spend a limited budget. Then we’ll validate the policy on fresh data and test it in a live campaign.
 
+Follow the :doc:`multi-treatment tutorial </tutorials/multi-treatment-uplift>` to choose between the two emails and no email. Compare the resulting policy with sending the same email to everyone.
+
 .. toctree::
    :maxdepth: 1
    :caption: Contents

@@ -187,6 +187,8 @@ What does a predicted uplift of **+12 percentage points** mean? For customers wi
 
 We can give each customer a prediction, but we can never observe what the same customer would have done both with and without the email.
 
+In the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>`, compare visit rates for each email with the no-email group before pooling the two email groups.
+
 What do the 7.66 percentage points for the whole audience and the 12 percentage points for one profile actually measure? The next chapter explains :doc:`ATE, CATE and ITE <cate>`.
 
 .. toctree::

@@ -157,3 +157,6 @@ msgstr ":ref:`部署 <guide-deployment>` 如果实验结果支持新策略，就
 
 msgid "Keep a random holdout group for the next experiment."
 msgstr "为下一次实验保留随机对照组。"
+
+msgid "For a hands-on route through the guide, :doc:`plan a Hillstrom campaign </tutorials/hillstrom-campaign>`. Choose 10,000 of 50,000 customers and design a test against the current targeting rule."
+msgstr "想动手实践？请在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中从 50,000 位顾客中选出 10,000 位，并设计实验，将新策略与现行策略进行比较。"

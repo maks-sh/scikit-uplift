@@ -50,3 +50,6 @@ msgstr "参考文献"
 
 msgid "1️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ ."
 msgstr "1️⃣ Athey & Wager (2021)。`Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ 。"
+
+msgid "Follow the :doc:`multi-treatment tutorial </tutorials/multi-treatment-uplift>` to choose between the two emails and no email. Compare the resulting policy with sending the same email to everyone."
+msgstr "在 :doc:`多干预教程 </tutorials/multi-treatment-uplift>` 中，选择发送哪种邮件或不发送，并将所得策略与向所有人发送同一种邮件进行比较。"

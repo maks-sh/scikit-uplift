@@ -212,3 +212,6 @@ msgstr "2️⃣ Hernán, M. A., & Robins, J. M. (2020). `Causal Inference: What 
 
 msgid "3️⃣ Holland (1986). `Statistics and Causal Inference <https://doi.org/10.2307/2289064>`__\\ ."
 msgstr "3️⃣ Holland (1986). `Statistics and Causal Inference <https://doi.org/10.2307/2289064>`__\\ ."
+
+msgid "In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, compare the visit uplift for recent buyers with that for customers whose last purchase was longer ago. How much does the overall average hide?"
+msgstr "在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中，比较近期购买和上次购买距今较久的顾客的访问率增量。总体平均值掩盖了多少差异？"

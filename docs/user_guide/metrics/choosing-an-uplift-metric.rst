@@ -225,7 +225,7 @@ Worked examples
    * - Evaluate predictions from other libraries
      - :doc:`CausalML and EconML on Hillstrom </tutorials/evaluate-causalml-econml>`
    * - Plan a campaign and an A/B test
-     - `Hillstrom case study <https://github.com/maks-sh/scikit-uplift/blob/f8860a4353d386cf6cea7c34a1c1d4809c952d7b/notebooks/hillstrom_campaign.ipynb>`__\
+     - :doc:`Hillstrom case study </tutorials/hillstrom-campaign>`
 
 For parameters, see the :doc:`metrics API </api/metrics/index>` and :doc:`visualization API </api/viz/index>`. Next, use a :doc:`treatment policy <../policies/index>` to decide which action to take for each customer.
 

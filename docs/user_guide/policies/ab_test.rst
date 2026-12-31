@@ -227,6 +227,8 @@ Halving coverage from 20% to 10% roughly quadruples the sample size. This calcul
       alt = z(0.80) * sqrt(a * (1 - a) + b * (1 - b))
       print(ceil(((null + alt) / (b - a)) ** 2))  # 57763
 
+In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, each policy gets 25,000 customers and 5,000 emails. Change the target improvement and see how many customers the test would need.
+
 .. _other-targeting-rules:
 
 What else can we compare?

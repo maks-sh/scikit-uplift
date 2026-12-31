@@ -233,3 +233,6 @@ msgstr "3️⃣ Rosenbaum & Rubin (1983). `The central role of the propensity sc
 
 msgid "4️⃣ Hadad et al. (2021). `Confidence intervals for policy evaluation in adaptive experiments <https://pmc.ncbi.nlm.nih.gov/articles/PMC8054003/>`__\\ ."
 msgstr "4️⃣ Hadad et al. (2021). `Confidence intervals for policy evaluation in adaptive experiments <https://pmc.ncbi.nlm.nih.gov/articles/PMC8054003/>`__\\ ."
+
+msgid "Open the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>` and identify the assignment, the features available before the email and the outcomes recorded afterwards. Which columns would leak future information into a model?"
+msgstr "打开 :doc:`Hillstrom 数据分析教程 </tutorials/hillstrom-email-data-analysis>`，找出分组信息、发邮件前已知的特征和发邮件后记录的结果。哪些列会让模型提前看到未来的信息？"

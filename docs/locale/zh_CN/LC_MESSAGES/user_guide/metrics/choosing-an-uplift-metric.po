@@ -306,8 +306,8 @@ msgstr ":doc:`Hillstrom 上的 CausalML 与 EconML </tutorials/evaluate-causalml
 msgid "Plan a campaign and an A/B test"
 msgstr "规划营销活动与 A/B 测试"
 
-msgid "`Hillstrom case study <https://github.com/maks-sh/scikit-uplift/blob/f8860a4353d386cf6cea7c34a1c1d4809c952d7b/notebooks/hillstrom_campaign.ipynb>`__\\"
-msgstr "`Hillstrom 案例 <https://github.com/maks-sh/scikit-uplift/blob/f8860a4353d386cf6cea7c34a1c1d4809c952d7b/notebooks/hillstrom_campaign_ZH.ipynb>`__\\"
+msgid ":doc:`Hillstrom case study </tutorials/hillstrom-campaign>`"
+msgstr ":doc:`Hillstrom 案例 </tutorials/hillstrom-campaign>`"
 
 msgid "For parameters, see the :doc:`metrics API </api/metrics/index>` and :doc:`visualization API </api/viz/index>`. Next, use a :doc:`treatment policy <../policies/index>` to decide which action to take for each customer."
 msgstr "参数详见 :doc:`指标 API </api/metrics/index>` 和 :doc:`可视化 API </api/viz/index>`。接下来使用\\ :doc:`干预策略 <../policies/index>`\\ 决定对每位顾客采取什么行动。"
