@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 579" font-family="Times New Roman, Times, PingFang SC, serif"><rect width="100%" height="100%" fill="white"/>
 <text x="16" y="32" font-size="30" fill="#111" font-style="normal" text-anchor="start">Training the visit models</text>
-<text x="124" y="105" font-size="32" fill="#111" font-style="italic" text-anchor="middle">P<tspan dy="7" font-size="22.08">1</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<text x="124" y="105" font-size="30" fill="#111" font-style="italic" text-anchor="middle">P<tspan dy="7" font-size="20.7">1</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
 <path fill="#111" d="M198 53q-24 43 0 86q-16 -43 0 -86"/>
 <text x="225" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="225" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">p1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -26,7 +26,7 @@
 <text x="388" y="132" font-size="28" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="19.32">p</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="388" y="167" font-size="25" fill="#bd7700" font-style="italic" text-anchor="middle">Y<tspan dy="7" font-size="17.25">1</tspan><tspan dy="-7">&#8203;</tspan></text>
 <path fill="#111" d="M410 53q24 43 0 86q16 -43 0 -86"/>
-<text x="544" y="105" font-size="32" fill="#111" font-style="italic" text-anchor="middle">P<tspan dy="7" font-size="22.08">0</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<text x="544" y="105" font-size="30" fill="#111" font-style="italic" text-anchor="middle">P<tspan dy="7" font-size="20.7">0</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
 <path fill="#111" d="M618 53q-24 43 0 86q-16 -43 0 -86"/>
 <text x="645" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="645" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">q1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -55,7 +55,7 @@
 <text x="16" y="212" font-size="30" fill="#111" font-style="normal" text-anchor="start">Training the effect models</text>
 <text x="246" y="251" font-size="29" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan> = Y<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan> − P<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan>(X<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan>)</text>
 <text x="666" y="251" font-size="29" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan> = P<tspan dy="7" font-size="20.01">1</tspan><tspan dy="-7">&#8203;</tspan>(X<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan>) − Y<tspan dy="7" font-size="20.01">0</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="124" y="319" font-size="32" fill="#111" font-style="italic" text-anchor="middle">F<tspan dy="7" font-size="22.08">1</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<text x="102" y="319" font-size="30" fill="#111" font-style="italic" text-anchor="middle">model<tspan dy="-11" font-size="18">T</tspan><tspan dy="11">&#8203;</tspan> = fit</text>
 <path fill="#111" d="M198 267q-24 43 0 86q-16 -43 0 -86"/>
 <text x="225" y="289" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="225" y="346" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">p1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -81,7 +81,7 @@
 <text x="388" y="346" font-size="28" fill="#8344b7" font-style="italic" text-anchor="middle">d<tspan dy="7" font-size="19.32">p</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="388" y="381" font-size="25" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="17.25">1</tspan><tspan dy="-7">&#8203;</tspan></text>
 <path fill="#111" d="M410 267q24 43 0 86q16 -43 0 -86"/>
-<text x="544" y="319" font-size="32" fill="#111" font-style="italic" text-anchor="middle">F<tspan dy="7" font-size="22.08">0</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<text x="522" y="319" font-size="30" fill="#111" font-style="italic" text-anchor="middle">model<tspan dy="-11" font-size="18">C</tspan><tspan dy="11">&#8203;</tspan> = fit</text>
 <path fill="#111" d="M618 267q-24 43 0 86q-16 -43 0 -86"/>
 <text x="645" y="289" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="645" y="346" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">q1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -108,7 +108,9 @@
 <text x="808" y="381" font-size="25" fill="#8344b7" font-style="italic" text-anchor="middle">D<tspan dy="7" font-size="17.25">0</tspan><tspan dy="-7">&#8203;</tspan></text>
 <path fill="#111" d="M830 267q24 43 0 86q16 -43 0 -86"/>
 <text x="16" y="425" font-size="30" fill="#111" font-style="normal" text-anchor="start">Predicting uplift with equal weights</text>
-<text x="122" y="496" font-size="31" fill="#111" font-style="italic" text-anchor="middle">0.5 × F<tspan dy="7" font-size="21.39">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="46" y="496" font-size="29" fill="#111" font-style="italic" text-anchor="middle">0.5 ×</text>
+<text x="133" y="480" font-size="29" fill="#111" font-style="italic" text-anchor="middle">model<tspan dy="-11" font-size="18">T</tspan><tspan dy="11">&#8203;</tspan></text>
+<text x="133" y="512" font-size="29" fill="#111" font-style="italic" text-anchor="middle">predict</text>
 <path fill="#111" d="M200 444q-24 43 0 86q-16 -43 0 -86"/>
 <text x="227" y="466" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="227" y="523" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">m1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -127,33 +129,35 @@
 <circle cx="283" cy="494" r="2" fill="#386dd4"/>
 <text x="276" y="558" font-size="25" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="17.25">test</tspan><tspan dy="-7">&#8203;</tspan></text>
 <path fill="#111" d="M352 444q24 43 0 86q16 -43 0 -86"/>
-<text x="401" y="496" font-size="36" fill="#111" font-style="italic" text-anchor="middle">+</text>
-<text x="496" y="496" font-size="31" fill="#111" font-style="italic" text-anchor="middle">0.5 × F<tspan dy="7" font-size="21.39">0</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path fill="#111" d="M574 444q-24 43 0 86q-16 -43 0 -86"/>
-<text x="601" y="466" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="601" y="523" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">m1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="601" cy="482" r="2" fill="#386dd4"/>
-<circle cx="601" cy="488" r="2" fill="#386dd4"/>
-<circle cx="601" cy="494" r="2" fill="#386dd4"/>
-<text x="699" y="466" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="699" y="523" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">md</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="699" cy="482" r="2" fill="#386dd4"/>
-<circle cx="699" cy="488" r="2" fill="#386dd4"/>
-<circle cx="699" cy="494" r="2" fill="#386dd4"/>
-<text x="650" y="463" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<text x="650" y="517" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
-<circle cx="643" cy="482" r="2" fill="#386dd4"/>
-<circle cx="650" cy="488" r="2" fill="#386dd4"/>
-<circle cx="657" cy="494" r="2" fill="#386dd4"/>
-<text x="650" y="558" font-size="25" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="17.25">test</tspan><tspan dy="-7">&#8203;</tspan></text>
-<path fill="#111" d="M726 444q24 43 0 86q16 -43 0 -86"/>
-<text x="773" y="496" font-size="34" fill="#111" font-style="italic" text-anchor="middle">=</text>
-<path fill="#111" d="M810 444q-24 43 0 86q-16 -43 0 -86"/>
-<text x="832" y="466" font-size="28" fill="#498828" font-style="italic" text-anchor="middle">u<tspan dy="7" font-size="19.32">1</tspan><tspan dy="-7">&#8203;</tspan></text>
-<circle cx="832" cy="482" r="2" fill="#498828"/>
-<circle cx="832" cy="488" r="2" fill="#498828"/>
-<circle cx="832" cy="494" r="2" fill="#498828"/>
-<text x="832" y="523" font-size="28" fill="#498828" font-style="italic" text-anchor="middle">u<tspan dy="7" font-size="19.32">m</tspan><tspan dy="-7">&#8203;</tspan></text>
-<text x="832" y="558" font-size="25" fill="#498828" font-style="italic" text-anchor="middle">uplift</text>
-<path fill="#111" d="M854 444q24 43 0 86q16 -43 0 -86"/>
+<text x="390" y="496" font-size="36" fill="#111" font-style="italic" text-anchor="middle">+</text>
+<text x="452" y="496" font-size="29" fill="#111" font-style="italic" text-anchor="middle">0.5 ×</text>
+<text x="539" y="480" font-size="29" fill="#111" font-style="italic" text-anchor="middle">model<tspan dy="-11" font-size="18">C</tspan><tspan dy="11">&#8203;</tspan></text>
+<text x="539" y="512" font-size="29" fill="#111" font-style="italic" text-anchor="middle">predict</text>
+<path fill="#111" d="M606 444q-24 43 0 86q-16 -43 0 -86"/>
+<text x="633" y="466" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="633" y="523" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">m1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="633" cy="482" r="2" fill="#386dd4"/>
+<circle cx="633" cy="488" r="2" fill="#386dd4"/>
+<circle cx="633" cy="494" r="2" fill="#386dd4"/>
+<text x="731" y="466" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">1d</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="731" y="523" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">md</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="731" cy="482" r="2" fill="#386dd4"/>
+<circle cx="731" cy="488" r="2" fill="#386dd4"/>
+<circle cx="731" cy="494" r="2" fill="#386dd4"/>
+<text x="682" y="463" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<text x="682" y="517" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">⋯</text>
+<circle cx="675" cy="482" r="2" fill="#386dd4"/>
+<circle cx="682" cy="488" r="2" fill="#386dd4"/>
+<circle cx="689" cy="494" r="2" fill="#386dd4"/>
+<text x="682" y="558" font-size="25" fill="#386dd4" font-style="italic" text-anchor="middle">X<tspan dy="7" font-size="17.25">test</tspan><tspan dy="-7">&#8203;</tspan></text>
+<path fill="#111" d="M758 444q24 43 0 86q16 -43 0 -86"/>
+<text x="796" y="496" font-size="34" fill="#111" font-style="italic" text-anchor="middle">=</text>
+<path fill="#111" d="M833 444q-24 43 0 86q-16 -43 0 -86"/>
+<text x="855" y="466" font-size="28" fill="#498828" font-style="italic" text-anchor="middle">u<tspan dy="7" font-size="19.32">1</tspan><tspan dy="-7">&#8203;</tspan></text>
+<circle cx="855" cy="482" r="2" fill="#498828"/>
+<circle cx="855" cy="488" r="2" fill="#498828"/>
+<circle cx="855" cy="494" r="2" fill="#498828"/>
+<text x="855" y="523" font-size="28" fill="#498828" font-style="italic" text-anchor="middle">u<tspan dy="7" font-size="19.32">m</tspan><tspan dy="-7">&#8203;</tspan></text>
+<text x="855" y="558" font-size="25" fill="#498828" font-style="italic" text-anchor="middle">uplift</text>
+<path fill="#111" d="M877 444q24 43 0 86q16 -43 0 -86"/>
 </svg>

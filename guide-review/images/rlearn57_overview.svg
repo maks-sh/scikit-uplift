@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 544" font-family="Times New Roman, Times, PingFang SC, serif"><rect width="100%" height="100%" fill="white"/>
 <text x="16" y="32" font-size="30" fill="#111" font-style="normal" text-anchor="start">Fitting the visit model on the training folds</text>
-<text x="134" y="105" font-size="32" fill="#111" font-style="italic" text-anchor="middle">m = fit</text>
+<text x="134" y="105" font-size="30" fill="#111" font-style="italic" text-anchor="middle">m = fit</text>
 <path fill="#111" d="M208 53q-24 43 0 86q-16 -43 0 -86"/>
 <text x="235" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="235" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">p1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -30,7 +30,7 @@
 <text x="650" y="116" font-size="30" fill="#111" font-style="italic" text-anchor="middle">W̃ = W − e(X)</text>
 <text x="650" y="158" font-size="23" fill="#111" font-style="italic" text-anchor="middle">Residuals on held-out rows</text>
 <text x="16" y="213" font-size="30" fill="#111" font-style="normal" text-anchor="start">Training the effect model on all rows</text>
-<text x="118" y="284" font-size="32" fill="#111" font-style="italic" text-anchor="middle">F = fit</text>
+<text x="96" y="284" font-size="30" fill="#111" font-style="italic" text-anchor="middle">model = fit</text>
 <path fill="#111" d="M192 232q-24 43 0 86q-16 -43 0 -86"/>
 <text x="219" y="254" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="219" y="311" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">n1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -66,7 +66,8 @@
 <text x="650" y="264" font-size="31" fill="#8344b7" font-style="italic" text-anchor="middle">D = Ỹ / W̃</text>
 <text x="650" y="306" font-size="31" fill="#cc600c" font-style="italic" text-anchor="middle">s = W̃²</text>
 <text x="16" y="390" font-size="30" fill="#111" font-style="normal" text-anchor="start">Predicting uplift</text>
-<text x="313" y="461" font-size="31" fill="#111" font-style="italic" text-anchor="middle">F.predict</text>
+<text x="324" y="445" font-size="29" fill="#111" font-style="italic" text-anchor="middle">model</text>
+<text x="324" y="477" font-size="29" fill="#111" font-style="italic" text-anchor="middle">predict</text>
 <path fill="#111" d="M391 409q-24 43 0 86q-16 -43 0 -86"/>
 <text x="418" y="431" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="418" y="488" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">m1</tspan><tspan dy="-7">&#8203;</tspan></text>

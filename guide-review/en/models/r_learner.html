@@ -77,8 +77,8 @@
 <p class="admonition-title">Hint</p>
 <p><a href="../../../en/api/models/RLearner.html"><code>RLearner</code></a> uses <code>cv=2</code> by default. Pass known assignment probabilities via <code>propensity</code> in <code>fit</code>. If unknown, supply a classifier as <code>propensity_estimator</code> for cross-fitting.</p></div>
 <h2 id="how-do-i-fit-the-model">Putting it all together</h2><span id="r-learner-workflow"></span><span id="how-do-i-use-a-pipeline-for-the-effect-model"></span>
-<p class="tex2jax_process">At each split, fit the visit model on \(p\) rows and compute residuals on the held-out rows. For all \(n\) training rows, build the target vector \(D\) and sample weights \(s\). The final regressor predicts uplift for \(m\) new customers. Select the diagram to enlarge it.</p><a href="../../images/rlearn57_overview.svg">
-<img alt="Fit the visit model on other folds. Train on X with target D and weight s. Predict on new X." src="../../images/rlearn57_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">At each split, fit the visit model on \(p\) rows and compute residuals on the held-out rows. For all \(n\) training rows, build the target vector \(D\) and sample weights \(s\). The final regressor predicts uplift for \(m\) new customers. Select the diagram to enlarge it.</p><a href="../../images/rlearn57_overview.svg?v=d3a38f271d">
+<img alt="Fit the visit model on other folds. Train on X with target D and weight s. Predict on new X." src="../../images/rlearn57_overview.svg?v=d3a38f271d" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p>For visits, give <a href="../../../en/api/models/RLearner.html"><code>RLearner</code></a> a classifier as <code>outcome_estimator</code>. For spending, use a regressor. The <code>effect_estimator</code> must be a squared-error regressor with explicit <code>sample_weight</code> support in <code>fit</code>.</p></div>

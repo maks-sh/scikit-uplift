@@ -20,15 +20,20 @@ for lang in ['en','zh-cn']:
    dots(x,y,blue,7);t(x,y+71,label,blue,25)
   def vec(x,y,r,v,c,label):
    t(x,y-21,v+'_1',c);dots(x,y,c);t(x,y+36,v+'_'+r,c);t(x,y+71,label,c,25)
+  def label(group):
+   return 'model' + (f'<tspan dy="-11" font-size="18">{group}</tspan><tspan dy="11">&#8203;</tspan>' if group else '')
   def fit(x,y,model,r,suffix,target='y',weights=False):
-   t(x+53,y+9,model+' = fit',n=32);par(x+127,y,-1)
+   t(x+(31 if model.startswith('model') else 53),y+9,model+' = fit',n=30);par(x+127,y,-1)
    X(x+203,y,r,'X_'+suffix);t(x+281,y+7,',',n=35)
    vec(x+317,y,r,target,gold if target=='y' else purple,target.upper()+'_'+suffix)
    if weights:
     t(x+348,y+7,',',n=35);vec(x+390,y,r,'s',orange,'s_train')
    par(x+(412 if weights else 339),y,1)
-  def pred(x,y,v):
-   t(x-154,y+9,v,n=31);par(x-76,y,-1);X(x,y,'m','X_test');par(x+76,y,1)
+  def pred(x,y,group=''):
+   if group:t(x-230,y+9,'0.5 ×',n=29)
+   t(x-143,y-7,label(group),n=29)
+   t(x-143,y+25,'predict',n=29)
+   par(x-76,y,-1);X(x,y,'m','X_test');par(x+76,y,1)
   def result(x,y):
    t(x,y+9,'=',n=34);par(x+37,y,-1);vec(x+59,y,'m','u',green,'uplift');par(x+81,y,1)
   if kind in ('ct','to'):
@@ -45,16 +50,16 @@ for lang in ['en','zh-cn']:
      g.append(f'<path d="M{x-w} 96h{2*w}" stroke="{purple}" stroke-width="2"/>')
     t(217,105,'−',purple,32)
     t(243,167,L('Here, e_i = 0.2','本例中 e_i = 0.2'),orange,24)
-   fit(472,96,'F','n','train','z')
+   fit(472,96,label(''),'n','train','z')
    title(217,'Predicting uplift','预测增量')
    y=280
    if classifier:
     t(190,y+9,'2 ×',n=32)
-    t(283,y-4,'F.predict',n=31);t(283,y+25,'proba',n=31)
+    t(291,y-22,'model',n=28);t(291,y+7,'predict',n=28);t(291,y+36,'proba',n=28)
     par(357,y,-1);X(433,y,'m','X_test');par(509,y,1)
     t(566,y+9,'− 1',n=33);result(619,y)
    else:
-    pred(467,y,'F.predict');result(584,y)
+    pred(467,y);result(584,y)
   else:
    if kind=='r':
     title(32,'Fitting the visit model on the training folds','在训练折上拟合访问模型')
@@ -62,7 +67,7 @@ for lang in ['en','zh-cn']:
     t(650,78,'Ỹ = Y − m(X)',n=30);t(650,116,'W̃ = W − e(X)',n=30)
     t(650,158,L('Residuals on held-out rows','留出折上的残差'),n=23)
     title(213,'Training the effect model on all rows','汇总各折，训练效应模型')
-    fit(65,275,'F','n','train','d',True)
+    fit(65,275,label(''),'n','train','d',True)
     t(650,264,'D = Ỹ / W̃',purple,31);t(650,306,'s = W̃²',orange,31)
    else:
     title(32,* (('Training the visit models','训练访问模型') if kind=='x' else ('Fitting the visit models on the training folds','在训练折上拟合访问模型')))
@@ -71,7 +76,7 @@ for lang in ['en','zh-cn']:
     if kind=='x':
      title(212,'Training the effect models','训练效应模型')
      t(246,251,'D_1 = Y_1 − P_0(X_1)',purple,29);t(666,251,'D_0 = P_1(X_0) − Y_0',purple,29)
-     fit(71,310,'F_1','p','1','d');fit(491,310,'F_0','q','0','d')
+     fit(71,310,label('T'),'p','1','d');fit(491,310,label('C'),'q','0','d')
     else:
      title(212,'Correcting held-out predictions','修正留出折预测')
      for x,i,w,e,offset in [(246,'1','W','e',94),(666,'0','(1 − W)','1 − e',123)]:
@@ -79,12 +84,12 @@ for lang in ['en','zh-cn']:
       t(x+offset,250,'Y − m_'+i);t(x+offset,290,e)
       g.append(f'<path d="M{x+offset-48} 261h96" stroke="black" stroke-width="2"/>')
      title(334,'Training the effect model on all rows','汇总各折，训练效应模型')
-     fit(71,396,'F','n','train','d');t(666,405,'D = S_1 − S_0',purple,32)
+     fit(71,396,label(''),'n','train','d');t(666,405,'D = S_1 − S_0',purple,32)
    y={'x':487,'r':452,'dr':573}[kind]
    title(y-62,'Predicting uplift'+(' with equal weights' if kind=='x' else ''),'等权预测增量' if kind=='x' else '预测增量')
    if kind=='x':
-    pred(276,y,'0.5 × F_1');t(401,y+9,'+',n=36);pred(650,y,'0.5 × F_0');result(773,y)
+    pred(276,y,'T');t(390,y+9,'+',n=36);pred(682,y,'C');result(796,y)
    else:
-    pred(467,y,'F.predict');result(584,y)
+    pred(467,y);result(584,y)
   svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 {y+92}" font-family="Times New Roman, Times, PingFang SC, serif"><rect width="100%" height="100%" fill="white"/>\n'+'\n'.join(g)+'\n</svg>\n'
   (Path('images')/L('','zh-cn')/(name+'_overview.svg')).write_text(svg)

@@ -69,8 +69,8 @@
 <div class="math notranslate nohighlight">\[\begin{aligned}D={}&amp;m_1-m_0\\&amp;+W\cdot\frac{Y-m_1}{e}\\&amp;-(1-W)\cdot\frac{Y-m_0}{1-e}.\end{aligned}\]</div><a href="../../images/zh-cn/drlearn58_cancel.svg">
 <img alt="收到邮件时对照校正项为零，未收到时邮件校正项为零。" src="../../images/zh-cn/drlearn58_cancel.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></details>
 <h2 id="predicting-uplift-for-new-customers">完整流程</h2><span id="dr-prediction"></span>
-<p class="tex2jax_process">每折为每组各训练一个分类器，左列为训练折中干预组的 \(p\) 行，右列为对照组的 \(q\) 行。最终模型使用全部 \(n\) 行。将留出折的分数 \(S_1,S_0\) 按原顺序拼接，用全部样本训练。预测 \(m\) 位新顾客时只用效应回归模型。点击图片可放大。</p><a href="../../images/zh-cn/drlearn58_overview.svg">
-<img alt="交叉拟合访问模型，将校正分数相减得到 D，用 X 和 D 训练，再预测增量。" src="../../images/zh-cn/drlearn58_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">每折为每组各训练一个分类器，左列为训练折中干预组的 \(p\) 行，右列为对照组的 \(q\) 行。最终模型使用全部 \(n\) 行。将留出折的分数 \(S_1,S_0\) 按原顺序拼接，用全部样本训练。预测 \(m\) 位新顾客时只用效应回归模型。点击图片可放大。</p><a href="../../images/zh-cn/drlearn58_overview.svg?v=7768798f9d">
+<img alt="交叉拟合访问模型，将校正分数相减得到 D，用 X 和 D 训练，再预测增量。" src="../../images/zh-cn/drlearn58_overview.svg?v=7768798f9d" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>
 <p><a href="../../../en/api/models/DRLearner.html"><code>DRLearner</code></a> 默认使用 <code>cv=2</code>。通过 <code>propensity</code> 向 <code>fit</code> 传入分组概率。未知时用 <code>propensity_estimator</code> 在各折内估计。</p></div>

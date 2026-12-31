@@ -9,7 +9,7 @@
 <path d="M240 96h156" stroke="#8344b7" stroke-width="2"/>
 <text x="217" y="105" font-size="32" fill="#8344b7" font-style="italic" text-anchor="middle">−</text>
 <text x="243" y="167" font-size="24" fill="#cc600c" font-style="italic" text-anchor="middle">本例中 e<tspan dy="7" font-size="16.56">i</tspan><tspan dy="-7">&#8203;</tspan> = 0.2</text>
-<text x="525" y="105" font-size="32" fill="#111" font-style="italic" text-anchor="middle">F = fit</text>
+<text x="503" y="105" font-size="30" fill="#111" font-style="italic" text-anchor="middle">model = fit</text>
 <path fill="#111" d="M599 53q-24 43 0 86q-16 -43 0 -86"/>
 <text x="626" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="626" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">n1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -36,7 +36,8 @@
 <text x="789" y="167" font-size="25" fill="#8344b7" font-style="italic" text-anchor="middle">Z<tspan dy="7" font-size="17.25">train</tspan><tspan dy="-7">&#8203;</tspan></text>
 <path fill="#111" d="M811 53q24 43 0 86q16 -43 0 -86"/>
 <text x="16" y="217" font-size="30" fill="#111" font-style="normal" text-anchor="start">预测增量</text>
-<text x="313" y="289" font-size="31" fill="#111" font-style="italic" text-anchor="middle">F.predict</text>
+<text x="324" y="273" font-size="29" fill="#111" font-style="italic" text-anchor="middle">model</text>
+<text x="324" y="305" font-size="29" fill="#111" font-style="italic" text-anchor="middle">predict</text>
 <path fill="#111" d="M391 237q-24 43 0 86q-16 -43 0 -86"/>
 <text x="418" y="259" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="418" y="316" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">m1</tspan><tspan dy="-7">&#8203;</tspan></text>

@@ -32,8 +32,8 @@
 <h3>6. 将概率转换为增量</h3>
 <p>假设新顾客的正类概率为 54%。将其乘以 2 再减 1，得到 8 个百分点的预计增量。</p><a href="../../images/zh-cn/ct59_5.svg">
 <img alt="将概率转换为增量" src="../../images/zh-cn/ct59_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
-<h2 id="putting-it-all-together">完整流程</h2><a href="../../images/zh-cn/ct59_overview.svg">
-<img alt="逐元素比较 W 与 Y，用 X 和 Z 训练，再将正类概率乘以 2 减 1。" src="../../images/zh-cn/ct59_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="putting-it-all-together">完整流程</h2><a href="../../images/zh-cn/ct59_overview.svg?v=b006a74dc4">
+<img alt="逐元素比较 W 与 Y，用 X 和 Z 训练，再将正类概率乘以 2 减 1。" src="../../images/zh-cn/ct59_overview.svg?v=b006a74dc4" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>
 <p><a href="../../../en/api/models/ClassTransformation.html"><code>ClassTransformation</code></a> 在 <code>fit</code> 时翻转对照组标签。<code>predict</code> 已将分类器的正类概率转换为增量。</p></div>

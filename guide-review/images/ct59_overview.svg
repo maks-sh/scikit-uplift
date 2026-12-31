@@ -3,7 +3,7 @@
 <text x="238" y="78" font-size="28" fill="#cc600c" font-style="italic" text-anchor="middle">e<tspan dy="7" font-size="19.32">i</tspan><tspan dy="-7">&#8203;</tspan> = 0.5</text>
 <text x="238" y="116" font-size="29" fill="#8344b7" font-style="italic" text-anchor="middle">w<tspan dy="7" font-size="20.01">i</tspan><tspan dy="-7">&#8203;</tspan> = y<tspan dy="7" font-size="20.01">i</tspan><tspan dy="-7">&#8203;</tspan>  ⇒  z<tspan dy="7" font-size="20.01">i</tspan><tspan dy="-7">&#8203;</tspan> = 1</text>
 <text x="238" y="155" font-size="29" fill="#8344b7" font-style="italic" text-anchor="middle">w<tspan dy="7" font-size="20.01">i</tspan><tspan dy="-7">&#8203;</tspan> ≠ y<tspan dy="7" font-size="20.01">i</tspan><tspan dy="-7">&#8203;</tspan>  ⇒  z<tspan dy="7" font-size="20.01">i</tspan><tspan dy="-7">&#8203;</tspan> = 0</text>
-<text x="525" y="105" font-size="32" fill="#111" font-style="italic" text-anchor="middle">F = fit</text>
+<text x="503" y="105" font-size="30" fill="#111" font-style="italic" text-anchor="middle">model = fit</text>
 <path fill="#111" d="M599 53q-24 43 0 86q-16 -43 0 -86"/>
 <text x="626" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="626" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">n1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -31,8 +31,9 @@
 <path fill="#111" d="M811 53q24 43 0 86q16 -43 0 -86"/>
 <text x="16" y="217" font-size="30" fill="#111" font-style="normal" text-anchor="start">Predicting uplift</text>
 <text x="190" y="289" font-size="32" fill="#111" font-style="italic" text-anchor="middle">2 ×</text>
-<text x="283" y="276" font-size="31" fill="#111" font-style="italic" text-anchor="middle">F.predict</text>
-<text x="283" y="305" font-size="31" fill="#111" font-style="italic" text-anchor="middle">proba</text>
+<text x="291" y="258" font-size="28" fill="#111" font-style="italic" text-anchor="middle">model</text>
+<text x="291" y="287" font-size="28" fill="#111" font-style="italic" text-anchor="middle">predict</text>
+<text x="291" y="316" font-size="28" fill="#111" font-style="italic" text-anchor="middle">proba</text>
 <path fill="#111" d="M357 237q-24 43 0 86q-16 -43 0 -86"/>
 <text x="384" y="259" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="384" y="316" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">m1</tspan><tspan dy="-7">&#8203;</tspan></text>

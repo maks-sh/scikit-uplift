@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 665" font-family="Times New Roman, Times, PingFang SC, serif"><rect width="100%" height="100%" fill="white"/>
 <text x="16" y="32" font-size="30" fill="#111" font-style="normal" text-anchor="start">在训练折上拟合访问模型</text>
-<text x="124" y="105" font-size="32" fill="#111" font-style="italic" text-anchor="middle">m<tspan dy="7" font-size="22.08">1</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<text x="124" y="105" font-size="30" fill="#111" font-style="italic" text-anchor="middle">m<tspan dy="7" font-size="20.7">1</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
 <path fill="#111" d="M198 53q-24 43 0 86q-16 -43 0 -86"/>
 <text x="225" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="225" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">p1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -26,7 +26,7 @@
 <text x="388" y="132" font-size="28" fill="#bd7700" font-style="italic" text-anchor="middle">y<tspan dy="7" font-size="19.32">p</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="388" y="167" font-size="25" fill="#bd7700" font-style="italic" text-anchor="middle">Y<tspan dy="7" font-size="17.25">1</tspan><tspan dy="-7">&#8203;</tspan></text>
 <path fill="#111" d="M410 53q24 43 0 86q16 -43 0 -86"/>
-<text x="544" y="105" font-size="32" fill="#111" font-style="italic" text-anchor="middle">m<tspan dy="7" font-size="22.08">0</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
+<text x="544" y="105" font-size="30" fill="#111" font-style="italic" text-anchor="middle">m<tspan dy="7" font-size="20.7">0</tspan><tspan dy="-7">&#8203;</tspan> = fit</text>
 <path fill="#111" d="M618 53q-24 43 0 86q-16 -43 0 -86"/>
 <text x="645" y="75" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="645" y="132" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">q1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -62,7 +62,7 @@
 <text x="789" y="290" font-size="28" fill="#111" font-style="italic" text-anchor="middle">1 − e</text>
 <path d="M741 261h96" stroke="black" stroke-width="2"/>
 <text x="16" y="334" font-size="30" fill="#111" font-style="normal" text-anchor="start">汇总各折，训练效应模型</text>
-<text x="124" y="405" font-size="32" fill="#111" font-style="italic" text-anchor="middle">F = fit</text>
+<text x="102" y="405" font-size="30" fill="#111" font-style="italic" text-anchor="middle">model = fit</text>
 <path fill="#111" d="M198 353q-24 43 0 86q-16 -43 0 -86"/>
 <text x="225" y="375" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="225" y="432" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">n1</tspan><tspan dy="-7">&#8203;</tspan></text>
@@ -90,7 +90,8 @@
 <path fill="#111" d="M410 353q24 43 0 86q16 -43 0 -86"/>
 <text x="666" y="405" font-size="32" fill="#8344b7" font-style="italic" text-anchor="middle">D = S<tspan dy="7" font-size="22.08">1</tspan><tspan dy="-7">&#8203;</tspan> − S<tspan dy="7" font-size="22.08">0</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="16" y="511" font-size="30" fill="#111" font-style="normal" text-anchor="start">预测增量</text>
-<text x="313" y="582" font-size="31" fill="#111" font-style="italic" text-anchor="middle">F.predict</text>
+<text x="324" y="566" font-size="29" fill="#111" font-style="italic" text-anchor="middle">model</text>
+<text x="324" y="598" font-size="29" fill="#111" font-style="italic" text-anchor="middle">predict</text>
 <path fill="#111" d="M391 530q-24 43 0 86q-16 -43 0 -86"/>
 <text x="418" y="552" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">11</tspan><tspan dy="-7">&#8203;</tspan></text>
 <text x="418" y="609" font-size="28" fill="#386dd4" font-style="italic" text-anchor="middle">x<tspan dy="7" font-size="19.32">m1</tspan><tspan dy="-7">&#8203;</tspan></text>

@@ -31,8 +31,8 @@
 <h3>6. Predict uplift directly</h3>
 <p>For a new customer the regressor needs only pre-assignment features. A prediction of 0.08 means an estimated increase of 8 percentage points in visit probability.</p><a href="../../images/to60_5.svg">
 <img alt="Predict uplift directly" src="../../images/to60_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
-<h2 id="putting-it-all-together">Putting it all together</h2><a href="../../images/to60_overview.svg">
-<img alt="Transform Y using W and the propensity vector, train on X and Z, then predict uplift directly." src="../../images/to60_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="putting-it-all-together">Putting it all together</h2><a href="../../images/to60_overview.svg?v=ab2311f08a">
+<img alt="Transform Y using W and the propensity vector, train on X and Z, then predict uplift directly." src="../../images/to60_overview.svg?v=ab2311f08a" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p><a href="../../../en/api/models/ClassTransformationReg.html"><code>ClassTransformationReg</code></a> takes a regressor and one of two options. Use <code>propensity_val=0.2</code> for this experiment. To estimate customer-specific probabilities from pre-assignment features, pass a classifier as <code>propensity_estimator</code> instead.</p></div>

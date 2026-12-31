@@ -31,8 +31,8 @@
 <h3>6. 直接预测增量</h3>
 <p>对新顾客只需分组前的特征。预测值 0.08 表示预计访问概率提高 8 个百分点。</p><a href="../../images/zh-cn/to60_5.svg">
 <img alt="直接预测增量" src="../../images/zh-cn/to60_5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
-<h2 id="putting-it-all-together">完整流程</h2><a href="../../images/zh-cn/to60_overview.svg">
-<img alt="用 W 和倾向得分变换 Y，用 X 和 Z 训练，再直接预测增量。" src="../../images/zh-cn/to60_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="putting-it-all-together">完整流程</h2><a href="../../images/zh-cn/to60_overview.svg?v=4c51d58171">
+<img alt="用 W 和倾向得分变换 Y，用 X 和 Z 训练，再直接预测增量。" src="../../images/zh-cn/to60_overview.svg?v=4c51d58171" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>
 <p><a href="../../../en/api/models/ClassTransformationReg.html"><code>ClassTransformationReg</code></a> 接受一个回归模型和以下两个参数之一。本例使用 <code>propensity_val=0.2</code>。若要根据分组前特征估计各顾客的概率，则用 <code>propensity_estimator</code> 传入分类器。</p></div>

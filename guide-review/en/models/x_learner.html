@@ -39,8 +39,8 @@
 <p>Assume an equal chance of email and no email. The average of the two predictions gives an estimated increase of 8 percentage points for customers with this profile.</p><a href="../../images/xlearn56_7.svg">
 <img alt="Combine the estimates" src="../../images/xlearn56_7.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section>
 <h2 id="putting-it-all-together">Putting it all together</h2>
-<p class="tex2jax_process">For group <i>g</i>, <i>P<sub>g</sub></i> predicts visits and <i>F<sub>g</sub></i> predicts effects. The left column uses <i>p</i> treated customers (group 1), the right column <i>q</i> controls (group 0). Both use <i>d</i> features. Both effect models score the same <i>m</i> new customers. Select the diagram to enlarge it.</p><a href="../../images/xlearn56_overview.svg">
-<img alt="Train two visit models, cross-predict to build D, fit two regressors and average their predictions." src="../../images/xlearn56_overview.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p class="tex2jax_process">The visit models <i>P<sub>1</sub></i> and <i>P<sub>0</sub></i> help build the targets for the effect models <i>model<sup>T</sup></i> and <i>model<sup>C</sup></i>. The left column uses <i>p</i> treated customers (group 1), the right column <i>q</i> controls (group 0). Both use <i>d</i> features. Both effect models score the same <i>m</i> new customers. Select the diagram to enlarge it.</p><a href="../../images/xlearn56_overview.svg?v=c50d4b07db">
+<img alt="Train two visit models, cross-predict to build D, fit two regressors and average their predictions." src="../../images/xlearn56_overview.svg?v=c50d4b07db" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p>For visits, give <a href="../../../en/api/models/XLearner.html"><code>XLearner</code></a> a classifier as <code>outcome_estimator</code> and a regressor as <code>effect_estimator</code>. For <a href="index.html#hillstrom-spend-models">spending</a>, use two regressors.</p></div>
