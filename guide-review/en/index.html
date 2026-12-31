@@ -48,75 +48,11 @@ outcomes you want to study.</p></li>
 <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
 
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="introduction/index.html">What is uplift modeling?</a>
-<ul>
-<li class="toctree-l2"><a class="reference internal" href="introduction/cate.html">ATE, CATE and ITE</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introduction/clients.html">Four customer types</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introduction/comparison.html">Uplift vs. response vs. look-alike modeling</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introduction/data_collection.html">Data collection for uplift modeling</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introduction/evaluating-uplift-models.html">How do we evaluate uplift models?</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="models/index.html">Uplift models</a>
-<ul>
-<li class="toctree-l2"><a class="reference internal" href="models/solo_model.html">S-learner (single model)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/two_models.html">T-learner (separate models)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/x_learner.html">X-learner</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/r_learner.html">R-learner</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/dr_learner.html">DR-learner</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/revert_label.html">Class Transformation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/transformed_outcome.html">Transformed Outcome</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="metrics/index.html">Uplift metrics</a>
-<ul>
-<li class="toctree-l2"><a class="reference internal" href="metrics/uplift-at-k.html">Uplift@k</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/uplift-by-percentile.html">Uplift by percentile</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/uplift-curve.html">Uplift curve and AUUC</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/qini-curve.html">Qini curve and Qini coefficient</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/cumulative-gain-curve.html">Cumulative gain and gain AUC</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/rate.html">Rank-weighted average treatment effects (RATE)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/uplift-calibration.html">Uplift calibration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/choosing-an-uplift-metric.html">Which uplift metric should I use?</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="policies/index.html">Treatment policies</a>
-<ul>
-<li class="toctree-l2"><a class="reference internal" href="metrics/policy.html">Choosing and evaluating a policy</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#from-predictions-to-a-decision">From predictions to a decision</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#what-would-happen-if-we-followed-the-rule">What would happen if we followed the rule?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#two-ways-to-estimate-value">Two ways to estimate value</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#can-we-trust-the-comparison">Can we trust the comparison?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#comparing-two-targeting-rules">Comparing two targeting rules</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#the-hillstrom-experiment">The Hillstrom experiment</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#references">References</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/budget.html">Sharing a campaign budget</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#what-does-the-next-pound-buy">What does the next pound buy?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#what-if-we-only-have-2">What if we only have £2?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#reading-the-multi-treatment-qini-curve">Reading the multi-treatment Qini curve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#who-gets-the-only-call">Who gets the only call?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#references">References</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/validation.html">Validating a treatment policy</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="metrics/validation.html#which-rule-should-we-use">Which rule should we use?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/validation.html#how-precise-is-the-gain">How precise is the gain?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/validation.html#do-the-predicted-effects-match-the-experiment">Do the predicted effects match the experiment?</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="policies/ab_test.html">How to run A/B tests with uplift models</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="policies/ab_test.html#response-vs-uplift-models">Response vs. uplift models</a></li>
-<li class="toctree-l3"><a class="reference internal" href="policies/ab_test.html#what-does-this-a-b-test-measure">What does this A/B test measure?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="policies/ab_test.html#uplift-vs-random-targeting">Uplift vs. random targeting</a></li>
-<li class="toctree-l3"><a class="reference internal" href="policies/ab_test.html#two-uplift-models">Two uplift models</a></li>
-</ul>
-</li>
+<li class="toctree-l2"><a class="reference internal" href="policies/choosing-a-treatment.html">Choosing a treatment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/policy.html">Evaluating a treatment policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/budget.html">Sharing a campaign budget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/validation.html">Validating a treatment policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies/ab_test.html">How to run A/B tests with uplift models</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="datasets/index.html">Datasets</a>

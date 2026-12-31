@@ -36,75 +36,11 @@
 <p class="caption" role="heading"><span class="caption-text">目录</span></p>
 
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="introduction/index.html">什么是增量建模？</a>
-<ul>
-<li class="toctree-l2"><a class="reference internal" href="introduction/cate.html">ATE、CATE 与 ITE</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introduction/clients.html">四种顾客类型</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introduction/comparison.html">增量模型、响应模型与相似人群模型的区别</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introduction/data_collection.html">增量建模的数据收集</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introduction/evaluating-uplift-models.html">如何评估增量模型？</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="models/index.html">增量模型</a>
-<ul>
-<li class="toctree-l2"><a class="reference internal" href="models/solo_model.html">S-learner（单模型法）</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/two_models.html">T-learner（分组建模）</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/x_learner.html">X-learner</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/r_learner.html">R-learner</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/dr_learner.html">DR-learner</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/revert_label.html">标签变换法</a></li>
-<li class="toctree-l2"><a class="reference internal" href="models/transformed_outcome.html">结果变换法</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="metrics/index.html">增量评估指标</a>
-<ul>
-<li class="toctree-l2"><a class="reference internal" href="metrics/uplift-at-k.html">Uplift@k</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/uplift-by-percentile.html">按百分位区间计算增量</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/uplift-curve.html">增量曲线与 AUUC</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/qini-curve.html">Qini 曲线与 Qini 系数</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/cumulative-gain-curve.html">累计增益与增益曲线下面积</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/rate.html">秩加权平均干预效应 (RATE)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/uplift-calibration.html">增量校准</a></li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/choosing-an-uplift-metric.html">该选择哪个增量评估指标？</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="policies/index.html">干预策略</a>
-<ul>
-<li class="toctree-l2"><a class="reference internal" href="metrics/policy.html">如何选择和评估干预策略</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#from-predictions-to-a-decision">从预测到决策</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#what-would-happen-if-we-followed-the-rule">如果按这条规则行动，结果会怎样？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#two-ways-to-estimate-value">两种估计策略价值的方法</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#can-we-trust-the-comparison">怎样判断比较是否可靠？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#comparing-two-targeting-rules">比较两种触达规则</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#the-hillstrom-experiment">Hillstrom 邮件实验</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/policy.html#references">参考文献</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/budget.html">如何分配营销预算</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#what-does-the-next-pound-buy">再花一英镑能带来多少销售额？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#what-if-we-only-have-2">如果只有 2 英镑呢？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#reading-the-multi-treatment-qini-curve">如何解读多种干预下的 Qini 曲线</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#who-gets-the-only-call">只能打一通电话，该打给谁？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/budget.html#references">参考文献</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="metrics/validation.html">如何验证干预策略</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="metrics/validation.html#which-rule-should-we-use">应该选哪条规则？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/validation.html#how-precise-is-the-gain">增益估计有多精确？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="metrics/validation.html#do-the-predicted-effects-match-the-experiment">预测增量与实验结果吻合吗？</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="policies/ab_test.html">如何用增量模型做 A/B 测试</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="policies/ab_test.html#response-vs-uplift-models">响应模型与增量模型的比较</a></li>
-<li class="toctree-l3"><a class="reference internal" href="policies/ab_test.html#what-does-this-a-b-test-measure">这次 A/B 测试衡量的是什么？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="policies/ab_test.html#uplift-vs-random-targeting">增量模型与随机选择</a></li>
-<li class="toctree-l3"><a class="reference internal" href="policies/ab_test.html#two-uplift-models">比较两个增量模型</a></li>
-</ul>
-</li>
+<li class="toctree-l2"><a class="reference internal" href="policies/choosing-a-treatment.html">选择干预方式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/policy.html">评估干预策略</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/budget.html">如何分配营销预算</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/validation.html">如何验证干预策略</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies/ab_test.html">如何用增量模型做 A/B 测试</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="datasets/index.html">数据集</a>
