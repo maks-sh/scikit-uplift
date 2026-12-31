@@ -38,7 +38,7 @@
 <p class="admonition-title">Hint</p>
 <p><a href="../../../en/api/models/ClassTransformation.html"><code>ClassTransformation</code></a> flips the control labels in <code>fit</code>. Its <code>predict</code> method already converts the classifier’s positive class probabilities to uplift.</p></div>
 <h2 id="why-flip">Why does flipping the labels work?</h2>
-<p class="tex2jax_process">Imagine 200 customers with the same features. Of 100 email recipients, 18 visit. Of 100 controls, 10 visit. Check marks show visits. Lilac backgrounds mark positive training labels.</p><a href="../../images/ct59_grids.svg">
+<p class="tex2jax_process">Imagine 200 customers with the same features. Of 100 email recipients, 18 visit. Of 100 controls, 10 visit. The bars show the share of positive labels in each group.</p><a href="../../images/ct59_grids.svg">
 <img alt="18 email visitors and 90 control non-visitors give 108 positive labels." src="../../images/ct59_grids.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p class="tex2jax_process">The classifier sees 108 positive labels out of 200. In this example, the positive rate is 54%. Converting it gives the same difference as comparing visit rates directly.</p>
 <div class="math notranslate nohighlight">\[2\cdot\frac{18+90}{200}-1=0.18-0.10=0.08\]</div>

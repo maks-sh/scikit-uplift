@@ -38,7 +38,7 @@
 <p class="admonition-title">提示</p>
 <p><a href="../../../en/api/models/ClassTransformation.html"><code>ClassTransformation</code></a> 在 <code>fit</code> 时翻转对照组标签。<code>predict</code> 已将分类器的正类概率转换为增量。</p></div>
 <h2 id="why-flip">为什么翻转标签有效？</h2>
-<p class="tex2jax_process">假设 200 位顾客特征相同。邮件组 100 人中有 18 人访问，对照组 100 人中有 10 人访问。勾号表示访问，紫色背景表示正类标签。</p><a href="../../images/zh-cn/ct59_grids.svg">
+<p class="tex2jax_process">假设 200 位顾客特征相同。邮件组 100 人中有 18 人访问，对照组 100 人中有 10 人访问。紫色条表示各组正类标签的占比。</p><a href="../../images/zh-cn/ct59_grids.svg">
 <img alt="邮件组 18 位访问者和对照组 90 位未访问者共对应 108 个正类。" src="../../images/zh-cn/ct59_grids.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p class="tex2jax_process">200 行中有 108 个正类，正类比例为 54%。转换后与直接比较访问率得到的差值相同。</p>
 <div class="math notranslate nohighlight">\[2\cdot\frac{18+90}{200}-1=0.18-0.10=0.08\]</div>

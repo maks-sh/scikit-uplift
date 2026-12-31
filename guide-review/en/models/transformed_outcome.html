@@ -37,7 +37,7 @@
 <p class="admonition-title">Hint</p>
 <p><a href="../../../en/api/models/ClassTransformationReg.html"><code>ClassTransformationReg</code></a> takes a regressor and one of two options. Use <code>propensity_val=0.2</code> for this experiment. To estimate customer-specific probabilities from pre-assignment features, pass a classifier as <code>propensity_estimator</code> instead.</p></div>
 <h2 id="predicting-uplift">Why does the transformation work?</h2>
-<p class="tex2jax_process">Imagine 500 customers with the same features. Exactly 100 receive an email and 400 do not. We keep the visit rates from the previous page. Check marks show the visitors whose targets contribute to the sum.</p><a href="../../images/to60_grids.svg">
+<p class="tex2jax_process">Imagine 500 customers with the same features. Exactly 100 receive an email and 400 do not. We keep the visit rates from the previous page. Only visits contribute a nonzero target.</p><a href="../../images/to60_grids.svg">
 <img alt="18 email visits contribute 90 and 40 control visits contribute −50. The mean across 500 customers is 0.08." src="../../images/to60_grids.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p class="tex2jax_process">The sum is 40. Divide by <strong>all 500 customers</strong>, including the 442 who did not visit. The mean transformed outcome is 0.08, exactly the difference between 18% and 10% in this example.</p><a href="../../images/to60_compare.svg">
 <img alt="The 50/50 formula gives 51.2 percentage points. Both the transformed mean and visit rate difference give 8 points." src="../../images/to60_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
