@@ -149,6 +149,28 @@ Random assignment lets us estimate both visit rates. Even if we knew them exactl
 
 We’d like to reach Persuadables and avoid contacting Sleeping Dogs. How can we choose whom to email without knowing each customer’s type? Next, we’ll compare :doc:`uplift, response and look-alike modeling <comparison>`.
 
+Python examples
+===============
+
+Give four fictional customers both potential outcomes. Hide one outcome according to the email assignment. Which two types could explain each observed visit or non-visit?
+
+.. code-block:: python
+
+   types = {
+       "Persuadables": (0, 1),
+       "Sure Things": (1, 1),
+       "Lost Causes": (0, 0),
+       "Sleeping Dogs": (1, 0),
+   }
+
+   for name, assigned in zip(types, [0, 1, 1, 0]):
+       observed = types[name][assigned]
+       possible = [kind for kind, outcomes in types.items()
+                   if outcomes[assigned] == observed]
+       print(f"W={assigned}, Y={observed}: {possible}")
+
+**Full notebook** · :doc:`Synthetic uplift data </tutorials/synthetic-uplift-classification>`
+
 References
 ==========
 

@@ -215,3 +215,12 @@ msgstr "3️⃣ Holland (1986). `Statistics and Causal Inference <https://doi.or
 
 msgid "In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, compare the visit uplift for recent buyers with that for customers whose last purchase was longer ago. How much does the overall average hide?"
 msgstr "在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中，比较近期购买和上次购买距今较久的顾客的访问率增量。总体平均值掩盖了多少差异？"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Estimate the average effect of the men’s email, then repeat the calculation within each purchase window. Each difference estimates a group average. An individual customer’s other outcome remains unknown."
+msgstr "先估计男士商品邮件的平均效应，再按距上次购买的时间分组计算。每个差值估计的是组内平均效应，单个顾客在另一种情况下的结果仍然未知。"
+
+msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"

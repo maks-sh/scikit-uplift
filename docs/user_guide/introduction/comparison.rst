@@ -373,6 +373,31 @@ To attract additional visitors, we want to estimate :ref:`how much the email cha
 
    Compare the effects of both emails in the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` or see how different models rank the same customers in the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`.
 
+Python examples
+===============
+
+Rank the two segments by response to the men’s email and by estimated uplift. Both rankings put recent buyers first. Compare the gaps to see how much of the response difference was already present without email.
+
+.. code-block:: python
+
+   from sklift.datasets import fetch_hillstrom
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   email, control = "Mens E-Mail", "No E-Mail"
+
+   keep = arm.isin([email, control])
+   recent = X["recency"] <= 6
+   rates = y[keep].groupby([recent[keep], arm[keep]]).mean().unstack()
+   rates.index = ["7-12 months", "1-6 months"]
+
+   rates["uplift"] = rates[email] - rates[control]
+   for score in [email, "uplift"]:
+       ranked = rates.sort_values(score, ascending=False)
+       print("Ranked by", score)
+       print((100 * ranked[[email, control, "uplift"]]).round(2))
+
+**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`
+
 References
 ==========
 

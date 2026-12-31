@@ -232,6 +232,30 @@ Under these conditions, we can compare observed outcomes for customers with the 
 
 Even a zero average effect can hide customers who benefit and others who are put off. The next chapter explores the :doc:`four customer types <clients>` behind these averages.
 
+Python examples
+===============
+
+Estimate the average effect of the men’s email, then repeat the calculation within each purchase window. Each difference estimates a group average. An individual customer’s other outcome remains unknown.
+
+.. code-block:: python
+
+   from sklift.datasets import fetch_hillstrom
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   email, control = "Mens E-Mail", "No E-Mail"
+
+   keep = arm.isin([email, control])
+   recent = X["recency"] <= 6
+   rates = y[keep].groupby([recent[keep], arm[keep]]).mean().unstack()
+   rates.index = ["7-12 months", "1-6 months"]
+
+   overall = y[arm == email].mean() - y[arm == control].mean()
+   print(f"ATE: {100 * overall:.2f} pp")
+   for window, row in rates.iterrows():
+       print(f"CATE ({window}): {100 * (row[email] - row[control]):.2f} pp")
+
+**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
+
 References
 ==========
 

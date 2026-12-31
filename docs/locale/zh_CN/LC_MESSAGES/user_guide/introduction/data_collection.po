@@ -236,3 +236,12 @@ msgstr "4️⃣ Hadad et al. (2021). `Confidence intervals for policy evaluation
 
 msgid "Open the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>` and identify the assignment, the features available before the email and the outcomes recorded afterwards. Which columns would leak future information into a model?"
 msgstr "打开 :doc:`Hillstrom 数据分析教程 </tutorials/hillstrom-email-data-analysis>`，找出分组信息、发邮件前已知的特征和发邮件后记录的结果。哪些列会让模型提前看到未来的信息？"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Build one row per customer using only features recorded before assignment. Keep the assignment and visit outcome separate from the features. Check that both experimental groups appear in every sales channel."
+msgstr "每位顾客占一行，特征仅使用分配前记录的数据。将分组和访问结果与特征分开。检查每个销售渠道是否都包含实验的两个组。"
+
+msgid "**Full notebook** · :doc:`Hillstrom data analysis </tutorials/hillstrom-email-data-analysis>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 数据分析 </tutorials/hillstrom-email-data-analysis>`"

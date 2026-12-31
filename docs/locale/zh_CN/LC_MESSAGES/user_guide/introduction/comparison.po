@@ -287,3 +287,12 @@ msgstr "2️⃣ Ascarza (2018). `Retention Futility: Targeting High-Risk Custome
 
 msgid "3️⃣ Ma et al. (2016). `A Sub-linear, Massive-scale Look-alike Audience Extension System <https://proceedings.mlr.press/v53/ma16.html>`__\\ ."
 msgstr "3️⃣ Ma et al. (2016). `A Sub-linear, Massive-scale Look-alike Audience Extension System <https://proceedings.mlr.press/v53/ma16.html>`__\\ ."
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Rank the two segments by response to the men’s email and by estimated uplift. Both rankings put recent buyers first. Compare the gaps to see how much of the response difference was already present without email."
+msgstr "分别按男士商品邮件组的访问率和估计增量为两个群体排序。两种排序都把近期买家排在首位。比较两组差距，看看在不发邮件时已有多大差异。"
+
+msgid "**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 多干预案例 </tutorials/multi-treatment-uplift>`"

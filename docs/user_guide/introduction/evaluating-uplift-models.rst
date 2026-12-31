@@ -69,6 +69,31 @@ At 20% coverage, A leads with +20 pp versus 0 pp. At 60%, B leads with +16.7 pp 
 
 Next, see how :doc:`uplift models <../models/index>` learn these scores. If you already have predictions, go straight to :doc:`uplift metrics <../metrics/index>`.
 
+Python examples
+===============
+
+Compare two fixed ranking rules on the same randomized sample. If you can email 20% of customers, which rule gives higher uplift at that budget? Does the Qini coefficient favor the same rule across the full ranking?
+
+.. code-block:: python
+
+   from sklift.metrics import qini_auc_score, uplift_at_k
+   from sklift.datasets import fetch_hillstrom
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   email, control = "Mens E-Mail", "No E-Mail"
+
+   keep = arm.isin([email, control])
+   W = (arm[keep] == email).astype(int)
+   Y = y[keep]
+   rules = {"Recent first": -X.loc[keep, "recency"],
+            "High spend first": X.loc[keep, "history"]}
+   for name, scores in rules.items():
+       top = uplift_at_k(Y, scores, W, strategy="overall", k=0.2)
+       qini = qini_auc_score(Y, scores, W)
+       print(f"{name}: uplift@20% = {100 * top:.2f} pp, Qini = {qini:.4f}")
+
+**Full notebook** · :doc:`Compare two rankings on Lenta </tutorials/compare-uplift-models-with-qini>`
+
 References
 ==========
 

@@ -193,6 +193,32 @@ We can give each customer a prediction, but we can never observe what the same c
 
 What do the 7.66 percentage points for the whole audience and the 12 percentage points for one profile actually measure? The next chapter explains :doc:`ATE, CATE and ITE <cate>`.
 
+Python examples
+===============
+
+Reproduce the two-week visit rates for the men’s email and the control group. Subtract the rates before rounding to estimate extra visits per 1,000 emails.
+
+.. code-block:: python
+
+   from sklift.datasets import fetch_hillstrom
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   email, control = "Mens E-Mail", "No E-Mail"
+
+   rates = y.groupby(arm).mean()
+   gain = rates[email] - rates[control]
+   print(f"With email: {rates[email]:.2%}")
+   print(f"Without email: {rates[control]:.2%}")
+   print(f"Uplift: {100 * gain:.2f} pp")
+   print(f"Extra visitors per 1,000 emails: {1000 * gain:.0f}")
+
+**Full notebook** · :doc:`Hillstrom data analysis </tutorials/hillstrom-email-data-analysis>`
+
+References
+==========
+
+1️⃣ Hillstrom (2008). `MineThatData E-Mail Analytics and Data Mining Challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\ .
+
 .. toctree::
    :maxdepth: 1
    :caption: Contents

@@ -240,6 +240,31 @@ In the second campaign, 1/9 describes the first draw. Selection among the remain
 
    Open the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>` and identify the assignment, the features available before the email and the outcomes recorded afterwards. Which columns would leak future information into a model?
 
+Python examples
+===============
+
+Build one row per customer using only features recorded before assignment. Keep the assignment and visit outcome separate from the features. Check that both experimental groups appear in every sales channel.
+
+.. code-block:: python
+
+   import pandas as pd
+   from sklift.datasets import fetch_hillstrom
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   email, control = "Mens E-Mail", "No E-Mail"
+
+   keep = arm.isin([email, control])
+   features = X.loc[keep, ["recency", "history", "channel"]]
+   W = (arm[keep] == email).astype(int)
+   Y = y[keep]
+   assert features.index.equals(W.index) and W.index.equals(Y.index)
+   print(features.assign(W=W, Y=Y).head())
+   counts = pd.crosstab(features["channel"], W)
+   print(counts)
+   assert (counts > 0).all().all()
+
+**Full notebook** · :doc:`Hillstrom data analysis </tutorials/hillstrom-email-data-analysis>`
+
 References
 ==========
 

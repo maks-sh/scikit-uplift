@@ -167,3 +167,18 @@ msgstr "整个人群的 7.66 个百分点和某一画像的 12 个百分点分�
 
 msgid "In the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>`, compare visit rates for each email with the no-email group before pooling the two email groups."
 msgstr "在 :doc:`Hillstrom 数据分析教程 </tutorials/hillstrom-email-data-analysis>` 中，先分别比较两种邮件与不发邮件时的访问率，再合并两个邮件组。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Reproduce the two-week visit rates for the men’s email and the control group. Subtract the rates before rounding to estimate extra visits per 1,000 emails."
+msgstr "计算男士商品邮件组和对照组的两周访问率。先用未舍入的访问率求差，再估算每发出 1,000 封邮件能增加多少次访问。"
+
+msgid "**Full notebook** · :doc:`Hillstrom data analysis </tutorials/hillstrom-email-data-analysis>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 数据分析 </tutorials/hillstrom-email-data-analysis>`"
+
+msgid "References"
+msgstr "参考文献"
+
+msgid "1️⃣ Hillstrom (2008). `MineThatData E-Mail Analytics and Data Mining Challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\\ ."
+msgstr "1️⃣ Hillstrom (2008). `MineThatData E-Mail Analytics and Data Mining Challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\\ ."

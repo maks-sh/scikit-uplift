@@ -155,3 +155,12 @@ msgstr "3️⃣ Holland, P. W. (1986). `Statistics and Causal Inference <https:/
 
 msgid "In the :doc:`synthetic data tutorial </tutorials/synthetic-uplift-classification>`, compare the known response probabilities with the outcomes you observe. Can you tell which of the four types a customer belongs to from one observed outcome?"
 msgstr "在 :doc:`模拟数据教程 </tutorials/synthetic-uplift-classification>` 中，比较已知的响应概率和实际观测结果。仅凭一次观测，你能判断顾客属于哪一类吗？"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Give four fictional customers both potential outcomes. Hide one outcome according to the email assignment. Which two types could explain each observed visit or non-visit?"
+msgstr "为四位虚构顾客设定两种潜在结果。根据是否分配邮件隐藏其中一种结果。每次观察到的访问或未访问分别可能对应哪两类顾客？"
+
+msgid "**Full notebook** · :doc:`Synthetic uplift data </tutorials/synthetic-uplift-classification>`"
+msgstr "**完整笔记本** · :doc:`合成增量数据 </tutorials/synthetic-uplift-classification>`"
