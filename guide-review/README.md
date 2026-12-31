@@ -5,3 +5,7 @@ This directory preserves the English and Simplified Chinese guide drafts through
 These are review sources for migration into the Sphinx pages and translation catalogs. They do not replace the published guide. API and tutorial links assume the documentation site layout. Use the carousel styles and script in docs/_static and the documentation MathJax settings when rendering these sections.
 
 The checkpoint excludes the separate Hillstrom spending, QINI versus AUTOC and coupon walkthrough proposals. Preserve the hand-drawn Qini diagram and the original percentile chart when integrating the chapters.
+
+## Pending removal
+
+- [ ] Remove **Comparing rankings on Hillstrom** (`user_guide/metrics/hillstrom.html`) from the English and Simplified Chinese guide and update navigation and incoming links. Keep the current preview available until removal. The proposed continuous-outcome tutorial notebook is deferred.
