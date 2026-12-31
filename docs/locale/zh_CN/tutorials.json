@@ -1,4 +1,10 @@
 {
+  "hillstrom-campaign": {
+    "file": "hillstrom_campaign_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "从随机实验到邮件营销决策：Hillstrom 增量建模案例",
+    "description": "用 Hillstrom 邮件实验比较七种增量模型，选出 10,000 位收件人，检验不同排序的差异，并分析目标从增加访问改为提高销售额时名单如何变化。"
+  },
   "retailhero-uplift-models": {
     "file": "RetailHero_ZH.ipynb",
     "section": "建模与验证",

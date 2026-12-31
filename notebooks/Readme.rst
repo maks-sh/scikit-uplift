@@ -8,6 +8,12 @@ Each tutorial includes links to download the notebook and open it in Colab.
 Basic
 -----
 
+* **From a randomized experiment to an uplift campaign.** Compare seven uplift
+  learners on Hillstrom, choose 10,000 recipients and check how the list changes
+  when the goal shifts from visits to revenue.
+  `English <hillstrom_campaign.ipynb>`__ ·
+  `简体中文 <hillstrom_campaign_ZH.ipynb>`__.
+
 * **Compare uplift models on X5 RetailHero.** Train and compare uplift models
   in a retail SMS campaign.
   `English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__ ·

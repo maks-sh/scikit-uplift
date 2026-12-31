@@ -424,6 +424,10 @@ to calculate these metrics and read their plots. See the
 :doc:`metrics API </api/metrics/index>` for function parameters and the
 :doc:`visualization API </api/viz/index>` for plotting options.
 
+In the :doc:`Hillstrom case study </tutorials/hillstrom-campaign>`, choose
+10,000 email recipients and use paired estimates to check whether an uplift
+ranking brings in more visitors than a response model.
+
 You can now :doc:`compare models at a fixed budget and across the full ranking
 </tutorials/compare-uplift-models-with-qini>`. Next, use a :doc:`treatment policy
 <../policies/index>` to decide which action to take for each customer.

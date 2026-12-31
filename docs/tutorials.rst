@@ -4,6 +4,11 @@ Tutorials
 Basic
 -----
 
+.. toctree::
+   :maxdepth: 1
+
+   tutorials/hillstrom-campaign
+
 .. Keep the published catalog's fragment IDs on their corresponding topics.
 
 .. _id1:
