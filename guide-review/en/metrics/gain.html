@@ -61,6 +61,6 @@
 <p><strong>Inverse propensity scoring</strong> gives more weight to outcomes observed under less likely assignments. Use <span class="math notranslate nohighlight">\(1/e_i\)</span> for recipients and <span class="math notranslate nohighlight">\(1/(1-e_i)\)</span> for controls. Both actions must be possible for every customer. Small probabilities can make estimates noisy, especially near the top of the ranking.</p>
 <details><summary>Doubly robust estimation and cross-validation</summary>
 <p>For a <a href="policy.html">doubly robust estimate</a>, also provide out-of-sample outcome predictions under both actions. For cross-validation, pass the design to <a href="../../api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> with <code>metric_name="gain_auc_score"</code>. Align row-specific probabilities and predictions with the treatment index.</p></details>
-<span id="compare-curves"></span><p>For a side-by-side comparison of outcomes, units and normalization, see <a href="choosing.html#compare-curves">How do the three curves differ?</a></p>
+<span id="compare-curves"></span><p>For a side-by-side comparison of outcomes, units and normalization, see <a href="choosing.html#compare-curves">How do uplift curves differ?</a></p>
 <p>To give different parts of the ranking more weight, continue to <a href="rate.html">RATE</a>.</p>
 </section>

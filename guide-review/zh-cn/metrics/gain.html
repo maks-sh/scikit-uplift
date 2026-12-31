@@ -61,6 +61,6 @@
 <p><strong>逆倾向评分</strong>给较少出现的分配结果更大的权重。消息组使用 <span class="math notranslate nohighlight">\(1/e_i\)</span>，对照组使用 <span class="math notranslate nohighlight">\(1/(1-e_i)\)</span>。每位顾客都必须有可能进入任一组。概率很小时，特别是在排名靠前的小样本中，估计可能不稳定。</p>
 <details><summary>双重稳健估计与交叉验证</summary>
 <p>使用<a href="policy.html">双重稳健估计</a>时，还需提供两种行动下的样本外结果预测。交叉验证时，通过 <a href="../../../en/api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> 传入分配概率并设置 <code>metric_name="gain_auc_score"</code>。逐行概率和预测应与分组索引对齐。</p></details>
-<span id="compare-curves"></span><p>参阅<a href="choosing.html#compare-curves">三种曲线有何区别？</a>，比较结果类型、单位和归一化方式。</p>
+<span id="compare-curves"></span><p>参阅<a href="choosing.html#compare-curves">各类增量曲线有何区别？</a>，比较结果类型、单位和归一化方式。</p>
 <p>若要为排名中的不同部分赋予不同权重，请继续阅读 <a href="rate.html">RATE</a>。</p>
 </section>

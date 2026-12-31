@@ -15,32 +15,33 @@
 <div class="math notranslate nohighlight">\[\mathbb{E}[G(Q)]=\sum_{j=1}^{m}p_j\,G(q_j)\]</div>
 <p>Here <em>q</em> is the fraction contacted and <em>p</em> is the probability of that campaign size. These weights describe campaign plans, independently of the treatment assignment probabilities in the experiment.</p>
 <p><strong>Full ranking.</strong> If you want to compare performance evenly across all coverage levels, <a href="gain.html#gain-auc">gain AUC</a> measures the area above random. B leads overall even though A leads at 25%. These eight customers illustrate the calculation. Check uncertainty before switching models.</p>
-<span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><span id="area-under-qini-curve"></span><span id="qini-auc"></span><span id="qini-reference-areas"></span><span id="id6"></span><span id="id5"></span><h2 id="compare-curves">How do the three curves differ?</h2>
-<p>The table compares the three implementations in scikit-uplift.</p>
+<span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><span id="area-under-qini-curve"></span><span id="qini-auc"></span><span id="qini-reference-areas"></span><span id="id6"></span><span id="id5"></span><h2 id="compare-curves">How do uplift curves differ?</h2>
+<p>At coverage <span class="math notranslate nohighlight">\(q\)</span>, the random baseline for uplift, Qini and cumulative gain is the same fraction of each curve’s value at full coverage. The <a href="rate.html#toc">targeting operator characteristic (TOC)</a> already subtracts the average effect for everyone, so its random baseline is zero.</p>
 <style>
 #metric-choosing .gain-grid{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.35;margin-bottom:14px}
 #metric-choosing .gain-grid :is(td,th){padding:10px 6px;vertical-align:middle;text-align:center;border-bottom:1px solid #ccd6de;overflow-wrap:anywhere}
-#metric-choosing .gain-grid th:first-child{text-align:left;width:30%}
+#metric-choosing .gain-grid th:first-child{text-align:left;width:23%}
 #metric-choosing .gain-grid thead{background:#e6f5ef}
-@media(max-width:620px){
-#metric-choosing .gain-grid{font-size:14px}
-#metric-choosing .gain-grid tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#metric-choosing .gain-grid :is(td,th){padding:6px 3px}
+@media(max-width:680px){
+#metric-choosing .gain-grid{font-size:14px;display:block}
+#metric-choosing .gain-grid thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#metric-choosing .gain-grid tbody{display:block}
+#metric-choosing .gain-grid tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #metric-choosing .gain-grid th:first-child{grid-column:1/-1;width:auto;background:#eff3f6;text-align:center}
-#metric-choosing .gain-grid thead th:first-child{display:none}
+#metric-choosing .gain-grid td::before{content:attr(data-curve);display:block;font-weight:700;color:#216256;margin-bottom:3px}
 }
 </style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
-<tr><th scope="col">Comparison</th><th scope="col"><a href="auuc.html">Uplift curve</a></th><th scope="col"><a href="qini.html">Qini curve</a></th><th scope="col"><a href="gain.html#cumulative-gain">Cumulative gain</a></th></tr></thead><tbody>
-<tr><th scope="row">Estimated effect</th><td>Total for all selected customers</td><td>Total for selected customers who received treatment</td><td>Average per eligible customer</td></tr>
-<tr><th scope="row">Binary outcomes</th><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
-<tr><th scope="row">Continuous outcomes</th><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
-<tr><th scope="row">Variable treatment probabilities¹</th><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
-<tr><th scope="row">Doubly robust estimation</th><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="No" role="img">❌</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
-<tr><th scope="row">Random baseline</th><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td></tr>
-<tr><th scope="row">Perfect curve normalization²</th><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="Yes" role="img">✅</span></td><td><span aria-label="No" role="img">❌</span></td></tr>
-<tr><th scope="row">Area metric</th><td><a href="../../api/metrics/uplift_auc_score.html">AUUC</a></td><td><a href="../../api/metrics/qini_auc_score.html">Qini coefficient</a></td><td><a href="../../api/metrics/gain_auc_score.html">Gain AUC</a></td></tr></tbody></table>
-<p><small>¹ Explicit adjustment for each customer’s treatment assignment probability.<br/>² Normalization applies to the area metric.</small></p>
-<p>For binary outcomes in a randomized experiment with a constant treatment probability, you can use any of the three curves. Choose <strong>cumulative gain</strong> for continuous outcomes or when treatment probabilities vary across customers.</p>
+<tr><th scope="col">Comparison</th><th scope="col"><a href="auuc.html">Uplift curve</a></th><th scope="col"><a href="qini.html">Qini curve</a></th><th scope="col"><a href="gain.html#cumulative-gain">Cumulative gain</a></th><th scope="col"><a href="rate.html#toc">TOC (RATE)</a></th></tr></thead><tbody>
+<tr><th scope="row">Estimated effect</th><td data-curve="Uplift">Total for all selected customers</td><td data-curve="Qini">Total for selected customers who received treatment</td><td data-curve="Gain">Average per eligible customer</td><td data-curve="TOC">Advantage over random per selected customer</td></tr>
+<tr><th scope="row">Binary outcomes</th><td data-curve="Uplift"><span aria-label="Yes" role="img">✅</span></td><td data-curve="Qini"><span aria-label="Yes" role="img">✅</span></td><td data-curve="Gain"><span aria-label="Yes" role="img">✅</span></td><td data-curve="TOC"><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Continuous outcomes</th><td data-curve="Uplift"><span aria-label="No" role="img">❌</span></td><td data-curve="Qini"><span aria-label="No" role="img">❌</span></td><td data-curve="Gain"><span aria-label="Yes" role="img">✅</span></td><td data-curve="TOC"><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Variable treatment probabilities¹</th><td data-curve="Uplift"><span aria-label="No" role="img">❌</span></td><td data-curve="Qini"><span aria-label="No" role="img">❌</span></td><td data-curve="Gain"><span aria-label="Yes" role="img">✅</span></td><td data-curve="TOC"><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Doubly robust estimation</th><td data-curve="Uplift"><span aria-label="No" role="img">❌</span></td><td data-curve="Qini"><span aria-label="No" role="img">❌</span></td><td data-curve="Gain"><span aria-label="Yes" role="img">✅</span></td><td data-curve="TOC"><span aria-label="Yes" role="img">✅</span></td></tr>
+<tr><th scope="row">Random baseline</th><td data-curve="Uplift"><span class="math notranslate nohighlight">\(q\cdot U(1)\)</span></td><td data-curve="Qini"><span class="math notranslate nohighlight">\(q\cdot Q(1)\)</span></td><td data-curve="Gain"><span class="math notranslate nohighlight">\(q\cdot G(1)\)</span></td><td data-curve="TOC"><span class="math notranslate nohighlight">\(0\)</span></td></tr>
+<tr><th scope="row">Perfect curve normalization²</th><td data-curve="Uplift"><span aria-label="Yes" role="img">✅</span></td><td data-curve="Qini"><span aria-label="Yes" role="img">✅</span></td><td data-curve="Gain"><span aria-label="No" role="img">❌</span></td><td data-curve="TOC"><span aria-label="No" role="img">❌</span></td></tr>
+<tr><th scope="row">Area metric</th><td data-curve="Uplift"><a href="../../api/metrics/uplift_auc_score.html">AUUC</a></td><td data-curve="Qini"><a href="../../api/metrics/qini_auc_score.html">Qini coefficient</a></td><td data-curve="Gain"><a href="../../api/metrics/gain_auc_score.html">Gain AUC</a></td><td data-curve="TOC"><a href="rate.html#autoc-vs-qini">AUTOC<br/>RATE QINI</a></td></tr><tr><th scope="row">Paired SE for area differences³</th><td data-curve="Uplift"><span aria-label="No" role="img">❌</span></td><td data-curve="Qini"><span aria-label="No" role="img">❌</span></td><td data-curve="Gain"><span aria-label="Yes" role="img">✅</span></td><td data-curve="TOC"><span aria-label="Yes" role="img">✅</span></td></tr></tbody></table>
+<p><small>¹ Explicit adjustment for each customer’s treatment assignment probability.<br/>² Normalization applies to the area metric.<br/>³ For two rankings, use <a href="rate.html#comparing-two-rankings">rank_average_treatment_effect</a> with <code>reference_uplift</code>. For gain AUC use <code>target="qini"</code> with the same inputs. The standard error applies to the area difference across the ranking, not to a single cutoff.</small></p>
+<p>In scikit-uplift, all four support binary outcomes with constant assignment probability. For continuous outcomes or varying assignment probabilities, use cumulative gain or RATE. AUTOC integrates TOC directly. RATE QINI weights TOC by coverage before integrating.</p>
 <h2 id="rate-choice">Should I use AUTOC or QINI?</h2>
 <p>Choose <strong>AUTOC</strong> when finding a small group with a large effect is your main priority. It averages the advantage per selected customer over random selection across coverage levels. Choose <strong>RATE QINI</strong> when you care about that advantage per eligible customer. It equals gain AUC for the same inputs in scikit-uplift.</p>
 <p>In the <a href="rate.html#model-choice">eight-customer example</a>, AUTOC favors A and RATE QINI favors B. The <a href="qini.html#normalization">classic Qini coefficient</a> uses a different curve and a perfect reference.</p>

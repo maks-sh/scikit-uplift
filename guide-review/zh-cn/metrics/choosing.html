@@ -15,32 +15,33 @@
 <div class="math notranslate nohighlight">\[\mathbb{E}[G(Q)]=\sum_{j=1}^{m}p_j\,G(q_j)\]</div>
 <p>这里的 <em>q</em> 为覆盖率，<em>p</em> 为该覆盖率出现的概率。权重由营销计划决定，与实验中的干预分配概率含义不同。</p>
 <p><strong>整个排序。</strong>若要均等考虑各覆盖率下的增益，可用<a href="gain.html#gain-auc">增益曲线下面积</a>衡量高于随机基线的面积。尽管 A 在 25% 领先，B 的总体面积更大。八位顾客仅用于演示，更换模型前应评估不确定性。</p>
-<span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><span id="area-under-qini-curve"></span><span id="qini-auc"></span><span id="qini-reference-areas"></span><span id="id6"></span><span id="id5"></span><h2 id="compare-curves">三种曲线有何区别？</h2>
-<p>下表比较 scikit-uplift 中三种曲线的实现。</p>
+<span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><span id="area-under-qini-curve"></span><span id="qini-auc"></span><span id="qini-reference-areas"></span><span id="id6"></span><span id="id5"></span><h2 id="compare-curves">各类增量曲线有何区别？</h2>
+<p>覆盖率为 <span class="math notranslate nohighlight">\(q\)</span> 时，增量曲线、Qini 曲线和累计增益曲线的随机基线均为各自全覆盖值乘以覆盖率。<a href="rate.html#toc">TOC 曲线</a>已减去总体平均效应，因此随机基线为零。</p>
 <style>
 #metric-choosing .gain-grid{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.35;margin-bottom:14px}
 #metric-choosing .gain-grid :is(td,th){padding:10px 6px;vertical-align:middle;text-align:center;border-bottom:1px solid #ccd6de;overflow-wrap:anywhere}
-#metric-choosing .gain-grid th:first-child{text-align:left;width:30%}
+#metric-choosing .gain-grid th:first-child{text-align:left;width:23%}
 #metric-choosing .gain-grid thead{background:#e6f5ef}
-@media(max-width:620px){
-#metric-choosing .gain-grid{font-size:14px}
-#metric-choosing .gain-grid tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#metric-choosing .gain-grid :is(td,th){padding:6px 3px}
+@media(max-width:680px){
+#metric-choosing .gain-grid{font-size:14px;display:block}
+#metric-choosing .gain-grid thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#metric-choosing .gain-grid tbody{display:block}
+#metric-choosing .gain-grid tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #metric-choosing .gain-grid th:first-child{grid-column:1/-1;width:auto;background:#eff3f6;text-align:center}
-#metric-choosing .gain-grid thead th:first-child{display:none}
+#metric-choosing .gain-grid td::before{content:attr(data-curve);display:block;font-weight:700;color:#216256;margin-bottom:3px}
 }
 </style><table aria-labelledby="compare-curves" class="gain-grid"><thead>
-<tr><th scope="col">比较项</th><th scope="col"><a href="auuc.html">增量曲线</a></th><th scope="col"><a href="qini.html">Qini 曲线</a></th><th scope="col"><a href="gain.html#cumulative-gain">累计增益</a></th></tr></thead><tbody>
-<tr><th scope="row">估计效应</th><td>全部入选者的总效应</td><td>入选者中接受干预者的总效应</td><td>每位符合条件顾客的平均效应</td></tr>
-<tr><th scope="row">二元结果</th><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
-<tr><th scope="row">连续结果</th><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
-<tr><th scope="row">可变干预概率¹</th><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
-<tr><th scope="row">双重稳健估计</th><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="否" role="img">❌</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
-<tr><th scope="row">随机基线</th><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td></tr>
-<tr><th scope="row">理想曲线归一化²</th><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="是" role="img">✅</span></td><td><span aria-label="否" role="img">❌</span></td></tr>
-<tr><th scope="row">面积指标</th><td><a href="../../../en/api/metrics/uplift_auc_score.html">AUUC</a></td><td><a href="../../../en/api/metrics/qini_auc_score.html">Qini 系数</a></td><td><a href="../../../en/api/metrics/gain_auc_score.html">增益曲线下面积</a></td></tr></tbody></table>
-<p><small>¹ 显式校正每位顾客的干预分配概率。<br/>² 归一化适用于面积指标。</small></p>
-<p>如果随机实验的结果为二元变量且干预概率固定，三种曲线均可使用。对于连续结果或干预概率因人而异的实验，请选择<strong>累计增益</strong>。</p>
+<tr><th scope="col">比较项</th><th scope="col"><a href="auuc.html">增量曲线</a></th><th scope="col"><a href="qini.html">Qini 曲线</a></th><th scope="col"><a href="gain.html#cumulative-gain">累计增益</a></th><th scope="col"><a href="rate.html#toc">TOC (RATE)</a></th></tr></thead><tbody>
+<tr><th scope="row">估计效应</th><td data-curve="增量曲线">全部入选者的总效应</td><td data-curve="Qini">入选者中接受干预者的总效应</td><td data-curve="累计增益">每位符合条件顾客的平均效应</td><td data-curve="TOC">每位入选顾客相对随机选择的额外效应</td></tr>
+<tr><th scope="row">二元结果</th><td data-curve="增量曲线"><span aria-label="是" role="img">✅</span></td><td data-curve="Qini"><span aria-label="是" role="img">✅</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr>
+<tr><th scope="row">连续结果</th><td data-curve="增量曲线"><span aria-label="否" role="img">❌</span></td><td data-curve="Qini"><span aria-label="否" role="img">❌</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr>
+<tr><th scope="row">可变干预概率¹</th><td data-curve="增量曲线"><span aria-label="否" role="img">❌</span></td><td data-curve="Qini"><span aria-label="否" role="img">❌</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr>
+<tr><th scope="row">双重稳健估计</th><td data-curve="增量曲线"><span aria-label="否" role="img">❌</span></td><td data-curve="Qini"><span aria-label="否" role="img">❌</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr>
+<tr><th scope="row">随机基线</th><td data-curve="增量曲线"><span class="math notranslate nohighlight">\(q\cdot U(1)\)</span></td><td data-curve="Qini"><span class="math notranslate nohighlight">\(q\cdot Q(1)\)</span></td><td data-curve="累计增益"><span class="math notranslate nohighlight">\(q\cdot G(1)\)</span></td><td data-curve="TOC"><span class="math notranslate nohighlight">\(0\)</span></td></tr>
+<tr><th scope="row">理想曲线归一化²</th><td data-curve="增量曲线"><span aria-label="是" role="img">✅</span></td><td data-curve="Qini"><span aria-label="是" role="img">✅</span></td><td data-curve="累计增益"><span aria-label="否" role="img">❌</span></td><td data-curve="TOC"><span aria-label="否" role="img">❌</span></td></tr>
+<tr><th scope="row">面积指标</th><td data-curve="增量曲线"><a href="../../../en/api/metrics/uplift_auc_score.html">AUUC</a></td><td data-curve="Qini"><a href="../../../en/api/metrics/qini_auc_score.html">Qini 系数</a></td><td data-curve="累计增益"><a href="../../../en/api/metrics/gain_auc_score.html">增益曲线下面积</a></td><td data-curve="TOC"><a href="rate.html#autoc-vs-qini">AUTOC<br/>RATE QINI</a></td></tr><tr><th scope="row">面积差的配对标准误³</th><td data-curve="增量曲线"><span aria-label="否" role="img">❌</span></td><td data-curve="Qini"><span aria-label="否" role="img">❌</span></td><td data-curve="累计增益"><span aria-label="是" role="img">✅</span></td><td data-curve="TOC"><span aria-label="是" role="img">✅</span></td></tr></tbody></table>
+<p><small>¹ 显式校正每位顾客的干预分配概率。<br/>² 归一化适用于面积指标。<br/>³ 比较两种排序时，向 <a href="rate.html#comparing-two-rankings">rank_average_treatment_effect</a> 传入 <code>reference_uplift</code>。比较增益曲线下面积时，使用相同输入并设置 <code>target="qini"</code>。标准误针对整个排序的面积差，不适用于单个截点。</small></p>
+<p>在 scikit-uplift 中，分配概率固定且结果为二元时，四种方法都适用。对于连续结果或不同的分配概率，可使用累计增益或 RATE。AUTOC 直接对 TOC 积分，RATE QINI 则先按覆盖率加权再积分。</p>
 <h2 id="rate-choice">该用 AUTOC 还是 QINI？</h2>
 <p>若尤其重视识别效应较大的小群体，可选 <strong>AUTOC</strong>。它对不同覆盖率下每位入选顾客相对随机选择的优势取平均。若关注平均每位候选顾客的优势，可选 <strong>RATE QINI</strong>。在 scikit-uplift 中，输入相同时它等于增益曲线下面积。</p>
 <p>在<a href="rate.html#model-choice">八位顾客的例子</a>中，AUTOC 更看好 A，RATE QINI 更看好 B。<a href="qini.html#normalization">经典 Qini 系数</a>使用不同的曲线和理想排序基准。</p>
