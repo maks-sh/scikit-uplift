@@ -1,93 +1,213 @@
-.. _ClassTransformation:
+.. _#class-transformation:
 
-********************
 Class Transformation
 ********************
 
-.. meta::
-    :description:
-        See how class transformation flips binary outcomes in the control group and turns a
-        classifier's output into an uplift estimate in a randomized 50/50 experiment.
+.. _classtransformation:
 
-Suppose a shop runs a randomized experiment. Each customer has a 50% chance of receiving an email.
-Can we estimate how much the email changes the chance of a visit? Class transformation
-uses one classifier trained on both groups.
+**Can one binary classifier estimate uplift?** Class Transformation, also called Class Variable Transformation or Revert Label, changes the labels before training. Keep the outcome for customers assigned to treatment and flip it for controls.
 
-Training on flipped labels
-===========================
+This version needs a binary treatment, a binary outcome and **a 50% chance of treatment for each customer**. We’ll use an illustrative 50/50 comparison inspired by :ref:`Hillstrom <#a-real-marketing-experiment-hillstrom>`. The outcome is a website visit within 14 days.
 
-Let :math:`W_i=1` if the shop sends the email and :math:`W_i=0` otherwise.
-The outcome :math:`Y_i` is 1 for a visit and 0 for no visit.
-Keep the outcome for customers who received the email and flip it for controls.
+.. _#training-on-flipped-labels:
 
-.. math::
-    Z_i = \begin{cases}
-        Y_i, & W_i=1, \\
-        1-Y_i, & W_i=0.
-    \end{cases}
+How do we transform the labels?
+===============================
 
-Fit a classifier to predict :math:`Z_i` from features recorded before assignment.
-A visit after an email and no visit in the control group both count as positive examples.
+Let :math:`W_i=1` for Mens E-Mail and :math:`W_i=0` for No E-Mail. The observed outcome :math:`Y_i` is 1 for a visit and 0 otherwise. Only the new training label :math:`Z_i` changes.
 
-=========  =========  =========
-Email (W)  Visit (Y)  Label (Z)
-=========  =========  =========
-1          1          1
-1          0          0
-0          1          0
-0          0          1
-=========  =========  =========
-
-Predicting uplift
-=================
-
-For new customers with features :math:`x`, the classifier estimates the probability
-:math:`q(x)` of a positive label. Let :math:`p_1(x)` and :math:`p_0(x)` be the visit
-probabilities with and without the email. With 50/50 random assignment, the two groups
-have equal weight.
+.. image:: ../../_static/images/user_guide/models/ct59_labels.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Email rows keep 1 and 0. Control rows change from 1 and 0 to 0 and 1.
 
 .. math::
-    q(x) = P(Z=1 \mid X=x) = \tfrac12 p_1(x) + \tfrac12 (1-p_0(x)).
 
-Rearranging gives the change in visit probability.
+   Z_i=\begin{cases}Y_i,& W_i=1,\\1-Y_i,&W_i=0.\end{cases}
+
+Equivalently, :math:`Z_i=\mathbf{1}\{Y_i=W_i\}`. A visit after an email and a non-visit without an email both receive a positive label.
+
+.. _#revert_label-predicting-uplift:
+
+How does Class Transformation work?
+===================================
+
+.. carousel::
+   :local:
+
+   .. _#ct59-0:
+
+   1. Read the four training rows
+   ------------------------------
+
+   Each row contains features recorded before assignment, the email flag and the observed visit. Follow customers i through l as the labels change.
+
+   .. image:: ../../_static/images/user_guide/models/ct59_0.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Read the four training rows
+
+   .. _#ct59-1:
+
+   2. Keep the email labels
+   ------------------------
+
+   Keep both outcomes in the email group. Customer i visited and keeps 1. Customer j did not visit and keeps 0.
+
+   .. image:: ../../_static/images/user_guide/models/ct59_1.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Keep the email labels
+
+   .. _#ct59-2:
+
+   3. Flip the control labels
+   --------------------------
+
+   Customer k visited without an email, so 1 becomes 0. Customer l did not visit, so 0 becomes 1. Each customer stays in the same row.
+
+   .. image:: ../../_static/images/user_guide/models/ct59_2.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Flip the control labels
+
+   .. _#ct59-3:
+
+   4. Build the target vector
+   --------------------------
+
+   Compare W and Y row by row. A match gives 1 and a mismatch gives 0. The first and last customers have positive labels.
+
+   .. image:: ../../_static/images/user_guide/models/ct59_3.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Build the target vector
+
+   .. _#ct59-4:
+
+   5. Fit one binary classifier
+   ----------------------------
+
+   Train on the original features X and the transformed labels Z for all n customers. The base classifier does not need W as an input feature.
+
+   .. image:: ../../_static/images/user_guide/models/ct59_4.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Fit one binary classifier
+
+   .. _#ct59-5:
+
+   6. Convert the probability to uplift
+   ------------------------------------
+
+   Suppose the model gives a new customer a 54% chance of a positive label. Double that probability and subtract one to get an estimated uplift of 8 percentage points.
+
+   .. image:: ../../_static/images/user_guide/models/ct59_5.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Convert the probability to uplift
+
+.. _#revert_label-putting-it-all-together:
+
+Putting it all together
+=======================
+
+.. image:: ../../_static/images/user_guide/models/ct59_overview.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Compare W and Y elementwise, fit on X and Z, then double the positive class probability and subtract one.
+
+.. hint::
+
+   :doc:`ClassTransformation </api/models/ClassTransformation>` flips the control labels in ``fit``. Its ``predict`` method already converts the classifier’s positive class probabilities to uplift.
+
+.. _#why-flip:
+
+Why does flipping the labels work?
+==================================
+
+Imagine 200 customers with the same features. Of 100 email recipients, 18 visit. Of 100 controls, 10 visit. The bars show the share of positive labels in each group.
+
+.. image:: ../../_static/images/user_guide/models/ct59_grids.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: 18 email visitors and 90 control non-visitors give 108 positive labels.
+
+The classifier sees 108 positive labels out of 200. In this example, the positive rate is 54%. Converting it gives the same difference as comparing visit rates directly.
 
 .. math::
-    \mathrm{uplift}(x) = p_1(x)-p_0(x) = 2q(x)-1.
 
-For example, :math:`q(x)=0.53` means the email increases the estimated visit rate
-by **6 percentage points**. :doc:`ClassTransformation </api/models/ClassTransformation>`
-performs this conversion in ``predict``.
+   2\cdot\frac{18+90}{200}-1=0.18-0.10=0.08
 
-All 200 customers have the same features. Of the 100 who received an email,
-26 visited (26%). Of the 100 controls, 20 visited (20%).
+For customers with features :math:`x`, let :math:`p_1(x)` and :math:`p_0(x)` be visit probabilities with and without email. With equal random assignment, each group contributes half the weight. Write :math:`q(x)` for the probability of a positive label.
 
-.. code-block:: python
+.. math::
 
-    import numpy as np
-    from sklearn.linear_model import LogisticRegression
-    from sklift.models import ClassTransformation
+   \begin{aligned}q(x)&=P(Z=1\mid X=x)\\&=\tfrac12 p_1(x)+\tfrac12(1-p_0(x)),\\2q(x)-1&=p_1(x)-p_0(x).\end{aligned}
 
-    X_train = np.zeros((200, 1))
-    treatment_train = [1] * 100 + [0] * 100
-    y_train = [1] * 26 + [0] * 74 + [1] * 20 + [0] * 80
+.. math::
 
-    model = ClassTransformation(LogisticRegression())
-    model.fit(X_train, y_train, treatment_train)
-    uplift = model.predict([[0]])  # ≈ 0.06
+   \boxed{\mathrm{uplift}(x)=2q(x)-1}
 
-To inspect the fitted classifier in scikit-uplift 0.9 or later, use
-``model.estimator_``. For example, ``model.estimator_.classes_`` lists the
-transformed labels. Each call to ``fit`` trains a copy of ``model.estimator``.
+.. image:: ../../_static/images/user_guide/models/ug_revert_label_mem.png
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Two Spider-Men point at each other, labeled uplift and 2 × P(Z = 1) − 1.
 
-The observed group sizes can differ by chance. If the assignment probabilities
-are unequal, the formula can even rank customers incorrectly. In that case,
-consider the :doc:`transformed outcome method <transformed_outcome>`.
+.. _#revert_label-four-customer-types:
+
+Connection to the four customer types
+=====================================
+
+Recall the :doc:`four customer types <../introduction/clients>`. Imagine we could see both potential outcomes. Which transformed label would each type get under each assignment?
+
+.. image:: ../../_static/images/user_guide/models/ct59_types.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Email and control labels are 1 and 1 for Persuadables, 1 and 0 for Sure Things, 0 and 1 for Lost Causes and 0 and 0 for Sleeping Dogs.
+
+Persuadables always get 1 and Sleeping Dogs always get 0. Sure Things and Lost Causes each get 1 half the time under 50/50 assignment. Their contributions cancel when we double the probability and subtract one. A single observed label cannot identify a customer’s type.
+
+.. math::
+
+   \begin{aligned}\mathrm{uplift}(x)={}&P(\text{Persuadable}\mid x)\\&-P(\text{Sleeping Dog}\mid x).\end{aligned}
+
+.. _#unequal-assignment:
+
+What if treatment probabilities are unequal?
+============================================
+
+Keep the visit probabilities at 18% and 10%, but give everyone only a 20% chance of email. Controls now account for 80% of assignments, and 90% of them have a positive label.
+
+.. image:: ../../_static/images/user_guide/models/ct59_unequal.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Applying the 50/50 conversion gives 51.2 percentage points instead of 8.
+
+The usual conversion gives :math:`2\times0.756-1=0.512`, or 51.2 percentage points. The true uplift is still 8 percentage points. What matters is the **assignment probability for each customer**. Even a fair random assignment can produce slightly different group sizes.
+
+Can we build the assignment probabilities into the target? That’s the idea behind :doc:`Transformed Outcome <transformed_outcome>`.
 
 References
 ==========
 
-1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. Uplift modeling for clinical trial data. ICML Workshop on Clinical Data Analysis, 2012.
+1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. `Uplift modeling for clinical trial data <https://home.ipipan.waw.pl/sj/pdf/logsemi.pdf>`__\ . ICML Workshop on Clinical Data Analysis, 2012.
 
+2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ , §3.2.
+
+.. _#revert_label-examples:
 .. _examples-using-sklift-models-classtransformation:
 
 Examples
@@ -97,15 +217,12 @@ Examples
 
 **Compare uplift models on X5 RetailHero**
 
-Train a class transformation model and compare it with other uplift approaches
-in a retail SMS campaign.
+Train a class transformation model and compare it with other uplift approaches in a retail SMS campaign.
 
-:doc:`Read in English </tutorials/retailhero-uplift-models>` ·
-:doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`.
+:doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`.
 
 **RetailHero: 2nd-place solution**
 
-External notebook by `Kirill Liksakov <https://github.com/kirrlix1994>`_ (English).
+External notebook by `Kirill Liksakov <https://github.com/kirrlix1994>`__\  (English).
 
-`View notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__ ·
-`Source on GitHub <https://github.com/kirrlix1994/Retail_hero>`__.
+`View notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__\  · `Source on GitHub <https://github.com/kirrlix1994/Retail_hero>`__\ .

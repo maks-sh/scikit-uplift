@@ -9,126 +9,236 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/models/r_learner.rst:3
-msgid "R-learner for one or more treatments"
-msgstr "单种或多种干预下的 R-learner"
+msgid "R-learner"
+msgstr "R-learner"
 
-#: user_guide/models/r_learner.rst:5
-msgid "Learn how the R-learner estimates uplift from outcome and assignment residuals, with a worked example for two emails and a shared control."
-msgstr "以两封邮件和同一个对照组为例，了解 R-learner 如何利用结果残差和分组残差来估计增量。"
+msgid "**How much does an email change the chance of a visit when some customers already visit every week?** The :doc:`X-learner <x_learner>` uses predictions from the opposite group. The R-learner starts by asking what we can predict from customer features alone."
+msgstr "**有些顾客每周都会访问网站。邮件能让访问概率改变多少？** :doc:`X-learner <x_learner>` 使用另一组的预测。R-learner 先考虑仅凭顾客特征能预测什么。"
 
-#: user_guide/models/r_learner.rst:10
-msgid "Regular customers may visit a shop's website every week. How much does sending an email increase the probability of a visit?"
-msgstr "有些老顾客每周都会访问商店的网站。发一封邮件，能让这些顾客访问网站的概率提高多少？"
+msgid "It subtracts what we expect from what we observe, for both visits and assignment. These differences are **residuals**. The name R-learner refers to Robinson’s transformation and regularization."
+msgstr "对访问和分组分别用观测值减去期望值，得到\\ **残差**。名称中的 R 源于 Robinson 变换和正则化。"
 
-#: user_guide/models/r_learner.rst:13
-msgid "The **R-learner** first predicts visits from customer features alone. It then learns how the gap between actual and predicted visits varies with the email assignment. This can help when buying habits explain much of the variation in visits and the effect of an email is small."
-msgstr "**R-learner** 先只用顾客特征预测访问概率，再学习实际访问结果与预测值之间的差异如何随邮件分组而变化。当购物习惯在很大程度上决定了顾客是否访问，而邮件的影响较小时，这种做法尤其有用。"
+msgid "What is a residual?"
+msgstr "什么是残差？"
 
-#: user_guide/models/r_learner.rst:19
-msgid "Which customers enter each comparison?"
-msgstr "每次比较用到哪些顾客的数据？"
+msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, compare Mens E-Mail with No E-Mail and count visits within 14 days. We’ll use illustrative predictions and assume equal assignment probabilities within this pair."
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 中比较男装邮件组和对照组，观察 14 天内是否访问。下面用假设的预测值演示，两组分配概率相同。"
 
-#: user_guide/models/r_learner.rst:21
-msgid "A shop randomly assigns a quarter of its customers to email A, a quarter to email B and half to no email (control C). To estimate the effect of A, keep only A and C. Within this pair, the chance of receiving A is **0.25 / (0.25 + 0.50) = ⅓**."
-msgstr "一家商店把顾客随机分成三组，四分之一收到邮件 A，四分之一收到邮件 B，另外一半不收邮件（对照组 C）。估计 A 的效果时，只保留 A 组和 C 组。只考虑这两组时，顾客收到 A 的概率为 **0.25 / (0.25 + 0.50) = ⅓**。"
+msgid "A visit minus a 14% prediction gives a residual of 0.86."
+msgstr "实际访问减去预测概率 0.14，残差为 0.86。"
 
-#: user_guide/models/r_learner.rst:26
-msgid "Pool A and C to predict visits. Split their training rows in two. Fit a classifier on one half using features measured before assignment and predict on the other half. Swap the halves so every customer gets a prediction from a model trained on other customers. This is :doc:`cross-fitting <dr_learner>`."
-msgstr "把 A 组和 C 组的数据合在一起预测访问概率。将训练集分成两半，在一半数据上用分组前记录的特征拟合分类器，给另一半顾客做预测。然后交换两半数据的角色，这样每位顾客的预测值都来自只用其他顾客的数据训练的模型。这就是 :doc:`交叉拟合 <dr_learner>`。"
+msgid "The 14% prediction :math:`m(x)` averages over both groups for customers with these features. It includes customers who received an email. If this customer had not visited, the residual would be :math:`0-0.14=-0.14`."
+msgstr "预测访问概率 :math:`m(x)` 为 14%，对应两组中特征相同的顾客，也包括收到邮件的人。如果这位顾客未访问，残差就是 :math:`0-0.14=-0.14`。"
 
-#: user_guide/models/r_learner.rst:32
-msgid "Repeat the process for B and C. The same control customer can get a different visit prediction because the second classifier learns from a different mix of customers."
-msgstr "再把 B 组和 C 组放在一起，重复这个过程。两次训练用到的顾客不同，因此对照组的同一位顾客也可能得到不同的访问概率预测值。"
+msgid "How does the R-learner work?"
+msgstr "R-learner 如何工作？"
 
-#: user_guide/models/r_learner.rst:37
-msgid "How do two residuals give us uplift?"
-msgstr "怎样从两个残差得到增量？"
+msgid "Write :math:`\\widetilde Y=Y-m(X)` for the visit residual and :math:`\\widetilde W=W-e(X)` for the assignment residual. The :ref:`propensity score <#how-much-weight-does-each-estimate-get>` :math:`e(X)` is the chance of receiving the email. How much does the first residual change with the second?"
+msgstr "记访问残差为 :math:`\\widetilde Y=Y-m(X)`，分组残差为 :math:`\\widetilde W=W-e(X)`。:ref:`倾向得分 <#how-much-weight-does-each-estimate-get>` :math:`e(X)` 是收到邮件的概率。分组残差改变时，访问残差如何变化？"
 
-#: user_guide/models/r_learner.rst:39
-msgid "Take 60 similar customers in the A and C groups. Of the 20 who received A, 10 visited. Of the 40 controls, 8 visited. Each training half has 5 visitors from A and 4 from C. A classifier that uses the pooled visit rate predicts **9/30 = 0.30** for each customer in the other half. Subtract what we expect from what we observe."
-msgstr "以 A 组和 C 组中 60 位特征相近的顾客为例。收到 A 的 20 位顾客中有 10 位访问了网站，40 位对照组顾客中有 8 位访问了网站。每一半训练数据都有 5 位 A 组访客和 4 位对照组访客。如果分类器用两组合并后的访问率做预测，那么另一半数据中每位顾客的预测访问概率都是 **9/30 = 0.30**。用实际值减去预期值，就得到了残差。"
+msgid "1. Start with both groups"
+msgstr "1. 合并两组数据"
 
-#: user_guide/models/r_learner.rst:45
-msgid "The **outcome residual** is the visit indicator minus 0.30. Its average is 0.50 − 0.30 = **0.20** for A and 0.20 − 0.30 = **−0.10** for C."
-msgstr "**结果残差** 是访问标记减去 0.30。A 组的平均结果残差为 0.50 − 0.30 = **0.20**，C 组为 0.20 − 0.30 = **−0.10**。"
+msgid "Keep the email and control rows together. Follow the same four customers through the next steps. The columns show features, assignment and visits."
+msgstr "合并邮件组和对照组。接下来跟踪这四位顾客，依次查看特征、分组和访问记录。"
 
-#: user_guide/models/r_learner.rst:48
-msgid "The **assignment residual** is the email indicator minus ⅓. It is 1 − ⅓ = **⅔** for A and 0 − ⅓ = **−⅓** for C."
-msgstr "**分组残差** 是是否收到 A 的标记减去 ⅓。A 组为 1 − ⅓ = **⅔**，C 组为 0 − ⅓ = **−⅓**。"
+msgid "Start with both groups"
+msgstr "合并两组数据"
 
-#: user_guide/models/r_learner.rst:55
-msgid "From control to email A, the assignment residual increases by 1 and the mean outcome residual increases by 0.30. The slope is the estimated uplift."
-msgstr "从对照组到邮件 A 组，分组残差增加 1，结果残差均值增加 0.30。两点连线的斜率就是估计的增量。"
+msgid "2. Predict visits from features alone"
+msgstr "2. 仅用特征预测访问"
 
-#: user_guide/models/r_learner.rst:57
-msgid "The slope of this line is **0.30 / 1 = 0.30**. For these customers, email A raises the estimated visit rate by 30 percentage points. If 2 of the 20 customers who received B visited, the same calculation gives 0.10 − 0.20 = **−0.10** for B. We would choose A for this group. With more varied customers, the R-learner lets the slope depend on their features."
-msgstr "这条直线的斜率为 **0.30 / 1 = 0.30**。对这些顾客，预计发送邮件 A 能让访问率提高 30 个百分点。如果收到 B 的 20 位顾客中有 2 位访问了网站，用同样的方法算出 B 的增量为 0.10 − 0.20 = **−0.10**。因此我们会为这类顾客选择 A。顾客之间存在差异时，R-learner 允许斜率随顾客特征而变化。"
+msgid "Fit a classifier without the email flag. Use :ref:`cross-fitting <#cross-fitting>` so each prediction comes from a model trained on other rows."
+msgstr "训练分类器时不使用邮件标记。通过\\ :ref:`交叉拟合 <#cross-fitting>`\\ 让每行的预测都来自用其他行训练的模型。"
 
-#: user_guide/models/r_learner.rst:65
-msgid "Why does the regressor need weights?"
-msgstr "为什么回归模型需要权重？"
+msgid "Predict visits from features alone"
+msgstr "仅用特征预测访问"
 
-#: user_guide/models/r_learner.rst:67
-msgid "For features :math:`X`, let :math:`m(X)` be the predicted chance of a visit and :math:`e(X)` the chance of receiving the email within the pair. With visit indicator :math:`y` and email indicator :math:`W`, the residuals are :math:`u = y - m(X)` and :math:`v = W - e(X)`."
-msgstr "给定特征 :math:`X`，用 :math:`m(X)` 表示预测的访问概率，用 :math:`e(X)` 表示在这一对组中收到邮件的概率。若 :math:`y` 表示是否访问，:math:`W` 表示是否收到邮件，则两个残差分别为 :math:`u = y - m(X)` 和 :math:`v = W - e(X)`。"
+msgid "3. Find the outcome residuals"
+msgstr "3. 计算结果残差"
 
-#: user_guide/models/r_learner.rst:72
-msgid "For predicted uplift :math:`\\tau(X)`, the **R-loss** adds up the squared errors :math:`(u - v \\tau(X))^2`. Writing each error as :math:`v^2 (u/v - \\tau(X))^2` gives a target of **u / v** and a sample weight of **v²** for each customer."
-msgstr "对于预测增量 :math:`\\tau(X)`，**R 损失** 是各位顾客的平方误差 :math:`(u - v \\tau(X))^2` 之和。把每项写成 :math:`v^2 (u/v - \\tau(X))^2`，就得到每位顾客的目标值 **u / v** 和样本权重 **v²**。"
+msgid "Subtract the predicted visit probability from the observed outcome. Customer 1 visited, so their residual is 1 − 0.14 = 0.86."
+msgstr "用观测结果减去预测访问概率。顾客 1 访问了网站，残差为 1 − 0.14 = 0.86。"
 
-#: user_guide/models/r_learner.rst:77
-msgid "Take two customers who both visited. Both have an outcome residual of 1 − 0.30 = 0.70."
-msgstr "以两位都访问了网站的顾客为例。两人的结果残差都是 1 − 0.30 = 0.70。"
+msgid "Find the outcome residuals"
+msgstr "计算结果残差"
 
-#: user_guide/models/r_learner.rst:80
-msgid "The visitor who received A has target 0.70 / ⅔ = **1.05** and weight **4/9**."
-msgstr "收到 A 的访客，目标值为 0.70 / ⅔ = **1.05**，权重为 **4/9**。"
+msgid "4. Find the assignment residuals"
+msgstr "4. 计算分组残差"
 
-#: user_guide/models/r_learner.rst:82
-msgid "The visitor in control has target 0.70 / (−⅓) = **−2.10** and weight **1/9**."
-msgstr "对照组访客的目标值为 0.70 / (−⅓) = **−2.10**，权重为 **1/9**。"
+msgid "Subtract the chance of assignment from the email flag. With equal chances, recipients get +0.5 and controls get −0.5."
+msgstr "用邮件标记减去分组概率。等概率分配时，邮件组为 +0.5，对照组为 −0.5。"
 
-#: user_guide/models/r_learner.rst:85
-msgid "For the same outcome residual, a smaller absolute assignment residual gives a larger target in magnitude and a smaller weight."
-msgstr "在访问结果残差相同的情况下，分组残差的绝对值越小，目标值的绝对值就越大，权重也越小。"
+msgid "Find the assignment residuals"
+msgstr "计算分组残差"
 
-#: user_guide/models/r_learner.rst:88
-msgid "Fit one regressor per email by minimizing weighted squared error over all customers in the pair. For a new customer, each regressor needs only the customer's features to predict the effect of its email relative to no email."
-msgstr "为每封邮件拟合一个回归模型，使该邮件组和对照组中所有顾客的加权平方误差之和最小。预测时，每个回归模型只需新顾客的特征，就能估计发送相应邮件相对于不发邮件的效果。"
+msgid "5. Read uplift from the slope"
+msgstr "5. 从斜率读出增量"
 
-#: user_guide/models/r_learner.rst:96
-msgid "For each email and control pair, compute out-of-fold residuals u and v, fit a regressor to u/v with weights v² and predict uplift from new customer features."
-msgstr "每封邮件分别与对照组配对，用折外预测计算残差 u 和 v，以 u/v 为目标、v² 为权重拟合回归模型，再根据新顾客的特征预测增量。"
+msgid "Zoom out to many customers with the same profile. Each dot is a group average. The line rises by 0.08 over one unit of assignment residual, giving 8 percentage points of uplift."
+msgstr "看一群特征相同的顾客。每个点是一个组的均值。分组残差增加 1，结果残差增加 0.08，因此增量为 8 个百分点。"
 
-#: user_guide/models/r_learner.rst:101
-msgid "How do I fit the model?"
-msgstr "如何拟合模型？"
+msgid "Read uplift from the slope"
+msgstr "从斜率读出增量"
 
-#: user_guide/models/r_learner.rst:103
-msgid "Give :doc:`RLearner </api/models/RLearner>` the assignment probabilities for all groups. It computes the probabilities within each pair. If they are unknown, a second classifier can estimate them on the same training folds as the visit classifier."
-msgstr "将所有组的分配概率传给 :doc:`RLearner </api/models/RLearner>`，它会计算每一对组内的分配概率。如果分配概率未知，可以在训练访问概率模型的同一批训练折上，用另一个分类器估计分配概率。"
+msgid "6. Build the new targets"
+msgstr "6. 构造新目标"
 
-#: user_guide/models/r_learner.rst:118
-msgid "Use features measured before assignment. For a causal interpretation, assignment must be random given those features and every option must be possible. If one assignment is almost certain, we have little evidence about the alternative."
-msgstr "只使用分组前已知的特征。要把估计值解释为因果效应，给定这些特征后，分组必须是随机的，而且每种分组都有可能。如果顾客几乎肯定会被分到某一组，我们就很难判断把他们分到另一组会怎样。"
+msgid "Back to our four rows. Divide each outcome residual by its assignment residual. The lilac targets can exceed 1 in magnitude. They are neither probabilities nor individual causal effects."
+msgstr "回到四行数据。将结果残差除以分组残差。紫色目标的绝对值可以超过 1，既不是概率，也不是个体因果效应。"
 
-#: user_guide/models/r_learner.rst:123
-msgid "For :ref:`spending <hillstrom-spend-models>`, a regressor predicts mean spending within each pair. The outcome residual is in dollars and the weight stays **v²**. Regression splits the folds by assignment alone and needs at least ``cv`` rows per group. Classification needs at least ``cv`` rows of each outcome in each group."
-msgstr "以 :ref:`消费金额 <hillstrom-spend-models>` 为结果时，回归模型在每个干预组与对照组组成的样本中预测平均消费金额。结果残差以美元计，权重仍为 **v²**。回归时只按分组进行分层划分，每组至少需要 ``cv`` 行数据。分类时，每组的每种结果都至少需要 ``cv`` 行数据。"
+msgid "Build the new targets"
+msgstr "构造新目标"
 
-#: user_guide/models/r_learner.rst:129
-msgid "The effect regressor must use the R-loss weights. The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to pass them through a pipeline and how they change when we pool both emails into a single treatment."
-msgstr "增量回归模型必须使用 R 损失中的权重。:doc:`Hillstrom 教程 </tutorials/r-learner-weights>` 展示了如何通过流水线传递权重，以及把两封邮件合并为一种干预后权重会怎样变化。"
+msgid "7. Fit a weighted regressor"
+msgstr "7. 训练加权回归模型"
 
-#: user_guide/models/r_learner.rst:135
+msgid "Use the original features and the new targets. Each row gets the square of its assignment residual as its weight. All four weights equal 0.25 here."
+msgstr "使用原始特征和新目标。权重是分组残差的平方，此处四行的权重都是 0.25。"
+
+msgid "Fit a weighted regressor"
+msgstr "训练加权回归模型"
+
+msgid "8. Predict for new customers"
+msgstr "8. 为新顾客预测"
+
+msgid "A new customer needs only pre-assignment features. The fitted effect regressor predicts uplift directly, with no visit or email flag required."
+msgstr "预测新顾客时，只需分组前的特征。效应回归模型直接预测增量，无需访问记录或邮件标记。"
+
+msgid "Predict for new customers"
+msgstr "为新顾客预测"
+
+msgid "Why does the slope measure uplift?"
+msgstr "为什么斜率代表增量？"
+
+msgid "The two dots on slide 5 represent **group averages for one customer profile**. Suppose 18% visit with email and 10% without. With equal allocation the pooled rate is 14%. Subtracting it leaves +0.04 and −0.04. The assignment residuals are +0.5 and −0.5."
+msgstr "第 5 页的两个点是\\ **特征相同的两组顾客的均值**。假设邮件组访问率为 18%，对照组为 10%。等概率分组时总体访问率为 14%，结果残差均值为 +0.04 和 −0.04，分组残差为 +0.5 和 −0.5。"
+
+msgid "\\text{Slope}=\\frac{0.04-(-0.04)}{0.5-(-0.5)}=0.08"
+msgstr "\\text{Slope}=\\frac{0.04-(-0.04)}{0.5-(-0.5)}=0.08"
+
+msgid "That gives **+8 percentage points** of uplift. Subtracting the same baseline from both groups preserves the difference. The R-learner lets this slope vary with customer features."
+msgstr "增量为 **+8 个百分点**。两组减去同一个基准，差值保持不变。R-learner 允许斜率随顾客特征变化。"
+
+msgid "\\widetilde Y \\approx \\widetilde W \\cdot \\mathrm{Uplift}(X)"
+msgstr "\\widetilde Y \\approx \\widetilde W \\cdot \\mathrm{Uplift}(X)"
+
+msgid "Why do we need sample weights?"
+msgstr "为什么需要样本权重？"
+
+msgid "In a balanced experiment, every row has the same weight. What happens when one assignment is much more likely?"
+msgstr "等概率分组时，各行权重相同。当一种分组更常见时会怎样？"
+
+msgid "1. Change the assignment probability"
+msgstr "1. 改变分组概率"
+
+msgid "Imagine a different campaign. Each customer has a 10% chance of receiving an email. What changes for a training row?"
+msgstr "假设另一次活动中每位顾客收到邮件的概率为 10%。这会怎样影响训练？"
+
+msgid "Change the assignment probability"
+msgstr "改变分组概率"
+
+msgid "2. Compare the assignment residuals"
+msgstr "2. 比较分组残差"
+
+msgid "Subtract 0.10 from the assignment flag. An email is now relatively unexpected. Its assignment residual is nine times as large in magnitude."
+msgstr "分组标记减去 0.10。收到邮件相对少见，其分组残差的绝对值是对照组的九倍。"
+
+msgid "Compare the assignment residuals"
+msgstr "比较分组残差"
+
+msgid "3. Divide by the residual"
+msgstr "3. 除以分组残差"
+
+msgid "Suppose both customers visited and each had a predicted visit probability of 20%. Dividing the same 0.80 by a smaller absolute residual produces a much larger target in magnitude."
+msgstr "两位顾客都访问了网站，预测概率均为 20%。同样的 0.80 除以绝对值较小的残差，目标绝对值更大。"
+
+msgid "Divide by the residual"
+msgstr "除以分组残差"
+
+msgid "4. Weight the training rows"
+msgstr "4. 为训练样本加权"
+
+msgid "Square each assignment residual. The control row with target −8 gets weight 0.01. Both rows stay in training, but their errors contribute differently."
+msgstr "分组残差的平方就是权重。目标为 −8 的对照组样本权重为 0.01。两行都参与训练，但误差贡献不同。"
+
+msgid "Weight the training rows"
+msgstr "为训练样本加权"
+
+msgid "The X-learner weights two predictions for a new customer. The R-learner weights **training rows** when fitting a single effect model for this pair."
+msgstr "X-learner 在预测时加权合并两个预测值。R-learner 在拟合这一对的效应模型时对\\ **训练样本**\\ 加权。"
+
+msgid "A closer look at the R-loss"
+msgstr "深入了解 R-loss"
+
+msgid "Let :math:`f(x)` predict uplift. For each row, the R-loss squares the gap between the observed residual and the residual explained by the estimated slope."
+msgstr "令 :math:`f(x)` 预测增量。R-loss 计算每行结果残差与斜率所解释部分之差的平方。"
+
+msgid "\\mathcal L(f)=\\sum_i\\big(\\tilde y_i-\\tilde w_i f(x_i)\\big)^2"
+msgstr "\\mathcal L(f)=\\sum_i\\big(\\tilde y_i-\\tilde w_i f(x_i)\\big)^2"
+
+msgid "Factor out the assignment residual before squaring. With nonzero residuals this gives exactly the same loss."
+msgstr "将非零分组残差提到括号外再平方，可得等价的损失。"
+
+msgid "\\mathcal L(f)=\\sum_i\\underbrace{\\tilde w_i^2}_{s_i}\\left(\\underbrace{\\frac{\\tilde y_i}{\\tilde w_i}}_{D_i}-f(x_i)\\right)^2"
+msgstr "\\mathcal L(f)=\\sum_i\\underbrace{\\tilde w_i^2}_{s_i}\\left(\\underbrace{\\frac{\\tilde y_i}{\\tilde w_i}}_{D_i}-f(x_i)\\right)^2"
+
+msgid "Use :math:`D_i` as the target and :math:`s_i` as the sample weight."
+msgstr "用 :math:`D_i` 作为目标，:math:`s_i` 作为样本权重。"
+
+msgid "Why do we need cross-fitting?"
+msgstr "为什么需要交叉拟合？"
+
+msgid "A flexible classifier can memorize training visits and leave almost no residual to learn from. With **cross-fitting**, each row gets a prediction from a model trained on other rows. Both folds contain recipients and controls."
+msgstr "灵活的分类器可能记住训练数据，使残差接近零。**交叉拟合**\\ 让每行都由其他行训练出的模型预测。每折都包含邮件组和对照组。"
+
+msgid "Fit on fold 1 and predict fold 2, then swap."
+msgstr "用第一折训练并预测第二折，再交换。"
+
+msgid ":doc:`RLearner </api/models/RLearner>` uses ``cv=2`` by default. Pass known assignment probabilities via ``propensity`` in ``fit``. If unknown, supply a classifier as ``propensity_estimator`` for cross-fitting."
+msgstr ":doc:`RLearner </api/models/RLearner>` 默认使用 ``cv=2``。已知分组概率时通过 ``fit`` 的 ``propensity`` 传入。未知时可用 ``propensity_estimator`` 交叉拟合。"
+
+msgid "Putting it all together"
+msgstr "完整流程"
+
+msgid "At each split, fit the visit model on :math:`p` rows and compute residuals on the held-out rows. For all :math:`n` training rows, build the target vector :math:`D` and sample weights :math:`s`. The final regressor predicts uplift for :math:`m` new customers. Select the diagram to enlarge it."
+msgstr "每次用 :math:`p` 行拟合访问模型，在留出折上计算残差。再为全部 :math:`n` 行训练数据构造目标 :math:`D` 和样本权重 :math:`s`。最终回归模型预测 :math:`m` 位新顾客的增量。点击可放大。"
+
+msgid "Fit the visit model on other folds. Train on X with target D and weight s. Predict on new X."
+msgstr "用其他折拟合访问模型，再用特征 X、目标 D 和权重 s 训练效应模型。"
+
+msgid "For visits, give :doc:`RLearner </api/models/RLearner>` a classifier as ``outcome_estimator``. For spending, use a regressor. The ``effect_estimator`` must be a squared-error regressor with explicit ``sample_weight`` support in ``fit``."
+msgstr "访问任务中 :doc:`RLearner </api/models/RLearner>` 的 ``outcome_estimator`` 使用分类器，消费金额使用回归模型。``effect_estimator`` 须使用平方误差且 ``fit`` 显式支持 ``sample_weight``。"
+
+msgid "Multiple treatments"
+msgstr "多种干预"
+
+msgid "Bring back Womens E-Mail. Each email is paired with No E-Mail. The pairs share control rows, but each has its own pooled visit model, assignment probabilities, residuals and weighted fit. A control customer can therefore have different targets in the two comparisons."
+msgstr "加入女装邮件组。两种邮件分别与对照组配对。两对共用对照组样本，但分别计算访问预测、分组概率、残差并加权拟合。因此同一位对照组顾客在两对中的目标可能不同。"
+
+msgid "Mens and Womens each use the same control rows in separate fits."
+msgstr "男装与女装分别和同一对照组进行拟合。"
+
+msgid "With Hillstrom labels, set ``control=\"No E-Mail\"``. Give :doc:`RLearner </api/models/RLearner>` the full allocation including control. It normalizes probabilities within each pair and returns one uplift column per email."
+msgstr "设置 ``control=\"No E-Mail\"``。向 :doc:`RLearner </api/models/RLearner>` 传入包含对照组的完整分组概率。模型在每对内归一化概率，每种邮件返回一列增量。"
+
+msgid "When should you use an R-learner?"
+msgstr "何时使用 R-learner？"
+
+msgid "Try it when past behavior explains much of the outcome and the effect is small. Check that both assignments are plausible for the customers you compare. Near-certain assignment leaves little information about the alternative, even with weighting. A causal interpretation also requires assignment to be independent of potential outcomes given the pre-treatment features."
+msgstr "当历史行为能解释大部分结果且效应较小时，可以尝试此方法。即使加权，若某种分组几乎确定，另一种选择的信息仍然有限。因果解释还要求给定干预前特征后，分组与潜在结果独立。"
+
+msgid "The :doc:`DR-learner <dr_learner>` also uses assignment probabilities. What changes when we predict the outcome separately for each group?"
+msgstr ":doc:`DR-learner <dr_learner>` 也使用分组概率。如果分别预测各组结果，会有什么变化？"
+
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/r_learner.rst:137
-msgid "Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://arxiv.org/abs/1712.04912>`_. We apply the binary R-loss in equation (4) separately to each treatment and control. See also the discussion of the binarized R-learner in Appendix C of `Acharki et al. (2023) <https://proceedings.mlr.press/v202/acharki23a.html>`_."
-msgstr "Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://arxiv.org/abs/1712.04912>`_。我们将每种干预分别与对照组配对，对每一对应用公式（4）中的二元 R 损失。另见 `Acharki 等人（2023） <https://proceedings.mlr.press/v202/acharki23a.html>`_ 在附录 C 中对二元化 R-learner 的讨论。"
+msgid "1️⃣ Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://doi.org/10.1093/biomet/asaa076>`__\\ . We apply the binary R-loss in equation (4) separately to each treatment and control. See also the discussion of the binarized R-learner in Appendix C of `Acharki et al. (2023) <https://proceedings.mlr.press/v202/acharki23a.html>`__\\ ."
+msgstr "1️⃣ Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://doi.org/10.1093/biomet/asaa076>`__\\ 。我们将每种干预分别与对照组配对，对每一对应用公式（4）中的二元 R 损失。另见 `Acharki 等人（2023） <https://proceedings.mlr.press/v202/acharki23a.html>`__\\  在附录 C 中对二元化 R-learner 的讨论。"
 
-#: user_guide/models/r_learner.rst
-msgid "Here are the 80 customers from the example above. They all have the same feature value."
-msgstr "下面用上例中的 80 位顾客演示，他们的特征值都相同。"
+msgid "Examples"
+msgstr "示例"
+
+msgid "The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to pass weights through a pipeline and what changes when both emails are pooled."
+msgstr ":doc:`Hillstrom 教程 </tutorials/r-learner-weights>`\\ 介绍如何在流水线中传递权重，以及合并两种邮件的影响。"

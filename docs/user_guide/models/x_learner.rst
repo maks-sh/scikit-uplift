@@ -1,112 +1,273 @@
-*********************************
-X-learner for multiple treatments
-*********************************
+.. _#x-learner-for-multiple-treatments:
 
-.. meta::
-    :description:
-        Learn how the X-learner estimates uplift from two groups, combines
-        the estimates and compares several treatments with one control.
+X-learner
+*********
 
-A shop sends email A to a quarter of its customers, email B to another
-quarter and no email to the remaining half (control C). How can the
-shop use the larger control group to learn which email to send?
+**Can we train a model to predict the effect of an email directly?** The :doc:`T-learner <two_models>` predicts two outcomes and subtracts them. The X-learner takes those same outcome models one step further. It uses their predictions to build new training targets called **pseudo-outcomes**.
 
-The **X-learner** estimates the effect of A twice, once from customers
-who received A and once from customers who received no email. It then
-combines the estimates. It repeats the same steps for B, using the same
-control customers.
+.. _#where-do-the-two-estimates-come-from:
 
-Where do the two estimates come from?
-=====================================
+Where do the training targets come from?
+========================================
 
-Start as in a :doc:`T-learner <two_models>`. Fit one classifier per group
-to predict the chance of a visit. Each customer gives us one observed
-outcome, either a visit (1) or no visit (0). To compare A with C, use
-the classifier from the **other group** to fill in the missing outcome.
+.. _#x-learner-imputation:
 
-* A customer received A and visited. The control model gives them a
-  0.2 chance of visiting without an email. The training target on this
-  row is **1 − 0.2 = 0.8**.
-* A customer received no email and visited. The model for A gives them
-  a 0.6 chance of visiting with A. The target is **0.6 − 1 = −0.4**.
+Return to :ref:`Hillstrom <#a-real-marketing-experiment-hillstrom>`. We compare ``Mens E-Mail`` with ``No E-Mail`` and measure visits within 14 days. As we saw with :doc:`potential outcomes <../introduction/cate>`, each customer reveals only one result. What can we put in the other column?
 
-Both differences measure the change from no email to A. A single target
-is noisy. Fit a regressor in each group to learn the average difference
-for customers with similar features.
+.. image:: ../../_static/images/user_guide/models/xlearn56_missing.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Customer i visited with email. Customer j did not visit without email.
 
-.. figure:: ../../_static/images/user_guide/x_learner.svg
-    :name: x-learner-imputation
-    :align: center
-    :width: 520px
-    :alt: The model trained on A predicts visits for controls and the control model predicts visits for A recipients. Each group trains its own uplift regressor.
+.. _#x_learner-how-it-works:
 
-For B, reuse the control classifier and make new targets. If the model
-for B predicts 0.4 for the same control customer, their target for B is
-**0.4 − 1 = −0.6**. With two emails we fit three visit classifiers and
-four uplift regressors. Each pair of regressors uses only the rows
-for that email and control.
+How does the X-learner work?
+============================
 
-How much weight does each estimate get?
-=======================================
+Use the **other group’s model** to estimate the missing outcome. Always subtract no email from email. Here, pp means percentage points. The numbers below illustrate the calculation and are not fitted Hillstrom results.
 
-For a new customer, both regressors predict the effect of A. The one
-trained on **control rows** gets the probability of A within the pair,
-0.25 / (0.25 + 0.50) = **⅓**. The one trained on **A rows** gets the
-remaining **⅔**. We leave B out of this calculation.
+.. carousel::
+   :local:
 
-Why does the smaller group get more weight here? The targets on A rows
-use predictions from the control classifier. With more customers to
-learn from, that classifier may estimate the missing outcomes more
-accurately. This can help when group sizes differ and uplift follows
-a simpler pattern than the visit probabilities.
+   .. _#x56-0:
+   .. _#can-one-group-fill-a-gap-in-another:
+   .. _#x-learner-step-1:
 
-Suppose the two regressors predict increases of 3 and 9 percentage
-points on the same customer. The combined estimate for A is
-**⅓ × 3 + ⅔ × 9 = 7 percentage points**. Compute the estimate for B
-in the same way. If it is negative, a rule that chooses the largest
-positive uplift will send A.
+   1. Start with the T-learner
+   ---------------------------
 
-Which probabilities should I supply?
-=====================================
+   Fit a visit classifier in each group. Model 1 learns from email recipients and model 0 from controls. The email group has p rows and the control group has q.
 
-The weights depend on how the shop assigns emails. If every customer
-has the same chances, give :doc:`XLearner </api/models/XLearner>`
-the experiment's allocation, including control, during training.
+   .. image:: ../../_static/images/user_guide/models/xlearn56_0.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Start with the T-learner
 
-Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value.
+   .. _#x56-1:
+   .. _#predict-the-missing-outcome:
+   .. _#x-learner-step-2:
 
-.. literalinclude:: ../../_examples/email_experiment.py
-    :language: python
-    :prepend: from sklearn.linear_model import LinearRegression, LogisticRegression
-              from sklift.models import XLearner
-    :append: model = XLearner(LogisticRegression(), LinearRegression(), control="C")
-             model.fit(X_train, y_train, treatment_train, propensity=allocation)
-             uplift = model.predict(X_test).round(2)  # [[0.30, -0.10]]
+   2. Cross-predict the missing outcomes
+   -------------------------------------
 
-If probabilities vary by customer, omit ``propensity`` in ``fit``. At prediction
-time, pass a DataFrame with one column per group, including control, to
-``model.predict(X_test, propensity=p_test)``. For :doc:`cross-validation
-<../metrics/validation>`, supply the probabilities for each held-out fold.
-``make_policy_scorer`` calls ``predict(X)`` without them. If probabilities
-are unknown, a classifier can learn them from pre-assignment features.
+   Apply each classifier to the opposite group. The crossed arrows show where the predictions go. A probability estimates what happens on average for similar customers.
 
-For a causal interpretation, assignment must be random given the
-pre-assignment features, and every customer must have a chance of
-receiving each option. If very few customers receive B, the visit
-model for B may be unreliable even with a large control group.
+   .. image:: ../../_static/images/user_guide/models/xlearn56_1.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Cross-predict the missing outcomes
 
-For :ref:`spending <hillstrom-spend-models>`, fit a regressor in each
-group. If a customer spent $10 after receiving A and the control model
-predicts $7, the target is **$3**. The same assignment probabilities
-weight the two effect estimates. Regression needs at least one row per
-group. Classification needs both outcomes in each group.
+   .. _#x56-2:
+   .. _#turn-two-visits-into-training-targets:
+   .. _#x-learner-step-3:
 
-The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares
-the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers.
+   3. A customer who received an email
+   -----------------------------------
+
+   Customer i visited. The control model predicts a 10% chance of visiting without email. Subtract that probability from the observed visit to get a pseudo-outcome of 0.90.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_2.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: A customer who received an email
+
+   .. _#x56-3:
+
+   4. A customer in the control group
+   ----------------------------------
+
+   Customer j did not visit. The email model predicts an 18% chance of visiting with email. Keep the same direction of subtraction, email minus no email. The pseudo-outcome is 0.18.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_3.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: A customer in the control group
+
+   .. _#x56-4:
+
+   5. Build two target vectors
+   ---------------------------
+
+   Repeat for every row, including non-visitors. Each lilac vector contains the new targets for one group. A negative value on one row does not prove the email harmed that customer.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_4.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Build two target vectors
+
+   .. _#x56-5:
+   .. _#learn-the-effect-from-each-side:
+   .. _#x-learner-step-4:
+
+   6. Fit two effect regressors
+   ----------------------------
+
+   Keep the features and replace the binary visit labels with the lilac targets. Fit a regressor in each group because these targets can take fractional and negative values.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_5.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Fit two effect regressors
+
+   .. _#x56-6:
+
+   7. Two estimates for one customer
+   ---------------------------------
+
+   Give the same new customer’s features to both regressors. Both estimate how much the email changes visit probability. Suppose they predict increases of 10 and 6 percentage points.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_6.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Two estimates for one customer
+
+   .. _#x56-7:
+   .. _#combine-the-two-predictions:
+   .. _#x-learner-step-5:
+
+   8. Combine the estimates
+   ------------------------
+
+   Assume an equal chance of email and no email. The average of the two predictions gives an estimated increase of 8 percentage points for customers with this profile.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_7.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Combine the estimates
+
+.. _#x_learner-putting-it-all-together:
+
+Putting it all together
+=======================
+
+The visit models P1 and P0 help build the targets for the effect models modelT and modelC. The left column uses p treated customers (group 1), the right column q controls (group 0). Both use d features. Both effect models score the same m new customers. Select the diagram to enlarge it.
+
+.. image:: ../../_static/images/user_guide/models/xlearn56_overview.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Train two visit models, cross-predict to build D, fit two regressors and average their predictions.
+
+.. hint::
+
+   For visits, give :doc:`XLearner </api/models/XLearner>` a classifier as ``outcome_estimator`` and a regressor as ``effect_estimator``. For :ref:`spending <hillstrom-spend-models>`, use two regressors.
+
+.. _#how-much-weight-does-each-estimate-get:
+
+Why do we need weights?
+=======================
+
+What if far more customers get no email? In this hypothetical campaign, we change the assignment probabilities to see how the X-learner combines its two estimates.
+
+.. carousel::
+   :local:
+
+   .. _#x56-8:
+
+   1. Equal assignment probabilities
+   ---------------------------------
+
+   Imagine a new campaign with a 50% chance of email for everyone. Each regressor contributes half of the final estimate.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_8.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Equal assignment probabilities
+
+   .. _#x56-9:
+
+   2. A smaller email group
+   ------------------------
+
+   Now suppose each customer has a 10% chance of email and a 90% chance of no email. The control classifier has more observations to learn from.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_9.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: A smaller email group
+
+   .. _#x56-10:
+
+   3. Follow the predictions
+   -------------------------
+
+   The larger control group may give us a better control classifier. Its predictions help construct the targets on the smaller email side. That is why the email-row regressor gets the larger weight here.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_10.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Follow the predictions
+
+   .. _#x56-11:
+
+   4. Apply the weights
+   --------------------
+
+   Hold the two predictions fixed to isolate the effect of weighting. The email-row estimate gets 90% and the control-row estimate gets 10%. The result changes from 8 to 9.6 percentage points.
+
+   .. image:: ../../_static/images/user_guide/models/xlearn56_11.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Apply the weights
+
+.. _#which-probabilities-should-i-supply:
+
+The **propensity score** e(x) is the probability of assignment to email given the features x. It weights the estimate trained on control rows. The email-row estimate gets 1-e(x). These are assignment probabilities, not visit rates. This weighting can help with unequal groups, but it cannot guarantee better predictions.
+
+.. hint::
+
+   For fixed assignment probabilities, pass the full allocation, including control, to ``fit`` via ``propensity``. For customer-specific probabilities, supply them to ``predict``. :doc:`XLearner </api/models/XLearner>` can also learn them with ``propensity_estimator``.
+
+.. _#x_learner-multiple-treatments:
+
+Multiple treatments
+===================
+
+.. _#reuse-the-control-model-for-b:
+.. _#x-learner-step-6:
+
+Bring back ``Womens E-Mail``. Compare each email separately with ``No E-Mail``. Both comparisons share the control classifier, but the same control customer gets a different target for each email model. Compute the weights within each pair.
+
+.. image:: ../../_static/images/user_guide/models/xlearn56_many.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: A and B share one control classifier. Each pair trains two effect models.
+
+.. hint::
+
+   Set ``control="No E-Mail"`` for the Hillstrom labels. :doc:`XLearner </api/models/XLearner>` returns one uplift column per active treatment.
+
+.. _#x_learner-when-to-use:
+
+When should you use an X-learner?
+=================================
+
+Try it when group sizes differ substantially or the effect follows a simpler pattern than the visit probabilities. Errors in the visit models carry into the targets, and a tiny group can still give unreliable predictions. Compare against the S- and T-learners on held-out data using :doc:`cross-validation <../metrics/validation>`.
+
+A causal interpretation requires comparable groups given pre-treatment features and a positive chance of each option for the customers being compared. What if we account for predictable differences in both outcomes and assignment before learning the effect? That’s the idea behind the :doc:`R-learner <r_learner>`.
 
 References
 ==========
 
-Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019).
-`Meta-learners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`_.
-We apply Algorithm 3 separately to each treatment and the shared control.
+1️⃣ Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\ . We apply Algorithm 3 separately to each treatment and the shared control.
+
+.. _#x_learner-examples:
+
+Examples
+========
+
+The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers.

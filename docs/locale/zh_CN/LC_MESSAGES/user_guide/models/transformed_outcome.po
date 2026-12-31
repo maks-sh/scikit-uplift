@@ -9,86 +9,179 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/models/transformed_outcome.rst:5
 msgid "Transformed Outcome"
 msgstr "结果变换法"
 
-#: user_guide/models/transformed_outcome.rst:7
-msgid "Use a propensity score to transform the observed outcome, then fit a regression model to estimate uplift. See how ClassTransformationReg works in scikit-uplift."
-msgstr "了解 scikit-uplift 中的 ClassTransformationReg 如何利用倾向得分变换观测结果，再拟合回归模型来估计增量。"
+msgid "**What if only 20% of our customers receive an email?** In the :ref:`Class Transformation example <#unequal-assignment>`, applying the 50/50 formula gave us 51.2 percentage points of uplift. The visit rates were 18% with email and 10% without, a difference of just **8 percentage points**."
+msgstr "**如果只有 20% 的顾客收到邮件呢？**\\ 在\\ :ref:`类别转换示例 <#unequal-assignment>`\\ 中，套用等概率公式得到 51.2 个百分点。实际访问率为 18% 和 10%，只相差 **8 个百分点**。"
 
-#: user_guide/models/transformed_outcome.rst:12
-msgid "Suppose a shop randomly sends an email to a quarter of its customers. The transformed outcome method accounts for unequal assignment probabilities. One regression model can estimate the effect on a binary outcome such as a visit or a continuous outcome such as spending."
-msgstr "假设一家商店随机抽取四分之一的顾客发送邮件。结果变换法可以处理分组概率不相等的情况。无论结果是是否到访这样的二元变量，还是消费金额这样的连续变量，都可以用一个回归模型估计干预效果。"
+msgid "Can we recover that difference with one model? **Transformed Outcome** builds the assignment probabilities into a numeric training target. A single regressor learns its average for customers with similar features."
+msgstr "一个模型能否还原这个差值？**结果变换法**\\ 将分组概率纳入数值型训练目标，用一个回归模型学习特征相似顾客的平均目标值。"
 
-#: user_guide/models/transformed_outcome.rst:18
-msgid "Training on transformed outcomes"
-msgstr "用变换后的结果训练回归模型"
+msgid "How do we transform the outcome?"
+msgstr "如何变换结果？"
 
-#: user_guide/models/transformed_outcome.rst:20
-msgid "Let :math:`Y_i` be the observed outcome and :math:`W_i` be 1 for treatment and 0 for control. The *propensity score* :math:`p_i=P(W_i=1 \\mid X_i)` is the chance of receiving treatment given the customer's features. Divide each outcome by the probability of assignment to its group and reverse the sign for controls."
-msgstr "设 :math:`Y_i` 为观测到的结果，干预组的 :math:`W_i` 为 1，对照组为 0。*倾向得分* :math:`p_i=P(W_i=1 \\mid X_i)` 表示给定顾客特征时接受干预的概率。将每位顾客的结果除以其被分到所在组的概率，再将对照组的值取相反数。"
+msgid "Keep the same hypothetical 20/80 split and the 14-day visit outcome from our Hillstrom example. Divide each outcome by the probability of the assigned group. Give controls a minus sign because we subtract their visit rate when we estimate uplift."
+msgstr "沿用 Hillstrom 示例中假设的 20/80 分组和 14 天内是否访问网站的结果。将每个结果除以实际所在组的分配概率。估计增量时要减去对照组访问率，因此对照组取负号。"
 
-#: user_guide/models/transformed_outcome.rst:25
-msgid "Z_i = Y_i \\frac{W_i-p_i}{p_i(1-p_i)}\n    = \\begin{cases}\n        Y_i/p_i, & W_i=1, \\\\\n        -Y_i/(1-p_i), & W_i=0.\n    \\end{cases}\n\n"
-msgstr "Z_i = Y_i \\frac{W_i-p_i}{p_i(1-p_i)}\n    = \\begin{cases}\n        Y_i/p_i, & W_i=1, \\\\\n        -Y_i/(1-p_i), & W_i=0.\n    \\end{cases}\n\n"
+msgid "A visit contributes +5 with email or −1.25 without it. No visit contributes zero."
+msgstr "邮件组访问贡献 +5，对照组访问贡献 −1.25。未访问贡献为零。"
 
-#: user_guide/models/transformed_outcome.rst:32
-msgid "In the email experiment, a visit counts as :math:`4` in the treatment group and :math:`-4/3` in the control group. No visit counts as zero in either group. Fit a regressor with squared error loss to predict :math:`Z_i` from features recorded before assignment."
-msgstr "在邮件实验中，一次到访在干预组记为 :math:`4`，在对照组记为 :math:`-4/3`。未到访在两组都记为零。用分组前记录的特征训练回归模型，以平方误差为损失函数预测 :math:`Z_i`。"
+msgid "How does Transformed Outcome work?"
+msgstr "结果变换法如何工作？"
 
-#: user_guide/models/transformed_outcome.rst
-msgid "With 50/50 random assignment, visits count as +2 for treatment and −2 for control."
-msgstr "按 1∶1 随机分组时，一次到访在干预组记为 +2，在对照组记为 −2。"
+msgid "The **propensity score** :math:`e(x)` is the probability of receiving the email. It is 0.2 for everyone here. The probability of the group a customer actually joined is 0.2 for email recipients and :math:`1-0.2=0.8` for controls."
+msgstr "**倾向得分** :math:`e(x)` 是收到邮件的概率，这里每个人都是 0.2。顾客实际所在组的分配概率则为邮件组 0.2，对照组 :math:`1-0.2=0.8`。"
 
-#: user_guide/models/transformed_outcome.rst
-msgid "For comparison, this figure uses 50/50 random assignment. A visit counts as +2 with an email and −2 without one. No visit still counts as zero."
-msgstr "作为对比，图中采用 1∶1 随机分组。一次到访在收到邮件的组中记为 +2，在未收到邮件的组中记为 −2。未到访仍记为零。"
+msgid "1. Follow four customers"
+msgstr "1. 跟踪四位顾客"
 
-#: user_guide/models/transformed_outcome.rst:41
-msgid "Use the known assignment probability when available. You can estimate a constant probability from the fraction treated. If it varies across customers, fit a classifier to predict treatment from pre-treatment features. Each customer must have a chance of either assignment (:math:`0<p_i<1`). Near zero or one, large weights on rare observations can make estimates noisy."
-msgstr "如果已知分组概率，就直接使用该概率。如果所有顾客接受干预的概率相同，可用干预组人数占比估计该概率。如果概率因人而异，可用干预前的特征训练分类器来预测顾客是否接受干预。每位顾客都必须有机会分到任一组（:math:`0<p_i<1`）。当概率接近零或一时，少数样本的权重很大，估计结果可能不稳定。"
+msgid "These four rows illustrate all combinations of assignment W and visit Y. They are examples from a larger experiment with a 20% chance of email."
+msgstr "这四行展示分组 W 和访问 Y 的所有组合。整个实验中每人收到邮件的概率为 20%。"
 
-#: user_guide/models/transformed_outcome.rst:48
-msgid "Predicting uplift"
-msgstr "预测增量"
+msgid "Follow four customers"
+msgstr "跟踪四位顾客"
 
-#: user_guide/models/transformed_outcome.rst:50
-msgid "For customers with features :math:`x`, the regressor estimates the mean transformed outcome. In the average, each group's probability cancels its weight, leaving the difference in mean outcomes."
-msgstr "对于特征为 :math:`x` 的顾客，回归模型估计的是变换后的结果均值。求平均时，各组的分组概率与相应的权重相抵，得到两组结果均值之差。"
+msgid "2. Find the assigned group probability"
+msgstr "2. 确定实际分组的概率"
 
-#: user_guide/models/transformed_outcome.rst:54
-msgid "E[Z \\mid X=x] = E[Y \\mid X=x,W=1] - E[Y \\mid X=x,W=0].\n\n"
-msgstr "E[Z \\mid X=x] = E[Y \\mid X=x,W=1] - E[Y \\mid X=x,W=0].\n\n"
+msgid "Use the email probability for i and j. For k and l, use the probability of no email. The assigned group determines the denominator."
+msgstr "顾客 i 和 j 使用发邮件的概率，k 和 l 使用不发邮件的概率。实际分组决定分母。"
 
-#: user_guide/models/transformed_outcome.rst:57
-msgid "This difference is the conditional average treatment effect (CATE) if assignment is random given the observed features. Estimating the propensity alone cannot account for unmeasured confounders. See :doc:`Causal Inference: Basics <../introduction/cate>`."
-msgstr "若在给定观测特征后分组是随机的，这个差值就是条件平均处理效应（CATE）。仅靠估计倾向得分无法消除未观测到的混杂因素的影响。参见 :doc:`因果推断基础 <../introduction/cate>`。"
+msgid "Find the assigned group probability"
+msgstr "确定实际分组的概率"
 
-#: user_guide/models/transformed_outcome.rst:61
-msgid ":doc:`ClassTransformationReg </api/models/ClassTransformationReg>` returns uplift directly. For visits, a prediction of 0.06 means an estimated increase of **6 percentage points** in the visit rate."
-msgstr ":doc:`ClassTransformationReg </api/models/ClassTransformationReg>` 直接返回增量。在到访示例中，预测值为 0.06 表示预计到访率会提高 **6 个百分点**。"
+msgid "3. Transform email outcomes"
+msgstr "3. 变换邮件组结果"
 
-#: user_guide/models/transformed_outcome.rst
-msgid "All 200 customers have the same features. Of the 50 who received an email, 13 visited (26%). Of the 150 controls, 30 visited (20%)."
-msgstr "假设 200 位顾客的特征都相同。收到邮件的 50 人中有 13 人到访（26%），对照组的 150 人中有 30 人到访（20%）。"
+msgid "Customer i visited, so the target is 1 divided by 0.2, or 5. Customer j did not visit and contributes zero."
+msgstr "顾客 i 访问了网站，目标为 1 除以 0.2，即 5。顾客 j 未访问，贡献为零。"
 
-#: user_guide/models/transformed_outcome.rst:85
-msgid "In scikit-uplift 0.9 and later, ``model.estimator_`` holds the fitted copy of the regressor. Here ``model.propensity_estimator_`` is ``None`` because the experiment fixes the assignment probability at 0.25. If you pass a classifier as ``propensity_estimator`` instead, its fitted copy is available as ``model.propensity_estimator_``."
-msgstr "在 scikit-uplift 0.9 及更高版本中，``model.estimator_`` 保存回归器拟合后的副本。本例中，实验将干预分配概率固定为 0.25，因此 ``model.propensity_estimator_`` 为 ``None``。如果改为通过 ``propensity_estimator`` 传入分类器，则可通过 ``model.propensity_estimator_`` 查看该分类器拟合后的副本。"
+msgid "Transform email outcomes"
+msgstr "变换邮件组结果"
 
-#: user_guide/models/transformed_outcome.rst:74
-msgid ":doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`."
-msgstr ":doc:`用 SHAP 解释结果变换法的预测结果 </tutorials/uplift-model-shap-values>`。"
+msgid "4. Subtract control outcomes"
+msgstr "4. 减去对照组结果"
 
-#: user_guide/models/transformed_outcome.rst:77
+msgid "Customer k visited without an email. Dividing by 0.8 and reversing the sign gives −1.25. Customer l contributes zero. Keep both non-visitors in training."
+msgstr "顾客 k 未收到邮件但访问了网站。除以 0.8 并取负号得到 −1.25。顾客 l 贡献为零。未访问的顾客也要参与训练。"
+
+msgid "Subtract control outcomes"
+msgstr "减去对照组结果"
+
+msgid "5. Train one regressor"
+msgstr "5. 训练一个回归模型"
+
+msgid "Fit a squared-error regressor on all n rows using features X and the lilac targets Z. The probabilities are already in Z. No extra inverse-probability sample weights are needed."
+msgstr "用所有 n 行的特征 X 和紫色目标 Z 训练平方损失回归模型。概率已纳入目标，无需再按逆概率加权。"
+
+msgid "Train one regressor"
+msgstr "训练一个回归模型"
+
+msgid "6. Predict uplift directly"
+msgstr "6. 直接预测增量"
+
+msgid "For a new customer the regressor needs only pre-assignment features. A prediction of 0.08 means an estimated increase of 8 percentage points in visit probability."
+msgstr "对新顾客只需分组前的特征。预测值 0.08 表示预计访问概率提高 8 个百分点。"
+
+msgid "Predict uplift directly"
+msgstr "直接预测增量"
+
+msgid "Putting it all together"
+msgstr "完整流程"
+
+msgid "Transform Y using W and the propensity vector, train on X and Z, then predict uplift directly."
+msgstr "用 W 和倾向得分变换 Y，用 X 和 Z 训练，再直接预测增量。"
+
+msgid ":doc:`ClassTransformationReg </api/models/ClassTransformationReg>` takes a regressor and one of two options. Use ``propensity_val=0.2`` for this experiment. To estimate customer-specific probabilities from pre-assignment features, pass a classifier as ``propensity_estimator`` instead."
+msgstr ":doc:`ClassTransformationReg </api/models/ClassTransformationReg>` 接受一个回归模型和以下两个参数之一。本例使用 ``propensity_val=0.2``。若要根据分组前特征估计各顾客的概率，则用 ``propensity_estimator`` 传入分类器。"
+
+msgid "Why does the transformation work?"
+msgstr "为什么这种变换有效？"
+
+msgid "Imagine 500 customers with the same features. Exactly 100 receive an email and 400 do not. We keep the visit rates from the previous page. Only visits contribute a nonzero target."
+msgstr "假设有 500 位特征相同的顾客，100 人收到邮件，400 人未收到。沿用上一页的访问率。只有访问者的目标值非零。"
+
+msgid "18 email visits contribute 90 and 40 control visits contribute −50. The mean across 500 customers is 0.08."
+msgstr "18 次邮件组访问贡献 90，40 次对照组访问贡献 −50。500 人的均值为 0.08。"
+
+msgid "The sum is 40. Divide by **all 500 customers**, including the 442 who did not visit. The mean transformed outcome is 0.08, exactly the difference between 18% and 10% in this example."
+msgstr "总和为 40。分母是\\ **全部 500 人**，包括 442 位未访问者。变换结果的均值为 0.08，与本例中 18% 和 10% 的差值相同。"
+
+msgid "The 50/50 formula gives 51.2 percentage points. Both the transformed mean and visit rate difference give 8 points."
+msgstr "等概率公式得到 51.2 个百分点。结果变换法与访问率差值均为 8 个百分点。"
+
+msgid "Two ways to write the same target"
+msgstr "同一目标的两种写法"
+
+msgid "Write :math:`e_i=e(x_i)` for the probability of treatment. We need :math:`0<e_i<1` so either group is possible. The two rules from the carousel are"
+msgstr "记接受干预的概率为 :math:`e_i=e(x_i)`。要求 :math:`0<e_i<1`，即每位顾客都有可能进入两组中的任意一组。两条规则可写为"
+
+msgid "Z_i=\\begin{cases}Y_i/e_i,& W_i=1,\\\\[4pt]-Y_i/(1-e_i),& W_i=0.\\end{cases}"
+msgstr "Z_i=\\begin{cases}Y_i/e_i,& W_i=1,\\\\[4pt]-Y_i/(1-e_i),& W_i=0.\\end{cases}"
+
+msgid "One expression covers both groups. Substitute 1 or 0 for the assignment flag and cancel the common factor."
+msgstr "也可以合并为一个表达式。将分组标记替换为 1 或 0，再约去公因子。"
+
+msgid "\\boxed{Z_i=Y_i\\cdot\\frac{W_i-e_i}{e_i(1-e_i)}}"
+msgstr "\\boxed{Z_i=Y_i\\cdot\\frac{W_i-e_i}{e_i(1-e_i)}}"
+
+msgid "Cancel one minus e for treatment and e for control. The control minus sign remains."
+msgstr "干预组约去 1−e，对照组约去 e，保留负号。"
+
+msgid "A squared-error regressor estimates the conditional mean of this target. With correct assignment probabilities, random assignment given the features and overlap, this mean is the :doc:`conditional average treatment effect <../introduction/cate>`. Estimating the propensity cannot remove unmeasured confounding."
+msgstr "平方损失回归模型估计该目标的条件均值。当分组概率正确、给定特征后分组随机且满足重叠性时，该均值等于\\ :doc:`条件平均干预效应 <../introduction/cate>`。估计倾向得分无法消除未观测混杂。"
+
+msgid "A closer look at the transformed outcome"
+msgstr "推导变换结果的条件均值"
+
+msgid "For a fixed profile :math:`x`, write :math:`e=e(x)` and let :math:`p_1,p_0` denote the visit probabilities with and without email. Each group’s probability cancels its denominator."
+msgstr "固定特征 :math:`x`，记 :math:`e=e(x)`，:math:`p_1,p_0` 分别为发邮件和不发邮件时的访问概率。各组分配概率与分母抵消。"
+
+msgid "\\begin{aligned}E[Z\\mid X=x]&=e\\cdot\\frac{p_1}{e}\\\\&\\quad-(1-e)\\cdot\\frac{p_0}{1-e}\\\\&=p_1-p_0.\\end{aligned}"
+msgstr "\\begin{aligned}E[Z\\mid X=x]&=e\\cdot\\frac{p_1}{e}\\\\&\\quad-(1-e)\\cdot\\frac{p_0}{1-e}\\\\&=p_1-p_0.\\end{aligned}"
+
+msgid "Can we use continuous outcomes?"
+msgstr "可以使用连续结果吗？"
+
+msgid "Replace the visit flag with the amount each customer spent. Suppose two customers each spent $20. The same rule gives them different training targets."
+msgstr "把访问标记替换为消费金额。假设两位顾客都消费了 20 美元，同样的规则给出不同的目标值。"
+
+msgid "Spending of $20 gives targets +$100 and −$25."
+msgstr "消费 20 美元得到目标 +100 和 −25 美元。"
+
+msgid "The +$100 target is one contribution to the average. It does not tell us how much extra revenue that customer generated. The regressor predicts the expected change in spending for customers with similar features."
+msgstr "+100 美元是计算均值时的一个目标值，不能据此判断该顾客带来了多少额外收入。回归模型预测特征相似顾客的平均消费变化。"
+
+msgid "When should you use Transformed Outcome?"
+msgstr "何时使用结果变换法？"
+
+msgid "Try it when you know the assignment probabilities and want one regressor for visits or spending. Unlike the original Class Transformation, it works with unequal probabilities and predicts uplift directly. The trade-off is noise. How large can the target for one email visitor get?"
+msgstr "若分组概率已知，希望用一个回归模型处理访问或消费问题，可以尝试这种方法。它支持不等概率分组，直接预测增量，但目标可能有较大噪声。一位收到邮件且访问的顾客，其目标值能有多大？"
+
+msgid "As the chance of email falls from 50% to 0.1%, a single visit target grows from 2 to 1,000."
+msgstr "发邮件概率从 50% 降至 0.1%，一次访问的目标值从 2 增至 1000。"
+
+msgid "Near zero, a few email recipients can dominate the fit. Near one, the same happens to controls. Check overlap and the quality of your probabilities. Compare with the :doc:`DR-learner <dr_learner>`, which also uses outcome predictions."
+msgstr "概率接近零时，少数邮件组样本会主导拟合。概率接近一时，对照组也会如此。检查重叠性和概率估计质量，并与同时使用结果预测的 :doc:`DR-learner <dr_learner>` 比较。"
+
+msgid "From uplift models to uplift metrics"
+msgstr "从增量模型到评估指标"
+
+msgid "Which model should we choose if we never observe both potential outcomes for the same customer? In :doc:`Uplift metrics <../metrics/index>`, we’ll see how to evaluate predictions using treatment and control groups."
+msgstr "看不到同一顾客的两种潜在结果，我们如何选择模型？下一章\\ :doc:`增量评估指标 <../metrics/index>`\\ 介绍如何用干预组和对照组评估预测。"
+
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/transformed_outcome.rst:79
-msgid "1️⃣  Susan Athey and Guido W Imbens. Machine learning methods for estimating heterogeneous causal effects. arXiv:1504.01132, 2015."
-msgstr "1️⃣  Susan Athey and Guido W Imbens. Machine learning methods for estimating heterogeneous causal effects. arXiv:1504.01132, 2015."
+msgid "1️⃣ Athey & Imbens (2016). `Recursive partitioning for heterogeneous causal effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC4941430/>`__\\ ."
+msgstr "1️⃣ Athey & Imbens (2016). `Recursive partitioning for heterogeneous causal effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC4941430/>`__\\ ."
 
-#: user_guide/models/transformed_outcome.rst:81
-msgid "2️⃣  P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. Bayesian regression tree models for causal inference: regularization, confounding, and heterogeneous effects. 2019."
-msgstr "2️⃣  P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. Bayesian regression tree models for causal inference: regularization, confounding, and heterogeneous effects. 2019."
+msgid "2️⃣ P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. `Bayesian Regression Tree Models for Causal Inference: Regularization, Confounding, and Heterogeneous Effects <https://doi.org/10.1214/19-BA1195>`__\\ . 2020."
+msgstr "2️⃣ P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. `Bayesian Regression Tree Models for Causal Inference: Regularization, Confounding, and Heterogeneous Effects <https://doi.org/10.1214/19-BA1195>`__\\ . 2020."
+
+msgid "Examples"
+msgstr "示例"
+
+msgid ":doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`"
+msgstr ":doc:`用 SHAP 解释结果变换法的预测结果 </tutorials/uplift-model-shap-values>`"

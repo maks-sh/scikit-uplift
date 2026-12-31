@@ -9,126 +9,182 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/models/revert_label.rst:5
 msgid "Class Transformation"
 msgstr "标签变换法"
 
-#: user_guide/models/revert_label.rst:7
-msgid "See how class transformation flips binary outcomes in the control group and turns a classifier's output into an uplift estimate in a randomized 50/50 experiment."
-msgstr "在按 1∶1 随机分组的实验中，了解如何翻转对照组的二元标签，并将分类器的输出转换为增量估计值。"
+msgid "**Can one binary classifier estimate uplift?** Class Transformation, also called Class Variable Transformation or Revert Label, changes the labels before training. Keep the outcome for customers assigned to treatment and flip it for controls."
+msgstr "**能否用一个二分类器估计增量？**\\ 类别转换（Class Transformation，也称为 Class Variable Transformation 或 Revert Label）在训练前改变标签。干预组保留原始结果，对照组翻转结果。"
 
-#: user_guide/models/revert_label.rst:12
-msgid "Suppose a shop runs a randomized experiment. Each customer has a 50% chance of receiving an email. Can we estimate how much the email changes the chance of a visit? Class transformation uses one classifier trained on both groups."
-msgstr "假设一家商店开展随机实验，每位顾客都有 50% 的概率收到邮件。如何估计邮件让到访概率改变了多少？标签变换法用两组顾客的数据训练一个分类器。"
+msgid "This version needs a binary treatment, a binary outcome and **a 50% chance of treatment for each customer**. We’ll use an illustrative 50/50 comparison inspired by :ref:`Hillstrom <#a-real-marketing-experiment-hillstrom>`. The outcome is a website visit within 14 days."
+msgstr "这种方法要求干预和结果均为二元变量，且\\ **每位顾客接受干预的概率均为 50%**。下面以 :ref:`Hillstrom <#a-real-marketing-experiment-hillstrom>` 为背景，用假设的等概率随机实验演示。结果为 14 天内是否访问网站。"
 
-#: user_guide/models/revert_label.rst:17
-msgid "Training on flipped labels"
-msgstr "用翻转后的标签训练分类器"
+msgid "How do we transform the labels?"
+msgstr "如何转换标签？"
 
-#: user_guide/models/revert_label.rst:19
-msgid "Let :math:`W_i=1` if the shop sends the email and :math:`W_i=0` otherwise. The outcome :math:`Y_i` is 1 for a visit and 0 for no visit. Keep the outcome for customers who received the email and flip it for controls."
-msgstr "商店向顾客发送邮件时，:math:`W_i=1`，否则 :math:`W_i=0`。结果变量 :math:`Y_i` 在顾客到访时为 1，未到访时为 0。对收到邮件的顾客，保留原始结果；对对照组的顾客，翻转结果。"
+msgid "Let :math:`W_i=1` for Mens E-Mail and :math:`W_i=0` for No E-Mail. The observed outcome :math:`Y_i` is 1 for a visit and 0 otherwise. Only the new training label :math:`Z_i` changes."
+msgstr "男装邮件组记为 :math:`W_i=1`，对照组为 :math:`W_i=0`。观测结果 :math:`Y_i` 在访问时为 1，否则为 0。我们只改变训练标签 :math:`Z_i`。"
 
-#: user_guide/models/revert_label.rst:23
-msgid "Z_i = \\begin{cases}\n    Y_i, & W_i=1, \\\\\n    1-Y_i, & W_i=0.\n\\end{cases}\n\n"
-msgstr "Z_i = \\begin{cases}\n    Y_i, & W_i=1, \\\\\n    1-Y_i, & W_i=0.\n\\end{cases}\n\n"
+msgid "Email rows keep 1 and 0. Control rows change from 1 and 0 to 0 and 1."
+msgstr "邮件组保留 1 和 0，对照组将 1 和 0 翻转为 0 和 1。"
 
-#: user_guide/models/revert_label.rst:29
-msgid "Fit a classifier to predict :math:`Z_i` from features recorded before assignment. A visit after an email and no visit in the control group both count as positive examples."
-msgstr "用分组前记录的特征训练分类器来预测 :math:`Z_i`。收到邮件后到访的顾客和对照组中未到访的顾客都属于正样本。"
+msgid "Z_i=\\begin{cases}Y_i,& W_i=1,\\\\1-Y_i,&W_i=0.\\end{cases}"
+msgstr "Z_i=\\begin{cases}Y_i,& W_i=1,\\\\1-Y_i,&W_i=0.\\end{cases}"
 
-#: user_guide/models/revert_label.rst
-msgid "Email (W)"
-msgstr "发送邮件 (W)"
+msgid "Equivalently, :math:`Z_i=\\mathbf{1}\\{Y_i=W_i\\}`. A visit after an email and a non-visit without an email both receive a positive label."
+msgstr "等价地，:math:`Z_i=\\mathbf{1}\\{Y_i=W_i\\}`。收到邮件后访问、未收到邮件且未访问，这两种情况都标为正类。"
 
-#: user_guide/models/revert_label.rst
-msgid "Visit (Y)"
-msgstr "到访 (Y)"
+msgid "How does Class Transformation work?"
+msgstr "类别转换如何工作？"
 
-#: user_guide/models/revert_label.rst
-msgid "Label (Z)"
-msgstr "标签 (Z)"
+msgid "1. Read the four training rows"
+msgstr "1. 读取四行训练数据"
 
-#: user_guide/models/revert_label.rst
-msgid "1"
-msgstr "1"
+msgid "Each row contains features recorded before assignment, the email flag and the observed visit. Follow customers i through l as the labels change."
+msgstr "每行包含分组前的特征、邮件标记和访问记录。观察顾客 i 到 l 的标签如何变化。"
 
-#: user_guide/models/revert_label.rst
-msgid "0"
-msgstr "0"
+msgid "Read the four training rows"
+msgstr "读取四行训练数据"
 
-#: user_guide/models/revert_label.rst:37
-msgid "Predicting uplift"
-msgstr "预测增量"
+msgid "2. Keep the email labels"
+msgstr "2. 保留邮件组标签"
 
-#: user_guide/models/revert_label.rst:39
-msgid "For new customers with features :math:`x`, the classifier estimates the probability :math:`q(x)` of a positive label. Let :math:`p_1(x)` and :math:`p_0(x)` be the visit probabilities with and without the email. With 50/50 random assignment, the two groups have equal weight."
-msgstr "对于特征为 :math:`x` 的新顾客，分类器估计其标签为正的概率 :math:`q(x)`。设 :math:`p_1(x)` 和 :math:`p_0(x)` 分别为发送和不发送邮件时的到访概率。按 1∶1 随机分组时，两组权重相同。"
+msgid "Keep both outcomes in the email group. Customer i visited and keeps 1. Customer j did not visit and keeps 0."
+msgstr "邮件组保留原结果。顾客 i 访问了网站，保留 1。顾客 j 没有访问，保留 0。"
 
-#: user_guide/models/revert_label.rst:44
-msgid "q(x) = P(Z=1 \\mid X=x) = \\tfrac12 p_1(x) + \\tfrac12 (1-p_0(x)).\n\n"
-msgstr "q(x) = P(Z=1 \\mid X=x) = \\tfrac12 p_1(x) + \\tfrac12 (1-p_0(x)).\n\n"
+msgid "Keep the email labels"
+msgstr "保留邮件组标签"
 
-#: user_guide/models/revert_label.rst:47
-msgid "Rearranging gives the change in visit probability."
-msgstr "整理等式即可得到到访概率的变化量。"
+msgid "3. Flip the control labels"
+msgstr "3. 翻转对照组标签"
 
-#: user_guide/models/revert_label.rst:49
-msgid "\\mathrm{uplift}(x) = p_1(x)-p_0(x) = 2q(x)-1.\n\n"
-msgstr "\\mathrm{uplift}(x) = p_1(x)-p_0(x) = 2q(x)-1.\n\n"
+msgid "Customer k visited without an email, so 1 becomes 0. Customer l did not visit, so 0 becomes 1. Each customer stays in the same row."
+msgstr "顾客 k 未收到邮件但访问了网站，1 变为 0。顾客 l 没有访问，0 变为 1。行顺序保持不变。"
 
-#: user_guide/models/revert_label.rst:52
-msgid "For example, :math:`q(x)=0.53` means the email increases the estimated visit rate by **6 percentage points**. :doc:`ClassTransformation </api/models/ClassTransformation>` performs this conversion in ``predict``."
-msgstr "例如，:math:`q(x)=0.53` 表示预计发送邮件会使到访率提高 **6 个百分点**。:doc:`ClassTransformation </api/models/ClassTransformation>` 在 ``predict`` 中自动完成这一换算。"
+msgid "Flip the control labels"
+msgstr "翻转对照组标签"
 
-#: user_guide/models/revert_label.rst
-msgid "All 200 customers have the same features. Of the 100 who received an email, 26 visited (26%). Of the 100 controls, 20 visited (20%)."
-msgstr "假设 200 位顾客的特征都相同。收到邮件的 100 人中有 26 人到访（26%），对照组的 100 人中有 20 人到访（20%）。"
+msgid "4. Build the target vector"
+msgstr "4. 构造目标向量"
 
-#: user_guide/models/revert_label.rst:78
-msgid "To inspect the fitted classifier in scikit-uplift 0.9 or later, use ``model.estimator_``. For example, ``model.estimator_.classes_`` lists the transformed labels. Each call to ``fit`` trains a copy of ``model.estimator``."
-msgstr "在 scikit-uplift 0.9 及更高版本中，使用 ``model.estimator_`` 查看已拟合的分类器。例如，``model.estimator_.classes_`` 列出变换后的标签。每次调用 ``fit`` 都会训练 ``model.estimator`` 的一个副本。"
+msgid "Compare W and Y row by row. A match gives 1 and a mismatch gives 0. The first and last customers have positive labels."
+msgstr "逐行比较 W 和 Y。相同记为 1，不同记为 0。首尾两位顾客的标签为正。"
 
-#: user_guide/models/revert_label.rst:65
-msgid "The observed group sizes can differ by chance. If the assignment probabilities are unequal, the formula can even rank customers incorrectly. In that case, consider the :doc:`transformed outcome method <transformed_outcome>`."
-msgstr "随机分组后，两组的实际人数可能不同。如果分配到两组的概率本身就不相等，上式甚至可能排错顾客的增量顺序。此时可以考虑使用 :doc:`结果变换法 <transformed_outcome>`。"
+msgid "Build the target vector"
+msgstr "构造目标向量"
 
-#: user_guide/models/revert_label.rst:70
+msgid "5. Fit one binary classifier"
+msgstr "5. 训练一个二分类器"
+
+msgid "Train on the original features X and the transformed labels Z for all n customers. The base classifier does not need W as an input feature."
+msgstr "用全部 n 位顾客的原始特征 X 和新标签 Z 训练。基础分类器无需将 W 作为特征。"
+
+msgid "Fit one binary classifier"
+msgstr "训练一个二分类器"
+
+msgid "6. Convert the probability to uplift"
+msgstr "6. 将概率转换为增量"
+
+msgid "Suppose the model gives a new customer a 54% chance of a positive label. Double that probability and subtract one to get an estimated uplift of 8 percentage points."
+msgstr "假设新顾客的正类概率为 54%。将其乘以 2 再减 1，得到 8 个百分点的预计增量。"
+
+msgid "Convert the probability to uplift"
+msgstr "将概率转换为增量"
+
+msgid "Putting it all together"
+msgstr "完整流程"
+
+msgid "Compare W and Y elementwise, fit on X and Z, then double the positive class probability and subtract one."
+msgstr "逐元素比较 W 与 Y，用 X 和 Z 训练，再将正类概率乘以 2 减 1。"
+
+msgid ":doc:`ClassTransformation </api/models/ClassTransformation>` flips the control labels in ``fit``. Its ``predict`` method already converts the classifier’s positive class probabilities to uplift."
+msgstr ":doc:`ClassTransformation </api/models/ClassTransformation>` 在 ``fit`` 时翻转对照组标签。``predict`` 已将分类器的正类概率转换为增量。"
+
+msgid "Why does flipping the labels work?"
+msgstr "为什么翻转标签有效？"
+
+msgid "Imagine 200 customers with the same features. Of 100 email recipients, 18 visit. Of 100 controls, 10 visit. The bars show the share of positive labels in each group."
+msgstr "假设 200 位顾客特征相同。邮件组 100 人中有 18 人访问，对照组 100 人中有 10 人访问。紫色条表示各组正类标签的占比。"
+
+msgid "18 email visitors and 90 control non-visitors give 108 positive labels."
+msgstr "邮件组 18 位访问者和对照组 90 位未访问者共对应 108 个正类。"
+
+msgid "The classifier sees 108 positive labels out of 200. In this example, the positive rate is 54%. Converting it gives the same difference as comparing visit rates directly."
+msgstr "200 行中有 108 个正类，正类比例为 54%。转换后与直接比较访问率得到的差值相同。"
+
+msgid "2\\cdot\\frac{18+90}{200}-1=0.18-0.10=0.08"
+msgstr "2\\cdot\\frac{18+90}{200}-1=0.18-0.10=0.08"
+
+msgid "For customers with features :math:`x`, let :math:`p_1(x)` and :math:`p_0(x)` be visit probabilities with and without email. With equal random assignment, each group contributes half the weight. Write :math:`q(x)` for the probability of a positive label."
+msgstr "对特征为 :math:`x` 的顾客，用 :math:`p_1(x)` 和 :math:`p_0(x)` 表示发邮件和不发邮件时的访问概率。等概率随机分配时两组各占一半权重。用 :math:`q(x)` 表示正类概率。"
+
+msgid "\\begin{aligned}q(x)&=P(Z=1\\mid X=x)\\\\&=\\tfrac12 p_1(x)+\\tfrac12(1-p_0(x)),\\\\2q(x)-1&=p_1(x)-p_0(x).\\end{aligned}"
+msgstr "\\begin{aligned}q(x)&=P(Z=1\\mid X=x)\\\\&=\\tfrac12 p_1(x)+\\tfrac12(1-p_0(x)),\\\\2q(x)-1&=p_1(x)-p_0(x).\\end{aligned}"
+
+msgid "\\boxed{\\mathrm{uplift}(x)=2q(x)-1}"
+msgstr "\\boxed{\\mathrm{uplift}(x)=2q(x)-1}"
+
+msgid "Two Spider-Men point at each other, labeled uplift and 2 × P(Z = 1) − 1."
+msgstr "两位蜘蛛侠互指，分别标注增量和 2 × P(Z = 1) − 1。"
+
+msgid "Connection to the four customer types"
+msgstr "与四种顾客类型的关系"
+
+msgid "Recall the :doc:`four customer types <../introduction/clients>`. Imagine we could see both potential outcomes. Which transformed label would each type get under each assignment?"
+msgstr "回顾\\ :doc:`四种顾客类型 <../introduction/clients>`。假如能看到两种潜在结果，每种类型在两种分组下会得到什么标签？"
+
+msgid "Email and control labels are 1 and 1 for Persuadables, 1 and 0 for Sure Things, 0 and 1 for Lost Causes and 0 and 0 for Sleeping Dogs."
+msgstr "两种标签依次为 11、10、01 和 00。"
+
+msgid "Persuadables always get 1 and Sleeping Dogs always get 0. Sure Things and Lost Causes each get 1 half the time under 50/50 assignment. Their contributions cancel when we double the probability and subtract one. A single observed label cannot identify a customer’s type."
+msgstr "可说服型总是得到 1，反感型总是得到 0。等概率分配时，其余两类各有一半机会得到 1。概率乘以 2 再减 1 后，这两类的贡献为零。不能根据单个观测标签确定顾客类型。"
+
+msgid "\\begin{aligned}\\mathrm{uplift}(x)={}&P(\\text{Persuadable}\\mid x)\\\\&-P(\\text{Sleeping Dog}\\mid x).\\end{aligned}"
+msgstr "\\begin{aligned}\\mathrm{uplift}(x)={}&P(\\text{Persuadable}\\mid x)\\\\&-P(\\text{Sleeping Dog}\\mid x).\\end{aligned}"
+
+msgid "What if treatment probabilities are unequal?"
+msgstr "分组概率不相等会怎样？"
+
+msgid "Keep the visit probabilities at 18% and 10%, but give everyone only a 20% chance of email. Controls now account for 80% of assignments, and 90% of them have a positive label."
+msgstr "保持访问概率为 18% 和 10%，但每位顾客收到邮件的概率降为 20%。此时对照组占 80%，其中 90% 为正类。"
+
+msgid "Applying the 50/50 conversion gives 51.2 percentage points instead of 8."
+msgstr "直接套用等概率公式会得到 51.2 个百分点，而真实增量为 8 个百分点。"
+
+msgid "The usual conversion gives :math:`2\\times0.756-1=0.512`, or 51.2 percentage points. The true uplift is still 8 percentage points. What matters is the **assignment probability for each customer**. Even a fair random assignment can produce slightly different group sizes."
+msgstr "直接转换得到 :math:`2\\times0.756-1=0.512`，即 51.2 个百分点。真实增量仍是 8 个百分点。关键是\\ **每位顾客的分组概率**。即使等概率随机分配，实际组大小也可能略有不同。"
+
+msgid "Can we build the assignment probabilities into the target? That’s the idea behind :doc:`Transformed Outcome <transformed_outcome>`."
+msgstr "如何把分组概率纳入目标变量？下一节介绍\\ :doc:`结果转换 <transformed_outcome>`。"
+
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/revert_label.rst:72
-msgid "1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. Uplift modeling for clinical trial data. ICML Workshop on Clinical Data Analysis, 2012."
-msgstr "1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. Uplift modeling for clinical trial data. ICML Workshop on Clinical Data Analysis, 2012."
+msgid "1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. `Uplift modeling for clinical trial data <https://home.ipipan.waw.pl/sj/pdf/logsemi.pdf>`__\\ . ICML Workshop on Clinical Data Analysis, 2012."
+msgstr "1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. `Uplift modeling for clinical trial data <https://home.ipipan.waw.pl/sj/pdf/logsemi.pdf>`__\\ . ICML Workshop on Clinical Data Analysis, 2012."
 
-#: user_guide/models/revert_label.rst:77
+msgid "2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ , §3.2."
+msgstr "2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ , §3.2."
+
 msgid "Examples"
 msgstr "示例"
 
-#: user_guide/models/revert_label.rst:79
 msgid ":doc:`Explain an individual uplift prediction with SHAP </tutorials/uplift-model-shap-values>`."
 msgstr ":doc:`用 SHAP 解释单个顾客的增量预测结果 </tutorials/uplift-model-shap-values>`。"
 
-#: user_guide/models/revert_label.rst:81
 msgid "**Compare uplift models on X5 RetailHero**"
 msgstr "**在 X5 RetailHero 数据集上比较增量模型**"
 
-#: user_guide/models/revert_label.rst:83
 msgid "Train a class transformation model and compare it with other uplift approaches in a retail SMS campaign."
 msgstr "用零售商的短信营销数据训练标签变换模型，并与其他增量建模方法比较。"
 
-#: user_guide/models/revert_label.rst:86
 msgid ":doc:`Read in English </tutorials/retailhero-uplift-models>` · :doc:`Read in Russian </tutorials/retailhero-uplift-models-ru>`."
 msgstr ":doc:`阅读中文版 </tutorials/retailhero-uplift-models>` · :doc:`阅读俄文版 </tutorials/retailhero-uplift-models-ru>`。"
 
-#: user_guide/models/revert_label.rst:89
 msgid "**RetailHero: 2nd-place solution**"
 msgstr "**RetailHero 竞赛亚军方案**"
 
-#: user_guide/models/revert_label.rst:91
-msgid "External notebook by `Kirill Liksakov <https://github.com/kirrlix1994>`_ (English)."
-msgstr "由 `Kirill Liksakov <https://github.com/kirrlix1994>`_ 编写的外部 Notebook（英文）。"
+msgid "External notebook by `Kirill Liksakov <https://github.com/kirrlix1994>`__\\  (English)."
+msgstr "由 `Kirill Liksakov <https://github.com/kirrlix1994>`__\\  编写的外部 Notebook（英文）。"
 
-#: user_guide/models/revert_label.rst:93
-msgid "`View notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__ · `Source on GitHub <https://github.com/kirrlix1994/Retail_hero>`__."
-msgstr "`查看 Notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__ · `查看 GitHub 源码 <https://github.com/kirrlix1994/Retail_hero>`__。"
+msgid "`View notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__\\  · `Source on GitHub <https://github.com/kirrlix1994/Retail_hero>`__\\ ."
+msgstr "`查看 Notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__\\  · `查看 GitHub 源码 <https://github.com/kirrlix1994/Retail_hero>`__\\ 。"

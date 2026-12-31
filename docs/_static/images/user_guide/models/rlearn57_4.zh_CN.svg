@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle"><title>从斜率读出增量</title><defs>
+  <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
+  </g>
+  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#c8c8cc" /></linearGradient>
+  <g id="mail" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#paper)" />
+    <path d="M1 22L17 8 33 22" fill="none" />
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)" />
+  </g>
+  <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</defs><rect width="640" height="360" fill="#10111b"/><path fill="#84beff" d="M0 0H640V58H0Z"/><text x="320" y="39" font-size="27" font-family="Arial,PingFang SC,sans-serif" fill="#10111b">从斜率读出增量</text><path d="M37 198H607M320 78V315" stroke="#abbad0" stroke-width="2"/><path d="M108 198V276H532V120" stroke="#a2abba" fill="none" stroke-dasharray="6 6" stroke-width="2"/><path d="M108 276L532 120" stroke="#68e6ad" stroke-width="5"/><circle cx="108" cy="276" r="8" fill="#ffce65"/><circle cx="532" cy="120" r="8" fill="#ffce65"/><text x="174" y="98" font-size="21" font-family="Arial,PingFang SC,sans-serif" fill="#ffce65">平均访问残差</text><text x="101" y="175" font-size="22" font-family="Arial,PingFang SC,sans-serif" fill="#ff994f">−0.5</text><text x="531" y="232" font-size="22" font-family="Arial,PingFang SC,sans-serif" fill="#ff994f">+0.5</text><text x="536" y="97" font-size="22" font-family="Arial,PingFang SC,sans-serif" fill="#ffce65">+0.04</text><text x="106" y="315" font-size="22" font-family="Arial,PingFang SC,sans-serif" fill="#ffce65">−0.04</text><text x="351" y="341" font-size="22" font-family="Arial,PingFang SC,sans-serif" fill="#ff994f">分组残差</text><text x="407" y="261" font-size="22" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">斜率 = 0.08</text></svg>

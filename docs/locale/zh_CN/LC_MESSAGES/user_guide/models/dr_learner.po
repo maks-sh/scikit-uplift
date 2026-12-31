@@ -9,174 +9,215 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/models/dr_learner.rst:3
-msgid "DR-learner for multiple treatments"
-msgstr "多种干预下的 DR-learner"
+msgid "DR-learner"
+msgstr "DR-learner"
 
-#: user_guide/models/dr_learner.rst:5
-msgid "Learn how the DR-learner uses prediction errors and assignment probabilities to estimate uplift for several treatments against one control."
-msgstr "了解 DR-learner 如何利用预测误差和分配概率，估计多种干预相对于同一对照组的增量。"
+msgid "**What if our outcome models make mistakes?** The :doc:`T-learner <two_models>` subtracts two predicted outcomes. The **doubly robust learner (DR-learner)** starts with that difference and uses the observed outcome and the probability of the assigned option to correct it."
+msgstr "**如果结果模型预测有误怎么办？** :doc:`T-learner <two_models>` 将两个预测结果相减。**双重稳健学习器（DR-learner）**\\ 从这个差值出发，利用观测结果和实际分组的概率进行校正。"
 
-#: user_guide/models/dr_learner.rst:10
-msgid "A customer visits a shop's website without receiving an email. What can that visit teach us about two emails the shop could have sent?"
-msgstr "一位顾客没收到邮件，却访问了商店的网站。这次访问能帮我们了解两封备选邮件的效果吗？"
+msgid "Start with a T-learner"
+msgstr "从 T-learner 开始"
 
-#: user_guide/models/dr_learner.rst:13
-msgid "A :doc:`T-learner <two_models>` predicts the chance of a visit with email A, with email B and with no email (control C). The **doubly robust learner** (DR-learner) also uses the gap between what the model predicted and what actually happened."
-msgstr ":doc:`T-learner <two_models>` 分别预测发邮件 A、发邮件 B 和不发邮件（对照组 C）时的访问概率。**双重稳健学习器（DR-learner）** 还会利用预测值与实际结果之间的差距。"
+msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, compare ``Mens E-Mail`` with ``No E-Mail``. We count a visit within 14 days. The probabilities below are illustrative, with equal assignment chances in this comparison."
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 中，比较男装邮件组与对照组 14 天内的访问情况。以下概率用于演示，假设两组等概率分配。"
 
-#: user_guide/models/dr_learner.rst:19
-msgid "How does cross-fitting work?"
-msgstr "怎样做交叉拟合？"
+msgid "With email 18%, without email 10%, a difference of 8 percentage points."
+msgstr "发邮件 18%，不发邮件 10%，相差 8 个百分点。"
 
-#: user_guide/models/dr_learner.rst:21
-msgid "You need **one training set**. Suppose we have 1,000 training customers from one experiment. Split them into two folds of 500. Each fold contains customers who received A, customers who received B and controls (C). The number of folds is independent of the number of treatments."
-msgstr "只需要 **一个训练集**。假设训练集包含同一次实验中的 1,000 位顾客。把他们分成两折，每折 500 人。每折都包含收到邮件 A 的顾客、收到邮件 B 的顾客和没收到邮件的顾客（对照组 C）。折数与干预选项的数量无关。"
+msgid "How does the DR-learner work?"
+msgstr "DR-learner 如何工作？"
 
-#: user_guide/models/dr_learner.rst:26
-msgid "Fit one visit model per group on fold 1. For each customer in fold 2, predict the chance of a visit under A, B and C. Swap the folds for the second pass. Each customer's predictions now come from models trained on other customers."
-msgstr "先用第 1 折的数据为每组分别训练一个访问概率模型，再预测第 2 折的每位顾客在 A、B、C 三种情况下的访问概率。第二轮交换两折的角色。这样，每位顾客的预测值都来自只用其他顾客的数据训练的模型。"
+msgid "For each training customer, we also know what happened under the assigned option. **How can we use that observation?** As in the :ref:`R-learner <#cross-fitting>`, hold out a whole fold at a time. All customers in that fold get predictions from the same set of models trained on other customers."
+msgstr "对于每位训练样本，我们还知道实际分组下的结果。**如何利用这个观测值？**\\ 与 :ref:`R-learner <#cross-fitting>` 一样，每次留出一整折。该折所有顾客的预测均来自用其他折训练的同一组模型。"
 
-#: user_guide/models/dr_learner.rst:35
-msgid "The folds swap roles to build two target columns, one for each uplift regressor."
-msgstr "两折交换训练和预测的角色，得到两列目标值，分别用于拟合两个增量回归模型。"
+msgid "1. Train two visit models"
+msgstr "1. 训练两个访问模型"
 
-#: user_guide/models/dr_learner.rst:38
-msgid "One visit, two training targets"
-msgstr "一次访问，两个训练目标"
+msgid "Train one classifier per group on the training folds. Each uses its own customers’ features and visit labels. Here p and q count the email and control rows in the training folds."
+msgstr "在训练折中为每组分别训练一个分类器。各模型使用本组顾客的特征和访问标签，p 和 q 分别表示邮件组和对照组的训练行数。"
 
-#: user_guide/models/dr_learner.rst:40
-msgid "Suppose the shop randomly assigns half its customers to C, a quarter to A and a quarter to B. For one customer in fold 2, the models fitted on fold 1 predict visit probabilities of **0.6 under A**, **0.4 under B** and **0.2 under C**."
-msgstr "假设商店随机分组，一半顾客不收邮件（C），四分之一收到 A，四分之一收到 B。对第 2 折的一位顾客，用第 1 折训练的模型预测其访问概率：**A 组为 0.6**，**B 组为 0.4**，**C 组为 0.2**。"
+msgid "Train two visit models"
+msgstr "训练两个访问模型"
 
-#: user_guide/models/dr_learner.rst:45
-msgid "We observed a visit (1) under C. The prediction error is 1 − 0.2 = 0.8. Only half the customers give us an observation under C, so we divide the error by 0.5. The corrected control score is **0.2 + 0.8 / 0.5 = 1.8**. This weighted score can exceed 1."
-msgstr "这位顾客实际分到 C 组，访问了网站（结果为 1），预测误差为 1 − 0.2 = 0.8。由于只有一半顾客能提供不发邮件时的观测结果，要把误差除以 0.5。修正后的对照组得分为 **0.2 + 0.8 / 0.5 = 1.8**。这个加权得分可以大于 1。"
+msgid "2. Predict both scenarios"
+msgstr "2. 预测两种情形"
 
-#: user_guide/models/dr_learner.rst:50
-msgid "We only correct the score for the assigned action. Both emails share the same control, so this correction changes **both** training targets."
-msgstr "只修正实际分配到的那一组的得分。两封邮件共用一个对照组，因此这次修正会同时改变 **两个** 训练目标。"
+msgid "Apply both models to every held-out row. Suppose customers i and j both have predicted visit probabilities of 18% with email and 10% without."
+msgstr "两个模型都为留出折中的每位顾客预测。假设 i 和 j 发邮件时的预测访问概率均为 18%，不发时均为 10%。"
 
-#: user_guide/models/dr_learner.rst:53
-msgid "A − C gives 0.6 − 1.8 = **−1.2**."
-msgstr "A − C 的目标值为 0.6 − 1.8 = **−1.2**。"
+msgid "Predict both scenarios"
+msgstr "预测两种情形"
 
-#: user_guide/models/dr_learner.rst:54
-msgid "B − C gives 0.4 − 1.8 = **−1.4**."
-msgstr "B − C 的目标值为 0.4 − 1.8 = **−1.4**。"
+msgid "3. Check who visited"
+msgstr "3. 查看实际访问情况"
 
-#: user_guide/models/dr_learner.rst:56
-msgid "Now take another customer with the same predictions who received A and visited. Only A changes, to 0.6 + (1 − 0.6) / 0.25 = **2.2**. The targets are **2.0** for A and **0.2** for B."
-msgstr "另一位顾客的预测值相同，收到邮件 A 后访问了网站。这时只修正 A 的得分，得到 0.6 + (1 − 0.6) / 0.25 = **2.2**。A 的目标值为 **2.0**，B 的目标值为 **0.2**。"
+msgid "Customer i received the email and visited. Customer j received no email and did not visit. We can check only the prediction for the assigned option."
+msgstr "顾客 i 收到邮件后访问了网站。顾客 j 没有收到邮件，也没有访问。只能核对实际分组对应的预测。"
 
-#: user_guide/models/dr_learner.rst:60
-msgid "After both passes, fit one regressor to the A − C targets and another to the B − C targets, using the features of all 1,000 customers for each fit. Each regressor learns the average effect for customers with similar features."
-msgstr "两轮结束后，分别用 A − C 和 B − C 的目标值拟合两个回归模型。两次拟合都使用全部 1,000 位顾客的特征。每个模型学习对应邮件对特征相似的顾客的平均效果。"
+msgid "Check who visited"
+msgstr "查看实际访问情况"
 
-#: user_guide/models/dr_learner.rst:65
-msgid "Predicting uplift for new customers"
-msgstr "预测新顾客的增量"
+msgid "4. Find the prediction errors"
+msgstr "4. 计算预测误差"
 
-#: user_guide/models/dr_learner.rst:67
-msgid "For a new customer, :doc:`DRLearner </api/models/DRLearner>` uses only the two fitted regressors. Each predicts how much sending its email changes the customer's chance of visiting compared with sending no email."
-msgstr "对新顾客，:doc:`DRLearner </api/models/DRLearner>` 只需使用两个训练好的回归模型。每个模型分别预测发送相应邮件相对于不发邮件时，顾客的访问概率会变化多少。"
+msgid "Subtract that prediction from the observed visit indicator. The model underestimated the outcome for i and overestimated it for j."
+msgstr "观测值减去实际分组的预测值。模型低估了 i 的结果，高估了 j 的结果。"
 
-#: user_guide/models/dr_learner.rst:75
-msgid "Both fitted models predict from the full test matrix, giving uplift for A versus C and B versus C."
-msgstr "两个回归模型用同一个完整的测试特征矩阵分别预测 A 相对于 C、B 相对于 C 的增量。"
+msgid "Find the prediction errors"
+msgstr "计算预测误差"
 
-#: user_guide/models/dr_learner.rst:88
-msgid "Which data do we need?"
-msgstr "需要哪些数据？"
+msgid "5. Correct the assigned score"
+msgstr "5. 校正实际分组的分数"
 
-#: user_guide/models/dr_learner.rst:90
-msgid "Use one row per customer and features measured before assignment. For classification, each group needs at least ``cv`` visitors and ``cv`` non-visitors. The split keeps their proportions similar across folds. For regression, the split balances assignments alone and each group needs at least ``cv`` observations."
-msgstr "每位顾客占一行，只使用分组前测得的特征。分类时，每组至少需要 ``cv`` 位访问过网站的顾客和 ``cv`` 位未访问过的顾客。划分时会让各折中这两类顾客的比例接近。回归时只需在各折间均衡分配各组的顾客，每组至少需要 ``cv`` 个观测值。"
+msgid "Divide each error by the probability of the observed assignment and add it to that option’s prediction. At 50% allocation the correction doubles the error. Leave the other score alone."
+msgstr "误差除以实际分组的概率，再加回该组预测值。概率为 50% 时，校正量是误差的两倍。另一组的分数保持不变。"
 
-#: user_guide/models/dr_learner.rst:96
-msgid "For :ref:`spending <hillstrom-spend-models>`, each group model predicts mean spending. As above, half the customers are in the control group. If a control customer spent $10 and the model predicted $7, the corrected control score is **$7 + ($10 − $7) / 0.5 = $13**. Subtract this score from each predicted email amount to get the two training targets in dollars."
-msgstr "以 :ref:`消费金额 <hillstrom-spend-models>` 为结果时，各组模型预测平均消费金额。和上例一样，一半顾客在对照组中。假设一位对照组顾客消费了 10 美元，而模型预测为 7 美元，修正后的对照组得分就是 **7 + (10 − 7) / 0.5 = 13 美元**。用两封邮件各自对应的预测消费金额减去这个得分，就得到两个以美元计的训练目标。"
+msgid "Correct the assigned score"
+msgstr "校正实际分组的分数"
 
-#: user_guide/models/dr_learner.rst:103
-msgid "Use the experiment's assignment probabilities when available. Otherwise, estimate them within each training fold. Fit any preprocessing that uses outcomes, such as feature selection, within that fold too."
-msgstr "如果知道实验的分配概率，就直接使用。否则，在每个训练折内估计分配概率。依赖访问结果的预处理步骤（例如特征筛选）也应在该训练折内拟合。"
+msgid "6. Build the pseudo-outcomes"
+msgstr "6. 构造伪结果"
 
-#: user_guide/models/dr_learner.rst:108
-msgid "Why hold out the whole fold?"
-msgstr "为什么要留出整折数据？"
+msgid "Subtract the no-email score from the email score. These lilac targets can fall outside [−1, 1]. Neither value tells us the actual effect on that person."
+msgstr "用邮件组分数减去对照组分数。紫色目标可以超出 [−1, 1]，不能据此确定个人的实际效应。"
 
-#: user_guide/models/dr_learner.rst:110
-msgid "Consider one email (T) and a control (C) with ``cv=3``. After splitting, call the control rows in fold 1 **C1** and the email rows **T1**. The same naming rule applies to folds 2 and 3."
-msgstr "假设只有一个邮件干预组（T）和一个对照组（C），并设 ``cv=3``。划分好三折后，把第 1 折中的对照组数据记作 **C1**，邮件干预组数据记作 **T1**。第 2 折和第 3 折的记法相同。"
+msgid "Build the pseudo-outcomes"
+msgstr "构造伪结果"
 
-#: user_guide/models/dr_learner.rst:117
-msgid "Held-out rows"
-msgstr "留出用于预测的行"
+msgid "7. Train one effect regressor"
+msgstr "7. 训练一个效应回归模型"
 
-#: user_guide/models/dr_learner.rst:118
-msgid "Rows available for training"
-msgstr "可用于训练的行"
+msgid "After swapping folds, every row has a target. Train a regressor on all customer features to learn the average target for similar customers."
+msgstr "交换训练折和留出折后，每行都有了目标。用全部顾客的特征训练回归模型，学习相似顾客的平均目标值。"
 
-#: user_guide/models/dr_learner.rst:119
-msgid "C1, T1"
-msgstr "C1, T1"
+msgid "Train one effect regressor"
+msgstr "训练一个效应回归模型"
 
-#: user_guide/models/dr_learner.rst:120
-msgid "C2, C3, T2, T3"
-msgstr "C2, C3, T2, T3"
+msgid "8. Predict uplift directly"
+msgstr "8. 直接预测增量"
 
-#: user_guide/models/dr_learner.rst:121
-msgid "C2, T2"
-msgstr "C2, T2"
+msgid "For a new customer, pass only pre-assignment features to the regressor. The visit classifiers and assignment probabilities were needed during training."
+msgstr "对于新顾客，只需将分组前特征输入回归模型。访问分类器和分组概率仅在训练时需要。"
 
-#: user_guide/models/dr_learner.rst:122
-msgid "C1, C3, T1, T3"
-msgstr "C1, C3, T1, T3"
+msgid "Predict uplift directly"
+msgstr "直接预测增量"
 
-#: user_guide/models/dr_learner.rst:123
-msgid "C3, T3"
-msgstr "C3, T3"
+msgid "For visits, give :doc:`DRLearner </api/models/DRLearner>` a classifier as ``outcome_estimator`` and a regressor as ``effect_estimator``. For :ref:`spending <hillstrom-spend-models>`, use a regressor for both stages."
+msgstr "预测访问时，:doc:`DRLearner </api/models/DRLearner>` 的 ``outcome_estimator`` 使用分类器，``effect_estimator`` 使用回归模型。预测 :ref:`消费金额 <hillstrom-spend-models>` 时，两阶段都使用回归模型。"
 
-#: user_guide/models/dr_learner.rst:124
-msgid "C1, C2, T1, T2"
-msgstr "C1, C2, T1, T2"
-
-#: user_guide/models/dr_learner.rst:126
-msgid "To predict for T3, fit the control model on C1 and C2, the email model on T1 and T2, and the assignment model, if needed, on all four blocks."
-msgstr "要为 T3 中的顾客做预测，用 C1 和 C2 训练对照组模型，用 T1 和 T2 训练邮件干预组模型。如果还需要估计分配概率，就用这四块数据一起训练分配概率模型。"
-
-#: user_guide/models/dr_learner.rst:129
-msgid "Why leave out C3 too? Adding C3 only for predictions on T3 would make the choice of control model depend on who received the email. Holding out the whole fold leaves fewer training rows per prediction, but everyone in that fold gets predictions from the same fitted models."
-msgstr "为什么还要留出 C3？如果只在为 T3 做预测时把 C3 加入训练集，那么用哪个对照组模型就取决于顾客是否收到了邮件。留出整折数据会减少每次预测可用的训练样本，但同一折中所有顾客的预测都来自同一组训练好的模型。"
-
-#: user_guide/models/dr_learner.rst:134
-msgid "C3 helps train the models for folds 1 and 2. Each C3 customer also gets predictions from the third pass. We combine them with the observed outcome to form a training target (a **pseudo-outcome**) for the final effect regressor."
-msgstr "为第 1 折和第 2 折做预测时，C3 都参与模型训练。在第 3 轮中，C3 的每位顾客也都得到了自己的预测值。将这些预测值与实际观测到的结果相结合，就能得到用于训练最终效应回归模型的目标值（即 **伪结果**）。"
-
-#: user_guide/models/dr_learner.rst:140
-msgid "Why doubly robust?"
+msgid "Why is it called doubly robust?"
 msgstr "为什么称为双重稳健？"
 
-#: user_guide/models/dr_learner.rst:142
-msgid "Suppose assignment is random given the recorded features and every action is possible. For customers with the same features, the expected target equals the average effect if either the visit probabilities or the assignment probabilities are correct. The regressors still have to learn those averages."
-msgstr "假设在给定已记录特征后，分组是随机的，而且每种分组都有可能。此时，只要访问概率或分配概率中有一项估计正确，对于具有相同特征的顾客，目标值的期望就等于平均干预效应。回归模型仍然需要学出这些平均值。"
+msgid "Zoom out from individual rows to customers with the same features. The **mean pseudo-outcome** equals their average treatment effect if either both visit models are correct or the assignment probabilities are correct. Let’s see how a prediction of +3 percentage points (pp) can recover a true effect of +8 pp."
+msgstr "现在看特征相同的一群顾客。只要两个访问模型都正确，或分组概率正确，**伪结果的期望**\\ 就等于该群体的平均干预效应。下面看初始估计如何从 +3 个百分点（pp）校正为 +8 个百分点。"
 
-#: user_guide/models/dr_learner.rst:148
-msgid "Very small assignment probabilities can still make the correction large and the estimates noisy. To compare policies on an independent test set, doubly robust :doc:`policy evaluation <../metrics/policy>` also needs separate visit probabilities for each option. See the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`."
-msgstr "如果分配概率很小，修正值仍然可能很大，导致估计结果波动较大。在独立测试集上使用双重稳健估计法 :doc:`评估策略 <../metrics/policy>` 时，还需另行预测每种行动下的访问概率。详见 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>`。"
+msgid "1. Set a benchmark"
+msgstr "1. 设定基准"
 
-#: user_guide/models/dr_learner.rst:155
+msgid "Imagine many customers with the same profile and a 50% chance of email. Suppose we know the true visit rates in both groups. Their difference is 8 percentage points."
+msgstr "假设大量特征相同的顾客各有 50% 的概率收到邮件。两组真实访问率相差 8 个百分点。"
+
+msgid "Set a benchmark"
+msgstr "设定基准"
+
+msgid "2. Try biased visit models"
+msgstr "2. 访问模型有偏差"
+
+msgid "Suppose the models predict 15% with email and 12% without. The initial estimate misses 5 percentage points. Can the observed visits recover the difference?"
+msgstr "假设发邮件时预测为 15%，不发时为 12%。初始估计少了 5 个百分点。能否利用观测结果校正？"
+
+msgid "Try biased visit models"
+msgstr "访问模型有偏差"
+
+msgid "3. Use the true assignment chances"
+msgstr "3. 使用真实分组概率"
+
+msgid "Half the customers contribute to each correction. Dividing by the true assignment probability cancels that fraction in expectation. The two corrected means recover 18% and 10%."
+msgstr "一半顾客参与每项校正。在期望上，除以真实分组概率抵消了该比例，校正后的均值为 18% 和 10%。"
+
+msgid "Use the true assignment chances"
+msgstr "使用真实分组概率"
+
+msgid "4. Try a wrong assignment probability"
+msgstr "4. 分组概率估计错误"
+
+msgid "Now the visit models are correct, but we use 25% instead of 50% for email. Within each group the mean error is zero, so the wrong weights still multiply zero."
+msgstr "现在访问模型正确，但邮件分配概率误用 25%。各组平均误差为零，因此错误的权重乘上零仍然是零。"
+
+msgid "Try a wrong assignment probability"
+msgstr "分组概率估计错误"
+
+msgid "5. When does the correction work?"
+msgstr "5. 校正何时有效？"
+
+msgid "Either component can suffice. If both are wrong, there is no guarantee. With the biased visit models and a 25% assumed email probability, the expected target is about 10.33 percentage points instead of 8."
+msgstr "两类模型中有一类正确即可。若两类均有误，结果就没有保证。用上述有偏的访问预测和 25% 的邮件分配概率，目标期望约为 10.33 个百分点，而非 8。"
+
+msgid "When does the correction work?"
+msgstr "校正何时有效？"
+
+msgid "This result assumes well-defined treatments, no interference, no unmeasured confounding given the features and a positive chance of each option. It concerns the **conditional mean of the target**. A finite sample can still be noisy, and the final regressor can still miss that mean."
+msgstr "该性质要求干预定义明确、个体间无干扰、给定特征后不存在未观测混杂，且每种选择的概率均为正。它针对\\ **目标的条件期望**。有限样本仍有噪声，最终回归模型也可能估计不准。"
+
+msgid "A closer look at the DR pseudo-outcome"
+msgstr "深入了解双重稳健伪结果"
+
+msgid "For one row, let :math:`m_1` and :math:`m_0` be the two predicted visit probabilities and :math:`e` the probability of email. The assignment flag :math:`W` selects which correction survives."
+msgstr "对一行样本，:math:`m_1` 和 :math:`m_0` 是两种访问概率预测，:math:`e` 是发送邮件的概率。分组标记 :math:`W` 决定保留哪一项。"
+
+msgid "\\begin{aligned}D={}&m_1-m_0\\\\&+W\\cdot\\frac{Y-m_1}{e}\\\\&-(1-W)\\cdot\\frac{Y-m_0}{1-e}.\\end{aligned}"
+msgstr "\\begin{aligned}D={}&m_1-m_0\\\\&+W\\cdot\\frac{Y-m_1}{e}\\\\&-(1-W)\\cdot\\frac{Y-m_0}{1-e}.\\end{aligned}"
+
+msgid "With email the control correction vanishes. Without email the email correction vanishes."
+msgstr "收到邮件时对照校正项为零，未收到时邮件校正项为零。"
+
+msgid "Putting it all together"
+msgstr "完整流程"
+
+msgid "For each fold, fit one classifier per group. The training folds contain :math:`p` treated customers on the left and :math:`q` controls on the right. The final regressor uses all :math:`n` customers. Stack the held-out scores :math:`S_1,S_0` in the original row order, then train on all rows. Only the effect regressor scores the :math:`m` new customers. Select the diagram to enlarge it."
+msgstr "每折为每组各训练一个分类器，左列为训练折中干预组的 :math:`p` 行，右列为对照组的 :math:`q` 行。最终模型使用全部 :math:`n` 行。将留出折的分数 :math:`S_1,S_0` 按原顺序拼接，用全部样本训练。预测 :math:`m` 位新顾客时只用效应回归模型。点击图片可放大。"
+
+msgid "Cross-fit both visit models, subtract corrected scores, fit on X and D, then predict uplift on new X."
+msgstr "交叉拟合访问模型，将校正分数相减得到 D，用 X 和 D 训练，再预测增量。"
+
+msgid ":doc:`DRLearner </api/models/DRLearner>` uses ``cv=2`` by default. Pass the experiment’s allocation to ``fit`` via ``propensity``. If unknown, use ``propensity_estimator`` to estimate it within folds."
+msgstr ":doc:`DRLearner </api/models/DRLearner>` 默认使用 ``cv=2``。通过 ``propensity`` 向 ``fit`` 传入分组概率。未知时用 ``propensity_estimator`` 在各折内估计。"
+
+msgid "Multiple treatments"
+msgstr "多种干预"
+
+msgid "Bring back ``Womens E-Mail`` (B) alongside ``Mens E-Mail`` (A) and ``No E-Mail`` (C). The R-learner fits on pairs. Here both effect regressors use **all three groups**. A control visit changes both targets because both subtract the same control score. The orange lines mark which targets receive the correction."
+msgstr "将女装邮件（B）与男装邮件（A）、对照（C）一起考虑。R-learner 按对训练，这里两个回归模型都用\\ **全部三组**。对照组的访问会改变两个目标，因为它们都减去相同的对照分数。橙色线标出受到校正影响的目标。"
+
+msgid "Underlines mark targets affected by each correction. Correcting C affects both."
+msgstr "下划线标出受校正影响的目标。校正 C 会影响两个目标。"
+
+msgid "With Hillstrom labels, set ``control=\"No E-Mail\"``. :doc:`DRLearner </api/models/DRLearner>` uses the full experiment’s assignment probabilities without pairwise normalization. Each email gets its own column in ``predict(X)``."
+msgstr "设置 ``control=\"No E-Mail\"``。:doc:`DRLearner </api/models/DRLearner>` 使用整个实验的分组概率，不按对归一化。``predict(X)`` 为每种邮件返回一列。"
+
+msgid "When should you use a DR-learner?"
+msgstr "何时使用 DR-learner？"
+
+msgid "Try it when assignment probabilities are known or you can estimate both outcome and assignment models reliably. A rare assignment can amplify a single error. Check overlap and compare models on held-out data. Fit any outcome-based preprocessing inside each training fold."
+msgstr "分组概率已知或结果与分组模型都能可靠估计时，可以尝试 DR-learner。罕见分组会放大单行误差。检查重叠性，用留出数据比较模型，并在训练折内完成依赖结果的预处理。"
+
+msgid "For :doc:`doubly robust policy evaluation <../metrics/policy>`, obtain separate outcome predictions on an independent sample. Next, :doc:`Class Transformation <revert_label>` shows how to turn binary outcomes and assignments into classification labels."
+msgstr "进行\\ :doc:`双重稳健策略评估 <../metrics/policy>`\\ 时，需要在独立样本上另行预测结果。下一节\\ :doc:`类别转换 <revert_label>`\\ 介绍如何将二元结果和分组转换为分类标签。"
+
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/models/dr_learner.rst:157
-msgid "1️⃣ Acharki, Naoufal & Lugo, Ramiro & Bertoncello, Antoine & Garnier, Josselin. (2023). `Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects <https://proceedings.mlr.press/v202/acharki23a.html>`_. Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132."
-msgstr "1️⃣ Acharki, Naoufal & Lugo, Ramiro & Bertoncello, Antoine & Garnier, Josselin. (2023). `Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects <https://proceedings.mlr.press/v202/acharki23a.html>`_. Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132."
+msgid "1️⃣ Acharki, Naoufal & Lugo, Ramiro & Bertoncello, Antoine & Garnier, Josselin. (2023). `Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects <https://proceedings.mlr.press/v202/acharki23a.html>`__\\ . Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132."
+msgstr "1️⃣ Acharki, Naoufal & Lugo, Ramiro & Bertoncello, Antoine & Garnier, Josselin. (2023). `Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects <https://proceedings.mlr.press/v202/acharki23a.html>`__\\ . Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132."
 
-#: user_guide/models/dr_learner.rst:159
 msgid "We use the DR targets from Section 4.2 with cross-fitting. The paper fits the first stage on the full sample."
 msgstr "我们用交叉拟合计算第 4.2 节中的双重稳健目标值。论文则用全部样本拟合第一阶段的模型。"
 
-#: user_guide/models/dr_learner.rst
-msgid "Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value."
-msgstr "下面沿用 :doc:`R-learner 示例 <r_learner>` 的数据，80 位顾客的特征值都相同。"
+msgid "2️⃣ Kennedy, E. H. (2023). `Towards optimal doubly robust estimation of heterogeneous causal effects <https://doi.org/10.1214/23-EJS2157>`__\\ ."
+msgstr "2️⃣ Kennedy, E. H. (2023). `Towards optimal doubly robust estimation of heterogeneous causal effects <https://doi.org/10.1214/23-EJS2157>`__\\ ."
+
+msgid "Examples"
+msgstr "示例"
+
+msgid "Compare the two emails with a shared control in the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`."
+msgstr "在 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>`\\ 中，将两种邮件与同一对照组比较。"

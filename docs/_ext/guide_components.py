@@ -24,6 +24,22 @@ def prepare_details(app, doctree, docname):
         block.replace_self(GuideDetails("", summary, *block.children[1:], **block.attributes))
 
 
+def preserve_model_fragments(app, doctree, docname):
+    """Restore page-local fragments shared by several model chapters."""
+    if app.builder.name != "html" or not docname.startswith("user_guide/models/"):
+        return
+    prefix = docname.rsplit("/", 1)[-1].replace("_", "-") + "-"
+    aliases = {"examples", "when-to-use", "putting-it-all-together", "how-it-works",
+               "predicting-uplift", "id1", "multiple-treatments", "four-customer-types"}
+    existing = {key for node in doctree.findall(nodes.Element) for key in node["ids"]}
+    for node in doctree.findall(nodes.Element):
+        for key in list(node["ids"]):
+            alias = key.removeprefix(prefix)
+            if alias in aliases and alias not in existing:
+                node["ids"].append(alias)
+                existing.add(alias)
+
+
 def preserve_metric_fragments(app, doctree, docname):
     # Numeric IDs were published by Docutils. Keep them page-local because
     # the tutorial catalog already defines global labels with the same names.
@@ -60,6 +76,7 @@ def setup(app):
     app.add_node(GuideDetails, html=(open_details, close_details))
     app.add_node(GuideSummary, html=(open_summary, close_summary))
     app.connect("doctree-resolved", prepare_details)
+    app.connect("doctree-resolved", preserve_model_fragments)
     app.connect("doctree-resolved", preserve_metric_fragments)
     app.add_css_file("css/guide-components.css")
     return {"parallel_read_safe": True, "parallel_write_safe": True}

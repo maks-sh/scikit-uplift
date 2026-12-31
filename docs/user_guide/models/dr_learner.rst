@@ -1,160 +1,309 @@
-**********************************
-DR-learner for multiple treatments
-**********************************
+.. _#dr-learner-for-multiple-treatments:
 
-.. meta::
-    :description:
-        Learn how the DR-learner uses prediction errors and assignment
-        probabilities to estimate uplift for several treatments against one control.
+DR-learner
+**********
 
-A customer visits a shop's website without receiving an email. What can
-that visit teach us about two emails the shop could have sent?
+**What if our outcome models make mistakes?** The :doc:`T-learner <two_models>` subtracts two predicted outcomes. The **doubly robust learner (DR-learner)** starts with that difference and uses the observed outcome and the probability of the assigned option to correct it.
 
-A :doc:`T-learner <two_models>` predicts the chance of a visit with email A,
-with email B and with no email (control C). The **doubly robust learner**
-(DR-learner) also uses the gap between what the model predicted and what
-actually happened.
+.. _#start-with-a-t-learner:
 
-How does cross-fitting work?
-============================
-
-You need **one training set**. Suppose we have 1,000 training customers
-from one experiment. Split them into two folds of 500. Each fold contains
-customers who received A, customers who received B and controls (C).
-The number of folds is independent of the number of treatments.
-
-Fit one visit model per group on fold 1. For each customer in fold 2,
-predict the chance of a visit under A, B and C. Swap the folds for the
-second pass. Each customer's predictions now come from models trained
-on other customers.
-
-.. figure:: ../../_static/images/user_guide/dr_cross_fitting.svg
-    :name: dr-cross-fitting
-    :align: center
-    :width: 520px
-    :alt: The folds swap roles to build two target columns, one for each uplift regressor.
-
-One visit, two training targets
-===============================
-
-Suppose the shop randomly assigns half its customers to C, a quarter
-to A and a quarter to B. For one customer in fold 2, the models fitted
-on fold 1 predict visit probabilities of **0.6 under A**, **0.4 under B**
-and **0.2 under C**.
-
-We observed a visit (1) under C. The prediction error is 1 − 0.2 = 0.8.
-Only half the customers give us an observation under C, so we divide
-the error by 0.5. The corrected control score is **0.2 + 0.8 / 0.5 = 1.8**.
-This weighted score can exceed 1.
-
-We only correct the score for the assigned action. Both emails share
-the same control, so this correction changes **both** training targets.
-
-* A − C gives 0.6 − 1.8 = **−1.2**.
-* B − C gives 0.4 − 1.8 = **−1.4**.
-
-Now take another customer with the same predictions who received A and
-visited. Only A changes, to 0.6 + (1 − 0.6) / 0.25 = **2.2**. The targets
-are **2.0** for A and **0.2** for B.
-
-After both passes, fit one regressor to the A − C targets and another to
-the B − C targets, using the features of all 1,000 customers for each fit.
-Each regressor learns the average effect for customers with similar features.
-
-Predicting uplift for new customers
-===================================
-
-For a new customer, :doc:`DRLearner </api/models/DRLearner>` uses only
-the two fitted regressors. Each predicts how much sending its email
-changes the customer's chance of visiting compared with sending no email.
-
-.. figure:: ../../_static/images/user_guide/dr_predict.svg
-    :name: dr-prediction
-    :align: center
-    :width: 520px
-    :alt: Both fitted models predict from the full test matrix, giving uplift for A versus C and B versus C.
-
-Try the :doc:`R-learner example <r_learner>` with 80 customers who all have the same feature value.
-
-.. literalinclude:: ../../_examples/email_experiment.py
-    :language: python
-    :prepend: from sklearn.linear_model import LinearRegression, LogisticRegression
-              from sklift.models import DRLearner
-    :append: model = DRLearner(LogisticRegression(), LinearRegression(), control="C", random_state=42)
-             model.fit(X_train, y_train, treatment_train, propensity=allocation)
-             uplift = model.predict(X_test).round(2)  # [[0.30, -0.10]]
-
-Which data do we need?
+Start with a T-learner
 ======================
 
-Use one row per customer and features measured before assignment.
-For classification, each group needs at least ``cv`` visitors and ``cv``
-non-visitors. The split keeps their proportions similar across folds.
-For regression, the split balances assignments alone and each group
-needs at least ``cv`` observations.
+In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, compare ``Mens E-Mail`` with ``No E-Mail``. We count a visit within 14 days. The probabilities below are illustrative, with equal assignment chances in this comparison.
 
-For :ref:`spending <hillstrom-spend-models>`, each group model predicts
-mean spending. As above, half the customers are in the control group.
-If a control customer spent $10 and the model predicted $7, the
-corrected control score is **$7 + ($10 − $7) / 0.5 = $13**.
-Subtract this score from each predicted email amount to get the two
-training targets in dollars.
+.. image:: ../../_static/images/user_guide/models/drlearn58_start.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: With email 18%, without email 10%, a difference of 8 percentage points.
 
-Use the experiment's assignment probabilities when available. Otherwise,
-estimate them within each training fold. Fit any preprocessing that
-uses outcomes, such as feature selection, within that fold too.
+.. _#how-does-cross-fitting-work:
 
-Why hold out the whole fold?
+How does the DR-learner work?
 =============================
 
-Consider one email (T) and a control (C) with ``cv=3``. After splitting,
-call the control rows in fold 1 **C1** and the email rows **T1**.
-The same naming rule applies to folds 2 and 3.
+.. _#dr-cross-fitting:
+.. _#why-hold-out-the-whole-fold:
 
-.. list-table::
-    :header-rows: 1
+For each training customer, we also know what happened under the assigned option. **How can we use that observation?** As in the :ref:`R-learner <#cross-fitting>`, hold out a whole fold at a time. All customers in that fold get predictions from the same set of models trained on other customers.
 
-    * - Held-out rows
-      - Rows available for training
-    * - C1, T1
-      - C2, C3, T2, T3
-    * - C2, T2
-      - C1, C3, T1, T3
-    * - C3, T3
-      - C1, C2, T1, T2
+.. carousel::
+   :local:
 
-To predict for T3, fit the control model on C1 and C2, the email model
-on T1 and T2, and the assignment model, if needed, on all four blocks.
+   .. _#dr58-0:
+   .. _#what-can-a-single-visit-tell-us:
+   .. _#dr-learner-step-1:
 
-Why leave out C3 too? Adding C3 only for predictions on T3 would make
-the choice of control model depend on who received the email. Holding
-out the whole fold leaves fewer training rows per prediction, but
-everyone in that fold gets predictions from the same fitted models.
+   1. Train two visit models
+   -------------------------
 
-C3 helps train the models for folds 1 and 2. Each C3 customer also gets
-predictions from the third pass. We combine them with the observed
-outcome to form a training target (a **pseudo-outcome**) for the
-final effect regressor.
+   Train one classifier per group on the training folds. Each uses its own customers’ features and visit labels. Here p and q count the email and control rows in the training folds.
 
-Why doubly robust?
-==================
+   .. image:: ../../_static/images/user_guide/models/drlearn58_0.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Train two visit models
 
-Suppose assignment is random given the recorded features and every
-action is possible. For customers with the same features, the expected
-target equals the average effect if either the visit probabilities or
-the assignment probabilities are correct. The regressors still have
-to learn those averages.
+   .. _#dr58-1:
+   .. _#predict-all-three-options-for-each-row:
+   .. _#dr-learner-step-2:
 
-Very small assignment probabilities can still make the correction
-large and the estimates noisy. To compare policies on an independent
-test set, doubly robust :doc:`policy evaluation <../metrics/policy>`
-also needs separate visit probabilities for each option. See the
-:doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`.
+   2. Predict both scenarios
+   -------------------------
+
+   Apply both models to every held-out row. Suppose customers i and j both have predicted visit probabilities of 18% with email and 10% without.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_1.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Predict both scenarios
+
+   .. _#dr58-2:
+
+   3. Check who visited
+   --------------------
+
+   Customer i received the email and visited. Customer j received no email and did not visit. We can check only the prediction for the assigned option.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_2.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Check who visited
+
+   .. _#dr58-3:
+   .. _#what-if-the-visitor-received-a:
+   .. _#dr-learner-step-4:
+
+   4. Find the prediction errors
+   -----------------------------
+
+   Subtract that prediction from the observed visit indicator. The model underestimated the outcome for i and overestimated it for j.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_3.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Find the prediction errors
+
+   .. _#dr58-4:
+   .. _#correct-the-score-for-a-control-visitor:
+   .. _#dr-learner-step-3:
+
+   5. Correct the assigned score
+   -----------------------------
+
+   Divide each error by the probability of the observed assignment and add it to that option’s prediction. At 50% allocation the correction doubles the error. Leave the other score alone.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_4.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Correct the assigned score
+
+   .. _#dr58-5:
+
+   6. Build the pseudo-outcomes
+   ----------------------------
+
+   Subtract the no-email score from the email score. These lilac targets can fall outside [−1, 1]. Neither value tells us the actual effect on that person.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_5.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Build the pseudo-outcomes
+
+   .. _#dr58-6:
+   .. _#learn-from-all-80-customers:
+   .. _#dr-learner-step-5:
+
+   7. Train one effect regressor
+   -----------------------------
+
+   After swapping folds, every row has a target. Train a regressor on all customer features to learn the average target for similar customers.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_6.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Train one effect regressor
+
+   .. _#dr58-7:
+
+   8. Predict uplift directly
+   --------------------------
+
+   For a new customer, pass only pre-assignment features to the regressor. The visit classifiers and assignment probabilities were needed during training.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_7.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Predict uplift directly
+
+.. hint::
+
+   For visits, give :doc:`DRLearner </api/models/DRLearner>` a classifier as ``outcome_estimator`` and a regressor as ``effect_estimator``. For :ref:`spending <hillstrom-spend-models>`, use a regressor for both stages.
+
+.. _#why-doubly-robust:
+
+Why is it called doubly robust?
+===============================
+
+Zoom out from individual rows to customers with the same features. The **mean pseudo-outcome** equals their average treatment effect if either both visit models are correct or the assignment probabilities are correct. Let’s see how a prediction of +3 percentage points (pp) can recover a true effect of +8 pp.
+
+.. carousel::
+   :local:
+
+   .. _#dr58-8:
+   .. _#what-does-doubly-robust-mean:
+   .. _#dr-learner-step-6:
+
+   1. Set a benchmark
+   ------------------
+
+   Imagine many customers with the same profile and a 50% chance of email. Suppose we know the true visit rates in both groups. Their difference is 8 percentage points.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_8.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Set a benchmark
+
+   .. _#dr58-9:
+
+   2. Try biased visit models
+   --------------------------
+
+   Suppose the models predict 15% with email and 12% without. The initial estimate misses 5 percentage points. Can the observed visits recover the difference?
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_9.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Try biased visit models
+
+   .. _#dr58-10:
+
+   3. Use the true assignment chances
+   ----------------------------------
+
+   Half the customers contribute to each correction. Dividing by the true assignment probability cancels that fraction in expectation. The two corrected means recover 18% and 10%.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_10.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Use the true assignment chances
+
+   .. _#dr58-11:
+
+   4. Try a wrong assignment probability
+   -------------------------------------
+
+   Now the visit models are correct, but we use 25% instead of 50% for email. Within each group the mean error is zero, so the wrong weights still multiply zero.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_11.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Try a wrong assignment probability
+
+   .. _#dr58-12:
+   .. _#check-the-dr-predictions:
+   .. _#dr-learner-step-7:
+
+   5. When does the correction work?
+   ---------------------------------
+
+   Either component can suffice. If both are wrong, there is no guarantee. With the biased visit models and a 25% assumed email probability, the expected target is about 10.33 percentage points instead of 8.
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_12.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: When does the correction work?
+
+This result assumes well-defined treatments, no interference, no unmeasured confounding given the features and a positive chance of each option. It concerns the **conditional mean of the target**. A finite sample can still be noisy, and the final regressor can still miss that mean.
+
+.. container:: guide-details
+   :name: dr-formula
+
+   A closer look at the DR pseudo-outcome
+
+   For one row, let :math:`m_1` and :math:`m_0` be the two predicted visit probabilities and :math:`e` the probability of email. The assignment flag :math:`W` selects which correction survives.
+
+   .. math::
+
+      \begin{aligned}D={}&m_1-m_0\\&+W\cdot\frac{Y-m_1}{e}\\&-(1-W)\cdot\frac{Y-m_0}{1-e}.\end{aligned}
+
+   .. image:: ../../_static/images/user_guide/models/drlearn58_cancel.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: With email the control correction vanishes. Without email the email correction vanishes.
+
+.. _#predicting-uplift-for-new-customers:
+
+Putting it all together
+=======================
+
+.. _#dr-prediction:
+
+For each fold, fit one classifier per group. The training folds contain :math:`p` treated customers on the left and :math:`q` controls on the right. The final regressor uses all :math:`n` customers. Stack the held-out scores :math:`S_1,S_0` in the original row order, then train on all rows. Only the effect regressor scores the :math:`m` new customers. Select the diagram to enlarge it.
+
+.. image:: ../../_static/images/user_guide/models/drlearn58_overview.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Cross-fit both visit models, subtract corrected scores, fit on X and D, then predict uplift on new X.
+
+.. hint::
+
+   :doc:`DRLearner </api/models/DRLearner>` uses ``cv=2`` by default. Pass the experiment’s allocation to ``fit`` via ``propensity``. If unknown, use ``propensity_estimator`` to estimate it within folds.
+
+.. _#one-visit-two-training-targets:
+
+Multiple treatments
+===================
+
+Bring back ``Womens E-Mail`` (B) alongside ``Mens E-Mail`` (A) and ``No E-Mail`` (C). The R-learner fits on pairs. Here both effect regressors use **all three groups**. A control visit changes both targets because both subtract the same control score. The orange lines mark which targets receive the correction.
+
+.. image:: ../../_static/images/user_guide/models/drlearn58_multi.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Underlines mark targets affected by each correction. Correcting C affects both.
+
+.. hint::
+
+   With Hillstrom labels, set ``control="No E-Mail"``. :doc:`DRLearner </api/models/DRLearner>` uses the full experiment’s assignment probabilities without pairwise normalization. Each email gets its own column in ``predict(X)``.
+
+.. _#which-data-do-we-need:
+
+When should you use a DR-learner?
+=================================
+
+Try it when assignment probabilities are known or you can estimate both outcome and assignment models reliably. A rare assignment can amplify a single error. Check overlap and compare models on held-out data. Fit any outcome-based preprocessing inside each training fold.
+
+For :doc:`doubly robust policy evaluation <../metrics/policy>`, obtain separate outcome predictions on an independent sample. Next, :doc:`Class Transformation <revert_label>` shows how to turn binary outcomes and assignments into classification labels.
 
 References
 ==========
 
-1️⃣ Acharki, Naoufal & Lugo, Ramiro & Bertoncello, Antoine & Garnier, Josselin. (2023). `Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects <https://proceedings.mlr.press/v202/acharki23a.html>`_. Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132.
+1️⃣ Acharki, Naoufal & Lugo, Ramiro & Bertoncello, Antoine & Garnier, Josselin. (2023). `Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects <https://proceedings.mlr.press/v202/acharki23a.html>`__\ . Proceedings of the 40th International Conference on Machine Learning, PMLR 202:91–132.
 
-We use the DR targets from Section 4.2 with cross-fitting. The paper
-fits the first stage on the full sample.
+We use the DR targets from Section 4.2 with cross-fitting. The paper fits the first stage on the full sample.
+
+2️⃣ Kennedy, E. H. (2023). `Towards optimal doubly robust estimation of heterogeneous causal effects <https://doi.org/10.1214/23-EJS2157>`__\ .
+
+.. _#dr_learner-examples:
+
+Examples
+========
+
+Compare the two emails with a shared control in the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`.

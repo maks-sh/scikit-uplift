@@ -1,141 +1,328 @@
-************************************
-R-learner for one or more treatments
-************************************
+.. _#r-learner-for-one-or-more-treatments:
 
-.. meta::
-    :description:
-        Learn how the R-learner estimates uplift from outcome and assignment
-        residuals, with a worked example for two emails and a shared control.
+R-learner
+*********
 
-Regular customers may visit a shop's website every week. How much
-does sending an email increase the probability of a visit?
+**How much does an email change the chance of a visit when some customers already visit every week?** The :doc:`X-learner <x_learner>` uses predictions from the opposite group. The R-learner starts by asking what we can predict from customer features alone.
 
-The **R-learner** first predicts visits from customer features alone.
-It then learns how the gap between actual and predicted visits varies
-with the email assignment. This can help when buying habits explain
-much of the variation in visits and the effect of an email is small.
+It subtracts what we expect from what we observe, for both visits and assignment. These differences are **residuals**. The name R-learner refers to Robinson’s transformation and regularization.
 
-Which customers enter each comparison?
-========================================
+.. _#what-is-a-residual:
 
-A shop randomly assigns a quarter of its customers to email A, a
-quarter to email B and half to no email (control C). To estimate
-the effect of A, keep only A and C. Within this pair, the chance
-of receiving A is **0.25 / (0.25 + 0.50) = ⅓**.
+What is a residual?
+===================
 
-Pool A and C to predict visits. Split their training rows in two.
-Fit a classifier on one half using features measured before assignment
-and predict on the other half. Swap the halves so every customer gets
-a prediction from a model trained on other customers. This is
-:doc:`cross-fitting <dr_learner>`.
+In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, compare Mens E-Mail with No E-Mail and count visits within 14 days. We’ll use illustrative predictions and assume equal assignment probabilities within this pair.
 
-Repeat the process for B and C. The same control customer can get a
-different visit prediction because the second classifier learns from
-a different mix of customers.
+.. image:: ../../_static/images/user_guide/models/rlearn57_visit.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: A visit minus a 14% prediction gives a residual of 0.86.
 
-How do two residuals give us uplift?
-=====================================
+The 14% prediction :math:`m(x)` averages over both groups for customers with these features. It includes customers who received an email. If this customer had not visited, the residual would be :math:`0-0.14=-0.14`.
 
-Take 60 similar customers in the A and C groups. Of the 20 who
-received A, 10 visited. Of the 40 controls, 8 visited. Each training
-half has 5 visitors from A and 4 from C. A classifier that uses the
-pooled visit rate predicts **9/30 = 0.30** for each customer in the
-other half. Subtract what we expect from what we observe.
+.. _#r_learner-how-it-works:
 
-* The **outcome residual** is the visit indicator minus 0.30.
-  Its average is 0.50 − 0.30 = **0.20** for A and
-  0.20 − 0.30 = **−0.10** for C.
-* The **assignment residual** is the email indicator minus ⅓.
-  It is 1 − ⅓ = **⅔** for A and 0 − ⅓ = **−⅓** for C.
+How does the R-learner work?
+============================
 
-.. figure:: ../../_static/images/user_guide/r_learner.svg
-    :name: r-learner-residuals
-    :align: center
-    :width: 520px
-    :alt: From control to email A, the assignment residual increases by 1 and the mean outcome residual increases by 0.30. The slope is the estimated uplift.
+Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W=W-e(X)` for the assignment residual. The :ref:`propensity score <#how-much-weight-does-each-estimate-get>` :math:`e(X)` is the chance of receiving the email. How much does the first residual change with the second?
 
-The slope of this line is **0.30 / 1 = 0.30**. For these customers,
-email A raises the estimated visit rate by 30 percentage points.
-If 2 of the 20 customers who received B visited, the same calculation
-gives 0.10 − 0.20 = **−0.10** for B. We would choose A for this group.
-With more varied customers, the R-learner lets the slope depend on their
-features.
+.. carousel::
+   :local:
 
-Why does the regressor need weights?
-=====================================
+   .. _#r57-0:
+   .. _#how-likely-is-a-visit:
+   .. _#r-learner-step-1:
 
-For features :math:`X`, let :math:`m(X)` be the predicted chance of a
-visit and :math:`e(X)` the chance of receiving the email within the pair.
-With visit indicator :math:`y` and email indicator :math:`W`, the residuals
-are :math:`u = y - m(X)` and :math:`v = W - e(X)`.
+   1. Start with both groups
+   -------------------------
 
-For predicted uplift :math:`\tau(X)`, the **R-loss** adds up the squared
-errors :math:`(u - v \tau(X))^2`. Writing each error as
-:math:`v^2 (u/v - \tau(X))^2` gives a target of **u / v** and a sample
-weight of **v²** for each customer.
+   Keep the email and control rows together. Follow the same four customers through the next steps. The columns show features, assignment and visits.
 
-Take two customers who both visited. Both have an outcome residual
-of 1 − 0.30 = 0.70.
+   .. image:: ../../_static/images/user_guide/models/rlearn57_0.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Start with both groups
 
-* The visitor who received A has target 0.70 / ⅔ = **1.05**
-  and weight **4/9**.
-* The visitor in control has target 0.70 / (−⅓) = **−2.10**
-  and weight **1/9**.
+   .. _#r57-1:
+   .. _#predict-visits-without-using-the-email:
+   .. _#r-learner-step-2:
 
-For the same outcome residual, a smaller absolute assignment residual
-gives a larger target in magnitude and a smaller weight.
+   2. Predict visits from features alone
+   -------------------------------------
 
-Fit one regressor per email by minimizing weighted squared error over
-all customers in the pair. For a new customer, each regressor needs
-only the customer's features to predict the effect of its email relative
-to no email.
+   Fit a classifier without the email flag. Use :ref:`cross-fitting <#cross-fitting>` so each prediction comes from a model trained on other rows.
 
-.. figure:: ../../_static/images/user_guide/r_learner_workflow.svg
-    :name: r-learner-workflow
-    :align: center
-    :alt: For each email and control pair, compute out-of-fold residuals u and v, fit a regressor to u/v with weights v² and predict uplift from new customer features.
+   .. image:: ../../_static/images/user_guide/models/rlearn57_1.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Predict visits from features alone
 
+   .. _#r57-2:
+   .. _#subtract-what-we-expected:
+   .. _#r-learner-step-3:
+
+   3. Find the outcome residuals
+   -----------------------------
+
+   Subtract the predicted visit probability from the observed outcome. Customer 1 visited, so their residual is 1 − 0.14 = 0.86.
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_2.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Find the outcome residuals
+
+   .. _#r57-3:
+
+   4. Find the assignment residuals
+   --------------------------------
+
+   Subtract the chance of assignment from the email flag. With equal chances, recipients get +0.5 and controls get −0.5.
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_3.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Find the assignment residuals
+
+   .. _#r57-4:
+
+   5. Read uplift from the slope
+   -----------------------------
+
+   Zoom out to many customers with the same profile. Each dot is a group average. The line rises by 0.08 over one unit of assignment residual, giving 8 percentage points of uplift.
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_4.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Read uplift from the slope
+
+   .. _#r57-5:
+
+   6. Build the new targets
+   ------------------------
+
+   Back to our four rows. Divide each outcome residual by its assignment residual. The lilac targets can exceed 1 in magnitude. They are neither probabilities nor individual causal effects.
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_5.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Build the new targets
+
+   .. _#r57-6:
+   .. _#give-each-row-a-target-and-a-weight:
+   .. _#r-learner-step-4:
+
+   7. Fit a weighted regressor
+   ---------------------------
+
+   Use the original features and the new targets. Each row gets the square of its assignment residual as its weight. All four weights equal 0.25 here.
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_6.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Fit a weighted regressor
+
+   .. _#r57-7:
+   .. _#use-the-slopes-for-a-new-customer:
+   .. _#r-learner-step-6:
+
+   8. Predict for new customers
+   ----------------------------
+
+   A new customer needs only pre-assignment features. The fitted effect regressor predicts uplift directly, with no visit or email flag required.
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_7.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Predict for new customers
+
+.. _#how-do-two-residuals-give-us-uplift:
+
+Why does the slope measure uplift?
+==================================
+
+.. _#r-learner-residuals:
+
+The two dots on slide 5 represent **group averages for one customer profile**. Suppose 18% visit with email and 10% without. With equal allocation the pooled rate is 14%. Subtracting it leaves +0.04 and −0.04. The assignment residuals are +0.5 and −0.5.
+
+.. math::
+
+   \text{Slope}=\frac{0.04-(-0.04)}{0.5-(-0.5)}=0.08
+
+That gives **+8 percentage points** of uplift. Subtracting the same baseline from both groups preserves the difference. The R-learner lets this slope vary with customer features.
+
+.. math::
+
+   \widetilde Y \approx \widetilde W \cdot \mathrm{Uplift}(X)
+
+.. _#why-does-the-regressor-need-weights:
+
+Why do we need sample weights?
+==============================
+
+In a balanced experiment, every row has the same weight. What happens when one assignment is much more likely?
+
+.. carousel::
+   :local:
+
+   .. _#r57-8:
+
+   1. Change the assignment probability
+   ------------------------------------
+
+   Imagine a different campaign. Each customer has a 10% chance of receiving an email. What changes for a training row?
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_8.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Change the assignment probability
+
+   .. _#r57-9:
+
+   2. Compare the assignment residuals
+   -----------------------------------
+
+   Subtract 0.10 from the assignment flag. An email is now relatively unexpected. Its assignment residual is nine times as large in magnitude.
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_9.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Compare the assignment residuals
+
+   .. _#r57-10:
+
+   3. Divide by the residual
+   -------------------------
+
+   Suppose both customers visited and each had a predicted visit probability of 20%. Dividing the same 0.80 by a smaller absolute residual produces a much larger target in magnitude.
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_10.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Divide by the residual
+
+   .. _#r57-11:
+
+   4. Weight the training rows
+   ---------------------------
+
+   Square each assignment residual. The control row with target −8 gets weight 0.01. Both rows stay in training, but their errors contribute differently.
+
+   .. image:: ../../_static/images/user_guide/models/rlearn57_11.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Weight the training rows
+
+The X-learner weights two predictions for a new customer. The R-learner weights **training rows** when fitting a single effect model for this pair.
+
+.. _#dr-formula:
+
+.. container:: guide-details
+
+   A closer look at the R-loss
+
+   Let :math:`f(x)` predict uplift. For each row, the R-loss squares the gap between the observed residual and the residual explained by the estimated slope.
+
+   .. math::
+
+      \mathcal L(f)=\sum_i\big(\tilde y_i-\tilde w_i f(x_i)\big)^2
+
+   Factor out the assignment residual before squaring. With nonzero residuals this gives exactly the same loss.
+
+   .. math::
+
+      \mathcal L(f)=\sum_i\underbrace{\tilde w_i^2}_{s_i}\left(\underbrace{\frac{\tilde y_i}{\tilde w_i}}_{D_i}-f(x_i)\right)^2
+
+   Use :math:`D_i` as the target and :math:`s_i` as the sample weight.
+
+.. _#cross-fitting:
+
+Why do we need cross-fitting?
+=============================
+
+A flexible classifier can memorize training visits and leave almost no residual to learn from. With **cross-fitting**, each row gets a prediction from a model trained on other rows. Both folds contain recipients and controls.
+
+.. image:: ../../_static/images/user_guide/models/rlearn57_folds.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Fit on fold 1 and predict fold 2, then swap.
+
+.. hint::
+
+   :doc:`RLearner </api/models/RLearner>` uses ``cv=2`` by default. Pass known assignment probabilities via ``propensity`` in ``fit``. If unknown, supply a classifier as ``propensity_estimator`` for cross-fitting.
+
+.. _#how-do-i-fit-the-model:
+
+Putting it all together
+=======================
+
+.. _#r-learner-workflow:
 .. _how-do-i-use-a-pipeline-for-the-effect-model:
 
-How do I fit the model?
-========================
+At each split, fit the visit model on :math:`p` rows and compute residuals on the held-out rows. For all :math:`n` training rows, build the target vector :math:`D` and sample weights :math:`s`. The final regressor predicts uplift for :math:`m` new customers. Select the diagram to enlarge it.
 
-Give :doc:`RLearner </api/models/RLearner>` the assignment probabilities
-for all groups. It computes the probabilities within each pair.
-If they are unknown, a second classifier can estimate them on the
-same training folds as the visit classifier.
+.. image:: ../../_static/images/user_guide/models/rlearn57_overview.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Fit the visit model on other folds. Train on X with target D and weight s. Predict on new X.
 
-Here are the 80 customers from the example above. They all have the same feature value.
+.. hint::
 
-.. literalinclude:: ../../_examples/email_experiment.py
-    :language: python
-    :prepend: from sklearn.linear_model import LinearRegression, LogisticRegression
-              from sklift.models import RLearner
-    :append: model = RLearner(LogisticRegression(), LinearRegression(), control="C", random_state=42)
-             model.fit(X_train, y_train, treatment_train, propensity=allocation)
-             uplift = model.predict(X_test).round(2)  # [[0.30, -0.10]]
+   For visits, give :doc:`RLearner </api/models/RLearner>` a classifier as ``outcome_estimator``. For spending, use a regressor. The ``effect_estimator`` must be a squared-error regressor with explicit ``sample_weight`` support in ``fit``.
 
-Use features measured before assignment. For a causal interpretation,
-assignment must be random given those features and every option must
-be possible. If one assignment is almost certain, we have little
-evidence about the alternative.
+.. _#which-customers-enter-each-comparison:
 
-For :ref:`spending <hillstrom-spend-models>`, a regressor predicts mean
-spending within each pair. The outcome residual is in dollars and the
-weight stays **v²**. Regression splits the folds by assignment alone and
-needs at least ``cv`` rows per group. Classification needs at least ``cv``
-rows of each outcome in each group.
+Multiple treatments
+===================
 
-The effect regressor must use the R-loss weights. The
-:doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to
-pass them through a pipeline and how they change when we pool both emails
-into a single treatment.
+.. _#fit-a-new-slope-for-b:
+.. _#r-learner-step-5:
+
+Bring back Womens E-Mail. Each email is paired with No E-Mail. The pairs share control rows, but each has its own pooled visit model, assignment probabilities, residuals and weighted fit. A control customer can therefore have different targets in the two comparisons.
+
+.. image:: ../../_static/images/user_guide/models/rlearn57_multi.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Mens and Womens each use the same control rows in separate fits.
+
+.. hint::
+
+   With Hillstrom labels, set ``control="No E-Mail"``. Give :doc:`RLearner </api/models/RLearner>` the full allocation including control. It normalizes probabilities within each pair and returns one uplift column per email.
+
+.. _#r_learner-when-to-use:
+
+When should you use an R-learner?
+=================================
+
+Try it when past behavior explains much of the outcome and the effect is small. Check that both assignments are plausible for the customers you compare. Near-certain assignment leaves little information about the alternative, even with weighting. A causal interpretation also requires assignment to be independent of potential outcomes given the pre-treatment features.
+
+The :doc:`DR-learner <dr_learner>` also uses assignment probabilities. What changes when we predict the outcome separately for each group?
 
 References
 ==========
 
-Nie, X. and Wager, S. (2021).
-`Quasi-oracle estimation of heterogeneous treatment effects <https://arxiv.org/abs/1712.04912>`_.
-We apply the binary R-loss in equation (4) separately to each treatment
-and control. See also the discussion of the binarized R-learner in
-Appendix C of `Acharki et al. (2023) <https://proceedings.mlr.press/v202/acharki23a.html>`_.
+1️⃣ Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://doi.org/10.1093/biomet/asaa076>`__\ . We apply the binary R-loss in equation (4) separately to each treatment and control. See also the discussion of the binarized R-learner in Appendix C of `Acharki et al. (2023) <https://proceedings.mlr.press/v202/acharki23a.html>`__\ .
+
+.. _#r_learner-examples:
+
+Examples
+========
+
+The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to pass weights through a pipeline and what changes when both emails are pooled.
