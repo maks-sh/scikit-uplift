@@ -1,0 +1,65 @@
+References
+==========
+
+Select a title to open the source. The links below each entry take you to the guide pages that cite it.
+
+Where should I start?
+--------------------------------------------------------------------------------
+
+.. container:: reading-start
+
+   .. Generated from the guide bibliography.
+
+.. _topic-intro:
+
+🟣 Foundations of uplift modeling
+--------------------------------------------------------------------------------
+
+.. container:: reading-intro
+
+   .. Generated from the guide bibliography.
+
+.. _topic-models:
+
+🔵 Uplift models and meta-learners
+--------------------------------------------------------------------------------
+
+.. container:: reading-models
+
+   .. Generated from the guide bibliography.
+
+.. _topic-metrics:
+
+🟢 Uplift metrics and evaluation
+--------------------------------------------------------------------------------
+
+.. container:: reading-metrics
+
+   .. Generated from the guide bibliography.
+
+.. _topic-policy:
+
+🟠 Treatment policies and experiments
+--------------------------------------------------------------------------------
+
+.. container:: reading-policy
+
+   .. Generated from the guide bibliography.
+
+.. _topic-data:
+
+📊 Datasets and benchmarks
+--------------------------------------------------------------------------------
+
+.. container:: reading-data
+
+   .. Generated from the guide bibliography.
+
+.. _topic-extra:
+
+Further reading
+--------------------------------------------------------------------------------
+
+.. container:: reading-extra
+
+   .. Generated from the guide bibliography.

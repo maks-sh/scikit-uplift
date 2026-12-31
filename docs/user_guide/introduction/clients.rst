@@ -154,4 +154,4 @@ References
 
 2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). `Profit Driven Business Analytics: A Practitioner’s Guide to Transforming Big Data into Added Value <https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119443179.ch4>`__\ .
 
-3️⃣ Holland, P. W. (1986). Statistics and Causal Inference. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354.
+3️⃣ Holland, P. W. (1986). `Statistics and Causal Inference <https://doi.org/10.1080/01621459.1986.10478354>`__. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354.

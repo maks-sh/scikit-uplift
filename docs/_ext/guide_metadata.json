@@ -123,6 +123,10 @@
     "policies/choosing-a-treatment": [
       "How to choose between treatments with uplift models",
       "Use predicted uplift to choose between two emails and no email for each customer. See how the decision changes when an offer is unavailable."
+    ],
+    "references": [
+      "Uplift modeling papers and references",
+      "Explore research on uplift modeling, causal inference, ranking metrics and treatment policies. Find the guide chapters that use each source."
     ]
   },
   "zh-cn": {
@@ -249,6 +253,10 @@
     "policies/choosing-a-treatment": [
       "如何用增量模型为每位顾客选择干预方式",
       "比较两封邮件的预测增量，了解何时最好不发邮件，以及某个选项不可用时如何为每位顾客选择合适的行动。"
+    ],
+    "references": [
+      "增量建模论文与参考文献",
+      "查阅增量建模、因果推断、排序指标和干预策略的研究，并跳转到引用各项研究的指南章节。"
     ]
   }
 }

@@ -67,9 +67,11 @@ For a hands-on route through the guide, :doc:`plan a Hillstrom campaign </tutori
    ./metrics/index
    ./policies/index
    Datasets <./datasets/index>
+   ./references
 
-References
-----------
+.. _references:
+
+.. rubric:: References
 
 1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ . In International Conference on Predictive Applications and APIs (pp. 1-13).
 

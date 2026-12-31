@@ -8,6 +8,30 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 
+def check_references(root):
+    registry = Path(__file__).resolve().parents[1] / "_data/references.json"
+    papers = json.loads(registry.read_text(encoding="utf-8"))
+    catalog = BeautifulSoup((root / "references.html").read_text(encoding="utf-8"), "html.parser")
+    entries = catalog.select(".reading-entry")
+    assert Counter(e.strong.text for e in entries) == Counter(p["title"] for p in papers)
+    lookup = {u: p["title"] for p in papers for u in [p["url"], *p.get("aliases", [])] if u}
+    expected = {p["title"]: set() for p in papers}
+    for page in root.rglob("*.html"):
+        if page.name == "references.html":
+            continue
+        main = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser").select_one('[role="main"]')
+        for link in main.select("a.external[href]"):
+            url = link["href"].split("#")[0]
+            if link.find_parent("section", id="references"):
+                assert url in lookup, (page, url)
+            if url in lookup:
+                expected[lookup[url]].add(page.relative_to(root).as_posix())
+    for entry in entries:
+        actual = {a["href"] for a in entry.select("a.internal")}
+        assert actual == expected[entry.strong.text], (entry.strong.text, actual)
+    return expected
+
+
 def check(directory, pages):
     failures = []
     for path, anchors in pages.items():
@@ -52,3 +76,4 @@ if __name__ == "__main__":
     en, zh = sys.argv[1:]
     check(Path(en), inventory["en"])
     check(Path(zh), inventory["zh-cn"])
+    assert check_references(Path(en) / "user_guide") == check_references(Path(zh) / "user_guide")

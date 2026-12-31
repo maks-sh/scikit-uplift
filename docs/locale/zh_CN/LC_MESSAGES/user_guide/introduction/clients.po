@@ -150,8 +150,8 @@ msgstr "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. `Mining for the Truly Respo
 msgid "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). `Profit Driven Business Analytics: A Practitioner’s Guide to Transforming Big Data into Added Value <https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119443179.ch4>`__\\ ."
 msgstr "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). `Profit Driven Business Analytics: A Practitioner’s Guide to Transforming Big Data into Added Value <https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119443179.ch4>`__\\ ."
 
-msgid "3️⃣ Holland, P. W. (1986). Statistics and Causal Inference. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354."
-msgstr "3️⃣ Holland, P. W. (1986). Statistics and Causal Inference. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354."
+msgid "3️⃣ Holland, P. W. (1986). `Statistics and Causal Inference <https://doi.org/10.1080/01621459.1986.10478354>`__. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354."
+msgstr "3️⃣ Holland, P. W. (1986). `Statistics and Causal Inference <https://doi.org/10.1080/01621459.1986.10478354>`__. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354."
 
 msgid "In the :doc:`synthetic data tutorial </tutorials/synthetic-uplift-classification>`, compare the known response probabilities with the outcomes you observe. Can you tell which of the four types a customer belongs to from one observed outcome?"
 msgstr "在 :doc:`模拟数据教程 </tutorials/synthetic-uplift-classification>` 中，比较已知的响应概率和实际观测结果。仅凭一次观测，你能判断顾客属于哪一类吗？"

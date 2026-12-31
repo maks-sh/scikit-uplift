@@ -68,6 +68,7 @@ if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn':
 extensions = [
     "carousel",
     "guide_components",
+    "guide_references",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinx.ext.mathjax",
@@ -412,6 +413,7 @@ CHINESE_PAGES = [
     'contributing',
     'hall_of_fame',
     'user_guide/index',
+    'user_guide/references',
     'user_guide/introduction/index',
     'user_guide/introduction/comparison',
     'user_guide/introduction/cate',

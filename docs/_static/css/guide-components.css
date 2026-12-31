@@ -258,3 +258,16 @@
         margin: .3rem auto 0;
     }
 }
+
+.rst-content .reading-entry {
+    border-left: 4px solid var(--topic-color, #8997a6);
+    margin: 1.25rem 0;
+    padding-left: 1rem;
+}
+.rst-content .reading-entry p, .rst-content .reading-start p { margin-bottom: .4rem; }
+.reading-authors { color: #555; }
+.reading-intro { --topic-color: #9952bd; }
+.reading-models { --topic-color: #257bc5; }
+.reading-metrics { --topic-color: #16995c; }
+.reading-policy { --topic-color: #e67a26; }
+.reading-data { --topic-color: #07878f; }

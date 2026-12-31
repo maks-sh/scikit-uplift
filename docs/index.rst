@@ -164,48 +164,7 @@ If you have any questions, please contact us at team@uplift-modeling.com
 Papers and materials
 #####################
 
-1. Gutierrez, P., & Gérardy, J. Y.
-	Causal Inference and Uplift Modelling: A Review of the Literature.
-	In International Conference on Predictive Applications and APIs (pp. 1-13).
-
-2. Artem Betlei, Criteo Research; Eustache Diemert, Criteo Research; Massih-Reza Amini, Univ. Grenoble Alpes
-	Dependent and Shared Data Representations improve Uplift Prediction in Imbalanced Treatment Conditions
-	FAIM'18 Workshop on CausalML.
-
-3. Eustache Diemert, Artem Betlei, Christophe Renaudin, and Massih-Reza Amini. 2018.
-    A Large Scale Benchmark for Uplift Modeling.
-    In Proceedings of AdKDD & TargetAd (ADKDD’18). ACM, New York, NY, USA, 6 pages.
-
-4. Athey, Susan, and Imbens, Guido. 2015.
-    Machine learning methods for estimating heterogeneous causal effects.
-    Preprint, arXiv:1504.01132. Google Scholar.
-
-5. Oscar Mesalles Naranjo. 2012.
-    Testing a New Metric for Uplift Models.
-    Dissertation Presented for the Degree of MSc in Statistics and Operational Research.
-
-6. Kane, K., V. S. Y. Lo, and J. Zheng. 2014.
-    Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling:
-    Comparison of New and Existing Methods.
-    Journal of Marketing Analytics 2 (4): 218–238.
-
-7. Maciej Jaskowski and Szymon Jaroszewicz.
-    Uplift modeling for clinical trial data.
-    ICML Workshop on Clinical Data Analysis, 2012.
-
-8. Lo, Victor. 2002.
-    The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing.
-    SIGKDD Explorations. 4. 78-86.
-
-9. Zhao, Yan & Fang, Xiao & Simchi-Levi, David. 2017.
-    Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66.
-
-10. Nicholas J Radcliffe. 2007.
-	Using control groups to target on predicted lift: Building and assessing uplift model.
-	Direct Marketing Analytics Journal, (3):14–21, 2007.
-
-11. Devriendt, F., Guns, T., & Verbeke, W. 2020.
-	Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
+Browse the :doc:`User Guide references <user_guide/references>` to find research on uplift modeling and the chapters that use it.
 
 ===============
 
