@@ -8,6 +8,14 @@ import requests
 import check_published_docs as checks
 
 
+CURRENT_POLICY_FILES = {checks.ROBOTS_SOURCE, checks.LLMS_SOURCE}
+
+
+def legacy_policy():
+    lines = checks.check_rtd_robots.ROBOTS.read_bytes().splitlines(keepends=True)
+    return b"".join(line for line in lines if b"/latest/pages.xml" not in line)
+
+
 def response(status=200, body="", **headers):
     return Mock(status_code=status, content=body.encode(), headers=headers)
 
@@ -208,7 +216,7 @@ class PublishedDocsTest(unittest.TestCase):
         self.assertEqual([call.args[1] for call in notebook.call_args_list], ["commit", "commit"])
         git.assert_any_call("ls-tree", "--name-only", "commit", "docs/locale/zh_CN/tutorials.json",
                             "docs/user_guide/models/classification.rst", "docs/_ext/page_sitemaps.py",
-                            "docs/_extra/robots.txt", "docs/_templates/layout.html")
+                            "docs/_extra/robots.txt", "docs/_extra/llms.txt", "docs/_templates/layout.html")
         git.assert_called_with("ls-remote", "--exit-code", "origin", "refs/heads/docs-release")
         self.assertEqual(site.call_args.args[1:], ("v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))
 
@@ -235,16 +243,40 @@ class PublishedDocsTest(unittest.TestCase):
                 self.assertFalse(any("checks passed" in str(call) for call in output.call_args_list))
 
     @patch.object(checks.check_rtd_robots, "fetch")
+    @patch.object(checks.check_rtd_robots, "inventory", return_value={"en": {}, "zh-cn": {}})
+    @patch.object(checks.subprocess, "check_output")
+    def test_sitemap_directives_follow_the_deployed_tag(self, git, _inventory, fetch):
+        legacy = legacy_policy()
+        probes = checks.site_checks(self.session, "v0.8.1", {checks.ROBOTS_SOURCE})
+        old = next(probe for probe in probes if probe.func == checks.check_robots)
+        git.return_value = fetch.return_value = legacy
+        old()
+        fetch.return_value = checks.check_rtd_robots.ROBOTS.read_bytes()
+        with self.assertRaisesRegex(checks.CheckError, "robots.txt differs"):
+            old()
+        for invalid in (legacy.replace(b"/sitemap.xml", b"/other.xml"),
+                        legacy.replace(b"/en/dev/_images/", b"/en/dev/")):
+            git.return_value = fetch.return_value = invalid
+            with self.assertRaisesRegex(checks.CheckError, "crawl policy"):
+                old()
+
+        probes = checks.site_checks(self.session, "v0.9.0", CURRENT_POLICY_FILES)
+        new = next(probe for probe in probes if probe.func == checks.check_robots)
+        git.return_value = fetch.return_value = legacy
+        with self.assertRaisesRegex(checks.CheckError, "Sitemap"):
+            new()
+
+    @patch.object(checks.check_rtd_robots, "fetch")
     @patch.object(checks.check_rtd_robots, "active_versions")
     @patch.object(checks.subprocess, "check_output")
     def test_crawl_policy_matches_the_tag_and_both_live_projects(self, git, inventory, fetch):
         old = checks.site_checks(self.session, "v0.8.0", set())
         self.assertNotIn(checks.check_robots, [probe.func for probe in old])
-        probes = checks.site_checks(self.session, "v0.9.0", {checks.ROBOTS_SOURCE})
+        probes = checks.site_checks(self.session, "v0.9.0", CURRENT_POLICY_FILES)
         check, = [probe for probe in probes if probe.func == checks.check_robots]
         # The deployed tag has a rule for a planned branch absent from RTD.
         policy = checks.check_rtd_robots.ROBOTS.read_bytes().replace(
-            b"Sitemap:", b"Disallow: /zh-cn/preview/\nSitemap:")
+            b"Sitemap:", b"Disallow: /zh-cn/preview/\nSitemap:", 1)
         git.return_value = policy
         inventory.return_value = {"latest": {"hidden": False},
                                   "dev": {"hidden": True, "type": "branch", "identifier": "dev"}}
@@ -270,7 +302,7 @@ class PublishedDocsTest(unittest.TestCase):
         for error in (TimeoutError("read timeout"), IncompleteRead(b"partial")):
             response.read.side_effect = error
             with self.subTest(error=error), self.assertRaisesRegex(checks.CheckError, "readthedocs.org"):
-                checks.check_robots("v0.9.0")
+                checks.check_robots("v0.9.0", CURRENT_POLICY_FILES)
 
     @patch("sys.argv", ["check_published_docs.py", "--target", "dev"])
     @patch.object(checks, "deployed_release", return_value=("commit", "v0.8.0"))
@@ -284,7 +316,7 @@ class PublishedDocsTest(unittest.TestCase):
         git.return_value = checks.ROBOTS_SOURCE
         policy.return_value = []
         checks.main()
-        policy.assert_called_once_with("v0.8.0")
+        policy.assert_called_once_with("v0.8.0", {checks.ROBOTS_SOURCE})
         notebook.assert_not_called()
         self.assertEqual([args.args[0] for args in git.call_args_list], ["ls-tree", "ls-tree"])
         self.assertIn("Neither dev edition is active", str(output.call_args))
@@ -295,24 +327,25 @@ class PublishedDocsTest(unittest.TestCase):
     @patch.object(checks, "git")
     @patch.object(checks, "check_dev")
     def test_active_dev_editions_share_one_remote_revision(self, dev, git, policy, _live, inventory):
-        policy.return_value = checks.check_rtd_robots.ROBOTS.read_bytes()
         branch = {"dev": {"hidden": True, "type": "branch", "identifier": "dev"}}
         revision = "a" * 40
         git.return_value = f"{revision}\trefs/heads/dev\nrelease\trefs/heads/docs-release"
         inventory.return_value = {"en": branch, "zh-cn": {}}
         self.session.get.return_value = response(body="<urlset/>")
-        checks.check_dev_editions(self.session, "v0.9.0", "release")
+        policy.return_value = legacy_policy()
+        checks.check_dev_editions(self.session, "v0.8.1", "release", {checks.ROBOTS_SOURCE})
         dev.assert_called_once_with(self.session, "en", revision)
         inventory.return_value["zh-cn"] = branch
         dev.reset_mock()
         git.reset_mock()
-        checks.check_dev_editions(self.session, "v0.9.0", "release")
+        policy.return_value = checks.check_rtd_robots.ROBOTS.read_bytes()
+        checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)
         read_tips = call("ls-remote", "--exit-code", "origin", "refs/heads/dev", "refs/heads/docs-release")
         self.assertEqual(git.call_args_list, [read_tips, read_tips])
         self.assertEqual([call.args[1:] for call in dev.call_args_list], [("en", revision), ("zh-cn", revision)])
         self.session.get.return_value = response(body="<loc>https://www.uplift-modeling.com/en/dev/</loc>")
         with self.assertRaisesRegex(checks.CheckError, "version sitemap"):
-            checks.check_dev_editions(self.session, "v0.9.0", "release")
+            checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)
 
     @patch.object(checks, "check_robots")
     @patch.object(checks, "git")
@@ -324,11 +357,11 @@ class PublishedDocsTest(unittest.TestCase):
         policy.return_value = ["en"]
         git.side_effect = [tips, tips.replace("release\t", "successor\t")]
         with self.assertRaisesRegex(checks.CheckError, "docs-release"):
-            checks.check_dev_editions(self.session, "v0.9.0", "release")
+            checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)
         git.side_effect = [tips]
         policy.side_effect = [["en"], ["en", "zh-cn"]]
         with self.assertRaisesRegex(checks.CheckError, "Active dev editions"):
-            checks.check_dev_editions(self.session, "v0.9.0", "release")
+            checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)
         output.assert_not_called()
 
     @patch.object(checks, "check_robots", return_value=["en", "zh-cn"])
@@ -338,7 +371,7 @@ class PublishedDocsTest(unittest.TestCase):
     @patch("builtins.print")
     def test_push_during_dev_check_retries_both_languages(self, output, sleep, dev, *_):
         self.session.get.return_value = response(body="<urlset/>")
-        checks.verify([lambda: checks.check_dev_editions(self.session, "v0.9.0", "release")],
+        checks.verify([lambda: checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)],
                       checks.time.monotonic() + 900)
         sleep.assert_called_once_with(60)
         self.assertEqual([probe.args[1:] for probe in dev.call_args_list], [

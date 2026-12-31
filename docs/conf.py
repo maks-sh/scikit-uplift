@@ -665,7 +665,16 @@ def keep_model_chapters_in_menu(app, doctree):
         sections[:] = list(sections.findall(addnodes.toctree))
 
 
+def configure_root_files(app):
+    # RTD serves both files at the domain root from the English default version.
+    if (latest_base(app) == f'{ORIGIN}/en/latest/'
+            and os.getenv('READTHEDOCS_PROJECT', 'scikit-uplift') == 'scikit-uplift'
+            and os.getenv('READTHEDOCS_LANGUAGE', 'en') == 'en'):
+        app.config.html_extra_path = ['_extra/robots.txt', '_extra/llms.txt']
+
+
 def setup(app):
+    app.connect("builder-inited", configure_root_files)
     app.add_config_value("notebook_revision", "", "env")
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)
@@ -714,13 +723,6 @@ if html_baseurl:
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-# RTD serves the domain's robots.txt from the English default version.
-if (html_baseurl.rstrip('/') == f'{ORIGIN}/en/latest'
-        and os.getenv('READTHEDOCS_PROJECT', 'scikit-uplift') == 'scikit-uplift'
-        and os.getenv('READTHEDOCS_VERSION', 'latest') == 'latest'
-        and os.getenv('READTHEDOCS_LANGUAGE', 'en') == 'en'):
-    html_extra_path = ['_extra/robots.txt']
-
 html_static_path = ['_static']
 html_css_files = [
     'css/custom.css',

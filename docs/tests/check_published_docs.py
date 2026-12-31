@@ -22,6 +22,7 @@ REDIRECTS = Path(__file__).with_name("published_redirects.txt")
 CHINESE_REGISTRY = "docs/locale/zh_CN/tutorials.json"
 SITEMAP_SOURCE = "docs/_ext/page_sitemaps.py"
 ROBOTS_SOURCE = "docs/_extra/robots.txt"
+LLMS_SOURCE = "docs/_extra/llms.txt"
 LAYOUT_SOURCE = "docs/_templates/layout.html"
 CLASSIFICATION_SOURCE = "docs/user_guide/models/classification.rst"
 CLASSIFICATION_REDIRECTS = {
@@ -170,14 +171,15 @@ def check_dev(session, language, revision):
         fetch(session, path, 404)
 
 
-def check_robots(tag):
+def check_robots(tag, deployed_files):
     # Use the deployed tag, including its reviewed rules for still-inactive versions.
     policy = subprocess.check_output(["git", "show", f"refs/tags/{tag}:{ROBOTS_SOURCE}"], timeout=30)
     try:
         text = policy.decode("utf-8")
         reserved = re.findall(r"^Disallow: (/[^/\s]+/[^/\s]+/)$", text, re.MULTILINE)
         versions = check_rtd_robots.inventory()
-        check_rtd_robots.check(text, reserved, versions=versions)
+        # The two page sitemap directives shipped with llms.txt. Older tags list only the version sitemap.
+        check_rtd_robots.check(text, reserved, versions=versions, page_sitemaps=LLMS_SOURCE in deployed_files)
         check_rtd_robots.check_live(policy)
     except (KeyError, TypeError, ValueError) as error:
         raise CheckError(f"Read the Docs crawl policy: {error}") from error
@@ -198,9 +200,9 @@ def dev_revision(release_commit):
     return tips[0].split()[0]
 
 
-def check_dev_editions(session, tag, release_commit):
+def check_dev_editions(session, tag, release_commit, deployed_files):
     """Retry all active languages together if the branch moves during verification."""
-    active = check_robots(tag)
+    active = check_robots(tag, deployed_files)
     if not active:
         print("Skipping dev checks. Neither dev edition is active.")
         return
@@ -208,14 +210,14 @@ def check_dev_editions(session, tag, release_commit):
     require(b"/dev/" not in fetch(session, "/sitemap.xml", 200).content, "dev found in the version sitemap")
     for language in active:
         check_dev(session, language, revision)
-    require(check_robots(tag) == active, "Active dev editions changed during verification")
+    require(check_robots(tag, deployed_files) == active, "Active dev editions changed during verification")
     require(dev_revision(release_commit) == revision, f"dev moved during verification of {revision}")
     print(f"Verified dev at {revision} ({', '.join(active)}).")
 
 
 def site_checks(session, tag, deployed_files):
     if ROBOTS_SOURCE in deployed_files:
-        yield partial(check_robots, tag)
+        yield partial(check_robots, tag, deployed_files)
     chinese = CHINESE_REGISTRY in deployed_files
     version = tag[1:]
     if SITEMAP_SOURCE in deployed_files:
@@ -310,7 +312,7 @@ def main():
     parser.add_argument("--wait-seconds", type=int, default=0)
     args = parser.parse_args()
     commit, tag = deployed_release()
-    sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE, ROBOTS_SOURCE, LAYOUT_SOURCE)
+    sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE, ROBOTS_SOURCE, LLMS_SOURCE, LAYOUT_SOURCE)
     deployed_files = set(git("ls-tree", "--name-only", commit, *sources).splitlines())
     with requests.Session() as session:
         session.headers["User-Agent"] = "scikit-uplift published documentation check"
@@ -319,7 +321,7 @@ def main():
             if ROBOTS_SOURCE not in deployed_files:
                 print(f"Skipping dev checks. {tag} predates the crawl policy.")
                 return
-            verify([partial(check_dev_editions, session, tag, commit)], deadline)
+            verify([partial(check_dev_editions, session, tag, commit, deployed_files)], deadline)
             return
 
         print(f"Checking {ORIGIN} for {tag} ({commit})", flush=True)

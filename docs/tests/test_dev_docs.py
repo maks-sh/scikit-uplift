@@ -111,7 +111,7 @@ class DevDocsTest(unittest.TestCase):
             path.unlink()
 
     def test_unexpected_files_and_missing_pages(self):
-        for name in ("robots.txt", "pages.xml", "sitemap.xml"):
+        for name in ("robots.txt", "llms.txt", "pages.xml", "sitemap.xml"):
             path = self.html / name
             path.touch()
             with self.assertRaisesRegex(ValueError, name):

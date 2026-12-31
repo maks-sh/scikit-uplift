@@ -68,8 +68,8 @@ def inventory():
     return {language: active_versions(project) for language, project in PROJECTS.items()}
 
 
-def check(policy, planned=(), *, versions=None):
-    """Accept only reviewed dev image rules, exact hidden versions and the root sitemap."""
+def check(policy, planned=(), *, versions=None, page_sitemaps=True):
+    """Require the reviewed crawl rules and the exact sitemaps for this release."""
     if versions is None:
         versions = inventory()
     blocked = {"/en/docs-navigation-preview/", *planned}
@@ -91,6 +91,8 @@ def check(policy, planned=(), *, versions=None):
     rules = [line.strip() for line in policy.splitlines() if line.strip() and not line.lstrip().startswith("#")]
     expected = ["User-agent: *", *(f"Disallow: {path}" for path in sorted(blocked)),
                 f"Sitemap: {ORIGIN}/sitemap.xml"]
+    if page_sitemaps:
+        expected.extend(f"Sitemap: {ORIGIN}/{lang}/latest/pages.xml" for lang in PROJECTS)
     if rules != expected:
         raise ValueError("Expected robots.txt directives in this order:\n" + "\n".join(expected))
     return sorted(blocked)

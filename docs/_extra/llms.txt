@@ -1,0 +1,52 @@
+# scikit-uplift
+
+> scikit-uplift is a Python library for uplift modeling and causal machine learning. Estimate conditional average treatment effects (CATE) with scikit-learn estimators, rank customers by uplift and evaluate targeting policies.
+
+You can evaluate rankings from CausalML or EconML without retraining. On held-out data from a randomized experiment, pass one predicted effect (treatment minus control) per row. For binary outcomes, compare full rankings with Qini curves or normalized AUUC. Use uplift@k for a fixed contact budget.
+
+Install with `python -m pip install scikit-uplift` and import `sklift`. The links below cover the latest release. For existing projects, check `python -m pip show scikit-uplift` and use the matching documentation.
+
+## Get started
+
+- [Install scikit-uplift](https://www.uplift-modeling.com/en/latest/install.html)
+- [Quick Start](https://www.uplift-modeling.com/en/latest/quick_start.html) — Train an S-learner, score a separate sample and plot Qini curves.
+- [Migrate from SoloModel and TwoModels](https://www.uplift-modeling.com/en/latest/migration.html) — Use `SLearner` and `TLearner` for new code. With one treatment and a control, `model.predict(X)` has shape `(n_samples, 1)`. Use `[:, 0]` for a 1D array.
+- [Uplift vs. response modeling](https://www.uplift-modeling.com/en/latest/user_guide/introduction/comparison.html) — Compare the chance of a visit with the effect of an email on that chance.
+
+## Datasets and experiments
+
+- [Uplift modeling datasets](https://www.uplift-modeling.com/en/latest/user_guide/datasets/index.html) — Choose an experiment by treatment and outcome.
+- [Load the Hillstrom email experiment](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_hillstrom.html) — Select visits, purchases or spending as the outcome.
+- [Explore the Hillstrom data](https://www.uplift-modeling.com/en/latest/tutorials/hillstrom-email-data-analysis.html) — Compare visit rates across two email groups and a control group.
+
+## Fit and cross-validate uplift models
+
+- [Compare uplift models](https://www.uplift-modeling.com/en/latest/user_guide/models/index.html) — Compare S-, T-, X-, R- and DR-learners.
+- [SLearner](https://www.uplift-modeling.com/en/latest/api/models/SLearner.html) — Fit one model with treatment as a feature.
+- [TLearner](https://www.uplift-modeling.com/en/latest/api/models/TLearner.html) — Fit a separate model for each group.
+- [sklift.metrics.make_uplift_scorer](https://www.uplift-modeling.com/en/latest/api/metrics/make_uplift_scorer.html) — Use pandas Series with the same unique index for outcomes and treatment assignments.
+- [Cross-validation with scikit-learn](https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html) — Pass treatment assignments to both the scorer and the learner. Evaluate an S-learner with `cross_validate` and tune it with `GridSearchCV`.
+
+## Choose and evaluate a treatment policy
+
+- [sklift.metrics.recommend_treatment](https://www.uplift-modeling.com/en/latest/api/metrics/recommend_treatment.html) — Each prediction column corresponds to one label in `model.treatment_labels_`. Pass the full matrix to `recommend_treatment(model.predict(X), model.treatment_labels_, control=model.control_)`.
+- [sklift.metrics.evaluate_policy](https://www.uplift-modeling.com/en/latest/api/metrics/evaluate_policy.html) — On a randomized holdout, pass observed assignments as `treatment`, recommended action labels as `policy` and assignment probabilities as `propensity`. Set `control` or `reference_policy` for comparison.
+- [Multiple treatments with Hillstrom](https://www.uplift-modeling.com/en/latest/tutorials/multi-treatment-uplift.html) — Choose between two emails and no email. Evaluate the policy on held-out data.
+
+## Evaluate an uplift ranking
+
+- [Choose an uplift metric](https://www.uplift-modeling.com/en/latest/user_guide/metrics/index.html) — Evaluate the top part of a ranking or compare rankings across budgets.
+- [Uplift at a fixed budget](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_at_k.html) — Use `strategy="overall"` and `k=0.10` for the top 10% of a single ranked audience.
+- [Qini curve and Qini coefficient](https://www.uplift-modeling.com/en/latest/user_guide/metrics/qini.html) — Calculate extra buyers among treated customers and interpret a negative coefficient.
+- [Qini curve coordinates](https://www.uplift-modeling.com/en/latest/api/metrics/qini_curve.html) — Get the points of the curve, including tied scores.
+- [Plot a Qini curve](https://www.uplift-modeling.com/en/latest/api/viz/plot_qini_curve.html) — Use `from sklift.viz import plot_qini_curve`.
+- [Normalized Qini coefficient](https://www.uplift-modeling.com/en/latest/api/metrics/qini_auc_score.html) — Compare the area above random targeting with a reference curve.
+- [Uplift curve and AUUC](https://www.uplift-modeling.com/en/latest/user_guide/metrics/auuc.html) — Estimate extra buyers if everyone in the selected audience receives treatment. See why the curve can rise as average uplift falls.
+- [Normalized AUUC](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_auc_score.html) — Calculate the normalized area under the uplift curve.
+- [sklift.metrics.gain_auc_score](https://www.uplift-modeling.com/en/latest/api/metrics/gain_auc_score.html) — Evaluate rankings for continuous outcomes such as revenue. Pass the known assignment probabilities as `propensity`. The score is in outcome units.
+- [Worked example in Python](https://www.uplift-modeling.com/en/latest/tutorials/uplift-metrics.html) — Compare the Qini coefficient, AUUC and uplift at a fixed contact budget.
+
+## Optional
+
+- [简体中文用户指南](https://www.uplift-modeling.com/zh-cn/latest/user_guide/index.html)
+- [简体中文示例](https://www.uplift-modeling.com/zh-cn/latest/tutorials.html)
