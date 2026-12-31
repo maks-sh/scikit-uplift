@@ -79,7 +79,8 @@
 <div class="admonition hint">
 <p class="admonition-title">提示</p>
 <p>在 Hillstrom 中使用 <code>method="vanilla"</code> 和 <code>control="No E-Mail"</code>。<a href="../../../en/api/models/TLearner.html"><code>TLearner</code></a> 的 <code>predict(X)</code> 按 <code>treatment_labels_</code> 顺序返回每种邮件的增量。</p></div>
-<p><a href="../../images/TwoModels_multiple_treatments.png">查看原始三模型训练与预测图</a></p></section>
+<p><a href="../../images/TwoModels_multiple_treatments.png">查看原始三模型训练与预测图</a></p><div id="migrating-from-twomodels"><span id="two-models-migration"></span><h3>为什么用 TLearner 取代 TwoModels？</h3><p>一种干预加一个对照组只需两个模型。Hillstrom 实验有两种邮件和一个不发邮件的对照组，因此需要三个模型。一般来说，K 种干预加一个对照组需要 K + 1 个独立模型。为此，scikit-uplift 在 0.8.0 版引入了 <code>TLearner</code>。</p><p><a class="reference internal" href="../../migration.html#migrate-to-tlearner"><span class="std std-ref">从 TwoModels 迁移到 TLearner</span></a></p></div>
+</section>
 <section id="when-to-use-a-t-learner">
 <h2>何时使用 T-learner？</h2>
 <p>当各组数据充足且同一特征在不同组的作用不同时，可以尝试 T-learner。例如，近期购买记录可能在不发邮件时更能预测访问。若某组样本较少，可与能共享信息的 S-learner 比较。</p>
@@ -87,8 +88,7 @@
 <img alt="真实增量 +3 个百分点，估计增量 −1 个百分点。" src="../../images/zh-cn/tlearner55_errors.svg?v=cac0e4470e" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>真实增量为 +3 个百分点，估计值为 −1 个百分点。如果只向预计增量为正的顾客发邮件，就会跳过这位顾客。应分别检查两组的校准情况，并用留出的随机实验数据评估增量。</p>
 <p>能否利用观测结果和模型预测之间的差异学习干预效果？这就是 <a href="x_learner.html">X-learner</a> 的思路。</p>
-<div id="migrating-from-twomodels"><span id="two-models-migration"></span>0.8.0 版引入 <code>TLearner</code>，原名称为 <code>TwoModels</code>。
-<p><a class="reference internal" href="../../migration.html#migrate-to-tlearner"><span class="std std-ref">从 TwoModels 迁移到 TLearner</span></a></p></div></section>
+</section>
 
 <section id="references">
 

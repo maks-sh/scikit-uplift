@@ -153,6 +153,9 @@ msgstr "模型输入"
 msgid "Uplift models estimate how the expected outcome changes under a treatment compared with control. For a purchase, the difference is in probabilities. For spending, it is in units of money."
 msgstr "增量模型估计与对照组相比，干预会使预期结果发生多大变化。对于是否购买，增量是概率之差。对于消费金额，增量以货币为单位。"
 
+msgid "S-learner vs. T-learner"
+msgstr "S-learner 与 T-learner 的区别"
+
 #: user_guide/models/index.rst
 msgid "An S-learner can share information across groups, which helps when one group is small. A T-learner can learn different patterns in each group, but it needs enough data in both groups to fit two models."
 msgstr "S-learner 可以在两组之间共享信息，这在其中一组样本较少时很有帮助。T-learner 可以分别学习两组的不同规律，但每组都需要足够的数据来训练各自的模型。"

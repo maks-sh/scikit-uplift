@@ -79,7 +79,8 @@
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p>With <code>method="vanilla"</code>, set <code>control="No E-Mail"</code> for the Hillstrom labels. <a href="../../../en/api/models/TLearner.html"><code>TLearner</code></a> returns one column per email from <code>predict(X)</code>, in <code>treatment_labels_</code> order.</p></div>
-<p><a href="../../images/TwoModels_multiple_treatments.png">View the original three-model training and prediction diagram</a></p></section>
+<p><a href="../../images/TwoModels_multiple_treatments.png">View the original three-model training and prediction diagram</a></p><div id="migrating-from-twomodels"><span id="two-models-migration"></span><h3>Why did we replace TwoModels with TLearner?</h3><p>With one treatment and one control group, we fit two models. In Hillstrom, we fit three, one for each email and one for no email. In general, K treatments plus a control group require K + 1 independent models. That’s why scikit-uplift introduced <code>TLearner</code> in 0.8.0.</p><p><a class="reference internal" href="../../migration.html#migrate-to-tlearner"><span class="std std-ref">Migrating from TwoModels to TLearner</span></a></p></div>
+</section>
 <section id="when-to-use-a-t-learner">
 <h2>When should you use a T-learner?</h2>
 <p>Try a T-learner when each group has enough data and the same feature may matter differently across groups. For example, recent purchases may predict visits more strongly without an email. If one group is small, compare against an S-learner that can share information across groups.</p>
@@ -87,8 +88,7 @@
 <img alt="True uplift +3 pp, estimated uplift −1 pp." src="../../images/tlearner55_errors.svg?v=ffbff8836c" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>The true uplift is +3 percentage points, but the models predict −1. A rule that sends email only for positive uplift would skip this customer. Check calibration in each group and evaluate uplift on held-out randomized data.</p>
 <p>Could we use the difference between observed outcomes and model predictions to learn treatment effects? That’s the idea behind the <a href="x_learner.html">X-learner</a>.</p>
-<div id="migrating-from-twomodels"><span id="two-models-migration"></span>In version 0.8.0, <code>TLearner</code> replaced the original <code>TwoModels</code> name.
-<p><a class="reference internal" href="../../migration.html#migrate-to-tlearner"><span class="std std-ref">Migrating from TwoModels to TLearner</span></a></p></div></section>
+</section>
 
 <section id="references">
 

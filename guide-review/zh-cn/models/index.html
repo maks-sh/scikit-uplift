@@ -1,6 +1,6 @@
 <style>.rst-content table.model-overview :is(td,th){white-space:normal!important;padding:10px;line-height:1.45;vertical-align:top}.model-overview td:first-child{min-width:7em} #model-inputs pre{padding:12px;overflow:auto;background:#101018;color:white;font-size:14px}</style>
 
-<section id="uplift-modeling-approaches">
+<section id="uplift-modeling-approaches"><span id="models"></span>
 <span id="id1"></span>
 <h1>增量模型</h1>
 
@@ -67,7 +67,8 @@
 
 <p>这五种元学习器都支持二元结果和回归。<a class="reference internal" href="two_models.html"><span class="doc">T-learner</span></a> 的依赖式变体只支持一种干预。X、R 和 DR 三种元学习器还需要已知或估计的分配概率。</p>
 
-<p id="s-learner-vs-t-learner"><span id="how-does-an-s-learner-differ-from-a-t-learner"></span>S-learner 可以在两组之间共享信息，这在其中一组样本较少时很有帮助。T-learner 可以分别学习两组的不同规律，但每组都需要足够的数据来训练各自的模型。</p>
+<span id="how-does-an-s-learner-differ-from-a-t-learner"></span><h3 id="s-learner-vs-t-learner">S-learner 与 T-learner 的区别</h3>
+<p>S-learner 可以在两组之间共享信息，这在其中一组样本较少时很有帮助。T-learner 可以分别学习两组的不同规律，但每组都需要足够的数据来训练各自的模型。</p>
 </section>
 
 <section id="how-much-does-each-email-change-spending">

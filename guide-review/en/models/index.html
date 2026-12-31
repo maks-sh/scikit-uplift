@@ -1,6 +1,6 @@
 <style>.rst-content table.model-overview :is(td,th){white-space:normal!important;padding:10px;line-height:1.45;vertical-align:top}.model-overview td:first-child{min-width:7em} #model-inputs pre{padding:12px;overflow:auto;background:#101018;color:white;font-size:14px}</style>
 
-<section id="uplift-modeling-approaches">
+<section id="uplift-modeling-approaches"><span id="models"></span>
 <span id="id1"></span>
 <h1>Uplift models</h1>
 
@@ -72,7 +72,8 @@ base learning algorithm. Outcome transformation methods also fit this broad defi
 <a class="reference internal" href="two_models.html"><span class="doc">T-learner</span></a> require a single active treatment. X-, R- and DR-learners
 also need known or estimated assignment probabilities.</p>
 
-<p id="s-learner-vs-t-learner"><span id="how-does-an-s-learner-differ-from-a-t-learner"></span>An S-learner can share information across groups, which helps when one group is
+<span id="how-does-an-s-learner-differ-from-a-t-learner"></span><h3 id="s-learner-vs-t-learner">S-learner vs. T-learner</h3>
+<p>An S-learner can share information across groups, which helps when one group is
 small. A T-learner can learn different patterns in each group, but it needs enough
 data in both groups to fit two models.</p>
 </section>

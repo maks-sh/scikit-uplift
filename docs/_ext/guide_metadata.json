@@ -9,15 +9,15 @@
       "Learn how to design an experiment, estimate treatment effects, evaluate uplift models and choose which customers to contact."
     ],
     "introduction/cate": [
-      "ATE, CATE and ITE explained with examples",
+      "ATE, CATE and ITE in causal inference",
       "Compare individual, average and conditional average treatment effects. Learn what a randomized email experiment can tell us about each one."
     ],
     "introduction/clients": [
-      "The four customer types in uplift modeling",
+      "Four customer types in uplift modeling",
       "Explore persuadables, sure things, lost causes and sleeping dogs. See why two groups with the same uplift can have different customer mixes."
     ],
     "introduction/comparison": [
-      "Uplift vs. response and look-alike modeling",
+      "Uplift vs. response vs. look-alike modeling",
       "Compare three ways to rank customers for the same email campaign. See how likely visitors differ from customers influenced by an email."
     ],
     "introduction/data_collection": [
@@ -25,11 +25,11 @@
       "Design treatment and control groups, avoid data leakage and log the assignments and outcomes needed to retrain an uplift model."
     ],
     "introduction/evaluating-uplift-models": [
-      "How to evaluate an uplift model with randomized data",
+      "How to evaluate an uplift model",
       "Compare customer rankings on a held-out experiment and see why the best model can change with the size of the target audience."
     ],
     "introduction/index": [
-      "What is uplift modeling? An email campaign example",
+      "What is uplift modeling?",
       "Use the Hillstrom email experiment to calculate uplift, understand treatment and control groups and see why effects vary across customers."
     ],
     "metrics/budget": [
@@ -81,15 +81,15 @@
       "Check treatment assignments, separate training from evaluation and assess a targeting rule on held-out campaign data."
     ],
     "models/dr_learner": [
-      "DR-learner and doubly robust uplift estimation",
+      "DR-learner and doubly robust estimation",
       "Combine propensity scores and outcome predictions to build doubly robust targets and estimate treatment effects with cross-fitting."
     ],
     "models/index": [
-      "Uplift models in Python: meta-learners and neural networks",
+      "Uplift models and meta-learners in Python",
       "Explore how meta-learners, outcome transformations and neural networks estimate uplift, with an example from the Hillstrom email experiment."
     ],
     "models/r_learner": [
-      "R-learner explained: residuals and treatment effects",
+      "R-learner and residuals in uplift modeling",
       "Learn how the R-learner uses residuals of outcomes and treatment assignments to estimate how effects vary with customer features."
     ],
     "models/revert_label": [
@@ -97,15 +97,15 @@
       "Turn a binary uplift problem into classification and see what changes when treatment and control groups have unequal assignment probabilities."
     ],
     "models/solo_model": [
-      "S-learner for uplift modeling: treatment interactions",
+      "S-learner for uplift modeling",
       "Train one model with treatment as a feature. Compare two predictions for the same customer and learn when interactions change the estimated uplift."
     ],
     "models/transformed_outcome": [
-      "Transformed outcome for uplift modeling explained",
+      "Transformed outcome for uplift modeling",
       "Calculate a transformed outcome for a 20/80 experiment and see how a regression model learns uplift from the weighted outcomes."
     ],
     "models/two_models": [
-      "T-learner for uplift modeling with two models",
+      "T-learner for uplift modeling",
       "Fit separate models for treatment and control, subtract their predictions and extend the approach to multiple treatments."
     ],
     "models/x_learner": [
@@ -131,15 +131,15 @@
       "从随机实验出发，学习如何估计干预效应、评估增量模型并选择营销对象。"
     ],
     "introduction/cate": [
-      "ATE、CATE 和 ITE 的区别与计算示例",
+      "因果推断中的 ATE、CATE 与 ITE",
       "以随机邮件实验为例，理解个体干预效应、平均干预效应和条件平均干预效应，以及实验能估计哪些效应。"
     ],
     "introduction/clients": [
-      "增量建模中的四类顾客",
+      "增量建模中的四种顾客类型",
       "了解四类顾客在接受和未接受干预时的潜在结果，以及为什么相同的增量可能对应不同的顾客构成。"
     ],
     "introduction/comparison": [
-      "增量模型、响应模型和相似人群模型有什么区别？",
+      "增量模型、响应模型与相似人群模型的区别",
       "用同一次邮件营销活动比较三种顾客排序方法，区分可能访问网站的顾客和受邮件影响的顾客。"
     ],
     "introduction/data_collection": [
@@ -151,7 +151,7 @@
       "在留出的实验数据上比较顾客排序，了解目标人群规模如何影响模型选择。"
     ],
     "introduction/index": [
-      "什么是增量建模？以邮件营销为例",
+      "什么是增量建模？",
       "通过 Hillstrom 邮件实验认识干预组与对照组，计算访问率增量，了解不同顾客的干预效应为何不同。"
     ],
     "metrics/budget": [
@@ -203,15 +203,15 @@
       "检查干预分配情况，分离训练和评估数据，并在留出的营销数据上验证策略。"
     ],
     "models/dr_learner": [
-      "DR-learner 与双重稳健增量估计",
+      "DR-learner 与双重稳健估计",
       "结合倾向得分和结果预测构造双重稳健的伪结果，了解交叉拟合在效应估计中的作用。"
     ],
     "models/index": [
-      "Python 增量模型：元学习器与神经网络",
+      "Python 增量模型与元学习器",
       "结合 Hillstrom 邮件实验，了解元学习器、结果变换和神经网络如何估计增量。"
     ],
     "models/r_learner": [
-      "R-learner 如何利用残差估计干预效应",
+      "R-learner 如何利用残差估计增量",
       "了解 R-learner 如何利用结果和干预分配的残差，估计随顾客特征变化的干预效应。"
     ],
     "models/revert_label": [
@@ -219,15 +219,15 @@
       "将二元增量问题转换为分类问题，了解分组概率不相等时类别变换的局限。"
     ],
     "models/solo_model": [
-      "S-learner 如何利用干预交互项估计增量",
+      "S-learner 如何用单个模型估计增量",
       "把干预作为特征训练单个模型，比较同一顾客的两次预测，了解交互项如何影响增量估计。"
     ],
     "models/transformed_outcome": [
-      "增量建模中的结果变换与回归",
+      "增量建模中的结果变换法",
       "用分组比例为 20/80 的实验计算变换后的结果，了解回归模型如何学习增量。"
     ],
     "models/two_models": [
-      "T-learner 如何用两个模型估计增量",
+      "T-learner 如何分组建模并估计增量",
       "分别为干预组和对照组训练模型，计算预测差值，并将方法推广到多种干预。"
     ],
     "models/x_learner": [

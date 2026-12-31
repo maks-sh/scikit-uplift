@@ -107,6 +107,9 @@ also need known or estimated assignment probabilities.
 .. _how-does-an-s-learner-differ-from-a-t-learner:
 .. _s-learner-vs-t-learner:
 
+S-learner vs. T-learner
+-----------------------
+
 An S-learner can share information across groups, which helps when one group is
 small. A T-learner can learn different patterns in each group, but it needs enough
 data in both groups to fit two models.

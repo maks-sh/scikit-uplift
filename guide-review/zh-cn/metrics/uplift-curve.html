@@ -44,7 +44,7 @@
 <p>覆盖率达到 100% 时，无论排序如何，每个模型都会选中同一测试集的全部 <span class="math notranslate nohighlight">\(N\)</span> 位顾客。干预组与对照组的整体访问率之差是<a href="../introduction/cate.html#the-target-population">平均干预效应（ATE）</a>的估计值。将其乘以 <span class="math notranslate nohighlight">\(N\)</span> 就得到曲线终点的高度。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[U(N)=N\cdot\widehat{\mathrm{ATE}}\]</div>
 <p>本例中估计的平均效应为 4 个百分点，因此每条曲线的终点都是新增 <span class="math notranslate nohighlight">\(100 \times 0.04 = 4\)</span> 位访客。不同排序的区别在于扩大覆盖范围时增量积累的速度。如何用一个数字概括这种差异？</p>
-<h2 id="area-under-the-uplift-curve">增量曲线下面积（AUUC）</h2>
+<span id="area-under-uplift-curve"></span><span id="uplift-auc"></span><h2 id="area-under-the-uplift-curve">增量曲线下面积（AUUC）</h2>
 <p>好的排序能在较小覆盖率下带来更多访客，使曲线在更大范围内保持较高水平。将相邻两点间的梯形面积相加即可汇总表现。横轴按人数计算，每一步增加 20 人。</p>
 <p>原始面积受测试集大小影响。scikit-uplift 的<strong>归一化 AUUC</strong> 将模型超出随机基线的面积除以理想参考排序超出基线的面积。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{AUUC}_{\mathrm{norm}}=\frac{A_{\mathrm{model}}-A_{\mathrm{random}}}{A_{\mathrm{perfect}}-A_{\mathrm{random}}}\]</div>
@@ -70,7 +70,7 @@
 <img alt="归一化面积" src="../../images/zh-cn/au79_area5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a></section><span id="calculate-the-curve-and-score-in-python"></span>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>
-<p>在 scikit-uplift 中，<a href="../../../en/api/metrics/uplift_auc_score.html"><code>uplift_auc_score</code></a> 返回<strong>归一化 AUUC</strong>。使用 <a href="../../../en/api/metrics/uplift_curve.html"><code>uplift_curve</code></a> 获取曲线坐标，使用 <a href="../../../en/api/viz/plot_uplift_curve.html"><code>plot_uplift_curve</code></a> 绘制曲线。</p></div>
+<p>在 scikit-uplift 中，<a href="../../../en/api/metrics/uplift_auc_score.html"><code>uplift_auc_score</code></a> 返回<strong>归一化 AUUC</strong>。使用 <a href="../../../en/api/metrics/uplift_curve.html"><code>uplift_curve</code></a> 获取曲线坐标，使用 <a href="../../../en/api/viz/plot_uplift_curve.html"><code>plot_uplift_curve</code></a> 绘制曲线。</p><p>在<a href="../../tutorials/uplift-metrics.html">增量指标教程</a>中查看完整的 Python 示例。</p></div>
 <h2 id="perfect-reference">什么是理想增量曲线？</h2>
 <p>每位顾客只有一个可观测结果，如何得到理想曲线？实验结束后，可以用分组和实际访问记录构造面积最大的排序。下图四类观测记录与<a href="../introduction/clients.html">四种顾客类型</a>不同。我们依然无法判断谁因邮件而访问。</p><a href="../../images/zh-cn/au79_groups.svg">
 <img alt="邮件组 12 人访问、38 人未访问。对照组 10 人访问、40 人未访问。" src="../../images/zh-cn/au79_groups.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>

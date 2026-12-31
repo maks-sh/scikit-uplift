@@ -69,14 +69,14 @@
 <img alt="覆盖 40% 时模型比随机多 2.2 位访客，三条曲线终点均为 2。" src="../../images/zh-cn/qn80_reverse.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>下降的曲线仍可能高于随机基线。全覆盖时所有排序都包含相同的 50 位干预组顾客。50 乘以估计效应 4 个百分点就得到共同终点。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[Q(N)=N_T\cdot\widehat{\mathrm{ATE}}=50\cdot0.04=2\]</div>
-<h2 id="what-does-the-coefficient-mean">Qini 系数</h2>
+<span id="area-under-qini-curve"></span><span id="qini-auc"></span><h2 id="what-does-the-coefficient-mean">Qini 系数</h2>
 <p>与<a href="uplift-curve.html#area-under-the-uplift-curve">归一化 AUUC</a>一样，这里比较两块超出随机基线的面积。<a href="#qini-sketch">图中</a> <span class="math notranslate nohighlight">\(S_1\)</span> 是模型与随机基线之间的面积，<span class="math notranslate nohighlight">\(S_2\)</span> 是理想曲线与随机基线之间的全部面积，包括 <span class="math notranslate nohighlight">\(S_1\)</span>。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{Qini}=\frac{S_1}{S_2}=\frac{A_{\mathrm{model}}-A_{\mathrm{random}}}{A_{\mathrm{perfect}}-A_{\mathrm{random}}}\]</div><p>以顾客人数为横轴，模型曲线下五个梯形的总面积为 211.43。随机基线下的三角形面积为 100 × 2 ÷ 2 = 100。默认理想曲线下面积为 1,078。</p><a href="../../images/zh-cn/qn80_fraction.svg">
 <img alt="111.43 除以 978，Qini 系数约为 0.114。" src="../../images/zh-cn/qn80_fraction.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>面积与随机基线相同得 0，与理想曲线相同得 1。本例反向排序得 −0.087。参考面积等于随机面积时系数无定义。</p><span id="calculate-qini-in-python"></span>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>
-<p>在 scikit-uplift 中，<a href="../../../en/api/metrics/qini_auc_score.html"><code>qini_auc_score</code></a> 返回<strong>归一化 Qini 系数</strong>。用 <a href="../../../en/api/metrics/qini_curve.html"><code>qini_curve</code></a> 获取坐标，用 <a href="../../../en/api/viz/plot_qini_curve.html"><code>plot_qini_curve</code></a> 绘图。</p></div>
+<p>在 scikit-uplift 中，<a href="../../../en/api/metrics/qini_auc_score.html"><code>qini_auc_score</code></a> 返回<strong>归一化 Qini 系数</strong>。用 <a href="../../../en/api/metrics/qini_curve.html"><code>qini_curve</code></a> 获取坐标，用 <a href="../../../en/api/viz/plot_qini_curve.html"><code>plot_qini_curve</code></a> 绘图。</p><p>在<a href="../../tutorials/uplift-metrics.html">增量指标教程</a>中查看完整的 Python 示例。</p></div>
 <h2 id="normalization">为什么 Qini 与归一化 AUUC 不同？</h2>
 <p>各截点的干预组占比不同，两条曲线超出随机基线的面积并非固定的两倍关系。两种指标各有自己的理想参考曲线。归一化 AUUC 为 223.43 / 2,678.4 ≈ <strong>0.083</strong>，Qini 系数为 111.43 / 978 ≈ <strong>0.114</strong>。</p>
 <h2 id="comparing-models">AUUC 和 Qini 总会选出同一个模型吗？</h2>
