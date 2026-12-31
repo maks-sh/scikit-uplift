@@ -282,7 +282,11 @@ def test_percentile_plot_keeps_total_and_zero_line_with_missing_binary_group(kin
     ax = axes if kind == "line" else axes[0]
     assert ax.get_title().endswith("Overall uplift = -0.6667")
     assert_allclose(ax.lines[-1].get_ydata(), [0, 0])
-    values = ax.lines[2].get_ydata() if kind == "line" else [b.get_height() for b in ax.patches]
+    if kind == "line":
+        assert ax.lines[2].get_marker() == "o"
+        values = ax.lines[2].get_ydata()
+    else:
+        values = [b.get_height() for b in ax.patches]
     assert_allclose(values, [-1, np.nan])
 
 

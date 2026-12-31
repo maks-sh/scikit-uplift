@@ -379,8 +379,8 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
 
     if kind == 'line':
         fig, axes = plt.subplots(ncols=1, nrows=1, figsize=(8, 6))
-        # Isolated means with no estimable error have no line segment.
-        marker = None if binary else 'o'
+        # Missing groups can leave an isolated point with no line segment.
+        marker = 'o' if not binary or np.isnan(uplift_score).any() else None
         axes.errorbar(percentiles, mean_trmnt, yerr=std_trmnt,
                       marker=marker, linewidth=2, color='forestgreen', label=f'treatment\n{label}')
         axes.errorbar(percentiles, mean_ctrl, yerr=std_ctrl,
