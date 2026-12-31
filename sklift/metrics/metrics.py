@@ -1,3 +1,4 @@
+import warnings
 from fractions import Fraction
 from functools import partial
 from inspect import signature
@@ -14,6 +15,14 @@ from ..utils import check_is_binary
 from ..utils._validation import _check_indices, _exact_index, _numeric, _python_scalar
 from .policy import _policy_scores
 from .scoring import _check_row_ids
+
+
+_WAU_DEPRECATION = (
+    "weighted_average_uplift is deprecated as of 0.9.0 and will be removed in 1.0.0. "
+    "It can give opposite rankings the same score. Use uplift_at_k for fixed coverage, "
+    "uplift_auc_score or qini_auc_score for binary outcomes, or gain_auc_score "
+    "with assignment probabilities for numeric outcomes."
+)
 
 
 def _binary_uplift_scores(uplift):
@@ -34,9 +43,15 @@ def _binary_uplift_scores(uplift):
 def make_uplift_scorer(metric_name, treatment, **kwargs):
     """Make uplift scorer which can be used with the same API as ``sklearn.metrics.make_scorer``.
 
+    Since 0.9.0, requesting ``'weighted_average_uplift'`` emits a
+    ``FutureWarning`` when the scorer is created. Scoring each fold still
+    uses the original calculation without repeating the warning.
+    This option will be removed in 1.0.0. See the
+    :ref:`migration guide <migrate-from-weighted-average-uplift>`.
+
     Args:
-        metric_name (str): Use ``'uplift_at_k'``, ``'weighted_average_uplift'``
-            or ``'gain_auc_score'`` for numeric or binary outcomes.
+        metric_name (str): Use ``'uplift_at_k'`` or ``'gain_auc_score'`` for
+            numeric or binary outcomes.
             The scores ``'uplift_auc_score'`` and ``'qini_auc_score'`` require binary outcomes.
         treatment (pandas.Series): Assignments for all rows. Use unique,
             nonmissing sample IDs shared with the outcome Series.
@@ -96,6 +111,8 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
         )
 
     _check_row_ids(treatment, 'treatment')
+    if metric_name == 'weighted_average_uplift':
+        warnings.warn(_WAU_DEPRECATION, FutureWarning, stacklevel=2)
     if metric_name == 'gain_auc_score':
         if 'propensity' not in kwargs:
             raise ValueError("gain_auc_score requires propensity.")
@@ -140,6 +157,9 @@ def _score_uplift(y_true, uplift, *, metric, treatment_value, **kwargs):
         raise ValueError("The treatment index must contain all validation IDs.")
     t = treatment_value.iloc[rows]
     _check_indices(y_true, t, uplift)
+    # Scorers pickled before 0.9.0 also store the public function.
+    if metric is weighted_average_uplift:
+        return _weighted_average_uplift(y_true, uplift, t, **kwargs)
     if metric is gain_auc_score:
         for name in ('propensity', 'outcome_predictions'):
             if isinstance(kwargs.get(name), pd.DataFrame):
@@ -1083,6 +1103,18 @@ def response_rate_by_percentile(y_true, uplift, treatment, group, strategy='over
 def weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=10):
     """Average the differences in mean outcomes, weighted by treated counts per band.
 
+    .. deprecated:: 0.9.0
+        This function will be removed in 1.0.0. Reversing whole bands
+        preserves the weighted average even when uplift at the top changes.
+        See the :ref:`migration guide <migrate-from-weighted-average-uplift>`.
+
+    Use :func:`.uplift_at_k` for fixed coverage. To compare rankings,
+    use :func:`.uplift_auc_score` or :func:`.qini_auc_score` for binary
+    outcomes, or :func:`.gain_auc_score` for numeric outcomes with known
+    assignment probabilities. In a randomized experiment with a common
+    assignment probability, the full-group mean difference estimates
+    the average effect independently of the ranking.
+
     Args:
         y_true (1D array-like): Finite real outcomes, including binary responses.
         uplift (array-like): Predicted scores of shape (n_samples,) or (n_samples, 1).
@@ -1098,6 +1130,12 @@ def weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=
         ValueError: If inputs are invalid, pandas row indexes disagree or
             any band lacks one of the groups.
     """
+    warnings.warn(_WAU_DEPRECATION, FutureWarning, stacklevel=2)
+    return _weighted_average_uplift(y_true, uplift, treatment, strategy, bins)
+
+
+def _weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=10):
+    """Compute the legacy metric without warning again in each validation fold."""
     y, groups, binary = _ranked_outcomes(y_true, uplift, treatment)
     treated, n_treated, _ = _group_stats(y, groups, strategy, bins, 1, binary)
     control, n_control, _ = _group_stats(y, groups, strategy, bins, 0, binary)

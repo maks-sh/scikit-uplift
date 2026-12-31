@@ -9,7 +9,6 @@ from ..metrics import (
     treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve,
     policy_calibration_table
 )
-from ..metrics.metrics import _weighted_uplift
 
 
 def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
@@ -313,8 +312,10 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     Error bars show one standard error from
     :func:`~sklift.metrics.metrics.uplift_by_percentile`.
     For continuous outcomes, groups with one observation have a mean but
-    no error bar. If a bin lacks either group, its uplift and the average
-    weighted by treatment-group size in the title are undefined.
+    no error bar. If a bin lacks either group, its uplift is undefined.
+    The title shows overall uplift from the table's ``total`` row, the
+    treatment mean minus the control mean across the full sample.
+    This difference is independent of the ranking and bin settings.
 
     Args:
         y_true (1d array-like): Finite real outcomes.
@@ -349,9 +350,11 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                          f' Invalid value string_percentiles: {string_percentiles}')
 
     df = uplift_by_percentile(y_true, uplift, treatment, strategy=strategy,
-                              std=True, bins=bins, string_percentiles=False,
+                              std=True, total=True, bins=bins, string_percentiles=False,
                               outcome_type=outcome_type)
 
+    overall = df.at['total', 'uplift']
+    df = df.drop(index='total')
     percentiles = df.index.values.astype(float)
 
     binary = 'response_rate_treatment' in df
@@ -368,20 +371,16 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     uplift_score = df['uplift'].values
     std_uplift = df['std_uplift'].values
 
-    n_treatment = df['n_treatment'].values
-    weighted_avg = _weighted_uplift(n_treatment, uplift_score, binary)
-    if not np.isfinite(weighted_avg):
-        average_label = 'undefined'
-    elif not binary and (0 < abs(weighted_avg) < 0.00005 or abs(weighted_avg) > 1e8):
-        average_label = f'{weighted_avg:.4e}'
+    if not binary and (0 < abs(overall) < 0.00005 or abs(overall) > 1e8):
+        overall_label = f'{overall:.4e}'
     else:
-        average_label = f'{weighted_avg:.4f}'
-    title = f'Uplift by percentile\nweighted average uplift = {average_label}'
+        overall_label = f'{overall:.4f}'
+    title = f'Uplift by percentile\nOverall uplift = {overall_label}'
 
     if kind == 'line':
         fig, axes = plt.subplots(ncols=1, nrows=1, figsize=(8, 6))
-        # Isolated means with no estimable error have no line segment.
-        marker = None if binary else 'o'
+        # Missing groups can leave an isolated point with no line segment.
+        marker = 'o' if not binary or np.isnan(uplift_score).any() else None
         axes.errorbar(percentiles, mean_trmnt, yerr=std_trmnt,
                       marker=marker, linewidth=2, color='forestgreen', label=f'treatment\n{label}')
         axes.errorbar(percentiles, mean_ctrl, yerr=std_ctrl,
@@ -390,8 +389,7 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                       marker=marker, linewidth=2, color='red', label='uplift')
         axes.fill_between(percentiles, mean_trmnt, mean_ctrl, alpha=0.1, color='red')
 
-        minimum = np.amin(uplift_score) if binary else np.fmin.reduce(uplift_score)
-        if minimum < 0:
+        if np.any(uplift_score < 0):
             axes.axhline(y=0, color='black', linewidth=1)
 
         if string_percentiles:  # string percentiles for plotting

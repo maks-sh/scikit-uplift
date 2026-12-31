@@ -9,14 +9,14 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: api/index.rst
-msgid "Browse the scikit-uplift Python API for models, metrics, plots and datasets, and learn how to migrate to SLearner and TLearner."
-msgstr "查阅 scikit-uplift 的模型、评估指标、绘图和数据集 Python API，了解如何迁移到 SLearner 和 TLearner。"
+#: api/index.rst:1
+msgid "Browse the scikit-uplift Python API for models, metrics, plots and datasets, and find replacements for deprecated learners and metrics."
+msgstr "查阅 scikit-uplift 的模型、评估指标、绘图和数据集 Python API，了解如何替换已弃用的模型和指标。"
 
 #: api/index.rst
 msgid "API sklift"
 msgstr "API 参考"
 
-#: api/index.rst
-msgid "Browse the scikit-uplift modules or follow the migration guide for S- and T-learners."
-msgstr "模型、评估指标、绘图和数据集的接口说明见 `API 参考（英文） <https://www.uplift-modeling.com/en/latest/api/index.html>`__。下方是 S-learner 和 T-learner 的中文迁移指南。"
+#: api/index.rst:10
+msgid "Browse the scikit-uplift modules or see the migration guide for ``SoloModel``, ``TwoModels`` and ``weighted_average_uplift``."
+msgstr "模型、评估指标、绘图和数据集的接口说明见 `API 参考（英文） <https://www.uplift-modeling.com/en/latest/api/index.html>`__。下方的迁移指南介绍了如何替换 ``SoloModel``、``TwoModels`` 和 ``weighted_average_uplift``。"

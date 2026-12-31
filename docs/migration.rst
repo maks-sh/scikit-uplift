@@ -1,11 +1,13 @@
-**************************
-S- and T-learner migration
-**************************
+.. _s-and-t-learner-migration:
+
+***************
+Migration guide
+***************
 
 .. meta::
     :description:
-        Migrate from SoloModel and TwoModels to SLearner and TLearner in scikit-uplift 0.8.
-        Keep treatment labels, weights and uplift predictions consistent.
+        Migrate from SoloModel and TwoModels to SLearner and TLearner.
+        Choose an alternative to weighted average uplift before scikit-uplift 1.0.0.
 
 For one treatment and a control group, use ``model.predict(X)[:, 0]`` to get the
 one-dimensional scores expected by binary uplift metrics. With several treatments,
@@ -183,3 +185,69 @@ assignments and the weights to the learner.
 
 For weighted fits with metadata routing, put parameter search around the learner.
 A nested search may send weights only to a transformer, so the learner rejects it.
+
+.. _migrate-from-weighted-average-uplift:
+
+Migrating from weighted average uplift
+======================================
+
+.. deprecated:: 0.9.0
+    :func:`.weighted_average_uplift` and the ``"weighted_average_uplift"``
+    option of :func:`.make_uplift_scorer` will be removed in 1.0.0.
+
+Calling the function or creating the scorer emits a ``FutureWarning``.
+The scorer uses the same calculation on each fold without repeating the
+warning. To reproduce earlier results, keep the same ``strategy`` and ``bins``.
+Both interfaces still accept binary and continuous outcomes in 0.9.0.
+
+Why change the metric?
+----------------------
+
+Weighted average uplift (WAU) weights each band's uplift by the number
+of treated customers in that band. Moving whole bands together with
+their weights leaves the sum unchanged. For example, suppose five equal
+bands each have ten treated and ten control customers. Their uplifts
+from highest to lowest score are +20, +10, 0, −10 and 0 percentage points.
+Reversing the order changes uplift in the top 20% from +20 to 0 percentage
+points. WAU is +4 percentage points in both rankings.
+
+When each band contains the same fraction of all treated customers as
+of all controls, WAU equals the difference between the full-group means.
+With other group proportions, changing the band boundaries can change WAU.
+
+Choose a replacement
+--------------------
+
+* **Fixed coverage.** Use :func:`.uplift_at_k` with the fraction you can
+  contact. With ``strategy="overall"`` the cutoff applies to the pooled ranking.
+* **Binary outcomes.** Use :func:`.uplift_auc_score` or :func:`.qini_auc_score`
+  to compare rankings across audience sizes.
+* **Numeric outcomes.** Use :func:`.gain_auc_score` to compare cumulative
+  gain against random targeting across coverage levels. Supply the known
+  assignment probabilities for both groups as ``propensity``.
+* **Average effect.** In a randomized experiment with a common assignment
+  probability, subtract the control mean from the treatment mean across
+  the full sample. This estimates the average treatment effect (ATE).
+  It cannot tell you which model ranks customers better.
+
+For example, suppose you can contact half the customers. Keep the same
+unique row IDs on the outcome and treatment Series for cross-validation.
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklift.metrics import make_uplift_scorer, uplift_at_k, uplift_by_percentile
+
+    y = pd.Series([1, 0, 1, 0, 0, 1, 0, 1])
+    treatment = pd.Series([1, 0] * 4)
+    scores = pd.Series([8, 7, 6, 5, 4, 3, 2, 1])
+    top_half = uplift_at_k(y, scores, treatment, strategy="overall", k=0.5)
+    scorer = make_uplift_scorer("uplift_at_k", treatment, strategy="overall", k=0.5)
+    table = uplift_by_percentile(y, scores, treatment, bins=2, total=True)
+    overall = table.loc["total", "uplift"]
+
+The top half has uplift +1. Reversing the ranking gives −1. The overall
+difference is 0 in both cases. From 0.9.0, :func:`.plot_uplift_by_percentile`
+shows this ``total`` value in the title. A band missing either group has
+no uplift estimate, but both groups still contribute to the full-sample
+difference.

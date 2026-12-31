@@ -42,15 +42,12 @@ purchase probability for each customer. Pass this column to the ranking metrics.
 
 .. code-block:: python
 
-    from sklift.metrics import (
-        uplift_at_k, qini_auc_score, uplift_auc_score, weighted_average_uplift
-    )
+    from sklift.metrics import uplift_at_k, qini_auc_score, uplift_auc_score
 
     scores = uplift[:, 0]
     uplift_30 = uplift_at_k(y_val, scores, treatment_val, strategy="overall", k=0.3)
     qini = qini_auc_score(y_val, scores, treatment_val)
     uplift_auc = uplift_auc_score(y_val, scores, treatment_val)
-    wau = weighted_average_uplift(y_val, scores, treatment_val)
     print(f"Uplift in the top 30% = {100 * uplift_30:.1f} percentage points")
 
 .. _vizualize-the-results:
@@ -113,9 +110,14 @@ is assigned at random with probability 0.5 for every customer.
     plt.subplots_adjust(bottom=0.15)
     plt.show()
 
-.. image:: _static/images/quick_start_wau.png
-    :target: _static/images/quick_start_wau.svg
-    :alt: Uplift and response rates by S-learner score decile, with a weighted average uplift of 0.0571
+From 0.9.0, the title shows the difference in purchase rates across all
+2,000 validation customers (5.62 percentage points). This value stays the
+same if we reverse the ranking. For the 30% contact budget, use the
+22.0 percentage point difference in the top 30% instead.
+
+.. image:: _static/images/quick_start_uplift_by_percentile.png
+    :target: _static/images/quick_start_uplift_by_percentile.svg
+    :alt: Uplift and response rates by S-learner score decile, with overall uplift of 0.0562
 
 See the API for :doc:`sklift.models <api/models/index>`, :doc:`sklift.metrics <api/metrics/index>`
 and :doc:`sklift.viz <api/viz/index>`.

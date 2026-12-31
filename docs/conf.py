@@ -148,6 +148,10 @@ NOTEBOOK_SECTION_ALIASES = {
         "Train-a-first-uplift-model": ("Evaluate-a-two-model-ranking",),
         "Results": ("Reading-the-result",),
     },
+    "tutorials/uplift-metrics": {
+        "Compare-visit-rates-across-the-full-sample": ("Find-the-weighted-average-uplift",),
+        "比较整个验证集的到店率": ("计算加权平均增量",),
+    },
     "tutorials/uplift-model-shap-values": {
         "SHAP-values-for-a-T-learner-(TLearner)": ("SHAP-values-for-a-T-learner-(TwoModels)",),
         "拆解-T-learner（TLearner）的-SHAP-值": ("拆解-T-learner（TwoModels）的-SHAP-值",),

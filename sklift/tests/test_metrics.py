@@ -1,5 +1,6 @@
 import itertools
 import pickle
+import warnings
 from inspect import signature
 
 import joblib
@@ -25,6 +26,49 @@ from ..metrics import qini_curve, qini_auc_score, perfect_qini_curve
 from ..metrics import (uplift_at_k, response_rate_by_percentile,
                        weighted_average_uplift, uplift_by_percentile,
                        treatment_balance_curve, average_squared_deviation)
+
+
+_WAU_WARNING = r"weighted_average_uplift.*0\.9\.0.*1\.0\.0.*uplift_at_k"
+
+
+def _legacy_wau(*args, **kwargs):
+    with pytest.warns(FutureWarning, match=_WAU_WARNING):
+        return weighted_average_uplift(*args, **kwargs)
+
+
+def test_weighted_average_uplift_public_api():
+    from sklift import metrics
+
+    assert "weighted_average_uplift" in metrics.__all__
+    assert str(signature(metrics.weighted_average_uplift)) == (
+        "(y_true, uplift, treatment, strategy='overall', bins=10)"
+    )
+    with pytest.warns(FutureWarning, match=_WAU_WARNING) as caught:
+        value = metrics.weighted_average_uplift([1, 0] * 10, np.arange(20), [1, 0] * 10)
+    assert len(caught) == 1
+    assert caught[0].filename == __file__
+    assert value == 1
+
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+def test_weighted_average_uplift_can_tie_opposite_rankings(strategy):
+    # Each band has ten treated and ten control customers, with
+    # differences of +20, +10, 0, -10 and 0 percentage points.
+    treatment = [1] * 10 + [0] * 10
+    y = []
+    for visits in [3, 2, 1, 0, 1]:
+        y.extend([1] * visits + [0] * (10 - visits) + [1] + [0] * 9)
+    scores = np.arange(100, 0, -1)
+    for ranking, top in [(scores, .2), (-scores, 0)]:
+        assert _legacy_wau(y, ranking, treatment * 5, strategy, bins=5) == pytest.approx(.04)
+        assert uplift_at_k(y, ranking, treatment * 5, strategy, k=.2) == pytest.approx(top)
+
+    # Reversing two equal bands swaps a perfect top half and its opposite.
+    y = [1, 0, 1, 0, 0, 1, 0, 1]
+    scores = np.arange(8, 0, -1)
+    for ranking, top in [(scores, 1), (-scores, -1)]:
+        assert _legacy_wau(y, ranking, [1, 0] * 4, strategy, bins=2) == 0
+        assert uplift_at_k(y, ranking, [1, 0] * 4, strategy, k=.5) == top
 
 
 @pytest.mark.parametrize("value", [1, 10])
@@ -88,7 +132,7 @@ def test_mixed_priority_true_tie():
         (qini_auc_score, {}),
         (uplift_at_k, {"strategy": "overall", "k": 4}),
         (response_rate_by_percentile, {"group": "control", "strategy": "by_group", "bins": 2}),
-        (weighted_average_uplift, {"strategy": "by_group", "bins": 2}),
+        (_legacy_wau, {"strategy": "by_group", "bins": 2}),
         (uplift_by_percentile, {"strategy": "by_group", "bins": 2}),
     ],
 )
@@ -625,7 +669,7 @@ def test_numeric_outcome_percentiles_and_total(strategy):
     np.testing.assert_allclose(response_rate_by_percentile(
         y, scores, treatment, "control", strategy, bins=2), [[8, 3], [4, 1], [2, 2]])
     assert uplift_at_k(y, scores, treatment, strategy, .5) == 3
-    assert weighted_average_uplift(y, scores, treatment, strategy, bins=2) == -.5
+    assert _legacy_wau(y, scores, treatment, strategy, bins=2) == -.5
 
 
 def test_numeric_weighting_and_squared_deviation():
@@ -633,8 +677,8 @@ def test_numeric_weighting_and_squared_deviation():
     y = np.array([4, 3, 6, 5, 1, 2, 4, 6], dtype=float)
     scores = np.arange(8, 0, -1)
     treatment = [1, 0, 1, 1, 1, 0, 0, 0]
-    assert weighted_average_uplift(y, scores, treatment, bins=2) == .75
-    assert weighted_average_uplift(y / 2 - 7, scores, treatment, bins=2) == .375
+    assert _legacy_wau(y, scores, treatment, bins=2) == .75
+    assert _legacy_wau(y / 2 - 7, scores, treatment, bins=2) == .375
     asd = average_squared_deviation(y, scores, treatment, np.zeros(8), scores, treatment, bins=2)
     assert asd == pytest.approx((4 + 9) / 2)
 
@@ -667,7 +711,7 @@ def test_boxed_numpy_scalars_in_numeric_and_binary_samples(ones, zeros):
     pd.testing.assert_frame_equal(binary, expected, check_exact=True)
     assert binary.iloc[0].uplift == numeric.uplift.item() == 1
     assert uplift_at_k(y, scores, groups, "by_group", k=len(ones)) == 1
-    assert weighted_average_uplift(y, scores, groups, bins=1) == 1
+    assert _legacy_wau(y, scores, groups, bins=1) == 1
 
 
 @pytest.mark.parametrize("scalar", [np.bool_, np.int8, np.uint64])
@@ -680,7 +724,7 @@ def test_boxed_binary_values_retain_fractional_means(scalar):
     assert counts.item() == 3
     assert means.item() == 1 / 3
     assert variance.item() == pytest.approx(2 / 27)
-    assert weighted_average_uplift(y, scores, treatment, bins=1) == -1 / 3
+    assert _legacy_wau(y, scores, treatment, bins=1) == -1 / 3
 
 
 @pytest.mark.parametrize("dtype, middle", [
@@ -743,7 +787,7 @@ def test_numeric_missing_and_singleton_groups(strategy):
     assert np.isnan(table.iloc[1].uplift)
     assert table["std_treatment"].isna().all() and table["std_uplift"].isna().all()
     with pytest.raises(ValueError, match="Bin 2"):
-        weighted_average_uplift(y, scores, treatment, strategy, bins=2)
+        _legacy_wau(y, scores, treatment, strategy, bins=2)
     assert np.isnan(
         average_squared_deviation(y, scores, treatment, y, scores, treatment, strategy, 2)
     )
@@ -788,7 +832,7 @@ def test_numeric_metrics_keep_pandas_row_identity():
     scores = pd.DataFrame({"score": [4, 3, 2, 1]}, index=index)
     assert uplift_at_k(y, scores, treatment.to_numpy(), "overall", 2) == 9
     with pytest.raises(ValueError, match="indices"):
-        weighted_average_uplift(y, scores.iloc[::-1], treatment, bins=2)
+        _legacy_wau(y, scores.iloc[::-1], treatment, bins=2)
     with pytest.raises(ValueError, match="indices"):
         average_squared_deviation(y, scores, treatment, y, scores.iloc[::-1], treatment, bins=2)
     treatment.index = np.array(index, dtype=float)
@@ -802,21 +846,43 @@ def test_numeric_scores_in_regression_cross_validation():
     X = pd.DataFrame({"segment": [1, 1, 0, 0] * 2}, index=index)
     treatment = pd.Series([1, 0, 1, 0] * 2, index=index)
     y = pd.Series([7.5, 2.5, -3., -1.] * 2, index=index)
-    scores = {
-        "top": make_uplift_scorer("uplift_at_k", treatment.iloc[::-1], strategy="overall", k=.5),
-        "weighted": make_uplift_scorer("weighted_average_uplift", treatment.iloc[::-1], bins=2),
-    }
-    key = "params" if "params" in signature(cross_validate).parameters else "fit_params"
-    results = cross_validate(TLearner(LinearRegression()), X, y, cv=2, scoring=scores,
-                             error_score="raise", **{key: {"treatment": treatment}})
+    with pytest.warns(FutureWarning, match=_WAU_WARNING) as caught:
+        weighted = make_uplift_scorer("weighted_average_uplift", treatment.iloc[::-1], bins=2)
+    assert len(caught) == 1
+    assert caught[0].filename == __file__
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        scores = {
+            "top": make_uplift_scorer("uplift_at_k", treatment.iloc[::-1], strategy="overall", k=.5),
+            "weighted": pickle.loads(pickle.dumps(weighted)),
+        }
+        key = "params" if "params" in signature(cross_validate).parameters else "fit_params"
+        results = cross_validate(TLearner(LinearRegression()), X, y, cv=2, scoring=scores,
+                                 error_score="raise", **{key: {"treatment": treatment}})
     np.testing.assert_allclose(results["test_top"], [5, 5])
     np.testing.assert_allclose(results["test_weighted"], [1.5, 1.5])
+
+
+@pytest.mark.parametrize("y, expected", [
+    ([1] * 4 + [0] * 4, 0),
+    ([4, 3, 6, 5, 1, 2, 4, 6], .75),
+])
+def test_weighted_scorer_preserves_band_weights(y, expected):
+    # Three treated customers in the first band, only one in the second.
+    treatment = pd.Series([1, 0, 1, 1, 1, 0, 0, 0])
+    model = LinearRegression().fit([[0], [1]], [0, 1])
+    with pytest.warns(FutureWarning, match=_WAU_WARNING):
+        scorer = make_uplift_scorer("weighted_average_uplift", treatment, bins=2)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        assert scorer(model, np.arange(8, 0, -1)[:, None], pd.Series(y)) == expected
 
 
 def test_numeric_scorer_looks_up_exact_unique_ids():
     model = LinearRegression().fit([[0], [1]], [0, 1])
     labels = pd.Series([0, 1], index=[True, False])
-    score = make_uplift_scorer("weighted_average_uplift", labels, bins=1)
+    with pytest.warns(FutureWarning, match=_WAU_WARNING):
+        score = make_uplift_scorer("weighted_average_uplift", labels, bins=1)
     assert score(model, [[1], [0]], pd.Series([7, 2], index=[False, True])) == 5
     with pytest.raises(ValueError, match="unique"):
         score(model, [[1], [0]], pd.Series([7, 2], index=[True, True]))
@@ -824,9 +890,10 @@ def test_numeric_scorer_looks_up_exact_unique_ids():
         score(model, [[1], [0]], pd.Series([7, 2], index=["a", "b"]))
     with pytest.raises(ValueError, match="unique"):
         make_uplift_scorer("uplift_at_k", pd.Series([0, 1], index=[8, 8]))
-    score = make_uplift_scorer(
-        "weighted_average_uplift", pd.Series([0, 1], index=[2**53 + 1, 7]), bins=1
-    )
+    with pytest.warns(FutureWarning, match=_WAU_WARNING):
+        score = make_uplift_scorer(
+            "weighted_average_uplift", pd.Series([0, 1], index=[2**53 + 1, 7]), bins=1
+        )
     with pytest.raises(ValueError, match="indices|validation IDs"):
         score(model, [[1], [0]], pd.Series([7, 2], index=[float(2**53), 7.]))
 
@@ -856,9 +923,9 @@ def test_numeric_extremes_do_not_overflow_intermediate_sums():
     scores = [4, 3, 2, 1]
     t = [1, 0] * 2
     limit = np.finfo(float).max
-    assert weighted_average_uplift(np.array([limit, 0.] * 2), scores, t, bins=1) == limit
+    assert _legacy_wau(np.array([limit, 0.] * 2), scores, t, bins=1) == limit
     y = np.array([1e16, 0., 1., 0., -1e16, 0.])
-    assert weighted_average_uplift(y, np.arange(6), [1, 0] * 3, bins=3) == 1 / 3
+    assert _legacy_wau(y, np.arange(6), [1, 0] * 3, bins=3) == 1 / 3
     half = np.array([6e4, -6e4, 6e4, -6e4], dtype=np.float16)
     assert uplift_at_k(half, scores, t, "overall", 2) == 120000
     table = uplift_by_percentile([limit, 0., -limit, 0.], scores, t, std=True, bins=1)
@@ -885,7 +952,7 @@ def test_infinite_scores_keep_their_rank(scores):
     table = uplift_by_percentile(y, scores, treatment, bins=2, std=True)
     expected = uplift_by_percentile(y, [4, 3, 2, 1], treatment, bins=2, std=True)
     pd.testing.assert_frame_equal(table, expected, check_exact=True)
-    assert weighted_average_uplift(y, scores, treatment, bins=2) == 0
+    assert _legacy_wau(y, scores, treatment, bins=2) == 0
 
 
 @pytest.mark.parametrize("scores", [
@@ -1169,7 +1236,7 @@ def test_weighted_average_uplift(strategy, weighted_average):
     y_true, uplift, treatment = make_predictions(binary=True)
 
     assert_array_almost_equal(
-        weighted_average_uplift(y_true, uplift, treatment, strategy, bins=1),
+        _legacy_wau(y_true, uplift, treatment, strategy, bins=1),
         weighted_average
     )
 
@@ -1185,7 +1252,7 @@ def test_weighted_average_uplift(strategy, weighted_average):
 def test_weighted_average_uplift_errors(strategy, bins):
     y_true, uplift, treatment = make_predictions(binary=True)
     with pytest.raises(ValueError):
-        weighted_average_uplift(y_true, uplift, treatment, strategy=strategy, bins=bins)
+        _legacy_wau(y_true, uplift, treatment, strategy=strategy, bins=bins)
 
 
 @pytest.mark.parametrize(
@@ -1214,7 +1281,7 @@ def test_weighted_average_uplift_empty_group_in_bin_error(treatment, strategy, b
     uplift = [6, 5, 4, 3, 2, 1]
 
     with pytest.raises(ValueError, match=message):
-        weighted_average_uplift(y_true, uplift, treatment, strategy=strategy, bins=bins)
+        _legacy_wau(y_true, uplift, treatment, strategy=strategy, bins=bins)
 
 
 def test_weighted_average_uplift_both_groups_in_bin():
@@ -1222,7 +1289,7 @@ def test_weighted_average_uplift_both_groups_in_bin():
     uplift = [6, 5, 4, 3, 2, 1]
     treatment = [1, 1, 1, 0, 1, 0]
 
-    assert weighted_average_uplift(
+    assert _legacy_wau(
         y_true, uplift, treatment, strategy='overall', bins=1
     ) == pytest.approx(0.75)
 
