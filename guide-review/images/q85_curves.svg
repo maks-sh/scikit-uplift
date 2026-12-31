@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 450" font-family="Arial,PingFang SC,sans-serif" font-weight="700" text-anchor="middle"><title>Same predictions, different Qini curves</title><defs><g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
+  </g></defs><rect width="800" height="450" fill="#10111b"/><rect width="800" height="62" fill="#49ed81"/>
+<text x="400" y="41" font-size="27" fill="#10111b">Same predictions, different Qini curves</text>
+<text x="205" y="107" font-size="24" fill="white">scikit-uplift</text>
+<text x="31" y="346" font-size="17" fill="white">0</text>
+<path d="M50 340h310" stroke="#565f75"/>
+<text x="31" y="256" font-size="17" fill="white">1</text>
+<path d="M50 250h310" stroke="#565f75"/>
+<text x="31" y="166" font-size="17" fill="white">2</text>
+<path d="M50 160h310" stroke="#565f75"/>
+<text x="50.0" y="371" font-size="16" fill="white">0%</text>
+<text x="127.5" y="371" font-size="16" fill="white">25%</text>
+<text x="205.0" y="371" font-size="16" fill="white">50%</text>
+<text x="282.5" y="371" font-size="16" fill="white">75%</text>
+<text x="360.0" y="371" font-size="16" fill="white">100%</text>
+<polyline points="50.0,340 88.75,340 127.5,250 166.25,160 205.0,160 243.75,295.0 282.5,340 321.25,280.0 360.0,340" stroke="#49ed81" stroke-dasharray="none" stroke-width="4" fill="none"/>
+<circle cx="50.0" cy="340" r="5" fill="#49ed81"/>
+<circle cx="88.75" cy="340" r="5" fill="#49ed81"/>
+<circle cx="127.5" cy="250" r="5" fill="#49ed81"/>
+<circle cx="166.25" cy="160" r="5" fill="#49ed81"/>
+<circle cx="205.0" cy="160" r="5" fill="#49ed81"/>
+<circle cx="243.75" cy="295.0" r="5" fill="#49ed81"/>
+<circle cx="282.5" cy="340" r="5" fill="#49ed81"/>
+<circle cx="321.25" cy="280.0" r="5" fill="#49ed81"/>
+<circle cx="360.0" cy="340" r="5" fill="#49ed81"/>
+<polyline points="50.0,340 88.75,250 127.5,250 166.25,295.0 205.0,280.0 243.75,295.0 282.5,340 321.25,295.0 360.0,340" stroke="#bc9aff" stroke-dasharray="7 5" stroke-width="4" fill="none"/>
+<circle cx="50.0" cy="340" r="3" fill="#bc9aff"/>
+<circle cx="88.75" cy="250" r="3" fill="#bc9aff"/>
+<circle cx="127.5" cy="250" r="3" fill="#bc9aff"/>
+<circle cx="166.25" cy="295.0" r="3" fill="#bc9aff"/>
+<circle cx="205.0" cy="280.0" r="3" fill="#bc9aff"/>
+<circle cx="243.75" cy="295.0" r="3" fill="#bc9aff"/>
+<circle cx="282.5" cy="340" r="3" fill="#bc9aff"/>
+<circle cx="321.25" cy="295.0" r="3" fill="#bc9aff"/>
+<circle cx="360.0" cy="340" r="3" fill="#bc9aff"/>
+<text x="205" y="418" font-size="22" fill="#49ed81">Model A wins</text>
+<text x="600" y="107" font-size="24" fill="white">libuplift</text>
+<text x="426" y="346" font-size="17" fill="white">0</text>
+<path d="M445 340h310" stroke="#565f75"/>
+<text x="426" y="256" font-size="17" fill="white">1</text>
+<path d="M445 250h310" stroke="#565f75"/>
+<text x="426" y="166" font-size="17" fill="white">2</text>
+<path d="M445 160h310" stroke="#565f75"/>
+<text x="445.0" y="371" font-size="16" fill="white">0%</text>
+<text x="522.5" y="371" font-size="16" fill="white">25%</text>
+<text x="600.0" y="371" font-size="16" fill="white">50%</text>
+<text x="677.5" y="371" font-size="16" fill="white">75%</text>
+<text x="755.0" y="371" font-size="16" fill="white">100%</text>
+<polyline points="445.0,340 522.5,340 600.0,340 677.5,250 755.0,340" stroke="#49ed81" stroke-dasharray="none" stroke-width="4" fill="none"/>
+<circle cx="445.0" cy="340" r="5" fill="#49ed81"/>
+<circle cx="522.5" cy="340" r="5" fill="#49ed81"/>
+<circle cx="600.0" cy="340" r="5" fill="#49ed81"/>
+<circle cx="677.5" cy="250" r="5" fill="#49ed81"/>
+<circle cx="755.0" cy="340" r="5" fill="#49ed81"/>
+<polyline points="445.0,340 522.5,250 600.0,340 677.5,250 755.0,340" stroke="#bc9aff" stroke-dasharray="7 5" stroke-width="4" fill="none"/>
+<circle cx="445.0" cy="340" r="3" fill="#bc9aff"/>
+<circle cx="522.5" cy="250" r="3" fill="#bc9aff"/>
+<circle cx="600.0" cy="340" r="3" fill="#bc9aff"/>
+<circle cx="677.5" cy="250" r="3" fill="#bc9aff"/>
+<circle cx="755.0" cy="340" r="3" fill="#bc9aff"/>
+<text x="600" y="418" font-size="22" fill="#bc9aff">Model B wins</text>
+<text x="280" y="139" font-size="18" fill="#49ed81">— Model A</text>
+<text x="513" y="139" font-size="18" fill="#bc9aff">┄ Model B</text>
+</svg>

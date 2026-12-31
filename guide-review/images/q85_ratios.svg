@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 450" font-family="Arial,PingFang SC,sans-serif" font-weight="700" text-anchor="middle"><title>One purchase in each group · three calculations</title><defs><g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
+  </g></defs><rect width="800" height="450" fill="#10111b"/><rect width="800" height="62" fill="#49ed81"/>
+<text x="400" y="41" font-size="27" fill="#10111b">One purchase in each group · three calculations</text>
+<text x="134" y="122" font-size="23" fill="white">Local ratio</text>
+<text x="134" y="160" font-size="18" fill="#ffce65">Selected customers</text>
+<g transform="translate(42 216) scale(.78)">
+<rect x="-37" y="-19" width="308" height="103" rx="10" stroke="#ffce65" stroke-width="2" fill="#262738"/>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(0 0) scale(1.38)" color="#bc9aff"/>
+<path d="M10 -4l5 6 11 -14" stroke="#ffce65" stroke-width="4" fill="none"/>
+<text x="0" y="71" font-size="20" fill="white">E</text>
+</g>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(78 0) scale(1.38)" color="#49ed81"/>
+<text x="78" y="71" font-size="20" fill="white">G</text>
+</g>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(156 0) scale(1.38)" color="#49ed81"/>
+<path d="M166 -4l5 6 11 -14" stroke="#ffce65" stroke-width="4" fill="none"/>
+<text x="156" y="71" font-size="20" fill="white">D</text>
+</g>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(234 0) scale(1.38)" color="#49ed81"/>
+<text x="234" y="71" font-size="20" fill="white">C</text>
+</g>
+</g>
+<text x="134" y="331" font-size="20" fill="white">1 T / 3 C</text>
+<text x="134" y="395" font-size="24" fill="#49ed81">1 − 1 × ⅓ = ⅔</text>
+<path d="M267 90v330" stroke="#424960" stroke-width="2"/>
+<text x="400" y="122" font-size="23" fill="white">Overall ratio</text>
+<text x="400" y="160" font-size="18" fill="#ffce65">All customers</text>
+<g transform="translate(308 216) scale(.78)">
+<rect x="-37" y="-19" width="308" height="103" rx="10" stroke="#ffce65" stroke-width="2" fill="#262738"/>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(0 0) scale(1.38)" color="#bc9aff"/>
+<path d="M10 -4l5 6 11 -14" stroke="#ffce65" stroke-width="4" fill="none"/>
+<text x="0" y="71" font-size="20" fill="white">E</text>
+</g>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(78 0) scale(1.38)" color="#49ed81"/>
+<text x="78" y="71" font-size="20" fill="white">G</text>
+</g>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(156 0) scale(1.38)" color="#49ed81"/>
+<path d="M166 -4l5 6 11 -14" stroke="#ffce65" stroke-width="4" fill="none"/>
+<text x="156" y="71" font-size="20" fill="white">D</text>
+</g>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(234 0) scale(1.38)" color="#49ed81"/>
+<text x="234" y="71" font-size="20" fill="white">C</text>
+</g>
+</g>
+<text x="400" y="331" font-size="20" fill="white">1 T / 3 C</text>
+<text x="400" y="395" font-size="24" fill="#49ed81">1 − 1 × 4/4 = 0</text>
+<path d="M533 90v330" stroke="#424960" stroke-width="2"/>
+<text x="666" y="122" font-size="23" fill="white">Separate lists</text>
+<text x="666" y="160" font-size="18" fill="#ffce65">Half of each group</text>
+<g transform="translate(574 216) scale(.78)">
+<rect x="-37" y="-19" width="308" height="103" rx="10" stroke="#ffce65" stroke-width="2" fill="#262738"/>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(0 0) scale(1.38)" color="#bc9aff"/>
+<path d="M10 -4l5 6 11 -14" stroke="#ffce65" stroke-width="4" fill="none"/>
+<text x="0" y="71" font-size="20" fill="white">E</text>
+</g>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(78 0) scale(1.38)" color="#bc9aff"/>
+<text x="78" y="71" font-size="20" fill="white">F</text>
+</g>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(156 0) scale(1.38)" color="#49ed81"/>
+<text x="156" y="71" font-size="20" fill="white">G</text>
+</g>
+<g opacity="1"><use xlink:href="#buyer" transform="translate(234 0) scale(1.38)" color="#49ed81"/>
+<path d="M244 -4l5 6 11 -14" stroke="#ffce65" stroke-width="4" fill="none"/>
+<text x="234" y="71" font-size="20" fill="white">D</text>
+</g>
+</g>
+<text x="666" y="331" font-size="20" fill="white">2 T / 2 C</text>
+<text x="666" y="395" font-size="24" fill="#49ed81">1 − 1 × 4/4 = 0</text>
+</svg>
