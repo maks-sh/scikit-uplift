@@ -17,7 +17,6 @@ Generate two independent samples from the same experiment. Each customer has a
 whether the customer bought the product (1 for yes, 0 for no).
 
 .. code-block:: python
-    :linenos:
 
     from sklearn.linear_model import LogisticRegression
     from sklift.datasets import make_uplift_classification
@@ -42,7 +41,6 @@ of shape ``(n_samples, 1)``. Its only column gives the estimated change in
 purchase probability for each customer. Pass this column to the ranking metrics.
 
 .. code-block:: python
-    :linenos:
 
     from sklift.metrics import (
         uplift_at_k, qini_auc_score, uplift_auc_score, weighted_average_uplift
@@ -65,7 +63,6 @@ Class transformation works here because the outcome is binary and treatment
 is assigned at random with probability 0.5 for every customer.
 
 .. code-block:: python
-    :linenos:
 
     import matplotlib.pyplot as plt
     from sklift.models import ClassTransformation
@@ -90,7 +87,6 @@ is assigned at random with probability 0.5 for every customer.
     :alt: Qini curves for the S-learner and class transformation (both AUCs round to 0.11), with random and perfect rankings
 
 .. code-block:: python
-    :linenos:
 
     from sklift.viz import plot_uplift_curve
 
@@ -109,7 +105,6 @@ is assigned at random with probability 0.5 for every customer.
     :alt: Uplift curves for the S-learner and class transformation (both AUCs round to 0.13), with random and perfect rankings
 
 .. code-block:: python
-    :linenos:
 
     from sklift.viz import plot_uplift_by_percentile
 
