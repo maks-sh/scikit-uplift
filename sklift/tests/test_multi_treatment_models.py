@@ -406,7 +406,10 @@ def test_s_regression_matches_weighted_solo(sample, method):
     np.testing.assert_allclose(model.predict(test)[:, 0], legacy.predict(test))
     expected = np.column_stack((legacy.ctrl_preds_, legacy.trmnt_preds_))
     np.testing.assert_allclose(model.predict_outcomes(test), expected)
-    np.testing.assert_array_equal(model.estimator_.feature_names_in_, legacy.estimator.feature_names_in_)
+    np.testing.assert_array_equal(
+        model.estimator_.feature_names_in_,
+        legacy.estimator.feature_names_in_
+    )
 
 
 def test_s_preserves_categorical_frame_and_fit_options():
@@ -446,12 +449,16 @@ def test_s_named_interaction_order_and_collisions(sample):
         model.fit(frame.astype("category"), y, treatment)
 
 
-@pytest.mark.parametrize("columns", [[0., 1.], ["first", 2], pd.MultiIndex.from_tuples([("a", 1), ("b", 2)])])
+@pytest.mark.parametrize(
+    "columns", [[0., 1.], ["first", 2], pd.MultiIndex.from_tuples([("a", 1), ("b", 2)])]
+)
 def test_s_non_string_feature_names(sample, columns):
     X, y, t = sample
     frame = pd.DataFrame(X, columns=columns)
     model = SLearner(LogisticRegression(), control="none").fit(frame, y, t)
-    assert model.estimator_.feature_names_in_.tolist() == [*map(str, columns), "treatment_0", "treatment_1"]
+    assert model.estimator_.feature_names_in_.tolist() == [
+        *map(str, columns), "treatment_0", "treatment_1"
+    ]
     assert model.predict(frame.iloc[:1]).shape == (1, 2)
     assert frame.columns.equals(pd.Index(columns))
     with pytest.raises(ValueError, match="overlap"):
@@ -504,7 +511,10 @@ def test_logistic_regression_consumes_weights_with_routing(learner):
         for estimator in (clf, pipe):
             model = learner(estimator).fit(X, y, treatment, sample_weight=weights)
             repeated = learner(estimator).fit(X[rows], y[rows], treatment[rows])
-            np.testing.assert_allclose(model.predict_outcomes(X[:1]), repeated.predict_outcomes(X[:1]))
+            np.testing.assert_allclose(
+                model.predict_outcomes(X[:1]),
+                repeated.predict_outcomes(X[:1])
+            )
 
         clf.set_fit_request(sample_weight=False)
         with pytest.raises(ValueError, match="final pipeline step"):
@@ -603,7 +613,10 @@ def test_validation_weight_alias_cannot_replace_training_weights(learner):
         reg.set_fit_request(sample_weight=False, sample_weight_val="sample_weight")
         model = learner(Pipeline([("reg", reg)]))
         with pytest.raises(ValueError, match="sample_weight"):
-            model.fit(np.zeros((8, 1)), [0, 0, 2, 4] * 2, [0, 1] * 4, sample_weight=[1, 3, 3, 1] * 2)
+            model.fit(
+                np.zeros((8, 1)), [0, 0, 2, 4] * 2, [0, 1] * 4,
+                sample_weight=[1, 3, 3, 1] * 2
+            )
 
 
 @pytest.mark.parametrize("learner", LEARNERS)
@@ -772,7 +785,10 @@ def test_transformer_weight_alias(learner, nested):
         scaler = fitted[0][0] if nested else fitted[0]
         np.testing.assert_allclose(scaler.mean_[0], np.average(X[rows, 0], weights=weights[rows]))
         # The weighted feature means after scaling are zero.
-        np.testing.assert_allclose(fitted[-1].intercept_, np.average(y[rows], weights=weights[rows]))
+        np.testing.assert_allclose(
+            fitted[-1].intercept_,
+            np.average(y[rows], weights=weights[rows])
+        )
 
 
 def test_t_arm_options_cannot_route_training_weights_by_alias():
@@ -807,7 +823,10 @@ def test_t_dict_grid_search(method):
     specs = [{1: DecisionTreeClassifier(random_state=0),
               0: DecisionTreeClassifier(max_depth=d, random_state=0)} for d in (1, 2)]
     model = Pipeline([("scale", StandardScaler()), ("model", TLearner(specs[0], method=method))])
-    search = GridSearchCV(model, {"model__estimator": specs}, cv=2, scoring=score, error_score="raise")
+    search = GridSearchCV(
+        model, {"model__estimator": specs}, cv=2,
+        scoring=score, error_score="raise"
+    )
     search.fit(X, y, model__treatment=treatment)
     assert search.best_score_ == 0
     assert search.best_params_["model__estimator"][0].max_depth == 2

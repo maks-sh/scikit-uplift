@@ -38,7 +38,10 @@ def test_cross_validate_uses_fold_ids_and_pooled_gain(campaign):
     X, y, treatment, folds, pipe = campaign
     p = pd.DataFrame(1 / 3, index=y.index, columns=["C", "B", "A"])
     p.iloc[15:] = [.5, .25, .25]
-    scoring = {name: make_policy_scorer(name, treatment, propensity=p) for name in ("gain", "value")}
+    scoring = {
+        name: make_policy_scorer(name, treatment, propensity=p)
+        for name in ("gain", "value")
+    }
     result = cross_validate(
         pipe, X, y, scoring=scoring, cv=folds, return_estimator=True, error_score="raise",
         **_fit_params(treatment),
@@ -68,8 +71,10 @@ def test_held_out_outcomes_change_the_score_but_not_the_predictions(campaign):
     score = make_policy_scorer("gain", treatment, propensity=dict.fromkeys("ABC", 1 / 3))
 
     def fit_and_score(outcomes):
-        result = cross_validate(pipe, X, outcomes, scoring=score, cv=[(train, valid)],
-                                return_estimator=True, error_score="raise", **_fit_params(treatment))
+        result = cross_validate(
+            pipe, X, outcomes, scoring=score, cv=[(train, valid)],
+            return_estimator=True, error_score="raise", **_fit_params(treatment)
+        )
         return result["estimator"][0].predict(X.iloc[valid]), result["test_score"][0]
 
     flipped = y.copy()
@@ -84,7 +89,10 @@ def test_grid_search_refits_the_winning_learner(campaign):
     X, y, treatment, folds, pipe = campaign
     scorer = make_policy_scorer("gain", treatment, propensity=dict.fromkeys("ABC", 1 / 3))
     param = "model__estimator__max_depth"
-    search = GridSearchCV(clone(pipe), {param: [1, 3]}, scoring=scorer, cv=folds, error_score="raise")
+    search = GridSearchCV(
+        clone(pipe), {param: [1, 3]},
+        scoring=scorer, cv=folds, error_score="raise"
+    )
     search.fit(X, y, model__treatment=treatment)
     assert search.best_score_ == pytest.approx(.8)
     assert search.best_params_[param] == 3
@@ -167,7 +175,9 @@ def test_reject_invalid_scorer_inputs(sample):
         with pytest.raises(ValueError):
             make_policy_scorer("gain", treatment.set_axis(ids), propensity=p)
     with pytest.raises(ValueError):
-        make_policy_scorer("gain", treatment, propensity=pd.DataFrame(p, index=treatment.index[::-1]))
+        make_policy_scorer(
+            "gain", treatment, propensity=pd.DataFrame(p, index=treatment.index[::-1])
+        )
     with pytest.raises(ValueError):
         make_policy_scorer("gain", treatment, propensity=p, available=X > 0)
 

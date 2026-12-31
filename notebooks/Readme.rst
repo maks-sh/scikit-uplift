@@ -57,6 +57,10 @@ Uplift metrics
 * `Compare uplift models with Qini curves <https://www.uplift-modeling.com/en/latest/tutorials/compare-uplift-models-with-qini.html>`__.
   Work through the advanced metrics tutorial and compare model rankings.
 
+* `Evaluate CausalML and EconML models with scikit-uplift <evaluate_causalml_econml.ipynb>`__ ·
+  `简体中文 <evaluate_causalml_econml_ZH.ipynb>`__.
+  Score treatment effects on the Hillstrom experiment and check uplift at a 10% email budget.
+
 Exploratory data analysis
 -------------------------
 

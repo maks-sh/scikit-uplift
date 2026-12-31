@@ -88,7 +88,7 @@ def check_page(name, text, language, revision, version, archive, source=None, of
 def documents(root, archive):
     """Read CI's Sphinx output or RTD's single, optionally prefixed HTML ZIP."""
     def is_html(name):
-        if name.name in {"pages.xml", "sitemap.xml", "robots.txt"}:
+        if name.name in {"pages.xml", "sitemap.xml", "robots.txt", "llms.txt"}:
             raise ValueError(f"Unexpected dev file: {name}")
         if not archive and ("_downloads" in name.parts or name.suffix.lower() in {
             ".ipynb", ".py", ".bib", ".zip", ".pdf", ".epub"

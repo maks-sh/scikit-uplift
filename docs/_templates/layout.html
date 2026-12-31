@@ -18,6 +18,9 @@
     <meta name="description" content="{{ guide_description|e }}" />
     {%- endif %}
     {{ super() }}
+    {%- if latest_docs %}
+    <meta name="sklift-release" content="{{ release|e }}" />
+    {%- endif %}
     {%- if dev_docs %}
     <meta name="robots" content="noindex,follow,noimageindex" />
     {%- elif pagename == '404' %}
@@ -85,7 +88,7 @@
     {% endif %}
   {% endblock %}
 
-{%- if pagename in ("user_guide/datasets/index", "user_guide/models/index",
+{%- if latest_docs or pagename in ("user_guide/datasets/index", "user_guide/models/index",
                      "user_guide/introduction/cate", "api/datasets/index",
                      "api/metrics/qini_curve", "api/metrics/qini_auc_score",
                      "api/metrics/uplift_auc_score", "api/metrics/uplift_at_k",

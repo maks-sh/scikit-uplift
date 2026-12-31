@@ -22,6 +22,8 @@ REDIRECTS = Path(__file__).with_name("published_redirects.txt")
 CHINESE_REGISTRY = "docs/locale/zh_CN/tutorials.json"
 SITEMAP_SOURCE = "docs/_ext/page_sitemaps.py"
 ROBOTS_SOURCE = "docs/_extra/robots.txt"
+LLMS_SOURCE = "docs/_extra/llms.txt"
+LAYOUT_SOURCE = "docs/_templates/layout.html"
 CLASSIFICATION_SOURCE = "docs/user_guide/models/classification.rst"
 CLASSIFICATION_REDIRECTS = {
     "/en/latest/user_guide/models/classification.html",
@@ -71,7 +73,18 @@ def page(session, path, canonical, *, version=None, anchor=None, alternates=None
     title = html.title.get_text(strip=True) if html.title else ""
     require(title and "404 Page Not Found" not in title and ".dev" not in title, f"{path}: invalid title {title!r}")
     if version:
-        require(f"scikit-uplift {version} " in title, f"{path}: expected version {version}, got {title!r}")
+        releases = [meta.get("content") for meta in html.select('head meta[name="sklift-release"]')]
+        home = path.endswith("/latest/index.html")
+        if home or ("/latest/" in path and releases):
+            require(releases == [version], f"{path}: expected version {version}, got {releases!r}")
+            if home:
+                require(title.startswith("scikit-uplift — ") and title.count("scikit-uplift") == 1,
+                        f"{path}: unexpected title {title!r}")
+            else:
+                require(title.endswith(" — scikit-uplift"), f"{path}: unexpected title {title!r}")
+        else:
+            # Archives and releases published before the shorter titles carry the version here.
+            require(f"scikit-uplift {version} " in title, f"{path}: expected version {version}, got {title!r}")
     if anchor:
         require(html.find(id=anchor) or html.find("a", attrs={"name": anchor}), f"{path}: missing #{anchor}")
     for language, target in (alternates or {}).items():
@@ -158,14 +171,15 @@ def check_dev(session, language, revision):
         fetch(session, path, 404)
 
 
-def check_robots(tag):
+def check_robots(tag, deployed_files):
     # Use the deployed tag, including its reviewed rules for still-inactive versions.
     policy = subprocess.check_output(["git", "show", f"refs/tags/{tag}:{ROBOTS_SOURCE}"], timeout=30)
     try:
         text = policy.decode("utf-8")
         reserved = re.findall(r"^Disallow: (/[^/\s]+/[^/\s]+/)$", text, re.MULTILINE)
         versions = check_rtd_robots.inventory()
-        check_rtd_robots.check(text, reserved, versions=versions)
+        # The two page sitemap directives shipped with llms.txt. Older tags list only the version sitemap.
+        check_rtd_robots.check(text, reserved, versions=versions, page_sitemaps=LLMS_SOURCE in deployed_files)
         check_rtd_robots.check_live(policy)
     except (KeyError, TypeError, ValueError) as error:
         raise CheckError(f"Read the Docs crawl policy: {error}") from error
@@ -186,9 +200,9 @@ def dev_revision(release_commit):
     return tips[0].split()[0]
 
 
-def check_dev_editions(session, tag, release_commit):
+def check_dev_editions(session, tag, release_commit, deployed_files):
     """Retry all active languages together if the branch moves during verification."""
-    active = check_robots(tag)
+    active = check_robots(tag, deployed_files)
     if not active:
         print("Skipping dev checks. Neither dev edition is active.")
         return
@@ -196,22 +210,28 @@ def check_dev_editions(session, tag, release_commit):
     require(b"/dev/" not in fetch(session, "/sitemap.xml", 200).content, "dev found in the version sitemap")
     for language in active:
         check_dev(session, language, revision)
-    require(check_robots(tag) == active, "Active dev editions changed during verification")
+    require(check_robots(tag, deployed_files) == active, "Active dev editions changed during verification")
     require(dev_revision(release_commit) == revision, f"dev moved during verification of {revision}")
     print(f"Verified dev at {revision} ({', '.join(active)}).")
 
 
 def site_checks(session, tag, deployed_files):
     if ROBOTS_SOURCE in deployed_files:
-        yield partial(check_robots, tag)
+        yield partial(check_robots, tag, deployed_files)
     chinese = CHINESE_REGISTRY in deployed_files
     version = tag[1:]
     if SITEMAP_SOURCE in deployed_files:
         yield partial(check_sitemaps, session, tag)
+    # A cached home page can predate the marker. Check the deployed template to decide whether to require it.
+    home_version = None
+    if LAYOUT_SOURCE in deployed_files and "sklift-release" in git("show", f"refs/tags/{tag}:{LAYOUT_SOURCE}"):
+        home_version = version
     for language in (["en", "zh-cn"] if chinese else ["en"]):
         root = f"/{language}/latest/"
-        for name in ("index.html", "quick_start.html", COMPARISON, "tutorials.html"):
-            yield partial(page, session, root + name, root + name, version=version if name != "index.html" else None)
+        home = root + "index.html"
+        yield partial(page, session, home, home, version=home_version)
+        for name in ("quick_start.html", COMPARISON, "tutorials.html"):
+            yield partial(page, session, root + name, root + name, version=version)
         if language == "zh-cn":
             yield partial(page, session, root + METRICS, root + METRICS, version=version)
         yield partial(check_404, session, root)
@@ -292,7 +312,7 @@ def main():
     parser.add_argument("--wait-seconds", type=int, default=0)
     args = parser.parse_args()
     commit, tag = deployed_release()
-    sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE, ROBOTS_SOURCE)
+    sources = (CHINESE_REGISTRY, CLASSIFICATION_SOURCE, SITEMAP_SOURCE, ROBOTS_SOURCE, LLMS_SOURCE, LAYOUT_SOURCE)
     deployed_files = set(git("ls-tree", "--name-only", commit, *sources).splitlines())
     with requests.Session() as session:
         session.headers["User-Agent"] = "scikit-uplift published documentation check"
@@ -301,7 +321,7 @@ def main():
             if ROBOTS_SOURCE not in deployed_files:
                 print(f"Skipping dev checks. {tag} predates the crawl policy.")
                 return
-            verify([partial(check_dev_editions, session, tag, commit)], deadline)
+            verify([partial(check_dev_editions, session, tag, commit, deployed_files)], deadline)
             return
 
         print(f"Checking {ORIGIN} for {tag} ({commit})", flush=True)

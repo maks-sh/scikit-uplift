@@ -30,7 +30,8 @@ class SoloModel(BaseEstimator):
 
     Fit solo model on whole dataset with 'treatment' as an additional feature.
 
-    Each object from the test sample is scored twice: with the communication flag equal to 1 and equal to 0.
+    Each object from the test sample is scored twice:
+    with the communication flag equal to 1 and equal to 0.
     Subtracting the probabilities for each observation, we get the uplift.
 
     Return delta of predictions for each example.
@@ -39,7 +40,8 @@ class SoloModel(BaseEstimator):
 
     Args:
         estimator (estimator object implementing 'fit'): The object to use to fit the data.
-        method (string, ’dummy’ or ’treatment_interaction’, default='dummy'): Specifies the approach:
+        method (string, ’dummy’ or ’treatment_interaction’, default='dummy'):
+            Specifies the approach:
 
             * ``'dummy'``:
                 Single model;
@@ -47,8 +49,10 @@ class SoloModel(BaseEstimator):
                 Single model including treatment interactions.
 
     Attributes:
-        trmnt_preds_ (array-like, shape (n_samples, )): Estimator predictions on samples when treatment.
-        ctrl_preds_ (array-like, shape (n_samples, )): Estimator predictions on samples when control.
+        trmnt_preds_ (array-like, shape (n_samples, )):
+            Estimator predictions on samples when treatment.
+        ctrl_preds_ (array-like, shape (n_samples, )):
+            Estimator predictions on samples when control.
 
     For new code with control 0 and treatment 1, use :class:`~sklift.models.SLearner`::
 
@@ -91,7 +95,8 @@ class SoloModel(BaseEstimator):
     def fit(self, X, y, treatment, estimator_fit_params=None):
         """Fit the model according to the given training data.
 
-        For each test example calculate predictions on new set twice: by the first and second models.
+        For each test example calculate predictions on new set twice:
+        by the first and second models.
         After that calculate uplift as a delta between these predictions.
 
         Return delta of predictions for each example.
@@ -101,11 +106,13 @@ class SoloModel(BaseEstimator):
         Lists and NumPy arrays are matched by position.
 
         Args:
-            X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of
-                samples and n_features is the number of features.
+            X (array-like, shape (n_samples, n_features)):
+                Training vector, where n_samples is the number of samples
+                and n_features is the number of features.
             y (array-like, shape (n_samples,)): Binary target vector relative to X.
             treatment (array-like, shape (n_samples,)): Binary treatment vector relative to X.
-            estimator_fit_params (dict, optional): Parameters to pass to the fit method of the estimator.
+            estimator_fit_params (dict, optional): Parameters to pass
+                to the fit method of the estimator.
 
         Returns:
             object: self
@@ -179,7 +186,8 @@ class SoloModel(BaseEstimator):
         """Perform uplift on samples in X.
 
         Args:
-            X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of samples
+            X (array-like, shape (n_samples, n_features)):
+                Training vector, where n_samples is the number of samples
                 and n_features is the number of features.
 
         Returns:
@@ -358,8 +366,9 @@ class ClassTransformation(_Transformation):
         Lists and NumPy arrays are matched by position.
 
         Args:
-            X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of samples and
-                n_features is the number of features.
+            X (array-like, shape (n_samples, n_features)):
+                Training vector, where n_samples is the number of samples
+                and n_features is the number of features.
             y (array-like, shape (n_samples,)): Target vector relative to X.
             treatment (array-like, shape (n_samples,)): Binary treatment vector relative to X.
             estimator_fit_params (dict, optional): Parameters passed to the estimator's
@@ -410,7 +419,8 @@ class ClassTransformation(_Transformation):
         """Perform uplift on samples in X.
 
         Args:
-            X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of samples
+            X (array-like, shape (n_samples, n_features)):
+                Training vector, where n_samples is the number of samples
                 and n_features is the number of features.
 
         Returns:
@@ -483,8 +493,12 @@ class ClassTransformationReg(_Transformation):
 
     Args:
         estimator (estimator object implementing 'fit'): The object to use to fit the data.
-        propensity_val (float): A constant propensity value, which assumes every subject has equal probability of assignment to the treatment group.
-        propensity_estimator (estimator object with `predict_proba`): The object used to predict the propensity score if `propensity_val` is not given.
+        propensity_val (float): A constant propensity value,
+            which assumes every subject has equal probability
+            of assignment to the treatment group.
+        propensity_estimator (estimator object with `predict_proba`):
+            The object used to predict the propensity score
+            if `propensity_val` is not given.
 
     Attributes:
         estimator_: Fitted copy of the regressor.
@@ -583,8 +597,9 @@ class ClassTransformationReg(_Transformation):
         Lists and NumPy arrays are matched by position.
 
         Args:
-            X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of samples and
-                n_features is the number of features.
+            X (array-like, shape (n_samples, n_features)):
+                Training vector, where n_samples is the number of samples
+                and n_features is the number of features.
             y (array-like, shape (n_samples,)): Target vector relative to X.
             treatment (array-like, shape (n_samples,)): Binary treatment vector relative to X.
             estimator_fit_params (dict, optional): Parameters passed to the estimator's
@@ -655,7 +670,8 @@ class ClassTransformationReg(_Transformation):
         """Predict propensity values.
 
         Args:
-            X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of samples
+            X (array-like, shape (n_samples, n_features)):
+                Training vector, where n_samples is the number of samples
                 and n_features is the number of features.
 
         Returns:
@@ -679,7 +695,8 @@ class ClassTransformationReg(_Transformation):
         """Perform uplift on samples in X.
 
         Args:
-            X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of samples
+            X (array-like, shape (n_samples, n_features)):
+                Training vector, where n_samples is the number of samples
                 and n_features is the number of features.
 
         Returns:
@@ -702,9 +719,12 @@ class TwoModels(BaseEstimator):
     Read more in the :ref:`User Guide <TwoModels>`.
 
     Args:
-        estimator_trmnt (estimator object implementing 'fit'): The object to use to fit the treatment data.
-        estimator_ctrl (estimator object implementing 'fit'): The object to use to fit the control data.
-        method (string, 'vanilla', 'ddr_control' or 'ddr_treatment', default='vanilla'): Specifies the approach:
+        estimator_trmnt (estimator object implementing 'fit'):
+            The object to use to fit the treatment data.
+        estimator_ctrl (estimator object implementing 'fit'):
+            The object to use to fit the control data.
+        method (string, 'vanilla', 'ddr_control' or 'ddr_treatment', default='vanilla'):
+            Specifies the approach:
 
             * ``'vanilla'``:
                 Two independent models;
@@ -714,8 +734,10 @@ class TwoModels(BaseEstimator):
                 Dependent data representation (First train treatment estimator).
 
     Attributes:
-        trmnt_preds_ (array-like, shape (n_samples, )): Estimator predictions on samples when treatment.
-        ctrl_preds_ (array-like, shape (n_samples, )): Estimator predictions on samples when control.
+        trmnt_preds_ (array-like, shape (n_samples, )):
+            Estimator predictions on samples when treatment.
+        ctrl_preds_ (array-like, shape (n_samples, )):
+            Estimator predictions on samples when control.
 
     For new code with control 0 and treatment 1, use :class:`~sklift.models.TLearner`::
 
@@ -728,7 +750,8 @@ class TwoModels(BaseEstimator):
 
     References
         Betlei, Artem & Diemert, Eustache & Amini, Massih-Reza. (2018).
-        Uplift Prediction with Dependent Feature Representation in Imbalanced Treatment and Control Conditions:
+        Uplift Prediction with Dependent Feature Representation
+        in Imbalanced Treatment and Control Conditions:
         25th International Conference, ICONIP 2018, Siem Reap, Cambodia, December 13–16, 2018,
         Proceedings, Part V. 10.1007/978-3-030-04221-9_5.
 
@@ -770,7 +793,8 @@ class TwoModels(BaseEstimator):
             estimator_ctrl_fit_params=None):
         """Fit the model according to the given training data.
 
-        For each test example calculate predictions on new set twice: by the first and second models.
+        For each test example calculate predictions on new set twice:
+        by the first and second models.
         After that calculate uplift as a delta between these predictions.
 
         Return delta of predictions for each example.
@@ -781,8 +805,9 @@ class TwoModels(BaseEstimator):
         row indexes.
 
         Args:
-            X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number
-                of samples and n_features is the number of features.
+            X (array-like, shape (n_samples, n_features)):
+                Training vector, where n_samples is the number of samples
+                and n_features is the number of features.
             y (array-like, shape (n_samples,)): Target vector relative to X.
             treatment (array-like, shape (n_samples,)): Binary treatment vector relative to X.
             estimator_trmnt_fit_params (dict, optional): Parameters to pass to the fit method
@@ -905,7 +930,8 @@ class TwoModels(BaseEstimator):
         """Perform uplift on samples in X.
 
         Args:
-            X (array-like, shape (n_samples, n_features)): Training vector, where n_samples is the number of samples
+            X (array-like, shape (n_samples, n_features)):
+                Training vector, where n_samples is the number of samples
                 and n_features is the number of features.
 
         Returns:

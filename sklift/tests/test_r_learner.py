@@ -368,7 +368,11 @@ def test_scoring_weights_cannot_replace_r_loss_weights(sample, routing_enabled, 
     pytest.importorskip("sklearn", minversion="1.5")
     from sklearn.linear_model import RANSACRegressor
 
-    reg = LinearRegression().set_fit_request(sample_weight=False).set_score_request(sample_weight=True)
+    reg = (
+        LinearRegression()
+        .set_fit_request(sample_weight=False)
+        .set_score_request(sample_weight=True)
+    )
     effect = RANSACRegressor(estimator=reg, random_state=0)
     if in_pipeline:
         effect = Pipeline([("model", effect)])

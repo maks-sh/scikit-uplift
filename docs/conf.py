@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
 from docs._ext.dev_docs import dev_home, is_dev_build, remove_dev_downloads, set_dev_context
-from docs._ext.page_sitemaps import ORIGIN, translated_documents, write_sitemap
+from docs._ext.page_sitemaps import ORIGIN, latest_base, translated_documents, write_sitemap
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -147,6 +147,10 @@ NOTEBOOK_SECTION_ALIASES = {
         "Compare-the-training-and-test-groups": ("Voucher-exposure-and-response",),
         "Train-a-first-uplift-model": ("Evaluate-a-two-model-ranking",),
         "Results": ("Reading-the-result",),
+    },
+    "tutorials/uplift-metrics": {
+        "Compare-visit-rates-across-the-full-sample": ("Find-the-weighted-average-uplift",),
+        "比较整个验证集的到店率": ("计算加权平均增量",),
     },
     "tutorials/uplift-model-shap-values": {
         "SHAP-values-for-a-T-learner-(TLearner)": ("SHAP-values-for-a-T-learner-(TwoModels)",),
@@ -335,7 +339,8 @@ def set_campaign_diagrams(app, pagename, templatename, context, doctree):
         )
 
 
-def set_release_canonical(app, pagename, templatename, context, doctree):
+def set_release_metadata(app, pagename, templatename, context, doctree):
+    context["latest_docs"] = bool(latest_base(app))
     # Sphinx generates indexes without a doctree. Include them on stable,
     # but keep error and search pages tied to the version the reader opened.
     if app.builder.name != "html" or not context["pageurl"] or pagename in {"404", "search", "opensearch"}:
@@ -677,7 +682,16 @@ def set_guide_metadata(app, pagename, templatename, context, doctree):
         )
 
 
+def configure_root_files(app):
+    # RTD serves both files at the domain root from the English default version.
+    if (latest_base(app) == f'{ORIGIN}/en/latest/'
+            and os.getenv('READTHEDOCS_PROJECT', 'scikit-uplift') == 'scikit-uplift'
+            and os.getenv('READTHEDOCS_LANGUAGE', 'en') == 'en'):
+        app.config.html_extra_path = ['_extra/robots.txt', '_extra/llms.txt']
+
+
 def setup(app):
+    app.connect("builder-inited", configure_root_files)
     app.connect("html-page-context", set_guide_metadata)
     app.add_config_value("notebook_revision", "", "env")
     app.add_config_value("chinese_tutorials", {}, "env")
@@ -690,7 +704,7 @@ def setup(app):
     app.connect("doctree-resolved", resolve_archive_links)
     app.connect("html-page-context", set_campaign_diagrams)
     # Build hreflang links from the canonical page URL.
-    app.connect("html-page-context", set_release_canonical, priority=400)
+    app.connect("html-page-context", set_release_metadata, priority=400)
     if dev_docs:
         app.set_translator("html", DevHTMLTranslator)
         app.connect("html-page-context", set_dev_context, priority=450)
@@ -727,13 +741,6 @@ if html_baseurl:
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-# RTD serves the domain's robots.txt from the English default version.
-if (html_baseurl.rstrip('/') == f'{ORIGIN}/en/latest'
-        and os.getenv('READTHEDOCS_PROJECT', 'scikit-uplift') == 'scikit-uplift'
-        and os.getenv('READTHEDOCS_VERSION', 'latest') == 'latest'
-        and os.getenv('READTHEDOCS_LANGUAGE', 'en') == 'en'):
-    html_extra_path = ['_extra/robots.txt']
-
 html_static_path = ['_static']
 html_css_files = [
     'css/custom.css',

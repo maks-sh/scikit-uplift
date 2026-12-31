@@ -2,7 +2,8 @@
 Quick Start
 ***********
 
-This example requires scikit-uplift 0.8.0 or later.
+This example requires scikit-uplift 0.8.0 or later. The optional Qini
+strategy below requires 0.9.0 or later.
 
 Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>`
 or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` for a worked example.
@@ -17,7 +18,6 @@ Generate two independent samples from the same experiment. Each customer has a
 whether the customer bought the product (1 for yes, 0 for no).
 
 .. code-block:: python
-    :linenos:
 
     from sklearn.linear_model import LogisticRegression
     from sklift.datasets import make_uplift_classification
@@ -42,18 +42,29 @@ of shape ``(n_samples, 1)``. Its only column gives the estimated change in
 purchase probability for each customer. Pass this column to the ranking metrics.
 
 .. code-block:: python
-    :linenos:
 
-    from sklift.metrics import (
-        uplift_at_k, qini_auc_score, uplift_auc_score, weighted_average_uplift
-    )
+    from sklift.metrics import uplift_at_k, qini_auc_score, uplift_auc_score
 
     scores = uplift[:, 0]
     uplift_30 = uplift_at_k(y_val, scores, treatment_val, strategy="overall", k=0.3)
     qini = qini_auc_score(y_val, scores, treatment_val)
     uplift_auc = uplift_auc_score(y_val, scores, treatment_val)
-    wau = weighted_average_uplift(y_val, scores, treatment_val)
     print(f"Uplift in the top 30% = {100 * uplift_30:.1f} percentage points")
+
+By default, :doc:`qini_auc_score <api/metrics/qini_auc_score>` ranks all
+customers together (``strategy="overall"``). One score threshold selects
+the audience. With ``strategy="by_group"``, the metric selects the same
+fraction of the treatment and control groups in separate rankings.
+
+.. code-block:: python
+
+    qini_by_group = qini_auc_score(y_val, scores, treatment_val, strategy="by_group")
+    print(f"Overall Qini = {qini:.4f}, by-group Qini = {qini_by_group:.4f}")
+
+Use ``"by_group"`` for offline evaluation on experimental data. When you
+choose whom to contact in a future campaign, customers have no treatment
+or control assignment yet. Each strategy has its own perfect curve.
+Keep ``strategy`` and ``negative_effect`` fixed when comparing models.
 
 .. _vizualize-the-results:
 
@@ -65,7 +76,6 @@ Class transformation works here because the outcome is binary and treatment
 is assigned at random with probability 0.5 for every customer.
 
 .. code-block:: python
-    :linenos:
 
     import matplotlib.pyplot as plt
     from sklift.models import ClassTransformation
@@ -90,7 +100,6 @@ is assigned at random with probability 0.5 for every customer.
     :alt: Qini curves for the S-learner and class transformation (both AUCs round to 0.11), with random and perfect rankings
 
 .. code-block:: python
-    :linenos:
 
     from sklift.viz import plot_uplift_curve
 
@@ -109,7 +118,6 @@ is assigned at random with probability 0.5 for every customer.
     :alt: Uplift curves for the S-learner and class transformation (both AUCs round to 0.13), with random and perfect rankings
 
 .. code-block:: python
-    :linenos:
 
     from sklift.viz import plot_uplift_by_percentile
 
@@ -118,9 +126,14 @@ is assigned at random with probability 0.5 for every customer.
     plt.subplots_adjust(bottom=0.15)
     plt.show()
 
-.. image:: _static/images/quick_start_wau.png
-    :target: _static/images/quick_start_wau.svg
-    :alt: Uplift and response rates by S-learner score decile, with a weighted average uplift of 0.0571
+From 0.9.0, the title shows the difference in purchase rates across all
+2,000 validation customers (5.62 percentage points). This value stays the
+same if we reverse the ranking. For the 30% contact budget, use the
+22.0 percentage point difference in the top 30% instead.
+
+.. image:: _static/images/quick_start_uplift_by_percentile.png
+    :target: _static/images/quick_start_uplift_by_percentile.svg
+    :alt: Uplift and response rates by S-learner score decile, with overall uplift of 0.0562
 
 See the API for :doc:`sklift.models <api/models/index>`, :doc:`sklift.metrics <api/metrics/index>`
 and :doc:`sklift.viz <api/viz/index>`.

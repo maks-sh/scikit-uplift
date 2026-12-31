@@ -105,7 +105,11 @@ def test_in_place_target_scaling_preserves_observed_outcomes():
 @pytest.mark.parametrize("sign", [1, -1])
 def test_pairwise_average_stays_finite_at_float_limit(sample, sign):
     value = sign * np.finfo(float).max
-    model = XLearner(DummyRegressor(), DummyRegressor(strategy="constant", constant=value), control="C")
+    model = XLearner(
+        DummyRegressor(),
+        DummyRegressor(strategy="constant", constant=value),
+        control="C"
+    )
     model.fit(*sample, propensity={"C": .6, "A": .1, "B": .3})
     with np.errstate(over="raise"):
         np.testing.assert_allclose(model.predict(sample[0][:1]), value, rtol=1e-15)
@@ -207,7 +211,10 @@ def test_each_column_matches_an_independent_binary_x_learner():
         tau0 = LinearRegression().fit(X0, mu1.predict_proba(X0)[:, 1] - y0)
         tau1 = LinearRegression().fit(X1, y1 - mu0.predict_proba(X1)[:, 1])
         e = p[label] / (p["C"] + p[label])
-        np.testing.assert_allclose(actual[:, j], e * tau0.predict(test) + (1 - e) * tau1.predict(test))
+        np.testing.assert_allclose(
+            actual[:, j],
+            e * tau0.predict(test) + (1 - e) * tau1.predict(test)
+        )
 
 
 @pytest.mark.parametrize("known", [True, False])
@@ -285,7 +292,9 @@ def test_reject_invalid_predictions(sample, invalid):
     with pytest.raises(ValueError, match="Outcome predictions"):
         learner().set_params(outcome_estimator=BadOutcome()).fit(*sample)
     with pytest.raises(ValueError, match="positive"):
-        model = learner(propensity_estimator=DummyClassifier(strategy="most_frequent")).fit(*sample)
+        model = learner(
+            propensity_estimator=DummyClassifier(strategy="most_frequent")
+        ).fit(*sample)
         model.predict(sample[0])
 
 

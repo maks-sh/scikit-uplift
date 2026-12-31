@@ -66,6 +66,7 @@ Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner
 1. :ref:`Uplift@k <uplift-at-k>`
 2. :ref:`Area Under Uplift Curve <uplift-auc>`
 3. :ref:`Area Under Qini Curve <qini-auc>`
+4. :ref:`Cumulative gain <cumulative-gain>`
 
 **Treatment policies**
 

@@ -1,3 +1,5 @@
+from collections import Counter
+
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.utils.validation import check_consistent_length
@@ -9,7 +11,7 @@ from ..metrics import (
     treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve,
     policy_calibration_table
 )
-from ..metrics.metrics import _weighted_uplift
+from ..metrics.metrics import _UndefinedQiniError
 
 
 def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
@@ -21,7 +23,8 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
         log (bool): Logarithm of source samples. Default is False.
         bins (integer or sequence): Number of histogram bins to be used. Default is 100.
             If an integer is given, bins + 1 bin edges are calculated and returned.
-            If bins is a sequence, gives bin edges, including left edge of first bin and right edge of last bin.
+            If bins is a sequence, gives bin edges,
+            including left edge of first bin and right edge of last bin.
             In this case, bins is returned unmodified. Default is 100.
 
     Returns:
@@ -62,6 +65,11 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
 
 def _reference_points(label, x, y):
     points = np.column_stack((x, y))
+    if label == "Perfect Qini" and len(points) > 2:
+        # Compare only the bends. A ranking may add a point on a straight segment.
+        dx, dy = np.diff(points, axis=0).T
+        bends = dy[:-1] * dx[1:] != dy[1:] * dx[:-1]
+        return points[np.r_[True, bends, True]]
     if label == "Random" and len(points) > 2:
         # Models with tied scores can sample the same diagonal at different x values.
         ends = points[[0, -1]]
@@ -72,15 +80,60 @@ def _reference_points(label, x, y):
     return points
 
 
-def _plot_reference(ax, x, y, label):
-    for line in ax.lines:
-        if getattr(line, "_sklift_reference", None) != label:
+def _label_qini_references(ax, line, setting):
+    """Disambiguate distinct Qini references, including earlier calls on these axes."""
+    # Several settings can produce the same curve. Keep one line for all of them.
+    if not hasattr(line, "_sklift_qini_settings"):
+        line._sklift_qini_settings = {}
+    strategy, negative_effect = setting
+    line._sklift_qini_settings.setdefault(strategy, set()).add(negative_effect)
+
+    references = [ref for ref in ax.lines if hasattr(ref, "_sklift_qini_settings")]
+    modes = set()
+    for ref in references:
+        modes.update(*ref._sklift_qini_settings.values())
+    labels = []
+    for ref in references:
+        options = []
+        for strategy, flags in ref._sklift_qini_settings.items():
+            if len(modes) > 1:
+                value = "/".join(map(str, sorted(flags, reverse=True)))
+                options.append(f"{strategy}, negative_effect={value}")
+            else:
+                options.append(strategy)
+        labels.append(" / ".join(options))
+    counts = Counter(labels)
+    for i, (ref, label) in enumerate(zip(references, labels), 1):
+        # Respect labels the caller has edited on the axes.
+        if ref.get_label() != getattr(ref, "_sklift_qini_label", "Perfect"):
             continue
-        previous = _reference_points(label, *line.get_data())
-        if np.array_equal(previous, _reference_points(label, x, y)):
+        # Different samples can also give distinct curves for the same settings.
+        suffix = f" #{i}" if counts[label] > 1 else ""
+        ref._sklift_qini_label = f"Perfect ({label}{suffix})" if len(labels) > 1 else "Perfect"
+        ref.set_label(ref._sklift_qini_label)
+
+
+def _plot_reference(ax, x, y, label, *, qini=None):
+    reference = "Perfect Qini" if qini is not None else label
+    for line in ax.lines:
+        if getattr(line, "_sklift_reference", None) != reference:
+            continue
+        previous = _reference_points(reference, *line.get_data())
+        current = _reference_points(reference, x, y)
+        if np.array_equal(previous, current):
+            break
+        # Qini subtracts counts of order N, so even identical baselines
+        # can differ by a few units of roundoff at scale N near zero.
+        if (label == "Random" and previous.shape == current.shape == (2, 2)
+                and np.array_equal(previous[:, 0], current[:, 0])
+                and np.allclose(previous[:, 1], current[:, 1], rtol=0,
+                                atol=4 * np.spacing(float(current[-1, 0])))):
             return
-    line, = ax.plot(x, y, label=label)
-    line._sklift_reference = label
+    else:
+        line, = ax.plot(x, y, label=label)
+        line._sklift_reference = reference
+    if qini is not None:
+        _label_qini_references(ax, line, qini)
 
 
 class UpliftCurveDisplay:
@@ -88,8 +141,10 @@ class UpliftCurveDisplay:
 
     Args:
         x_actual, y_actual (array (shape = [>2]), array (shape = [>2])): Points on a curve
-        x_baseline, y_baseline (array (shape = [>2]), array (shape = [>2])): Points on a random curve
-        x_perfect, y_perfect (array (shape = [>2]), array (shape = [>2])): Points on a perfect curve
+        x_baseline, y_baseline (array (shape = [>2]), array (shape = [>2])):
+            Points on a random curve
+        x_perfect, y_perfect (array (shape = [>2]), array (shape = [>2])):
+            Points on a perfect curve
         random (bool): Plotting a random curve
         perfect (bool): Plotting a perfect curve
         estimator_name (str): Name of estimator. If None, the estimator name is not shown.
@@ -113,8 +168,10 @@ class UpliftCurveDisplay:
 
         Args:
             auc_score (float): Area under curve.§
-            ax (matplotlib axes): Axes object to plot on. If `None`, a new figure and axes is created. Default is None.
-            name (str): Name of ROC Curve for labeling. If `None`, use the name of the estimator. Default is None.
+            ax (matplotlib axes): Axes object to plot on.
+                If `None`, a new figure and axes is created. Default is None.
+            name (str): Name of ROC Curve for labeling.
+                If `None`, use the name of the estimator. Default is None.
             title (str): Title plot. Default is None.
 
         Returns:
@@ -142,7 +199,8 @@ class UpliftCurveDisplay:
             ax.fill_between(self.x_actual, self.y_actual, self.y_baseline, alpha=0.2)
 
         if self.perfect:
-            _plot_reference(ax, self.x_perfect, self.y_perfect, "Perfect")
+            _plot_reference(ax, self.x_perfect, self.y_perfect, "Perfect",
+                            qini=getattr(self, "_qini_reference", None))
 
         ax.set_xlabel('Number targeted')
         ax.set_ylabel('Number of incremental outcome')
@@ -157,13 +215,23 @@ class UpliftCurveDisplay:
 
 
 def plot_qini_curve(y_true, uplift, treatment,
-                    random=True, perfect=True, negative_effect=True, ax=None, name=None, **kwargs):
+                    random=True, perfect=True, negative_effect=True, ax=None, name=None, *,
+                    strategy="overall", **kwargs):
     """Plot the Qini curve and compare it with random targeting.
 
     The horizontal axis shows how many customers were selected.
     The vertical axis estimates extra responses among the treated
     customers in that audience. The User Guide explains
     :ref:`how to interpret the Qini curve and its area <qini-auc>`.
+
+    Both strategies use the same random targeting line. The legend shows
+    the Qini coefficient relative to the selected strategy's own reference.
+    On shared axes, distinct perfect curves are labeled by strategy and,
+    when the settings differ, by ``negative_effect``. Identical references
+    share a single line.
+    With ``'by_group'``, an undefined coefficient appears as ``AUC = undefined``.
+    The plot still shows the model curve and any requested references that
+    exist. A negative net gain rules out the reference without negative effects.
 
     Pandas inputs must have the same index in the same order. Other inputs
     are matched by position.
@@ -179,11 +247,22 @@ def plot_qini_curve(y_true, uplift, treatment,
             used by :func:`.qini_auc_score`. Default is True.
         ax (matplotlib.axes.Axes): Axes to draw on. If None, create new axes.
         name (str): Model name for the legend. Default is None.
+        strategy (str): With ``'overall'`` (default), apply one score threshold
+            to all customers. With ``'by_group'``, select the same fraction
+            of each group in separate rankings. Linear interpolation can
+            give fractional audience sizes.
+
+            .. versionadded:: 0.9.0
+
         **kwargs: Extra arguments for the model line in Matplotlib.
 
     Returns:
         UpliftCurveDisplay: The plotted curves, axes (``ax_``) and
         figure (``figure_``).
+
+    Raises:
+        ValueError: If the inputs or strategy are invalid, or if
+            ``'overall'`` cannot normalize the curve with ``negative_effect=False``.
 
     Example::
 
@@ -206,18 +285,24 @@ def plot_qini_curve(y_true, uplift, treatment,
     check_is_binary(treatment)
     check_is_binary(y_true)
 
-    x_actual, y_actual = qini_curve(y_true, uplift, treatment)
+    x_actual, y_actual = qini_curve(y_true, uplift, treatment, strategy=strategy)
 
     if random:
         x_baseline, y_baseline = x_actual, x_actual * y_actual[-1] / len(y_true)
     else:
         x_baseline, y_baseline = None, None
 
-    if perfect:
-        x_perfect, y_perfect = perfect_qini_curve(
-            y_true, treatment, negative_effect)
-    else:
-        x_perfect, y_perfect = None, None
+    x_perfect, y_perfect = None, None
+    try:
+        if perfect:
+            x_perfect, y_perfect = perfect_qini_curve(
+                y_true, treatment, negative_effect, strategy=strategy)
+        auc = qini_auc_score(y_true, uplift, treatment, negative_effect, strategy=strategy)
+    except _UndefinedQiniError:
+        # A by-group reference can exist even when it coincides with the baseline.
+        auc = None
+        label = kwargs.get("label", name)
+        kwargs["label"] = f"{label} (AUC = undefined)" if label else "AUC = undefined"
 
     viz = UpliftCurveDisplay(
         x_actual=x_actual,
@@ -227,12 +312,11 @@ def plot_qini_curve(y_true, uplift, treatment,
         x_perfect=x_perfect,
         y_perfect=y_perfect,
         random=random,
-        perfect=perfect,
+        perfect=x_perfect is not None,
         estimator_name=name,
     )
 
-    auc = qini_auc_score(y_true, uplift, treatment, negative_effect)
-
+    viz._qini_reference = (strategy, negative_effect)
     return viz.plot(auc, ax=ax, title="AUC", **kwargs)
 
 
@@ -308,8 +392,10 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     Error bars show one standard error from
     :func:`~sklift.metrics.metrics.uplift_by_percentile`.
     For continuous outcomes, groups with one observation have a mean but
-    no error bar. If a bin lacks either group, its uplift and the average
-    weighted by treatment-group size in the title are undefined.
+    no error bar. If a bin lacks either group, its uplift is undefined.
+    The title shows overall uplift from the table's ``total`` row, the
+    treatment mean minus the control mean across the full sample.
+    This difference is independent of the ranking and bin settings.
 
     Args:
         y_true (1d array-like): Finite real outcomes.
@@ -344,9 +430,11 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                          f' Invalid value string_percentiles: {string_percentiles}')
 
     df = uplift_by_percentile(y_true, uplift, treatment, strategy=strategy,
-                              std=True, bins=bins, string_percentiles=False,
+                              std=True, total=True, bins=bins, string_percentiles=False,
                               outcome_type=outcome_type)
 
+    overall = df.at['total', 'uplift']
+    df = df.drop(index='total')
     percentiles = df.index.values.astype(float)
 
     binary = 'response_rate_treatment' in df
@@ -363,20 +451,16 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     uplift_score = df['uplift'].values
     std_uplift = df['std_uplift'].values
 
-    n_treatment = df['n_treatment'].values
-    weighted_avg = _weighted_uplift(n_treatment, uplift_score, binary)
-    if not np.isfinite(weighted_avg):
-        average_label = 'undefined'
-    elif not binary and (0 < abs(weighted_avg) < 0.00005 or abs(weighted_avg) > 1e8):
-        average_label = f'{weighted_avg:.4e}'
+    if not binary and (0 < abs(overall) < 0.00005 or abs(overall) > 1e8):
+        overall_label = f'{overall:.4e}'
     else:
-        average_label = f'{weighted_avg:.4f}'
-    title = f'Uplift by percentile\nweighted average uplift = {average_label}'
+        overall_label = f'{overall:.4f}'
+    title = f'Uplift by percentile\nOverall uplift = {overall_label}'
 
     if kind == 'line':
         fig, axes = plt.subplots(ncols=1, nrows=1, figsize=(8, 6))
-        # Isolated means with no estimable error have no line segment.
-        marker = None if binary else 'o'
+        # Missing groups can leave an isolated point with no line segment.
+        marker = 'o' if not binary or np.isnan(uplift_score).any() else None
         axes.errorbar(percentiles, mean_trmnt, yerr=std_trmnt,
                       marker=marker, linewidth=2, color='forestgreen', label=f'treatment\n{label}')
         axes.errorbar(percentiles, mean_ctrl, yerr=std_ctrl,
@@ -385,8 +469,7 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                       marker=marker, linewidth=2, color='red', label='uplift')
         axes.fill_between(percentiles, mean_trmnt, mean_ctrl, alpha=0.1, color='red')
 
-        minimum = np.amin(uplift_score) if binary else np.fmin.reduce(uplift_score)
-        if minimum < 0:
+        if np.any(uplift_score < 0):
             axes.axhline(y=0, color='black', linewidth=1)
 
         if string_percentiles:  # string percentiles for plotting
@@ -450,7 +533,8 @@ def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
         uplift (1d array-like): Predicted uplift, as returned by a model.
         treatment (1d array-like): Treatment labels.
         random (bool): Draw a random curve. Default is True.
-        winsize (float): Size of the sliding window to apply. Should be between 0 and 1, extremes excluded. Default is 0.1.
+        winsize (float): Size of the sliding window to apply.
+            Should be between 0 and 1, extremes excluded. Default is 0.1.
 
     Returns:
         Object that stores computed values.

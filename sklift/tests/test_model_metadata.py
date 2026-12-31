@@ -67,7 +67,9 @@ def test_tlearner_nan_features(method):
     ClassTransformationReg(HistGradientBoostingRegressor(max_iter=2), propensity_val=.5),
     ClassTransformationReg(HistGradientBoostingRegressor(max_iter=2),
                            propensity_estimator=HistGradientBoostingClassifier(max_iter=2)),
-    XLearner(HistGradientBoostingClassifier(max_iter=2), HistGradientBoostingRegressor(max_iter=2)),
+    XLearner(
+        HistGradientBoostingClassifier(max_iter=2), HistGradientBoostingRegressor(max_iter=2)
+    ),
     XLearner(HistGradientBoostingClassifier(max_iter=2), HistGradientBoostingRegressor(max_iter=2),
              propensity_estimator=HistGradientBoostingClassifier(max_iter=2)),
 ])
@@ -171,4 +173,7 @@ def test_transformation_accepts_one_dimensional_token_batches(regression):
     for test in (np.array(rows, dtype=object), pd.Series(rows)):
         np.testing.assert_allclose(model.predict(test), model.predict(rows))
         if regression:
-            np.testing.assert_allclose(model.predict_propensity(test), model.predict_propensity(rows))
+            np.testing.assert_allclose(
+                model.predict_propensity(test),
+                model.predict_propensity(rows)
+            )

@@ -3,8 +3,20 @@ import numpy as np
 
 from numpy.testing import assert_allclose
 
-from ..viz import plot_qini_curve, plot_uplift_curve, plot_uplift_preds, plot_uplift_by_percentile, plot_treatment_balance_curve
-from ..metrics import qini_curve, perfect_qini_curve, uplift_curve, perfect_uplift_curve, weighted_average_uplift
+from ..viz import (
+    plot_qini_curve,
+    plot_uplift_curve,
+    plot_uplift_preds,
+    plot_uplift_by_percentile,
+    plot_treatment_balance_curve
+)
+from ..metrics import (
+    qini_curve,
+    perfect_qini_curve,
+    uplift_curve,
+    perfect_uplift_curve,
+    uplift_by_percentile
+)
 from ..viz import UpliftCurveDisplay
 
 from sklearn.tree import DecisionTreeClassifier
@@ -21,10 +33,16 @@ def close_figures():
 
 
 def make_predictions():
-    X_train, y_train, treat_train = (np.array([[5.1, 3.5, 1.4, 0.2], [4.9, 3.0, 1.4, 0.2], [4.7, 3.2, 1.3, 0.2]]),
-                                     np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 1.0]))
-    X_val, y_val, treat_val = (np.array([[5.1, 3.4, 1.5, 0.2], [5.0, 3.5, 1.3, 0.3], [4.5, 2.3, 1.3, 0.3]]),
-                               np.array([0.0, 1.0, 0.0]), np.array([0.0, 1.0, 1.0]))
+    X_train, y_train, treat_train = (
+        np.array([[5.1, 3.5, 1.4, 0.2], [4.9, 3.0, 1.4, 0.2], [4.7, 3.2, 1.3, 0.2]]),
+        np.array([0.0, 0.0, 1.0]),
+        np.array([0.0, 1.0, 1.0])
+    )
+    X_val, y_val, treat_val = (
+        np.array([[5.1, 3.4, 1.5, 0.2], [5.0, 3.5, 1.3, 0.3], [4.5, 2.3, 1.3, 0.3]]),
+        np.array([0.0, 1.0, 0.0]),
+        np.array([0.0, 1.0, 1.0])
+    )
 
     model = DecisionTreeClassifier(random_state=0)
 
@@ -145,7 +163,9 @@ def test_plot_models_on_shared_axes(plot):
     references = list(ax.lines[1:])
     second = plot(y_true, [1, 2, 3, 4], treatment, ax=ax, name="Second")
     third = plot(y_true, [1, 3, 2, 4], treatment, ax=ax, name="Third", perfect=False)
-    fourth = plot(y_true, [2, 3, 4, 1], treatment, ax=ax, name="Fourth", random=False, perfect=False)
+    fourth = plot(
+        y_true, [2, 3, 4, 1], treatment, ax=ax, name="Fourth", random=False, perfect=False
+    )
 
     assert [line.get_label() for line in references] == ["Random", "Perfect"]
     assert list(ax.lines) == [first.line_, *references, second.line_, third.line_, fourth.line_]
@@ -154,21 +174,49 @@ def test_plot_models_on_shared_axes(plot):
 @pytest.mark.parametrize("kind", ["line", "bar"])
 @pytest.mark.parametrize("string_percentiles", [True, False])
 @pytest.mark.parametrize("strategy, treatment, bands, expected", [
-    ("overall", [1, 1, 1, 0, 1, 0, 0, 0], [0, 0], 0),
-    ("by_group", [1, 1, 0, 0, 0, 1, 0, 0], [1 / 3, 0], 2 / 9),
+    ("overall", [1, 1, 1, 0, 1, 0, 0, 0], [0, 0], .5),
+    ("by_group", [1, 1, 0, 0, 0, 1, 0, 0], [1 / 3, 0], 2 / 3 - 2 / 5),
 ])
-def test_percentile_plot_weighted_average(kind, string_percentiles, strategy, treatment, bands, expected):
+@pytest.mark.filterwarnings("error::FutureWarning")
+def test_percentile_plot_overall_uplift(
+    kind, string_percentiles, strategy, treatment, bands, expected
+):
     args = ([1] * 4 + [0] * 4, list(range(8, 0, -1)), treatment)
-    score = weighted_average_uplift(*args, strategy=strategy, bins=2)
+    table = uplift_by_percentile(*args, strategy=strategy, bins=2, total=True)
+    score = table.at["total", "uplift"]
     assert score == pytest.approx(expected)
 
     axes = plot_uplift_by_percentile(
         *args, strategy=strategy, bins=2, kind=kind, string_percentiles=string_percentiles,
     )
     ax = axes if kind == "line" else axes[0]
-    assert ax.get_title() == f"Uplift by percentile\nweighted average uplift = {score:.4f}"
-    values = ax.lines[2].get_ydata() if kind == "line" else [bar.get_height() for bar in ax.patches]
+    assert ax.get_title() == f"Uplift by percentile\nOverall uplift = {score:.4f}"
+    values = (
+        ax.lines[2].get_ydata()
+        if kind == "line"
+        else [bar.get_height() for bar in ax.patches]
+    )
     assert_allclose(values, bands)
+    assert len(ax.get_xticks()) == 2
+
+
+@pytest.mark.parametrize("y, expected", [
+    ([1] * 4 + [0] * 4, .5),
+    ([4, 3, 6, 5, 1, 2, 4, 6], -.75),
+])
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("bins", [1, 2, 3])
+@pytest.mark.filterwarnings("error::FutureWarning")
+def test_percentile_plot_title_is_independent_of_ranking_and_bands(y, expected, strategy, bins):
+    treatment = [1, 1, 1, 0, 1, 0, 0, 0]
+    scores = np.arange(8)
+    for ranking in [scores, -scores, [1, 5, 3, 7, 2, 6, 4, 8]]:
+        args = y, ranking, treatment
+        table = uplift_by_percentile(*args, strategy=strategy, bins=bins, total=True)
+        ax = plot_uplift_by_percentile(*args, strategy=strategy, bins=bins)
+        assert table.at["total", "uplift"] == pytest.approx(expected)
+        assert ax.get_title() == f"Uplift by percentile\nOverall uplift = {expected:.4f}"
+        assert_allclose(ax.lines[2].get_ydata(), table["uplift"].iloc[:-1])
 
 
 @pytest.mark.parametrize("kind", ["line", "bar"])
@@ -191,9 +239,11 @@ def test_percentile_plot_shows_mean_outcomes_and_standard_errors(kind):
         assert_allclose([bar.get_height() for bar in top.patches], [10, -6])
 
     assert bottom.get_xlabel() == "Percentile"
-    assert bottom.get_legend_handles_labels()[1][:2] == ["treatment\nmean outcome", "control\nmean outcome"]
+    assert bottom.get_legend_handles_labels()[1][:2] == [
+        "treatment\nmean outcome", "control\nmean outcome"
+    ]
     # Treatment counts are 3 and 2. The pooled difference is 7.2 - 4.4 = 2.8.
-    assert top.get_title() == "Uplift by percentile\nweighted average uplift = 3.6000"
+    assert top.get_title() == "Uplift by percentile\nOverall uplift = 2.8000"
     errors = [c for c in top.collections if isinstance(c, mpl.collections.LineCollection)]
     endpoints = np.array(errors[-1].get_segments())[:, :, 1]
     se = np.sqrt([4 / 3 + 9, 4 + 4 / 3])
@@ -203,7 +253,7 @@ def test_percentile_plot_shows_mean_outcomes_and_standard_errors(kind):
 @pytest.mark.parametrize("effect", [1e-9, -1e12])
 def test_percentile_plot_title_keeps_small_and_large_effects_readable(effect):
     ax = plot_uplift_by_percentile([effect, 0, effect, 0], [4, 3, 2, 1], [1, 0, 1, 0], bins=1)
-    assert ax.get_title().endswith(f"weighted average uplift = {effect:.4e}")
+    assert ax.get_title().endswith(f"Overall uplift = {effect:.4e}")
 
 
 def test_percentile_plot_continuous_mode_on_binary_subset():
@@ -217,7 +267,7 @@ def test_percentile_plot_continuous_mode_on_binary_subset():
 
 def test_percentile_plot_missing_continuous_means_and_errors():
     ax = plot_uplift_by_percentile([2, 4, 4, 8], [4, 3, 2, 1], [1, 0, 0, 0], bins=2)
-    assert ax.get_title().endswith("weighted average uplift = undefined")
+    assert ax.get_title().endswith("Overall uplift = -3.3333")
     assert_allclose(ax.lines[2].get_ydata(), [-2, np.nan])
     assert ax.lines[2].get_marker() == "o"
     assert_allclose(ax.lines[-1].get_ydata(), [0, 0])
@@ -225,12 +275,19 @@ def test_percentile_plot_missing_continuous_means_and_errors():
     assert all(segment.size == 0 for segment in ax.collections[0].get_segments())
 
 
-@pytest.mark.filterwarnings("ignore:Mean of empty slice:RuntimeWarning")
-def test_percentile_plot_marks_average_undefined_when_a_group_is_missing():
-    with np.errstate(invalid="ignore"):
-        ax = plot_uplift_by_percentile([1, 0, 0, 1], [4, 3, 2, 1], [1, 0, 0, 0], bins=2)
-    assert ax.get_title().endswith("weighted average uplift = undefined")
-    assert_allclose(ax.lines[2].get_ydata(), [1, np.nan])
+@pytest.mark.parametrize("kind", ["line", "bar"])
+@pytest.mark.filterwarnings("error::FutureWarning")
+def test_percentile_plot_keeps_total_and_zero_line_with_missing_binary_group(kind):
+    axes = plot_uplift_by_percentile([0, 1, 0, 1], [4, 3, 2, 1], [1, 0, 0, 0], bins=2, kind=kind)
+    ax = axes if kind == "line" else axes[0]
+    assert ax.get_title().endswith("Overall uplift = -0.6667")
+    assert_allclose(ax.lines[-1].get_ydata(), [0, 0])
+    if kind == "line":
+        assert ax.lines[2].get_marker() == "o"
+        values = ax.lines[2].get_ydata()
+    else:
+        values = [b.get_height() for b in ax.patches]
+    assert_allclose(values, [-1, np.nan])
 
 
 def test_percentile_plot_marks_zero_for_negative_uplift():
@@ -273,7 +330,7 @@ def test_plot_uplift_by_percentile():
         kind='line', bins=1, string_percentiles=True
     )
 
-    assert viz.get_title() == "Uplift by percentile\nweighted average uplift = 0.5000"
+    assert viz.get_title() == "Uplift by percentile\nOverall uplift = 0.5000"
     assert viz.get_xlabel() == "Percentile"
     assert viz.get_ylabel() == "Uplift = treatment response rate - control response rate"
     assert isinstance(viz, mpl.axes.Axes)
@@ -282,7 +339,7 @@ def test_plot_uplift_by_percentile():
         kind='bar', bins=1, string_percentiles=False
     )
 
-    assert viz[0].get_title() == "Uplift by percentile\nweighted average uplift = 0.5000"
+    assert viz[0].get_title() == "Uplift by percentile\nOverall uplift = 0.5000"
     assert viz[1].get_xlabel() == "Percentile"
     assert viz[1].get_title() == "Response rate by percentile"
     assert isinstance(viz[0], mpl.axes.Axes)
@@ -292,7 +349,7 @@ def test_plot_uplift_by_percentile():
         kind='bar', bins=1, string_percentiles=True
     )
 
-    assert viz[0].get_title() == "Uplift by percentile\nweighted average uplift = 0.5000"
+    assert viz[0].get_title() == "Uplift by percentile\nOverall uplift = 0.5000"
     assert viz[1].get_xlabel() == "Percentile"
     assert viz[1].get_title() == "Response rate by percentile"
     assert isinstance(viz[0], mpl.axes.Axes)
@@ -334,7 +391,9 @@ def test_plot_treatment_balance_curve(random):
     assert viz.get_xlabel() == "Percentage targeted"
     assert viz.get_ylabel() == "Balance: treatment / (treatment + control)"
     assert isinstance(viz, mpl.axes.Axes)
-    assert [line.get_label() for line in viz.lines] == (["Model", "Random"] if random else ["Model"])
+    assert [line.get_label() for line in viz.lines] == (
+        ["Model", "Random"] if random else ["Model"]
+    )
     if random:
         assert_allclose(viz.lines[1].get_ydata(), treatment.mean())
 

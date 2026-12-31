@@ -255,6 +255,15 @@ def check_pages(en, zh, templates, complete=False):
     api = read_html(zh / "api/index.html")
     assert api.select_one('[role="main"] a[href="https://www.uplift-modeling.com/en/latest/api/index.html"]')
     for _, site in sites.values():
+        # Line numbers in the rendered text break Python copied from Markdown.
+        quick_start = site / "quick_start.html"
+        examples = read_html(quick_start).select(
+            '[role="main"] :is(.highlight-python, .highlight-python3, .highlight-py, .highlight-py3) pre'
+        )
+        assert examples, quick_start
+        for number, example in enumerate(examples, 1):
+            compile(example.get_text(), f"{quick_start} block {number}", "exec")
+
         menu = read_html(site / "api/index.html").select_one(".wy-menu-vertical")
         assert menu.select_one('.toctree-l2 > a[href="../migration.html"]')
         assert not menu.select_one('.toctree-l1 > a[href="../migration.html"]')

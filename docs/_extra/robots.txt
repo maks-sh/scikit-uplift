@@ -19,3 +19,5 @@ Disallow: /zh-cn/dev/_static/*.svg
 Disallow: /zh-cn/dev/_static/*.webp
 
 Sitemap: https://www.uplift-modeling.com/sitemap.xml
+Sitemap: https://www.uplift-modeling.com/en/latest/pages.xml
+Sitemap: https://www.uplift-modeling.com/zh-cn/latest/pages.xml

@@ -240,7 +240,9 @@ def test_classtransformation_reg_array_like(propensity, array_type):
         kwargs = {'propensity_estimator': LogisticRegression()}
         p = LogisticRegression().fit(X, treatment).predict_proba(X)[:, 1]
     weights = np.arange(1, len(y) + 1)
-    expected = LinearRegression().fit(X, y * (treatment - p) / (p * (1 - p)), sample_weight=weights)
+    expected = LinearRegression().fit(
+        X, y * (treatment - p) / (p * (1 - p)), sample_weight=weights
+    )
 
     if array_type == 'series':
         index = pd.Index([3, 1, 1, 5, 0, 7, 9, 2])
@@ -251,7 +253,9 @@ def test_classtransformation_reg_array_like(propensity, array_type):
         constructor = {'list': list, 'tuple': tuple, 'array': np.asarray}[array_type]
         y_input, treatment_input = constructor(y), constructor(treatment)
     model = ClassTransformationReg(LinearRegression(), **kwargs)
-    result = model.fit(X, y_input, treatment_input, estimator_fit_params={"sample_weight": weights}).predict(X)
+    result = model.fit(
+        X, y_input, treatment_input, estimator_fit_params={"sample_weight": weights}
+    ).predict(X)
 
     np.testing.assert_allclose(result, expected.predict(X))
     np.testing.assert_array_equal(y_input, y)
@@ -265,7 +269,9 @@ def test_classtransformation_reg_array_like(propensity, array_type):
     (None, [10, 20], [30, 40], "y and treatment"),
     ([10, 20], [10, 20], [20, 10], "X and treatment"),
 ])
-def test_classtransformation_reg_rejects_mismatched_indexes(x_index, y_index, treatment_index, pair):
+def test_classtransformation_reg_rejects_mismatched_indexes(
+    x_index, y_index, treatment_index, pair
+):
     X = np.array([[0], [1]])
     y = [10., 20.]
     treatment = [1, 0]
@@ -336,7 +342,10 @@ def test_solomodel_rejects_rounded_treatment_index(method):
     treatment = pd.Series([0, 0, 1, 1], index=[float(2**53), 1., 2., 3.])
     model = SoloModel(LinearRegression(), method=method)
 
-    with pytest.warns(FutureWarning, match="SoloModel"), pytest.raises(ValueError, match="same pandas index"):
+    with (
+        pytest.warns(FutureWarning, match="SoloModel"),
+        pytest.raises(ValueError, match="same pandas index")
+    ):
         model.fit(X, [0., 1., 5., 7.], treatment)
     assert not hasattr(model.estimator, "coef_")
 
@@ -398,7 +407,9 @@ def test_twomodels_rejects_mismatched_y_and_treatment(method):
     assert not hasattr(model.estimator_trmnt, "coef_")
 
 
-@pytest.mark.parametrize("rounded_input,message", [("y", "Target indexes"), ("treatment", "Treatment indexes")])
+@pytest.mark.parametrize(
+    "rounded_input,message", [("y", "Target indexes"), ("treatment", "Treatment indexes")]
+)
 def test_twomodels_warns_about_rounded_indexes(rounded_input, message):
     index = pd.Index([2**53 + 1, 1, 2, 3], dtype="int64")
     rounded = pd.Index([float(2**53), 1., 2., 3.], dtype="float64")
@@ -471,8 +482,14 @@ def test_models_accept_matching_indexes(model):
 
     y_series, treatment_series = pd.Series(y, index=index), pd.Series(treatment, index=index)
     X_df = pd.DataFrame(X, columns=["a"], index=index)
-    np.testing.assert_allclose(clone(model).fit(X_df, y_series, treatment_series).predict(X_df), expected)
-    np.testing.assert_allclose(clone(model).fit(X, y_series, treatment_series).predict(X), expected)
+    np.testing.assert_allclose(
+        clone(model).fit(X_df, y_series, treatment_series).predict(X_df),
+        expected
+    )
+    np.testing.assert_allclose(
+        clone(model).fit(X, y_series, treatment_series).predict(X),
+        expected
+    )
     np.testing.assert_allclose(clone(model).fit(X_df, y, treatment).predict(X_df), expected)
 
 
@@ -495,7 +512,10 @@ def test_transformed_outcome_preserves_features_across_pipelines(indexed):
     original = X.copy()
 
     def model(copy):
-        propensity = Pipeline([("scale", StandardScaler(copy=copy)), ("clf", LogisticRegression())])
+        propensity = Pipeline([
+            ("scale", StandardScaler(copy=copy)),
+            ("clf", LogisticRegression())
+        ])
         regressor = Pipeline([("scale", StandardScaler(copy=copy)), ("reg", LinearRegression())])
         return ClassTransformationReg(regressor, propensity_estimator=propensity)
 
@@ -503,7 +523,10 @@ def test_transformed_outcome_preserves_features_across_pipelines(indexed):
     actual = model(False).fit(X, y, treatment)
     np.testing.assert_array_equal(X, original)
     fresh = original[:3].copy()
-    np.testing.assert_allclose(actual.predict_propensity(fresh), expected.predict_propensity(original[:3]))
+    np.testing.assert_allclose(
+        actual.predict_propensity(fresh),
+        expected.predict_propensity(original[:3])
+    )
     np.testing.assert_array_equal(fresh, original[:3])
     np.testing.assert_allclose(actual.predict(fresh), expected.predict(original[:3]))
     np.testing.assert_array_equal(fresh, original[:3])
@@ -604,7 +627,10 @@ def test_transformed_outcome_preserves_constant_precision(dtype, p):
     np.testing.assert_allclose(model.predict([[0]]), .5 / p)
 
 
-@pytest.mark.skipif(np.finfo(np.longdouble).eps == np.finfo(float).eps, reason="No extended precision")
+@pytest.mark.skipif(
+    np.finfo(np.longdouble).eps == np.finfo(float).eps,
+    reason="No extended precision"
+)
 def test_transformed_outcome_extended_precision_constant():
     p = np.longdouble(1) - np.finfo(np.longdouble).eps
     model = ClassTransformationReg(DummyRegressor(), propensity_val=p)
@@ -634,7 +660,9 @@ def test_transformed_outcome_failed_refit_invalidates_predictions():
 def test_transformed_outcome_rounded_probabilities(dtype):
     X = np.zeros((2, 1))
     probabilities = np.array([[.3, .7], [.3, .7]], dtype=dtype)
-    model = ClassTransformationReg(DummyRegressor(), propensity_estimator=FixedPropensity(probabilities))
+    model = ClassTransformationReg(
+        DummyRegressor(), propensity_estimator=FixedPropensity(probabilities)
+    )
     model.fit(X, [0, 1], [0, 1])
     np.testing.assert_array_equal(model.predict_propensity(X), probabilities[:, 0])
     np.testing.assert_allclose(model.predict(X), .5 / float(probabilities[0, 0]))
@@ -744,12 +772,19 @@ def test_predict_propensity_on_new_samples():
     constant = ClassTransformationReg(LinearRegression(), propensity_val=0.3)
     assert constant.fit(X_train, y, treatment).predict_propensity(X_test) == 0.3
 
-    estimated = ClassTransformationReg(LinearRegression(), propensity_estimator=LogisticRegression())
+    estimated = ClassTransformationReg(
+        LinearRegression(), propensity_estimator=LogisticRegression()
+    )
     expected = LogisticRegression().fit(X_train, treatment).predict_proba(X_test)[:, 1]
-    np.testing.assert_allclose(estimated.fit(X_train, y, treatment).predict_propensity(X_test), expected)
+    np.testing.assert_allclose(
+        estimated.fit(X_train, y, treatment).predict_propensity(X_test),
+        expected
+    )
 
 
-@pytest.mark.parametrize("method", ["dummy", "treatment_interaction", "vanilla", "ddr_control", "ddr_treatment"])
+@pytest.mark.parametrize(
+    "method", ["dummy", "treatment_interaction", "vanilla", "ddr_control", "ddr_treatment"]
+)
 def test_weighted_treatment_and_control_predictions(method):
     X = np.zeros((4, 1))
     treatment = np.array([0, 1, 0, 1])
@@ -824,7 +859,10 @@ def test_transformations_isolate_shared_estimators(regression):
     if regression:
         outcome = DummyRegressor()
         propensity = DummyClassifier()
-        models = [ClassTransformationReg(outcome, propensity_estimator=propensity) for _ in range(2)]
+        models = [
+            ClassTransformationReg(outcome, propensity_estimator=propensity)
+            for _ in range(2)
+        ]
     else:
         outcome = DummyClassifier()
         models = [ClassTransformation(outcome) for _ in range(2)]

@@ -42,7 +42,10 @@ def test_clear_data_dir(tmp_path, monkeypatch, use_default):
     nested = cache / "campaign"
     nested.mkdir(parents=True)
     (nested / "dataset.gz").write_bytes(b"cached")
-    monkeypatch.setattr(dataset_loaders, "get_data_dir", lambda: str(cache if use_default else other))
+    monkeypatch.setattr(
+        dataset_loaders, "get_data_dir",
+        lambda: str(cache if use_default else other)
+    )
 
     path = None if use_default else cache
     clear_data_dir(path)
@@ -102,7 +105,10 @@ def test_full_criteo_keeps_only_features(tmp_path, monkeypatch):
         b"f0,treatment,exposure,visit,conversion\n0.5,1,0,1,0\n0.8,0,0,0,0\n"
     ))
     # Stand in for the release digest while exercising the real CSV parser.
-    monkeypatch.setattr(dataset_loaders, "_get_file_hash", lambda path: "d2236769ef69e9be52556110102911ec")
+    monkeypatch.setattr(
+        dataset_loaders, "_get_file_hash",
+        lambda path: "d2236769ef69e9be52556110102911ec"
+    )
     data = fetch_criteo(data_home=tmp_path, download_if_missing=False)
     assert data.feature_names == data.data.columns.tolist() == ["f0"]
     assert data.data["f0"].tolist() == [0.5, 0.8]
@@ -135,7 +141,8 @@ def data_home(tmp_path_factory):
 
 @pytest.fixture
 def lenta_dataset() -> dict:
-    data = {'keys': ['data', 'target', 'treatment', 'DESCR', 'feature_names', 'target_name', 'treatment_name'],
+    data = {'keys': ['data', 'target', 'treatment', 'DESCR', 'feature_names',
+                     'target_name', 'treatment_name'],
             'data.shape': (687029, 193), 'target.shape': (687029,), 'treatment.shape': (687029,)}
     return data
 
@@ -175,7 +182,9 @@ def test_fetch_x5_download(tmp_path, monkeypatch, x5_archives):
     data = fetch_x5(data_home=tmp_path, dest_subdir='retailhero')
     assert sorted(requested) == sorted(x5_archives)
     assert isinstance(data, sklearn.utils.Bunch)
-    assert set(data.keys()) == {'data', 'target', 'treatment', 'DESCR', 'feature_names', 'target_name', 'treatment_name'}
+    assert set(data.keys()) == {
+        'data', 'target', 'treatment', 'DESCR', 'feature_names', 'target_name', 'treatment_name'
+    }
     assert set(data.data.keys()) == {'clients', 'train', 'purchases'}
     assert data.data.train.columns.tolist() == ['client_id']
     assert data.data.clients.age.tolist() == [38]
@@ -200,17 +209,22 @@ def test_fetch_x5_cached_checksums(tmp_path, monkeypatch, x5_archives, train_md5
         (tmp_path / filename).write_bytes(content)
 
     # Supply known archive digests while parsing the small CSV fixtures.
-    digests = {'uplift_train.csv.gz': train_md5, 'clients.csv.gz': 'b9cdeb2806b732771de03e819b3354c5',
+    digests = {'uplift_train.csv.gz': train_md5,
+               'clients.csv.gz': 'b9cdeb2806b732771de03e819b3354c5',
                'purchases.csv.gz': purchases_md5}
     monkeypatch.setattr(dataset_loaders, '_get_file_hash', lambda path: digests[Path(path).name])
-    monkeypatch.setattr(dataset_loaders, '_download', lambda *args: pytest.fail("unexpected download"))
+    monkeypatch.setattr(
+        dataset_loaders, '_download',
+        lambda *args: pytest.fail("unexpected download")
+    )
     result = fetch_x5(data_home=tmp_path, download_if_missing=False)
     assert result.data.purchases.shape == (2, 2)
 
 
 @pytest.fixture
 def criteo10_dataset() -> dict:
-    data = {'keys': ['data', 'target', 'treatment', 'DESCR', 'feature_names', 'target_name', 'treatment_name'],
+    data = {'keys': ['data', 'target', 'treatment', 'DESCR', 'feature_names',
+                     'target_name', 'treatment_name'],
             'data.shape': (1397960, 12)}
     return data
 
@@ -251,7 +265,8 @@ def test_fetch_criteo_errors(target_col, treatment_col):
 
 @pytest.fixture
 def hillstrom_dataset() -> dict:
-    data = {'keys': ['data', 'target', 'treatment', 'DESCR', 'feature_names', 'target_name', 'treatment_name'],
+    data = {'keys': ['data', 'target', 'treatment', 'DESCR', 'feature_names',
+                     'target_name', 'treatment_name'],
             'data.shape': (64000, 8), 'treatment.shape': (64000,)}
     return data
 
@@ -282,7 +297,8 @@ def test_fetch_hillstrom_error():
 
 @pytest.fixture
 def megafon_dataset() -> dict:
-    data = {'keys': ['data', 'target', 'treatment', 'DESCR', 'feature_names', 'target_name', 'treatment_name'],
+    data = {'keys': ['data', 'target', 'treatment', 'DESCR', 'feature_names',
+                     'target_name', 'treatment_name'],
             'data.shape': (600000, 50), 'target.shape': (600000,), 'treatment.shape': (600000,)}
     return data
 
@@ -296,7 +312,9 @@ def test_fetch_megafon(megafon_dataset, data_home):
     assert data.treatment.shape == megafon_dataset['treatment.shape']
 
 
-@pytest.mark.parametrize("fetch_func", [fetch_hillstrom, fetch_criteo10, fetch_lenta, fetch_megafon])
+@pytest.mark.parametrize(
+    "fetch_func", [fetch_hillstrom, fetch_criteo10, fetch_lenta, fetch_megafon]
+)
 def test_return_X_y_t(fetch_func, data_home):
     bunch = fetch_func(data_home=data_home)
     shapes = (bunch.data.shape, bunch.target.shape, bunch.treatment.shape)
