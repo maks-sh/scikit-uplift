@@ -35,3 +35,9 @@ msgstr "📊 数据集与基准"
 
 msgid "Further reading"
 msgstr "延伸阅读"
+
+msgid "This reading list covers uplift modeling from experiment design to policy evaluation. Start with any topic."
+msgstr "这里收录了从实验设计到策略评估的增量建模文献。可以从任一主题开始阅读。"
+
+msgid ":ref:`Foundations <topic-intro>` · :ref:`Models <topic-models>` · :ref:`Metrics <topic-metrics>` · :ref:`Policies <topic-policy>` · :ref:`Datasets <topic-data>` · :ref:`Further reading <topic-extra>`"
+msgstr ":ref:`基础 <topic-intro>` · :ref:`模型 <topic-models>` · :ref:`指标 <topic-metrics>` · :ref:`策略 <topic-policy>` · :ref:`数据集 <topic-data>` · :ref:`延伸阅读 <topic-extra>`"

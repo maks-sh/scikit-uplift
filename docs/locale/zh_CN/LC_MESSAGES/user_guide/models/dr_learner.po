@@ -12,8 +12,8 @@ msgstr ""
 msgid "DR-learner"
 msgstr "DR-learner"
 
-msgid "**What if our outcome models make mistakes?** The :doc:`T-learner <two_models>` subtracts two predicted outcomes. The **doubly robust learner (DR-learner)** starts with that difference and uses the observed outcome and the probability of the assigned option to correct it."
-msgstr "**如果结果模型预测有误怎么办？** :doc:`T-learner <two_models>` 将两个预测结果相减。**双重稳健学习器（DR-learner）**\\ 从这个差值出发，利用观测结果和实际分组的概率进行校正。"
+msgid "The **doubly robust learner (DR-learner)** corrects the :doc:`T-learner’s <two_models>` predicted difference using the observed outcome and the probability of the assigned option. It then learns the average corrected difference for customers with similar features."
+msgstr "**双重稳健学习器（DR-learner）** 利用观测结果和实际分配方案的概率校正 :doc:`T-learner <two_models>` 预测的差值，再学习特征相似的顾客的平均校正差值。"
 
 msgid "Start with a T-learner"
 msgstr "从 T-learner 开始"
@@ -36,8 +36,8 @@ msgstr "1. 训练两个访问模型"
 msgid "Train one classifier per group on the training folds. Each uses its own customers’ features and visit labels. Here p and q count the email and control rows in the training folds."
 msgstr "在训练折中为每组分别训练一个分类器。各模型使用本组顾客的特征和访问标签，p 和 q 分别表示邮件组和对照组的训练行数。"
 
-msgid "Train two visit models"
-msgstr "训练两个访问模型"
+msgid "On the training folds, model 1 fits p email recipients and model 0 fits q controls using their features and visits."
+msgstr "在训练折中，模型 1 使用 p 位邮件组顾客的数据，模型 0 使用 q 位对照组顾客的数据，分别根据特征拟合访问结果。"
 
 msgid "2. Predict both scenarios"
 msgstr "2. 预测两种情形"
@@ -45,8 +45,8 @@ msgstr "2. 预测两种情形"
 msgid "Apply both models to every held-out row. Suppose customers i and j both have predicted visit probabilities of 18% with email and 10% without."
 msgstr "两个模型都为留出折中的每位顾客预测。假设 i 和 j 发邮件时的预测访问概率均为 18%，不发时均为 10%。"
 
-msgid "Predict both scenarios"
-msgstr "预测两种情形"
+msgid "For both held-out customers i and j, predicted visit probabilities are 0.18 with email and 0.10 without."
+msgstr "对留出折中的顾客 i 和 j，发邮件时的预测访问概率均为 0.18，不发邮件时均为 0.10。"
 
 msgid "3. Check who visited"
 msgstr "3. 查看实际访问情况"
@@ -54,8 +54,8 @@ msgstr "3. 查看实际访问情况"
 msgid "Customer i received the email and visited. Customer j received no email and did not visit. We can check only the prediction for the assigned option."
 msgstr "顾客 i 收到邮件后访问了网站。顾客 j 没有收到邮件，也没有访问。只能核对实际分组对应的预测。"
 
-msgid "Check who visited"
-msgstr "查看实际访问情况"
+msgid "Customer i visited after receiving email (Y = 1). Customer j received no email and did not visit (Y = 0)."
+msgstr "顾客 i 收到邮件后访问了网站 (Y = 1)。顾客 j 未收到邮件，也未访问 (Y = 0)。"
 
 msgid "4. Find the prediction errors"
 msgstr "4. 计算预测误差"
@@ -63,8 +63,8 @@ msgstr "4. 计算预测误差"
 msgid "Subtract that prediction from the observed visit indicator. The model underestimated the outcome for i and overestimated it for j."
 msgstr "观测值减去实际分组的预测值。模型低估了 i 的结果，高估了 j 的结果。"
 
-msgid "Find the prediction errors"
-msgstr "计算预测误差"
+msgid "The observed visit minus the prediction for the assigned action is 1 − 0.18 = 0.82 for i and 0 − 0.10 = −0.10 for j."
+msgstr "用观测结果减去实际分组对应的预测值，顾客 i 的误差为 1 − 0.18 = 0.82，顾客 j 为 0 − 0.10 = −0.10。"
 
 msgid "5. Correct the assigned score"
 msgstr "5. 校正实际分组的分数"
@@ -72,17 +72,17 @@ msgstr "5. 校正实际分组的分数"
 msgid "Divide each error by the probability of the observed assignment and add it to that option’s prediction. At 50% allocation the correction doubles the error. Leave the other score alone."
 msgstr "误差除以实际分组的概率，再加回该组预测值。概率为 50% 时，校正量是误差的两倍。另一组的分数保持不变。"
 
-msgid "Correct the assigned score"
-msgstr "校正实际分组的分数"
+msgid "Adding each error divided by 0.50 gives an email score of 1.82 for i and a no-email score of −0.10 for j."
+msgstr "将各自的误差除以 0.50 后加回预测值，顾客 i 的邮件组分数为 1.82，顾客 j 的对照组分数为 −0.10。"
 
 msgid "6. Build the pseudo-outcomes"
 msgstr "6. 构造伪结果"
 
-msgid "Subtract the no-email score from the email score. These lilac targets can fall outside [−1, 1]. Neither value tells us the actual effect on that person."
-msgstr "用邮件组分数减去对照组分数。紫色目标可以超出 [−1, 1]，不能据此确定个人的实际效应。"
+msgid "Subtract the no-email score from the email score. The results, **1.72 and 0.28**, are training targets. Even 0.28, which falls between zero and one, is neither a visit probability nor an observed individual effect."
+msgstr "用邮件组得分减去对照组得分，得到的 **1.72 和 0.28** 都是训练目标。即使 0.28 落在 0 和 1 之间，它也不是访问概率或观测到的个体效应。"
 
-msgid "Build the pseudo-outcomes"
-msgstr "构造伪结果"
+msgid "The two corrected differences, 1.72 and 0.28, are pseudo-outcomes used for training."
+msgstr "校正后的两个差值 1.72 和 0.28 是用于训练的伪结果。"
 
 msgid "7. Train one effect regressor"
 msgstr "7. 训练一个效应回归模型"
@@ -90,8 +90,8 @@ msgstr "7. 训练一个效应回归模型"
 msgid "After swapping folds, every row has a target. Train a regressor on all customer features to learn the average target for similar customers."
 msgstr "交换训练折和留出折后，每行都有了目标。用全部顾客的特征训练回归模型，学习相似顾客的平均目标值。"
 
-msgid "Train one effect regressor"
-msgstr "训练一个效应回归模型"
+msgid "One regressor learns from all n feature rows X and their corrected differences D as targets."
+msgstr "一个回归模型使用全部 n 行特征 X 训练，以校正后的分数差 D 为目标。"
 
 msgid "8. Predict uplift directly"
 msgstr "8. 直接预测增量"
@@ -99,8 +99,8 @@ msgstr "8. 直接预测增量"
 msgid "For a new customer, pass only pre-assignment features to the regressor. The visit classifiers and assignment probabilities were needed during training."
 msgstr "对于新顾客，只需将分组前特征输入回归模型。访问分类器和分组概率仅在训练时需要。"
 
-msgid "Predict uplift directly"
-msgstr "直接预测增量"
+msgid "The fitted effect regressor takes features for m new customers and returns one uplift estimate for each."
+msgstr "训练好的效应回归模型接收 m 位新顾客的特征，为每人输出一个增量估计值。"
 
 msgid "For visits, give :doc:`DRLearner </api/models/DRLearner>` a classifier as ``outcome_estimator`` and a regressor as ``effect_estimator``. For :ref:`spending <hillstrom-spend-models>`, use a regressor for both stages."
 msgstr "预测访问时，:doc:`DRLearner </api/models/DRLearner>` 的 ``outcome_estimator`` 使用分类器，``effect_estimator`` 使用回归模型。预测 :ref:`消费金额 <hillstrom-spend-models>` 时，两阶段都使用回归模型。"
@@ -117,8 +117,8 @@ msgstr "1. 设定基准"
 msgid "Imagine many customers with the same profile and a 50% chance of email. Suppose we know the true visit rates in both groups. Their difference is 8 percentage points."
 msgstr "假设大量特征相同的顾客各有 50% 的概率收到邮件。两组真实访问率相差 8 个百分点。"
 
-msgid "Set a benchmark"
-msgstr "设定基准"
+msgid "The true visit rates are 18% with email and 10% without, so the true effect is +8 percentage points."
+msgstr "发邮件和不发邮件时的真实访问率分别为 18% 和 10%，真实效应为 +8 个百分点。"
 
 msgid "2. Try biased visit models"
 msgstr "2. 访问模型有偏差"
@@ -126,8 +126,8 @@ msgstr "2. 访问模型有偏差"
 msgid "Suppose the models predict 15% with email and 12% without. The initial estimate misses 5 percentage points. Can the observed visits recover the difference?"
 msgstr "假设发邮件时预测为 15%，不发时为 12%。初始估计少了 5 个百分点。能否利用观测结果校正？"
 
-msgid "Try biased visit models"
-msgstr "访问模型有偏差"
+msgid "The models predict 15% instead of 18% with email and 12% instead of 10% without. The predicted gap is only 3 percentage points."
+msgstr "邮件组模型将 18% 预测为 15%，对照组模型将 10% 预测为 12%，预测差值仅为 3 个百分点。"
 
 msgid "3. Use the true assignment chances"
 msgstr "3. 使用真实分组概率"
@@ -135,17 +135,17 @@ msgstr "3. 使用真实分组概率"
 msgid "Half the customers contribute to each correction. Dividing by the true assignment probability cancels that fraction in expectation. The two corrected means recover 18% and 10%."
 msgstr "一半顾客参与每项校正。在期望上，除以真实分组概率抵消了该比例，校正后的均值为 18% 和 10%。"
 
-msgid "Use the true assignment chances"
-msgstr "使用真实分组概率"
+msgid "Using the correct 50% assignment probabilities brings the mean scores from 0.15 and 0.12 to 0.18 and 0.10, restoring the 8-point gap."
+msgstr "使用正确的 50% 分组概率后，平均分数从 0.15 和 0.12 校正为 0.18 和 0.10，恢复了 8 个百分点的差值。"
 
 msgid "4. Try a wrong assignment probability"
 msgstr "4. 分组概率估计错误"
 
 msgid "Now the visit models are correct, but we use 25% instead of 50% for email. Within each group the mean error is zero, so the wrong weights still multiply zero."
-msgstr "现在访问模型正确，但邮件分配概率误用 25%。各组平均误差为零，因此错误的权重乘上零仍然是零。"
+msgstr "现在两个访问模型都正确，但把实际为 50% 的邮件分配概率误设为 25%。每组的平均误差都为零，乘以错误的权重后仍然为零。"
 
-msgid "Try a wrong assignment probability"
-msgstr "分组概率估计错误"
+msgid "With correct visit models, mean errors are zero. Assuming 25% email instead of 50% still gives a mean target of +8 percentage points."
+msgstr "访问模型正确时，平均误差为零。即使把 50% 的发邮件概率误设为 25%，目标均值仍为 +8 个百分点。"
 
 msgid "5. When does the correction work?"
 msgstr "5. 校正何时有效？"
@@ -153,8 +153,8 @@ msgstr "5. 校正何时有效？"
 msgid "Either component can suffice. If both are wrong, there is no guarantee. With the biased visit models and a 25% assumed email probability, the expected target is about 10.33 percentage points instead of 8."
 msgstr "两类模型中有一类正确即可。若两类均有误，结果就没有保证。用上述有偏的访问预测和 25% 的邮件分配概率，目标期望约为 10.33 个百分点，而非 8。"
 
-msgid "When does the correction work?"
-msgstr "校正何时有效？"
+msgid "The mean target is +8 percentage points when either component is correct. When both are wrong in this example, it rises to about +10.33."
+msgstr "访问模型和分组概率中只要有一项正确，目标均值就是 +8 个百分点。本例中两项均错误时，均值升至约 +10.33 个百分点。"
 
 msgid "This result assumes well-defined treatments, no interference, no unmeasured confounding given the features and a positive chance of each option. It concerns the **conditional mean of the target**. A finite sample can still be noisy, and the final regressor can still miss that mean."
 msgstr "该性质要求干预定义明确、个体间无干扰、给定特征后不存在未观测混杂，且每种选择的概率均为正。它针对\\ **目标的条件期望**。有限样本仍有噪声，最终回归模型也可能估计不准。"
@@ -186,8 +186,8 @@ msgstr ":doc:`DRLearner </api/models/DRLearner>` 默认使用 ``cv=2``。通过 
 msgid "Multiple treatments"
 msgstr "多种干预"
 
-msgid "Bring back ``Womens E-Mail`` (B) alongside ``Mens E-Mail`` (A) and ``No E-Mail`` (C). The R-learner fits on pairs. Here both effect regressors use **all three groups**. A control visit changes both targets because both subtract the same control score. The orange lines mark which targets receive the correction."
-msgstr "将女装邮件（B）与男装邮件（A）、对照（C）一起考虑。R-learner 按对训练，这里两个回归模型都用\\ **全部三组**。对照组的访问会改变两个目标，因为它们都减去相同的对照分数。橙色线标出受到校正影响的目标。"
+msgid "Compare ``Mens E-Mail`` (M) and ``Womens E-Mail`` (W) with ``No E-Mail`` (C). The R-learner fits on pairs. Here both effect regressors use **all three groups**. A control visit changes both targets because both subtract the same control score. The orange lines mark which targets receive the correction."
+msgstr "将 ``Mens E-Mail`` （M）和 ``Womens E-Mail`` （W）分别与 ``No E-Mail`` （C）比较。R-learner 按组配对拟合，而这里两个效应回归模型都使用 **全部三组数据**。对照组的访问会改变两个目标值，因为两者都减去同一个对照得分。橙色下划线标出受到校正影响的目标。"
 
 msgid "Underlines mark targets affected by each correction. Correcting C affects both."
 msgstr "下划线标出受校正影响的目标。校正 C 会影响两个目标。"
@@ -201,8 +201,8 @@ msgstr "何时使用 DR-learner？"
 msgid "Try it when assignment probabilities are known or you can estimate both outcome and assignment models reliably. A rare assignment can amplify a single error. Check overlap and compare models on held-out data. Fit any outcome-based preprocessing inside each training fold."
 msgstr "分组概率已知或结果与分组模型都能可靠估计时，可以尝试 DR-learner。罕见分组会放大单行误差。检查重叠性，用留出数据比较模型，并在训练折内完成依赖结果的预处理。"
 
-msgid "For :doc:`doubly robust policy evaluation <../metrics/policy>`, obtain separate outcome predictions on an independent sample. Next, :doc:`Class Transformation <revert_label>` shows how to turn binary outcomes and assignments into classification labels."
-msgstr "进行\\ :doc:`双重稳健策略评估 <../metrics/policy>`\\ 时，需要在独立样本上另行预测结果。下一节\\ :doc:`类别转换 <revert_label>`\\ 介绍如何将二元结果和分组转换为分类标签。"
+msgid "For :doc:`doubly robust policy evaluation <../metrics/policy>`, obtain separate outcome predictions on an independent sample."
+msgstr "进行 :doc:`双重稳健策略评估 <../metrics/policy>` 时，需要在独立样本上另行预测结果。"
 
 msgid "References"
 msgstr "参考文献"
@@ -227,3 +227,9 @@ msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照�
 
 msgid "**Run the full notebooks**"
 msgstr "**运行完整的笔记本**"
+
+msgid "Why **doubly robust**? If the data identify the causal effect, the corrected target has the right conditional mean when either the assignment probabilities are correct or both outcome models are correct. We discuss the :ref:`assumptions and limits <#why-doubly-robust>` below."
+msgstr "为什么称为双重稳健？在数据能识别因果效应的前提下，只要分配概率正确，或两个结果模型都正确，校正后目标的条件均值就是条件平均干预效应。下文将说明 :ref:`所需假设与局限 <#why-doubly-robust>`。"
+
+msgid "Next, :doc:`Class Transformation <revert_label>` shows how to turn binary outcomes and assignments into classification labels."
+msgstr "下一节 :doc:`标签变换法 <revert_label>` 介绍如何将二元结果和分组转换为分类标签。"

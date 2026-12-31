@@ -15,8 +15,8 @@ msgstr "如何用增量模型做 A/B 测试"
 msgid "After :doc:`validating our uplift policy <../metrics/validation>` on historical data, we have one decision left. Should the store replace its response model for the next campaign?"
 msgstr "在历史数据上\\ :doc:`验证增量策略 <../metrics/validation>`\\ 后，还剩一个决定。下一次活动中，商店应该用增量模型替换响应模型吗？"
 
-msgid "An **A/B test of targeting policies** randomly assigns customers to competing rules. Each rule chooses whom to contact. We then compare outcomes across the two original groups."
-msgstr "在\\ **投放策略 A/B 测试**\\ 中，先把顾客随机分给两种策略，再由各自的策略决定联系谁。最后比较最初随机划分的两组顾客的结果。"
+msgid "An **A/B test of targeting policies** randomly assigns each eligible customer to a rule. Each rule chooses whom to email. Compare visits per eligible customer by dividing the number of visitors by the full size of each randomized group, including customers who received no email."
+msgstr "在 **目标人群选择策略的 A/B 测试** 中，每位符合条件的顾客都会被随机分配到一种策略。每种策略决定给谁发邮件。比较访问率时，用各组的访客人数除以该组随机分配到的全部顾客人数，包括未收到邮件的顾客。"
 
 msgid "What do we randomize?"
 msgstr "随机分配的是什么？"
@@ -108,8 +108,8 @@ msgstr "检查活动前特征的平衡性。如果分类器能在留出集上可
 msgid "Is the difference statistically significant?"
 msgstr "差异是否有统计显著性？"
 
-msgid "The observed difference is +4.5 percentage points. A normal approximation for two independent proportions gives this 95% confidence interval."
-msgstr "观测差值为 +4.5 个百分点。用两个独立比例的正态近似可得以下 95% 置信区间。"
+msgid "At 50% coverage, the visit rate is 49.5% for B and 45% for A. The observed difference is +4.5 percentage points. A normal approximation for two independent proportions gives this 95% confidence interval."
+msgstr "在 50% 的覆盖率下，B 组访问率为 49.5%，A 组为 45%，相差 +4.5 个百分点。用两个独立比例的正态近似可得以下 95% 置信区间。"
 
 msgid "95% interval from −5.28 to +14.28 percentage points, including zero."
 msgstr "95% 区间为 −5.28 到 +14.28 个百分点，包含零。"
@@ -120,11 +120,8 @@ msgstr "**无法判定胜负。**\\ 改用 B 可能带来损失，也可能带�
 msgid "Calculate the interval"
 msgstr "计算区间"
 
-msgid "0.045\\pm1.96\\sqrt{\\frac{0.45(0.55)}{200}+\\frac{0.495(0.505)}{200}}"
-msgstr "0.045\\pm1.96\\sqrt{\\frac{0.45(0.55)}{200}+\\frac{0.495(0.505)}{200}}"
-
-msgid "This is an approximate Wald interval with independent customer outcomes. Shared quotas can link decisions. For a quota applied to an entire batch, check the design with repeated independent batches or simulations that rerun the ranking and cutoff."
-msgstr "这是按顾客结果独立计算的近似 Wald 区间。共享配额可能使决策相互关联。若配额针对整批顾客，请通过多个独立批次或重新排序并应用阈值的模拟检查实验设计。"
+msgid "This approximate Wald interval assumes independent customer outcomes. A shared email quota can link decisions across customers. Check the design with independent batches or simulations that rerun the ranking and cutoff."
+msgstr "这个近似 Wald 区间假设顾客结果相互独立。共用邮件配额可能使不同顾客的决策相互关联。请使用独立批次，或通过每次重新排序并应用阈值的模拟来检查实验设计。"
 
 msgid "How many customers do we need?"
 msgstr "需要多少位顾客？"
@@ -240,8 +237,20 @@ msgstr "在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中，
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Find the minimum detectable increase in visit rate at 80% power using a two-sided 5% test and a normal approximation. Each group sends 5,000 emails to 25,000 eligible customers. Dividing by the contact share converts the gap to a per-contact scale."
-msgstr "使用正态近似，在双侧显著性水平 5%、检验功效 80% 下计算访问率的最小可检测增幅。每组有 25,000 名符合条件的顾客，发送 5,000 封邮件。将差值除以触达比例，即可换算为每次触达的差值。"
+msgid "The :doc:`Hillstrom notebook </tutorials/hillstrom-campaign>` fixes the sample size and asks what difference we can detect. Each policy gets 25,000 eligible customers and 5,000 emails (**20% coverage**). Assume a **13% baseline visit rate** and solve for the minimum detectable effect at 80% power with a two-sided 5% test."
+msgstr ":doc:`Hillstrom 笔记本 </tutorials/hillstrom-campaign>` 固定样本量，再计算能检测到多大的差异。每种策略分配到 25,000 位符合条件的顾客和 5,000 封邮件（**覆盖率为 20%**）。假设 **基准访问率为 13%**，采用双侧 5% 显著性水平，在 80% 检验功效下求最小可检测效应。"
 
 msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
+
+msgid "Each group contributes one term to the variance of the difference. Take the square root of their sum to get the standard error (SE)."
+msgstr "两组分别贡献差值方差中的一项。将两项相加后开平方，即得标准误 (SE)。"
+
+msgid "The test can detect a difference of about **0.854 percentage points per eligible customer**. At 20% coverage, that corresponds to a 4.27-point gap in average email effects among the customers each policy selects."
+msgstr "该测试能检测到符合条件的全部顾客中约 **0.854 个百分点** 的访问率差异。覆盖率为 20% 时，这相当于两种策略各自选中的顾客之间，邮件的平均效应相差 4.27 个百分点。"
+
+msgid "\\begin{aligned}\nv_A &= \\frac{0.45(1-0.45)}{200} \\\\\nv_B &= \\frac{0.495(1-0.495)}{200} \\\\\n\\mathrm{SE} &= \\sqrt{v_A+v_B}\n\\end{aligned}"
+msgstr "\\begin{aligned}\nv_A &= \\frac{0.45(1-0.45)}{200} \\\\\nv_B &= \\frac{0.495(1-0.495)}{200} \\\\\n\\mathrm{SE} &= \\sqrt{v_A+v_B}\n\\end{aligned}"
+
+msgid "0.045 \\pm 1.96\\,\\mathrm{SE}"
+msgstr "0.045 \\pm 1.96\\,\\mathrm{SE}"

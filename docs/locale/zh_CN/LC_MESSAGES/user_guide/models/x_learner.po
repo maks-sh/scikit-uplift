@@ -27,8 +27,8 @@ msgstr "顾客 i 收到邮件后访问，顾客 j 未收到邮件且未访问。
 msgid "How does the X-learner work?"
 msgstr "X-learner 如何工作？"
 
-msgid "Use the **other group’s model** to estimate the missing outcome. Always subtract no email from email. Here, pp means percentage points. The numbers below illustrate the calculation and are not fitted Hillstrom results."
-msgstr "用\\ **另一组的模型**\\ 估计缺失结果。始终用发邮件减去不发邮件。下列数字仅用于演示，并非 Hillstrom 实际拟合结果。"
+msgid "Follow one email recipient and one control customer. Here, pp means percentage points. The numbers illustrate the calculation and are not fitted Hillstrom results."
+msgstr "下面跟踪一位收到邮件的顾客和一位对照组顾客。pp 表示百分点。数字仅用于演示计算过程，并非 Hillstrom 的实际拟合结果。"
 
 msgid "1. Start with the T-learner"
 msgstr "1. 从 T-learner 开始"
@@ -36,8 +36,8 @@ msgstr "1. 从 T-learner 开始"
 msgid "Fit a visit classifier in each group. Model 1 learns from email recipients and model 0 from controls. The email group has p rows and the control group has q."
 msgstr "分别训练两个访问分类器。模型 1 使用邮件组，模型 0 使用对照组。邮件组有 p 行，对照组有 q 行。"
 
-msgid "Start with the T-learner"
-msgstr "从 T-learner 开始"
+msgid "The first two classifiers learn visit probabilities separately from p email recipients and q controls."
+msgstr "两个分类器分别使用邮件组的 p 位顾客和对照组的 q 位顾客来估计访问概率。"
 
 msgid "2. Cross-predict the missing outcomes"
 msgstr "2. 交叉预测缺失的结果"
@@ -45,8 +45,8 @@ msgstr "2. 交叉预测缺失的结果"
 msgid "Apply each classifier to the opposite group. The crossed arrows show where the predictions go. A probability estimates what happens on average for similar customers."
 msgstr "将各分类器用于另一组。交叉箭头表示预测值的去向。预测概率描述相似顾客的平均行为。"
 
-msgid "Cross-predict the missing outcomes"
-msgstr "交叉预测缺失的结果"
+msgid "Crossed arrows show the control model predicting no-email visits for email recipients and the email model predicting visits with email for controls."
+msgstr "交叉箭头表示，对照组模型为邮件组预测不发邮件时的访问概率，邮件组模型为对照组预测发邮件时的访问概率。"
 
 msgid "3. A customer who received an email"
 msgstr "3. 收到邮件的顾客"
@@ -54,8 +54,8 @@ msgstr "3. 收到邮件的顾客"
 msgid "Customer i visited. The control model predicts a 10% chance of visiting without email. Subtract that probability from the observed visit to get a pseudo-outcome of 0.90."
 msgstr "顾客 i 访问了网站。对照组模型预测不发邮件时访问概率为 10%。用观测值减去该概率，得到伪结果 0.90。"
 
-msgid "A customer who received an email"
-msgstr "收到邮件的顾客"
+msgid "Customer i visited after email. Subtracting the predicted no-email probability gives a target of 1 − 0.10 = 0.90."
+msgstr "顾客 i 收到邮件后访问了网站。减去不发邮件时的预测访问概率，得到目标值 1 − 0.10 = 0.90。"
 
 msgid "4. A customer in the control group"
 msgstr "4. 对照组顾客"
@@ -63,8 +63,8 @@ msgstr "4. 对照组顾客"
 msgid "Customer j did not visit. The email model predicts an 18% chance of visiting with email. Keep the same direction of subtraction, email minus no email. The pseudo-outcome is 0.18."
 msgstr "顾客 j 没有访问。邮件组模型预测发邮件时访问概率为 18%。仍按发邮件减去不发邮件的顺序计算，得到 0.18。"
 
-msgid "A customer in the control group"
-msgstr "对照组顾客"
+msgid "Customer j did not visit without email. Subtracting the observed outcome from the predicted visit probability with email gives 0.18 − 0 = 0.18."
+msgstr "顾客 j 未收到邮件，也未访问。用发邮件时的预测访问概率减去观测结果，得到 0.18 − 0 = 0.18。"
 
 msgid "5. Build two target vectors"
 msgstr "5. 构建两个目标向量"
@@ -72,8 +72,8 @@ msgstr "5. 构建两个目标向量"
 msgid "Repeat for every row, including non-visitors. Each lilac vector contains the new targets for one group. A negative value on one row does not prove the email harmed that customer."
 msgstr "对所有行重复计算，包括未访问的顾客。两个紫色向量分别是两组的新目标。单行的负值不能证明邮件伤害了这位顾客。"
 
-msgid "Build two target vectors"
-msgstr "构建两个目标向量"
+msgid "Email rows yield targets 0.90, −0.25 and 0.85. Control rows yield 0.18, −0.79 and 0.08. Both subtract no email from email."
+msgstr "邮件组目标值为 0.90、−0.25 和 0.85，对照组为 0.18、−0.79 和 0.08。两组都用发邮件的结果减去不发邮件的结果。"
 
 msgid "6. Fit two effect regressors"
 msgstr "6. 训练两个效应回归模型"
@@ -81,8 +81,8 @@ msgstr "6. 训练两个效应回归模型"
 msgid "Keep the features and replace the binary visit labels with the lilac targets. Fit a regressor in each group because these targets can take fractional and negative values."
 msgstr "保留原始特征，用紫色目标替换访问标签。目标可为小数或负数，因此每组各训练一个回归模型。"
 
-msgid "Fit two effect regressors"
-msgstr "训练两个效应回归模型"
+msgid "One regressor fits the p email rows and another fits the q control rows, each using features X and the group’s targets D."
+msgstr "两个回归模型分别用邮件组的 p 行和对照组的 q 行训练，输入为各组的特征 X，目标为各组的 D。"
 
 msgid "7. Two estimates for one customer"
 msgstr "7. 同一位顾客的两个估计值"
@@ -90,8 +90,8 @@ msgstr "7. 同一位顾客的两个估计值"
 msgid "Give the same new customer’s features to both regressors. Both estimate how much the email changes visit probability. Suppose they predict increases of 10 and 6 percentage points."
 msgstr "将同一位新顾客的特征输入两个回归模型。假设它们估计邮件使访问概率分别提高 10 和 6 个百分点。"
 
-msgid "Two estimates for one customer"
-msgstr "同一位顾客的两个估计值"
+msgid "For the same new customer, the email-group regressor estimates +10 percentage points and the control-group regressor +6."
+msgstr "对同一位新顾客，邮件组回归模型估计的增量为 +10 个百分点，对照组回归模型估计为 +6 个百分点。"
 
 msgid "8. Combine the estimates"
 msgstr "8. 合并估计值"
@@ -99,14 +99,14 @@ msgstr "8. 合并估计值"
 msgid "Assume an equal chance of email and no email. The average of the two predictions gives an estimated increase of 8 percentage points for customers with this profile."
 msgstr "假设发送和不发送的概率相等。两个预测的平均值表明，对具有这些特征的顾客，预计访问概率提高 8 个百分点。"
 
-msgid "Combine the estimates"
-msgstr "合并估计值"
+msgid "With equal weights, half of 10 plus half of 6 gives an estimated uplift of 8 percentage points."
+msgstr "两个估计值权重相同，10 和 6 各取一半，相加得到 8 个百分点的增量。"
 
 msgid "Putting it all together"
 msgstr "完整流程"
 
-msgid "The visit models P1 and P0 help build the targets for the effect models modelT and modelC. The left column uses p treated customers (group 1), the right column q controls (group 0). Both use d features. Both effect models score the same m new customers. Select the diagram to enlarge it."
-msgstr "用访问模型 P1 和 P0 构造效应模型 modelT 和 modelC 的训练目标。左列为干预组（1）的 p 位顾客，右列为对照组（0）的 q 位顾客，两组均有 d 个特征。两个效应模型对相同的 m 位新顾客进行预测。点击图片可放大。"
+msgid "The visit models :math:`P_1` and :math:`P_0` help build the targets. The effect models :math:`\\mathit{model}^{T}` and :math:`\\mathit{model}^{C}` learn from :math:`p` email recipients and :math:`q` controls respectively. Both use :math:`d` features and score the same :math:`m` new customers. Select the diagram to enlarge it."
+msgstr "用访问模型 :math:`P_1` 和 :math:`P_0` 构造训练目标。效应模型 :math:`\\mathit{model}^{T}` 和 :math:`\\mathit{model}^{C}` 分别用 :math:`p` 位收到邮件的顾客和 :math:`q` 位对照组顾客的数据训练。两者均使用 :math:`d` 个特征，对相同的 :math:`m` 位新顾客进行预测。点击图片可放大。"
 
 msgid "Train two visit models, cross-predict to build D, fit two regressors and average their predictions."
 msgstr "训练两个访问模型，交叉预测构造 D，再拟合两个回归模型并平均预测。"
@@ -126,8 +126,8 @@ msgstr "1. 分组概率相同"
 msgid "Imagine a new campaign with a 50% chance of email for everyone. Each regressor contributes half of the final estimate."
 msgstr "假设新活动中每人收到邮件的概率为 50%。两个回归模型各占一半权重。"
 
-msgid "Equal assignment probabilities"
-msgstr "分组概率相同"
+msgid "Each customer has a 50% chance of email and a 50% chance of no email."
+msgstr "每位顾客收到邮件和不收到邮件的概率各为 50%。"
 
 msgid "2. A smaller email group"
 msgstr "2. 邮件组更小"
@@ -135,8 +135,8 @@ msgstr "2. 邮件组更小"
 msgid "Now suppose each customer has a 10% chance of email and a 90% chance of no email. The control classifier has more observations to learn from."
 msgstr "现在每人收到邮件的概率为 10%，不收邮件为 90%。对照组分类器可利用更多数据。"
 
-msgid "A smaller email group"
-msgstr "邮件组更小"
+msgid "The chance of email falls to 10%, leaving a 90% chance of no email."
+msgstr "收到邮件的概率降至 10%，不收到邮件的概率为 90%。"
 
 msgid "3. Follow the predictions"
 msgstr "3. 追踪预测值的来源"
@@ -144,8 +144,8 @@ msgstr "3. 追踪预测值的来源"
 msgid "The larger control group may give us a better control classifier. Its predictions help construct the targets on the smaller email side. That is why the email-row regressor gets the larger weight here."
 msgstr "较大的对照组可能得到更好的对照组分类器。它的预测值用于构造邮件组的目标，因此这里邮件组回归模型的权重较大。"
 
-msgid "Follow the predictions"
-msgstr "追踪预测值的来源"
+msgid "Control predictions feed the email-group targets, so the email-group estimate gets 90% weight. The control-group estimate gets 10%."
+msgstr "对照组的预测值用于构造邮件组的目标，因此这里邮件组估计值的权重为 90%，对照组估计值的权重为 10%。"
 
 msgid "4. Apply the weights"
 msgstr "4. 使用权重"
@@ -153,8 +153,8 @@ msgstr "4. 使用权重"
 msgid "Hold the two predictions fixed to isolate the effect of weighting. The email-row estimate gets 90% and the control-row estimate gets 10%. The result changes from 8 to 9.6 percentage points."
 msgstr "保持两个预测值不变，仅改变权重。邮件组估计值占 90%，对照组占 10%。结果从 8 变为 9.6 个百分点。"
 
-msgid "Apply the weights"
-msgstr "使用权重"
+msgid "The weighted contributions are 0.90 × 10 = 9 and 0.10 × 6 = 0.6, giving 9.6 percentage points of uplift."
+msgstr "两个估计值加权后分别为 0.90 × 10 = 9 和 0.10 × 6 = 0.6，合计增量为 9.6 个百分点。"
 
 msgid "The **propensity score** e(x) is the probability of assignment to email given the features x. It weights the estimate trained on control rows. The email-row estimate gets 1-e(x). These are assignment probabilities, not visit rates. This weighting can help with unequal groups, but it cannot guarantee better predictions."
 msgstr "**倾向得分** e(x) 是给定特征 x 时分到邮件组的概率。它作为对照组估计值的权重，邮件组估计值的权重为 1-e(x)。分组概率不同于访问率。这种加权可能有助于处理组间不平衡，但不能保证预测更好。"
@@ -165,11 +165,11 @@ msgstr "固定分组概率时，通过 ``propensity`` 向 ``fit`` 提供包含�
 msgid "Multiple treatments"
 msgstr "多种干预"
 
-msgid "Bring back ``Womens E-Mail``. Compare each email separately with ``No E-Mail``. Both comparisons share the control classifier, but the same control customer gets a different target for each email model. Compute the weights within each pair."
-msgstr "重新加入女装邮件组。两种邮件分别与不发邮件比较，共用对照组分类器。同一位对照组顾客的目标值随邮件模型而变化。每一对单独计算权重。"
+msgid "Compare each email (M or W) with the same no-email control group. Both comparisons share a control classifier, but each email gives a different target for the same control customer. Compute the weights within each pair."
+msgstr "分别将男装邮件（M）和女装邮件（W）与同一个不发邮件的对照组进行比较。两次比较共用对照组分类器，但同一位对照组顾客在两种邮件下的目标值不同。权重在每对组内计算。"
 
-msgid "A and B share one control classifier. Each pair trains two effect models."
-msgstr "两种邮件共用一个对照组分类器，每对训练两个效应模型。"
+msgid "M and W share one control classifier. Each pair trains two effect models."
+msgstr "M 和 W 共用一个对照组分类器。每对组各训练两个效应模型。"
 
 msgid "Set ``control=\"No E-Mail\"`` for the Hillstrom labels. :doc:`XLearner </api/models/XLearner>` returns one uplift column per active treatment."
 msgstr "使用 Hillstrom 标签时设置 ``control=\"No E-Mail\"``。:doc:`XLearner </api/models/XLearner>` 为每种邮件返回一列增量。"
@@ -180,8 +180,8 @@ msgstr "何时使用 X-learner？"
 msgid "Try it when group sizes differ substantially or the effect follows a simpler pattern than the visit probabilities. Errors in the visit models carry into the targets, and a tiny group can still give unreliable predictions. Compare against the S- and T-learners on held-out data using :doc:`cross-validation <../metrics/validation>`."
 msgstr "组间人数悬殊或效应规律比访问概率简单时，可以尝试 X-learner。访问模型的误差会传递到目标中，小组的估计仍可能不可靠。用\\ :doc:`交叉验证 <../metrics/validation>`\\ 与 S-learner 和 T-learner 比较。"
 
-msgid "A causal interpretation requires comparable groups given pre-treatment features and a positive chance of each option for the customers being compared. What if we account for predictable differences in both outcomes and assignment before learning the effect? That’s the idea behind the :doc:`R-learner <r_learner>`."
-msgstr "因果解释要求给定干预前特征后各组可比，且每位参与比较的顾客都有机会分到各组。若先去除结果和分组中可预测的部分再学习效应呢？这就是 :doc:`R-learner <r_learner>` 的思路。"
+msgid "A causal interpretation requires comparable groups given pre-treatment features and a positive chance of each option for the customers being compared."
+msgstr "因果解释要求给定干预前特征后各组可比，且每位参与比较的顾客都有机会分到各组。"
 
 msgid "References"
 msgstr "参考文献"
@@ -200,3 +200,12 @@ msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照�
 
 msgid "**Run the full notebooks**"
 msgstr "**运行完整的笔记本**"
+
+msgid "The **other group’s model** estimates the missing visit probability for each customer, so we can form an email-minus-control target on both sides. A separate regressor learns from each group’s targets, giving us two estimates for the same new customer that we :ref:`combine using weights <#how-much-weight-does-each-estimate-get>`."
+msgstr "对每位顾客，用另一组的模型估计未观测方案下的访问概率，这样两组都可以按邮件组减对照组的方向构造目标值。分别用两组的目标值训练回归模型，对同一位新顾客就能得到两个估计值，再将它们 :ref:`加权合并 <#how-much-weight-does-each-estimate-get>`。"
+
+msgid "For the men’s email, :math:`F_{M,1}` is the effect model trained on recipients and :math:`F_{M,0}` the one trained on controls. They play the roles of :math:`\\mathit{model}^{T}` and :math:`\\mathit{model}^{C}` above. The women’s email has its own pair."
+msgstr "对男装邮件而言，:math:`F_{M,1}` 是用邮件组数据训练的效应模型，:math:`F_{M,0}` 是用对照组数据训练的效应模型。它们分别对应上图的 :math:`\\mathit{model}^{T}` 和 :math:`\\mathit{model}^{C}`。女装邮件也有一对效应模型。"
+
+msgid "What if we account for predictable differences in both outcomes and assignment before learning the effect? That’s the idea behind the :doc:`R-learner <r_learner>`."
+msgstr "若先去除结果和分组中可预测的部分再学习效应呢？这就是 :doc:`R-learner <r_learner>` 的思路。"

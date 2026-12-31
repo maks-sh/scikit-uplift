@@ -1,6 +1,10 @@
 References
 ==========
 
+This reading list covers uplift modeling from experiment design to policy evaluation. Start with any topic.
+
+:ref:`Foundations <topic-intro>` · :ref:`Models <topic-models>` · :ref:`Metrics <topic-metrics>` · :ref:`Policies <topic-policy>` · :ref:`Datasets <topic-data>` · :ref:`Further reading <topic-extra>`
+
 .. hint::
 
    Select a title to open the source. The links below each entry take you to the guide pages that cite it.

@@ -6,6 +6,8 @@ What is uplift modeling?
 
 Uplift modeling is a machine learning approach to estimating the causal effect of a treatment on an outcome for different individuals or groups. It helps us decide whom to treat, rather than simply predict who is likely to respond.
 
+In the :ref:`Hillstrom experiment <guide-hillstrom>`, sending the men’s email led to an estimated **77 extra website visitors per 1,000 emails** over two weeks. How can we tell how many would have visited anyway?
+
 A **treatment**, also called an *intervention*, is an action we take, such as giving a patient a pill, sending a push notification or offering a discount. An **outcome** is what we measure afterward, such as whether the patient recovers or how much a customer spends. In machine learning, the outcome we want to predict is often called the *target variable*.
 
 Why does this matter? Some patients recover without medication, and some customers make a purchase without receiving an offer. We want to understand how much our intervention actually changes the outcome. This helps us use limited resources where they can make the greatest difference.
@@ -191,8 +193,6 @@ We can give each customer a prediction, but we can never observe what the same c
 
    In the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>`, compare visit rates for each email with the no-email group before pooling the two email groups.
 
-What do the 7.66 percentage points for the whole audience and the 12 percentage points for one profile actually measure? The next chapter explains :doc:`ATE, CATE and ITE <cate>`.
-
 Python examples
 ===============
 
@@ -213,6 +213,8 @@ Reproduce the two-week visit rates for the men’s email and the control group. 
    print(f"Extra visitors per 1,000 emails: {1000 * gain:.0f}")
 
 **Full notebook** · :doc:`Hillstrom data analysis </tutorials/hillstrom-email-data-analysis>`
+
+What do the 7.66 percentage points for the whole audience and the 12 percentage points for one profile actually measure? The next chapter explains :doc:`ATE, CATE and ITE <cate>`.
 
 References
 ==========

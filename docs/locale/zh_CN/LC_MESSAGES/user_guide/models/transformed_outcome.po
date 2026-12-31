@@ -12,11 +12,11 @@ msgstr ""
 msgid "Transformed Outcome"
 msgstr "结果变换法"
 
-msgid "**What if only 20% of our customers receive an email?** In the :ref:`Class Transformation example <#unequal-assignment>`, applying the 50/50 formula gave us 51.2 percentage points of uplift. The visit rates were 18% with email and 10% without, a difference of just **8 percentage points**."
-msgstr "**如果只有 20% 的顾客收到邮件呢？**\\ 在\\ :ref:`类别转换示例 <#unequal-assignment>`\\ 中，套用等概率公式得到 51.2 个百分点。实际访问率为 18% 和 10%，只相差 **8 个百分点**。"
+msgid "**Transformed Outcome** uses assignment probabilities to turn each observed outcome into a training target. A single regressor learns the average effect for customers with similar features, even when the two groups have unequal assignment probabilities."
+msgstr "**结果变换法** 利用分配概率将每个观测结果转换为训练目标。即使两组分配概率不同，也能用一个回归模型学习特征相似的顾客的平均干预效应。"
 
-msgid "Can we recover that difference with one model? **Transformed Outcome** builds the assignment probabilities into a numeric training target. A single regressor learns its average for customers with similar features."
-msgstr "一个模型能否还原这个差值？**结果变换法**\\ 将分组概率纳入数值型训练目标，用一个回归模型学习特征相似顾客的平均目标值。"
+msgid "What if each customer has only a 20% chance of email? In the :ref:`Class Transformation example <#unequal-assignment>`, the 50/50 formula gave 51.2 percentage points. Can we recover the actual difference of **8 percentage points** between the 18% and 10% visit rates?"
+msgstr "如果每位顾客收到邮件的概率只有 20% 呢？在 :ref:`标签变换法示例 <#unequal-assignment>` 中，等概率公式给出了 51.2 个百分点的增量。如何还原 18% 与 10% 的访问率之间 **8 个百分点** 的实际差值？"
 
 msgid "How do we transform the outcome?"
 msgstr "如何变换结果？"
@@ -39,8 +39,8 @@ msgstr "1. 跟踪四位顾客"
 msgid "These four rows illustrate all combinations of assignment W and visit Y. They are examples from a larger experiment with a 20% chance of email."
 msgstr "这四行展示分组 W 和访问 Y 的所有组合。整个实验中每人收到邮件的概率为 20%。"
 
-msgid "Follow four customers"
-msgstr "跟踪四位顾客"
+msgid "Rows i and j received email and rows k and l did not. In each pair the first customer visited and the second did not."
+msgstr "顾客 i 和 j 收到邮件，顾客 k 和 l 未收到邮件。每组中第一位顾客访问了网站，第二位未访问。"
 
 msgid "2. Find the assigned group probability"
 msgstr "2. 确定实际分组的概率"
@@ -48,8 +48,8 @@ msgstr "2. 确定实际分组的概率"
 msgid "Use the email probability for i and j. For k and l, use the probability of no email. The assigned group determines the denominator."
 msgstr "顾客 i 和 j 使用发邮件的概率，k 和 l 使用不发邮件的概率。实际分组决定分母。"
 
-msgid "Find the assigned group probability"
-msgstr "确定实际分组的概率"
+msgid "All four customers have email probability 0.2. Their assigned group probabilities are 0.2 for i and j and 0.8 for k and l."
+msgstr "四位顾客收到邮件的概率均为 0.2。实际分入所在组的概率，顾客 i 和 j 为 0.2，顾客 k 和 l 为 0.8。"
 
 msgid "3. Transform email outcomes"
 msgstr "3. 变换邮件组结果"
@@ -57,8 +57,8 @@ msgstr "3. 变换邮件组结果"
 msgid "Customer i visited, so the target is 1 divided by 0.2, or 5. Customer j did not visit and contributes zero."
 msgstr "顾客 i 访问了网站，目标为 1 除以 0.2，即 5。顾客 j 未访问，贡献为零。"
 
-msgid "Transform email outcomes"
-msgstr "变换邮件组结果"
+msgid "Divide email visits by 0.2. Customer i’s visit contributes +5 and customer j’s non-visit contributes 0."
+msgstr "邮件组的访问结果除以 0.2。顾客 i 访问了网站，贡献 +5，顾客 j 未访问，贡献 0。"
 
 msgid "4. Subtract control outcomes"
 msgstr "4. 减去对照组结果"
@@ -66,8 +66,8 @@ msgstr "4. 减去对照组结果"
 msgid "Customer k visited without an email. Dividing by 0.8 and reversing the sign gives −1.25. Customer l contributes zero. Keep both non-visitors in training."
 msgstr "顾客 k 未收到邮件但访问了网站。除以 0.8 并取负号得到 −1.25。顾客 l 贡献为零。未访问的顾客也要参与训练。"
 
-msgid "Subtract control outcomes"
-msgstr "减去对照组结果"
+msgid "For controls, divide the negated visit indicator by 0.8. Customer k contributes −1.25 and customer l contributes 0."
+msgstr "对照组的访问结果取负后除以 0.8。顾客 k 的贡献为 −1.25，顾客 l 为 0。"
 
 msgid "5. Train one regressor"
 msgstr "5. 训练一个回归模型"
@@ -75,8 +75,8 @@ msgstr "5. 训练一个回归模型"
 msgid "Fit a squared-error regressor on all n rows using features X and the lilac targets Z. The probabilities are already in Z. No extra inverse-probability sample weights are needed."
 msgstr "用所有 n 行的特征 X 和紫色目标 Z 训练平方损失回归模型。概率已纳入目标，无需再按逆概率加权。"
 
-msgid "Train one regressor"
-msgstr "训练一个回归模型"
+msgid "A single regressor fits the transformed outcomes Z using the features X of all n customers."
+msgstr "一个回归模型使用全部 n 位顾客的特征 X 拟合变换后的结果 Z。"
 
 msgid "6. Predict uplift directly"
 msgstr "6. 直接预测增量"
@@ -84,8 +84,8 @@ msgstr "6. 直接预测增量"
 msgid "For a new customer the regressor needs only pre-assignment features. A prediction of 0.08 means an estimated increase of 8 percentage points in visit probability."
 msgstr "对新顾客只需分组前的特征。预测值 0.08 表示预计访问概率提高 8 个百分点。"
 
-msgid "Predict uplift directly"
-msgstr "直接预测增量"
+msgid "The regressor predicts 0.08, an estimated increase of 8 percentage points in visit probability."
+msgstr "回归模型的预测值为 0.08，表示访问概率预计增加 8 个百分点。"
 
 msgid "Putting it all together"
 msgstr "完整流程"
@@ -168,8 +168,8 @@ msgstr "概率接近零时，少数邮件组样本会主导拟合。概率接近
 msgid "From uplift models to uplift metrics"
 msgstr "从增量模型到评估指标"
 
-msgid "Which model should we choose if we never observe both potential outcomes for the same customer? In :doc:`Uplift metrics <../metrics/index>`, we’ll see how to evaluate predictions using treatment and control groups."
-msgstr "看不到同一顾客的两种潜在结果，我们如何选择模型？下一章\\ :doc:`增量评估指标 <../metrics/index>`\\ 介绍如何用干预组和对照组评估预测。"
+msgid "Suppose we email customers only when predicted uplift is positive. The :ref:`S-learner <#solo_model-examples>` and :ref:`T-learner <#two_models-examples>` would send the email. The :ref:`X-learner <#x_learner-examples>` would skip it. We can observe only one outcome for this customer. How do we decide which ranking to trust?"
+msgstr "假设只向预测增量为正的顾客发邮件。:ref:`S-learner <#solo_model-examples>` 和 :ref:`T-learner <#two_models-examples>` 会发邮件，:ref:`X-learner <#x_learner-examples>` 则不会。我们只能观察到这位顾客的一种结果，怎样判断哪种排序更可靠？"
 
 msgid "References"
 msgstr "参考文献"
@@ -186,8 +186,17 @@ msgstr "Python 示例"
 msgid ":doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`"
 msgstr ":doc:`用 SHAP 解释结果变换法的预测结果 </tutorials/uplift-model-shap-values>`"
 
-msgid "Fit ClassTransformationReg on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later)."
-msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照组训练 ClassTransformationReg。输出的五个数字表示测试集中前五位顾客的访问概率变化估计值，单位为百分点。七个模型示例使用相同的数据划分（scikit-uplift 0.9.0 或更高版本）。"
+msgid "Return to the same two Hillstrom groups used in all seven model examples. Within this pair, the men’s email and no email are equally likely, so we use ``propensity_val=0.5`` instead of 0.2. The code prints estimated changes in visit probability in percentage points for the first five test customers (scikit-uplift 0.9.0 or later)."
+msgstr "回到七个模型示例共用的两个 Hillstrom 实验组。在这两个组内，分配男装邮件和不发邮件的概率相同，因此使用 ``propensity_val=0.5``，而不是 0.2。下面的代码输出前五位测试顾客的预计访问概率变化，单位为百分点（scikit-uplift 0.9.0 或更高版本）。"
 
 msgid "**Run the full notebooks**"
 msgstr "**运行完整的笔记本**"
+
+msgid "The second row in all seven Python examples is Hillstrom customer ``21569``. Each model predicts how sending the men’s email instead of no email would change this customer’s probability of visiting within two weeks."
+msgstr "七个 Python 示例的第二行都对应 Hillstrom 顾客 ``21569``。每个模型都预测，与不发邮件相比，发送男装邮件会使这位顾客在两周内访问网站的概率改变多少。"
+
+msgid "Predicted changes in percentage points for customer 21569. S +2.88, T +0.38, X −1.34, R +3.79, DR +3.58, Class Transformation +4.97 and Transformed Outcome +1.28."
+msgstr "顾客 21569 的预测增量（百分点）依次为 S +2.88、T +0.38、X −1.34、R +3.79、DR +3.58、标签变换法 +4.97 和结果变换法 +1.28。"
+
+msgid "Use :doc:`uplift metrics <../metrics/index>` to compare the rankings on held-out customers."
+msgstr "用 :doc:`增量评估指标 <../metrics/index>` 在留出的测试顾客上比较这些排序。"

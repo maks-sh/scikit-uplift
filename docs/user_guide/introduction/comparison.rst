@@ -34,6 +34,8 @@ For the next campaign, collect the same d features for m eligible customers. We 
 
 Each approach gives us one score per customer. We’ll follow three illustrative profiles, A, B and C, through all three rankings.
 
+:ref:`Compare the three approaches side by side <#key-differences>` or follow each ranking from training to prediction below.
+
 .. _#look-alike:
 
 Look-alike modeling
@@ -367,8 +369,6 @@ Key differences
      - Both groups and visits
      - Change in visit probability
 
-To attract additional visitors, we want to estimate :ref:`how much the email changes the visit probability <#a-group-of-similar-customers>`. What should we record during the campaign to learn that effect? Next, see :doc:`Data collection for uplift modeling <data_collection>`.
-
 .. hint::
 
    Compare the effects of both emails in the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` or see how different models rank the same customers in the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`.
@@ -376,7 +376,7 @@ To attract additional visitors, we want to estimate :ref:`how much the email cha
 Python examples
 ===============
 
-Rank the two segments by response to the men’s email and by estimated uplift. Both rankings put recent buyers first. Compare the gaps to see how much of the response difference was already present without email.
+The profiles A, B and C were fictional. Now use two real Hillstrom segments to see when response and uplift agree. Both rank recent buyers first. The code compares these two rankings only. A look-alike score would require choosing a seed audience.
 
 .. code-block:: python
 
@@ -397,6 +397,8 @@ Rank the two segments by response to the men’s email and by estimated uplift. 
        print((100 * ranked[[email, control, "uplift"]]).round(2))
 
 **Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`
+
+To attract additional visitors, we want to estimate :ref:`how much the email changes the visit probability <#a-group-of-similar-customers>`. What should we record during the campaign to learn that effect? Next, see :doc:`Data collection for uplift modeling <data_collection>`.
 
 References
 ==========

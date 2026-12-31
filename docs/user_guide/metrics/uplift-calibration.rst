@@ -32,7 +32,7 @@ We can observe only one outcome per customer. To check a prediction, compare tre
 How do we build a calibration curve?
 ====================================
 
-Return to the 100 illustrative customers from :doc:`Uplift by percentile <uplift-by-percentile>`. We’ll use model A and the same outcome, a website visit within two weeks. Each bin gives us one point.
+Return to :ref:`Model A and the 100 fictional customers from the Introduction <#compare>`. Use the same five bands as in :doc:`Uplift by percentile <uplift-by-percentile>`. Each band gives one point for the probability of a visit within two weeks.
 
 .. carousel::
    :local:
@@ -134,9 +134,13 @@ Look for a pattern across bins. With only ten customers per group in each bin, o
 
    For each bin, take the absolute difference between the mean prediction and the estimated uplift. Our five equal-sized bins give 4.375, 0.625, 5.625, 10.625 and 4.375 pp. Their mean is the **expected uplift calibration error (EUCE)**, 5.125 pp. The largest gap is the **maximum uplift calibration error (MUCE)**, 10.625 pp. Both depend on binning and sampling noise.
 
+The calibration table uses :ref:`inverse propensity scoring (IPS) <cumulative-gain-curve-propensity>`. Weight each visit by the reciprocal of the probability of its assignment. Subtract weighted control visits from weighted email visits and divide by everyone in the bin.
+
+Here each customer had a 50% chance of email. In the first bin IPS gives (4 × 2 − 2 × 2) / 20 = 20%. This equals the difference in visit rates because both groups have ten customers. With unequal group sizes, the two estimates can differ.
+
 .. hint::
 
-   In scikit-uplift, use :doc:`policy_calibration_table </api/metrics/policy_calibration_table>` to get predictions and effect estimates by bin, and :doc:`plot_policy_calibration </api/viz/plot_policy_calibration>` to plot them. Here each bin has equal group sizes and a 50% assignment probability, so the IPS estimate equals the visit rate difference.
+   Use :doc:`policy_calibration_table </api/metrics/policy_calibration_table>` to compare predictions with experimental estimates by bin. Draw the curve with :doc:`plot_policy_calibration </api/viz/plot_policy_calibration>`.
 
 .. container:: guide-details
 
@@ -193,7 +197,7 @@ Python examples
 
 Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
 
-Compare the mean prediction with the experimental estimate in each band. Multiply both by 100 to read percentage points. Tied predictions stay together, so band sizes can differ.
+Compare the mean prediction and the IPS estimate in percentage points (pp). Only these two columns change units. The customer counts stay the same.
 
 .. code-block:: python
 
@@ -220,7 +224,14 @@ Compare the mean prediction with the experimental estimate in each band. Multipl
        y_test, score[:, None], w_test, control=0, treatment_labels=[1],
        propensity={0: 0.5, 1: 0.5}, bins=5,
    )
-   print(table[["bin", "n_samples", "predicted_uplift", "estimated_uplift"]])
+   report = table[["bin", "n_samples"]].copy()
+   report["predicted_pp"] = 100 * table["predicted_uplift"]
+   report["estimated_pp"] = 100 * table["estimated_uplift"]
+   print(report.round(2))
+
+**Why are there 2,401 customers in the first bin?** One fifth of 12,784 is 2,556.8. The next 1,424 customers after rank 2,401 all have the same prediction. The calibration table uses the nearest boundary between distinct scores, so this entire block enters the second bin.
+
+The first bin has a mean prediction of **11.46 pp** and an IPS estimate of **8.00 pp**. With the same scores, :doc:`Uplift@k <uplift-at-k>` rounds down to 2,556 customers (8.22 pp). :doc:`Uplift by percentile <uplift-by-percentile>` distributes the remainder among the first bins, giving 2,557 customers (8.20 pp). Both use visit rate differences. The customers and the estimator can both change.
 
 **Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
 

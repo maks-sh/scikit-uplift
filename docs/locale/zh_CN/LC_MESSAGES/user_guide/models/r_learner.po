@@ -12,11 +12,11 @@ msgstr ""
 msgid "R-learner"
 msgstr "R-learner"
 
-msgid "**How much does an email change the chance of a visit when some customers already visit every week?** The :doc:`X-learner <x_learner>` uses predictions from the opposite group. The R-learner starts by asking what we can predict from customer features alone."
-msgstr "**有些顾客每周都会访问网站。邮件能让访问概率改变多少？** :doc:`X-learner <x_learner>` 使用另一组的预测。R-learner 先考虑仅凭顾客特征能预测什么。"
+msgid "The **R-learner** estimates uplift from two residuals. The **outcome residual** is the observed visit indicator minus the predicted chance of a visit. The **assignment residual** is the email flag minus the chance of being assigned an email."
+msgstr "**R-learner** 利用两个残差估计增量。**结果残差** 是实际访问指标减去预测访问概率。**分组残差** 是邮件标记减去被分配到邮件组的概率。"
 
-msgid "It subtracts what we expect from what we observe, for both visits and assignment. These differences are **residuals**. The name R-learner refers to Robinson’s transformation and regularization."
-msgstr "对访问和分组分别用观测值减去期望值，得到\\ **残差**。名称中的 R 源于 Robinson 变换和正则化。"
+msgid "The :doc:`X-learner <x_learner>` builds its targets using predictions from the opposite group. The R-learner asks how the two residuals vary together for similar customers. Its name refers to Robinson’s transformation and regularization."
+msgstr ":doc:`X-learner <x_learner>` 用另一组的预测值构造目标。R-learner 则研究特征相似的顾客中两个残差如何一起变化。名称中的 R 来自 Robinson 变换和正则化。"
 
 msgid "What is a residual?"
 msgstr "什么是残差？"
@@ -42,17 +42,17 @@ msgstr "1. 合并两组数据"
 msgid "Keep the email and control rows together. Follow the same four customers through the next steps. The columns show features, assignment and visits."
 msgstr "合并邮件组和对照组。接下来跟踪这四位顾客，依次查看特征、分组和访问记录。"
 
-msgid "Start with both groups"
-msgstr "合并两组数据"
+msgid "Four rows align features X, assignments W = (1, 0, 0, 1) and visits Y = (1, 0, 1, 0)."
+msgstr "四行数据将特征 X、分组 W = (1, 0, 0, 1) 和访问结果 Y = (1, 0, 1, 0) 逐行对齐。"
 
 msgid "2. Predict visits from features alone"
 msgstr "2. 仅用特征预测访问"
 
-msgid "Fit a classifier without the email flag. Use :ref:`cross-fitting <#cross-fitting>` so each prediction comes from a model trained on other rows."
-msgstr "训练分类器时不使用邮件标记。通过\\ :ref:`交叉拟合 <#cross-fitting>`\\ 让每行的预测都来自用其他行训练的模型。"
+msgid "A classifier that has seen a customer’s visit can memorize it, leaving almost no residual. Use :ref:`cross-fitting <#cross-fitting>`. Fit the visit model without the email flag on one fold, predict on the other, then swap folds."
+msgstr "如果分类器在训练时见过某位顾客的访问结果，就可能记住它，导致残差接近零。使用 :ref:`交叉拟合 <#cross-fitting>`。在一折上训练不含邮件标记的访问模型，在另一折上预测，再交换两折。"
 
-msgid "Predict visits from features alone"
-msgstr "仅用特征预测访问"
+msgid "Train on fold 1 using X and Y, then predict visits for fold 2 from X alone. Swap folds and repeat."
+msgstr "用第 1 折的 X 和 Y 训练模型，仅用第 2 折的 X 预测访问概率，然后交换两折。"
 
 msgid "3. Find the outcome residuals"
 msgstr "3. 计算结果残差"
@@ -60,8 +60,8 @@ msgstr "3. 计算结果残差"
 msgid "Subtract the predicted visit probability from the observed outcome. Customer 1 visited, so their residual is 1 − 0.14 = 0.86."
 msgstr "用观测结果减去预测访问概率。顾客 1 访问了网站，残差为 1 − 0.14 = 0.86。"
 
-msgid "Find the outcome residuals"
-msgstr "计算结果残差"
+msgid "Subtracting visit predictions (0.14, 0.20, 0.35, 0.10) from the outcomes leaves residuals (0.86, −0.20, 0.65, −0.10)."
+msgstr "从访问结果中减去预测值 (0.14, 0.20, 0.35, 0.10)，得到残差 (0.86, −0.20, 0.65, −0.10)。"
 
 msgid "4. Find the assignment residuals"
 msgstr "4. 计算分组残差"
@@ -69,8 +69,8 @@ msgstr "4. 计算分组残差"
 msgid "Subtract the chance of assignment from the email flag. With equal chances, recipients get +0.5 and controls get −0.5."
 msgstr "用邮件标记减去分组概率。等概率分配时，邮件组为 +0.5，对照组为 −0.5。"
 
-msgid "Find the assignment residuals"
-msgstr "计算分组残差"
+msgid "Subtracting the 0.5 email probability from each assignment gives residuals (+0.5, −0.5, −0.5, +0.5)."
+msgstr "每个分组值减去发邮件的概率 0.5，得到分组残差 (+0.5, −0.5, −0.5, +0.5)。"
 
 msgid "5. Read uplift from the slope"
 msgstr "5. 从斜率读出增量"
@@ -78,8 +78,8 @@ msgstr "5. 从斜率读出增量"
 msgid "Zoom out to many customers with the same profile. Each dot is a group average. The line rises by 0.08 over one unit of assignment residual, giving 8 percentage points of uplift."
 msgstr "看一群特征相同的顾客。每个点是一个组的均值。分组残差增加 1，结果残差增加 0.08，因此增量为 8 个百分点。"
 
-msgid "Read uplift from the slope"
-msgstr "从斜率读出增量"
+msgid "The two group means are (−0.5, −0.04) and (0.5, 0.04). Their slope is 0.08."
+msgstr "两组的残差均值分别为 (−0.5, −0.04) 和 (0.5, 0.04)，两点连线的斜率为 0.08。"
 
 msgid "6. Build the new targets"
 msgstr "6. 构造新目标"
@@ -87,8 +87,8 @@ msgstr "6. 构造新目标"
 msgid "Back to our four rows. Divide each outcome residual by its assignment residual. The lilac targets can exceed 1 in magnitude. They are neither probabilities nor individual causal effects."
 msgstr "回到四行数据。将结果残差除以分组残差。紫色目标的绝对值可以超过 1，既不是概率，也不是个体因果效应。"
 
-msgid "Build the new targets"
-msgstr "构造新目标"
+msgid "Dividing each visit residual by its assignment residual gives targets (1.72, 0.40, −1.30, −0.20)."
+msgstr "将每行的访问残差除以分组残差，得到目标值 (1.72, 0.40, −1.30, −0.20)。"
 
 msgid "7. Fit a weighted regressor"
 msgstr "7. 训练加权回归模型"
@@ -96,8 +96,8 @@ msgstr "7. 训练加权回归模型"
 msgid "Use the original features and the new targets. Each row gets the square of its assignment residual as its weight. All four weights equal 0.25 here."
 msgstr "使用原始特征和新目标。权重是分组残差的平方，此处四行的权重都是 0.25。"
 
-msgid "Fit a weighted regressor"
-msgstr "训练加权回归模型"
+msgid "The regressor fits features X to targets D, weighting each row by its squared assignment residual s."
+msgstr "回归模型用特征 X 拟合目标 D，每行的权重 s 等于分组残差的平方。"
 
 msgid "8. Predict for new customers"
 msgstr "8. 为新顾客预测"
@@ -105,8 +105,8 @@ msgstr "8. 为新顾客预测"
 msgid "A new customer needs only pre-assignment features. The fitted effect regressor predicts uplift directly, with no visit or email flag required."
 msgstr "预测新顾客时，只需分组前的特征。效应回归模型直接预测增量，无需访问记录或邮件标记。"
 
-msgid "Predict for new customers"
-msgstr "为新顾客预测"
+msgid "The weighted regressor maps m new feature rows to m uplift estimates, one per customer."
+msgstr "加权回归模型根据 m 行新顾客特征给出 m 个增量估计值，每位顾客对应一个。"
 
 msgid "Why does the slope measure uplift?"
 msgstr "为什么斜率代表增量？"
@@ -135,8 +135,8 @@ msgstr "1. 改变分组概率"
 msgid "Imagine a different campaign. Each customer has a 10% chance of receiving an email. What changes for a training row?"
 msgstr "假设另一次活动中每位顾客收到邮件的概率为 10%。这会怎样影响训练？"
 
-msgid "Change the assignment probability"
-msgstr "改变分组概率"
+msgid "In this experiment each customer has a 10% chance of email and a 90% chance of no email."
+msgstr "在这次实验中，每位顾客收到邮件的概率为 10%，不收到邮件的概率为 90%。"
 
 msgid "2. Compare the assignment residuals"
 msgstr "2. 比较分组残差"
@@ -144,8 +144,8 @@ msgstr "2. 比较分组残差"
 msgid "Subtract 0.10 from the assignment flag. An email is now relatively unexpected. Its assignment residual is nine times as large in magnitude."
 msgstr "分组标记减去 0.10。收到邮件相对少见，其分组残差的绝对值是对照组的九倍。"
 
-msgid "Compare the assignment residuals"
-msgstr "比较分组残差"
+msgid "At a 10% chance of email the assignment residual is 1 − 0.10 = +0.90 for email and 0 − 0.10 = −0.10 for control."
+msgstr "发邮件的概率为 10% 时，邮件组的分组残差为 1 − 0.10 = +0.90，对照组为 0 − 0.10 = −0.10。"
 
 msgid "3. Divide by the residual"
 msgstr "3. 除以分组残差"
@@ -153,8 +153,8 @@ msgstr "3. 除以分组残差"
 msgid "Suppose both customers visited and each had a predicted visit probability of 20%. Dividing the same 0.80 by a smaller absolute residual produces a much larger target in magnitude."
 msgstr "两位顾客都访问了网站，预测概率均为 20%。同样的 0.80 除以绝对值较小的残差，目标绝对值更大。"
 
-msgid "Divide by the residual"
-msgstr "除以分组残差"
+msgid "The same visit residual of 0.80 gives a target of about 0.89 with email and −8.00 without it."
+msgstr "同样是 0.80 的访问残差，除以分组残差后，邮件组的目标值约为 0.89，对照组为 −8.00。"
 
 msgid "4. Weight the training rows"
 msgstr "4. 为训练样本加权"
@@ -162,8 +162,8 @@ msgstr "4. 为训练样本加权"
 msgid "Square each assignment residual. The control row with target −8 gets weight 0.01. Both rows stay in training, but their errors contribute differently."
 msgstr "分组残差的平方就是权重。目标为 −8 的对照组样本权重为 0.01。两行都参与训练，但误差贡献不同。"
 
-msgid "Weight the training rows"
-msgstr "为训练样本加权"
+msgid "Squaring the assignment residuals gives weight 0.81 to the email target 0.89 and weight 0.01 to the control target −8.00."
+msgstr "分组残差平方后，邮件组目标值 0.89 的权重为 0.81，对照组目标值 −8.00 的权重为 0.01。"
 
 msgid "The X-learner weights two predictions for a new customer. The R-learner weights **training rows** when fitting a single effect model for this pair."
 msgstr "X-learner 在预测时加权合并两个预测值。R-learner 在拟合这一对的效应模型时对\\ **训练样本**\\ 加权。"
@@ -189,8 +189,8 @@ msgstr "用 :math:`D_i` 作为目标，:math:`s_i` 作为样本权重。"
 msgid "Why do we need cross-fitting?"
 msgstr "为什么需要交叉拟合？"
 
-msgid "A flexible classifier can memorize training visits and leave almost no residual to learn from. With **cross-fitting**, each row gets a prediction from a model trained on other rows. Both folds contain recipients and controls."
-msgstr "灵活的分类器可能记住训练数据，使残差接近零。**交叉拟合**\\ 让每行都由其他行训练出的模型预测。每折都包含邮件组和对照组。"
+msgid "Cross-fitting gives each training row a prediction from a classifier trained on other rows. Both folds contain recipients and controls. Once we combine the predictions, all training rows contribute to the effect regressor."
+msgstr "交叉拟合用其他行训练的分类器为每行训练数据生成预测值。两折均包含邮件组和对照组。合并预测值后，所有训练行都会参与效应回归模型的训练。"
 
 msgid "Fit on fold 1 and predict fold 2, then swap."
 msgstr "用第一折训练并预测第二折，再交换。"
@@ -213,8 +213,8 @@ msgstr "访问任务中 :doc:`RLearner </api/models/RLearner>` 的 ``outcome_est
 msgid "Multiple treatments"
 msgstr "多种干预"
 
-msgid "Bring back Womens E-Mail. Each email is paired with No E-Mail. The pairs share control rows, but each has its own pooled visit model, assignment probabilities, residuals and weighted fit. A control customer can therefore have different targets in the two comparisons."
-msgstr "加入女装邮件组。两种邮件分别与对照组配对。两对共用对照组样本，但分别计算访问预测、分组概率、残差并加权拟合。因此同一位对照组顾客在两对中的目标可能不同。"
+msgid "Pair the men’s email (M) and the women’s email (W) separately with no email. The pairs share control rows, but each has its own pooled visit model, assignment probabilities, residuals and weighted fit. A control customer can therefore have different targets in the two comparisons."
+msgstr "将男装邮件（M）和女装邮件（W）分别与不发邮件配对。两对共用对照组数据，但各自有独立的合并访问模型、分配概率、残差和加权拟合过程。因此同一位对照组顾客在两次比较中的目标值可能不同。"
 
 msgid "Mens and Womens each use the same control rows in separate fits."
 msgstr "男装与女装分别和同一对照组进行拟合。"
@@ -248,3 +248,6 @@ msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照�
 
 msgid "**Run the full notebooks**"
 msgstr "**运行完整的笔记本**"
+
+msgid "Cross-fitting is part of training. To check how well the final model ranks new customers, reserve an :doc:`independent test set <../introduction/evaluating-uplift-models>` before splitting the training rows into folds."
+msgstr "交叉拟合是训练的一部分。要检验最终模型对新顾客的排序效果，应先留出 :doc:`独立测试集 <../introduction/evaluating-uplift-models>`，再将训练数据分折。"

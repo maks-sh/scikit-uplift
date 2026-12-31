@@ -5,9 +5,9 @@
 S-learner (single model)
 ************************
 
-Can we estimate uplift using an ordinary classification or regression model?
+An **S-learner** trains a single model on both groups and uses the treatment assignment as an extra feature. The S stands for **single**.
 
-The idea behind the **S-learner** is surprisingly simple. We treat the treatment assignment as an additional feature and train a **single machine learning model** on both the treatment and control groups. This is where the letter **S** comes from.
+For the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, suppose we want to predict whether a customer will visit the website within 14 days. We can use an ordinary classifier such as logistic regression.
 
 Once the model is trained, we can ask it two questions about the same customer.
 
@@ -96,7 +96,7 @@ How does one model learn from both groups? We train it on :math:`n` customers wi
    6. Estimate uplift
    ------------------
 
-   For example, take three new customers. The second customer is most likely to visit after an email. The first has the largest predicted increase. For the third, the model predicts a decrease of 15 percentage points.
+   The next three predictions illustrate the calculation. The second customer is most likely to visit after an email. The first has the largest predicted increase. For the third, the model predicts a decrease of 15 percentage points.
 
    .. image:: ../../_static/images/user_guide/models/slearner46_6.svg
       :align: center
@@ -107,25 +107,27 @@ How does one model learn from both groups? We train it on :math:`n` customers wi
 Putting it all together
 -----------------------
 
-To estimate uplift, we make two predictions for the same customer and calculate the difference between them.
+For each customer, change only the email flag and subtract the two predictions. In this diagram, :math:`k` counts the original customer features, just like :math:`d` in the steps above.
 
-.. image:: ../../_static/images/user_guide/models/SoloModel.png
+.. figure:: ../../_static/images/user_guide/models/SoloModel.png
    :align: center
    :width: 100%
    :class: intro-art
    :alt: The S-learner changes the treatment flag and subtracts the two predictions.
 
+   Training uses the observed assignments. At prediction time, the same model scores each row twice, with the email flag set to 1 and then to 0.
+
 .. math::
 
    \text{Uplift}(x)=\hat y_{\text{treatment}}(x)-\hat y_{\text{control}}(x)
 
-For example, suppose our model predicts that a customer has a 30% chance of visiting the website if we send an email and a 10% chance otherwise.
+For the first customer on slide 6, the model predicts a 30% chance of visiting with email and a 10% chance without it. These are illustrative predictions for one profile. The observed Hillstrom group averages were 18.28% and 10.62%.
 
 .. math::
 
    \text{Uplift}=30\%-10\%=20\text{ pp}
 
-For classification, we subtract predicted probabilities. Here the estimated increase is **20 percentage points**. For regression, we subtract predicted values, such as expected customer spending.
+For classification, we subtract predicted probabilities. Here the estimated increase is **20 percentage points**. For spending, we subtract predicted amounts. With linear regression and no treatment interactions, that difference is constant across customers.
 
 .. hint::
 
@@ -171,11 +173,13 @@ The original :math:`x_1` term cancels. The interaction survives because :math:`1
 
    For numeric features, ``SLearner`` can add these products automatically with ``method="treatment_interaction"``.
 
-.. image:: ../../_static/images/user_guide/models/SoloModel_treatment_intercation.png
+.. figure:: ../../_static/images/user_guide/models/SoloModel_treatment_intercation.png
    :align: center
    :width: 100%
    :class: intro-art
    :alt: The S-learner adds products of the features and the treatment flag.
+
+   The new interaction columns copy the original features for email recipients and contain zeros for controls.
 
 For logistic regression without interactions, the effect is constant on the log-odds scale. The change in probability can still vary across customers.
 
@@ -198,26 +202,26 @@ So far, we’ve kept things simple by comparing just two groups in the :ref:`Hil
    1. Bring back the third group
    -----------------------------
 
-   Use all 64,000 customers. Email A is Mens E-Mail and Email B is Womens E-Mail. Both share the No E-Mail control group.
+   Use all 64,000 customers. The men’s email (M) and the women’s email (W) share the No E-Mail control group.
 
    .. image:: ../../_static/images/user_guide/models/slearner54_multi1.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Control 21,306, A 21,307, B 21,387.
+      :alt: Control 21,306, M 21,307, W 21,387.
 
    .. _#multi54-2:
 
    2. Encode the assignment
    ------------------------
 
-   Each email has its own flag. Both flags are zero for the control group. Each customer was assigned to just one group.
+   The two columns of the assignment matrix are the flags for M and W. A customer can receive only one email. Both flags are zero for controls.
 
    .. image:: ../../_static/images/user_guide/models/slearner54_multi2.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Control (0,0), A (1,0), B (0,1).
+      :alt: Control (0,0), M (1,0), W (0,1).
 
    .. _#teach-one-model-about-all-three-options:
    .. _#s-learner-step-2:
@@ -231,7 +235,7 @@ So far, we’ve kept things simple by comparing just two groups in the :ref:`Hil
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Fit on X, W_A and W_B with target Y.
+      :alt: Fit on X and the two email flags with target Y.
 
    .. _#what-changes-for-the-same-customer:
    .. _#s-learner-step-3:
@@ -245,20 +249,20 @@ So far, we’ve kept things simple by comparing just two groups in the :ref:`Hil
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Control 10%, A 18%, B 13%.
+      :alt: Control 10%, M 18%, W 13%.
 
    .. _#multi54-5:
 
    5. Estimate both effects
    ------------------------
 
-   Subtract the same 10% no-email prediction from each email prediction. For this customer, Email A has the larger estimated uplift.
+   Subtract the same 10% no-email prediction from each email prediction. For this customer, the men’s email has the larger estimated uplift.
 
    .. image:: ../../_static/images/user_guide/models/slearner54_multi5.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: A +8 pp, B +3 pp.
+      :alt: M +8 pp, W +3 pp.
 
    .. _#how-close-is-the-tree-to-the-truth:
    .. _#s-learner-step-4:
@@ -272,7 +276,7 @@ So far, we’ve kept things simple by comparing just two groups in the :ref:`Hil
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Customers 1, 2 and 3 get A, B and no email respectively.
+      :alt: Customers 1, 2 and 3 get M, W and no email respectively.
 
 Putting it all together
 -----------------------
@@ -293,8 +297,6 @@ When should you use an S-learner?
 =================================
 
 Try an S-learner when groups share patterns or one group is small. One model can use all the rows, but regularization can shrink a weak treatment signal toward zero. If the model ignores assignment, every estimated effect is zero.
-
-What if each group had its own model? That’s the idea behind the :doc:`T-learner <two_models>`.
 
 .. _solo-model-migration:
 .. _migrating-from-solomodel:
@@ -342,6 +344,8 @@ Fit SLearner on two equally likely Hillstrom arms, men’s email and no email. T
 
 :doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
    Use SHAP to see how much past spending and other features contribute to the uplift predicted by SLearner.
+
+What if each group had its own model? That’s the idea behind the :doc:`T-learner <two_models>`.
 
 References
 ==========

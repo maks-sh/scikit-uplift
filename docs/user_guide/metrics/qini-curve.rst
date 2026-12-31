@@ -97,7 +97,7 @@ We’ll use this split to plot one point on the Qini curve for 100 customers.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Select the top 40%
+      :alt: Of the first 40 customers, nine of 24 email recipients and four of 16 controls visited.
 
    .. _#qini-step-2:
 
@@ -110,7 +110,7 @@ We’ll use this split to plot one point on the Qini curve for 100 customers.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Calculate Qini at k = 40
+      :alt: Scaling four control visits to 24 recipients gives six expected visits without email. Nine minus six gives three.
 
    .. _#qini-step-3:
 
@@ -123,7 +123,7 @@ We’ll use this split to plot one point on the Qini curve for 100 customers.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Plot the point
+      :alt: The point at 40% coverage represents three additional visitors among the 24 email recipients.
 
    .. _#qini-step-4:
 
@@ -136,7 +136,7 @@ We’ll use this split to plot one point on the Qini curve for 100 customers.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Repeat for other audience sizes
+      :alt: The Qini curve passes through three at 40% coverage and ends at two additional visitors at full coverage.
 
 Recalculate the group sizes at each cutoff. If there are no controls, :doc:`qini_curve </api/metrics/qini_curve>` subtracts zero. Only interpret the point when **both groups are present**. Small groups can give noisy estimates.
 

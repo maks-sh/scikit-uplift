@@ -12,8 +12,8 @@ msgstr ""
 msgid "ATE, CATE and ITE"
 msgstr "ATE、CATE 与 ITE"
 
-msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, we estimated that the email raised the visit rate by **7.66 percentage points**. Does that tell us whether the email caused a particular customer to visit? To answer this question, we need to distinguish three kinds of treatment effects."
-msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 中，我们估计邮件使访问率提高了 **7.66 个百分点**。这能说明某位顾客是因为邮件才访问网站的吗？要回答这个问题，需要区分三种干预效应。"
+msgid "The **average treatment effect (ATE)** describes the effect across the population. The **conditional average treatment effect (CATE)** describes the average for customers with the same features. The **individual treatment effect (ITE)** concerns one customer."
+msgstr "**平均干预效应（ATE）** 描述整个群体的平均效应，**条件平均干预效应（CATE）** 描述特征相同的顾客群体的平均效应，**个体干预效应（ITE）** 描述某一位顾客的效应。"
 
 msgid "Potential outcomes and counterfactuals"
 msgstr "潜在结果与反事实"
@@ -36,8 +36,8 @@ msgstr "为什么不能在同一位顾客身上把两种方案都试一遍？"
 msgid "Schrödinger’s cat presses both buttons, one for each possible outcome."
 msgstr "薛定谔的猫同时按下了代表两种可能结果的按钮。"
 
-msgid "Unlike the cat, we cannot try both alternatives for the same customer at the same time. We observe only one outcome."
-msgstr "与图中的猫不同，我们无法同时给同一位顾客发邮件又不发邮件，只能观察到一种结果。"
+msgid "Schrödinger’s cat presses both buttons, “Being alive” and “Being dead”. For a customer we observe just one outcome, with or without the email."
+msgstr "薛定谔的猫同时按下了“活着”和“死去”两个按钮。对同一位顾客，我们只能观察到发邮件或不发邮件其中一种情况下的结果。"
 
 msgid "Even if we repeat the campaign next month, the timing and the customer’s history will have changed. For this decision at this moment, we observe only one potential outcome. This is the **fundamental problem of causal inference**."
 msgstr "即使下个月再做一次活动，时间和顾客的经历也已经改变。对于此时此刻的决策，我们只能观察到一个潜在结果。这就是\\ **因果推断的基本问题**。"
@@ -224,3 +224,6 @@ msgstr "先估计男士商品邮件的平均效应，再按距上次购买的时
 
 msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
+
+msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, the estimated increase in the visit rate was **7.66 percentage points**. Can we tell whether the email caused a particular customer to visit?"
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>` 中，估计邮件使访问率提高了 **7.66 个百分点**。能据此判断某位顾客是否因为收到邮件才访问网站吗？"

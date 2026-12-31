@@ -33,8 +33,8 @@ msgstr "在 scikit-uplift 中，这三个输入分别为 ``y_true`` （观测结
 msgid "Already have uplift predictions?"
 msgstr "已有增量预测值？"
 
-msgid "Keep your trained model. For each test customer, pass the predicted effect of sending the email versus sending nothing. Match each score to the same customer’s observed visit and email assignment."
-msgstr "直接使用已训练的模型。对每位测试顾客，传入发邮件相对于不发邮件的预测增量。确保每个分数与同一人的实际访问结果和邮件分配一一对应。"
+msgid "Keep your trained model. Check the direction of its scores. A positive score should mean a higher chance of visiting with the email than without it. If the model subtracts the email prediction from the no-email prediction, reverse the sign. Match scores to outcomes and assignments by customer ID before converting them to arrays."
+msgstr "可以直接使用训练好的模型。先检查分数的方向。正分应表示发邮件比不发邮件的访问概率更高。如果模型用不发邮件的预测值减去发邮件的预测值，请将分数取反。转换为数组前，按顾客 ID 对齐分数、结果与分组。"
 
 msgid "Predictions from scikit-uplift, CausalML or EconML supply the uplift vector. The experiment supplies y_true and treatment."
 msgstr "scikit-uplift、CausalML 或 EconML 提供 uplift 向量，实验提供 y_true 和 treatment。"
@@ -48,8 +48,8 @@ msgstr "在 :doc:`Hillstrom 案例 </tutorials/hillstrom-campaign>` 中，选出
 msgid "Let’s start with :doc:`Uplift@k <uplift-at-k>`. For the :ref:`100 customers in the Introduction example <#compare>`, how much would emailing the top 20% change their visit rate?"
 msgstr "从 :doc:`Uplift@k <uplift-at-k>` 开始。对\\ :ref:`导论示例中的 100 位顾客 <#compare>`，给排名前 20% 的人发邮件会使他们的访问率改变多少？"
 
-msgid "To check the size of predicted effects, see :doc:`uplift calibration <uplift-calibration>`. For a quick comparison, jump to :doc:`Choosing an uplift metric <choosing-an-uplift-metric>`."
-msgstr "如需检验效应大小，请参阅\\ :doc:`增量校准 <uplift-calibration>`。快速比较各指标，请参阅\\ :doc:`如何选择增量评估指标 <choosing-an-uplift-metric>`。"
+msgid "For a decision checklist, see :doc:`Choosing an uplift metric <choosing-an-uplift-metric>`."
+msgstr "决策前可参阅 :doc:`如何选择增量评估指标 <choosing-an-uplift-metric>` 中的检查清单。"
 
 msgid "References"
 msgstr "参考文献"
@@ -66,8 +66,17 @@ msgstr "Python 示例"
 msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
 msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
 
-msgid "Check that the three test vectors line up, then estimate visit uplift for the top 20%."
-msgstr "检查三个测试向量是否对齐，然后估计排名前 20% 的顾客的访问率增量。"
+msgid "Check that the three vectors have the same customer IDs in the same order. Then verify that the uplift score equals the predicted visit probability with email (1) minus the probability without it (0)."
+msgstr "确认三个向量中的顾客 ID 及顺序一致。再验证增量分数是否等于发邮件（1）与不发邮件（0）时预测访问概率之差。"
 
 msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
+
+msgid "Fixed mailing budget? :doc:`Estimate uplift at the cutoff <uplift-at-k>`."
+msgstr "发送预算固定？ :doc:`估计指定覆盖率下的增量 <uplift-at-k>`。"
+
+msgid "Comparing whole rankings? :ref:`Choose a curve and an area metric <choosing-an-uplift-metric-compare-curves>`."
+msgstr "要比较完整排序？ :ref:`选择曲线和面积指标 <choosing-an-uplift-metric-compare-curves>`。"
+
+msgid "Forecasting extra visits? :doc:`Check uplift calibration <uplift-calibration>`."
+msgstr "要预测新增访客数？ :doc:`检查增量校准情况 <uplift-calibration>`。"

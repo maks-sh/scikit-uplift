@@ -3,9 +3,9 @@
 R-learner
 *********
 
-**How much does an email change the chance of a visit when some customers already visit every week?** The :doc:`X-learner <x_learner>` uses predictions from the opposite group. The R-learner starts by asking what we can predict from customer features alone.
+The **R-learner** estimates uplift from two residuals. The **outcome residual** is the observed visit indicator minus the predicted chance of a visit. The **assignment residual** is the email flag minus the chance of being assigned an email.
 
-It subtracts what we expect from what we observe, for both visits and assignment. These differences are **residuals**. The name R-learner refers to Robinson’s transformation and regularization.
+The :doc:`X-learner <x_learner>` builds its targets using predictions from the opposite group. The R-learner asks how the two residuals vary together for similar customers. Its name refers to Robinson’s transformation and regularization.
 
 .. _#what-is-a-residual:
 
@@ -45,7 +45,7 @@ Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Start with both groups
+      :alt: Four rows align features X, assignments W = (1, 0, 0, 1) and visits Y = (1, 0, 1, 0).
 
    .. _#r57-1:
    .. _#predict-visits-without-using-the-email:
@@ -54,13 +54,13 @@ Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W
    2. Predict visits from features alone
    -------------------------------------
 
-   Fit a classifier without the email flag. Use :ref:`cross-fitting <#cross-fitting>` so each prediction comes from a model trained on other rows.
+   A classifier that has seen a customer’s visit can memorize it, leaving almost no residual. Use :ref:`cross-fitting <#cross-fitting>`. Fit the visit model without the email flag on one fold, predict on the other, then swap folds.
 
    .. image:: ../../_static/images/user_guide/models/rlearn57_1.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Predict visits from features alone
+      :alt: Train on fold 1 using X and Y, then predict visits for fold 2 from X alone. Swap folds and repeat.
 
    .. _#r57-2:
    .. _#subtract-what-we-expected:
@@ -75,7 +75,7 @@ Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Find the outcome residuals
+      :alt: Subtracting visit predictions (0.14, 0.20, 0.35, 0.10) from the outcomes leaves residuals (0.86, −0.20, 0.65, −0.10).
 
    .. _#r57-3:
 
@@ -88,7 +88,7 @@ Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Find the assignment residuals
+      :alt: Subtracting the 0.5 email probability from each assignment gives residuals (+0.5, −0.5, −0.5, +0.5).
 
    .. _#r57-4:
 
@@ -101,7 +101,7 @@ Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Read uplift from the slope
+      :alt: The two group means are (−0.5, −0.04) and (0.5, 0.04). Their slope is 0.08.
 
    .. _#r57-5:
 
@@ -114,7 +114,7 @@ Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Build the new targets
+      :alt: Dividing each visit residual by its assignment residual gives targets (1.72, 0.40, −1.30, −0.20).
 
    .. _#r57-6:
    .. _#give-each-row-a-target-and-a-weight:
@@ -129,7 +129,7 @@ Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Fit a weighted regressor
+      :alt: The regressor fits features X to targets D, weighting each row by its squared assignment residual s.
 
    .. _#r57-7:
    .. _#use-the-slopes-for-a-new-customer:
@@ -144,7 +144,7 @@ Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Predict for new customers
+      :alt: The weighted regressor maps m new feature rows to m uplift estimates, one per customer.
 
 .. _#how-do-two-residuals-give-us-uplift:
 
@@ -186,7 +186,7 @@ In a balanced experiment, every row has the same weight. What happens when one a
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Change the assignment probability
+      :alt: In this experiment each customer has a 10% chance of email and a 90% chance of no email.
 
    .. _#r57-9:
 
@@ -199,7 +199,7 @@ In a balanced experiment, every row has the same weight. What happens when one a
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Compare the assignment residuals
+      :alt: At a 10% chance of email the assignment residual is 1 − 0.10 = +0.90 for email and 0 − 0.10 = −0.10 for control.
 
    .. _#r57-10:
 
@@ -212,7 +212,7 @@ In a balanced experiment, every row has the same weight. What happens when one a
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Divide by the residual
+      :alt: The same visit residual of 0.80 gives a target of about 0.89 with email and −8.00 without it.
 
    .. _#r57-11:
 
@@ -225,7 +225,7 @@ In a balanced experiment, every row has the same weight. What happens when one a
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Weight the training rows
+      :alt: Squaring the assignment residuals gives weight 0.81 to the email target 0.89 and weight 0.01 to the control target −8.00.
 
 The X-learner weights two predictions for a new customer. The R-learner weights **training rows** when fitting a single effect model for this pair.
 
@@ -252,13 +252,15 @@ The X-learner weights two predictions for a new customer. The R-learner weights 
 Why do we need cross-fitting?
 =============================
 
-A flexible classifier can memorize training visits and leave almost no residual to learn from. With **cross-fitting**, each row gets a prediction from a model trained on other rows. Both folds contain recipients and controls.
+Cross-fitting gives each training row a prediction from a classifier trained on other rows. Both folds contain recipients and controls. Once we combine the predictions, all training rows contribute to the effect regressor.
 
 .. image:: ../../_static/images/user_guide/models/rlearn57_folds.svg
    :align: center
    :width: 100%
    :class: intro-art
    :alt: Fit on fold 1 and predict fold 2, then swap.
+
+Cross-fitting is part of training. To check how well the final model ranks new customers, reserve an :doc:`independent test set <../introduction/evaluating-uplift-models>` before splitting the training rows into folds.
 
 .. hint::
 
@@ -292,7 +294,7 @@ Multiple treatments
 .. _#fit-a-new-slope-for-b:
 .. _#r-learner-step-5:
 
-Bring back Womens E-Mail. Each email is paired with No E-Mail. The pairs share control rows, but each has its own pooled visit model, assignment probabilities, residuals and weighted fit. A control customer can therefore have different targets in the two comparisons.
+Pair the men’s email (M) and the women’s email (W) separately with no email. The pairs share control rows, but each has its own pooled visit model, assignment probabilities, residuals and weighted fit. A control customer can therefore have different targets in the two comparisons.
 
 .. image:: ../../_static/images/user_guide/models/rlearn57_multi.svg
    :align: center
@@ -310,8 +312,6 @@ When should you use an R-learner?
 =================================
 
 Try it when past behavior explains much of the outcome and the effect is small. Check that both assignments are plausible for the customers you compare. Near-certain assignment leaves little information about the alternative, even with weighting. A causal interpretation also requires assignment to be independent of potential outcomes given the pre-treatment features.
-
-The :doc:`DR-learner <dr_learner>` also uses assignment probabilities. What changes when we predict the outcome separately for each group?
 
 .. _#r_learner-examples:
 
@@ -347,6 +347,8 @@ Fit RLearner on two equally likely Hillstrom arms, men’s email and no email. T
 **Run the full notebooks**
 
 The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to pass weights through a pipeline and what changes when both emails are pooled.
+
+The :doc:`DR-learner <dr_learner>` also uses assignment probabilities. What changes when we predict the outcome separately for each group?
 
 References
 ==========

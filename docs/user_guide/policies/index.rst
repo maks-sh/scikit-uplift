@@ -3,7 +3,7 @@ Treatment policies
 
 An :doc:`uplift model <../models/index>` estimates how much each action changes an outcome. :doc:`Uplift metrics <../metrics/index>` help us evaluate those predictions. Which action should we take for each customer?
 
-In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, the store randomly assigned 64,000 customers to three groups. One group received a men’s merchandise email (M), another received a women’s merchandise email (W), and the third received no email.
+In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, the store randomly assigned 64,000 customers to three groups. We label the men’s email **M** (``Mens E-Mail``), the women’s email **W** (``Womens E-Mail``) and the control group **no email** (``No E-Mail``). Here W labels one email. In the training data, the assignment variable :math:`W` records which of the three actions each customer received.
 
 Now imagine the store is planning another campaign. The goal is to get as many customers as possible to visit the website within two weeks.
 
@@ -75,7 +75,8 @@ Train a T-learner on 70% of Hillstrom customers. Count how many of the remaining
 
    actions = recommend_treatment(scores, control=control)
 
-   print(pd.Series(actions).value_counts())
+   counts = pd.Series(actions).value_counts()
+   print(counts.reindex(model.outcome_labels_, fill_value=0))
    print("Customers:", len(actions))
 
 **Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`

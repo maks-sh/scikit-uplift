@@ -12,14 +12,14 @@ msgstr ""
 msgid "Four customer types"
 msgstr "四种顾客类型"
 
-msgid "In the :ref:`previous chapter <#one-customer>`, we saw that an email can prompt a visit, prevent one or make no difference. Why, then, are there **four customer types**? Because “no difference” covers two possibilities. A customer might visit either way, or they might never visit during those two weeks."
-msgstr "在\\ :ref:`上一章 <#one-customer>`\\ 中，邮件可能促成访问、阻止访问，也可能没有影响。为什么会有\\ **四种顾客类型**？因为没有影响包含两种情况：无论是否发邮件，这位顾客都来访问，或者在这两周内都不访问。"
+msgid "Would a customer visit the website within two weeks if we sent an email? What if we sent nothing? The two yes-or-no answers give **four customer types**. Only one answer is observable for each customer."
+msgstr "如果发邮件，顾客会在两周内访问网站吗？如果不发呢？两个问题各有“是”和“否”两种答案，组合起来就是 **四种顾客类型**。对每位顾客，我们只能观察到其中一个问题的答案。"
 
-msgid "Four types, clockwise from the top left: sleeping dogs, lost causes, persuadables and sure things."
-msgstr "从左上角顺时针依次为勿扰型、不购买型、可说服型和必买型。"
+msgid "Clockwise from the top left, the four types are Sleeping Dogs, Lost Causes, Persuadables and Sure Things."
+msgstr "从左上角顺时针依次为反感型、无响应型、可说服型和必然响应型。"
 
-msgid "The top-left label “Do Not Disturbs” is another name for Sleeping Dogs."
-msgstr "左上角的 Do Not Disturbs 也称为 Sleeping Dogs（反感型顾客）。"
+msgid "The “Do Not Disturbs” in the top left are also called **Sleeping Dogs**. An email can put them off visiting."
+msgstr "左上角是反感型（Do Not Disturbs，也称 Sleeping Dogs），右上角是无响应型（Lost Causes），左下角是必然响应型（Sure Things），右下角是可说服型（Persuadables）。"
 
 msgid "How do customers respond to treatment?"
 msgstr "顾客如何响应干预？"
@@ -57,8 +57,8 @@ msgstr "无响应型 · Lost Causes. Y(0) = 0, Y(1) = 0, ITE = 0."
 msgid "4. Sleeping Dogs"
 msgstr "4. 反感型 · Sleeping Dogs"
 
-msgid "The customer would visit without the email. Sending it costs us a visit. These customers are also called Do-Not-Disturbs."
-msgstr "不发邮件时会访问，发邮件反而损失一位访客。此类顾客也称为 Do-Not-Disturbs。"
+msgid "The customer would visit without the email. Sending it costs us a visit."
+msgstr "不发邮件时顾客会访问，发邮件反而损失一位访客。"
 
 msgid "Sleeping Dogs. Y(0) = 1, Y(1) = 0, ITE = −1."
 msgstr "反感型 · Sleeping Dogs. Y(0) = 1, Y(1) = 0, ITE = −1."
@@ -164,3 +164,51 @@ msgstr "为四位虚构顾客设定两种潜在结果。根据是否分配邮件
 
 msgid "**Full notebook** · :doc:`Synthetic uplift data </tutorials/synthetic-uplift-classification>`"
 msgstr "**完整笔记本** · :doc:`合成增量数据 </tutorials/synthetic-uplift-classification>`"
+
+msgid "Type per 100 customers"
+msgstr "每 100 位顾客中的人数"
+
+msgid "Persuadables"
+msgstr "可说服型"
+
+msgid "Sleeping Dogs"
+msgstr "反感型"
+
+msgid "Sure Things"
+msgstr "必然响应型"
+
+msgid "Lost Causes"
+msgstr "无响应型"
+
+msgid "**Extra visitors**"
+msgstr "**新增访客**"
+
+msgid "Group A"
+msgstr "A 组"
+
+msgid "Group B"
+msgstr "B 组"
+
+msgid "8"
+msgstr "8"
+
+msgid "6"
+msgstr "6"
+
+msgid "2"
+msgstr "2"
+
+msgid "18"
+msgstr "18"
+
+msgid "20"
+msgstr "20"
+
+msgid "72"
+msgstr "72"
+
+msgid "74"
+msgstr "74"
+
+msgid "**+6**"
+msgstr "**+6**"

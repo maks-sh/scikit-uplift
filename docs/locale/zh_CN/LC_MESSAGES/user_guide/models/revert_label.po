@@ -42,8 +42,8 @@ msgstr "1. 读取四行训练数据"
 msgid "Each row contains features recorded before assignment, the email flag and the observed visit. Follow customers i through l as the labels change."
 msgstr "每行包含分组前的特征、邮件标记和访问记录。观察顾客 i 到 l 的标签如何变化。"
 
-msgid "Read the four training rows"
-msgstr "读取四行训练数据"
+msgid "Customers i and j received email. Customers k and l did not. Only i and k visited."
+msgstr "顾客 i 和 j 收到邮件，顾客 k 和 l 未收到邮件。只有 i 和 k 访问了网站。"
 
 msgid "2. Keep the email labels"
 msgstr "2. 保留邮件组标签"
@@ -51,8 +51,8 @@ msgstr "2. 保留邮件组标签"
 msgid "Keep both outcomes in the email group. Customer i visited and keeps 1. Customer j did not visit and keeps 0."
 msgstr "邮件组保留原结果。顾客 i 访问了网站，保留 1。顾客 j 没有访问，保留 0。"
 
-msgid "Keep the email labels"
-msgstr "保留邮件组标签"
+msgid "For email recipients i and j, the new labels Z keep the observed visit values 1 and 0."
+msgstr "对收到邮件的顾客 i 和 j，新标签 Z 保留访问结果，依次为 1 和 0。"
 
 msgid "3. Flip the control labels"
 msgstr "3. 翻转对照组标签"
@@ -60,8 +60,8 @@ msgstr "3. 翻转对照组标签"
 msgid "Customer k visited without an email, so 1 becomes 0. Customer l did not visit, so 0 becomes 1. Each customer stays in the same row."
 msgstr "顾客 k 未收到邮件但访问了网站，1 变为 0。顾客 l 没有访问，0 变为 1。行顺序保持不变。"
 
-msgid "Flip the control labels"
-msgstr "翻转对照组标签"
+msgid "For controls, customer k’s visit changes from label 1 to 0 and customer l’s non-visit from 0 to 1."
+msgstr "在对照组中，顾客 k 访问了网站，标签由 1 变成 0。顾客 l 未访问，标签由 0 变成 1。"
 
 msgid "4. Build the target vector"
 msgstr "4. 构造目标向量"
@@ -69,8 +69,8 @@ msgstr "4. 构造目标向量"
 msgid "Compare W and Y row by row. A match gives 1 and a mismatch gives 0. The first and last customers have positive labels."
 msgstr "逐行比较 W 和 Y。相同记为 1，不同记为 0。首尾两位顾客的标签为正。"
 
-msgid "Build the target vector"
-msgstr "构造目标向量"
+msgid "Assignment W equals visit Y in rows i and l only, giving transformed labels Z = (1, 0, 0, 1)."
+msgstr "只有顾客 i 和 l 的分组值 W 与访问结果 Y 相同，变换后的标签为 Z = (1, 0, 0, 1)。"
 
 msgid "5. Fit one binary classifier"
 msgstr "5. 训练一个二分类器"
@@ -78,8 +78,8 @@ msgstr "5. 训练一个二分类器"
 msgid "Train on the original features X and the transformed labels Z for all n customers. The base classifier does not need W as an input feature."
 msgstr "用全部 n 位顾客的原始特征 X 和新标签 Z 训练。基础分类器无需将 W 作为特征。"
 
-msgid "Fit one binary classifier"
-msgstr "训练一个二分类器"
+msgid "The classifier uses customer features X to predict the transformed label Z for all n training rows."
+msgstr "分类器用全部 n 行训练样本的顾客特征 X 预测变换后的标签 Z。"
 
 msgid "6. Convert the probability to uplift"
 msgstr "6. 将概率转换为增量"
@@ -87,8 +87,8 @@ msgstr "6. 将概率转换为增量"
 msgid "Suppose the model gives a new customer a 54% chance of a positive label. Double that probability and subtract one to get an estimated uplift of 8 percentage points."
 msgstr "假设新顾客的正类概率为 54%。将其乘以 2 再减 1，得到 8 个百分点的预计增量。"
 
-msgid "Convert the probability to uplift"
-msgstr "将概率转换为增量"
+msgid "With equal assignment probabilities, a predicted probability of 0.54 for label 1 gives uplift of 2 × 0.54 − 1 = +0.08."
+msgstr "分组概率相等时，标签为 1 的预测概率为 0.54，对应的增量为 2 × 0.54 − 1 = +0.08。"
 
 msgid "Putting it all together"
 msgstr "完整流程"
@@ -123,14 +123,14 @@ msgstr "\\begin{aligned}q(x)&=P(Z=1\\mid X=x)\\\\&=\\tfrac12 p_1(x)+\\tfrac12(1-
 msgid "\\boxed{\\mathrm{uplift}(x)=2q(x)-1}"
 msgstr "\\boxed{\\mathrm{uplift}(x)=2q(x)-1}"
 
-msgid "Two Spider-Men point at each other, labeled uplift and 2 × P(Z = 1) − 1."
-msgstr "两位蜘蛛侠互指，分别标注增量和 2 × P(Z = 1) − 1。"
+msgid "Under 50/50 assignment, the positive label rate is halfway between 18% and 90%. Doubling 54% and subtracting 100% gives 8 percentage points."
+msgstr "等概率分组时，正标签率为 18% 和 90% 的平均值，即 54%。将其加倍后减去 100%，得到 8 个百分点。"
 
 msgid "Connection to the four customer types"
 msgstr "与四种顾客类型的关系"
 
-msgid "Recall the :doc:`four customer types <../introduction/clients>`. Imagine we could see both potential outcomes. Which transformed label would each type get under each assignment?"
-msgstr "回顾\\ :doc:`四种顾客类型 <../introduction/clients>`。假如能看到两种潜在结果，每种类型在两种分组下会得到什么标签？"
+msgid "Recall the :doc:`four customer types <../introduction/clients>`, including Sleeping Dogs (also called Do Not Disturbs). If we could see both potential outcomes, which transformed label would each type get under each assignment?"
+msgstr "回顾 :doc:`四类顾客 <../introduction/clients>`，其中一类是反感型 (Sleeping Dogs)，也称 Do Not Disturbs。如果能看到两种潜在结果，每类顾客在两种分配方案下分别会得到什么标签？"
 
 msgid "Email and control labels are 1 and 1 for Persuadables, 1 and 0 for Sure Things, 0 and 1 for Lost Causes and 0 and 0 for Sleeping Dogs."
 msgstr "两种标签依次为 11、10、01 和 00。"
@@ -154,7 +154,7 @@ msgid "The usual conversion gives :math:`2\\times0.756-1=0.512`, or 51.2 percent
 msgstr "直接转换得到 :math:`2\\times0.756-1=0.512`，即 51.2 个百分点。真实增量仍是 8 个百分点。关键是\\ **每位顾客的分组概率**。即使等概率随机分配，实际组大小也可能略有不同。"
 
 msgid "Can we build the assignment probabilities into the target? That’s the idea behind :doc:`Transformed Outcome <transformed_outcome>`."
-msgstr "如何把分组概率纳入目标变量？下一节介绍\\ :doc:`结果转换 <transformed_outcome>`。"
+msgstr "能否把分配概率纳入目标变量？这就是 :doc:`结果变换法 <transformed_outcome>` 的思路。"
 
 msgid "References"
 msgstr "参考文献"
@@ -194,3 +194,6 @@ msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照�
 
 msgid "**Run the full notebooks**"
 msgstr "**运行完整的笔记本**"
+
+msgid "This conversion requires **a 50% chance of email for every customer profile**. Equal counts across the whole experiment do not guarantee that condition."
+msgstr "该换算要求 **每种顾客特征组合下的邮件分配概率均为 50%**。仅凭整个实验中两组人数相同，无法保证这一条件成立。"

@@ -1,6 +1,7 @@
 """Check the published User Guide URLs and fragment targets in both HTML builds."""
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -22,6 +23,12 @@ def check_references(root):
             not hint.find_parent("details") and not hint.find_parent(class_="carousel-step")
             for hint in main.select(".admonition.hint")
         ), f"No visible hint on {page}"
+        for step in main.select("section.carousel-step"):
+            heading = step.find(re.compile(r"^h[1-6]$"), recursive=False)
+            title = re.sub(r"^\d+\.\s*", "", heading.get_text(strip=True).rstrip("¶\uf0c1"))
+            for image in step.select("img"):
+                alt = image.get("alt", "").strip()
+                assert alt and alt != title, (page, step["id"], alt)
         if page.parent.name in {"introduction", "models", "metrics", "policies"}:
             examples = main.select_one("section#python-examples")
             assert examples and examples.select_one("pre"), page

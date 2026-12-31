@@ -67,12 +67,12 @@ At 20% coverage, A leads with +20 pp versus 0 pp. At 60%, B leads with +16.7 pp 
 
    Try the same comparison on :doc:`two Lenta rankings </tutorials/compare-uplift-models-with-qini>`. Compare the models at a fixed budget, then follow their Qini curves across budgets.
 
-Next, see how :doc:`uplift models <../models/index>` learn these scores. If you already have predictions, go straight to :doc:`uplift metrics <../metrics/index>`.
-
 Python examples
 ===============
 
-Compare two fixed ranking rules on the same randomized sample. If you can email 20% of customers, which rule gives higher uplift at that budget? Does the Qini coefficient favor the same rule across the full ranking?
+Switch from the 100 fictional customers to the real Hillstrom experiment. Rank customers by how recently they bought or how much they spent before the campaign. Neither rule was trained on the visit outcome.
+
+Uplift at 20% compares the rules at one budget. The :ref:`Qini coefficient <qini-auc>` measures how much the ranking improves on random selection across all budgets, relative to a reference ranking. Does the same rule win both comparisons?
 
 .. code-block:: python
 
@@ -92,7 +92,11 @@ Compare two fixed ranking rules on the same randomized sample. If you can email 
        qini = qini_auc_score(Y, scores, W)
        print(f"{name}: uplift@20% = {100 * top:.2f} pp, Qini = {qini:.4f}")
 
+Ranking by past spending leads on this sample, both at 20% coverage (9.38 pp vs. 8.66 pp) and across the ranking (Qini of 0.0184 vs. 0.0118).
+
 **Full notebook** · :doc:`Compare two rankings on Lenta </tutorials/compare-uplift-models-with-qini>`
+
+Next, see how :doc:`uplift models <../models/index>` learn these scores. If you already have predictions, go straight to :doc:`uplift metrics <../metrics/index>`.
 
 References
 ==========

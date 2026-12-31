@@ -7,7 +7,9 @@ Rank-weighted average treatment effects (RATE)
 
 Model A leads when we message the top 25% of customers. Model B leads when we reach 75%. **How can two metrics pick different winners from the same rankings?**
 
-**Rank-weighted average treatment effects (RATE)** measure how well a ranking prioritizes customers who benefit from treatment. They compare the ranking with random selection. The choice of metric determines how much small and large audiences matter.
+**Rank-weighted average treatment effects (RATE)** measure how much a ranking improves on random selection. The **targeting operator characteristic (TOC)** measures that advantage at each coverage level. The **area under the TOC (AUTOC)** weights all levels equally. **RATE QINI** gives more weight to larger audiences.
+
+Both RATE measures use the units of the outcome, here pounds per customer. The :doc:`normalized Qini coefficient <qini-curve>` is unitless.
 
 .. image:: ../../_static/images/user_guide/metrics/rate82_intro.svg
    :align: center
@@ -193,7 +195,7 @@ Return to the opening graph. We keep all eight outcomes and assignments fixed an
    :align: center
    :width: 100%
    :class: intro-art
-   :alt: A ranks AB, CD, GH, EF and wins AUTOC (£2.3435 vs £2.0982). B ranks CD, AB, EF, GH and wins QINI (£0.9375 vs £0.8125).
+   :alt: A ranks AB, CD, GH, EF and wins AUTOC (£2.3435 vs £2.0982). B ranks CD, AB, EF, GH and wins QINI (£0.9375 vs £0.8125). The original order AB, CD, EF, GH gives QINI £1.0625.
 
 Each box contains two equally ranked customers. **A wins on AUTOC** because of its early lead. QINI weights each lead by coverage. At 25%, A’s lead becomes 0.25 × £2 = £0.50 per eligible customer. At 75%, B’s lead becomes 0.75 × £1.33 ≈ £1 per eligible customer. Across the full curve, **B wins on QINI**. These are illustrative rankings, not evidence that either model generalizes better.
 
@@ -204,7 +206,9 @@ Choose the metric before looking at the test results. See :doc:`Choosing an upli
 Is one ranking really better than another?
 ==========================================
 
-Suppose the store currently groups customers into two priority tiers, A–D and E–H. Should it switch to the original four scores from the carousel? Evaluate both rankings on the same customers. The two-tier rule has a QINI of £0.8750. The four-score model has a QINI of £1.0625.
+Return to the **original ranking** from the carousel (AB, CD, EF, GH). Its QINI is £1.0625. Model A (£0.8125) and Model B (£0.9375) each changed that order.
+
+Suppose the store uses only two priority tiers, A–D and E–H. Its QINI is £0.8750. How much would the store gain by switching to the original four scores? Compare the two rules on the same customers.
 
 .. math::
 
@@ -279,6 +283,8 @@ Compare AUTOC and RATE QINI with their standard errors in percentage points. Che
              "SE (pp):", 100 * result.standard_error)
 
 **Full notebook** · :doc:`Compare targeting policies </tutorials/compare-targeting-policies>`
+
+A model can rank customers well and still overstate the gain. How close are its predicted effects to the effects we observe for groups of customers? Next, check :doc:`uplift calibration <uplift-calibration>`.
 
 .. _rate-references:
 

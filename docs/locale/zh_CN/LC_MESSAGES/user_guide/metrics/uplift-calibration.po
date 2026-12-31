@@ -33,8 +33,8 @@ msgstr "每位顾客只能观测到一个结果。要检验预测，请在独立
 msgid "How do we build a calibration curve?"
 msgstr "如何绘制校准曲线？"
 
-msgid "Return to the 100 illustrative customers from :doc:`Uplift by percentile <uplift-by-percentile>`. We’ll use model A and the same outcome, a website visit within two weeks. Each bin gives us one point."
-msgstr "回到\\ :doc:`分位数增量 <uplift-by-percentile>`\\ 中的 100 位示例顾客。仍使用模型 A，结果为两周内是否访问网站。每组对应一个点。"
+msgid "Return to :ref:`Model A and the 100 fictional customers from the Introduction <#compare>`. Use the same five bands as in :doc:`Uplift by percentile <uplift-by-percentile>`. Each band gives one point for the probability of a visit within two weeks."
+msgstr "回到 :ref:`引言中的模型 A 和 100 位虚构顾客 <#compare>`。沿用 :doc:`按百分位区间计算增量 <uplift-by-percentile>` 中的五个区间。以两周内是否访问为结果，每个区间对应一个点。"
 
 msgid "1. Rank by predicted uplift"
 msgstr "1. 按预测增量排序"
@@ -90,8 +90,8 @@ msgstr "**校准误差有多大？**"
 msgid "For each bin, take the absolute difference between the mean prediction and the estimated uplift. Our five equal-sized bins give 4.375, 0.625, 5.625, 10.625 and 4.375 pp. Their mean is the **expected uplift calibration error (EUCE)**, 5.125 pp. The largest gap is the **maximum uplift calibration error (MUCE)**, 10.625 pp. Both depend on binning and sampling noise."
 msgstr "对每组取平均预测与估计增量之差的绝对值。五个等大组分别为 4.375、0.625、5.625、10.625 和 4.375 个百分点。均值为\\ **期望增量校准误差（EUCE）**，即 5.125 个百分点。最大值为\\ **最大增量校准误差（MUCE）**，即 10.625 个百分点。两者都受分组和抽样噪声影响。"
 
-msgid "In scikit-uplift, use :doc:`policy_calibration_table </api/metrics/policy_calibration_table>` to get predictions and effect estimates by bin, and :doc:`plot_policy_calibration </api/viz/plot_policy_calibration>` to plot them. Here each bin has equal group sizes and a 50% assignment probability, so the IPS estimate equals the visit rate difference."
-msgstr "在 scikit-uplift 中，使用 :doc:`policy_calibration_table </api/metrics/policy_calibration_table>` 查看每组预测和估计值，使用 :doc:`plot_policy_calibration </api/viz/plot_policy_calibration>` 绘图。本例各组干预和对照人数相等，分配概率为 50%，逆概率加权估计等于访问率之差。"
+msgid "Use :doc:`policy_calibration_table </api/metrics/policy_calibration_table>` to compare predictions with experimental estimates by bin. Draw the curve with :doc:`plot_policy_calibration </api/viz/plot_policy_calibration>`."
+msgstr "使用 :doc:`policy_calibration_table（英文） </api/metrics/policy_calibration_table>` 逐区间比较预测值与实验估计值。使用 :doc:`plot_policy_calibration（英文） </api/viz/plot_policy_calibration>` 绘制曲线。"
 
 msgid "**See the scikit-uplift plot for a larger simulation**"
 msgstr "**查看更大模拟样本的 scikit-uplift 图表**"
@@ -165,8 +165,20 @@ msgstr "Python 示例"
 msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
 msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
 
-msgid "Compare the mean prediction with the experimental estimate in each band. Multiply both by 100 to read percentage points. Tied predictions stay together, so band sizes can differ."
-msgstr "比较每组的平均预测值与实验估计值。将两者乘以 100 即得到百分点。同分顾客分在同一组，因此各组人数可能不同。"
+msgid "Compare the mean prediction and the IPS estimate in percentage points (pp). Only these two columns change units. The customer counts stay the same."
+msgstr "以百分点（pp）比较平均预测值与 IPS 估计值。只换算这两列的单位，顾客人数保持不变。"
 
 msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
+
+msgid "The calibration table uses :ref:`inverse propensity scoring (IPS) <cumulative-gain-curve-propensity>`. Weight each visit by the reciprocal of the probability of its assignment. Subtract weighted control visits from weighted email visits and divide by everyone in the bin."
+msgstr "校准表采用 :ref:`逆倾向评分加权（IPS） <cumulative-gain-curve-propensity>`。每次访问的权重为顾客分到所在组的概率的倒数。用邮件组加权访问人数减去对照组加权访问人数，再除以区间内的总人数。"
+
+msgid "Here each customer had a 50% chance of email. In the first bin IPS gives (4 × 2 − 2 × 2) / 20 = 20%. This equals the difference in visit rates because both groups have ten customers. With unequal group sizes, the two estimates can differ."
+msgstr "本例中，每位顾客收到邮件的概率为 50%。第一个区间的 IPS 估计为 (4 × 2 − 2 × 2) / 20 = 20%。由于两组各有十人，这与访问率之差相等。两组人数不等时，两种估计可能不同。"
+
+msgid "**Why are there 2,401 customers in the first bin?** One fifth of 12,784 is 2,556.8. The next 1,424 customers after rank 2,401 all have the same prediction. The calibration table uses the nearest boundary between distinct scores, so this entire block enters the second bin."
+msgstr "**为什么第一个区间只有 2,401 位顾客？** 12,784 的五分之一为 2,556.8。第 2,401 名之后的 1,424 人预测值完全相同。校准表选择距离目标人数最近的不同分数之间的分界，因此这批同分顾客全部进入第二区间。"
+
+msgid "The first bin has a mean prediction of **11.46 pp** and an IPS estimate of **8.00 pp**. With the same scores, :doc:`Uplift@k <uplift-at-k>` rounds down to 2,556 customers (8.22 pp). :doc:`Uplift by percentile <uplift-by-percentile>` distributes the remainder among the first bins, giving 2,557 customers (8.20 pp). Both use visit rate differences. The customers and the estimator can both change."
+msgstr "第一个区间的平均预测值为 **11.46 个百分点**，IPS 估计为 **8.00 个百分点**。使用同样的分数，:doc:`Uplift@k <uplift-at-k>` 向下取整，选出 2,556 人（8.22 个百分点）。:doc:`按百分位区间计算增量 <uplift-by-percentile>` 将余数分配到前几个区间，第一个区间有 2,557 人（8.20 个百分点）。这两种方法都用访问率之差。与校准表相比，入选顾客和估计方法都可能不同。"

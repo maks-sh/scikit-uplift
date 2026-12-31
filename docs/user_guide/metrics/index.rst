@@ -7,6 +7,10 @@ Uplift metrics
 
 Use **uplift metrics** to evaluate predictions on a :doc:`held-out randomized experiment <../introduction/data_collection>`. Fix the model before looking at test outcomes. Score every test customer using only features available before treatment, including customers assigned to control.
 
+* Fixed mailing budget? :doc:`Estimate uplift at the cutoff <uplift-at-k>`.
+* Comparing whole rankings? :ref:`Choose a curve and an area metric <choosing-an-uplift-metric-compare-curves>`.
+* Forecasting extra visits? :doc:`Check uplift calibration <uplift-calibration>`.
+
 .. _index-ranking:
 
 What data do we need?
@@ -29,7 +33,7 @@ Most ranking metrics take three aligned vectors. For customer *i*, record whethe
 Already have uplift predictions?
 ================================
 
-Keep your trained model. For each test customer, pass the predicted effect of sending the email versus sending nothing. Match each score to the same customer’s observed visit and email assignment.
+Keep your trained model. Check the direction of its scores. A positive score should mean a higher chance of visiting with the email than without it. If the model subtracts the email prediction from the no-email prediction, reverse the sign. Match scores to outcomes and assignments by customer ID before converting them to arrays.
 
 .. image:: ../../_static/images/user_guide/metrics/metrics_model_inputs.svg
    :align: center
@@ -49,7 +53,7 @@ Let’s start with :doc:`Uplift@k <uplift-at-k>`. For the :ref:`100 customers in
 
 .. _index-calibration:
 
-To check the size of predicted effects, see :doc:`uplift calibration <uplift-calibration>`. For a quick comparison, jump to :doc:`Choosing an uplift metric <choosing-an-uplift-metric>`.
+For a decision checklist, see :doc:`Choosing an uplift metric <choosing-an-uplift-metric>`.
 
 .. _index-choose:
 
@@ -71,10 +75,12 @@ Python examples
 
 Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
 
-Check that the three test vectors line up, then estimate visit uplift for the top 20%.
+Check that the three vectors have the same customer IDs in the same order. Then verify that the uplift score equals the predicted visit probability with email (1) minus the probability without it (0).
 
 .. code-block:: python
 
+   import numpy as np
+   import pandas as pd
    from sklearn.model_selection import train_test_split
    from sklearn.tree import DecisionTreeClassifier
    from sklift.datasets import fetch_hillstrom
@@ -89,12 +95,20 @@ Check that the three test vectors line up, then estimate visit uplift for the to
    tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
    model = TLearner(tree)
    model.fit(X.loc[train], y.loc[train], w.loc[train])
-   score = model.predict(X.loc[test]).reshape(-1)
-   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
+   X_test = X.loc[test]
+   score = pd.Series(model.predict(X_test).ravel(), index=X_test.index)
+   y_test, w_test = y.loc[test], w.loc[test]
+
+   assert score.index.is_unique
+   assert score.index.equals(y_test.index) and score.index.equals(w_test.index)
+   visits = pd.DataFrame(
+       model.predict_outcomes(X_test), index=X_test.index,
+       columns=model.outcome_labels_,
+   )
+   np.testing.assert_allclose(score, visits[1] - visits[0])
 
    from sklift.metrics import uplift_at_k
 
-   print(y_test.shape, score.shape, w_test.shape)
    effect = uplift_at_k(y_test, score, w_test, strategy="overall", k=0.2)
    print(f"Top 20%: {100 * effect:.2f} pp")
 

@@ -8,7 +8,7 @@ How to run A/B tests with uplift models
 
 After :doc:`validating our uplift policy <../metrics/validation>` on historical data, we have one decision left. Should the store replace its response model for the next campaign?
 
-An **A/B test of targeting policies** randomly assigns customers to competing rules. Each rule chooses whom to contact. We then compare outcomes across the two original groups.
+An **A/B test of targeting policies** randomly assigns each eligible customer to a rule. Each rule chooses whom to email. Compare visits per eligible customer by dividing the number of visitors by the full size of each randomized group, including customers who received no email.
 
 .. _#randomization:
 
@@ -160,7 +160,7 @@ The :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>` uses random
 Is the difference statistically significant?
 ============================================
 
-The observed difference is +4.5 percentage points. A normal approximation for two independent proportions gives this 95% confidence interval.
+At 50% coverage, the visit rate is 49.5% for B and 45% for A. The observed difference is +4.5 percentage points. A normal approximation for two independent proportions gives this 95% confidence interval.
 
 .. image:: ../../_static/images/user_guide/policies/policy-ab-interval.svg
    :align: center
@@ -170,15 +170,27 @@ The observed difference is +4.5 percentage points. A normal approximation for tw
 
 **We cannot declare a winner.** The data are compatible with both a loss and a gain from switching to B. They also do not establish that the policies are equivalent.
 
+.. warning::
+
+   This approximate Wald interval assumes independent customer outcomes. A shared email quota can link decisions across customers. Check the design with independent batches or simulations that rerun the ranking and cutoff.
+
 .. container:: guide-details
 
    Calculate the interval
 
+   Each group contributes one term to the variance of the difference. Take the square root of their sum to get the standard error (SE).
+
    .. math::
 
-      0.045\pm1.96\sqrt{\frac{0.45(0.55)}{200}+\frac{0.495(0.505)}{200}}
+      \begin{aligned}
+      v_A &= \frac{0.45(1-0.45)}{200} \\
+      v_B &= \frac{0.495(1-0.495)}{200} \\
+      \mathrm{SE} &= \sqrt{v_A+v_B}
+      \end{aligned}
 
-   This is an approximate Wald interval with independent customer outcomes. Shared quotas can link decisions. For a quota applied to an entire batch, check the design with repeated independent batches or simulations that rerun the ranking and cutoff.
+   .. math::
+
+      0.045 \pm 1.96\,\mathrm{SE}
 
 .. _#power:
 
@@ -264,27 +276,10 @@ What else can we compare?
 
 Hold coverage fixed to compare rankings. If the rules also change spending, compare net value including costs. Beating another model alone cannot tell us whether the campaign improves on doing nothing.
 
-.. _guide-deployment:
-
-.. _#from-experiment-to-deployment:
-
-From experiment to deployment
-=============================
-
-.. image:: ../../_static/images/user_guide/policies/policy-ab-journey.svg
-   :align: center
-   :width: 100%
-   :class: intro-art
-   :alt: Randomize, align X, W and Y, estimate uplift, evaluate the ranking, choose a policy, A/B test and deploy. Preserve randomization for future evaluation.
-
-We started with one customer and a simple question. Would sending an email change their decision to visit? We still cannot observe both outcomes for that customer. What we can test is whether using our estimates to decide whom to contact brings more people to the website.
-
-After launch, record the action, its assignment probability and the outcome. Keep a randomized sample in which each action you want to compare still has a chance of being assigned. That gives the next model evidence about customers the current rule would skip.
-
 Python examples
 ===============
 
-Find the minimum detectable increase in visit rate at 80% power using a two-sided 5% test and a normal approximation. Each group sends 5,000 emails to 25,000 eligible customers. Dividing by the contact share converts the gap to a per-contact scale.
+The :doc:`Hillstrom notebook </tutorials/hillstrom-campaign>` fixes the sample size and asks what difference we can detect. Each policy gets 25,000 eligible customers and 5,000 emails (**20% coverage**). Assume a **13% baseline visit rate** and solve for the minimum detectable effect at 80% power with a two-sided 5% test.
 
 .. code-block:: python
 
@@ -307,6 +302,25 @@ Find the minimum detectable increase in visit rate at 80% power using a two-side
    mde = brentq(lambda d: power(d) - 0.80, 0, 0.10)
    print(f"Per eligible customer: {100 * mde:.3f} pp")
    print(f"Equivalent gap per contact: {100 * mde / (emails / n):.2f} pp")
+
+The test can detect a difference of about **0.854 percentage points per eligible customer**. At 20% coverage, that corresponds to a 4.27-point gap in average email effects among the customers each policy selects.
+
+.. _guide-deployment:
+
+.. _#from-experiment-to-deployment:
+
+From experiment to deployment
+=============================
+
+We started with one customer and a simple question. Would sending an email change their decision to visit? We still cannot observe both outcomes for that customer. What we can test is whether using our estimates to decide whom to contact brings more people to the website.
+
+After launch, record the action, its assignment probability and the outcome. Keep a randomized sample in which each action you want to compare still has a chance of being assigned. That gives the next model evidence about customers the current rule would skip.
+
+.. image:: ../../_static/images/user_guide/policies/policy-ab-journey.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Randomize, align X, W and Y, estimate uplift, evaluate the ranking, choose a policy, A/B test and deploy. Preserve randomization for future evaluation.
 
 **Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
 

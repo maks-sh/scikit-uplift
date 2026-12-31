@@ -6,17 +6,19 @@ Cumulative gain curve and gain AUC
 .. _#cumulative-gain-by-audience-size:
 .. _cumulative-gain:
 
-In scikit-uplift, the :doc:`uplift curve <uplift-curve>` and the :doc:`Qini curve <qini-curve>` support only **binary outcomes**, such as whether a customer visited a website or made a purchase.
+The **cumulative gain curve** estimates the extra outcome per eligible customer as we reach more of the ranking. Compare the campaign with treating nobody and divide the estimated total gain by the **entire eligible audience**, including everyone left out of the campaign.
 
-But what if we want to evaluate an uplift model with a **continuous outcome**, such as how much a customer spent?
+In scikit-uplift, the :doc:`uplift curve <uplift-curve>` and :doc:`Qini curve <qini-curve>` require binary outcomes such as visits. Cumulative gain also works for continuous outcomes. For net revenue, keep customers who spent nothing and subtract refunds.
 
-The **cumulative gain curve** supports both binary and continuous outcomes. It estimates the incremental outcome per eligible customer as we expand the target audience. **Gain AUC** summarizes how much better the model performs than random selection across audience sizes.
+**Gain AUC** summarizes how much the ranking gains or loses compared with random selection across audience sizes.
 
 .. image:: ../../_static/images/user_guide/metrics/gain81_overview.svg
    :align: center
    :width: 100%
    :class: intro-art
    :alt: Gain peaks halfway through the ranking and falls below zero at full coverage. The dashed line shows random selection.
+
+:ref:`Calculate gain <#calculate-gain>` · :ref:`Gain AUC <#gain-auc>` · :ref:`Unequal probabilities <cumulative-gain-curve-propensity>` · :ref:`Hillstrom spending <#hillstrom-spend-ranking>` · :ref:`Python examples <gain-examples>`
 
 .. _#read-gain:
 
@@ -25,7 +27,7 @@ How to read a cumulative gain curve
 
 The horizontal axis shows the share of customers selected for treatment, starting with the highest predicted uplift. The vertical axis shows the estimated gain per eligible customer compared with treating nobody. Here, gain peaks halfway through the ranking. Contacting more customers reduces the total benefit.
 
-Suppose we measure net revenue over seven days. Messaging the top half adds an estimated £1.50 per customer across the entire eligible audience. Messaging everyone reduces revenue by £0.50 per customer. The dashed line shows what we would expect if we picked recipients at random. At 50% coverage, that gives half the effect of messaging everyone, or −£0.25.
+In this example, we measure seven-day net revenue in pounds for eight fictional customers. Messaging the top half adds an estimated £1.50 per eligible customer. Messaging everyone reduces revenue by £0.50 per customer. The dashed line shows random selection. At 50% coverage, that gives half the effect of messaging everyone, or −£0.25.
 
 .. image:: ../../_static/images/user_guide/metrics/gain81_gap.svg
    :align: center
@@ -227,7 +229,9 @@ The email can change **who becomes a buyer**. Restricting the comparison to buye
 Compare both rankings at the same budget
 ----------------------------------------
 
-Fix both rules before looking at outcomes. Use 8,522 customers to estimate mean spending under each action for :doc:`doubly robust estimation <policy>`. Evaluate both rankings on the same 34,091 remaining customers. The original limit of 10,000 emails for 64,000 customers translates to **15.625% coverage**. What if we could reach 20%?
+Fix both rules before looking at outcomes. Use 8,522 customers to estimate mean spending in dollars under each action for :doc:`doubly robust estimation <policy>`. Evaluate both rankings on the same 34,091 remaining customers.
+
+The original Hillstrom challenge allowed 10,000 emails for 64,000 customers (**15.625% coverage**). The :doc:`new campaign </tutorials/hillstrom-campaign>` has the same 10,000 emails for 50,000 customers (**20% coverage**). Apply both fractions to the holdout.
 
 .. image:: ../../_static/images/user_guide/metrics/gain_hillstrom_budget.svg
    :align: center
@@ -249,7 +253,7 @@ At 20% coverage, ranking by past spending adds an estimated 22.2 cents per eligi
 
    .. code-block:: python
 
-      """Compare two email rankings on the Hillstrom experiment (scikit-uplift >= 0.9)."""
+      """Compare two email rankings on Hillstrom."""
       import matplotlib.pyplot as plt
       import numpy as np
       from matplotlib.ticker import PercentFormatter
@@ -280,11 +284,13 @@ At 20% coverage, ranking by past spending adds an estimated 22.2 cents per eligi
       # Compare gains at the same coverage.
       budget = [10_000 / 64_000, 0.20]
       options = evaluation(test)
-      for priority, label in [(past, "Past spending"), (recent, "Most recent purchase")]:
+      rules = [(past, "Past spending"), (recent, "Most recent purchase")]
+      for priority, label in rules:
           q, gain = gain_curve(y[test], priority[test], t[test], **options)
           print(label, np.interp(budget, q, gain))
           line, = plt.plot(q, gain, label=label)
-          plt.plot(0.20, np.interp(0.20, q, gain), "o", color=line.get_color())
+          at_20 = np.interp(0.20, q, gain)
+          plt.plot(0.20, at_20, "o", color=line.get_color())
 
       print("Random", np.multiply(budget, gain[-1]))
       plt.plot([0, 1], [0, gain[-1]], "k--", label="Random")
@@ -296,24 +302,29 @@ At 20% coverage, ranking by past spending adds an estimated 22.2 cents per eligi
 
       # Estimate the uncertainty at each budget separately.
       def gains_at_budget(rows, priority):
-          q, gain = gain_curve(y[rows], priority[rows], t[rows], **evaluation(rows))
+          q, gain = gain_curve(
+              y[rows], priority[rows], t[rows], **evaluation(rows)
+          )
           return np.interp(budget, q, gain)
 
       rng = np.random.default_rng(4127)
       differences = []
       for _ in range(500):
           half = rng.choice(test, size=len(test) // 2, replace=False)
-          differences.append(gains_at_budget(half, past) - gains_at_budget(half, recent))
+          diff = gains_at_budget(half, past) - gains_at_budget(half, recent)
+          differences.append(diff)
       print("SE of gain differences", np.std(differences, axis=0, ddof=1))
 
-      # Reproduce the historical comparison separately, using both complete arms.
+      # Historical comparison on both complete arms.
       for label in ("Mens E-Mail", "No E-Mail"):
           amounts = spend[group == label]
-          print(label, "buyers / assigned", (amounts > 0).sum(), "/", len(amounts))
-          print("Mean spend, all and buyers only", amounts.mean(), amounts[amounts > 0].mean())
-          print("Mean after dropping cents per customer", np.floor(amounts).mean())
+          buyers = amounts[amounts > 0]
+          print(label, "buyers / assigned", len(buyers), "/", len(amounts))
+          print("Mean spend, all and buyers only", amounts.mean(), buyers.mean())
+          print("Mean after dropping cents", np.floor(amounts).mean())
           large = amounts[amounts > 200]
-          print("Count and share of spending over $200", len(large), large.sum() / amounts.sum())
+          share = large.sum() / amounts.sum()
+          print("Count and share of spending over $200", len(large), share)
 
       plt.show()
 
@@ -321,7 +332,7 @@ At 20% coverage, ranking by past spending adds an estimated 22.2 cents per eligi
 
 For a side-by-side comparison of outcomes, units and normalization, see :ref:`How do uplift curves differ? <choosing-an-uplift-metric-compare-curves>`
 
-To give different parts of the ranking more weight, continue to :doc:`RATE <rate>`.
+.. _gain-examples:
 
 Python examples
 ===============
@@ -361,6 +372,8 @@ Does a ranking trained on visits also improve spending? Evaluate two-week spendi
          gain_auc_score(spend, score, w_test, propensity=p))
 
 **Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
+
+To give different parts of the ranking more weight, continue to :doc:`RATE <rate>`.
 
 .. _cumulative-gain-curve-references:
 

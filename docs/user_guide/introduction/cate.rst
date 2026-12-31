@@ -4,7 +4,9 @@
 ATE, CATE and ITE
 *****************
 
-In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, we estimated that the email raised the visit rate by **7.66 percentage points**. Does that tell us whether the email caused a particular customer to visit? To answer this question, we need to distinguish three kinds of treatment effects.
+The **average treatment effect (ATE)** describes the effect across the population. The **conditional average treatment effect (CATE)** describes the average for customers with the same features. The **individual treatment effect (ITE)** concerns one customer.
+
+In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, the estimated increase in the visit rate was **7.66 percentage points**. Can we tell whether the email caused a particular customer to visit?
 
 .. _#potential-outcomes:
 
@@ -34,7 +36,7 @@ Why can’t we just try both options for the same customer?
    :class: intro-art intro-w275
    :alt: Schrödinger’s cat presses both buttons, one for each possible outcome.
 
-   Unlike the cat, we cannot try both alternatives for the same customer at the same time. We observe only one outcome.
+   Schrödinger’s cat presses both buttons, “Being alive” and “Being dead”. For a customer we observe just one outcome, with or without the email.
 
 Even if we repeat the campaign next month, the timing and the customer’s history will have changed. For this decision at this moment, we observe only one potential outcome. This is the **fundamental problem of causal inference**.
 
@@ -230,8 +232,6 @@ Under these conditions, we can compare observed outcomes for customers with the 
 
    In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, compare the visit uplift for recent buyers with that for customers whose last purchase was longer ago. How much does the overall average hide?
 
-Even a zero average effect can hide customers who benefit and others who are put off. The next chapter explores the :doc:`four customer types <clients>` behind these averages.
-
 Python examples
 ===============
 
@@ -255,6 +255,8 @@ Estimate the average effect of the men’s email, then repeat the calculation wi
        print(f"CATE ({window}): {100 * (row[email] - row[control]):.2f} pp")
 
 **Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
+
+Even a zero average effect can hide customers who benefit and others who are put off. The next chapter explores the :doc:`four customer types <clients>` behind these averages.
 
 References
 ==========

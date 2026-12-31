@@ -25,6 +25,8 @@ the assumptions for causal inference hold, uplift estimates can help you choose
 actions and allocate budgets in marketing campaigns, product experiments and
 public health programs.
 
+:doc:`Start with a randomized experiment <introduction/index>` · :doc:`Evaluate predictions you already have <metrics/index>`
+
 .. container:: guide-roadmap
 
    How uplift modeling works
@@ -73,7 +75,7 @@ probability and statistics. The guide introduces causal inference as you go.
 
 .. _references:
 
-.. rubric:: References
+.. rubric:: A review of uplift modeling research
 
 1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ . In International Conference on Predictive Applications and APIs (pp. 1-13).
 

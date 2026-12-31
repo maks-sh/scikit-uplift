@@ -18,8 +18,8 @@ msgstr "干预策略"
 msgid "An :doc:`uplift model <../models/index>` estimates how much each action changes an outcome. :doc:`Uplift metrics <../metrics/index>` help us evaluate those predictions. Which action should we take for each customer?"
 msgstr ":doc:`增量模型 <../models/index>`\\ 估计每种行动对结果的影响，:doc:`增量指标 <../metrics/index>`\\ 帮助我们评估这些预测。那么，该为每位顾客选择哪种行动？"
 
-msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, the store randomly assigned 64,000 customers to three groups. One group received a men’s merchandise email (M), another received a women’s merchandise email (W), and the third received no email."
-msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 中，商店将 64,000 位顾客随机分为三组。一组收到男装邮件 (M)，另一组收到女装邮件 (W)，第三组不收到邮件。"
+msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, the store randomly assigned 64,000 customers to three groups. We label the men’s email **M** (``Mens E-Mail``), the women’s email **W** (``Womens E-Mail``) and the control group **no email** (``No E-Mail``). Here W labels one email. In the training data, the assignment variable :math:`W` records which of the three actions each customer received."
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>` 中，商店将 64,000 位顾客随机分成三组。男装邮件用 **M** （``Mens E-Mail``）表示，女装邮件用 **W** （``Womens E-Mail``）表示，对照组 **不发邮件** （``No E-Mail``）。这里的 W 代表女装邮件。训练数据中的分配变量 :math:`W` 记录每位顾客实际接受了这三种行动中的哪一种。"
 
 msgid "Now imagine the store is planning another campaign. The goal is to get as many customers as possible to visit the website within two weeks."
 msgstr "假设商店正在筹备下一次营销活动，希望让尽可能多的顾客在两周内访问网站。"

@@ -3,7 +3,9 @@
 DR-learner
 **********
 
-**What if our outcome models make mistakes?** The :doc:`T-learner <two_models>` subtracts two predicted outcomes. The **doubly robust learner (DR-learner)** starts with that difference and uses the observed outcome and the probability of the assigned option to correct it.
+The **doubly robust learner (DR-learner)** corrects the :doc:`T-learner’s <two_models>` predicted difference using the observed outcome and the probability of the assigned option. It then learns the average corrected difference for customers with similar features.
+
+Why **doubly robust**? If the data identify the causal effect, the corrected target has the right conditional mean when either the assignment probabilities are correct or both outcome models are correct. We discuss the :ref:`assumptions and limits <#why-doubly-robust>` below.
 
 .. _#start-with-a-t-learner:
 
@@ -44,7 +46,7 @@ For each training customer, we also know what happened under the assigned option
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Train two visit models
+      :alt: On the training folds, model 1 fits p email recipients and model 0 fits q controls using their features and visits.
 
    .. _#dr58-1:
    .. _#predict-all-three-options-for-each-row:
@@ -59,7 +61,7 @@ For each training customer, we also know what happened under the assigned option
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Predict both scenarios
+      :alt: For both held-out customers i and j, predicted visit probabilities are 0.18 with email and 0.10 without.
 
    .. _#dr58-2:
 
@@ -72,7 +74,7 @@ For each training customer, we also know what happened under the assigned option
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Check who visited
+      :alt: Customer i visited after receiving email (Y = 1). Customer j received no email and did not visit (Y = 0).
 
    .. _#dr58-3:
    .. _#what-if-the-visitor-received-a:
@@ -87,7 +89,7 @@ For each training customer, we also know what happened under the assigned option
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Find the prediction errors
+      :alt: The observed visit minus the prediction for the assigned action is 1 − 0.18 = 0.82 for i and 0 − 0.10 = −0.10 for j.
 
    .. _#dr58-4:
    .. _#correct-the-score-for-a-control-visitor:
@@ -102,20 +104,20 @@ For each training customer, we also know what happened under the assigned option
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Correct the assigned score
+      :alt: Adding each error divided by 0.50 gives an email score of 1.82 for i and a no-email score of −0.10 for j.
 
    .. _#dr58-5:
 
    6. Build the pseudo-outcomes
    ----------------------------
 
-   Subtract the no-email score from the email score. These lilac targets can fall outside [−1, 1]. Neither value tells us the actual effect on that person.
+   Subtract the no-email score from the email score. The results, **1.72 and 0.28**, are training targets. Even 0.28, which falls between zero and one, is neither a visit probability nor an observed individual effect.
 
    .. image:: ../../_static/images/user_guide/models/drlearn58_5.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Build the pseudo-outcomes
+      :alt: The two corrected differences, 1.72 and 0.28, are pseudo-outcomes used for training.
 
    .. _#dr58-6:
    .. _#learn-from-all-80-customers:
@@ -130,7 +132,7 @@ For each training customer, we also know what happened under the assigned option
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Train one effect regressor
+      :alt: One regressor learns from all n feature rows X and their corrected differences D as targets.
 
    .. _#dr58-7:
 
@@ -143,7 +145,7 @@ For each training customer, we also know what happened under the assigned option
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Predict uplift directly
+      :alt: The fitted effect regressor takes features for m new customers and returns one uplift estimate for each.
 
 .. hint::
 
@@ -172,7 +174,7 @@ Zoom out from individual rows to customers with the same features. The **mean ps
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Set a benchmark
+      :alt: The true visit rates are 18% with email and 10% without, so the true effect is +8 percentage points.
 
    .. _#dr58-9:
 
@@ -185,7 +187,7 @@ Zoom out from individual rows to customers with the same features. The **mean ps
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Try biased visit models
+      :alt: The models predict 15% instead of 18% with email and 12% instead of 10% without. The predicted gap is only 3 percentage points.
 
    .. _#dr58-10:
 
@@ -198,7 +200,7 @@ Zoom out from individual rows to customers with the same features. The **mean ps
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Use the true assignment chances
+      :alt: Using the correct 50% assignment probabilities brings the mean scores from 0.15 and 0.12 to 0.18 and 0.10, restoring the 8-point gap.
 
    .. _#dr58-11:
 
@@ -211,7 +213,7 @@ Zoom out from individual rows to customers with the same features. The **mean ps
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Try a wrong assignment probability
+      :alt: With correct visit models, mean errors are zero. Assuming 25% email instead of 50% still gives a mean target of +8 percentage points.
 
    .. _#dr58-12:
    .. _#check-the-dr-predictions:
@@ -226,7 +228,7 @@ Zoom out from individual rows to customers with the same features. The **mean ps
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: When does the correction work?
+      :alt: The mean target is +8 percentage points when either component is correct. When both are wrong in this example, it rises to about +10.33.
 
 This result assumes well-defined treatments, no interference, no unmeasured confounding given the features and a positive chance of each option. It concerns the **conditional mean of the target**. A finite sample can still be noisy, and the final regressor can still miss that mean.
 
@@ -271,7 +273,7 @@ For each fold, fit one classifier per group. The training folds contain :math:`p
 Multiple treatments
 ===================
 
-Bring back ``Womens E-Mail`` (B) alongside ``Mens E-Mail`` (A) and ``No E-Mail`` (C). The R-learner fits on pairs. Here both effect regressors use **all three groups**. A control visit changes both targets because both subtract the same control score. The orange lines mark which targets receive the correction.
+Compare ``Mens E-Mail`` (M) and ``Womens E-Mail`` (W) with ``No E-Mail`` (C). The R-learner fits on pairs. Here both effect regressors use **all three groups**. A control visit changes both targets because both subtract the same control score. The orange lines mark which targets receive the correction.
 
 .. image:: ../../_static/images/user_guide/models/drlearn58_multi.svg
    :align: center
@@ -290,7 +292,7 @@ When should you use a DR-learner?
 
 Try it when assignment probabilities are known or you can estimate both outcome and assignment models reliably. A rare assignment can amplify a single error. Check overlap and compare models on held-out data. Fit any outcome-based preprocessing inside each training fold.
 
-For :doc:`doubly robust policy evaluation <../metrics/policy>`, obtain separate outcome predictions on an independent sample. Next, :doc:`Class Transformation <revert_label>` shows how to turn binary outcomes and assignments into classification labels.
+For :doc:`doubly robust policy evaluation <../metrics/policy>`, obtain separate outcome predictions on an independent sample.
 
 .. _#dr_learner-examples:
 
@@ -326,6 +328,8 @@ Fit DRLearner on two equally likely Hillstrom arms, men’s email and no email. 
 **Run the full notebooks**
 
 Compare the two emails with a shared control in the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`.
+
+Next, :doc:`Class Transformation <revert_label>` shows how to turn binary outcomes and assignments into classification labels.
 
 References
 ==========

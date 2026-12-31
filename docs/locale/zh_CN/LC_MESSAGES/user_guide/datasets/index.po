@@ -242,11 +242,11 @@ msgid "Load a dataset in Python"
 msgstr "在 Python 中加载数据集"
 
 #: user_guide/datasets/index.rst:166
-msgid "For a binary treatment example, compare Hillstrom's men's email with no email. Each arm's mean conversion is the fraction who purchased. Their difference estimates the incremental purchase rate for this email."
-msgstr "以二元干预为例，在 Hillstrom 数据集中比较收到男士商品推广邮件的一组和未收到邮件的一组。各组转化指标的均值就是该组的购买率。用前者减去后者，可以估计这封邮件带来的购买率增量。"
+msgid "Compare the same two randomized groups twice. First measure whether a customer purchased (``conversion``), then whether they visited the website (``visit``). Both outcomes cover the two weeks after assignment."
+msgstr "对同一对随机分配的组进行两次比较。先看顾客是否购买（``conversion``），再看是否访问网站（``visit``）。两个结果的观察期都是分组后的两周。"
 
-msgid "In this experiment, 1.25% of customers who received the men's email purchased, compared with 0.57% of controls, a difference of 0.68 percentage points."
-msgstr "在这次实验中，收到男士商品推广邮件的顾客中有 1.25% 购买了商品，对照组的购买率为 0.57%，相差 0.68 个百分点。"
+msgid "The purchase rate rises from 0.57% to 1.25% (**+0.68 percentage points**). The visit rate rises from 10.62% to 18.28% (**+7.66 percentage points**), as in the :doc:`introduction <../introduction/index>`. The customers and email are the same. Only the outcome changes."
+msgstr "购买率从 0.57% 升至 1.25%（**+0.68 个百分点**）。访问率从 10.62% 升至 18.28%（**+7.66 个百分点**），与 :doc:`引言 <../introduction/index>` 中的结果一致。顾客和邮件相同，改变的只是衡量的结果。"
 
 msgid "To evaluate which customers to target next, follow the :doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`. For cache options and return types, see the :doc:`dataset API </api/datasets/index>`."
 msgstr "要评估下一次应该给哪些顾客发邮件，请参阅 :doc:`Hillstrom 邮件营销分析 </tutorials/hillstrom-email-data-analysis>`。有关缓存选项和返回类型，请参阅 :doc:`数据集 API </api/datasets/index>`。"
@@ -263,3 +263,6 @@ msgstr "1️⃣ Radcliffe (2008). `The Hillstrom Challenge <https://stochasticso
 
 msgid "2️⃣ Diemert et al. (2018). `A Large Scale Benchmark for Uplift Modeling <https://www.adkdd.org/papers/a-large-scale-benchmark-for-uplift-modeling/2018>`__."
 msgstr "2️⃣ Diemert et al. (2018). `A Large Scale Benchmark for Uplift Modeling <https://www.adkdd.org/papers/a-large-scale-benchmark-for-uplift-modeling/2018>`__."
+
+msgid "For a first uplift experiment, start with **Hillstrom**. :ref:`Load the data in Python <hillstrom-loading-example>` to compare the men’s email with no email, or :ref:`compare all ten datasets <reported-treatment-and-response-figures>` by treatment, outcome and size."
+msgstr "第一次做增量实验，建议从 **Hillstrom** 开始。可以 :ref:`在 Python 中加载数据 <hillstrom-loading-example>`，比较发送男装邮件和不发邮件的效果，也可以按干预、结果和规模 :ref:`比较全部十个数据集 <reported-treatment-and-response-figures>`。"

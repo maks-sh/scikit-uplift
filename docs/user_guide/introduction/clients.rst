@@ -4,15 +4,15 @@
 Four customer types
 *******************
 
-In the :ref:`previous chapter <#one-customer>`, we saw that an email can prompt a visit, prevent one or make no difference. Why, then, are there **four customer types**? Because “no difference” covers two possibilities. A customer might visit either way, or they might never visit during those two weeks.
+Would a customer visit the website within two weeks if we sent an email? What if we sent nothing? The two yes-or-no answers give **four customer types**. Only one answer is observable for each customer.
 
 .. figure:: ../../_static/images/user_guide/introduction/ug_clients_types.jpg
    :align: center
    :width: 100%
    :class: intro-art intro-w420
-   :alt: Four types, clockwise from the top left: sleeping dogs, lost causes, persuadables and sure things.
+   :alt: Clockwise from the top left, the four types are Sleeping Dogs, Lost Causes, Persuadables and Sure Things.
 
-   The top-left label “Do Not Disturbs” is another name for Sleeping Dogs.
+   The “Do Not Disturbs” in the top left are also called **Sleeping Dogs**. An email can put them off visiting.
 
 .. _#responses:
 
@@ -68,7 +68,7 @@ Imagine we could see both :ref:`potential outcomes <#potential-outcomes>` for th
    4. Sleeping Dogs
    ----------------
 
-   The customer would visit without the email. Sending it costs us a visit. These customers are also called Do-Not-Disturbs.
+   The customer would visit without the email. Sending it costs us a visit.
 
    .. image:: ../../_static/images/user_guide/introduction/mail33_types32_pair3.svg
       :align: center
@@ -133,11 +133,38 @@ Same uplift, different customers
 
 Imagine two possible populations of 100 customers each. In either population, 20 would visit without email and 26 would visit with email. Here are two ways that could happen. These are hypothetical examples, not observed Hillstrom results.
 
-.. image:: ../../_static/images/user_guide/introduction/types32_groups.svg
-   :align: center
-   :width: 100%
-   :class: intro-art intro-w680
-   :alt: A has 8 Persuadables, 2 Sleeping Dogs, 18 Sure Things and 72 Lost Causes. B has 6, 0, 20 and 74 respectively.
+.. container:: intro-wide
+
+   .. image:: ../../_static/images/user_guide/introduction/types32_groups.svg
+      :align: center
+      :width: 100%
+      :class: intro-art intro-w680
+      :alt: A has 8 Persuadables, 2 Sleeping Dogs, 18 Sure Things and 72 Lost Causes. B has 6, 0, 20 and 74 respectively.
+
+.. container:: intro-narrow
+
+   .. list-table::
+      :header-rows: 1
+      :class: intro-table
+
+      * - Type per 100 customers
+        - Group A
+        - Group B
+      * - Persuadables
+        - 8
+        - 6
+      * - Sleeping Dogs
+        - 2
+        - 0
+      * - Sure Things
+        - 18
+        - 20
+      * - Lost Causes
+        - 72
+        - 74
+      * - **Extra visitors**
+        - **+6**
+        - **+6**
 
 In **Group A**, 18 customers visit either way. The email brings in 8 visitors and costs us 2. In **Group B**, 20 visit either way. The email brings in 6 visitors and puts nobody off. Both groups gain six visitors per 100 emails.
 
@@ -146,8 +173,6 @@ Random assignment lets us estimate both visit rates. Even if we knew them exactl
 .. hint::
 
    In the :doc:`synthetic data tutorial </tutorials/synthetic-uplift-classification>`, compare the known response probabilities with the outcomes you observe. Can you tell which of the four types a customer belongs to from one observed outcome?
-
-We’d like to reach Persuadables and avoid contacting Sleeping Dogs. How can we choose whom to email without knowing each customer’s type? Next, we’ll compare :doc:`uplift, response and look-alike modeling <comparison>`.
 
 Python examples
 ===============
@@ -170,6 +195,8 @@ Give four fictional customers both potential outcomes. Hide one outcome accordin
        print(f"W={assigned}, Y={observed}: {possible}")
 
 **Full notebook** · :doc:`Synthetic uplift data </tutorials/synthetic-uplift-classification>`
+
+We’d like to reach Persuadables and avoid contacting Sleeping Dogs. How can we choose whom to email without knowing each customer’s type? Next, we’ll compare :doc:`uplift, response and look-alike modeling <comparison>`.
 
 References
 ==========

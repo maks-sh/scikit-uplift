@@ -3,7 +3,7 @@
 Choosing between multiple treatments
 ************************************
 
-The store is planning its next campaign. Should each customer receive the men’s email (M), the women’s email (W) or no email? Suppose sending an email costs almost nothing and we can contact as many customers as we like. Our goal is to maximize the number who visit within two weeks.
+Which action gives each customer the highest chance of visiting within two weeks? We can send the men’s email (M), send the women’s email (W) or send nothing. Both emails have the same negligible cost, and we can contact everyone. We’ll consider a :doc:`shared budget <../metrics/budget>` later.
 
 In the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`, we train a :doc:`T-learner <../models/two_models>` with one model per action. Each model estimates the probability of a visit. Let’s follow three customers from the test set. We’ll calculate uplift in percentage points (pp) using the rounded probabilities shown below.
 
@@ -138,12 +138,10 @@ Suppose we can send M to just one of two customers. Who should get it? Ranking b
 
 We’d send M to **#33042**. The predicted increase is 6.3 percentage points, compared with 3.9 for #30038. Across customers, the baselines differ, so they no longer cancel.
 
-Would this personalized policy bring more visitors than sending everyone M? Let’s :doc:`evaluate the policy <../metrics/policy>` using the original Hillstrom experiment before launching another campaign.
-
 Python examples
 ===============
 
-Compare the predicted gains in percentage points for five customers. The policy chooses no email if neither message has a positive predicted gain. Requires scikit-uplift 0.9.0 or later.
+Reproduce the three rows in the diagrams, then make M unavailable. To match the displayed arithmetic, round visit probabilities before subtracting. Use the original scores to choose actions. Requires scikit-uplift 0.9.0 or later.
 
 .. code-block:: python
 
@@ -152,6 +150,7 @@ Compare the predicted gains in percentage points for five customers. The policy 
    from sklearn.model_selection import train_test_split
    from sklearn.preprocessing import StandardScaler
    from sklift.datasets import fetch_hillstrom
+   from sklift.metrics import recommend_treatment
    from sklift.models import TLearner
 
    X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
@@ -163,18 +162,26 @@ Compare the predicted gains in percentage points for five customers. The policy 
    X_test = scaler.transform(X.loc[test, features])
    model = TLearner(LogisticRegression(max_iter=1000, tol=1e-8), control=control)
    model.fit(X_train, y.loc[train], arm.loc[train])
+
+   rows = [33042, 30038, 21955]
    scores = pd.DataFrame(model.predict(X_test), index=test,
-                         columns=model.treatment_labels_)
-   from sklift.metrics import recommend_treatment
+                         columns=model.treatment_labels_).loc[rows]
+   visits = pd.DataFrame(model.predict_outcomes(X_test), index=test,
+                         columns=model.outcome_labels_).loc[rows]
+   rates = (100 * visits).round(1)
+   gains = rates[scores.columns].sub(rates[control], axis=0).round(1)
 
-   actions = recommend_treatment(scores, control=control)
-
-   preview = (100 * scores.head()).round(2)
-   preview["Action"] = actions[:5]
-   print(preview)
-   print("No positive prediction:", (scores.max(axis=1) <= 0).sum())
+   available = pd.DataFrame(True, index=rows, columns=scores.columns)
+   available["Mens E-Mail"] = False
+   gains["Both available"] = recommend_treatment(scores, control=control)
+   gains["M unavailable"] = recommend_treatment(
+       scores, control=control, available=available
+   )
+   print(gains.to_string())
 
 **Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`
+
+Would this personalized policy bring more visitors than sending everyone M? Let’s :doc:`evaluate the policy <../metrics/policy>` using the original Hillstrom experiment before launching another campaign.
 
 .. _choosing-a-treatment-references:
 

@@ -12,11 +12,11 @@ msgstr ""
 msgid "S-learner (single model)"
 msgstr "S-learner（单模型法）"
 
-msgid "Can we estimate uplift using an ordinary classification or regression model?"
-msgstr "我们能用普通的分类或回归模型估计增量吗？"
+msgid "An **S-learner** trains a single model on both groups and uses the treatment assignment as an extra feature. The S stands for **single**."
+msgstr "**S-learner** 将干预分配作为额外特征，用两组数据训练同一个模型。S 代表单个模型（single）。"
 
-msgid "The idea behind the **S-learner** is surprisingly simple. We treat the treatment assignment as an additional feature and train a **single machine learning model** on both the treatment and control groups. This is where the letter **S** comes from."
-msgstr "**S-learner** 的思路很简单。我们把干预分配作为一个额外特征，用干预组和对照组的数据共同训练\\ **一个机器学习模型**。这就是字母 **S** 的由来，它代表 single（单一）。"
+msgid "For the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, suppose we want to predict whether a customer will visit the website within 14 days. We can use an ordinary classifier such as logistic regression."
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>` 中，我们想预测顾客是否会在 14 天内访问网站。可以使用逻辑回归等常规分类模型。"
 
 msgid "Once the model is trained, we can ask it two questions about the same customer."
 msgstr "模型训练好后，我们可以针对同一位顾客提出两个问题。"
@@ -84,8 +84,8 @@ msgstr "对 m 行数据预测 m 个访问概率，分组标记为 0"
 msgid "6. Estimate uplift"
 msgstr "6. 估计增量"
 
-msgid "For example, take three new customers. The second customer is most likely to visit after an email. The first has the largest predicted increase. For the third, the model predicts a decrease of 15 percentage points."
-msgstr "以三位新顾客为例。第二位顾客收到邮件后的访问概率最高，但第一位顾客的预计增幅最大。第三位顾客的访问概率预计下降 15 个百分点。"
+msgid "The next three predictions illustrate the calculation. The second customer is most likely to visit after an email. The first has the largest predicted increase. For the third, the model predicts a decrease of 15 percentage points."
+msgstr "下面用三个假设的预测结果说明计算过程。第二位顾客收到邮件后的访问概率最高，第一位的预计增幅最大，第三位的预计访问概率则下降 15 个百分点。"
 
 msgid "Estimated effects in percentage points: +20, +5, −15."
 msgstr "估计增量分别为 +20、+5、−15 个百分点。"
@@ -93,8 +93,8 @@ msgstr "估计增量分别为 +20、+5、−15 个百分点。"
 msgid "Putting it all together"
 msgstr "回顾整个过程"
 
-msgid "To estimate uplift, we make two predictions for the same customer and calculate the difference between them."
-msgstr "为了估计增量，我们对同一位顾客做两次预测，再计算两者之差。"
+msgid "For each customer, change only the email flag and subtract the two predictions. In this diagram, :math:`k` counts the original customer features, just like :math:`d` in the steps above."
+msgstr "对每位顾客，只改变邮件标记，再将两次预测值相减。下图中 :math:`k` 表示原始顾客特征的数量，与前面步骤中的 :math:`d` 含义相同。"
 
 msgid "The S-learner changes the treatment flag and subtracts the two predictions."
 msgstr "S-learner 切换干预标记，再用两次预测值相减。"
@@ -102,14 +102,14 @@ msgstr "S-learner 切换干预标记，再用两次预测值相减。"
 msgid "\\text{Uplift}(x)=\\hat y_{\\text{treatment}}(x)-\\hat y_{\\text{control}}(x)"
 msgstr "\\text{Uplift}(x)=\\hat y_{\\text{treatment}}(x)-\\hat y_{\\text{control}}(x)"
 
-msgid "For example, suppose our model predicts that a customer has a 30% chance of visiting the website if we send an email and a 10% chance otherwise."
-msgstr "例如，模型预测同一位顾客在收到邮件时访问网站的概率为 30%，不发邮件时为 10%。"
+msgid "For the first customer on slide 6, the model predicts a 30% chance of visiting with email and a 10% chance without it. These are illustrative predictions for one profile. The observed Hillstrom group averages were 18.28% and 10.62%."
+msgstr "第 6 步中，模型预测第一位顾客收到邮件后的访问概率为 30%，不发邮件时为 10%。这是针对一种顾客特征组合的假设预测值。Hillstrom 两组实际观测到的平均访问率分别为 18.28% 和 10.62%。"
 
 msgid "\\text{Uplift}=30\\%-10\\%=20\\text{ pp}"
 msgstr "\\text{Uplift}=30\\%-10\\%=20\\text{ pp}"
 
-msgid "For classification, we subtract predicted probabilities. Here the estimated increase is **20 percentage points**. For regression, we subtract predicted values, such as expected customer spending."
-msgstr "对于分类问题，我们将两个预测概率相减。这里预计访问概率提高了 **20 个百分点**。对于回归问题，我们将两个预测值相减，例如两种情形下的预计消费金额。"
+msgid "For classification, we subtract predicted probabilities. Here the estimated increase is **20 percentage points**. For spending, we subtract predicted amounts. With linear regression and no treatment interactions, that difference is constant across customers."
+msgstr "分类时将预测概率相减，这里的预计增幅为 **20 个百分点**。预测消费金额时则将预测金额相减。如果使用线性回归且没有干预交互项，所有顾客的预测差值都相同。"
 
 msgid "By default, :doc:`SLearner </api/models/SLearner>` uses ``method=\"dummy\"``. Pass the treatment assignments separately to ``fit``. The model adds them as a feature automatically."
 msgstr "默认情况下，:doc:`SLearner </api/models/SLearner>` 使用 ``method=\"dummy\"``。将分组标记单独传给 ``fit``，模型会自动将其添加为特征。"
@@ -165,20 +165,20 @@ msgstr "为了简化问题，我们在介绍 :ref:`Hillstrom 实验 <#a-real-mar
 msgid "1. Bring back the third group"
 msgstr "1. 重新加入第三组"
 
-msgid "Use all 64,000 customers. Email A is Mens E-Mail and Email B is Womens E-Mail. Both share the No E-Mail control group."
-msgstr "使用全部 64,000 位顾客的数据。邮件 A 和邮件 B 分别对应 Mens E-Mail 和 Womens E-Mail，共用 No E-Mail 对照组。"
+msgid "Use all 64,000 customers. The men’s email (M) and the women’s email (W) share the No E-Mail control group."
+msgstr "使用全部 64,000 位顾客的数据。男装邮件（M）和女装邮件（W）共用不发邮件的对照组。"
 
-msgid "Control 21,306, A 21,307, B 21,387."
-msgstr "对照组 21,306，A 组 21,307，B 组 21,387。"
+msgid "Control 21,306, M 21,307, W 21,387."
+msgstr "对照组 21,306 人，男装邮件组（M）21,307 人，女装邮件组（W）21,387 人。"
 
 msgid "2. Encode the assignment"
 msgstr "2. 编码分组信息"
 
-msgid "Each email has its own flag. Both flags are zero for the control group. Each customer was assigned to just one group."
-msgstr "每种邮件各有一个标记。对照组的两个标记均为零，每人只分到一组。"
+msgid "The two columns of the assignment matrix are the flags for M and W. A customer can receive only one email. Both flags are zero for controls."
+msgstr "分组矩阵的两列分别是男装邮件（M）和女装邮件（W）的标记。每位顾客最多收到一封邮件，对照组的两个标记均为零。"
 
-msgid "Control (0,0), A (1,0), B (0,1)."
-msgstr "对照组 (0,0)，A (1,0)，B (0,1)。"
+msgid "Control (0,0), M (1,0), W (0,1)."
+msgstr "对照组 (0,0)，M 组 (1,0)，W 组 (0,1)。"
 
 msgid "3. Train a single model"
 msgstr "3. 训练一个模型"
@@ -186,8 +186,8 @@ msgstr "3. 训练一个模型"
 msgid "The classifier uses customer features and both flags to predict whether the customer visited within 14 days. Each row has one observed outcome."
 msgstr "分类器使用顾客特征和两个标记预测顾客是否在 14 天内访问网站。每行只有一个观测结果。"
 
-msgid "Fit on X, W_A and W_B with target Y."
-msgstr "输入 X 和两个标记，目标为 Y。"
+msgid "Fit on X and the two email flags with target Y."
+msgstr "以 X 和两种邮件的标记为特征、Y 为目标训练模型。"
 
 msgid "4. Predict three scenarios"
 msgstr "4. 预测三种情形"
@@ -195,17 +195,17 @@ msgstr "4. 预测三种情形"
 msgid "Keep the customer’s features fixed and change only the flags. The probabilities in this and the next two slides are illustrative."
 msgstr "保持顾客特征不变，只改变两个标记。本页及后两页的预测值仅供演示。"
 
-msgid "Control 10%, A 18%, B 13%."
-msgstr "对照组 10%，A 18%，B 13%。"
+msgid "Control 10%, M 18%, W 13%."
+msgstr "对照组 10%，M 组 18%，W 组 13%。"
 
 msgid "5. Estimate both effects"
 msgstr "5. 估计两种邮件的增量"
 
-msgid "Subtract the same 10% no-email prediction from each email prediction. For this customer, Email A has the larger estimated uplift."
-msgstr "将两种邮件的预测概率分别减去不发邮件时的 10%。对这位顾客，邮件 A 的预计增量更高。"
+msgid "Subtract the same 10% no-email prediction from each email prediction. For this customer, the men’s email has the larger estimated uplift."
+msgstr "把两种邮件的预测概率分别减去不发邮件时的预测概率 10%。对这位顾客而言，男装邮件的预计增量更高。"
 
-msgid "A +8 pp, B +3 pp."
-msgstr "A 增加 8 个百分点，B 增加 3 个百分点。"
+msgid "M +8 pp, W +3 pp."
+msgstr "M 增加 8 个百分点，W 增加 3 个百分点。"
 
 msgid "6. Choose the best option"
 msgstr "6. 选择最佳方案"
@@ -213,8 +213,8 @@ msgstr "6. 选择最佳方案"
 msgid "To maximize visits at equal cost, choose the largest positive uplift. If neither email improves on no email, send nothing."
 msgstr "若成本相同且目标是增加访问人数，就选择正增量最大的邮件。若两者均无改善，则不发邮件。"
 
-msgid "Customers 1, 2 and 3 get A, B and no email respectively."
-msgstr "顾客 1 选 A，顾客 2 选 B，顾客 3 不发邮件。"
+msgid "Customers 1, 2 and 3 get M, W and no email respectively."
+msgstr "顾客 1 收到男装邮件（M），顾客 2 收到女装邮件（W），顾客 3 不收到邮件。"
 
 msgid "Fit once and subtract the no-email prediction from each email prediction."
 msgstr "训练一次，分别减去不发邮件时的预测值。"
@@ -272,3 +272,9 @@ msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照�
 
 msgid "**Run the full notebooks**"
 msgstr "**运行完整的笔记本**"
+
+msgid "Training uses the observed assignments. At prediction time, the same model scores each row twice, with the email flag set to 1 and then to 0."
+msgstr "上图是训练过程，使用实验中的实际分组。下图是预测过程，同一模型对每行预测两次，先将邮件标记设为 1，再设为 0。"
+
+msgid "The new interaction columns copy the original features for email recipients and contain zeros for controls."
+msgstr "右表新增了交互项。邮件组的交互项等于原始特征，对照组的交互项都为零。"

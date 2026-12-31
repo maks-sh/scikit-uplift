@@ -15,8 +15,8 @@ msgstr "秩加权平均干预效应（RATE）"
 msgid "Model A leads when we message the top 25% of customers. Model B leads when we reach 75%. **How can two metrics pick different winners from the same rankings?**"
 msgstr "向排名前 25% 的顾客发送消息时，模型 A 领先。覆盖率达到 75% 时，模型 B 领先。**为什么用两种指标评价同一对排序，会得出不同的赢家？**"
 
-msgid "**Rank-weighted average treatment effects (RATE)** measure how well a ranking prioritizes customers who benefit from treatment. They compare the ranking with random selection. The choice of metric determines how much small and large audiences matter."
-msgstr "**秩加权平均处理效应（RATE）**\\ 衡量一种排序能否优先选出受益更多的顾客。该系列指标将排序与随机选择比较，不同指标对小规模和大规模受众的重视程度不同。"
+msgid "**Rank-weighted average treatment effects (RATE)** measure how much a ranking improves on random selection. The **targeting operator characteristic (TOC)** measures that advantage at each coverage level. The **area under the TOC (AUTOC)** weights all levels equally. **RATE QINI** gives more weight to larger audiences."
+msgstr "**秩加权平均干预效应（RATE）** 衡量排序相对随机选择的优势。**目标选择特征（TOC）** 给出每个覆盖率下的优势。**TOC 曲线下面积（AUTOC）** 对各覆盖率等权，**RATE QINI** 则给较高覆盖率更大的权重。"
 
 msgid "A leads at 25% coverage, both rankings tie at 50%, and B leads at 75%."
 msgstr "覆盖率为 25% 时 A 领先，50% 时持平，75% 时 B 领先。"
@@ -25,7 +25,7 @@ msgid "What is the targeting operator characteristic (TOC)?"
 msgstr "什么是目标选择特征（TOC）？"
 
 msgid "If we pick customers at random, their expected average treatment effect is the population **ATE**. The **TOC** asks how much larger the average effect is among the top fraction :math:`q` of the ranking. A negative value means random selection does better at that coverage."
-msgstr "随机选择顾客时，入选者的预期平均处理效应等于总体的 **ATE**。**TOC** 衡量排名前 :math:`q` 比例顾客的平均效应比总体平均效应高多少。负值表示在该覆盖率下随机选择更好。"
+msgstr "随机选择顾客时，入选者的预期平均干预效应等于总体的 **ATE**。**TOC** 衡量排名前 :math:`q` 比例顾客的平均效应比总体平均效应高多少。负值表示在该覆盖率下随机选择更好。"
 
 msgid "\\mathrm{TOC}(q)=\\underbrace{\\mathrm{ATE}_{\\mathrm{top}\\ q}}_{\\text{Selected customers}}-\\underbrace{\\mathrm{ATE}}_{\\text{Everyone}}"
 msgstr "\\mathrm{TOC}(q)=\\underbrace{\\mathrm{ATE}_{\\mathrm{top}\\ q}}_{\\text{入选顾客}}-\\underbrace{\\mathrm{ATE}}_{\\text{全部顾客}}"
@@ -147,8 +147,8 @@ msgstr "AUTOC 和 QINI 会选出不同的模型吗？"
 msgid "Return to the opening graph. We keep all eight outcomes and assignments fixed and change only the order of the four tied pairs. At 25% coverage, A leads by £2 per selected customer. At 75%, B leads by about £1.33. Both select the same customers at 50% and 100%."
 msgstr "回到开头的图。保持八位顾客的结果和分组不变，仅改变四对同分顾客的排序。覆盖率为 25% 时，A 每位入选顾客领先 £2。覆盖率为 75% 时，B 领先约 £1.33。覆盖率为 50% 和 100% 时，两者选中的顾客相同。"
 
-msgid "A ranks AB, CD, GH, EF and wins AUTOC (£2.3435 vs £2.0982). B ranks CD, AB, EF, GH and wins QINI (£0.9375 vs £0.8125)."
-msgstr "A 按 AB、CD、GH、EF 排序，AUTOC 胜出（£2.3435 对 £2.0982）。B 按 CD、AB、EF、GH 排序，QINI 胜出（£0.9375 对 £0.8125）。"
+msgid "A ranks AB, CD, GH, EF and wins AUTOC (£2.3435 vs £2.0982). B ranks CD, AB, EF, GH and wins QINI (£0.9375 vs £0.8125). The original order AB, CD, EF, GH gives QINI £1.0625."
+msgstr "A 按 AB、CD、GH、EF 排序，AUTOC 更高（£2.3435 对 £2.0982）。B 按 CD、AB、EF、GH 排序，QINI 更高（£0.9375 对 £0.8125）。原始排序 AB、CD、EF、GH 的 QINI 为 £1.0625。"
 
 msgid "Each box contains two equally ranked customers. **A wins on AUTOC** because of its early lead. QINI weights each lead by coverage. At 25%, A’s lead becomes 0.25 × £2 = £0.50 per eligible customer. At 75%, B’s lead becomes 0.75 × £1.33 ≈ £1 per eligible customer. Across the full curve, **B wins on QINI**. These are illustrative rankings, not evidence that either model generalizes better."
 msgstr "每个方框代表一对同分顾客。**A 凭前段优势赢得 AUTOC**。QINI 按覆盖率加权。按全体顾客计算，A 在 25% 处的人均优势为 0.25 × £2 = £0.50，B 在 75% 处的人均优势为 0.75 × £1.33 ≈ £1。综合整条曲线，**B 赢得 QINI**。这个排序示例不能证明哪个模型泛化能力更好。"
@@ -159,8 +159,8 @@ msgstr "在查看测试结果前确定评估指标。如何根据营销目标选
 msgid "Is one ranking really better than another?"
 msgstr "一种排序真的优于另一种吗？"
 
-msgid "Suppose the store currently groups customers into two priority tiers, A–D and E–H. Should it switch to the original four scores from the carousel? Evaluate both rankings on the same customers. The two-tier rule has a QINI of £0.8750. The four-score model has a QINI of £1.0625."
-msgstr "假设商店目前将顾客分为 A–D 和 E–H 两档。是否应该改用轮播图中的四档评分？在同一批顾客上评估，原两档规则的 QINI 为 £0.8750，四档模型为 £1.0625。"
+msgid "Return to the **original ranking** from the carousel (AB, CD, EF, GH). Its QINI is £1.0625. Model A (£0.8125) and Model B (£0.9375) each changed that order."
+msgstr "回到轮播图中的 **原始排序** （AB、CD、EF、GH），其 QINI 为 £1.0625。模型 A（£0.8125）和模型 B（£0.9375）都改变了这一顺序。"
 
 msgid "\\Delta=1.0625-0.8750=0.1875"
 msgstr "\\Delta=1.0625-0.8750=0.1875"
@@ -212,3 +212,12 @@ msgstr "比较 AUTOC 和 RATE QINI 及其标准误，单位为百分点。观察
 
 msgid "**Full notebook** · :doc:`Compare targeting policies </tutorials/compare-targeting-policies>`"
 msgstr "**完整笔记本** · :doc:`比较目标人群选择策略 </tutorials/compare-targeting-policies>`"
+
+msgid "Both RATE measures use the units of the outcome, here pounds per customer. The :doc:`normalized Qini coefficient <qini-curve>` is unitless."
+msgstr "两种 RATE 指标都沿用结果的单位，本例为每位顾客的英镑金额。:doc:`归一化 Qini 系数 <qini-curve>` 没有单位。"
+
+msgid "Suppose the store uses only two priority tiers, A–D and E–H. Its QINI is £0.8750. How much would the store gain by switching to the original four scores? Compare the two rules on the same customers."
+msgstr "假设商店目前只按 A–D 和 E–H 划分两个优先级，QINI 为 £0.8750。改用原来的四档分数能增加多少收益？在同一批顾客上比较这两条规则。"
+
+msgid "A model can rank customers well and still overstate the gain. How close are its predicted effects to the effects we observe for groups of customers? Next, check :doc:`uplift calibration <uplift-calibration>`."
+msgstr "模型即使能正确排序，也可能高估增益。预测效应与各组顾客的实验估计值有多接近？接下来检查 :doc:`增量校准 <uplift-calibration>`。"

@@ -251,6 +251,14 @@ The split fixes a random test order with ``random_state=42``. Keep this order fo
 
 On this split, **Recency leads at 20%** (8.90 pp vs. 8.22 pp) and on Qini (0.0269 vs. 0.0050). The cutoff selects 2,556 customers. For Recency, 1,783 customers rank above the cutoff, leaving 773 places for 1,543 tied customers. A different tie order can change the winner at 20% while leaving Qini unchanged.
 
+.. container:: guide-details
+
+   How sensitive is the result to ties?
+
+   We tried 1,000 row orders using NumPy’s ``default_rng(seed).permutation(len(score))`` for seeds 0 through 999. We applied each permutation to the outcomes, assignments and both sets of scores together.
+
+   Only seed 880 put the T-learner ahead at 20% (8.42 pp vs. 8.24 pp). Both Qini coefficients stayed the same. This checks sensitivity to ties on one test set. Choose a tie rule before looking at outcomes.
+
 .. list-table::
    :header-rows: 1
    :class: intro-table metric-table

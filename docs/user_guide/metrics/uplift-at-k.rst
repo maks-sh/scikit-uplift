@@ -31,7 +31,7 @@ Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate th
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Start with a held-out experiment
+      :alt: X, assignment W and visit Y belong to the same customer in each row.
 
    .. _#calc-2:
 
@@ -44,7 +44,7 @@ Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate th
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Predict uplift from features
+      :alt: Only features X enter the model. The assignment and visit outcome stay with the test row.
 
    .. _#calc-3:
 
@@ -57,7 +57,7 @@ Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate th
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Rank customers by predicted uplift
+      :alt: Sorting by descending uplift moves each customer’s assignment and outcome together.
 
    .. _#calc-4:
 
@@ -70,7 +70,7 @@ Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate th
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Select the top 20%
+      :alt: The first 20 of 100 customers include ten email recipients and ten controls.
 
    .. _#calc-5:
 
@@ -83,7 +83,7 @@ Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate th
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Calculate conversion rates
+      :alt: Four of ten email recipients visited, compared with two of ten controls.
 
    .. _#calc-6:
 
@@ -96,7 +96,7 @@ Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate th
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Calculate uplift
+      :alt: The top fifth has an estimated increase of 40% − 20% = 20 percentage points.
 
    .. _#calc-7:
 
@@ -109,7 +109,7 @@ Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate th
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Change the audience size
+      :alt: As coverage expands in fifths, estimated uplift falls from 20 to 15, 10, 5 and finally 4 percentage points.
 
 .. math::
 

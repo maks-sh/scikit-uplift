@@ -66,8 +66,8 @@ msgstr "1. 选择前 40%"
 msgid "Let’s consider the top 40% of customers (:math:`k = 40`). Of these, 24 received the email and 16 did not. Why can’t we simply subtract 4 visitors from 9?"
 msgstr "以排名前 40% 的顾客为例（:math:`k = 40`）。其中 24 人收到邮件，16 人没有。为什么不能直接用 9 减去 4？"
 
-msgid "Select the top 40%"
-msgstr "选择前 40%"
+msgid "Of the first 40 customers, nine of 24 email recipients and four of 16 controls visited."
+msgstr "前 40 位顾客中，邮件组 24 人有 9 人访问，对照组 16 人有 4 人访问。"
 
 msgid "2. Calculate Qini at k = 40"
 msgstr "2. 计算 k = 40 时的 Qini"
@@ -75,8 +75,8 @@ msgstr "2. 计算 k = 40 时的 Qini"
 msgid "The control group has only 16 customers. At its visit rate, we would expect :math:`4 \\cdot 24/16 = 6` of the 24 email recipients to visit without the email. We observed 9 visits, so the estimated gain is 3 visitors."
 msgstr "对照组只有 16 人。按对照组的访问率估算，邮件组的 24 人如果没有收到邮件，预计会有 :math:`4 \\cdot 24/16 = 6` 人访问。实际有 9 人访问，因此预计新增 3 位访客。"
 
-msgid "Calculate Qini at k = 40"
-msgstr "计算 k = 40 时的 Qini"
+msgid "Scaling four control visits to 24 recipients gives six expected visits without email. Nine minus six gives three."
+msgstr "把对照组的 4 次访问按 24 人折算，预计不发邮件会有 6 位访客。9 减去 6 得到 3。"
 
 msgid "3. Plot the point"
 msgstr "3. 标出这一点"
@@ -84,8 +84,8 @@ msgstr "3. 标出这一点"
 msgid "Selecting 40 of 100 customers gives 40% coverage. The height of the point is 3 additional visitors in the email group."
 msgstr "100 人中选取 40 人，覆盖率为 40%。纵坐标为邮件组新增的 3 位访客。"
 
-msgid "Plot the point"
-msgstr "标出这一点"
+msgid "The point at 40% coverage represents three additional visitors among the 24 email recipients."
+msgstr "覆盖率为 40% 时，曲线上的点表示 24 位收件人中新增 3 位访客。"
 
 msgid "4. Repeat for other audience sizes"
 msgstr "4. 计算其他覆盖率下的结果"
@@ -93,8 +93,8 @@ msgstr "4. 计算其他覆盖率下的结果"
 msgid "Recount customers and visitors in both groups at each cutoff. Connect the points in order of increasing coverage."
 msgstr "在各截点重新统计两组的顾客数和访客数，按覆盖率从小到大连线。"
 
-msgid "Repeat for other audience sizes"
-msgstr "计算其他覆盖率下的结果"
+msgid "The Qini curve passes through three at 40% coverage and ends at two additional visitors at full coverage."
+msgstr "Qini 曲线在覆盖率为 40% 时对应新增 3 位访客，全覆盖时对应新增 2 位访客。"
 
 msgid "Recalculate the group sizes at each cutoff. If there are no controls, :doc:`qini_curve </api/metrics/qini_curve>` subtracts zero. Only interpret the point when **both groups are present**. Small groups can give noisy estimates."
 msgstr "每个截点都要重新计算两组人数。没有对照样本时，:doc:`qini_curve </api/metrics/qini_curve>` 减去零。只有\\ **两组都有样本**\\ 时才能解读该点。小样本估计可能波动很大。"

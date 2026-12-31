@@ -30,7 +30,7 @@ How much would sending the email change the probability of a visit? With **indep
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Read the training data
+      :alt: Each row links features X to email assignment W and visit Y. Rows 1 and 3 received email. Rows 1 and 4 visited.
 
    .. _#tl55-1:
 
@@ -43,7 +43,7 @@ How much would sending the email change the probability of a visit? With **indep
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Split the rows by assignment
+      :alt: The email group contains rows 1 and 3 with visit labels 1 and 0. Control rows 2 and 4 have labels 0 and 1.
 
    .. _#tl55-2:
 
@@ -56,7 +56,7 @@ How much would sending the email change the probability of a visit? With **indep
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Fit two independent models
+      :alt: Model 1 learns from p email recipients and model 0 from q controls. Each uses its own group’s features and visits.
 
    .. _#tl55-3:
 
@@ -69,7 +69,7 @@ How much would sending the email change the probability of a visit? With **indep
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Score the same customer twice
+      :alt: Both visit models receive the same features for customer i, whose last purchase was three months ago.
 
    .. _#tl55-4:
 
@@ -82,7 +82,7 @@ How much would sending the email change the probability of a visit? With **indep
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Subtract the control prediction
+      :alt: The predicted visit rate is 18% with email and 10% without, an increase of 8 percentage points.
 
    .. _#tl55-5:
 
@@ -95,16 +95,18 @@ How much would sending the email change the probability of a visit? With **indep
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Score the full audience
+      :alt: Both models score the same m rows. Subtracting the control predictions row by row gives m uplift estimates.
 
 Putting it all together
 -----------------------
 
-.. image:: ../../_static/images/user_guide/models/TwoModels_vanila.png
+.. figure:: ../../_static/images/user_guide/models/TwoModels_vanila.png
    :align: center
    :width: 100%
    :class: intro-art
    :alt: The T-learner fits one model on treated customers and one on controls.
+
+   Training uses separate rows for the email model (T) and control model (C). Both models then predict visits for the same test customers.
 
 .. hint::
 
@@ -131,7 +133,7 @@ Two dependent models
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Choose which model to fit first
+      :alt: The control model trains first on rows 2 and 4. The email model trains next on rows 1 and 3.
 
    .. _#tl55-7:
 
@@ -144,7 +146,7 @@ Two dependent models
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Fit the control model
+      :alt: The control classifier uses d features and observed visits for the q customers who received no email.
 
    .. _#tl55-8:
 
@@ -157,7 +159,7 @@ Two dependent models
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Score the email group
+      :alt: The control model estimates a 10% chance of visiting without email for customer 1 and 6% for customer 3.
 
    .. _#tl55-9:
 
@@ -170,7 +172,7 @@ Two dependent models
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Add the prediction as a feature
+      :alt: Rows 1 and 3 gain an extra feature, the no-email predictions 10% and 6%. Their visit labels remain 1 and 0.
 
    .. _#tl55-10:
 
@@ -196,16 +198,18 @@ Two dependent models
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Use both models in sequence
+      :alt: The control model predicts 10%. The email model uses that prediction as an input and returns 18%, so uplift is +8 percentage points.
 
 Putting it all together
 -----------------------
 
-.. image:: ../../_static/images/user_guide/models/TwoModels_ddr_control.png
+.. figure:: ../../_static/images/user_guide/models/TwoModels_ddr_control.png
    :align: center
    :width: 100%
    :class: intro-art
    :alt: The treatment model uses the control model's prediction as an extra feature.
+
+   Train the control model first. Its predictions become an extra input to the email model during both training and prediction.
 
 You can also train the email model first. Whichever model you train first, subtract the control prediction from the email prediction.
 
@@ -268,8 +272,6 @@ Try a T-learner when each group has enough data and the same feature may matter 
 
 The true uplift is +3 percentage points, but the models predict −1. A rule that sends email only for positive uplift would skip this customer. Check calibration in each group and evaluate uplift on held-out randomized data.
 
-Could we use the difference between observed outcomes and model predictions to learn treatment effects? That’s the idea behind the :doc:`X-learner <x_learner>`.
-
 .. _#two_models-examples:
 .. _examples-using-sklift-models-twomodels:
 
@@ -312,6 +314,8 @@ Fit TLearner on two equally likely Hillstrom arms, men’s email and no email. T
 
 :doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
    Use SHAP to explain the difference between the predicted probabilities of a visit with and without an email.
+
+Could we use the difference between observed outcomes and model predictions to learn treatment effects? That’s the idea behind the :doc:`X-learner <x_learner>`.
 
 References
 ==========

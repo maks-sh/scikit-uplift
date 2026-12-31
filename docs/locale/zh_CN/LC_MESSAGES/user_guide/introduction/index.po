@@ -182,3 +182,6 @@ msgstr "参考文献"
 
 msgid "1️⃣ Hillstrom (2008). `MineThatData E-Mail Analytics and Data Mining Challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\\ ."
 msgstr "1️⃣ Hillstrom (2008). `MineThatData E-Mail Analytics and Data Mining Challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\\ ."
+
+msgid "In the :ref:`Hillstrom experiment <guide-hillstrom>`, sending the men’s email led to an estimated **77 extra website visitors per 1,000 emails** over two weeks. How can we tell how many would have visited anyway?"
+msgstr "在 :ref:`Hillstrom 实验 <guide-hillstrom>` 中，估计每发送 1,000 封男装邮件，两周内就会 **新增约 77 位网站访客**。怎样估计即使不发邮件也会访问的人数？"

@@ -20,12 +20,14 @@ Return to :ref:`Hillstrom <#a-real-marketing-experiment-hillstrom>`. We compare 
    :class: intro-art
    :alt: Customer i visited with email. Customer j did not visit without email.
 
+The **other group’s model** estimates the missing visit probability for each customer, so we can form an email-minus-control target on both sides. A separate regressor learns from each group’s targets, giving us two estimates for the same new customer that we :ref:`combine using weights <#how-much-weight-does-each-estimate-get>`.
+
 .. _#x_learner-how-it-works:
 
 How does the X-learner work?
 ============================
 
-Use the **other group’s model** to estimate the missing outcome. Always subtract no email from email. Here, pp means percentage points. The numbers below illustrate the calculation and are not fitted Hillstrom results.
+Follow one email recipient and one control customer. Here, pp means percentage points. The numbers illustrate the calculation and are not fitted Hillstrom results.
 
 .. carousel::
    :local:
@@ -43,7 +45,7 @@ Use the **other group’s model** to estimate the missing outcome. Always subtra
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Start with the T-learner
+      :alt: The first two classifiers learn visit probabilities separately from p email recipients and q controls.
 
    .. _#x56-1:
    .. _#predict-the-missing-outcome:
@@ -58,7 +60,7 @@ Use the **other group’s model** to estimate the missing outcome. Always subtra
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Cross-predict the missing outcomes
+      :alt: Crossed arrows show the control model predicting no-email visits for email recipients and the email model predicting visits with email for controls.
 
    .. _#x56-2:
    .. _#turn-two-visits-into-training-targets:
@@ -73,7 +75,7 @@ Use the **other group’s model** to estimate the missing outcome. Always subtra
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: A customer who received an email
+      :alt: Customer i visited after email. Subtracting the predicted no-email probability gives a target of 1 − 0.10 = 0.90.
 
    .. _#x56-3:
 
@@ -86,7 +88,7 @@ Use the **other group’s model** to estimate the missing outcome. Always subtra
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: A customer in the control group
+      :alt: Customer j did not visit without email. Subtracting the observed outcome from the predicted visit probability with email gives 0.18 − 0 = 0.18.
 
    .. _#x56-4:
 
@@ -99,7 +101,7 @@ Use the **other group’s model** to estimate the missing outcome. Always subtra
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Build two target vectors
+      :alt: Email rows yield targets 0.90, −0.25 and 0.85. Control rows yield 0.18, −0.79 and 0.08. Both subtract no email from email.
 
    .. _#x56-5:
    .. _#learn-the-effect-from-each-side:
@@ -114,7 +116,7 @@ Use the **other group’s model** to estimate the missing outcome. Always subtra
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Fit two effect regressors
+      :alt: One regressor fits the p email rows and another fits the q control rows, each using features X and the group’s targets D.
 
    .. _#x56-6:
 
@@ -127,7 +129,7 @@ Use the **other group’s model** to estimate the missing outcome. Always subtra
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Two estimates for one customer
+      :alt: For the same new customer, the email-group regressor estimates +10 percentage points and the control-group regressor +6.
 
    .. _#x56-7:
    .. _#combine-the-two-predictions:
@@ -142,14 +144,14 @@ Use the **other group’s model** to estimate the missing outcome. Always subtra
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Combine the estimates
+      :alt: With equal weights, half of 10 plus half of 6 gives an estimated uplift of 8 percentage points.
 
 .. _#x_learner-putting-it-all-together:
 
 Putting it all together
 =======================
 
-The visit models P1 and P0 help build the targets for the effect models modelT and modelC. The left column uses p treated customers (group 1), the right column q controls (group 0). Both use d features. Both effect models score the same m new customers. Select the diagram to enlarge it.
+The visit models :math:`P_1` and :math:`P_0` help build the targets. The effect models :math:`\mathit{model}^{T}` and :math:`\mathit{model}^{C}` learn from :math:`p` email recipients and :math:`q` controls respectively. Both use :math:`d` features and score the same :math:`m` new customers. Select the diagram to enlarge it.
 
 .. image:: ../../_static/images/user_guide/models/xlearn56_overview.svg
    :align: center
@@ -182,7 +184,7 @@ What if far more customers get no email? In this hypothetical campaign, we chang
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Equal assignment probabilities
+      :alt: Each customer has a 50% chance of email and a 50% chance of no email.
 
    .. _#x56-9:
 
@@ -195,7 +197,7 @@ What if far more customers get no email? In this hypothetical campaign, we chang
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: A smaller email group
+      :alt: The chance of email falls to 10%, leaving a 90% chance of no email.
 
    .. _#x56-10:
 
@@ -208,7 +210,7 @@ What if far more customers get no email? In this hypothetical campaign, we chang
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Follow the predictions
+      :alt: Control predictions feed the email-group targets, so the email-group estimate gets 90% weight. The control-group estimate gets 10%.
 
    .. _#x56-11:
 
@@ -221,7 +223,7 @@ What if far more customers get no email? In this hypothetical campaign, we chang
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Apply the weights
+      :alt: The weighted contributions are 0.90 × 10 = 9 and 0.10 × 6 = 0.6, giving 9.6 percentage points of uplift.
 
 .. _#which-probabilities-should-i-supply:
 
@@ -239,13 +241,15 @@ Multiple treatments
 .. _#reuse-the-control-model-for-b:
 .. _#x-learner-step-6:
 
-Bring back ``Womens E-Mail``. Compare each email separately with ``No E-Mail``. Both comparisons share the control classifier, but the same control customer gets a different target for each email model. Compute the weights within each pair.
+Compare each email (M or W) with the same no-email control group. Both comparisons share a control classifier, but each email gives a different target for the same control customer. Compute the weights within each pair.
+
+For the men’s email, :math:`F_{M,1}` is the effect model trained on recipients and :math:`F_{M,0}` the one trained on controls. They play the roles of :math:`\mathit{model}^{T}` and :math:`\mathit{model}^{C}` above. The women’s email has its own pair.
 
 .. image:: ../../_static/images/user_guide/models/xlearn56_many.svg
    :align: center
    :width: 100%
    :class: intro-art
-   :alt: A and B share one control classifier. Each pair trains two effect models.
+   :alt: M and W share one control classifier. Each pair trains two effect models.
 
 .. hint::
 
@@ -258,7 +262,7 @@ When should you use an X-learner?
 
 Try it when group sizes differ substantially or the effect follows a simpler pattern than the visit probabilities. Errors in the visit models carry into the targets, and a tiny group can still give unreliable predictions. Compare against the S- and T-learners on held-out data using :doc:`cross-validation <../metrics/validation>`.
 
-A causal interpretation requires comparable groups given pre-treatment features and a positive chance of each option for the customers being compared. What if we account for predictable differences in both outcomes and assignment before learning the effect? That’s the idea behind the :doc:`R-learner <r_learner>`.
+A causal interpretation requires comparable groups given pre-treatment features and a positive chance of each option for the customers being compared.
 
 .. _#x_learner-examples:
 
@@ -294,6 +298,8 @@ Fit XLearner on two equally likely Hillstrom arms, men’s email and no email. T
 **Run the full notebooks**
 
 The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers.
+
+What if we account for predictable differences in both outcomes and assignment before learning the effect? That’s the idea behind the :doc:`R-learner <r_learner>`.
 
 References
 ==========

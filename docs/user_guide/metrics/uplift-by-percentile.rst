@@ -21,7 +21,7 @@ The :doc:`Uplift@k <uplift-at-k>` example showed what happens if we email the to
 How is uplift by percentile calculated?
 =======================================
 
-Use the same illustrative email experiment and Model A ranking. With **overall** selection, we split the full ranking into roughly equal-sized groups called **bins**. Each customer belongs to just one bin.
+Use :ref:`Model A and the 100 fictional customers from the Introduction <#compare>`. With **overall** selection, we split the full ranking into roughly equal-sized groups called **bins**. Each customer belongs to just one bin.
 
 .. carousel::
    :local:
@@ -115,20 +115,20 @@ Read each column from the bottom up. In the second band, the gap between 30% and
 Where do the four customer types fit?
 =====================================
 
-Imagine we knew both potential outcomes for every customer. An ideal ranking would put :doc:`Persuadables <../introduction/clients>` first and Do-Not-Disturbs last. Sure Things and Lost Causes would fall between them. This sketch illustrates that intuition.
+Consider a separate example with three bands of ten customers. Imagine we knew both potential outcomes for everyone. Each :doc:`Persuadable <../introduction/clients>` adds one visit when emailed. Each Sleeping Dog costs one visit. Sure Things and Lost Causes contribute no change.
 
 .. _uplift-by-percentile-id1:
 .. _uplift-by-percentile-id4:
 
 .. container::
 
-   .. image:: ../../_static/images/user_guide/ug_uplift_by_percentile_en.png
+   .. image:: ../../_static/images/user_guide/metrics/pct75_types.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Hand-drawn uplift and response rates for Persuadables, Sure Things, Lost Causes and Do-Not-Disturbs.
+      :alt: Three bands of ten customers. Persuadables and Sleeping Dogs number 3 and 1, 2 and 2, then 1 and 2. Uplift is +20, 0 and −10 percentage points.
 
-In a real experiment we observe only one outcome per customer. A band with zero uplift could contain customers whose behavior never changes, or positive and negative effects that cancel out. The plot cannot identify individual types.
+The middle band has zero uplift because two gains cancel two losses. In the last band, Sleeping Dogs outnumber Persuadables by one, giving −10 percentage points. In a real experiment we observe only one outcome per customer. A negative estimate can also arise by chance. It cannot tell us which customers are Sleeping Dogs.
 
 .. _#uncertainty:
 
@@ -149,13 +149,14 @@ At the same visit rates, reducing each group from 100 to 10 customers increases 
 
    How is the standard error calculated?
 
-   For independent binary observations in band b, use the observed visit rates and the number of customers in each group. T denotes treatment and C denotes control.
+   For independent binary outcomes in band :math:`b`, estimate the variance of each visit rate. In group :math:`g` (treatment T or control C), :math:`\hat p_{g,b}` is the visit rate and :math:`N_{g,b}` is the customer count. Add the two variances and take the square root.
 
    .. math::
 
-      \widehat{\operatorname{SE}}(\Delta_b) =
-      \sqrt{\frac{\hat p_{T,b}(1-\hat p_{T,b})}{N_{T,b}}
-          + \frac{\hat p_{C,b}(1-\hat p_{C,b})}{N_{C,b}}}.
+      \begin{aligned}
+      V_{g,b} &= \frac{\hat p_{g,b}(1-\hat p_{g,b})}{N_{g,b}} \\
+      \widehat{\mathrm{SE}}(\Delta_b) &= \sqrt{V_{T,b}+V_{C,b}}.
+      \end{aligned}
 
 .. _continuous-outcome-metrics:
 .. _#continuous-outcomes-and-counts:
@@ -185,14 +186,12 @@ For counts such as orders per customer, use ``outcome_type="continuous"`` when a
 
 Use the :doc:`Lenta metrics tutorial </tutorials/uplift-metrics>` to plot uplift by percentile. Compare the first two bands with the cumulative estimate for both bands together.
 
-How many additional visitors can we expect as we expand the audience? See :doc:`Uplift curve and AUUC <uplift-curve>`.
-
 Python examples
 ===============
 
 Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
 
-Split the ranking into five bands. Compare the first two bands and their standard errors. Each customer appears in just one band.
+Split the ranking into five bands. The table shows uplift and its standard error in percentage points (pp). Each customer appears in just one band.
 
 .. code-block:: python
 
@@ -218,11 +217,15 @@ Split the ranking into five bands. Compare the first two bands and their standar
    import matplotlib.pyplot as plt
 
    bands = uplift_by_percentile(y_test, score, w_test, bins=5, std=True)
-   print(bands)
+   print((100 * bands[["uplift", "std_uplift"]]).round(2))
    plot_uplift_by_percentile(y_test, score, w_test, bins=5)
    plt.show()
 
+Why does the first band contain **2,557 customers**? Dividing 12,784 by five leaves four customers. The first four bands each get one extra. The first band gives 8.20 pp. At the same 20% cutoff, :doc:`Uplift@k <uplift-at-k>` rounds down to 2,556 customers and gives 8.22 pp.
+
 **Full notebook** · :doc:`Lenta uplift metrics </tutorials/uplift-metrics>`
+
+How many additional visitors can we expect as we expand the audience? See :doc:`Uplift curve and AUUC <uplift-curve>`.
 
 .. _uplift-by-percentile-references:
 

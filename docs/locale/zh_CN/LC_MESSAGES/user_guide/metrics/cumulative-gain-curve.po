@@ -12,14 +12,14 @@ msgstr ""
 msgid "Cumulative gain curve and gain AUC"
 msgstr "累计增益曲线与增益曲线下面积（Gain AUC）"
 
-msgid "In scikit-uplift, the :doc:`uplift curve <uplift-curve>` and the :doc:`Qini curve <qini-curve>` support only **binary outcomes**, such as whether a customer visited a website or made a purchase."
-msgstr "在 scikit-uplift 中，:doc:`增量曲线 <uplift-curve>`\\ 和 :doc:`Qini 曲线 <qini-curve>`\\ 仅支持\\ **二元结果**，例如顾客是否访问网站或购买商品。"
+msgid "The **cumulative gain curve** estimates the extra outcome per eligible customer as we reach more of the ranking. Compare the campaign with treating nobody and divide the estimated total gain by the **entire eligible audience**, including everyone left out of the campaign."
+msgstr "**累计增益曲线** 估计随着覆盖范围扩大，每位符合条件的顾客平均带来的增量。将活动与不干预任何人的情况比较，把估计的总增益除以 **全部符合条件的顾客人数**，其中也包括未触达的顾客。"
 
-msgid "But what if we want to evaluate an uplift model with a **continuous outcome**, such as how much a customer spent?"
-msgstr "如果我们想用顾客的消费金额这样的\\ **连续结果**\\ 来评估增量模型，该怎么办？"
+msgid "In scikit-uplift, the :doc:`uplift curve <uplift-curve>` and :doc:`Qini curve <qini-curve>` require binary outcomes such as visits. Cumulative gain also works for continuous outcomes. For net revenue, keep customers who spent nothing and subtract refunds."
+msgstr "在 scikit-uplift 中，:doc:`增量曲线 <uplift-curve>` 和 :doc:`Qini 曲线 <qini-curve>` 要求使用是否访问等二元结果。累计增益还支持连续结果。评估净收入时，应保留零消费顾客并扣除退款。"
 
-msgid "The **cumulative gain curve** supports both binary and continuous outcomes. It estimates the incremental outcome per eligible customer as we expand the target audience. **Gain AUC** summarizes how much better the model performs than random selection across audience sizes."
-msgstr "**累计增益曲线**\\ 同时支持二元结果和连续结果。随着目标受众逐步扩大，它估计每位符合条件的顾客的平均增量。**增益曲线下面积**\\ 衡量模型在不同覆盖率下相对于随机选择的优势。"
+msgid "**Gain AUC** summarizes how much the ranking gains or loses compared with random selection across audience sizes."
+msgstr "**增益曲线下面积（Gain AUC）** 衡量在不同覆盖率下，按模型排序相对于随机选择多获得或损失了多少收益。"
 
 msgid "Gain peaks halfway through the ranking and falls below zero at full coverage. The dashed line shows random selection."
 msgstr "累计增益在覆盖一半顾客时达到峰值，全覆盖时降至零以下。虚线表示随机选择。"
@@ -30,8 +30,8 @@ msgstr "如何解读累计增益曲线？"
 msgid "The horizontal axis shows the share of customers selected for treatment, starting with the highest predicted uplift. The vertical axis shows the estimated gain per eligible customer compared with treating nobody. Here, gain peaks halfway through the ranking. Contacting more customers reduces the total benefit."
 msgstr "横轴表示从预测增量最高的顾客开始选取的顾客比例。纵轴表示与不干预相比，每位符合条件的顾客平均获得的估计增益。图中增益在覆盖一半顾客时达到峰值，继续扩大范围反而会降低总收益。"
 
-msgid "Suppose we measure net revenue over seven days. Messaging the top half adds an estimated £1.50 per customer across the entire eligible audience. Messaging everyone reduces revenue by £0.50 per customer. The dashed line shows what we would expect if we picked recipients at random. At 50% coverage, that gives half the effect of messaging everyone, or −£0.25."
-msgstr "假设我们衡量七天内的净收入。给排名前一半的顾客发消息，预计全体符合条件的顾客人均净收入增加 £1.50。给所有人发消息时，人均净收入减少 £0.50。虚线表示随机选择时的预期增益。随机选择一半顾客时，预期增益是全发的一半，即 −£0.25。"
+msgid "In this example, we measure seven-day net revenue in pounds for eight fictional customers. Messaging the top half adds an estimated £1.50 per eligible customer. Messaging everyone reduces revenue by £0.50 per customer. The dashed line shows random selection. At 50% coverage, that gives half the effect of messaging everyone, or −£0.25."
+msgstr "这个例子用英镑衡量八位虚构顾客七天内的净收入。给排名前一半的人发消息，预计每位符合条件的顾客平均增加 £1.50 的净收入。给所有人发消息时，人均净收入减少 £0.50。虚线表示随机选择。随机选择一半顾客时，预期增益是全发的一半，即 −£0.25。"
 
 msgid "At 50% coverage the model gains £1.50 over no messages and £1.75 over random selection."
 msgstr "覆盖率为 50% 时，模型比不发消息多 £1.50，比随机选择多 £1.75。"
@@ -204,8 +204,8 @@ msgstr "邮件会影响\\ **谁会购买**。只比较买家就破坏了原来�
 msgid "Compare both rankings at the same budget"
 msgstr "在相同预算下比较两种排序"
 
-msgid "Fix both rules before looking at outcomes. Use 8,522 customers to estimate mean spending under each action for :doc:`doubly robust estimation <policy>`. Evaluate both rankings on the same 34,091 remaining customers. The original limit of 10,000 emails for 64,000 customers translates to **15.625% coverage**. What if we could reach 20%?"
-msgstr "先确定两种排序规则，再查看结果。用 8,522 人估计两种行动下的平均消费，供\\ :doc:`双重稳健估计 <policy>`\\ 使用。在其余同一批 34,091 人上评估两种排序。原预算为 64,000 人发 10,000 封邮件，即覆盖 **15.625%**。如果能覆盖 20% 呢？"
+msgid "Fix both rules before looking at outcomes. Use 8,522 customers to estimate mean spending in dollars under each action for :doc:`doubly robust estimation <policy>`. Evaluate both rankings on the same 34,091 remaining customers."
+msgstr "先确定两种排序规则，再查看结果。用 8,522 人估计两种行动下的平均消费金额（美元），供 :doc:`双重稳健估计 <policy>` 使用。在其余同一批 34,091 人上评估两种排序。"
 
 msgid "Past spending trails recency by 1.8 cents at 15.625% coverage and leads by 2.6 cents at 20%."
 msgstr "覆盖率为 15.625% 时历史消费排序落后 1.8 美分，覆盖率为 20% 时领先 2.6 美分。"
@@ -257,3 +257,9 @@ msgstr "用访问数据训练的排序也能提高消费额吗？使用两周内
 
 msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
+
+msgid "The original Hillstrom challenge allowed 10,000 emails for 64,000 customers (**15.625% coverage**). The :doc:`new campaign </tutorials/hillstrom-campaign>` has the same 10,000 emails for 50,000 customers (**20% coverage**). Apply both fractions to the holdout."
+msgstr "原始 Hillstrom 挑战面向 64,000 人，限发 10,000 封邮件（覆盖率 **15.625%**）。:doc:`新活动 </tutorials/hillstrom-campaign>` 同样限发 10,000 封，但面向 50,000 人（覆盖率 **20%**）。在测试集上分别按这两个比例进行评估。"
+
+msgid ":ref:`Calculate gain <#calculate-gain>` · :ref:`Gain AUC <#gain-auc>` · :ref:`Unequal probabilities <cumulative-gain-curve-propensity>` · :ref:`Hillstrom spending <#hillstrom-spend-ranking>` · :ref:`Python examples <gain-examples>`"
+msgstr ":ref:`计算累计增益 <#calculate-gain>` · :ref:`增益曲线下面积 <#gain-auc>` · :ref:`分配概率不等 <cumulative-gain-curve-propensity>` · :ref:`Hillstrom 消费金额 <#hillstrom-spend-ranking>` · :ref:`Python 示例 <gain-examples>`"

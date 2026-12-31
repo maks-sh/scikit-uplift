@@ -24,8 +24,8 @@ msgstr "前 40% 的增量为 +15 个百分点，第二段单独为 +10 个百分
 msgid "How is uplift by percentile calculated?"
 msgstr "如何按百分位区间计算增量？"
 
-msgid "Use the same illustrative email experiment and Model A ranking. With **overall** selection, we split the full ranking into roughly equal-sized groups called **bins**. Each customer belongs to just one bin."
-msgstr "沿用邮件实验示例和模型 A 的排序。使用 **overall** 策略，将所有顾客按排名划分成大小大致相等的区间，每人只属于一个区间。"
+msgid "Use :ref:`Model A and the 100 fictional customers from the Introduction <#compare>`. With **overall** selection, we split the full ranking into roughly equal-sized groups called **bins**. Each customer belongs to just one bin."
+msgstr "沿用 :ref:`引言中的模型 A 和 100 位虚构顾客 <#compare>`。使用 **overall** 时，将完整排序划分为人数大致相等的区间，每位顾客只属于一个区间。"
 
 msgid "1. Split the ranking into five bins"
 msgstr "1. 将排序分成五段"
@@ -90,14 +90,14 @@ msgstr "从下往上读每列。第二段中 30% 与 20% 之差为 **+10 个百�
 msgid "Where do the four customer types fit?"
 msgstr "四类顾客与排序有什么关系？"
 
-msgid "Imagine we knew both potential outcomes for every customer. An ideal ranking would put :doc:`Persuadables <../introduction/clients>` first and Do-Not-Disturbs last. Sure Things and Lost Causes would fall between them. This sketch illustrates that intuition."
-msgstr "假设已知每位顾客的两种潜在结果。在理想排序中，:doc:`可说服型顾客 <../introduction/clients>`\\ 排在最前，受干扰型顾客排在最后，始终响应和始终不响应的顾客居中。下图展示这一概念。"
+msgid "Consider a separate example with three bands of ten customers. Imagine we knew both potential outcomes for everyone. Each :doc:`Persuadable <../introduction/clients>` adds one visit when emailed. Each Sleeping Dog costs one visit. Sure Things and Lost Causes contribute no change."
+msgstr "另举一个例子，三个区间各有十位顾客。假设我们知道每位顾客的两种潜在结果。发邮件时，每位 :doc:`可说服型顾客 <../introduction/clients>` 带来一次额外访问，每位反感型（Sleeping Dogs）顾客则使访问次数减少一次。必然响应型和无响应型顾客的行为不变。"
 
-msgid "Hand-drawn uplift and response rates for Persuadables, Sure Things, Lost Causes and Do-Not-Disturbs."
-msgstr "手绘图展示四类顾客的增量和响应率。"
+msgid "Three bands of ten customers. Persuadables and Sleeping Dogs number 3 and 1, 2 and 2, then 1 and 2. Uplift is +20, 0 and −10 percentage points."
+msgstr "每个区间十人，可说服型和反感型顾客的人数依次为 3 和 1、2 和 2、1 和 2。增量依次为 +20、0 和 −10 个百分点。"
 
-msgid "In a real experiment we observe only one outcome per customer. A band with zero uplift could contain customers whose behavior never changes, or positive and negative effects that cancel out. The plot cannot identify individual types."
-msgstr "实际实验中每位顾客只能观测到一个结果。零增量可能来自行为不变的顾客，也可能是正负效应抵消。图表无法识别个人类型。"
+msgid "The middle band has zero uplift because two gains cancel two losses. In the last band, Sleeping Dogs outnumber Persuadables by one, giving −10 percentage points. In a real experiment we observe only one outcome per customer. A negative estimate can also arise by chance. It cannot tell us which customers are Sleeping Dogs."
+msgstr "中间区间增加的两次访问与减少的两次访问相互抵消，增量为零。最后一个区间的反感型顾客比可说服型多一人，增量为 −10 个百分点。在真实实验中，每位顾客只能观察到一个结果。负的估计值也可能源于随机波动，无法据此判断哪些顾客属于反感型。"
 
 msgid "How many bins should I use?"
 msgstr "如何选择区间数量？"
@@ -114,11 +114,11 @@ msgstr "在访问率相同的情况下，每组人数从 100 降到 10，标准�
 msgid "How is the standard error calculated?"
 msgstr "标准误如何计算？"
 
-msgid "For independent binary observations in band b, use the observed visit rates and the number of customers in each group. T denotes treatment and C denotes control."
-msgstr "对于区间 b 内的独立二元观测，使用两组的访问率和人数。T 表示干预组，C 表示对照组。"
+msgid "For independent binary outcomes in band :math:`b`, estimate the variance of each visit rate. In group :math:`g` (treatment T or control C), :math:`\\hat p_{g,b}` is the visit rate and :math:`N_{g,b}` is the customer count. Add the two variances and take the square root."
+msgstr "对于区间 :math:`b` 内独立的二元结果，先分别估计两组访问率的方差。组别 :math:`g` 为干预组 T 或对照组 C，:math:`\\hat p_{g,b}` 是访问率，:math:`N_{g,b}` 是顾客人数。将两组方差相加后取平方根。"
 
-msgid "\\widehat{\\operatorname{SE}}(\\Delta_b) =\n\\sqrt{\\frac{\\hat p_{T,b}(1-\\hat p_{T,b})}{N_{T,b}}\n    + \\frac{\\hat p_{C,b}(1-\\hat p_{C,b})}{N_{C,b}}}."
-msgstr "\\widehat{\\operatorname{SE}}(\\Delta_b) =\n\\sqrt{\\frac{\\hat p_{T,b}(1-\\hat p_{T,b})}{N_{T,b}}\n    + \\frac{\\hat p_{C,b}(1-\\hat p_{C,b})}{N_{C,b}}}."
+msgid "\\begin{aligned}\nV_{g,b} &= \\frac{\\hat p_{g,b}(1-\\hat p_{g,b})}{N_{g,b}} \\\\\n\\widehat{\\mathrm{SE}}(\\Delta_b) &= \\sqrt{V_{T,b}+V_{C,b}}.\n\\end{aligned}"
+msgstr "\\begin{aligned}\nV_{g,b} &= \\frac{\\hat p_{g,b}(1-\\hat p_{g,b})}{N_{g,b}} \\\\\n\\widehat{\\mathrm{SE}}(\\Delta_b) &= \\sqrt{V_{T,b}+V_{C,b}}.\n\\end{aligned}"
 
 msgid "Continuous outcomes and counts"
 msgstr "连续结果与计数"
@@ -168,8 +168,11 @@ msgstr "Python 示例"
 msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
 msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
 
-msgid "Split the ranking into five bands. Compare the first two bands and their standard errors. Each customer appears in just one band."
-msgstr "将排序分成五组，比较前两组的增量及其标准误。每位顾客只属于一组。"
+msgid "Split the ranking into five bands. The table shows uplift and its standard error in percentage points (pp). Each customer appears in just one band."
+msgstr "将排序分为五个区间。表格中的增量和标准误均以百分点（pp）表示。每位顾客只属于一个区间。"
 
 msgid "**Full notebook** · :doc:`Lenta uplift metrics </tutorials/uplift-metrics>`"
 msgstr "**完整笔记本** · :doc:`Lenta 增量指标 </tutorials/uplift-metrics>`"
+
+msgid "Why does the first band contain **2,557 customers**? Dividing 12,784 by five leaves four customers. The first four bands each get one extra. The first band gives 8.20 pp. At the same 20% cutoff, :doc:`Uplift@k <uplift-at-k>` rounds down to 2,556 customers and gives 8.22 pp."
+msgstr "为什么第一个区间有 **2,557 位顾客**？12,784 人分成五组后余四人，前四组各多分一人。第一个区间的增量为 8.20 个百分点。同样选取前 20% 时，:doc:`Uplift@k <uplift-at-k>` 向下取整，选出 2,556 人，得到 8.22 个百分点。"

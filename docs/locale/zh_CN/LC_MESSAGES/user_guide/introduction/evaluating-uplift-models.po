@@ -78,8 +78,14 @@ msgstr "在 :doc:`Lenta 模型比较教程 </tutorials/compare-uplift-models-wit
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Compare two fixed ranking rules on the same randomized sample. If you can email 20% of customers, which rule gives higher uplift at that budget? Does the Qini coefficient favor the same rule across the full ranking?"
-msgstr "在同一随机实验样本上比较两条预先设定的排序规则。如果只能向 20% 的顾客发邮件，哪条规则在该预算下的增量更高？衡量完整排序的 Qini 系数是否也更偏向这条规则？"
+msgid "Switch from the 100 fictional customers to the real Hillstrom experiment. Rank customers by how recently they bought or how much they spent before the campaign. Neither rule was trained on the visit outcome."
+msgstr "现在从 100 位虚构顾客切换到真实的 Hillstrom 实验。按顾客在活动前最近一次购买的时间或历史消费金额排序。这两条规则都没有用访问结果进行训练。"
 
 msgid "**Full notebook** · :doc:`Compare two rankings on Lenta </tutorials/compare-uplift-models-with-qini>`"
 msgstr "**完整笔记本** · :doc:`比较 Lenta 数据上的两种排序 </tutorials/compare-uplift-models-with-qini>`"
+
+msgid "Uplift at 20% compares the rules at one budget. The :ref:`Qini coefficient <qini-auc>` measures how much the ranking improves on random selection across all budgets, relative to a reference ranking. Does the same rule win both comparisons?"
+msgstr "前 20% 顾客的增量衡量固定预算下的表现。:ref:`Qini 系数 <qini-auc>` 汇总不同预算下排序相比随机选择的改进，并用参考排序的改进进行归一化。同一条规则能在两种比较中都胜出吗？"
+
+msgid "Ranking by past spending leads on this sample, both at 20% coverage (9.38 pp vs. 8.66 pp) and across the ranking (Qini of 0.0184 vs. 0.0118)."
+msgstr "在这个样本中，按历史消费金额排序在覆盖率为 20% 时领先（9.38 对 8.66 个百分点），整个排序的 Qini 系数也更高（0.0184 对 0.0118）。"

@@ -291,8 +291,11 @@ msgstr "3️⃣ Ma et al. (2016). `A Sub-linear, Massive-scale Look-alike Audien
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Rank the two segments by response to the men’s email and by estimated uplift. Both rankings put recent buyers first. Compare the gaps to see how much of the response difference was already present without email."
-msgstr "分别按男士商品邮件组的访问率和估计增量为两个群体排序。两种排序都把近期买家排在首位。比较两组差距，看看在不发邮件时已有多大差异。"
+msgid "The profiles A, B and C were fictional. Now use two real Hillstrom segments to see when response and uplift agree. Both rank recent buyers first. The code compares these two rankings only. A look-alike score would require choosing a seed audience."
+msgstr "前面的 A、B、C 是虚构的顾客画像。现在用 Hillstrom 中两个真实的顾客群体，看看响应率和增量何时会给出相同的排序。两者都将近期购买者排在前面。代码只比较这两种排序，计算相似人群分数还需选择种子人群。"
 
 msgid "**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 多干预案例 </tutorials/multi-treatment-uplift>`"
+
+msgid ":ref:`Compare the three approaches side by side <#key-differences>` or follow each ranking from training to prediction below."
+msgstr ":ref:`查看三种方法的对比表 <#key-differences>`，或继续阅读下文，逐一了解每种方法如何训练和预测。"

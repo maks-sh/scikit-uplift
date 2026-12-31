@@ -47,7 +47,7 @@ How does Class Transformation work?
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Read the four training rows
+      :alt: Customers i and j received email. Customers k and l did not. Only i and k visited.
 
    .. _#ct59-1:
 
@@ -60,7 +60,7 @@ How does Class Transformation work?
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Keep the email labels
+      :alt: For email recipients i and j, the new labels Z keep the observed visit values 1 and 0.
 
    .. _#ct59-2:
 
@@ -73,7 +73,7 @@ How does Class Transformation work?
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Flip the control labels
+      :alt: For controls, customer k’s visit changes from label 1 to 0 and customer l’s non-visit from 0 to 1.
 
    .. _#ct59-3:
 
@@ -86,7 +86,7 @@ How does Class Transformation work?
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Build the target vector
+      :alt: Assignment W equals visit Y in rows i and l only, giving transformed labels Z = (1, 0, 0, 1).
 
    .. _#ct59-4:
 
@@ -99,7 +99,7 @@ How does Class Transformation work?
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Fit one binary classifier
+      :alt: The classifier uses customer features X to predict the transformed label Z for all n training rows.
 
    .. _#ct59-5:
 
@@ -112,7 +112,7 @@ How does Class Transformation work?
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Convert the probability to uplift
+      :alt: With equal assignment probabilities, a predicted probability of 0.54 for label 1 gives uplift of 2 × 0.54 − 1 = +0.08.
 
 .. _#revert_label-putting-it-all-together:
 
@@ -158,18 +158,20 @@ For customers with features :math:`x`, let :math:`p_1(x)` and :math:`p_0(x)` be 
 
    \boxed{\mathrm{uplift}(x)=2q(x)-1}
 
-.. image:: ../../_static/images/user_guide/models/ug_revert_label_mem.png
+This conversion requires **a 50% chance of email for every customer profile**. Equal counts across the whole experiment do not guarantee that condition.
+
+.. image:: ../../_static/images/user_guide/models/ct59_balance.svg
    :align: center
    :width: 100%
    :class: intro-art
-   :alt: Two Spider-Men point at each other, labeled uplift and 2 × P(Z = 1) − 1.
+   :alt: Under 50/50 assignment, the positive label rate is halfway between 18% and 90%. Doubling 54% and subtracting 100% gives 8 percentage points.
 
 .. _#revert_label-four-customer-types:
 
 Connection to the four customer types
 =====================================
 
-Recall the :doc:`four customer types <../introduction/clients>`. Imagine we could see both potential outcomes. Which transformed label would each type get under each assignment?
+Recall the :doc:`four customer types <../introduction/clients>`, including Sleeping Dogs (also called Do Not Disturbs). If we could see both potential outcomes, which transformed label would each type get under each assignment?
 
 .. image:: ../../_static/images/user_guide/models/ct59_types.svg
    :align: center
@@ -197,8 +199,6 @@ Keep the visit probabilities at 18% and 10%, but give everyone only a 20% chance
    :alt: Applying the 50/50 conversion gives 51.2 percentage points instead of 8.
 
 The usual conversion gives :math:`2\times0.756-1=0.512`, or 51.2 percentage points. The true uplift is still 8 percentage points. What matters is the **assignment probability for each customer**. Even a fair random assignment can produce slightly different group sizes.
-
-Can we build the assignment probabilities into the target? That’s the idea behind :doc:`Transformed Outcome <transformed_outcome>`.
 
 .. _#revert_label-examples:
 .. _examples-using-sklift-models-classtransformation:
@@ -244,6 +244,8 @@ Train a class transformation model and compare it with other uplift approaches i
 External notebook by `Kirill Liksakov <https://github.com/kirrlix1994>`__\  (English).
 
 `View notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__\  · `Source on GitHub <https://github.com/kirrlix1994/Retail_hero>`__\ .
+
+Can we build the assignment probabilities into the target? That’s the idea behind :doc:`Transformed Outcome <transformed_outcome>`.
 
 References
 ==========

@@ -30,8 +30,8 @@ msgstr "1. 读取训练数据"
 msgid "Each row describes one customer. :math:`\\mathbf X` holds features recorded before assignment, :math:`\\mathbf W` identifies the group and :math:`\\mathbf Y` records a visit within 14 days. Here are four example rows."
 msgstr "每行代表一位顾客。:math:`\\mathbf X` 是分组前的特征，:math:`\\mathbf W` 表示分组，:math:`\\mathbf Y` 表示 14 天内是否访问网站。图中展示四行示例。"
 
-msgid "Read the training data"
-msgstr "读取训练数据"
+msgid "Each row links features X to email assignment W and visit Y. Rows 1 and 3 received email. Rows 1 and 4 visited."
+msgstr "每行将特征 X、邮件分组 W 和访问结果 Y 对齐。顾客 1 和 3 收到邮件，顾客 1 和 4 访问了网站。"
 
 msgid "2. Split the rows by assignment"
 msgstr "2. 按分组拆分数据"
@@ -39,8 +39,8 @@ msgstr "2. 按分组拆分数据"
 msgid "Follow the row numbers. Customers 1 and 3 were assigned to Mens E-Mail. Customers 2 and 4 were assigned to No E-Mail. Once we split the rows, we can leave out :math:`W`."
 msgstr "顾客 1 和 3 属于邮件组，2 和 4 属于对照组。拆分后无需将 :math:`W` 作为输入特征。"
 
-msgid "Split the rows by assignment"
-msgstr "按分组拆分数据"
+msgid "The email group contains rows 1 and 3 with visit labels 1 and 0. Control rows 2 and 4 have labels 0 and 1."
+msgstr "邮件组包含第 1、3 行，访问标签依次为 1、0。对照组包含第 2、4 行，标签依次为 0、1。"
 
 msgid "3. Fit two independent models"
 msgstr "3. 独立训练两个模型"
@@ -48,8 +48,8 @@ msgstr "3. 独立训练两个模型"
 msgid "Each classifier learns from its own group’s features and visit labels. The email group has :math:`p` rows and the control group has :math:`q`."
 msgstr "两个分类器各自使用本组的特征和访问标签。邮件组有 :math:`p` 行，对照组有 :math:`q` 行。"
 
-msgid "Fit two independent models"
-msgstr "独立训练两个模型"
+msgid "Model 1 learns from p email recipients and model 0 from q controls. Each uses its own group’s features and visits."
+msgstr "模型 1 使用邮件组的 p 行数据，模型 0 使用对照组的 q 行数据。两个模型分别用本组的特征和访问结果训练。"
 
 msgid "4. Score the same customer twice"
 msgstr "4. 用两个模型预测同一位顾客"
@@ -57,8 +57,8 @@ msgstr "4. 用两个模型预测同一位顾客"
 msgid "Pass exactly the same features to both models. For a customer whose last order was three months ago, each model estimates the probability of a visit under its own scenario."
 msgstr "将同一位顾客的相同特征输入两个模型。上次购买距今三个月，两种情况下访问网站的概率各是多少？"
 
-msgid "Score the same customer twice"
-msgstr "用两个模型预测同一位顾客"
+msgid "Both visit models receive the same features for customer i, whose last purchase was three months ago."
+msgstr "顾客 i 上次购买距今三个月。两个访问模型接收这位顾客的同一组特征。"
 
 msgid "5. Subtract the control prediction"
 msgstr "5. 减去对照组的预测值"
@@ -66,8 +66,8 @@ msgstr "5. 减去对照组的预测值"
 msgid "Suppose the email model predicts 18% and the control model predicts 10%. The estimated uplift is 8 percentage points. These predictions are illustrative."
 msgstr "假设发送邮件时预测访问概率为 18%，不发送时为 10%，则预计增量为 8 个百分点。数字仅供演示。"
 
-msgid "Subtract the control prediction"
-msgstr "减去对照组的预测值"
+msgid "The predicted visit rate is 18% with email and 10% without, an increase of 8 percentage points."
+msgstr "预测访问率从不发邮件时的 10% 升至发邮件时的 18%，增加 8 个百分点。"
 
 msgid "6. Score the full audience"
 msgstr "6. 为所有顾客预测"
@@ -75,8 +75,8 @@ msgstr "6. 为所有顾客预测"
 msgid "Both classifiers receive the same :math:`m` rows in the same order. Subtract the control probabilities row by row to get one uplift estimate per customer."
 msgstr "两个模型按相同顺序接收同样的 :math:`m` 行数据。逐行相减，得到每位顾客的增量估计。"
 
-msgid "Score the full audience"
-msgstr "为所有顾客预测"
+msgid "Both models score the same m rows. Subtracting the control predictions row by row gives m uplift estimates."
+msgstr "两个模型对相同的 m 行数据进行预测。用邮件组预测值逐行减去对照组预测值，得到 m 个增量估计值。"
 
 msgid "Putting it all together"
 msgstr "完整流程"
@@ -99,8 +99,8 @@ msgstr "1. 选择先训练的模型"
 msgid "Keep the same split. We’ll start with the control group so the email model can use a prediction from the control model."
 msgstr "沿用相同的分组。先训练对照组模型，让邮件组模型使用它的预测值。"
 
-msgid "Choose which model to fit first"
-msgstr "选择先训练的模型"
+msgid "The control model trains first on rows 2 and 4. The email model trains next on rows 1 and 3."
+msgstr "先用第 2、4 行训练对照组模型，再用第 1、3 行训练邮件组模型。"
 
 msgid "2. Fit the control model"
 msgstr "2. 训练对照组模型"
@@ -108,8 +108,8 @@ msgstr "2. 训练对照组模型"
 msgid "Train on the No E-Mail rows only. The target is still a website visit within 14 days."
 msgstr "仅使用未发邮件组的数据训练。目标仍是 14 天内是否访问网站。"
 
-msgid "Fit the control model"
-msgstr "训练对照组模型"
+msgid "The control classifier uses d features and observed visits for the q customers who received no email."
+msgstr "对照组分类器使用 q 位未收到邮件的顾客的 d 个特征和访问记录进行训练。"
 
 msgid "3. Score the email group"
 msgstr "3. 为邮件组预测"
@@ -117,8 +117,8 @@ msgstr "3. 为邮件组预测"
 msgid "Apply the control model to customers assigned to Mens E-Mail. It estimates their visit probabilities without an email. The numbers here are illustrative."
 msgstr "对邮件组顾客应用对照组模型，估计不发邮件时的访问概率。数字仅供演示。"
 
-msgid "Score the email group"
-msgstr "为邮件组预测"
+msgid "The control model estimates a 10% chance of visiting without email for customer 1 and 6% for customer 3."
+msgstr "对照组模型估计，若不发邮件，顾客 1 的访问概率为 10%，顾客 3 为 6%。"
 
 msgid "4. Add the prediction as a feature"
 msgstr "4. 将预测值作为新特征"
@@ -126,8 +126,8 @@ msgstr "4. 将预测值作为新特征"
 msgid "Append each probability to the matching customer’s row. The new column is a prediction. The target remains the visit we observed."
 msgstr "将预测概率添加到对应顾客的特征中。目标仍是实际观测到的访问结果。"
 
-msgid "Add the prediction as a feature"
-msgstr "将预测值作为新特征"
+msgid "Rows 1 and 3 gain an extra feature, the no-email predictions 10% and 6%. Their visit labels remain 1 and 0."
+msgstr "第 1、3 行分别增加一个特征，即不发邮件时的预测访问概率 10% 和 6%。访问标签仍为 1 和 0。"
 
 msgid "5. Fit the email model"
 msgstr "5. 训练邮件组模型"
@@ -144,8 +144,8 @@ msgstr "6. 依次使用两个模型"
 msgid "For a new customer, predict the no-email probability first. Pass it to the email model alongside the original features, then subtract it from the email prediction."
 msgstr "先预测新顾客不收到邮件时的访问概率。将该值和原始特征一起输入邮件组模型，再从邮件组的预测值中减去该值。"
 
-msgid "Use both models in sequence"
-msgstr "依次使用两个模型"
+msgid "The control model predicts 10%. The email model uses that prediction as an input and returns 18%, so uplift is +8 percentage points."
+msgstr "对照组模型预测访问概率为 10%。邮件组模型将该值作为输入，预测访问概率为 18%，因此增量为 +8 个百分点。"
 
 msgid "The treatment model uses the control model's prediction as an extra feature."
 msgstr "干预组模型将对照组模型的预测值作为额外特征。"
@@ -242,3 +242,9 @@ msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照�
 
 msgid "**Run the full notebooks**"
 msgstr "**运行完整的笔记本**"
+
+msgid "Training uses separate rows for the email model (T) and control model (C). Both models then predict visits for the same test customers."
+msgstr "上图是训练过程，邮件组模型（T）和对照组模型（C）分别用各自的数据训练。下图是预测过程，两个模型对同一批测试顾客预测访问概率。"
+
+msgid "Train the control model first. Its predictions become an extra input to the email model during both training and prediction."
+msgstr "上图先训练对照组模型，再把它的预测值作为邮件组模型的额外特征。下图对新顾客预测时也要按同样的顺序计算。"

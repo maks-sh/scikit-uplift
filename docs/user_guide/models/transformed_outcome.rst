@@ -5,9 +5,9 @@ Transformed Outcome
 
 .. _classtransformationreg:
 
-**What if only 20% of our customers receive an email?** In the :ref:`Class Transformation example <#unequal-assignment>`, applying the 50/50 formula gave us 51.2 percentage points of uplift. The visit rates were 18% with email and 10% without, a difference of just **8 percentage points**.
+**Transformed Outcome** uses assignment probabilities to turn each observed outcome into a training target. A single regressor learns the average effect for customers with similar features, even when the two groups have unequal assignment probabilities.
 
-Can we recover that difference with one model? **Transformed Outcome** builds the assignment probabilities into a numeric training target. A single regressor learns its average for customers with similar features.
+What if each customer has only a 20% chance of email? In the :ref:`Class Transformation example <#unequal-assignment>`, the 50/50 formula gave 51.2 percentage points. Can we recover the actual difference of **8 percentage points** between the 18% and 10% visit rates?
 
 .. _#training-on-transformed-outcomes:
 
@@ -48,7 +48,7 @@ The **propensity score** :math:`e(x)` is the probability of receiving the email.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Follow four customers
+      :alt: Rows i and j received email and rows k and l did not. In each pair the first customer visited and the second did not.
 
    .. _#to60-1:
 
@@ -61,7 +61,7 @@ The **propensity score** :math:`e(x)` is the probability of receiving the email.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Find the assigned group probability
+      :alt: All four customers have email probability 0.2. Their assigned group probabilities are 0.2 for i and j and 0.8 for k and l.
 
    .. _#to60-2:
 
@@ -74,7 +74,7 @@ The **propensity score** :math:`e(x)` is the probability of receiving the email.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Transform email outcomes
+      :alt: Divide email visits by 0.2. Customer i’s visit contributes +5 and customer j’s non-visit contributes 0.
 
    .. _#to60-3:
 
@@ -87,7 +87,7 @@ The **propensity score** :math:`e(x)` is the probability of receiving the email.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Subtract control outcomes
+      :alt: For controls, divide the negated visit indicator by 0.8. Customer k contributes −1.25 and customer l contributes 0.
 
    .. _#to60-4:
 
@@ -100,7 +100,7 @@ The **propensity score** :math:`e(x)` is the probability of receiving the email.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Train one regressor
+      :alt: A single regressor fits the transformed outcomes Z using the features X of all n customers.
 
    .. _#to60-5:
 
@@ -113,7 +113,7 @@ The **propensity score** :math:`e(x)` is the probability of receiving the email.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Predict uplift directly
+      :alt: The regressor predicts 0.08, an estimated increase of 8 percentage points in visit probability.
 
 .. _#transformed_outcome-putting-it-all-together:
 
@@ -216,19 +216,12 @@ Try it when you know the assignment probabilities and want one regressor for vis
 
 Near zero, a few email recipients can dominate the fit. Near one, the same happens to controls. Check overlap and the quality of your probabilities. Compare with the :doc:`DR-learner <dr_learner>`, which also uses outcome predictions.
 
-.. _#from-models-to-metrics:
-
-From uplift models to uplift metrics
-====================================
-
-Which model should we choose if we never observe both potential outcomes for the same customer? In :doc:`Uplift metrics <../metrics/index>`, we’ll see how to evaluate predictions using treatment and control groups.
-
 .. _#transformed_outcome-examples:
 
 Python examples
 ===============
 
-Fit ClassTransformationReg on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later).
+Return to the same two Hillstrom groups used in all seven model examples. Within this pair, the men’s email and no email are equally likely, so we use ``propensity_val=0.5`` instead of 0.2. The code prints estimated changes in visit probability in percentage points for the first five test customers (scikit-uplift 0.9.0 or later).
 
 .. code-block:: python
 
@@ -249,11 +242,29 @@ Fit ClassTransformationReg on two equally likely Hillstrom arms, men’s email a
    model = ClassTransformationReg(regressor, propensity_val=0.5)
    model.fit(X.loc[train], y.loc[train], w.loc[train])
    uplift = model.predict(X.loc[test]).reshape(-1)
-   print((100 * uplift[:5]).round(2))
+   for customer, effect in zip(test[:5], uplift[:5]):
+       print(f"{customer}: {100 * effect:+.2f} pp")
 
 **Run the full notebooks**
 
 :doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`
+
+.. _#from-models-to-metrics:
+
+From uplift models to uplift metrics
+====================================
+
+The second row in all seven Python examples is Hillstrom customer ``21569``. Each model predicts how sending the men’s email instead of no email would change this customer’s probability of visiting within two weeks.
+
+.. image:: ../../_static/images/user_guide/models/hillstrom_predictions.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Predicted changes in percentage points for customer 21569. S +2.88, T +0.38, X −1.34, R +3.79, DR +3.58, Class Transformation +4.97 and Transformed Outcome +1.28.
+
+Suppose we email customers only when predicted uplift is positive. The :ref:`S-learner <#solo_model-examples>` and :ref:`T-learner <#two_models-examples>` would send the email. The :ref:`X-learner <#x_learner-examples>` would skip it. We can observe only one outcome for this customer. How do we decide which ranking to trust?
+
+Use :doc:`uplift metrics <../metrics/index>` to compare the rankings on held-out customers.
 
 References
 ==========

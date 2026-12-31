@@ -42,7 +42,7 @@ Keep the five bands from :doc:`Uplift by percentile <uplift-by-percentile>` and 
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Rank by predicted uplift
+      :alt: Five rows of 20 customers run from the highest predicted uplift to the lowest.
 
    .. _#reach-2:
 
@@ -55,7 +55,7 @@ Keep the five bands from :doc:`Uplift by percentile <uplift-by-percentile>` and 
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Select the top 20%
+      :alt: A 20 percentage point increase among 20 customers gives four extra visitors.
 
    .. _#reach-3:
 
@@ -68,7 +68,7 @@ Keep the five bands from :doc:`Uplift by percentile <uplift-by-percentile>` and 
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Expand to 40%
+      :alt: The difference between 7 of 20 and 4 of 20 gives six extra visitors across the top 40.
 
    .. _#reach-4:
 
@@ -81,7 +81,7 @@ Keep the five bands from :doc:`Uplift by percentile <uplift-by-percentile>` and 
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Reach 60%
+      :alt: The third band adds no visitors, so the curve stays at six from 40% to 60% coverage.
 
    .. _#reach-5:
 
@@ -94,7 +94,7 @@ Keep the five bands from :doc:`Uplift by percentile <uplift-by-percentile>` and 
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Include a negative band
+      :alt: The fourth band costs two visitors. The cumulative gain drops from six to four.
 
    .. _#reach-6:
 
@@ -107,7 +107,7 @@ Keep the five bands from :doc:`Uplift by percentile <uplift-by-percentile>` and 
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Reach everyone
+      :alt: With all 100 customers included, the curve ends at four additional visitors.
 
 Read a point only when both groups are present. If either group is missing, the plotting function uses zero for its rate as a drawing convention.
 
@@ -179,7 +179,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Area under the model curve
+      :alt: The five areas under the curve sum to 40 + 100 + 120 + 100 + 80 = 440.
 
    .. _#area-2:
 
@@ -192,7 +192,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Area under random selection
+      :alt: The random line ends at four visitors and encloses a triangle of area 200.
 
    .. _#area-3:
 
@@ -205,7 +205,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Subtract the baseline
+      :alt: The area between the model and random selection is 440 − 200 = 240.
 
    .. _#area-4:
 
@@ -218,7 +218,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Compare with a perfect ranking
+      :alt: The perfect curve encloses an area of 2,878.4, of which 2,678.4 lies above random selection.
 
    .. _#area-5:
 
@@ -231,7 +231,7 @@ The raw area depends on the size of the test set. In scikit-uplift, **normalized
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Normalize the area
+      :alt: Dividing the model’s excess area of 240 by the perfect ranking’s 2,678.4 gives approximately 0.090.
 
 .. _#calculate-the-curve-and-score-in-python:
 
