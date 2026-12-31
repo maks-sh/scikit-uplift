@@ -1,61 +1,40 @@
-<section id="metric-calibration">
-<h1>Uplift calibration</h1>
-
-<section id="plotting-uplift-calibration">
-<span id="uplift-calibration-plot"></span>
-
-<p>Suppose we double every predicted uplift. The same customers still make the top 20%, yet the predicted number of additional visits doubles. Which forecast should we trust?</p><a href="../../images/met67_cal.svg">
-<img alt="Doubling +10, +7, +3 and −2 pp leaves the four customers in the same order." src="../../images/met67_cal.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<p>To check the
-size of the effects, compare the mean prediction in each score band with
-the estimated uplift for the same customers on a randomized holdout.</p>
-
-<figure class="align-center" id="uplift-calibration-bands">
-<a class="reference internal image-reference" href="../../images/ug_uplift_calibration.png">
-<img alt="Five score bands. The lowest scores fall below the diagonal and the highest scores lie above it." src="../../images/ug_uplift_calibration.png" style="width: 480px;"/></a>
-<figcaption>
-
-<p><span class="caption-text">Each point represents one band. On the dashed line, prediction and estimate
-agree. In the highest-scoring band, the model predicts an increase of
-<strong>8 percentage points</strong> in the purchase rate. The estimate is <strong>13 points</strong>.</span></p>
-</figcaption>
-</figure>
-
-<p>The model predicts effects too close to zero at both ends in this example.
-Look for a pattern across bands, since sampling noise can move any one point.</p>
-
-<p>The <a class="reference download internal" download="uplift_calibration.py" href="data:application/octet-stream;base64,aW1wb3J0IG1hdHBsb3RsaWIucHlwbG90IGFzIHBsdAppbXBvcnQgbnVtcHkgYXMgbnAKZnJvbSBtYXRwbG90bGliLnRpY2tlciBpbXBvcnQgUGVyY2VudEZvcm1hdHRlcgoKZnJvbSBza2xpZnQudml6IGltcG9ydCBwbG90X3BvbGljeV9jYWxpYnJhdGlvbgoKcm5nID0gbnAucmFuZG9tLmRlZmF1bHRfcm5nKDQyKQp4ID0gcm5nLnVuaWZvcm0oLTEsIDEsIDUwXzAwMCkKcHJlZGljdGVkID0gMC4xMCAqIHgKdHJlYXRtZW50ID0gcm5nLmJpbm9taWFsKDEsIDAuNSwgc2l6ZT14LnNpemUpCnBfcHVyY2hhc2UgPSAwLjMwICsgdHJlYXRtZW50ICogMC4xNSAqIHgKeSA9IHJuZy5iaW5vbWlhbCgxLCBwX3B1cmNoYXNlKQoKYXggPSBwbG90X3BvbGljeV9jYWxpYnJhdGlvbigKICAgIHksIHByZWRpY3RlZFs6LCBOb25lXSwgdHJlYXRtZW50LAogICAgY29udHJvbD0wLCB0cmVhdG1lbnRfbGFiZWxzPVsxXSwgcHJvcGVuc2l0eT17MDogMC41LCAxOiAwLjV9LCBiaW5zPTUsCikKCiMgRGlzcGxheSBjaGFuZ2VzIGluIHB1cmNoYXNlIHByb2JhYmlsaXR5IGluIHBlcmNlbnRhZ2UgcG9pbnRzLgpmb3IgYXhpcyBpbiAoYXgueGF4aXMsIGF4LnlheGlzKToKICAgIGF4aXMuc2V0X21ham9yX2Zvcm1hdHRlcihQZXJjZW50Rm9ybWF0dGVyKHhtYXg9MSwgZGVjaW1hbHM9MCwgc3ltYm9sPSIiKSkKYXguc2V0KHhsYWJlbD0iTWVhbiBwcmVkaWN0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiLAogICAgICAgeWxhYmVsPSJFc3RpbWF0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiKQpheC5maWd1cmUudGlnaHRfbGF5b3V0KCkKcGx0LnNob3coKQo="><code class="xref download docutils literal notranslate"><span class="pre">Python</span> <span class="pre">example</span></code></a> fixes
-the predictions before simulating purchases. Each customer has a 50% chance
-of receiving an email. <a class="reference internal" href="../../api/metrics/policy_calibration_table.html"><span class="doc">policy_calibration_table</span></a>
-uses these assignment probabilities to estimate uplift by
-<a class="reference internal" href="validation.html"><span class="doc">inverse propensity scoring (IPS)</span></a>.</p>
-
-<div class="highlight-python notranslate">
-<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">PercentFormatter</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklift.viz</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_policy_calibration</span>
-
-<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
-<span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">50_000</span><span class="p">)</span>
-<span class="n">predicted</span> <span class="o">=</span> <span class="mf">0.10</span> <span class="o">*</span> <span class="n">x</span>
-<span class="n">treatment</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
-<span class="n">p_purchase</span> <span class="o">=</span> <span class="mf">0.30</span> <span class="o">+</span> <span class="n">treatment</span> <span class="o">*</span> <span class="mf">0.15</span> <span class="o">*</span> <span class="n">x</span>
-<span class="n">y</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">p_purchase</span><span class="p">)</span>
-
-<span class="n">ax</span> <span class="o">=</span> <span class="n">plot_policy_calibration</span><span class="p">(</span>
-    <span class="n">y</span><span class="p">,</span> <span class="n">predicted</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">treatment</span><span class="p">,</span>
-    <span class="n">control</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">treatment_labels</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">propensity</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span> <span class="n">bins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="c1"># Display changes in purchase probability in percentage points.</span>
-<span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="p">):</span>
-    <span class="n">axis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">PercentFormatter</span><span class="p">(</span><span class="n">xmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">symbol</span><span class="o">=</span><span class="s2">""</span><span class="p">))</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Mean predicted uplift (percentage points)"</span><span class="p">,</span>
-       <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Estimated uplift (percentage points)"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
+<section id="metric-calibration"><h1>Uplift calibration</h1>
+<section id="plotting-uplift-calibration"><span id="uplift-calibration-plot"></span>
+<p>Suppose we double every predicted uplift. The same customers still make the top 20%, and Uplift@k, AUUC, the Qini coefficient and both RATE scores stay the same. Yet a campaign forecast of 100 additional visits becomes 200. <strong>Which forecast should we trust?</strong></p>
+<a href="../../images/met67_cal.svg"><img src="../../images/met67_cal.svg" alt="Doubling all four predictions preserves customer order." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2>What is uplift calibration?</h2>
+<p><strong>Uplift calibration</strong> tells us whether predicted effects match average treatment effects among customers with similar predictions. If a model predicts a lift of 5 percentage points (pp), do customers with that score visit the website about 5 pp more often when we email them?</p>
+<a href="../../images/cal87_match.svg"><img src="../../images/cal87_match.svg" alt="An 18% visit rate with email and 13% without agree with a prediction of +5 pp." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>We can observe only one outcome per customer. To check a prediction, compare treatment and control within the same score range on a randomized test set that the model has never seen.</p>
+<span id="uplift-calibration-bands"></span><h2>How do we build a calibration curve?</h2>
+<p>Return to the 100 illustrative customers from <a href="uplift_by_percentile.html">Uplift by percentile</a>. We’ll use model A and the same outcome, a website visit within two weeks. Each bin gives us one point.</p>
+<section class="carousel-step carousel-start" id="calibration-step-1"><h3>1. Rank by predicted uplift</h3><p>Sort the test customers from highest to lowest prediction. Keep each customer’s actual email assignment and visit outcome with their score.</p><a href="../../images/cal87_1.svg"><img src="../../images/cal87_1.svg" alt="Sort the test customers from highest to lowest prediction. Keep each customer’s actual email assignment and visit outcome with their score." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-2"><h3>2. Split the ranking into five bins</h3><p>Each bin contains 20 different customers. Start with the top 20%.</p><a href="../../images/cal87_2.svg"><img src="../../images/cal87_2.svg" alt="Each bin contains 20 different customers. Start with the top 20%." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-3"><h3>3. Average the predictions</h3><p>Add the 20 predictions in the first bin and divide by 20. This gives the horizontal coordinate.</p><a href="../../images/cal87_3.svg"><img src="../../images/cal87_3.svg" alt="Add the 20 predictions in the first bin and divide by 20. This gives the horizontal coordinate." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-4"><h3>4. Estimate uplift in the same bin</h3><p>Four of ten email recipients visited, compared with two of ten controls. The visit rate difference gives the vertical coordinate.</p><a href="../../images/cal87_4.svg"><img src="../../images/cal87_4.svg" alt="Four of ten email recipients visited, compared with two of ten controls. The visit rate difference gives the vertical coordinate." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-5"><h3>5. Plot the first point</h3><p>The first point lies above the diagonal. The estimated effect exceeds the prediction by 4.375 pp.</p><a href="../../images/cal87_5.svg"><img src="../../images/cal87_5.svg" alt="The first point lies above the diagonal. The estimated effect exceeds the prediction by 4.375 pp." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-6"><h3>6. Repeat for every bin</h3><p>Each color matches one bin. Compare each point with the diagonal, where the prediction and the estimate agree.</p><a href="../../images/cal87_6.svg"><img src="../../images/cal87_6.svg" alt="Each color matches one bin. Compare each point with the diagonal, where the prediction and the estimate agree." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<h2>How do we read the curve?</h2>
+<p>Above the diagonal, the estimated effect is higher than predicted. Below it, the estimate is lower. Read negative values the same way. A prediction of −5 pp and an estimate of −2 pp put the point above the line. The model predicted too much harm.</p>
+<a href="../../images/cal87_read.svg"><img src="../../images/cal87_read.svg" alt="Points on, above and below the diagonal show agreement, underestimation and overestimation." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>Look for a pattern across bins. With only ten customers per group in each bin, one extra visit changes the estimate by 10 pp. More bins reveal finer differences but leave fewer observations in each group.</p>
+<details><summary><strong>How large are the calibration errors?</strong></summary>
+<p>For each bin, take the absolute difference between the mean prediction and the estimated uplift. Our five equal-sized bins give 4.375, 0.625, 5.625, 10.625 and 4.375 pp. Their mean is the <strong>expected uplift calibration error (EUCE)</strong>, 5.125 pp. The largest gap is the <strong>maximum uplift calibration error (MUCE)</strong>, 10.625 pp. Both depend on binning and sampling noise.</p>
+</details>
+<div class="admonition hint"><p class="admonition-title">Hint</p><p>In scikit-uplift, use <a href="../../api/metrics/policy_calibration_table.html">policy_calibration_table</a> to get predictions and effect estimates by bin, and <a href="../../api/viz/plot_policy_calibration.html">plot_policy_calibration</a> to plot them. Here each bin has equal group sizes and a 50% assignment probability, so the IPS estimate equals the visit rate difference.</p>
 </div>
+<details><summary><strong>See the scikit-uplift plot for a larger simulation</strong></summary>
+<p>In this separate simulation, 50,000 customers each have a 50% chance of receiving an email. The outcome is a purchase. In the top bin the model predicts about +8 pp and the experiment estimates about +13 pp. At both ends the forecasts are too close to zero.</p>
+<a href="../../images/ug_uplift_calibration.png"><img src="../../images/ug_uplift_calibration.png" alt="The high and low score bins show effects farther from zero than predicted." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<a download="uplift_calibration.py" href="data:application/octet-stream;base64,aW1wb3J0IG1hdHBsb3RsaWIucHlwbG90IGFzIHBsdAppbXBvcnQgbnVtcHkgYXMgbnAKZnJvbSBtYXRwbG90bGliLnRpY2tlciBpbXBvcnQgUGVyY2VudEZvcm1hdHRlcgoKZnJvbSBza2xpZnQudml6IGltcG9ydCBwbG90X3BvbGljeV9jYWxpYnJhdGlvbgoKcm5nID0gbnAucmFuZG9tLmRlZmF1bHRfcm5nKDQyKQp4ID0gcm5nLnVuaWZvcm0oLTEsIDEsIDUwXzAwMCkKcHJlZGljdGVkID0gMC4xMCAqIHgKdHJlYXRtZW50ID0gcm5nLmJpbm9taWFsKDEsIDAuNSwgc2l6ZT14LnNpemUpCnBfcHVyY2hhc2UgPSAwLjMwICsgdHJlYXRtZW50ICogMC4xNSAqIHgKeSA9IHJuZy5iaW5vbWlhbCgxLCBwX3B1cmNoYXNlKQoKYXggPSBwbG90X3BvbGljeV9jYWxpYnJhdGlvbigKICAgIHksIHByZWRpY3RlZFs6LCBOb25lXSwgdHJlYXRtZW50LAogICAgY29udHJvbD0wLCB0cmVhdG1lbnRfbGFiZWxzPVsxXSwgcHJvcGVuc2l0eT17MDogMC41LCAxOiAwLjV9LCBiaW5zPTUsCikKCiMgRGlzcGxheSBjaGFuZ2VzIGluIHB1cmNoYXNlIHByb2JhYmlsaXR5IGluIHBlcmNlbnRhZ2UgcG9pbnRzLgpmb3IgYXhpcyBpbiAoYXgueGF4aXMsIGF4LnlheGlzKToKICAgIGF4aXMuc2V0X21ham9yX2Zvcm1hdHRlcihQZXJjZW50Rm9ybWF0dGVyKHhtYXg9MSwgZGVjaW1hbHM9MCwgc3ltYm9sPSIiKSkKYXguc2V0KHhsYWJlbD0iTWVhbiBwcmVkaWN0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiLAogICAgICAgeWxhYmVsPSJFc3RpbWF0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiKQpheC5maWd1cmUudGlnaHRfbGF5b3V0KCkKcGx0LnNob3coKQo=">Download the Python example</a></details>
+<h2>Can a perfectly calibrated model be useless for ranking?</h2>
+<p>Suppose the population average treatment effect is +4 pp. A model predicts +4 pp for every customer. Everyone with that prediction belongs to the same group, and its average effect is exactly +4 pp. The model is perfectly calibrated.</p>
+<a href="../../images/cal87_ties.svg"><img src="../../images/cal87_ties.svg" alt="All eight predictions are +4 pp. One point lies exactly on the diagonal." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>Now suppose we can email only 20% of customers. Every score ties, so the model gives us no reason to prioritize anyone. With random tie-breaking we do as well as random selection on average. <strong>Check ranking when deciding whom to contact. Check calibration when forecasting how many additional visits to expect.</strong></p>
 </section></section>

@@ -1,52 +1,40 @@
-<section id="metric-calibration">
-<h1>增量校准</h1>
-
-<section id="plotting-uplift-calibration">
-<span id="uplift-calibration-plot"></span>
-
-<p>假设将每个预测增量加倍。排名前 20% 的顾客没有变化，但预计新增访问人数翻倍了。哪个预测更可信？</p><a href="../../images/zh-cn/met67_cal.svg">
-<img alt="四人的预测增量加倍后，排序不变。" src="../../images/zh-cn/met67_cal.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<p>要判断预测的效应大小是否准确，可以在随机实验的留出集上，按得分分组，将每组的平均预测增量与同一组顾客的增量估计值进行比较。</p>
-
-<figure class="align-center" id="uplift-calibration-bands">
-<a class="reference internal image-reference" href="../../images/ug_uplift_calibration.zh_CN.png">
-<img alt="图中有五个得分区间。低分组的点位于对角线下方，高分组的点位于对角线上方。" src="../../images/ug_uplift_calibration.zh_CN.png" style="width: 480px;"/></a>
-<figcaption>
-
-<p><span class="caption-text">每个点代表一个得分区间。虚线上的点表示预测值与估计值相等。在得分最高的一组中，模型预测购买率提高 <strong>8 个百分点</strong>，实验估计值为 <strong>13 个百分点</strong>。</span></p>
-</figcaption>
-</figure>
-
-<p>在这个例子中，低分组和高分组的预测增量都过于接近零。单个点的位置可能受抽样波动影响，因此应结合多个区间观察整体趋势。</p>
-
-<p>在 <a class="reference download internal" download="uplift_calibration.py" href="data:application/octet-stream;base64,aW1wb3J0IG1hdHBsb3RsaWIucHlwbG90IGFzIHBsdAppbXBvcnQgbnVtcHkgYXMgbnAKZnJvbSBtYXRwbG90bGliLnRpY2tlciBpbXBvcnQgUGVyY2VudEZvcm1hdHRlcgoKZnJvbSBza2xpZnQudml6IGltcG9ydCBwbG90X3BvbGljeV9jYWxpYnJhdGlvbgoKcm5nID0gbnAucmFuZG9tLmRlZmF1bHRfcm5nKDQyKQp4ID0gcm5nLnVuaWZvcm0oLTEsIDEsIDUwXzAwMCkKcHJlZGljdGVkID0gMC4xMCAqIHgKdHJlYXRtZW50ID0gcm5nLmJpbm9taWFsKDEsIDAuNSwgc2l6ZT14LnNpemUpCnBfcHVyY2hhc2UgPSAwLjMwICsgdHJlYXRtZW50ICogMC4xNSAqIHgKeSA9IHJuZy5iaW5vbWlhbCgxLCBwX3B1cmNoYXNlKQoKYXggPSBwbG90X3BvbGljeV9jYWxpYnJhdGlvbigKICAgIHksIHByZWRpY3RlZFs6LCBOb25lXSwgdHJlYXRtZW50LAogICAgY29udHJvbD0wLCB0cmVhdG1lbnRfbGFiZWxzPVsxXSwgcHJvcGVuc2l0eT17MDogMC41LCAxOiAwLjV9LCBiaW5zPTUsCikKCiMgRGlzcGxheSBjaGFuZ2VzIGluIHB1cmNoYXNlIHByb2JhYmlsaXR5IGluIHBlcmNlbnRhZ2UgcG9pbnRzLgpmb3IgYXhpcyBpbiAoYXgueGF4aXMsIGF4LnlheGlzKToKICAgIGF4aXMuc2V0X21ham9yX2Zvcm1hdHRlcihQZXJjZW50Rm9ybWF0dGVyKHhtYXg9MSwgZGVjaW1hbHM9MCwgc3ltYm9sPSIiKSkKYXguc2V0KHhsYWJlbD0iTWVhbiBwcmVkaWN0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiLAogICAgICAgeWxhYmVsPSJFc3RpbWF0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiKQpheC5maWd1cmUudGlnaHRfbGF5b3V0KCkKcGx0LnNob3coKQo="><code class="xref download docutils literal notranslate"><span class="pre">Python</span> <span class="pre">示例</span></code></a> 中，先确定预测值，再模拟购买行为。每位顾客都有 50% 的概率收到邮件。 <a class="reference external" href="../../../en/api/metrics/policy_calibration_table.html"><span class="xref std std-doc">policy_calibration_table</span>（英文）</a> 根据这些分配概率，通过 <a class="reference internal" href="validation.html"><span class="doc">逆倾向评分法（IPS）</span></a> 估计各组的增量。</p>
-
-<div class="highlight-python notranslate">
-<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">PercentFormatter</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklift.viz</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_policy_calibration</span>
-
-<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
-<span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">50_000</span><span class="p">)</span>
-<span class="n">predicted</span> <span class="o">=</span> <span class="mf">0.10</span> <span class="o">*</span> <span class="n">x</span>
-<span class="n">treatment</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
-<span class="n">p_purchase</span> <span class="o">=</span> <span class="mf">0.30</span> <span class="o">+</span> <span class="n">treatment</span> <span class="o">*</span> <span class="mf">0.15</span> <span class="o">*</span> <span class="n">x</span>
-<span class="n">y</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">p_purchase</span><span class="p">)</span>
-
-<span class="n">ax</span> <span class="o">=</span> <span class="n">plot_policy_calibration</span><span class="p">(</span>
-    <span class="n">y</span><span class="p">,</span> <span class="n">predicted</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">treatment</span><span class="p">,</span>
-    <span class="n">control</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">treatment_labels</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">propensity</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span> <span class="n">bins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="c1"># Display changes in purchase probability in percentage points.</span>
-<span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="p">):</span>
-    <span class="n">axis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">PercentFormatter</span><span class="p">(</span><span class="n">xmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">symbol</span><span class="o">=</span><span class="s2">""</span><span class="p">))</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Mean predicted uplift (percentage points)"</span><span class="p">,</span>
-       <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Estimated uplift (percentage points)"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
+<section id="metric-calibration"><h1>增量校准</h1>
+<section id="plotting-uplift-calibration"><span id="uplift-calibration-plot"></span>
+<p>如果所有预测增量都翻倍，排名前 20% 的顾客不变，Uplift@k、AUUC、Qini 系数和两种 RATE 得分也不变。然而，预计新增访问人数从 100 变成 200。<strong>哪个预测更可信？</strong></p>
+<a href="../../images/zh-cn/met67_cal.svg"><img src="../../images/zh-cn/met67_cal.svg" alt="四个预测翻倍后排序不变。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2>什么是增量校准？</h2>
+<p><strong>增量校准</strong>衡量预测增量与预测值相近的顾客的平均干预效应是否一致。如果预测增量为 5 个百分点（pp），给这群顾客发送邮件后，访问率是否真的提高约 5 个百分点？</p>
+<a href="../../images/zh-cn/cal87_match.svg"><img src="../../images/zh-cn/cal87_match.svg" alt="邮件组访问率 18%，对照组 13%，差值与预测一致。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>每位顾客只能观测到一个结果。要检验预测，请在独立的随机实验测试集上，比较同一预测区间内干预组与对照组的结果。</p>
+<span id="uplift-calibration-bands"></span><h2>如何绘制校准曲线？</h2>
+<p>回到<a href="uplift_by_percentile.html">分位数增量</a>中的 100 位示例顾客。仍使用模型 A，结果为两周内是否访问网站。每组对应一个点。</p>
+<section class="carousel-step carousel-start" id="calibration-step-1"><h3>1. 按预测增量排序</h3><p>按预测值从高到低排序，保留每人的邮件分组和访问结果。</p><a href="../../images/zh-cn/cal87_1.svg"><img src="../../images/zh-cn/cal87_1.svg" alt="按预测值从高到低排序，保留每人的邮件分组和访问结果。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-2"><h3>2. 将排序分成五组</h3><p>每组包含 20 位不同顾客。先看前 20%。</p><a href="../../images/zh-cn/cal87_2.svg"><img src="../../images/zh-cn/cal87_2.svg" alt="每组包含 20 位不同顾客。先看前 20%。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-3"><h3>3. 计算平均预测值</h3><p>将第一组的 20 个预测值相加再除以 20，得到横坐标。</p><a href="../../images/zh-cn/cal87_3.svg"><img src="../../images/zh-cn/cal87_3.svg" alt="将第一组的 20 个预测值相加再除以 20，得到横坐标。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-4"><h3>4. 估计同组增量</h3><p>邮件组 10 人中有 4 人访问，对照组 10 人中有 2 人访问。访问率之差就是纵坐标。</p><a href="../../images/zh-cn/cal87_4.svg"><img src="../../images/zh-cn/cal87_4.svg" alt="邮件组 10 人中有 4 人访问，对照组 10 人中有 2 人访问。访问率之差就是纵坐标。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-5"><h3>5. 标出第一个点</h3><p>第一个点在对角线上方，估计效应比预测高 4.375 个百分点。</p><a href="../../images/zh-cn/cal87_5.svg"><img src="../../images/zh-cn/cal87_5.svg" alt="第一个点在对角线上方，估计效应比预测高 4.375 个百分点。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<section class="carousel-step" id="calibration-step-6"><h3>6. 对每组重复计算</h3><p>每种颜色代表一组。对角线上预测值等于估计值，观察各点与这条线的距离。</p><a href="../../images/zh-cn/cal87_6.svg"><img src="../../images/zh-cn/cal87_6.svg" alt="每种颜色代表一组。对角线上预测值等于估计值，观察各点与这条线的距离。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+</section>
+<h2>如何解读校准曲线？</h2>
+<p>对角线上方表示估计效应高于预测值，下方则相反。负数也一样。预测为 −5 个百分点、估计为 −2 个百分点时，点在上方，模型高估了负面影响。</p>
+<a href="../../images/zh-cn/cal87_read.svg"><img src="../../images/zh-cn/cal87_read.svg" alt="对角线上、上方和下方分别表示一致、低估和高估。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>应关注多个组的整体规律。每组中干预和对照各只有十人，一次额外访问就能让估计值改变 10 个百分点。分组越细，每组观测数就越少。</p>
+<details><summary><strong>校准误差有多大？</strong></summary>
+<p>对每组取平均预测与估计增量之差的绝对值。五个等大组分别为 4.375、0.625、5.625、10.625 和 4.375 个百分点。均值为<strong>期望增量校准误差（EUCE）</strong>，即 5.125 个百分点。最大值为<strong>最大增量校准误差（MUCE）</strong>，即 10.625 个百分点。两者都受分组和抽样噪声影响。</p>
+</details>
+<div class="admonition hint"><p class="admonition-title">提示</p><p>在 scikit-uplift 中，使用 <a href="../../../en/api/metrics/policy_calibration_table.html">policy_calibration_table</a> 查看每组预测和估计值，使用 <a href="../../../en/api/viz/plot_policy_calibration.html">plot_policy_calibration</a> 绘图。本例各组干预和对照人数相等，分配概率为 50%，逆概率加权估计等于访问率之差。</p>
 </div>
+<details><summary><strong>查看更大模拟样本的 scikit-uplift 图表</strong></summary>
+<p>这个独立模拟包含五万名顾客，每人有 50% 的概率收到邮件，结果为是否购买。最高组预测约 +8 个百分点，实验估计约 +13 个百分点。两端的预测都过于接近零。</p>
+<a href="../../images/ug_uplift_calibration.zh_CN.png"><img src="../../images/ug_uplift_calibration.zh_CN.png" alt="高分和低分组的估计效应都比预测更远离零。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<a download="uplift_calibration.py" href="data:application/octet-stream;base64,aW1wb3J0IG1hdHBsb3RsaWIucHlwbG90IGFzIHBsdAppbXBvcnQgbnVtcHkgYXMgbnAKZnJvbSBtYXRwbG90bGliLnRpY2tlciBpbXBvcnQgUGVyY2VudEZvcm1hdHRlcgoKZnJvbSBza2xpZnQudml6IGltcG9ydCBwbG90X3BvbGljeV9jYWxpYnJhdGlvbgoKcm5nID0gbnAucmFuZG9tLmRlZmF1bHRfcm5nKDQyKQp4ID0gcm5nLnVuaWZvcm0oLTEsIDEsIDUwXzAwMCkKcHJlZGljdGVkID0gMC4xMCAqIHgKdHJlYXRtZW50ID0gcm5nLmJpbm9taWFsKDEsIDAuNSwgc2l6ZT14LnNpemUpCnBfcHVyY2hhc2UgPSAwLjMwICsgdHJlYXRtZW50ICogMC4xNSAqIHgKeSA9IHJuZy5iaW5vbWlhbCgxLCBwX3B1cmNoYXNlKQoKYXggPSBwbG90X3BvbGljeV9jYWxpYnJhdGlvbigKICAgIHksIHByZWRpY3RlZFs6LCBOb25lXSwgdHJlYXRtZW50LAogICAgY29udHJvbD0wLCB0cmVhdG1lbnRfbGFiZWxzPVsxXSwgcHJvcGVuc2l0eT17MDogMC41LCAxOiAwLjV9LCBiaW5zPTUsCikKCiMgRGlzcGxheSBjaGFuZ2VzIGluIHB1cmNoYXNlIHByb2JhYmlsaXR5IGluIHBlcmNlbnRhZ2UgcG9pbnRzLgpmb3IgYXhpcyBpbiAoYXgueGF4aXMsIGF4LnlheGlzKToKICAgIGF4aXMuc2V0X21ham9yX2Zvcm1hdHRlcihQZXJjZW50Rm9ybWF0dGVyKHhtYXg9MSwgZGVjaW1hbHM9MCwgc3ltYm9sPSIiKSkKYXguc2V0KHhsYWJlbD0iTWVhbiBwcmVkaWN0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiLAogICAgICAgeWxhYmVsPSJFc3RpbWF0ZWQgdXBsaWZ0IChwZXJjZW50YWdlIHBvaW50cykiKQpheC5maWd1cmUudGlnaHRfbGF5b3V0KCkKcGx0LnNob3coKQo=">下载 Python 示例</a></details>
+<h2>校准完美的模型也可能无法排序吗？</h2>
+<p>假设总体平均干预效应为 +4 个百分点。模型对每位顾客都预测 +4 个百分点。所有顾客都属于同一预测组，该组平均效应恰好为 +4 个百分点，因此模型校准完美。</p>
+<a href="../../images/zh-cn/cal87_ties.svg"><img src="../../images/zh-cn/cal87_ties.svg" alt="八人预测均为 +4 个百分点，唯一的点恰好在对角线上。" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>如果只能给 20% 的顾客发送邮件，所有人同分，模型无法判断应优先联系谁。随机打破平局时，平均效果等同于随机选择。<strong>决定联系谁时看排序，预测新增访问人数时看校准。</strong></p>
 </section></section>
