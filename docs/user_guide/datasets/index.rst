@@ -226,7 +226,7 @@ To evaluate which customers to target next, follow the
 For cache options and return types, see the :doc:`dataset API </api/datasets/index>`.
 
 References
-==========
+----------
 
 1️⃣ Radcliffe (2008). `The Hillstrom Challenge <https://stochasticsolutions.com/pdf/HillstromChallenge.pdf>`__.
 
