@@ -393,6 +393,10 @@ msgstr "实例分析"
 msgid ":doc:`Evaluate an uplift model on the Lenta campaign </tutorials/uplift-metrics>` to calculate these metrics and read their plots. See the :doc:`metrics API </api/metrics/index>` for function parameters and the :doc:`visualization API </api/viz/index>` for plotting options."
 msgstr "通过 :doc:`评估 Lenta 营销活动中的增量模型 </tutorials/uplift-metrics>`，了解如何计算这些指标并解读图表。函数参数见 :doc:`评估指标 API </api/metrics/index>`，绘图选项见 :doc:`可视化 API </api/viz/index>`。"
 
+#: user_guide/metrics/index.rst:427
+msgid "Already have predictions? :doc:`Evaluate CausalML and EconML models with scikit-uplift </tutorials/evaluate-causalml-econml>` shows how to pass one predicted effect per customer to the same metrics without retraining."
+msgstr "已经有预测结果了吗？请参阅 :doc:`用 scikit-uplift 评估 CausalML 和 EconML 模型 </tutorials/evaluate-causalml-econml>`，了解如何直接将每位顾客的预测增量传给这些指标，无需重新训练模型。"
+
 #: user_guide/metrics/index.rst:480
 msgid "You can now :doc:`compare models at a fixed budget and across the full ranking </tutorials/compare-uplift-models-with-qini>`. Next, use a :doc:`treatment policy <../policies/index>` to decide which action to take for each customer."
 msgstr "现在你可以 :doc:`比较不同模型在固定预算下的表现和整体排序效果 </tutorials/compare-uplift-models-with-qini>`。接下来，用 :doc:`干预策略 <../policies/index>` 决定对每位顾客采取什么行动。"
