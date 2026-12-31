@@ -81,11 +81,12 @@ def _plot_reference(ax, x, y, label):
         current = _reference_points(label, x, y)
         if np.array_equal(previous, current):
             return
-        # The two Qini strategies can round the same net gain differently.
-        # Only compare straight baselines at identical audience sizes.
+        # Qini subtracts counts of order N, so even identical baselines
+        # can differ by a few units of roundoff at scale N near zero.
         if (label == "Random" and previous.shape == current.shape == (2, 2)
                 and np.array_equal(previous[:, 0], current[:, 0])
-                and np.allclose(previous[:, 1], current[:, 1], rtol=1e-12, atol=0)):
+                and np.allclose(previous[:, 1], current[:, 1], rtol=0,
+                                atol=4 * np.spacing(float(current[-1, 0])))):
             return
     line, = ax.plot(x, y, label=label)
     line._sklift_reference = label

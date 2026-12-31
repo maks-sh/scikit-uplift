@@ -92,14 +92,18 @@ def test_qini_strategies_on_shared_axes(ax):
     assert ax.lines[-1] is third.line_
 
 
-def test_qini_strategies_share_one_diagonal_despite_roundoff(ax):
-    treatment = [1, 1, 0, 0, 0]
-    scores = np.arange(5)
+@pytest.mark.parametrize("treated, control, a, b", [
+    (2, 3, 1, 1), (30, 22, 15, 11), (1001, 999, 500, 499),
+])
+def test_qini_strategies_share_one_diagonal_despite_roundoff(ax, treated, control, a, b):
+    treatment = np.repeat([1, 0], [treated, control])
+    y = np.repeat([1, 0, 1, 0], [a, treated - a, b, control - b])
+    scores = np.arange(len(y))
     for strategy in ("overall", "by_group"):
-        # Net gain is 1 - 2/3 in one computation and 1/3 in the other.
-        plot_qini_curve([1, 0, 1, 0, 0], scores, treatment, ax=ax, strategy=strategy)
+        plot_qini_curve(y, scores, treatment, ax=ax, strategy=strategy)
     assert [line.get_label() for line in ax.lines].count("Random") == 1
-    plot_qini_curve([1, 0, 0, 0, 0], scores, treatment, ax=ax, strategy="by_group")
+    y[treated] = 0
+    plot_qini_curve(y, scores, treatment, ax=ax, strategy="by_group")
     assert [line.get_label() for line in ax.lines].count("Random") == 2
 
 
