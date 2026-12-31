@@ -22,9 +22,9 @@
 <li>
 <p><a class="reference internal" href="introduction/index.html"><span class="doc">入门</span></a> — 学习如何估计邮件营销活动的效果，并决定下一次给哪些顾客发邮件。</p></li>
 <li>
-<p><a class="reference internal" href="models/index.html"><span class="doc">模型</span></a> — 估计不同干预方式对顾客预期结果的影响。</p></li>
+<p><a class="reference internal" href="models/index.html"><span class="doc">增量模型</span></a> — 估计不同干预方式对顾客预期结果的影响。</p></li>
 <li>
-<p><a class="reference internal" href="metrics/index.html"><span class="doc">增量评估指标</span></a> — 用未参与训练的顾客数据检验排序效果。</p></li>
+<p><a class="reference internal" href="metrics/index.html"><span class="doc">增量评估指标</span></a> — 用留出数据比较排序效果并检验增量预测的校准程度。</p></li>
 <li>
 <p><a class="reference internal" href="policies/index.html"><span class="doc">干预策略</span></a> — 在预算限制下为每位顾客选择干预方式，或决定不干预。</p></li>
 <li>
@@ -38,88 +38,35 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="introduction/index.html">什么是增量建模？</a>
 <ul>
-<li class="toctree-l2"><a class="reference internal" href="introduction/cate.html">ATE、CATE 与 ITE</a>
-<ul><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#potential-outcomes">潜在结果与反事实</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#fundamental-problem">因果推断的基本问题</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#one-customer">个体干预效应（ITE）</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#the-target-population">平均干预效应（ATE）</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#a-group-of-similar-customers">条件平均干预效应（CATE）</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#model-prediction">增量模型预测什么？</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#when-can-we-compare-visit-rates">何时可以估计因果效应？</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#references">参考文献</a></li></ul>
-</li><li class="toctree-l2"><a class="reference internal" href="introduction/clients.html">四种顾客类型</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#responses">顾客如何响应干预？</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#what-can-an-experiment-tell-us">能确定某位顾客的类型吗？</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#types-and-uplift">顾客类型与增量有什么关系？</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#same-uplift">增量相同，顾客构成不同</a></li>
-<li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#references">参考文献</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/cate.html">ATE、CATE 与 ITE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/clients.html">四种顾客类型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/comparison.html">增量模型、响应模型与相似人群模型的区别</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/data_collection.html">增量建模的数据收集</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/evaluation.html">如何评估增量模型？</a></li>
 </ul>
-</li><li class="toctree-l2"><a class="reference internal" href="introduction/comparison.html">增量模型、响应模型与相似人群模型的区别</a>
-<ul><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#notation">从顾客到训练数据</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#look-alike">相似人群模型</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#response">响应模型</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#uplift">增量模型</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#who-should-get-the-next-100-messages">这 10,000 封邮件该发给谁？</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#hillstrom-recency-groups">响应模型和增量模型何时会给出相同排序？</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#key-differences">主要区别</a></li></ul>
-</li><li class="toctree-l2"><a class="reference internal" href="introduction/data_collection.html">增量建模的数据收集</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="introduction/data_collection.html#references">参考文献</a></li>
-</ul>
-</li><li class="toctree-l2"><a class="reference internal" href="introduction/evaluation.html">如何评估增量模型？</a></li></ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="models/index.html">增量模型</a>
 <ul>
-<li class="toctree-l2"><a class="reference internal" href="models/solo_model.html">S-learner（单模型法）</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#single-model-with-treatment-as-feature">将干预标记作为特征</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#single-model-with-treatment-interactions">单模型法中的干预交互项</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#single-model-with-multiple-treatments">用单个模型比较多种干预</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#references">参考文献</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#examples">示例</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/two_models.html">T-learner（分组建模）</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#two-independent-models">两个相互独立的模型</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#two-dependent-models">两个有依赖关系的模型</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#multiple-treatments-independent">多种干预</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#references">参考文献</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#examples">示例</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/x_learner.html">X-learner</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/x_learner.html#where-do-the-two-estimates-come-from">两个估计值是怎么得到的？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/x_learner.html#how-much-weight-does-each-estimate-get">两个估计值各占多大权重？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/x_learner.html#which-probabilities-should-i-supply">应该传入哪些概率？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/x_learner.html#references">参考文献</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/r_learner.html">R-learner</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#which-customers-enter-each-comparison">每次比较用到哪些顾客的数据？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#how-do-two-residuals-give-us-uplift">怎样从两个残差得到增量？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#why-does-the-regressor-need-weights">为什么回归模型需要权重？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#how-do-i-fit-the-model">如何拟合模型？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#references">参考文献</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/dr_learner.html">DR-learner</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#how-does-cross-fitting-work">怎样做交叉拟合？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#one-visit-two-training-targets">一次访问，两个训练目标</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#predicting-uplift-for-new-customers">预测新顾客的增量</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#which-data-do-we-need">需要哪些数据？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#why-hold-out-the-whole-fold">为什么要留出整折数据？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#why-doubly-robust">为什么称为双重稳健？</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#references">参考文献</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/revert_label.html">标签变换法</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/revert_label.html#training-on-flipped-labels">用翻转后的标签训练分类器</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/revert_label.html#predicting-uplift">预测增量</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/revert_label.html#references">参考文献</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/revert_label.html#examples">示例</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/transformed_outcome.html">结果变换法</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/transformed_outcome.html#training-on-transformed-outcomes">用变换后的结果训练回归模型</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/transformed_outcome.html#predicting-uplift">预测增量</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/transformed_outcome.html#references">参考文献</a></li>
-</ul>
-</li>
+<li class="toctree-l2"><a class="reference internal" href="models/solo_model.html">S-learner（单模型法）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/two_models.html">T-learner（分组建模）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/x_learner.html">X-learner</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/r_learner.html">R-learner</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/dr_learner.html">DR-learner</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/revert_label.html">标签变换法</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/transformed_outcome.html">结果变换法</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="metrics/index.html">增量评估指标</a>
 <ul>
+<li class="toctree-l2"><a class="reference internal" href="metrics/uplift_at_k.html">Uplift@k</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/uplift_by_percentile.html">按百分位区间计算增量</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/weighted_average_uplift.html">加权平均增量</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/auuc.html">增量曲线与 AUUC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/qini.html">Qini 曲线与 Qini 系数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/gain.html">累计增益与增益曲线下面积</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/rate.html">秩加权平均干预效应 (RATE)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/calibration.html">增量校准</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/choosing.html">该选择哪个增量评估指标？</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="policies/index.html">干预策略</a>

@@ -31,10 +31,10 @@ we go.</p>
 <li>
 <p><a class="reference internal" href="introduction/index.html"><span class="doc">Introduction</span></a> — Learn how to estimate the effect of an email campaign and decide whom to contact next.</p></li>
 <li>
-<p><a class="reference internal" href="models/index.html"><span class="doc">Models</span></a> — Estimate how each treatment changes a customer’s
+<p><a class="reference internal" href="models/index.html"><span class="doc">Uplift models</span></a> — Estimate how each treatment changes a customer’s
 expected outcome.</p></li>
 <li>
-<p><a class="reference internal" href="metrics/index.html"><span class="doc">Metrics</span></a> — Test a ranking on customers held out of training.</p></li>
+<p><a class="reference internal" href="metrics/index.html"><span class="doc">Uplift metrics</span></a> — Compare rankings and check uplift calibration on held-out data.</p></li>
 <li>
 <p><a class="reference internal" href="policies/index.html"><span class="doc">Policies</span></a> — Choose a treatment or no treatment for each
 customer within a budget.</p></li>
@@ -50,88 +50,35 @@ outcomes you want to study.</p></li>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="introduction/index.html">What is uplift modeling?</a>
 <ul>
-<li class="toctree-l2"><a class="reference internal" href="introduction/cate.html">ATE, CATE and ITE</a>
-<ul><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#potential-outcomes">Potential outcomes and counterfactuals</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#fundamental-problem">The fundamental problem of causal inference</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#one-customer">Individual Treatment Effect (ITE)</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#the-target-population">Average Treatment Effect (ATE)</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#a-group-of-similar-customers">Conditional Average Treatment Effect (CATE)</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#model-prediction">What does an uplift model predict?</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#when-can-we-compare-visit-rates">When can we estimate causal effects?</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/cate.html#references">References</a></li></ul>
-</li><li class="toctree-l2"><a class="reference internal" href="introduction/clients.html">Four customer types</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#responses">How do customers respond to treatment?</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#what-can-an-experiment-tell-us">Can we identify a customer’s type?</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#types-and-uplift">How do customer types relate to uplift?</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#same-uplift">Same uplift, different customers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="introduction/clients.html#references">References</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/cate.html">ATE, CATE and ITE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/clients.html">Four customer types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/comparison.html">Uplift vs. response vs. look-alike modeling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/data_collection.html">Data collection for uplift modeling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/evaluation.html">How do we evaluate uplift models?</a></li>
 </ul>
-</li><li class="toctree-l2"><a class="reference internal" href="introduction/comparison.html">Uplift vs. response vs. look-alike modeling</a>
-<ul><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#notation">From customers to training data</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#look-alike">Look-alike modeling</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#response">Response modeling</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#uplift">Uplift modeling</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#who-should-get-the-next-100-messages">Who gets the 10,000 emails?</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#hillstrom-recency-groups">When do response and uplift models agree?</a></li><li class="toctree-l3"><a class="reference internal" href="introduction/comparison.html#key-differences">Key differences</a></li></ul>
-</li><li class="toctree-l2"><a class="reference internal" href="introduction/data_collection.html">Data collection for uplift modeling</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="introduction/data_collection.html#references">References</a></li>
-</ul>
-</li><li class="toctree-l2"><a class="reference internal" href="introduction/evaluation.html">How do we evaluate uplift models?</a></li></ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="models/index.html">Uplift models</a>
 <ul>
-<li class="toctree-l2"><a class="reference internal" href="models/solo_model.html">S-learner (single model)</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#single-model-with-treatment-as-feature">Single model with treatment as feature</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#single-model-with-treatment-interactions">Single model with treatment interactions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#single-model-with-multiple-treatments">Single model with multiple treatments</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#references">References</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/solo_model.html#examples">Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/two_models.html">T-learner (separate models)</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#two-independent-models">Two independent models</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#two-dependent-models">Two dependent models</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#multiple-treatments-independent">Multiple treatments</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#references">References</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/two_models.html#examples">Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/x_learner.html">X-learner</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/x_learner.html#where-do-the-two-estimates-come-from">Where do the two estimates come from?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/x_learner.html#how-much-weight-does-each-estimate-get">How much weight does each estimate get?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/x_learner.html#which-probabilities-should-i-supply">Which probabilities should I supply?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/x_learner.html#references">References</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/r_learner.html">R-learner</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#which-customers-enter-each-comparison">Which customers enter each comparison?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#how-do-two-residuals-give-us-uplift">How do two residuals give us uplift?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#why-does-the-regressor-need-weights">Why does the regressor need weights?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#how-do-i-fit-the-model">How do I fit the model?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/r_learner.html#references">References</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/dr_learner.html">DR-learner</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#how-does-cross-fitting-work">How does cross-fitting work?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#one-visit-two-training-targets">One visit, two training targets</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#predicting-uplift-for-new-customers">Predicting uplift for new customers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#which-data-do-we-need">Which data do we need?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#why-hold-out-the-whole-fold">Why hold out the whole fold?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#why-doubly-robust">Why doubly robust?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/dr_learner.html#references">References</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/revert_label.html">Class Transformation</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/revert_label.html#training-on-flipped-labels">Training on flipped labels</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/revert_label.html#predicting-uplift">Predicting uplift</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/revert_label.html#references">References</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/revert_label.html#examples">Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="models/transformed_outcome.html">Transformed Outcome</a>
-<ul>
-<li class="toctree-l3"><a class="reference internal" href="models/transformed_outcome.html#training-on-transformed-outcomes">Training on transformed outcomes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/transformed_outcome.html#predicting-uplift">Predicting uplift</a></li>
-<li class="toctree-l3"><a class="reference internal" href="models/transformed_outcome.html#references">References</a></li>
-</ul>
-</li>
+<li class="toctree-l2"><a class="reference internal" href="models/solo_model.html">S-learner (single model)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/two_models.html">T-learner (separate models)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/x_learner.html">X-learner</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/r_learner.html">R-learner</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/dr_learner.html">DR-learner</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/revert_label.html">Class Transformation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models/transformed_outcome.html">Transformed Outcome</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="metrics/index.html">Uplift metrics</a>
 <ul>
+<li class="toctree-l2"><a class="reference internal" href="metrics/uplift_at_k.html">Uplift@k</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/uplift_by_percentile.html">Uplift by percentile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/weighted_average_uplift.html">Weighted average uplift</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/auuc.html">Uplift curve and AUUC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/qini.html">Qini curve and Qini coefficient</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/gain.html">Cumulative gain and gain AUC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/rate.html">Rank-weighted average treatment effects (RATE)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/calibration.html">Uplift calibration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metrics/choosing.html">Which uplift metric should I use?</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="policies/index.html">Treatment policies</a>

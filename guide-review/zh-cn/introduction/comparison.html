@@ -12,20 +12,20 @@
 <h2 id="notation">从顾客到训练数据</h2>
 <section class="carousel-start carousel-step" id="ml-data-1">
 <h3>1. 顾客特征</h3>
-<p>还记得入门页的顾客吗？我们用 d 个特征（也称协变量）描述顾客 i。活动前已知的这些特征值组成特征向量 <b>xᵢ</b>。</p><a href="../../images/zh-cn/pen_symbol_data1.svg">
-<img alt="一位顾客，一个向量 — 每位顾客有 d 个特征" src="../../images/zh-cn/pen_symbol_data1.svg"/></a></section>
+<p>还记得入门页的顾客吗？我们用 d 个特征（也称协变量）描述顾客 i。活动前已知的这些特征值组成特征向量 <b>xᵢ</b>。</p><a href="../../images/zh-cn/pen_symbol_data1.svg?v=8e7270224d">
+<img alt="一位顾客，一个向量 — 每位顾客有 d 个特征" src="../../images/zh-cn/pen_symbol_data1.svg?v=8e7270224d"/></a></section>
 <section class="carousel-step" id="ml-data-2">
 <h3>2. 两位顾客，两条记录</h3>
-<p>每位顾客都有一条分组记录 <i>w</i> 和一个观测结果 <i>y</i>。顾客 <i>i</i> 收到了邮件，却没有访问网站。顾客 <i>j</i> 没有收到邮件，却访问了网站。</p><a href="../../images/zh-cn/assignment25.svg">
-<img alt="顾客 i 收到邮件但未访问，顾客 j 没收到邮件却访问了网站。" src="../../images/zh-cn/assignment25.svg"/></a></section>
+<p>每位顾客都有一条分组记录 <i>w</i> 和一个观测结果 <i>y</i>。顾客 <i>i</i> 收到了邮件，却没有访问网站。顾客 <i>j</i> 没有收到邮件，却访问了网站。</p><a href="../../images/zh-cn/assignment25.svg?v=16761d4e57">
+<img alt="顾客 i 收到邮件但未访问，顾客 j 没收到邮件却访问了网站。" src="../../images/zh-cn/assignment25.svg?v=16761d4e57"/></a></section>
 <section class="carousel-step" id="ml-data-3">
 <h3>3. 从顾客到数据集</h3>
-<p>将 n 位顾客的特征向量逐行排列成矩阵 <b>X</b>，每列对应 d 个特征中的一个。沿高亮行横向查看 <b>X</b>、<b>W</b> 和 <b>Y</b>，就能找到刚才两位顾客的记录。</p><a href="../../images/zh-cn/pen_symbol_data3.svg">
-<img alt="X 的高亮行 i 和 j 对应的 W 和 Y 分别为 (1, 0) 和 (0, 1)。" src="../../images/zh-cn/pen_symbol_data3.svg"/></a></section>
+<p>将 n 位顾客的特征向量逐行排列成矩阵 <b>X</b>，每列对应 d 个特征中的一个。沿高亮行横向查看 <b>X</b>、<b>W</b> 和 <b>Y</b>，就能找到刚才两位顾客的记录。</p><a href="../../images/zh-cn/pen_symbol_data3.svg?v=b579e63944">
+<img alt="X 的高亮行 i 和 j 对应的 W 和 Y 分别为 (1, 0) 和 (0, 1)。" src="../../images/zh-cn/pen_symbol_data3.svg?v=b579e63944"/></a></section>
 <section class="carousel-step" id="ml-data-4">
 <h3>4. 为新一批顾客打分</h3>
-<p>下一次活动开始前，为 m 位候选顾客收集相同的 d 个特征。我们还要决定给谁发邮件，之后才能观察到访问情况。</p><a href="../../images/zh-cn/abc19_future.svg">
-<img alt="下一次活动开始前，为 m 位候选顾客收集相同的 d 个特征。我们还要决定给谁发邮件，之后才能观察到访问情况。" src="../../images/zh-cn/abc19_future.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>下一次活动开始前，为 m 位候选顾客收集相同的 d 个特征。我们还要决定给谁发邮件，之后才能观察到访问情况。</p><a href="../../images/zh-cn/abc19_future.svg?v=b6268cfcb5">
+<img alt="下一次活动开始前，为 m 位候选顾客收集相同的 d 个特征。我们还要决定给谁发邮件，之后才能观察到访问情况。" src="../../images/zh-cn/abc19_future.svg?v=b6268cfcb5" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <p>每种方法都会给每位顾客打一个分。我们用 A、B、C 三个假设的顾客画像来比较三种排序。</p>
 <h2 id="look-alike">相似人群模型</h2>
 <p>相似人群模型寻找与指定群体（<strong>种子人群</strong>）相似的顾客。种子人群可以是回头客、高消费顾客，也可以是本例中曾访问网站的人。</p>
@@ -33,24 +33,24 @@
 <p id="why-sample-negatives">种子人群往往只占顾客总数的一小部分。我们可以把其余顾客全部作为负例，但用数百万条记录训练可能很慢。<strong>负采样</strong>会保留所有种子用户，再从其他顾客中随机抽取一部分，从而缩小训练集，缓解类别不平衡。</p>
 <section class="carousel-start carousel-step" id="ml-look-alike-1">
 <h3>1. 确定种子人群</h3>
-<p>选出在上次实验期间访问过网站的顾客。用活动开始前的购买记录和购物渠道描述他们的特征。</p><a href="../../images/zh-cn/pen_compare_seed.svg">
-<img alt="与种子人群越相似，排名越靠前。" src="../../images/zh-cn/pen_compare_seed.svg"/></a></section>
+<p>选出在上次实验期间访问过网站的顾客。用活动开始前的购买记录和购物渠道描述他们的特征。</p><a href="../../images/zh-cn/pen_compare_seed.svg?v=3bca3c975e">
+<img alt="与种子人群越相似，排名越靠前。" src="../../images/zh-cn/pen_compare_seed.svg?v=3bca3c975e"/></a></section>
 <section class="carousel-step" id="ml-look-alike-2">
 <h3>2. 对负例抽样</h3>
-<p>本例保留全部 3 位访客（S = 1），再从 12 位未访问者（S = 0）中随机选出 3 位，不考虑是否分配到邮件组。1:1 的比例仅用于演示，也可以采用其他比例。</p><a href="../../images/zh-cn/abc19_sample22.svg">
-<img alt="保留全部 3 个正例和随机选出的 3 个负例。所选行号为 1, 2, 3, 4, 5, 14" src="../../images/zh-cn/abc19_sample22.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>本例保留全部 3 位访客（S = 1），再从 12 位未访问者（S = 0）中随机选出 3 位，不考虑是否分配到邮件组。1:1 的比例仅用于演示，也可以采用其他比例。</p><a href="../../images/zh-cn/abc19_sample22.svg?v=21b2a737c4">
+<img alt="保留全部 3 个正例和随机选出的 3 个负例。所选行号为 1, 2, 3, 4, 5, 14" src="../../images/zh-cn/abc19_sample22.svg?v=21b2a737c4" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <section class="carousel-step" id="ml-look-alike-3">
 <h3>3. 训练模型</h3>
-<p>数字表示原始数据中的行号。用同一个布尔掩码（keep）筛选 X 和 S，保证每位顾客的特征与标签一一对应。分类器根据 X 中的特征预测顾客是否属于种子人群。</p><a href="../../images/zh-cn/abc19_fit22.svg">
-<img alt="行号 1, 2, 3, 4, 5, 14 对应标签 1、1、1、0、0、0。" src="../../images/zh-cn/abc19_fit22.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>数字表示原始数据中的行号。用同一个布尔掩码（keep）筛选 X 和 S，保证每位顾客的特征与标签一一对应。分类器根据 X 中的特征预测顾客是否属于种子人群。</p><a href="../../images/zh-cn/abc19_fit22.svg?v=9faab55dc4">
+<img alt="行号 1, 2, 3, 4, 5, 14 对应标签 1、1、1、0、0、0。" src="../../images/zh-cn/abc19_fit22.svg?v=9faab55dc4" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <section class="carousel-step" id="ml-look-alike-4">
 <h3>4. 为新受众打分</h3>
-<p>第 1 列（从 0 开始）给出该抽样方式下属于种子人群的预测概率。用这 m 个概率作为相似度得分。</p><a href="../../images/zh-cn/pen_symbol_look-alike4.svg">
-<img alt="预测 · 每位顾客一个得分 — model.predict_proba(X_new)[:, 1]" src="../../images/zh-cn/pen_symbol_look-alike4.svg"/></a></section>
+<p>第 1 列（从 0 开始）给出该抽样方式下属于种子人群的预测概率。用这 m 个概率作为相似度得分。</p><a href="../../images/zh-cn/pen_symbol_look-alike4.svg?v=bdce48b605">
+<img alt="预测 · 每位顾客一个得分 — model.predict_proba(X_new)[:, 1]" src="../../images/zh-cn/pen_symbol_look-alike4.svg?v=bdce48b605"/></a></section>
 <section class="carousel-step" id="ml-look-alike-5">
 <h3>5. 选择前 10,000 人</h3>
-<p>按相似度对全部候选顾客排序。三个示例中，C 排在首位。</p><a href="../../images/zh-cn/pen_ml_look-alike5.svg">
-<img alt="排序 · 相似度 — 排名第一：C" src="../../images/zh-cn/pen_ml_look-alike5.svg"/></a></section>
+<p>按相似度对全部候选顾客排序。三个示例中，C 排在首位。</p><a href="../../images/zh-cn/pen_ml_look-alike5.svg?v=522e99963a">
+<img alt="排序 · 相似度 — 排名第一：C" src="../../images/zh-cn/pen_ml_look-alike5.svg?v=522e99963a"/></a></section>
 <p class="score23" style="text-align:center"><span style="display:inline-block;background:#f4ce24;padding:8px;max-width:100%;line-height:2"><span style="display:inline-block;color:#4b2494">\(P(S=1\mid X=x)\)</span></span></p>
 <p>这个概率针对训练样本。抽取较少的未访问者会提高样本中的访客占比，因此我们用该分数按相似度排序。它不能直接表示发邮件后的访问概率。</p>
 <p>假设一位顾客没有收到邮件，也没有访问网站。我们知道这位顾客不属于种子人群。如果发了邮件，这位顾客会访问吗？仅凭这条记录无法判断。</p>
@@ -61,24 +61,24 @@
 <p><strong>哪些顾客收到邮件后最有可能访问网站？</strong></p>
 <section class="carousel-start carousel-step" id="ml-response-1">
 <h3>1. 标记邮件组的访问结果</h3>
-<p>从分到 Mens E-Mail 组的顾客开始。两周内访问过网站的记为正例（Y = 1），未访问的记为负例（Y = 0）。</p><a href="../../images/zh-cn/pen_compare_response.svg">
-<img alt="分类器使用邮件组中访问和未访问的样本。" src="../../images/zh-cn/pen_compare_response.svg"/></a></section>
+<p>从分到 Mens E-Mail 组的顾客开始。两周内访问过网站的记为正例（Y = 1），未访问的记为负例（Y = 0）。</p><a href="../../images/zh-cn/pen_compare_response.svg?v=81d619d83b">
+<img alt="分类器使用邮件组中访问和未访问的样本。" src="../../images/zh-cn/pen_compare_response.svg?v=81d619d83b"/></a></section>
 <section class="carousel-step" id="ml-response-2">
 <h3>2. 准备训练数据</h3>
-<p>保留 wᵢ = 1 的所有行，包括未访问的顾客。对 X 和 Y 应用相同的筛选条件。用 a 和 b 表示保留的首行和末行的原始行号。</p><a href="../../images/zh-cn/abc19_response.svg">
-<img alt="保留 wᵢ = 1 的所有行，包括未访问的顾客。对 X 和 Y 应用相同的筛选条件。用 a 和 b 表示保留的首行和末行的原始行号。" src="../../images/zh-cn/abc19_response.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>保留 wᵢ = 1 的所有行，包括未访问的顾客。对 X 和 Y 应用相同的筛选条件。用 a 和 b 表示保留的首行和末行的原始行号。</p><a href="../../images/zh-cn/abc19_response.svg?v=1a201a01d6">
+<img alt="保留 wᵢ = 1 的所有行，包括未访问的顾客。对 X 和 Y 应用相同的筛选条件。用 a 和 b 表示保留的首行和末行的原始行号。" src="../../images/zh-cn/abc19_response.svg?v=1a201a01d6" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <section class="carousel-step" id="ml-response-3">
 <h3>3. 训练模型</h3>
-<p>用邮件组数据训练分类器预测访问。筛选后的矩阵仍有 d 列，但只包含邮件组的行。</p><a href="../../images/zh-cn/pen_symbol_response3.svg">
-<img alt="训练 · Response — model.fit(X[W == 1], Y[W == 1])" src="../../images/zh-cn/pen_symbol_response3.svg"/></a></section>
+<p>用邮件组数据训练分类器预测访问。筛选后的矩阵仍有 d 列，但只包含邮件组的行。</p><a href="../../images/zh-cn/pen_symbol_response3.svg?v=c1a2dce609">
+<img alt="训练 · Response — model.fit(X[W == 1], Y[W == 1])" src="../../images/zh-cn/pen_symbol_response3.svg?v=c1a2dce609"/></a></section>
 <section class="carousel-step" id="ml-response-4">
 <h3>4. 为新受众打分</h3>
-<p>为每位候选顾客选取类别 1 的预测概率，得到包含 m 个邮件组访问概率的向量。</p><a href="../../images/zh-cn/pen_symbol_response4.svg">
-<img alt="预测 · 每位顾客一个得分 — model.predict_proba(X_new)[:, 1]" src="../../images/zh-cn/pen_symbol_response4.svg"/></a></section>
+<p>为每位候选顾客选取类别 1 的预测概率，得到包含 m 个邮件组访问概率的向量。</p><a href="../../images/zh-cn/pen_symbol_response4.svg?v=f5905739bc">
+<img alt="预测 · 每位顾客一个得分 — model.predict_proba(X_new)[:, 1]" src="../../images/zh-cn/pen_symbol_response4.svg?v=f5905739bc"/></a></section>
 <section class="carousel-step" id="ml-response-5">
 <h3>5. 选择前 10,000 人</h3>
-<p>按预测访问概率对全部候选顾客排序。三个示例中，A 排在首位。</p><a href="../../images/zh-cn/pen_ml_response5.svg">
-<img alt="排序 · 访问概率 — 排名第一：A" src="../../images/zh-cn/pen_ml_response5.svg"/></a></section>
+<p>按预测访问概率对全部候选顾客排序。三个示例中，A 排在首位。</p><a href="../../images/zh-cn/pen_ml_response5.svg?v=2a6fda5fa2">
+<img alt="排序 · 访问概率 — 排名第一：A" src="../../images/zh-cn/pen_ml_response5.svg?v=2a6fda5fa2"/></a></section>
 <p class="score23" style="text-align:center"><span style="display:inline-block;background:#f4ce24;padding:8px;max-width:100%;line-height:2"><span style="display:inline-block;color:#4b2494">\(P(Y=1\mid X=x,\,W=1)\)</span></span></p>
 
 <p>一位每周都会访问网站的老顾客可能得分很高。如果不发邮件，这位顾客也会来吗？</p>
@@ -88,24 +88,24 @@
 <p><strong>哪些顾客的访问概率会因这封邮件而提高最多？</strong></p><span id="choosing-a-targeting-model"></span>
 <section class="carousel-start carousel-step" id="ml-uplift-1">
 <h3>1. 比较同一顾客特征下的两种情形</h3>
-<p>沿用入门页的顾客特征，发邮件时的预计访问概率为 22%，不发邮件时为 10%。两者相减，得到 12 个百分点的增量。</p><a href="../../images/zh-cn/pen_compare_uplift.svg">
-<img alt="示例中发邮件时的 22% 减去不发邮件时的 10%。" src="../../images/zh-cn/pen_compare_uplift.svg"/></a></section>
+<p>沿用入门页的顾客特征，发邮件时的预计访问概率为 22%，不发邮件时为 10%。两者相减，得到 12 个百分点的增量。</p><a href="../../images/zh-cn/pen_compare_uplift.svg?v=6220726b95">
+<img alt="示例中发邮件时的 22% 减去不发邮件时的 10%。" src="../../images/zh-cn/pen_compare_uplift.svg?v=6220726b95"/></a></section>
 <section class="carousel-step" id="ml-uplift-2">
 <h3>2. 准备训练数据</h3>
-<p>保留两组数据。W 记录顾客分组，Y 记录访问结果。我们无法直接观察单个顾客的增量标签。</p><a href="../../images/zh-cn/abc19_uplift.svg">
-<img alt="保留两组数据。W 记录顾客分组，Y 记录访问结果。我们无法直接观察单个顾客的增量标签。" src="../../images/zh-cn/abc19_uplift.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>保留两组数据。W 记录顾客分组，Y 记录访问结果。我们无法直接观察单个顾客的增量标签。</p><a href="../../images/zh-cn/abc19_uplift.svg?v=bb7d7262b2">
+<img alt="保留两组数据。W 记录顾客分组，Y 记录访问结果。我们无法直接观察单个顾客的增量标签。" src="../../images/zh-cn/abc19_uplift.svg?v=bb7d7262b2" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <section class="carousel-step" id="ml-uplift-3">
 <h3>3. 训练模型</h3>
-<p><a href="../models/two_models.html">T-learner</a> 根据 W 拆分训练数据，分别为两组训练访问分类器。</p><a href="../../images/zh-cn/pen_symbol_uplift3.svg">
-<img alt="训练 · Uplift — model.fit(X, Y, treatment=W)" src="../../images/zh-cn/pen_symbol_uplift3.svg"/></a></section>
+<p><a href="../models/two_models.html">T-learner</a> 根据 W 拆分训练数据，分别为两组训练访问分类器。</p><a href="../../images/zh-cn/pen_symbol_uplift3.svg?v=cf22a26d26">
+<img alt="训练 · Uplift — model.fit(X, Y, treatment=W)" src="../../images/zh-cn/pen_symbol_uplift3.svg?v=cf22a26d26"/></a></section>
 <section class="carousel-step" id="ml-uplift-4">
 <h3>4. 为新受众打分</h3>
-<p>对每位候选顾客，用发邮件的预测访问概率减去不发邮件的预测访问概率。这里只有一个干预选项，第 0 列包含 m 个预估效果。</p><a href="../../images/zh-cn/pen_symbol_uplift4.svg">
-<img alt="预测 · 每位顾客一个得分 — model.predict(X_new)[:, 0]" src="../../images/zh-cn/pen_symbol_uplift4.svg"/></a></section>
+<p>对每位候选顾客，用发邮件的预测访问概率减去不发邮件的预测访问概率。这里只有一个干预选项，第 0 列包含 m 个预估效果。</p><a href="../../images/zh-cn/pen_symbol_uplift4.svg?v=49642272db">
+<img alt="预测 · 每位顾客一个得分 — model.predict(X_new)[:, 0]" src="../../images/zh-cn/pen_symbol_uplift4.svg?v=49642272db"/></a></section>
 <section class="carousel-step" id="ml-uplift-5">
 <h3>5. 选择前 10,000 人</h3>
-<p>按预测增量对全部候选顾客排序。三个示例中，B 排在首位。</p><a href="../../images/zh-cn/pen_ml_uplift5.svg">
-<img alt="排序 · 预估增量 — 排名第一：B" src="../../images/zh-cn/pen_ml_uplift5.svg"/></a></section>
+<p>按预测增量对全部候选顾客排序。三个示例中，B 排在首位。</p><a href="../../images/zh-cn/pen_ml_uplift5.svg?v=9dacf36a12">
+<img alt="排序 · 预估增量 — 排名第一：B" src="../../images/zh-cn/pen_ml_uplift5.svg?v=9dacf36a12"/></a></section>
 <p class="score23" style="text-align:center"><span style="display:inline-block;background:#f4ce24;padding:8px;max-width:100%;line-height:2"><span style="display:inline-block;color:#4b2494">\(P(Y=1\mid X=x,\,W=1)\)</span> <span style="display:inline-block;color:#164b49">\(-\;P(Y=1\mid X=x,\,W=0)\)</span></span></p>
 <p>紫色部分是响应得分。减去绿色部分，即不发邮件时的访问概率，就得到增量。<a href="../models/index.html">T-learner</a> 分别用两个模型估计这两个概率，其他方法也可以直接估计差值。</p>
 

@@ -12,20 +12,20 @@
 <h2 id="notation">From customers to training data</h2>
 <section class="carousel-start carousel-step" id="ml-data-1">
 <h3>1. Customer features</h3>
-<p>Remember the customer from the introduction? We describe customer <i>i</i> using <i>d</i> features, also called covariates. Together, the values known before the campaign form a feature vector <b>xᵢ</b>.</p><a href="../../images/pen_symbol_data1.svg">
-<img alt="One customer, one vector — d features per customer" src="../../images/pen_symbol_data1.svg"/></a></section>
+<p>Remember the customer from the introduction? We describe customer <i>i</i> using <i>d</i> features, also called covariates. Together, the values known before the campaign form a feature vector <b>xᵢ</b>.</p><a href="../../images/pen_symbol_data1.svg?v=0fa5a2a950">
+<img alt="One customer, one vector — d features per customer" src="../../images/pen_symbol_data1.svg?v=0fa5a2a950"/></a></section>
 <section class="carousel-step" id="ml-data-2">
 <h3>2. Two customers, two observations</h3>
-<p>For each customer, we record the treatment assignment <i>w</i> and the observed outcome <i>y</i>. Customer <i>i</i> was sent an email but did not visit the website. Customer <i>j</i> visited without receiving an email.</p><a href="../../images/assignment25.svg">
-<img alt="Customer i: email, no visit. Customer j: no email, visited." src="../../images/assignment25.svg"/></a></section>
+<p>For each customer, we record the treatment assignment <i>w</i> and the observed outcome <i>y</i>. Customer <i>i</i> was sent an email but did not visit the website. Customer <i>j</i> visited without receiving an email.</p><a href="../../images/assignment25.svg?v=d904c7f595">
+<img alt="Customer i: email, no visit. Customer j: no email, visited." src="../../images/assignment25.svg?v=d904c7f595"/></a></section>
 <section class="carousel-step" id="ml-data-3">
 <h3>3. From customers to a dataset</h3>
-<p>Stack the feature vectors of <i>n</i> customers to form the matrix <b>X</b>. Each column represents one of <i>d</i> features. Follow the highlighted rows across <b>X</b>, <b>W</b> and <b>Y</b> to find the same two customers.</p><a href="../../images/pen_symbol_data3.svg">
-<img alt="Highlighted rows i and j in X align with W and Y values (1, 0) and (0, 1), respectively." src="../../images/pen_symbol_data3.svg"/></a></section>
+<p>Stack the feature vectors of <i>n</i> customers to form the matrix <b>X</b>. Each column represents one of <i>d</i> features. Follow the highlighted rows across <b>X</b>, <b>W</b> and <b>Y</b> to find the same two customers.</p><a href="../../images/pen_symbol_data3.svg?v=54b1741951">
+<img alt="Highlighted rows i and j in X align with W and Y values (1, 0) and (0, 1), respectively." src="../../images/pen_symbol_data3.svg?v=54b1741951"/></a></section>
 <section class="carousel-step" id="ml-data-4">
 <h3>4. Score a new audience</h3>
-<p>For the next campaign, collect the same d features for m eligible customers. We still need to decide whom to email. We’ll observe visits only after the campaign.</p><a href="../../images/abc19_future.svg">
-<img alt="For the next campaign, collect the same d features for m eligible customers. We still need to decide whom to email. We’ll observe visits only after the campaign." src="../../images/abc19_future.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>For the next campaign, collect the same d features for m eligible customers. We still need to decide whom to email. We’ll observe visits only after the campaign.</p><a href="../../images/abc19_future.svg?v=2fd5ebe390">
+<img alt="For the next campaign, collect the same d features for m eligible customers. We still need to decide whom to email. We’ll observe visits only after the campaign." src="../../images/abc19_future.svg?v=2fd5ebe390" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <p>Each approach gives us one score per customer. We’ll follow three illustrative profiles, A, B and C, through all three rankings.</p>
 <h2 id="look-alike">Look-alike modeling</h2>
 <p>A look-alike model finds customers who resemble a chosen group, the <strong>seed audience</strong>. This could be repeat buyers, high spenders or, in our example, past visitors.</p>
@@ -33,24 +33,24 @@
 <p id="why-sample-negatives">The seed audience is often a small fraction of the customer base. We can use all the other customers as negative examples, but training on millions of rows can be slow. <strong>Negative sampling</strong> keeps every seed member and randomly selects a subset of the others. This reduces both the training set size and the class imbalance.</p>
 <section class="carousel-start carousel-step" id="ml-look-alike-1">
 <h3>1. Define the seed audience</h3>
-<p>Start with customers who visited the website during the previous experiment. Use their purchase histories and shopping channels from before the campaign to describe their profiles.</p><a href="../../images/pen_compare_seed.svg">
-<img alt="Customers more similar to the seed audience rank higher." src="../../images/pen_compare_seed.svg"/></a></section>
+<p>Start with customers who visited the website during the previous experiment. Use their purchase histories and shopping channels from before the campaign to describe their profiles.</p><a href="../../images/pen_compare_seed.svg?v=e546f89cc6">
+<img alt="Customers more similar to the seed audience rank higher." src="../../images/pen_compare_seed.svg?v=e546f89cc6"/></a></section>
 <section class="carousel-step" id="ml-look-alike-2">
 <h3>2. Sample the negatives</h3>
-<p>In this example, keep all 3 visitors (S = 1) and randomly select 3 of the 12 non-visitors (S = 0), regardless of email assignment. We chose a 1:1 ratio for illustration. Other ratios work too.</p><a href="../../images/abc19_sample22.svg">
-<img alt="All 3 positives and 3 randomly selected negatives remain. Selected rows: 1, 2, 3, 4, 5, 14" src="../../images/abc19_sample22.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>In this example, keep all 3 visitors (S = 1) and randomly select 3 of the 12 non-visitors (S = 0), regardless of email assignment. We chose a 1:1 ratio for illustration. Other ratios work too.</p><a href="../../images/abc19_sample22.svg?v=3615d7215e">
+<img alt="All 3 positives and 3 randomly selected negatives remain. Selected rows: 1, 2, 3, 4, 5, 14" src="../../images/abc19_sample22.svg?v=3615d7215e" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <section class="carousel-step" id="ml-look-alike-3">
 <h3>3. Train the model</h3>
-<p>The numbers identify rows in the original dataset. Use the same Boolean mask (keep) for X and S so each customer keeps the correct label. The classifier learns to predict seed membership from the features in X.</p><a href="../../images/abc19_fit22.svg">
-<img alt="Rows 1, 2, 3, 4, 5, 14 with labels 1, 1, 1, 0, 0, 0." src="../../images/abc19_fit22.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>The numbers identify rows in the original dataset. Use the same Boolean mask (keep) for X and S so each customer keeps the correct label. The classifier learns to predict seed membership from the features in X.</p><a href="../../images/abc19_fit22.svg?v=373a571996">
+<img alt="Rows 1, 2, 3, 4, 5, 14 with labels 1, 1, 1, 0, 0, 0." src="../../images/abc19_fit22.svg?v=373a571996" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <section class="carousel-step" id="ml-look-alike-4">
 <h3>4. Score the new audience</h3>
-<p>Column 1 gives the predicted probability of seed membership under our sampling scheme. Use these m probabilities as affinity scores.</p><a href="../../images/pen_symbol_look-alike4.svg">
-<img alt="Inference · One score per customer — model.predict_proba(X_new)[:, 1]" src="../../images/pen_symbol_look-alike4.svg"/></a></section>
+<p>Column 1 gives the predicted probability of seed membership under our sampling scheme. Use these m probabilities as affinity scores.</p><a href="../../images/pen_symbol_look-alike4.svg?v=d3c88117b1">
+<img alt="Inference · One score per customer — model.predict_proba(X_new)[:, 1]" src="../../images/pen_symbol_look-alike4.svg?v=d3c88117b1"/></a></section>
 <section class="carousel-step" id="ml-look-alike-5">
 <h3>5. Select the top 10,000</h3>
-<p>Rank the full audience by affinity. Among the three profiles shown, C ranks first.</p><a href="../../images/pen_ml_look-alike5.svg">
-<img alt="Rank · Affinity — Top profile: C" src="../../images/pen_ml_look-alike5.svg"/></a></section>
+<p>Rank the full audience by affinity. Among the three profiles shown, C ranks first.</p><a href="../../images/pen_ml_look-alike5.svg?v=447d9b61c7">
+<img alt="Rank · Affinity — Top profile: C" src="../../images/pen_ml_look-alike5.svg?v=447d9b61c7"/></a></section>
 <p class="score23" style="text-align:center"><span style="display:inline-block;background:#f4ce24;padding:8px;max-width:100%;line-height:2"><span style="display:inline-block;color:#4b2494">\(P(S=1\mid X=x)\)</span></span></p>
 <p>This probability refers to the training sample. Sampling fewer non-visitors raises the share of visitors in that sample, so use the score to rank customers by affinity. It does not estimate their probability of visiting if emailed.</p>
 <p>Suppose a customer received no email and did not visit. We know they were outside the seed audience. Would they have visited if we had sent the email? Their record alone cannot tell us.</p>
@@ -61,24 +61,24 @@
 <p><strong>Who is most likely to visit the website after receiving an email?</strong></p>
 <section class="carousel-start carousel-step" id="ml-response-1">
 <h3>1. Label visits in the email group</h3>
-<p>Start with customers assigned to Mens E-Mail. Mark a visit within two weeks as a positive example (Y = 1) and no visit as a negative example (Y = 0).</p><a href="../../images/pen_compare_response.svg">
-<img alt="A classifier uses visits and non-visits among customers assigned email." src="../../images/pen_compare_response.svg"/></a></section>
+<p>Start with customers assigned to Mens E-Mail. Mark a visit within two weeks as a positive example (Y = 1) and no visit as a negative example (Y = 0).</p><a href="../../images/pen_compare_response.svg?v=31cc9f0058">
+<img alt="A classifier uses visits and non-visits among customers assigned email." src="../../images/pen_compare_response.svg?v=31cc9f0058"/></a></section>
 <section class="carousel-step" id="ml-response-2">
 <h3>2. Prepare the training data</h3>
-<p>Keep every row where wᵢ = 1, including customers who did not visit. Apply the same filter to X and Y. Let a and b denote the first and last retained row indices.</p><a href="../../images/abc19_response.svg">
-<img alt="Keep every row where wᵢ = 1, including customers who did not visit. Apply the same filter to X and Y. Let a and b denote the first and last retained row indices." src="../../images/abc19_response.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>Keep every row where wᵢ = 1, including customers who did not visit. Apply the same filter to X and Y. Let a and b denote the first and last retained row indices.</p><a href="../../images/abc19_response.svg?v=0e6721e838">
+<img alt="Keep every row where wᵢ = 1, including customers who did not visit. Apply the same filter to X and Y. Let a and b denote the first and last retained row indices." src="../../images/abc19_response.svg?v=0e6721e838" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <section class="carousel-step" id="ml-response-3">
 <h3>3. Train the model</h3>
-<p>Fit a classifier to predict visits among customers assigned email. The filtered matrix still has d columns, but only the email group contributes rows.</p><a href="../../images/pen_symbol_response3.svg">
-<img alt="Training · Response — model.fit(X[W == 1], Y[W == 1])" src="../../images/pen_symbol_response3.svg"/></a></section>
+<p>Fit a classifier to predict visits among customers assigned email. The filtered matrix still has d columns, but only the email group contributes rows.</p><a href="../../images/pen_symbol_response3.svg?v=6c2f2fbd72">
+<img alt="Training · Response — model.fit(X[W == 1], Y[W == 1])" src="../../images/pen_symbol_response3.svg?v=6c2f2fbd72"/></a></section>
 <section class="carousel-step" id="ml-response-4">
 <h3>4. Score the new audience</h3>
-<p>Select the probability of class 1 for each new customer. The result is a vector of m predicted visit probabilities under email assignment.</p><a href="../../images/pen_symbol_response4.svg">
-<img alt="Inference · One score per customer — model.predict_proba(X_new)[:, 1]" src="../../images/pen_symbol_response4.svg"/></a></section>
+<p>Select the probability of class 1 for each new customer. The result is a vector of m predicted visit probabilities under email assignment.</p><a href="../../images/pen_symbol_response4.svg?v=6a006f7591">
+<img alt="Inference · One score per customer — model.predict_proba(X_new)[:, 1]" src="../../images/pen_symbol_response4.svg?v=6a006f7591"/></a></section>
 <section class="carousel-step" id="ml-response-5">
 <h3>5. Select the top 10,000</h3>
-<p>Rank the full audience by predicted visit probability. Among the three profiles shown, A ranks first.</p><a href="../../images/pen_ml_response5.svg">
-<img alt="Rank · Visit probability — Top profile: A" src="../../images/pen_ml_response5.svg"/></a></section>
+<p>Rank the full audience by predicted visit probability. Among the three profiles shown, A ranks first.</p><a href="../../images/pen_ml_response5.svg?v=643cc15853">
+<img alt="Rank · Visit probability — Top profile: A" src="../../images/pen_ml_response5.svg?v=643cc15853"/></a></section>
 <p class="score23" style="text-align:center"><span style="display:inline-block;background:#f4ce24;padding:8px;max-width:100%;line-height:2"><span style="display:inline-block;color:#4b2494">\(P(Y=1\mid X=x,\,W=1)\)</span></span></p>
 
 <p>A loyal customer might score highly because they visit every week. Would they have visited even without the email?</p>
@@ -88,24 +88,24 @@
 <p><strong>Whose probability of visiting the website increases the most because of the email?</strong></p><span id="choosing-a-targeting-model"></span>
 <section class="carousel-start carousel-step" id="ml-uplift-1">
 <h3>1. Compare two scenarios for one profile</h3>
-<p>Take the profile from the introduction. The estimated visit probability is 22% with the email and 10% without it. Subtract the second estimate from the first to get an uplift of 12 percentage points.</p><a href="../../images/pen_compare_uplift.svg">
-<img alt="For the illustrative profile, subtract 10% without email from 22% with email." src="../../images/pen_compare_uplift.svg"/></a></section>
+<p>Take the profile from the introduction. The estimated visit probability is 22% with the email and 10% without it. Subtract the second estimate from the first to get an uplift of 12 percentage points.</p><a href="../../images/pen_compare_uplift.svg?v=6277cfba83">
+<img alt="For the illustrative profile, subtract 10% without email from 22% with email." src="../../images/pen_compare_uplift.svg?v=6277cfba83"/></a></section>
 <section class="carousel-step" id="ml-uplift-2">
 <h3>2. Prepare the training data</h3>
-<p>Keep both groups. W tells us which treatment each customer was assigned. Y contains visits. We never observe an uplift label for an individual customer.</p><a href="../../images/abc19_uplift.svg">
-<img alt="Keep both groups. W tells us which treatment each customer was assigned. Y contains visits. We never observe an uplift label for an individual customer." src="../../images/abc19_uplift.svg" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<p>Keep both groups. W tells us which treatment each customer was assigned. Y contains visits. We never observe an uplift label for an individual customer.</p><a href="../../images/abc19_uplift.svg?v=7482c2a8cb">
+<img alt="Keep both groups. W tells us which treatment each customer was assigned. Y contains visits. We never observe an uplift label for an individual customer." src="../../images/abc19_uplift.svg?v=7482c2a8cb" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
 <section class="carousel-step" id="ml-uplift-3">
 <h3>3. Train the model</h3>
-<p>A <a href="../models/two_models.html">T-learner</a> uses W to split the training data. It fits one visit classifier per group.</p><a href="../../images/pen_symbol_uplift3.svg">
-<img alt="Training · Uplift — model.fit(X, Y, treatment=W)" src="../../images/pen_symbol_uplift3.svg"/></a></section>
+<p>A <a href="../models/two_models.html">T-learner</a> uses W to split the training data. It fits one visit classifier per group.</p><a href="../../images/pen_symbol_uplift3.svg?v=d5b8cf9c8d">
+<img alt="Training · Uplift — model.fit(X, Y, treatment=W)" src="../../images/pen_symbol_uplift3.svg?v=d5b8cf9c8d"/></a></section>
 <section class="carousel-step" id="ml-uplift-4">
 <h3>4. Score the new audience</h3>
-<p>For each new profile, subtract the predicted probability without email from the probability with email. With one active treatment, column 0 contains the m estimated effects.</p><a href="../../images/pen_symbol_uplift4.svg">
-<img alt="Inference · One score per customer — model.predict(X_new)[:, 0]" src="../../images/pen_symbol_uplift4.svg"/></a></section>
+<p>For each new profile, subtract the predicted probability without email from the probability with email. With one active treatment, column 0 contains the m estimated effects.</p><a href="../../images/pen_symbol_uplift4.svg?v=55447d3e4f">
+<img alt="Inference · One score per customer — model.predict(X_new)[:, 0]" src="../../images/pen_symbol_uplift4.svg?v=55447d3e4f"/></a></section>
 <section class="carousel-step" id="ml-uplift-5">
 <h3>5. Select the top 10,000</h3>
-<p>Rank the full audience by predicted uplift. Among the three profiles shown, B ranks first.</p><a href="../../images/pen_ml_uplift5.svg">
-<img alt="Rank · Estimated uplift — Top profile: B" src="../../images/pen_ml_uplift5.svg"/></a></section>
+<p>Rank the full audience by predicted uplift. Among the three profiles shown, B ranks first.</p><a href="../../images/pen_ml_uplift5.svg?v=0473d4b383">
+<img alt="Rank · Estimated uplift — Top profile: B" src="../../images/pen_ml_uplift5.svg?v=0473d4b383"/></a></section>
 <p class="score23" style="text-align:center"><span style="display:inline-block;background:#f4ce24;padding:8px;max-width:100%;line-height:2"><span style="display:inline-block;color:#4b2494">\(P(Y=1\mid X=x,\,W=1)\)</span> <span style="display:inline-block;color:#164b49">\(-\;P(Y=1\mid X=x,\,W=0)\)</span></span></p>
 <p>The purple term is the response score. Subtract the green term, the probability of visiting without email. A <a href="../models/index.html">T-learner</a> estimates these probabilities with two models. Other uplift methods can estimate the difference directly.</p>
 
