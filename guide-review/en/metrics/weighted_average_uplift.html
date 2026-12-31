@@ -29,4 +29,11 @@
 <h2 id="practical">Practical considerations</h2>
 <p>Keep the bin count and <a href="uplift_at_k.html#strategies">selection strategy</a> fixed across models. Both groups must appear in every band. If a band lacks either group, scikit-uplift raises <code>ValueError</code>. Try fewer bins.</p>
 <p>The result keeps the units of the outcome. In the <a href="uplift_by_percentile.html#continuous-outcome-metrics">revenue example</a>, each half has two treated customers. Averaging +£3 and −£4 gives <strong>−£0.50 per customer</strong>.</p>
-<p>For a fixed campaign size, compare <a href="uplift_at_k.html">Uplift@k</a>. To see how the ranking performs as you expand the campaign, continue to <a href="auuc.html">Uplift curve and AUUC</a>.</p></section></section>
+<p>For a fixed campaign size, compare <a href="uplift_at_k.html">Uplift@k</a>. To see how the ranking performs as you expand the campaign, continue to <a href="auuc.html">Uplift curve and AUUC</a>.</p></section>
+<section id="references">
+<h2>References</h2>
+<p>1️⃣ scikit-uplift (PR #17). <a class="reference external" href="https://github.com/maks-sh/scikit-uplift/pull/17">Add uplift_by_percentile table and weighted_average_uplift</a>.</p>
+<p>2️⃣ Elisova &amp; Shevchenko (2021). <a class="reference external" href="https://habr.com/ru/companies/ru_mts/articles/538934/">Uplift modeling tutorial: metrics, Part 3 (Russian)</a>.</p>
+<p>3️⃣ Michel, Schnakenburg &amp; von Martens (2019). <a class="reference external" href="https://link.springer.com/chapter/10.1007/978-3-030-22625-1_4">Validation of Net Models</a>, Further reading.</p>
+</section>
+</section>

@@ -351,3 +351,8 @@ own group. Offer the same discount to the top 100 customers in each group.
 in :ref:`step 6 <ab-test-full-groups>`. For each model, divide the number
 of customers who bought coffee that week by 200, even though only 100
 received a message.
+
+References
+==========
+
+1️⃣ Kohavi, Tang & Xu (2020). `Trustworthy Online Controlled Experiments <https://doi.org/10.1017/9781108653985>`__.

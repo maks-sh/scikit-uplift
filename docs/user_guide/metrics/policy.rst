@@ -138,5 +138,7 @@ for the inputs and results.
 References
 ==========
 
-Miroslav Dudík, John Langford and Lihong Li (2011).
+1️⃣ Miroslav Dudík, John Langford and Lihong Li (2011).
 `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`_.
+
+2️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__.

@@ -41,3 +41,8 @@ not show that personalization improves on sending everyone A.
    ../metrics/budget
    ../metrics/validation
    ./ab_test
+
+References
+==========
+
+1️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__.

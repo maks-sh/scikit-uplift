@@ -138,6 +138,6 @@ References
 ==========
 
 Erik Sverdrup, Han Wu, Susan Athey and Stefan Wager.
-`Qini Curves for Multi-Armed Treatment Rules <https://arxiv.org/abs/2306.11979>`_.
+`Qini Curves for Multi-Armed Treatment Rules <https://doi.org/10.1080/10618600.2024.2418820>`_.
 The paper uses a budget per customer. Divide the total by the sample
 size to use that scale.

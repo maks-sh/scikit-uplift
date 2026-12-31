@@ -29,4 +29,11 @@
 <h2 id="practical">实际使用建议</h2>
 <p>比较模型时固定区间数和<a href="uplift_at_k.html#strategies">筛选策略</a>。各段必须同时包含干预组和对照组，否则 scikit-uplift 会抛出 <code>ValueError</code>。可以减少区间数。</p>
 <p>结果保留原指标单位。在<a href="uplift_by_percentile.html#continuous-outcome-metrics">收入示例</a>中，每段各有两人接受干预，+£3 与 −£4 的平均值为<strong>每位顾客 −£0.50</strong>。</p>
-<p>覆盖比例固定时，比较 <a href="uplift_at_k.html">Uplift@k</a>。若想了解扩大覆盖范围时的排序表现，请阅读<a href="auuc.html">增量曲线与 AUUC</a>。</p></section></section>
+<p>覆盖比例固定时，比较 <a href="uplift_at_k.html">Uplift@k</a>。若想了解扩大覆盖范围时的排序表现，请阅读<a href="auuc.html">增量曲线与 AUUC</a>。</p></section>
+<section id="references">
+<h2>参考文献</h2>
+<p>1️⃣ scikit-uplift (PR #17). <a class="reference external" href="https://github.com/maks-sh/scikit-uplift/pull/17">Add uplift_by_percentile table and weighted_average_uplift</a>.</p>
+<p>2️⃣ Elisova &amp; Shevchenko (2021). <a class="reference external" href="https://habr.com/ru/companies/ru_mts/articles/538934/">Uplift modeling tutorial: metrics, Part 3 (Russian)</a>.</p>
+<p>3️⃣ Michel, Schnakenburg &amp; von Martens (2019). <a class="reference external" href="https://link.springer.com/chapter/10.1007/978-3-030-22625-1_4">Validation of Net Models</a>, 相关背景.</p>
+</section>
+</section>

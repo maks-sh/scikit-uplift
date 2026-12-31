@@ -63,4 +63,10 @@
 <p>For a <a href="policy.html">doubly robust estimate</a>, also provide out-of-sample outcome predictions under both actions. For cross-validation, pass the design to <a href="../../api/metrics/make_uplift_scorer.html#sklift.metrics.metrics.make_uplift_scorer"><code>make_uplift_scorer</code></a> with <code>metric_name="gain_auc_score"</code>. Align row-specific probabilities and predictions with the treatment index.</p></details>
 <span id="compare-curves"></span><p>For a side-by-side comparison of outcomes, units and normalization, see <a href="choosing.html#compare-curves">How do uplift curves differ?</a></p>
 <p>To give different parts of the ranking more weight, continue to <a href="rate.html">RATE</a>.</p>
+<section id="references">
+<h2>References</h2>
+<p>1️⃣ Horvitz &amp; Thompson (1952). <a class="reference external" href="https://doi.org/10.1080/01621459.1952.10483446">A Generalization of Sampling Without Replacement From a Finite Universe</a>.</p>
+<p>2️⃣ Dudík, Langford &amp; Li (2011). <a class="reference external" href="https://arxiv.org/abs/1103.4601">Doubly Robust Policy Evaluation and Learning</a>.</p>
+<p>3️⃣ Yadlowsky et al. (2025). <a class="reference external" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/">Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects</a>.</p>
+</section>
 </section>

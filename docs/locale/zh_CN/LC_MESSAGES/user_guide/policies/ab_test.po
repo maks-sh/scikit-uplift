@@ -344,3 +344,9 @@ msgstr "**发送消息** 模型 2 排名前 100 的顾客"
 #: user_guide/policies/ab_test.rst:350
 msgid "**Which model brings in more buyers?** Use the same calculation as in :ref:`step 6 <ab-test-full-groups>`. For each model, divide the number of customers who bought coffee that week by 200, even though only 100 received a message."
 msgstr "**哪个模型能带来更多买家？** 按 :ref:`第 6 步 <ab-test-full-groups>` 的方法计算购买率。每组虽然只有 100 人收到消息，仍要用该组这一周购买咖啡的人数除以 200。"
+
+msgid "References"
+msgstr "参考文献"
+
+msgid "1️⃣ Kohavi, Tang & Xu (2020). `Trustworthy Online Controlled Experiments <https://doi.org/10.1017/9781108653985>`__."
+msgstr "1️⃣ Kohavi, Tang & Xu (2020). `Trustworthy Online Controlled Experiments <https://doi.org/10.1017/9781108653985>`__."

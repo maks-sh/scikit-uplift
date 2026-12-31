@@ -59,4 +59,11 @@
 <p>表格中的 <code class="docutils literal notranslate"><span class="pre">mean_outcome_treatment</span></code> 和 <code class="docutils literal notranslate"><span class="pre">mean_outcome_control</span></code> 分别表示干预组和对照组的均值。当各观测值相互独立时，组均值的方差估计为 <span class="math notranslate nohighlight">\(s^2/n\)</span>，其中 <span class="math notranslate nohighlight">\(s^2\)</span> 为样本方差，<span class="math notranslate nohighlight">\(n\)</span> 为组内人数。<code class="docutils literal notranslate"><span class="pre">std_*</span></code> 各列给出的是标准误。在排名前一半的顾客中，两组均值的标准误分别为 1 英镑和 2 英镑。增量的标准误为 <span class="math notranslate nohighlight">\(\sqrt{1^2 + 2^2}\)</span>，约为 2.24 英镑。</p>
 <p>如果组内只有一个观测值，仍能计算组均值，但均值和增量的标准误均为 <code class="docutils literal notranslate"><span class="pre">NaN</span></code>。如果组内没有观测值，组均值和增量也为 <code class="docutils literal notranslate"><span class="pre">NaN</span></code>。汇总行使用各组的全部观测值估计该组的均值和标准误。</p>
 <p>相关接口 — <a class="reference external" href="../../../en/api/metrics/response_rate_by_percentile.html#sklift.metrics.metrics.response_rate_by_percentile"><code class="xref py py-func docutils literal notranslate"><span class="pre">response_rate_by_percentile()</span></code>（英文）</a></p></details>
-<p>如何用一个数概括各段估计？下一页介绍<a href="weighted_average_uplift.html">加权平均增量</a>。</p></section></section>
+<p>如何用一个数概括各段估计？下一页介绍<a href="weighted_average_uplift.html">加权平均增量</a>。</p></section>
+<section id="references">
+<h2>参考文献</h2>
+<p>1️⃣ Radcliffe &amp; Surry (2011). <a class="reference external" href="https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10">Real-World Uplift Modelling with Significance-Based Uplift Trees</a>, §4.1.</p>
+<p>2️⃣ Chernozhukov et al. (2025). <a class="reference external" href="https://doi.org/10.3982/ECTA19303">Generic Machine Learning Inference on Heterogeneous Treatment Effects in Randomized Experiments</a>.</p>
+<p>3️⃣ Bokelmann &amp; Lessmann (2024). <a class="reference external" href="https://doi.org/10.1016/j.ejor.2023.09.018">Improving uplift model evaluation on randomized controlled trial data</a>.</p>
+</section>
+</section>

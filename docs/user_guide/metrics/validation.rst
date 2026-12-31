@@ -253,3 +253,10 @@ See the :ref:`worked example <uplift-calibration-plot>` for a simulated campaign
 
 The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks
 through these checks for a real email campaign.
+
+References
+==========
+
+1️⃣ Dudík, Langford & Li (2011). `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`__.
+
+2️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__.

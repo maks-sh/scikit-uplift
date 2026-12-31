@@ -224,3 +224,10 @@ compared with 0.57% of controls, a difference of 0.68 percentage points.
 To evaluate which customers to target next, follow the
 :doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`.
 For cache options and return types, see the :doc:`dataset API </api/datasets/index>`.
+
+References
+==========
+
+1️⃣ Radcliffe (2008). `The Hillstrom Challenge <https://stochasticsolutions.com/pdf/HillstromChallenge.pdf>`__.
+
+2️⃣ Diemert et al. (2018). `A Large Scale Benchmark for Uplift Modeling <https://www.adkdd.org/papers/a-large-scale-benchmark-for-uplift-modeling/2018>`__.

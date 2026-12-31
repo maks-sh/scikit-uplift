@@ -186,3 +186,12 @@ msgstr "绘图时会跳过估计值未定义的分段，并发出警告。先查
 #: user_guide/metrics/validation.rst:108
 msgid "The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks through these checks for a real email campaign."
 msgstr ":doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 用一次真实的邮件营销实验演示这些检查。"
+
+msgid "References"
+msgstr "参考文献"
+
+msgid "1️⃣ Dudík, Langford & Li (2011). `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`__."
+msgstr "1️⃣ Dudík, Langford & Li (2011). `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`__."
+
+msgid "2️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__."
+msgstr "2️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__."

@@ -85,4 +85,11 @@
 <h2 id="how-to-read-normalized-auuc">如何解读归一化 AUUC</h2><a href="../../images/zh-cn/au79_scores.svg">
 <img alt="负分、零分和理想得分示意图，纵轴比例不同" src="../../images/zh-cn/au79_scores.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <p>负分表示面积低于随机基线。零分表示面积相等，即使曲线相交也可能如此。1 表示达到理想面积。理想面积与随机面积相等时，分数无定义。示意图使用不同的纵轴比例。</p>
-<p>AUUC 为 0.30 并<strong>不</strong>表示访问量提高 30%。得分更高的模型在<a href="budget.html">固定预算</a>下仍可能表现较差。请用验证集选择覆盖率，再用独立测试集评估。下一节的 <a href="qini.html">Qini 曲线</a>将访问率之差乘以入选的干预组人数。</p></section>
+<p>AUUC 为 0.30 并<strong>不</strong>表示访问量提高 30%。得分更高的模型在<a href="budget.html">固定预算</a>下仍可能表现较差。请用验证集选择覆盖率，再用独立测试集评估。下一节的 <a href="qini.html">Qini 曲线</a>将访问率之差乘以入选的干预组人数。</p>
+<section id="references">
+<h2>参考文献</h2>
+<p>1️⃣ Diemert et al. (2018). <a class="reference external" href="https://lig-pimlig.liglab.fr/_amini/Publis/large-scale-benchmark.pdf#page=4">A Large Scale Benchmark for Uplift Modeling</a>, §2.2.</p>
+<p>2️⃣ Devriendt et al. (2022). <a class="reference external" href="https://doi.org/10.1109/TKDE.2020.3048510">Learning to Rank for Uplift Modeling</a>.</p>
+<p>3️⃣ Elisova &amp; Shevchenko (2021). <a class="reference external" href="https://habr.com/ru/companies/ru_mts/articles/538934/">Uplift modeling tutorial: metrics, Part 3 (Russian)</a>.</p>
+</section>
+</section>
