@@ -120,8 +120,8 @@ From 0.9.0, the title shows the difference in purchase rates across all
 same if we reverse the ranking. For the 30% contact budget, use the
 22.0 percentage point difference in the top 30% instead.
 
-.. image:: _static/images/quick_start_wau.png
-    :target: _static/images/quick_start_wau.svg
+.. image:: _static/images/quick_start_uplift_by_percentile.png
+    :target: _static/images/quick_start_uplift_by_percentile.svg
     :alt: Uplift and response rates by S-learner score decile, with overall uplift of 0.0562
 
 See the API for :doc:`sklift.models <api/models/index>`, :doc:`sklift.metrics <api/metrics/index>`
