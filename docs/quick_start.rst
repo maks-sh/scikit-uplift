@@ -2,7 +2,8 @@
 Quick Start
 ***********
 
-This example requires scikit-uplift 0.8.0 or later.
+This example requires scikit-uplift 0.8.0 or later. The optional Qini
+strategy below requires 0.9.0 or later.
 
 Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>`
 or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` for a worked example.
@@ -49,6 +50,21 @@ purchase probability for each customer. Pass this column to the ranking metrics.
     qini = qini_auc_score(y_val, scores, treatment_val)
     uplift_auc = uplift_auc_score(y_val, scores, treatment_val)
     print(f"Uplift in the top 30% = {100 * uplift_30:.1f} percentage points")
+
+By default, :doc:`qini_auc_score <api/metrics/qini_auc_score>` ranks all
+customers together (``strategy="overall"``). One score threshold selects
+the audience. With ``strategy="by_group"``, the metric selects the same
+fraction of the treatment and control groups in separate rankings.
+
+.. code-block:: python
+
+    qini_by_group = qini_auc_score(y_val, scores, treatment_val, strategy="by_group")
+    print(f"Overall Qini = {qini:.4f}, by-group Qini = {qini_by_group:.4f}")
+
+Use ``"by_group"`` for offline evaluation on experimental data. When you
+choose whom to contact in a future campaign, customers have no treatment
+or control assignment yet. Each strategy uses its own perfect curve, so
+keep the strategy fixed when comparing models.
 
 .. _vizualize-the-results:
 

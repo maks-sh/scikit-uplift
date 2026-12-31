@@ -14,34 +14,42 @@ msgid "Quick Start"
 msgstr "快速上手"
 
 #: quick_start.rst:5
-msgid "This example requires scikit-uplift 0.8.0 or later."
-msgstr "本示例需要 scikit-uplift 0.8.0 或更高版本。"
+msgid "This example requires scikit-uplift 0.8.0 or later. The optional Qini strategy below requires 0.9.0 or later."
+msgstr "本示例需要 scikit-uplift 0.8.0 或更高版本。如需使用下文介绍的 Qini 分组排序策略，请使用 0.9.0 或更高版本。"
 
-#: quick_start.rst:7
+#: quick_start.rst:8
 msgid "Follow the RetailHero tutorial in :doc:`English <tutorials/retailhero-uplift-models>` or :doc:`Russian <tutorials/retailhero-uplift-models-ru>` for a worked example."
 msgstr ":doc:`X5 RetailHero 短信营销教程 <tutorials/retailhero-uplift-models>` 从加载数据开始，演示如何训练、评估和比较五种增量模型。（另有 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`）"
 
-#: quick_start.rst:10
+#: quick_start.rst:14
 msgid "Train an uplift model and make predictions"
 msgstr "训练增量模型并预测增量"
 
-#: quick_start.rst:13
+#: quick_start.rst:16
 msgid "Generate two independent samples from the same experiment. Each customer has a 50% chance of receiving the message (``treatment=1``). The outcome ``y`` records whether the customer bought the product (1 for yes, 0 for no)."
 msgstr "从同一个实验中独立生成训练集和验证集。每位顾客都有 50% 的概率收到消息（``treatment=1``）。结果变量 ``y`` 表示顾客是否购买了商品，1 表示购买，0 表示未购买。"
 
-#: quick_start.rst:35
+#: quick_start.rst:38
 msgid "Evaluate your uplift model"
 msgstr "评估增量模型"
 
-#: quick_start.rst:38
+#: quick_start.rst:40
 msgid "With one treatment and a control group, ``SLearner.predict`` returns an array of shape ``(n_samples, 1)``. Its only column gives the estimated change in purchase probability for each customer. Pass this column to the ranking metrics."
 msgstr "只有一个干预组和一个对照组时，``SLearner.predict`` 返回形状为 ``(n_samples, 1)`` 的数组。唯一的一列是模型估计的每位顾客购买概率的变化量。计算排序指标时，请取出这一列。"
 
-#: quick_start.rst:58
+#: quick_start.rst:54
+msgid "By default, :doc:`qini_auc_score <api/metrics/qini_auc_score>` ranks all customers together (``strategy=\"overall\"``). One score threshold selects the audience. With ``strategy=\"by_group\"``, the metric selects the same fraction of the treatment and control groups in separate rankings."
+msgstr "默认情况下，:doc:`qini_auc_score <api/metrics/qini_auc_score>` 将所有顾客放在一起排序（``strategy=\"overall\"``），用同一个分数阈值筛选顾客。设置 ``strategy=\"by_group\"`` 后，函数会对干预组和对照组分别排序，再按相同比例从两组中选取得分最高的顾客。"
+
+#: quick_start.rst:64
+msgid "Use ``\"by_group\"`` for offline evaluation on experimental data. When you choose whom to contact in a future campaign, customers have no treatment or control assignment yet. Each strategy uses its own perfect curve, so keep the strategy fixed when comparing models."
+msgstr "``\"by_group\"`` 适合用实验数据离线评估模型。在为下一次营销活动选择联系对象时，顾客还没有分到干预组或对照组。两种策略各有自己的理想曲线，因此比较模型时要使用同一种策略。"
+
+#: quick_start.rst:72
 msgid "Visualize the results"
 msgstr "结果可视化"
 
-#: quick_start.rst:61
+#: quick_start.rst:74
 msgid "Compare the S-learner with ``ClassTransformation`` on the same validation set. Class transformation works here because the outcome is binary and treatment is assigned at random with probability 0.5 for every customer."
 msgstr "在同一个验证集上比较 S-learner 和 ``ClassTransformation``。这个例子适合用标签变换法，因为结果是二元变量，且每位顾客都以 0.5 的概率随机接受干预。"
 
@@ -53,7 +61,7 @@ msgstr "S-learner 和标签变换法的 Qini 曲线，以及随机排序和理�
 msgid "Uplift curves for the S-learner and class transformation (both AUCs round to 0.13), with random and perfect rankings"
 msgstr "S-learner 和标签变换法的增量曲线，以及随机排序和理想排序的参考线。两个模型的 AUC 保留两位小数后均为 0.13。"
 
-#: quick_start.rst:118
+#: quick_start.rst:129
 msgid "From 0.9.0, the title shows the difference in purchase rates across all 2,000 validation customers (5.62 percentage points). This value stays the same if we reverse the ranking. For the 30% contact budget, use the 22.0 percentage point difference in the top 30% instead."
 msgstr "从 0.9.0 版开始，图标题显示整个验证集上两组购买率的差值（共 2,000 位顾客，相差 5.62 个百分点）。即使把排序完全颠倒，这个差值也不会改变。如果预算只能覆盖 30% 的顾客，请看排名前 30% 的顾客中两组购买率的差值（22.0 个百分点）。"
 
@@ -61,6 +69,6 @@ msgstr "从 0.9.0 版开始，图标题显示整个验证集上两组购买率�
 msgid "Uplift and response rates by S-learner score decile, with overall uplift of 0.0562"
 msgstr "按 S-learner 的预测得分从高到低分成十组，展示各组的增量和响应率。总体增量为 0.0562。"
 
-#: quick_start.rst:127
+#: quick_start.rst:138
 msgid "See the API for :doc:`sklift.models <api/models/index>`, :doc:`sklift.metrics <api/metrics/index>` and :doc:`sklift.viz <api/viz/index>`."
 msgstr "另请参阅 :doc:`sklift.models <api/models/index>`、:doc:`sklift.metrics <api/metrics/index>` 和 :doc:`sklift.viz <api/viz/index>` 的 API 文档。"
