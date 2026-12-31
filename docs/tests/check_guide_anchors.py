@@ -29,7 +29,7 @@ def check(directory, pages):
             for anchor, selector in {
                 "id1": "#uplift-by-percentile #id1",
                 "id2": "#uplift-by-percentile #id2",
-                "id3": "#metric-decision-table #id3",
+                "id3": "#id3 + table#metric-decision-table",
                 "id4": "#percentile-response-bars #id4",
                 "id5": "#qini-reference-areas #id5",
             }.items():
