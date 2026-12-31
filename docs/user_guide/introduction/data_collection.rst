@@ -236,7 +236,9 @@ Keep a record for every eligible customer in each campaign, including those outs
 
 In the second campaign, 1/9 describes the first draw. Selection among the remaining customers depends on rank. The 1/2 probability describes email assignment after selection. With :math:`X`, :math:`W` and :math:`Y` in place, how can we :doc:`evaluate an uplift model <evaluating-uplift-models>` on the test set?
 
-Open the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>` and identify the assignment, the features available before the email and the outcomes recorded afterwards. Which columns would leak future information into a model?
+.. hint::
+
+   Open the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>` and identify the assignment, the features available before the email and the outcomes recorded afterwards. Which columns would leak future information into a model?
 
 References
 ==========

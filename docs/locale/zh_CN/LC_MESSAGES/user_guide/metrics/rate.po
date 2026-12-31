@@ -192,8 +192,8 @@ msgstr "给定干预前可用的特征，按真实的条件平均干预效应从
 msgid "For a binary outcome, the upper limit is **0.25** when half have effect +1 and half −1. With only nonnegative effects, the limit is **0.125**, attained with half at 0 and half at +1. These limits apply to gain above random per eligible customer averaged over coverage fractions. Sampling noise can push estimates above them. See `Yadlowsky et al., Example 3 <https://arxiv.org/pdf/2111.07966#page=6>`__\\  for the definition of RATE QINI."
 msgstr "对于二元结果，当一半人的效应为 +1、另一半为 −1 时，达到上限 **0.25**。如果效应都非负，则上限为 **0.125**，在一半人的效应为 0、另一半为 +1 时达到。这些上限适用于各覆盖比例下相对随机选择的人均增益的平均值，分母为全体符合条件的顾客人数。抽样波动可能使估计值超过这些上限。RATE QINI 的定义参见 `Yadlowsky 等人的示例 3 <https://arxiv.org/pdf/2111.07966#page=6>`__\\ 。"
 
-msgid "For the theory, see `Yadlowsky et al. <https://arxiv.org/abs/2111.07966>`__\\"
-msgstr "理论背景参见 `Yadlowsky 等人的论文 <https://arxiv.org/abs/2111.07966>`__\\ 。"
+msgid "Use :doc:`qini_auc_score </api/metrics/qini_auc_score>` for the normalized Qini coefficient. For RATE QINI, call :doc:`rank_average_treatment_effect </api/metrics/rank_average_treatment_effect>` with ``target=\"qini\"``."
+msgstr "使用 :doc:`qini_auc_score </api/metrics/qini_auc_score>` 计算归一化 Qini 系数。要计算 RATE QINI，请调用 :doc:`rank_average_treatment_effect </api/metrics/rank_average_treatment_effect>` 并设置 ``target=\"qini\"``。"
 
 msgid "References"
 msgstr "参考文献"

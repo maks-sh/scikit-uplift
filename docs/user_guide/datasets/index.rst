@@ -221,9 +221,12 @@ difference estimates the incremental purchase rate for this email.
 
 In this experiment, 1.25% of customers who received the men's email purchased,
 compared with 0.57% of controls, a difference of 0.68 percentage points.
-To evaluate which customers to target next, follow the
-:doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`.
-For cache options and return types, see the :doc:`dataset API </api/datasets/index>`.
+
+.. hint::
+
+   To evaluate which customers to target next, follow the
+   :doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`.
+   For cache options and return types, see the :doc:`dataset API </api/datasets/index>`.
 
 References
 ----------

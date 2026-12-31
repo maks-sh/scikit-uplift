@@ -1,7 +1,9 @@
 References
 ==========
 
-Select a title to open the source. The links below each entry take you to the guide pages that cite it.
+.. hint::
+
+   Select a title to open the source. The links below each entry take you to the guide pages that cite it.
 
 Where should I start?
 --------------------------------------------------------------------------------

@@ -14,6 +14,13 @@ The **Qini curve** shows how many additional conversions a treatment is estimate
       :class: intro-art intro-w540
       :alt: Original Qini sketch with model area S1 in blue and perfect area S2 in red.
 
+.. hint::
+   :name: calculate-qini-in-python
+
+   In scikit-uplift, :doc:`qini_auc_score </api/metrics/qini_auc_score>` returns the **normalized Qini coefficient**. Use :doc:`qini_curve </api/metrics/qini_curve>` to get the points and :doc:`plot_qini_curve </api/viz/plot_qini_curve>` to draw the curve.
+
+   For a worked Python example, see the :doc:`uplift metrics tutorial </tutorials/uplift-metrics>`.
+
 In an email campaign, for example, the :doc:`uplift curve <uplift-curve>` estimates how many additional visitors we would get by emailing everyone in the selected audience. Qini counts the estimated gain among those who actually received the email.
 
 Let’s see how this difference affects the way we construct the two curves.
@@ -304,13 +311,6 @@ Using customer counts on the horizontal axis, the five trapezoids under the mode
    :alt: 111.43 divided by 978 gives a Qini coefficient of about 0.114.
 
 Matching the random area gives 0. Matching the perfect area gives 1. In this example reversing the order gives −0.087. If the reference and random areas coincide, the coefficient is undefined.
-
-.. hint::
-   :name: calculate-qini-in-python
-
-   In scikit-uplift, :doc:`qini_auc_score </api/metrics/qini_auc_score>` returns the **normalized Qini coefficient**. Use :doc:`qini_curve </api/metrics/qini_curve>` to get the points and :doc:`plot_qini_curve </api/viz/plot_qini_curve>` to draw the curve.
-
-   For a worked Python example, see the :doc:`uplift metrics tutorial </tutorials/uplift-metrics>`.
 
 For ``by_group``, you can also :ref:`calculate this coefficient from two ROC AUC scores <#roc-auc>` with the default reference.
 

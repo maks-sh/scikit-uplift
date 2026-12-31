@@ -245,9 +245,11 @@ msgstr "在 Python 中加载数据集"
 msgid "For a binary treatment example, compare Hillstrom's men's email with no email. Each arm's mean conversion is the fraction who purchased. Their difference estimates the incremental purchase rate for this email."
 msgstr "以二元干预为例，在 Hillstrom 数据集中比较收到男士商品推广邮件的一组和未收到邮件的一组。各组转化指标的均值就是该组的购买率。用前者减去后者，可以估计这封邮件带来的购买率增量。"
 
-#: user_guide/datasets/index.rst:178
-msgid "In this experiment, 1.25% of customers who received the men's email purchased, compared with 0.57% of controls, a difference of 0.68 percentage points. To evaluate which customers to target next, follow the :doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`. For cache options and return types, see the :doc:`dataset API </api/datasets/index>`."
-msgstr "在这次实验中，收到男士商品推广邮件的顾客中有 1.25% 购买了商品，对照组的购买率为 0.57%，相差 0.68 个百分点。要评估下一次应该给哪些顾客发邮件，请参阅 :doc:`Hillstrom 邮件营销分析 </tutorials/hillstrom-email-data-analysis>`。有关缓存选项和返回类型，请参阅 :doc:`数据集 API </api/datasets/index>`。"
+msgid "In this experiment, 1.25% of customers who received the men's email purchased, compared with 0.57% of controls, a difference of 0.68 percentage points."
+msgstr "在这次实验中，收到男士商品推广邮件的顾客中有 1.25% 购买了商品，对照组的购买率为 0.57%，相差 0.68 个百分点。"
+
+msgid "To evaluate which customers to target next, follow the :doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`. For cache options and return types, see the :doc:`dataset API </api/datasets/index>`."
+msgstr "要评估下一次应该给哪些顾客发邮件，请参阅 :doc:`Hillstrom 邮件营销分析 </tutorials/hillstrom-email-data-analysis>`。有关缓存选项和返回类型，请参阅 :doc:`数据集 API </api/datasets/index>`。"
 
 #: user_guide/datasets/index.rst:9
 msgid "To check predictions against a known effect without downloading data, try :doc:`make_uplift_classification </api/datasets/make_uplift_classification>`. It assumes a constant control response rate and a linear effect of one feature. See how to :doc:`compare model predictions with the true effect </tutorials/synthetic-uplift-classification>`."

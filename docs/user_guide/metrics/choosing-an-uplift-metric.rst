@@ -227,7 +227,9 @@ Worked examples
    * - Plan a campaign and an A/B test
      - :doc:`Hillstrom case study </tutorials/hillstrom-campaign>`
 
-For parameters, see the :doc:`metrics API </api/metrics/index>` and :doc:`visualization API </api/viz/index>`. Next, use a :doc:`treatment policy <../policies/index>` to decide which action to take for each customer.
+.. hint::
+
+   For parameters, see the :doc:`metrics API </api/metrics/index>` and :doc:`visualization API </api/viz/index>`. Next, use a :doc:`treatment policy <../policies/index>` to decide which action to take for each customer.
 
 .. _choosing-an-uplift-metric-references:
 

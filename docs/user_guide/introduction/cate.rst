@@ -226,7 +226,9 @@ Under these conditions, we can compare observed outcomes for customers with the 
 
    \begin{aligned}\tau(x)&=\mathbb E[Y\mid X=x,W=1]\\&\quad-\mathbb E[Y\mid X=x,W=0]\end{aligned}
 
-In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, compare the visit uplift for recent buyers with that for customers whose last purchase was longer ago. How much does the overall average hide?
+.. hint::
+
+   In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, compare the visit uplift for recent buyers with that for customers whose last purchase was longer ago. How much does the overall average hide?
 
 Even a zero average effect can hide customers who benefit and others who are put off. The next chapter explores the :doc:`four customer types <clients>` behind these averages.
 

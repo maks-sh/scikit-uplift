@@ -155,6 +155,10 @@ The right-hand side is the gap between the gain curve and its random baseline. I
 
 The :ref:`Qini coefficient <#what-does-the-coefficient-mean>` uses the Qini curve and normalizes its area above random by a perfect reference. Its value has no currency units.
 
+.. hint::
+
+   Use :doc:`qini_auc_score </api/metrics/qini_auc_score>` for the normalized Qini coefficient. For RATE QINI, call :doc:`rank_average_treatment_effect </api/metrics/rank_average_treatment_effect>` with ``target="qini"``.
+
 .. list-table::
    :header-rows: 1
    :class: intro-table metric-table
@@ -237,8 +241,6 @@ The estimated improvement of **£0.19** is small compared with its **standard er
       The best ranking puts the largest true expected effects first, given the features available before treatment. Draw two customers independently. If their effects are :math:`\tau` and :math:`\tau'`, the maximum is one quarter of the average absolute difference, :math:`Q^* = E[|\tau - \tau'|]/4`. Equal effects give zero.
 
       For a binary outcome, the upper limit is **0.25** when half have effect +1 and half −1. With only nonnegative effects, the limit is **0.125**, attained with half at 0 and half at +1. These limits apply to gain above random per eligible customer averaged over coverage fractions. Sampling noise can push estimates above them. See `Yadlowsky et al., Example 3 <https://arxiv.org/pdf/2111.07966#page=6>`__\  for the definition of RATE QINI.
-
-For the theory, see `Yadlowsky et al. <https://arxiv.org/abs/2111.07966>`__\
 
 .. _rate-references:
 

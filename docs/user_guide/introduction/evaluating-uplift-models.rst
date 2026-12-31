@@ -63,7 +63,9 @@ Now ask model B to rank the same 100 customers. The two top 20 lists have no cus
 
 At 20% coverage, A leads with +20 pp versus 0 pp. At 60%, B leads with +16.7 pp versus +10 pp. At 100%, both lists include everyone, so both estimates equal +4 pp. **The better ranking can depend on how many customers we contact.**
 
-Try the same comparison on :doc:`two Lenta rankings </tutorials/compare-uplift-models-with-qini>`. Compare the models at a fixed budget, then follow their Qini curves across budgets.
+.. hint::
+
+   Try the same comparison on :doc:`two Lenta rankings </tutorials/compare-uplift-models-with-qini>`. Compare the models at a fixed budget, then follow their Qini curves across budgets.
 
 Next, see how :doc:`uplift models <../models/index>` learn these scores. If you already have predictions, go straight to :doc:`uplift metrics <../metrics/index>`.
 

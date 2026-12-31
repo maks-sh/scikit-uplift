@@ -17,9 +17,13 @@ def check_references(root):
     lookup = {u: p["title"] for p in papers for u in [p["url"], *p.get("aliases", [])] if u}
     expected = {p["title"]: set() for p in papers}
     for page in root.rglob("*.html"):
+        main = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser").select_one('[role="main"]')
+        assert any(
+            not hint.find_parent("details") and not hint.find_parent(class_="carousel-step")
+            for hint in main.select(".admonition.hint")
+        ), f"No visible hint on {page}"
         if page.name == "references.html":
             continue
-        main = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser").select_one('[role="main"]')
         for link in main.select("a.external[href]"):
             url = link["href"].split("#")[0]
             if link.find_parent("section", id="references"):
