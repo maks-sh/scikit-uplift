@@ -6,7 +6,7 @@
 <h2 id="toc">什么是目标选择特征（TOC）？</h2>
 <p>随机选择顾客时，入选者的预期平均处理效应等于总体的 <strong>ATE</strong>。<strong>TOC</strong> 衡量排名前 <span class="math notranslate nohighlight">\(q\)</span> 比例顾客的平均效应比总体平均效应高多少。负值表示在该覆盖率下随机选择更好。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{TOC}(q)=\underbrace{\mathrm{ATE}_{\mathrm{top}\ q}}_{\text{入选顾客}}-\underbrace{\mathrm{ATE}}_{\text{全部顾客}}\]</div>
-<p>先沿用<a href="gain.html#cumulative-gain">累计增益</a>中的原始排序。我们用相同的八位顾客和七天净收入计算一个点，再来比较模型 A 和 B。</p>
+<p>先沿用<a href="gain.html#cumulative-gain">累计增益</a>。先用同样的八位顾客计算覆盖率为 25% 时的 TOC，再逐一计算所有可能的覆盖率。</p>
 <section class="carousel-step carousel-start" id="toc-example-1">
 <h3>1. 按预测增量排序</h3>
 <p>每人收到消息的概率为 50%。最后一列为加权贡献，消息组收入乘以 2，对照组乘以 −2。</p><a href="../../images/zh-cn/rate82_step1.svg">
@@ -18,21 +18,21 @@
 <img alt="将八人的贡献相加后除以八。全发时每人净收入预计减少 £0.50。" src="../../images/zh-cn/rate82_step2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
 <section class="carousel-step" id="toc-example-3">
-<h3>3. 选择前一半</h3>
-<p>前四人的贡献合计 £12。计算入选顾客的平均效应时除以四。</p><a href="../../images/zh-cn/rate82_step3.svg">
-<img alt="前四人的贡献合计 £12。计算入选顾客的平均效应时除以四。" src="../../images/zh-cn/rate82_step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h3>3. 选择前 25%</h3>
+<p>覆盖率为 25% 时选出八人中的前两人。两人的贡献合计 £24 − £16 = £8，平均每人 £4。</p><a href="../../images/zh-cn/rate82_step3.svg">
+<img alt="覆盖率为 25% 时选出八人中的前两人。两人的贡献合计 £24 − £16 = £8，平均每人 £4。" src="../../images/zh-cn/rate82_step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
 <section class="carousel-step" id="toc-example-4">
 <h3>4. 减去总体效应</h3>
-<p>与随机选择一半相比，选择排名前一半时，每位入选顾客的预计增量多 £3.50。</p><a href="../../images/zh-cn/rate82_step4.svg">
-<img alt="与随机选择一半相比，选择排名前一半时，每位入选顾客的预计增量多 £3.50。" src="../../images/zh-cn/rate82_step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>与随机选择两人相比，向排名前两位的顾客发送消息，预计每位入选顾客的净收入增加 £4.50。</p><a href="../../images/zh-cn/rate82_step4.svg">
+<img alt="与随机选择两人相比，向排名前两位的顾客发送消息，预计每位入选顾客的净收入增加 £4.50。" src="../../images/zh-cn/rate82_step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
 <section class="carousel-step" id="toc-example-5">
 <h3>5. 计算每个覆盖率下的 TOC</h3>
-<p>全覆盖时入选顾客就是总体，因此 TOC 为零。覆盖率为零时，没有入选顾客可用于计算平均值。</p><a href="../../images/zh-cn/rate82_step5.svg">
-<img alt="全覆盖时入选顾客就是总体，因此 TOC 为零。覆盖率为零时，没有入选顾客可用于计算平均值。" src="../../images/zh-cn/rate82_step5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>高亮的 25% 只是一个例子。要画出完整曲线，需依次选取前 1、2、…、8 人计算 TOC。覆盖率为 100% 时选中所有人，因此 TOC 为零。</p><a href="../../images/zh-cn/rate82_step5.svg">
+<img alt="高亮的 25% 只是一个例子。要画出完整曲线，需依次选取前 1、2、…、8 人计算 TOC。覆盖率为 100% 时选中所有人，因此 TOC 为零。" src="../../images/zh-cn/rate82_step5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
-<p>覆盖率为 50% 时，优势为<strong>每位入选顾客 £3.50</strong>。分摊到全部八人就是每人 £1.75，正是累计增益曲线高出随机基线的距离。若截点落在一对同分顾客中间，就对两种可能顺序取平均。</p>
+<p>覆盖率为 25% 时，优势为<strong>每位入选顾客 £4.50</strong>。分摊到全部八人，得到 0.25 × £4.50 = <strong>每人 £1.125</strong>。这正是累计增益曲线高出随机基线的距离。若截点落在一对同分顾客中间，就对两种可能顺序取平均。</p>
 <h2 id="from-toc-to-rate">从 TOC 到 RATE</h2>
 <p>TOC 描述单一覆盖率下的表现。要汇总整个排序，可以为每个覆盖率指定权重 <span class="math notranslate nohighlight">\(\alpha(q)\)</span>，再对加权优势积分。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{RATE}_{\alpha}=\int_0^1\underbrace{\alpha(q)}_{\text{权重}}\cdot\underbrace{\mathrm{TOC}(q)}_{\text{优势}}\,dq\]</div><a href="../../images/zh-cn/rate82_weights.svg">

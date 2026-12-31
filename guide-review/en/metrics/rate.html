@@ -6,7 +6,7 @@
 <h2 id="toc">What is the targeting operator characteristic (TOC)?</h2>
 <p>If we pick customers at random, their expected average treatment effect is the population <strong>ATE</strong>. The <strong>TOC</strong> asks how much larger the average effect is among the top fraction <span class="math notranslate nohighlight">\(q\)</span> of the ranking. A negative value means random selection does better at that coverage.</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{TOC}(q)=\underbrace{\mathrm{ATE}_{\mathrm{top}\ q}}_{\text{Selected customers}}-\underbrace{\mathrm{ATE}}_{\text{Everyone}}\]</div>
-<p>Start with the original ranking from <a href="gain.html#cumulative-gain">Cumulative gain</a>. We’ll use the same eight customers and their seven-day net revenue to calculate one point before comparing models A and B.</p>
+<p>Start with the original ranking from <a href="gain.html#cumulative-gain">Cumulative gain</a>. We’ll calculate TOC at 25% coverage for the same eight customers, then repeat the calculation at every possible audience size.</p>
 <section class="carousel-step carousel-start" id="toc-example-1">
 <h3>1. Rank by predicted uplift</h3>
 <p>Each customer had a 50% chance of receiving a message. The last column shows weighted revenue, twice the observed amount for recipients and its negative double for controls.</p><a href="../../images/rate82_step1.svg">
@@ -18,21 +18,21 @@
 <img alt="Sum all eight contributions and divide by eight. Messaging everyone would reduce estimated net revenue by £0.50 per customer." src="../../images/rate82_step2.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
 <section class="carousel-step" id="toc-example-3">
-<h3>3. Select the top half</h3>
-<p>The first four contributions sum to £12. For the average effect among selected customers, divide by four.</p><a href="../../images/rate82_step3.svg">
-<img alt="The first four contributions sum to £12. For the average effect among selected customers, divide by four." src="../../images/rate82_step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h3>3. Select the top 25%</h3>
+<p>At 25% coverage we select two of eight customers. Their contributions sum to £24 − £16 = £8, or £4 per selected customer.</p><a href="../../images/rate82_step3.svg">
+<img alt="At 25% coverage we select two of eight customers. Their contributions sum to £24 − £16 = £8, or £4 per selected customer." src="../../images/rate82_step3.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
 <section class="carousel-step" id="toc-example-4">
 <h3>4. Subtract the overall effect</h3>
-<p>Selecting the top half rather than a random half adds an estimated £3.50 per selected customer.</p><a href="../../images/rate82_step4.svg">
-<img alt="Selecting the top half rather than a random half adds an estimated £3.50 per selected customer." src="../../images/rate82_step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>Messaging the top two customers instead of two chosen at random adds an estimated £4.50 in net revenue per selected customer.</p><a href="../../images/rate82_step4.svg">
+<img alt="Messaging the top two customers instead of two chosen at random adds an estimated £4.50 in net revenue per selected customer." src="../../images/rate82_step4.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
 <section class="carousel-step" id="toc-example-5">
 <h3>5. Repeat at each coverage level</h3>
-<p>At full coverage the selected group is the entire population, so TOC ends at zero. At zero coverage there is no selected group to average.</p><a href="../../images/rate82_step5.svg">
-<img alt="At full coverage the selected group is the entire population, so TOC ends at zero. At zero coverage there is no selected group to average." src="../../images/rate82_step5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>The highlighted 25% is just one example. To draw the full curve, repeat the calculation for the top 1, 2, …, 8 customers. At 100% the selected group is everyone, so TOC is zero.</p><a href="../../images/rate82_step5.svg">
+<img alt="The highlighted 25% is just one example. To draw the full curve, repeat the calculation for the top 1, 2, …, 8 customers. At 100% the selected group is everyone, so TOC is zero." src="../../images/rate82_step5.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 </section>
-<p>At 50% coverage, the advantage is <strong>£3.50 per selected customer</strong>. Spread across all eight customers, that is £1.75 each, the gap above random selection on the gain curve. If a cutoff splits a tied pair, we average over both possible orders.</p>
+<p>At 25% coverage, the advantage is <strong>£4.50 per selected customer</strong>. Spread across all eight customers, that’s 0.25 × £4.50 = <strong>£1.125 per eligible customer</strong>. This is the gap above the random baseline on the gain curve. If a cutoff splits a tied pair, we average over both possible orders.</p>
 <h2 id="from-toc-to-rate">From TOC to RATE</h2>
 <p>TOC describes one audience size at a time. To summarize the whole ranking, choose a weight <span class="math notranslate nohighlight">\(\alpha(q)\)</span> for each coverage level and integrate the weighted advantage.</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\mathrm{RATE}_{\alpha}=\int_0^1\underbrace{\alpha(q)}_{\text{Weight}}\cdot\underbrace{\mathrm{TOC}(q)}_{\text{Advantage}}\,dq\]</div><a href="../../images/rate82_weights.svg">
