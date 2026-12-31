@@ -173,7 +173,7 @@ plt.subplots_adjust(bottom=0.15)
 plt.show()
 ```
 
-<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/quick_start_wau.png" width="620" alt="Purchase rates with and without the message by score decile. Observed uplift ranges from +25.8 percentage points in the first decile to −10.3 in the last.">
+<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/ee83ad51523bbf8f15a8cba8ecb204cfe27ddf3c/docs/_static/images/quick_start_wau.png" width="620" alt="Purchase rates with and without the message by score decile. Observed uplift ranges from +25.8 percentage points in the first decile to −10.3 in the last.">
 
 **Are both groups represented throughout the ranking?** The [treatment balance curve](https://www.uplift-modeling.com/en/latest/api/viz/plot_treatment_balance_curve.html)
 shows the share of customers who received a message in a sliding window of 200.
