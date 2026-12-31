@@ -1,6 +1,6 @@
 <section id="metric-rate">
 <h1>Rank-weighted average treatment effects (RATE)</h1><span id="rank-average-treatment-effect"></span>
-<p>Model A gives a higher estimated return per message when we contact the top quarter of customers. Model B does better when the campaign reaches three quarters of the audience. <strong>Which ranking should we use?</strong></p>
+<p>Model A leads when we message the top 25% of customers. Model B leads when we reach 75%. <strong>How can two metrics pick different winners from the same rankings?</strong></p>
 <p><strong>Rank-weighted average treatment effects (RATE)</strong> measure how well a ranking prioritizes customers who benefit from treatment. They compare the ranking with random selection. The choice of metric determines how much small and large audiences matter.</p><a href="../../images/rate82_intro.svg">
 <img alt="A leads at 25% coverage, both rankings tie at 50%, and B leads at 75%." src="../../images/rate82_intro.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="toc">What is the targeting operator characteristic (TOC)?</h2>
@@ -57,8 +57,8 @@
 <h2 id="model-choice">Can AUTOC and QINI select different models?</h2>
 <p>Return to the opening graph. We keep all eight outcomes and assignments fixed and change only the order of the four tied pairs. At 25% coverage, A leads by £2 per selected customer. At 75%, B leads by about £1.33. Both select the same customers at 50% and 100%.</p><a href="../../images/rate82_winners.svg">
 <img alt="A ranks AB, CD, GH, EF and wins AUTOC (£2.3435 vs £2.0982). B ranks CD, AB, EF, GH and wins QINI (£0.9375 vs £0.8125)." src="../../images/rate82_winners.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<p>Each box contains two equally ranked customers. <strong>A wins on AUTOC</strong> because of its early lead. QINI reduces that lead at 25% to £0.50 and gives B a £1 advantage at 75%. Across the full curve, <strong>B wins on QINI</strong>. These are illustrative rankings, not evidence that either model generalizes better.</p>
-<p>Choose the metric before inspecting test outcomes. Use <strong>AUTOC</strong> when small audiences deserve more emphasis, or <strong>QINI</strong> for cumulative gain across audience sizes. If you already know the budget, compare <a href="gain.html#read-gain">gain at that coverage</a> or <a href="uplift_at_k.html">Uplift@k</a> directly.</p>
+<p>Each box contains two equally ranked customers. <strong>A wins on AUTOC</strong> because of its early lead. QINI weights each lead by coverage. At 25%, A’s lead becomes 0.25 × £2 = £0.50 per eligible customer. At 75%, B’s lead becomes 0.75 × £1.33 ≈ £1 per eligible customer. Across the full curve, <strong>B wins on QINI</strong>. These are illustrative rankings, not evidence that either model generalizes better.</p>
+<p>Choose the metric before looking at the test results. See <a href="choosing.html">Which uplift metric should I use?</a> for guidance on matching the metric to your campaign.</p>
 <h2 id="comparing-two-rankings">Is one ranking really better than another?</h2>
 <p>Suppose the store currently groups customers into two priority tiers, A–D and E–H. Should it switch to the original four scores from the carousel? Evaluate both rankings on the same customers. The two-tier rule has a QINI of £0.8750. The four-score model has a QINI of £1.0625.</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\Delta=1.0625-0.8750=0.1875\]</div><a href="../../images/rate82_error.svg">
@@ -75,7 +75,7 @@
 
 <p class="admonition-title">Note</p>
 
-<p><strong>What limits population RATE QINI?</strong> The best ranking puts the
+<p>The best ranking puts the
 largest true expected effects first, given the features available
 before treatment. Draw two customers independently. If their effects
 are <span class="math notranslate nohighlight">\(\tau\)</span> and <span class="math notranslate nohighlight">\(\tau'\)</span>, the maximum is one quarter of the
@@ -90,5 +90,5 @@ fractions. Sampling noise can push estimates above them. See
 <a class="reference external" href="https://arxiv.org/pdf/2111.07966#page=6">Yadlowsky et al., Example 3</a>
 for the definition of RATE QINI.</p>
 </div></details>
-<p>For the theory, see <a href="https://arxiv.org/abs/2111.07966">Yadlowsky et al.</a> Continue to <a href="qini_autoc.html">Choosing QINI or AUTOC</a> for another example.</p>
+<p>For the theory, see <a href="https://arxiv.org/abs/2111.07966">Yadlowsky et al.</a></p>
 </section>

@@ -1,6 +1,6 @@
 <section id="metric-rate">
 <h1>秩加权平均干预效应 (RATE)</h1><span id="rank-average-treatment-effect"></span>
-<p>选择排名前四分之一的顾客时，模型 A 的平均增量更高。覆盖四分之三的顾客时，模型 B 的效果更好。<strong>该选择哪种排序？</strong></p>
+<p>向排名前 25% 的顾客发送消息时，模型 A 领先。覆盖率达到 75% 时，模型 B 领先。<strong>为什么用两种指标评价同一对排序，会得出不同的赢家？</strong></p>
 <p><strong>秩加权平均处理效应（RATE）</strong>衡量一种排序能否优先选出受益更多的顾客。该系列指标将排序与随机选择比较，不同指标对小规模和大规模受众的重视程度不同。</p><a href="../../images/zh-cn/rate82_intro.svg">
 <img alt="覆盖率为 25% 时 A 领先，50% 时持平，75% 时 B 领先。" src="../../images/zh-cn/rate82_intro.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
 <h2 id="toc">什么是目标选择特征（TOC）？</h2>
@@ -57,8 +57,8 @@
 <h2 id="model-choice">AUTOC 和 QINI 会选出不同的模型吗？</h2>
 <p>回到开头的图。保持八位顾客的结果和分组不变，仅改变四对同分顾客的排序。覆盖率为 25% 时，A 每位入选顾客领先 £2。覆盖率为 75% 时，B 领先约 £1.33。覆盖率为 50% 和 100% 时，两者选中的顾客相同。</p><a href="../../images/zh-cn/rate82_winners.svg">
 <img alt="A 按 AB、CD、GH、EF 排序，AUTOC 胜出（£2.3435 对 £2.0982）。B 按 CD、AB、EF、GH 排序，QINI 胜出（£0.9375 对 £0.8125）。" src="../../images/zh-cn/rate82_winners.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<p>每个方框代表一对同分顾客。<strong>A 凭前段优势赢得 AUTOC</strong>。QINI 加权后，A 在 25% 处的优势变为 £0.50，而 B 在 75% 处的优势为 £1。综合整条曲线，<strong>B 赢得 QINI</strong>。这个排序示例不能证明哪个模型泛化能力更好。</p>
-<p>查看测试结果前就应确定指标。若更关注小规模受众，选择 <strong>AUTOC</strong>。若关注不同覆盖率的累计增益，选择 <strong>QINI</strong>。预算固定时，可直接比较<a href="gain.html#read-gain">该覆盖率下的增益</a>或 <a href="uplift_at_k.html">Uplift@k</a>。</p>
+<p>每个方框代表一对同分顾客。<strong>A 凭前段优势赢得 AUTOC</strong>。QINI 按覆盖率加权。按全体顾客计算，A 在 25% 处的人均优势为 0.25 × £2 = £0.50，B 在 75% 处的人均优势为 0.75 × £1.33 ≈ £1。综合整条曲线，<strong>B 赢得 QINI</strong>。这个排序示例不能证明哪个模型泛化能力更好。</p>
+<p>在查看测试结果前确定评估指标。如何根据营销目标选择指标，请参阅<a href="choosing.html">如何选择 uplift 指标</a>。</p>
 <h2 id="comparing-two-rankings">一种排序真的优于另一种吗？</h2>
 <p>假设商店目前将顾客分为 A–D 和 E–H 两档。是否应该改用轮播图中的四档评分？在同一批顾客上评估，原两档规则的 QINI 为 £0.8750，四档模型为 £1.0625。</p>
 <div class="math notranslate nohighlight" style="overflow-x:auto">\[\Delta=1.0625-0.8750=0.1875\]</div><a href="../../images/zh-cn/rate82_error.svg">
@@ -75,9 +75,9 @@
 
 <p class="admonition-title">备注</p>
 
-<p><strong>总体 RATE QINI 的上限取决于什么？</strong> 给定干预前可用的特征，按真实的条件平均干预效应从高到低排序，得分最高。从总体中独立随机抽取两名顾客，记他们的效应为 <span class="math notranslate nohighlight">\(\tau\)</span> 和 <span class="math notranslate nohighlight">\(\tau'\)</span>。两者之差的绝对值取平均，再除以 4，就得到最大值 <span class="math notranslate nohighlight">\(Q^* = E[|\tau - \tau'|]/4\)</span>。如果所有人的效应相同，最大值就是零。</p>
+<p>给定干预前可用的特征，按真实的条件平均干预效应从高到低排序，得分最高。从总体中独立随机抽取两名顾客，记他们的效应为 <span class="math notranslate nohighlight">\(\tau\)</span> 和 <span class="math notranslate nohighlight">\(\tau'\)</span>。两者之差的绝对值取平均，再除以 4，就得到最大值 <span class="math notranslate nohighlight">\(Q^* = E[|\tau - \tau'|]/4\)</span>。如果所有人的效应相同，最大值就是零。</p>
 
 <p>对于二元结果，当一半人的效应为 +1、另一半为 −1 时，达到上限 <strong>0.25</strong>。如果效应都非负，则上限为 <strong>0.125</strong>，在一半人的效应为 0、另一半为 +1 时达到。这些上限适用于各覆盖比例下相对随机选择的人均增益的平均值，分母为全体符合条件的顾客人数。抽样波动可能使估计值超过这些上限。RATE QINI 的定义参见 <a class="reference external" href="https://arxiv.org/pdf/2111.07966#page=6">Yadlowsky 等人的示例 3</a>。</p>
 </div></details>
-<p>理论背景参见 <a href="https://arxiv.org/abs/2111.07966">Yadlowsky 等人的论文</a>。更多示例见<a href="qini_autoc.html">如何选择 QINI 或 AUTOC</a>。</p>
+<p>理论背景参见 <a href="https://arxiv.org/abs/2111.07966">Yadlowsky 等人的论文</a>。</p>
 </section>
