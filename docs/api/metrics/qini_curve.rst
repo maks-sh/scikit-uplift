@@ -17,6 +17,7 @@ received an email and four were controls.
 
 .. code-block:: python
 
+    import numpy as np
     from sklift.metrics import qini_curve
 
     purchased = [1, 1, 1, 0, 0, 0, 0, 1]
@@ -25,7 +26,11 @@ received an email and four were controls.
 
     for strategy in ("overall", "by_group"):
         x, gain = qini_curve(purchased, scores, email, strategy=strategy)
-        print(strategy, gain[x == 4].item())
+        print(strategy, np.interp(4, x, gain))
+
+The requested audience size may fall between two points. Tied scores
+can skip a size, and separate rankings can produce fractional sizes.
+``np.interp`` reads the gain along the straight line between adjacent points.
 
 * **overall** (Adjusted Qini) takes rows 1–4. Two of the three email
   recipients bought, as did the only control. The local ratio of group

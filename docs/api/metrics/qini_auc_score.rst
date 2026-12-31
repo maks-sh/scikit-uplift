@@ -53,4 +53,46 @@ The classic coefficient divides by a perfect area above random.
 :ref:`RATE QINI <rank-average-treatment-effect>` measures gain above
 random in outcome units without this normalization.
 
+How separate rankings relate to ROC AUC
+========================================
+
+With ``strategy="by_group"`` and ``negative_effect=True``, you can check
+the coefficient using two ordinary ROC AUCs. In each group :math:`g`,
+use the observed outcome as the label and the predicted uplift as the
+score. Keep the same score direction in both groups. Let :math:`p_g` be
+the response rate and :math:`v_g = p_g(1-p_g)`.
+
+Write :math:`F_g(q)` for cumulative responses in the top fraction
+:math:`q`, divided by the **full group size**. Linear interpolation
+within a tie gives half credit to each tied pair of a responder and
+a non-responder, just as in ROC AUC. The area above the group's diagonal is
+
+.. math::
+
+    \int_0^1 [F_g(q)-q p_g] \,dq
+    = v_g \left(\mathrm{AUC}_g-\tfrac12\right).
+
+This follows by subtracting :math:`p_g/2` from the response area in
+equation (17) of Betlei et al. (2020). Subtract the control area from
+the treatment area, then divide by the corresponding
+:doc:`perfect area <perfect_qini_curve>`. The common scale factor
+:math:`NT` (sample size times treatment group size) cancels, giving
+
+.. math::
+
+    Q =
+    \frac{v_T(2\mathrm{AUC}_T-1) - v_C(2\mathrm{AUC}_C-1)}
+         {v_T+v_C}.
+
+When :math:`v_T=v_C>0`, this reduces to
+:math:`\mathrm{AUC}_T-\mathrm{AUC}_C`. A group with a constant outcome
+contributes zero even though its ROC AUC is undefined. If both groups
+have constant outcomes, the coefficient is undefined.
+
+For ``"by_group"``, the scalar calculation uses integer pair counts up
+to the final division. :doc:`qini_curve <qini_curve>` returns
+floating-point coordinates for separate rankings, so integrating those
+points can introduce rounding error, especially when the reference
+area above random is small.
+
 In the Lenta tutorial, :ref:`compare the Qini coefficient with the gain at a 10% contact budget </tutorials/uplift-metrics.nblink#read-the-qini-curve>`.

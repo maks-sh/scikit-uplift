@@ -556,13 +556,14 @@ def qini_curve(y_true, uplift, treatment, *, strategy='overall'):
 
     Example::
 
+        import numpy as np
         from sklift.metrics import qini_curve
 
         purchased = [0, 1, 0, 1, 1, 0, 0, 1]
         scores = [0.4, 0.3, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
         treatment = [0, 1, 1, 1, 0, 0, 1, 0]
         size, gain = qini_curve(purchased, scores, treatment)
-        print(gain[size == 4].item())
+        print(np.interp(4, size, gain))
 
     Among the top four customers, two of the three treated customers
     bought the product. The one control customer did not. The estimated
@@ -570,11 +571,26 @@ def qini_curve(y_true, uplift, treatment, *, strategy='overall'):
     estimate is very uncertain.
 
     References:
-        Nicholas J Radcliffe. (2007). Using control groups to target on predicted lift:
-        Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007.
+        Radcliffe, N. J. (2007). Using control groups to target on
+        predicted lift: Building and assessing uplift models.
+        Direct Marketing Analytics Journal, 14–21.
+
+        Rzepakowski, P., & Jaroszewicz, S. (2010).
+        `Decision trees for uplift modeling
+        <https://home.ipipan.waw.pl/sj/pdf/ICDM10web.pdf#page=7>`_.
+        IEEE ICDM, 441–450. Section IV.A describes comparing equal
+        fractions of the treatment and control groups.
+
+        Yi, R. S., & Frost, W. T. (2020).
+        `Uplift model evaluation for randomized control trials
+        <https://ryi.me/papers/uplift_eval.pdf#page=4>`_.
+        Section 3.1.3, equation (12) gives the adjusted Qini curve.
 
         Devriendt, F., Guns, T., & Verbeke, W. (2020).
-        Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
+        `Learning to rank for uplift modeling
+        <https://arxiv.org/pdf/2002.05897#page=5>`_.
+        Section 2.2, Table 2 and equations (9) and (13) describe
+        separate and joint rankings, respectively.
     """
 
     y_true, uplift, treatment = _qini_inputs(y_true, uplift, treatment, strategy)
@@ -652,6 +668,14 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True, *, strategy='ove
         :func:`.qini_auc_score`: Compute the normalized Qini coefficient.
 
         :func:`.plot_qini_curve`: Plot the Qini curve.
+
+    References:
+        Surry, P. D., & Radcliffe, N. J. (2011).
+        `Quality measures for uplift models
+        <https://stochasticsolutions.com/pdf/kdd2011late.pdf#page=6>`_.
+        Section 4, equations (22) and (23) give the reference areas
+        for separate rankings with and without negative effects,
+        respectively, on a per-customer scale.
     """
 
     _check_qini_strategy(strategy)
@@ -767,8 +791,12 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True, *, strategy=
     extra purchases at a specific audience size, use :func:`.qini_curve`.
 
     References:
-        Nicholas J Radcliffe. (2007). Using control groups to target on predicted lift:
-        Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007.
+        Betlei, A., Diemert, E., & Amini, M.-R. (2020).
+        `Treatment targeting by AUUC maximization with generalization
+        guarantees <https://arxiv.org/pdf/2012.09897#page=13>`_.
+        Equations (16) and (17) in the supplementary proofs relate
+        the area under each group's response curve to ROC AUC.
+        See :func:`.perfect_qini_curve` for the normalization.
     """
 
     # TODO: Add Continuous Outcomes
