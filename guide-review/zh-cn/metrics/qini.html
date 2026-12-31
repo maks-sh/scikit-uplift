@@ -153,6 +153,6 @@
 <p>在 100、200、300 人处增量为 6、10、10。模型面积为 2,100，随机面积为 1,500，理想面积分别为 18,350 和 2,950。相除前各自减去 1,500。</p>
 <p>对于 <a class="reference internal" href="rate.html#rank-average-treatment-effect"><span class="std std-ref">RATE QINI</span></a>，按最佳顺序选择顾客，相比随机选择，在所有覆盖比例上取平均后，<strong>每名符合条件的顾客约对应 0.01333 名新增买家</strong>。这里每组人数均分，每人有 50% 的概率收到邮件。把新增人数乘以 2，就能估算给所有入选顾客发邮件的效果。再把横纵坐标分别除以 300，得到覆盖比例和人均增益。两个示例的面积都是 600 × 2 / 300²，无需用理想曲线归一化。</p></details>
 <h2 id="related-metrics">如何根据实验选择指标？</h2>
-<p><a href="qini_implementations.html">为什么不同库的 Qini 得分不同？</a> 看看相同预测如何得出不同赢家。</p>
+<p><a href="qini_implementations.html">为什么 Qini 得分会不同？</a> 看看不同定义如何改变同一组预测的得分。</p>
 <p>二元结果且随机分配概率相同时可用经典 Qini 系数。预算固定时可查看 <a href="uplift_at_k.html">Uplift@k</a> 或<a href="../../tutorials/uplift-metrics.html">了解 Lenta 示例中 10% 覆盖率的结果</a>。</p>
 <p><a href="rate.html#population-qini-limit">RATE QINI</a> 对不同覆盖率下每位符合条件顾客超出随机选择的增量取平均，无需除以理想面积。对于消费金额或分配概率不同的实验，请继续阅读<a href="gain.html#cumulative-gain">累计增益</a>。</p></section>

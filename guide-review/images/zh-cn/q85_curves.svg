@@ -3,7 +3,7 @@
     <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
   </g></defs><rect width="800" height="450" fill="#10111b"/><rect width="800" height="62" fill="#49ed81"/>
 <text x="400" y="41" font-size="27" fill="#10111b">相同预测，不同的 Qini 曲线</text>
-<text x="205" y="107" font-size="24" fill="white">scikit-uplift</text>
+<text x="205" y="107" font-size="24" fill="white">调整式 Qini</text>
 <text x="31" y="346" font-size="17" fill="white">0</text>
 <path d="M50 340h310" stroke="#565f75"/>
 <text x="31" y="256" font-size="17" fill="white">1</text>
@@ -35,8 +35,8 @@
 <circle cx="282.5" cy="340" r="3" fill="#bc9aff"/>
 <circle cx="321.25" cy="295.0" r="3" fill="#bc9aff"/>
 <circle cx="360.0" cy="340" r="3" fill="#bc9aff"/>
-<text x="205" y="418" font-size="22" fill="#49ed81">模型 A 胜出</text>
-<text x="600" y="107" font-size="24" fill="white">libuplift</text>
+<text x="205" y="418" font-size="22" fill="#49ed81">A  >  B</text>
+<text x="600" y="107" font-size="24" fill="white">分组式 Qini</text>
 <text x="426" y="346" font-size="17" fill="white">0</text>
 <path d="M445 340h310" stroke="#565f75"/>
 <text x="426" y="256" font-size="17" fill="white">1</text>
@@ -60,7 +60,7 @@
 <circle cx="600.0" cy="340" r="3" fill="#bc9aff"/>
 <circle cx="677.5" cy="250" r="3" fill="#bc9aff"/>
 <circle cx="755.0" cy="340" r="3" fill="#bc9aff"/>
-<text x="600" y="418" font-size="22" fill="#bc9aff">模型 B 胜出</text>
+<text x="600" y="418" font-size="22" fill="#bc9aff">B  >  A</text>
 <text x="280" y="139" font-size="18" fill="#49ed81">— 模型 A</text>
 <text x="513" y="139" font-size="18" fill="#bc9aff">┄ 模型 B</text>
 </svg>
