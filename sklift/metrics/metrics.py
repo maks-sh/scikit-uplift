@@ -240,7 +240,7 @@ def perfect_uplift_curve(y_true, treatment):
         array (shape = [>2]), array (shape = [>2]): Points on a curve.
 
     See also:
-        :func:`.uplift_curve`: Compute the area under the Qini curve.
+        :func:`.uplift_curve`: Compute the points of the uplift curve.
 
         :func:`.uplift_auc_score`: Compute normalized
         Area Under the Uplift curve from prediction scores.
@@ -481,11 +481,11 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True):
         ValueError: If ``negative_effect=False`` and the observed net gain is negative.
 
     See also:
-        :func:`.qini_curve`: Compute Qini curve.
+        :func:`.qini_curve`: Compute the points of the Qini curve.
 
-        :func:`.qini_auc_score`: Compute the area under the Qini curve.
+        :func:`.qini_auc_score`: Compute the normalized Qini coefficient.
 
-        :func:`.plot_qini_curves`: Plot Qini curves from predictions..
+        :func:`.plot_qini_curve`: Plot the Qini curve.
     """
 
     check_consistent_length(y_true, treatment)
