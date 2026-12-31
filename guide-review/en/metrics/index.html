@@ -1,19 +1,14 @@
 <section id="uplift-metrics">
 <span id="uplift-metrics-guide"></span>
 <h1>Uplift metrics</h1>
-
-<p>We trained several uplift models for the Hillstrom email campaign. Each predicts how much sending the email would change a customer’s probability of visiting the website. <strong>How can we tell which model ranks customers better?</strong></p>
-<h2 id="evaluation">Why is evaluating uplift models different?</h2>
-<p>For a classifier, we can check a predicted probability against whether the customer visited. For a regressor, we can compare predicted spending with the amount they spent. What would we compare an uplift prediction with?</p><a href="../../images/met67_truth.svg">
-<img alt="We observe the visit with email. The outcome without email is unknown." src="../../images/met67_truth.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<p>For each customer we observe only one of the two <a href="../introduction/cate.html">potential outcomes</a>. We cannot calculate the error against a known individual treatment effect. We can, however, estimate the <strong>average effect for a group</strong>.</p>
-<h2 id="ranking">How can we evaluate an uplift model?</h2>
-<p>Rank customers by predicted uplift. Within each part of the ranking, compare treatment and control outcomes. We’ll illustrate this with fictional data based on the Hillstrom email campaign.</p>
-<h2 id="compare">How do we compare uplift models?</h2>
-<p>Suppose we train a second model. Both models rank the same test customers, but they may put different people at the top. For each audience size, select the highest-ranked customers under each model and compare the estimated uplift in the two selections.</p><a href="../../images/met67_compare.svg">
-<img alt="At 20, 40, 60, 80 and 100 percent coverage, uplift in pp is 20, 15, 10, 5, 4 for A and 0, 5, 16.67, 7.5, 4 for B." src="../../images/met67_compare.svg" style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
-<p>Model A leads for a small audience. As the campaign grows, Model B overtakes it. At full coverage both rankings include everyone, so the estimates agree. <strong>The best model can depend on how many customers we plan to contact.</strong></p>
-<p id="calibration">A ranking tells us whom to contact first. Can we also trust the predicted size of the effect? <a href="calibration.html">Uplift calibration</a> checks whether predicted effects agree with estimates from the experiment.</p>
+<span id="evaluation"></span><p>Use <strong>uplift metrics</strong> to evaluate predictions on a <a href="../introduction/data_collection.html">held-out randomized experiment</a>. Fix the model before looking at test outcomes. Score every test customer using only features available before treatment, including customers assigned to control.</p>
+<h2 id="ranking">What data do we need?</h2>
+<p>Most ranking metrics take three aligned vectors. For customer <em>i</em>, record whether they visited within two weeks, the model’s predicted change in visit probability and their original email assignment. Keep the same customer order in all three vectors.</p>
+<a href="../../_images/eval90_vectors.svg"><img src="../../_images/eval90_vectors.svg" alt="metric takes observed outcomes, predicted uplift and treatment assignments in matching customer order." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<div class="admonition hint"><p class="admonition-title">Hint</p><p>In scikit-uplift, these inputs are <code>y_true</code> (observed outcomes), <code>uplift</code> (predicted effects) and <code>treatment</code> (assignment). <a href="gain.html#propensity">Cumulative gain</a> and <a href="rate.html">RATE</a> also require assignment probabilities.</p>
+</div>
+<span id="compare"></span><p>Let’s start with <a href="uplift_at_k.html">Uplift@k</a>. For the <a href="../introduction/evaluation.html#compare">100 customers in the Introduction example</a>, how much would emailing the top 20% change their visit rate?</p>
+<span id="calibration"></span><p>To check the size of predicted effects, see <a href="calibration.html">uplift calibration</a>. For a quick comparison, jump to <a href="choosing.html">Which uplift metric should I use?</a></p>
 <div class="toctree-wrapper compound" id="choose">
 
 <p class="caption" role="heading"><span class="caption-text">Contents</span></p>

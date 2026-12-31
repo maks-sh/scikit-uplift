@@ -1,0 +1,19 @@
+<section id="evaluating-uplift-models"><h1>How do we evaluate uplift models?</h1>
+<p>Suppose two models recommend different customers for the next Hillstrom email campaign. Both predict how much the email would change each customer’s probability of visiting the website within two weeks. <strong>How can we check those predictions?</strong></p>
+<h2 id="evaluation">What can we observe?</h2>
+<p>A classifier predicts a visit probability, and we observe whether the customer visited. A regression model predicts spending, and we observe the amount spent. For uplift, we would need to see what the same customer did both with and without the email.</p>
+<a href="../../images/eval90_observed.svg"><img src="../../images/eval90_observed.svg" alt="A visit and an amount are observable. The visit outcome without email is missing for this recipient." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>Only one of those <a href="cate.html">potential outcomes</a> is observable. Even when someone visits after receiving an email, we cannot tell whether the email caused that visit.</p>
+<h2 id="ranking">From one customer to a group</h2>
+<p>We can estimate the <strong>average effect for a group</strong>. Take 100 fictional customers in a <a href="data_collection.html">randomized test</a> inspired by Hillstrom. Model A ranks them using only information available before the campaign. Among its top 20, compare the visit rates of customers randomly assigned to receive the email and those assigned to receive none.</p>
+<a href="../../images/eval90_group.svg"><img src="../../images/eval90_group.svg" alt="The top 20 include 4 visitors among 10 email recipients and 2 among 10 controls." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>The estimated increase is <strong>20 percentage points (pp)</strong> for this group. With just ten customers in each arm, a single visit changes the estimate by 10 pp. We use this small example to show the calculation.</p>
+<h2 id="calibration">What makes a good uplift model?</h2>
+<p><strong>Ranking</strong> asks whether the customers near the top benefit more on average. <a href="../metrics/calibration.html">Calibration</a> asks whether the predicted size of the effect is credible. Among customers with predictions near +10 pp, for example, is the estimated increase close to 10 pp?</p>
+<a href="../../images/eval90_questions.svg"><img src="../../images/eval90_questions.svg" alt="Illustrative score bands ordered by average effect and a calibration plot near the diagonal." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<h2 id="compare">Which model should rank the customers?</h2>
+<p>Now ask model B to rank the same 100 customers. The two top 20 lists have no customers in common. To compare the models fairly, keep the audience size fixed and estimate the average effect in each model’s selection.</p>
+<a href="../../images/eval90_compare.svg"><img src="../../images/eval90_compare.svg" alt="At 20% A leads by 20 pp to 0. At 60% B leads by 16.7 pp to 10. Both reach 4 pp at 100%." style="display:block;width:100%;height:auto;margin:0 auto 18px"/></a>
+<p>At 20% coverage, A leads with +20 pp versus 0 pp. At 60%, B leads with +16.7 pp versus +10 pp. At 100%, both lists include everyone, so both estimates equal +4 pp. <strong>The better ranking can depend on how many customers we contact.</strong></p>
+<p>Next, see how <a href="../models/index.html">uplift models</a> learn these scores. If you already have predictions, go straight to <a href="../metrics/index.html">uplift metrics</a>.</p>
+</section>

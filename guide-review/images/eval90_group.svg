@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="450" viewBox="0 0 800 450" font-family="Arial,PingFang SC,sans-serif" font-weight="700" text-anchor="middle"><title>One unknown effect, one group estimate</title><defs>
+  <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
+  </g>
+  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#c8c8cc" /></linearGradient>
+  <g id="mail" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#paper)" />
+    <path d="M1 22L17 8 33 22" fill="none" />
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)" />
+  </g>
+  <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</defs><rect width="800" height="450" fill="#f7cf24"/><rect width="800" height="68" fill="#121018"/>
+<text x="400" y="45" font-size="30" fill="white">One unknown effect, one group estimate</text>
+<path d="M276 98L276 420" stroke="#121018" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="137" y="125" font-size="24" fill="#121018">One customer</text>
+<use xlink:href="#buyer" transform="translate(137 158) scale(2)" color="#49249e"/>
+<use xlink:href="#mail" x="44" y="256"/>
+<circle cx="71" cy="273" r="12" fill="#5022a0" stroke="#f7cf24" stroke-width="2"/>
+<text x="71" y="278" font-size="14" fill="white">M</text>
+<text x="166" y="275" font-size="21" fill="#121018">Visited</text>
+<use xlink:href="#mail" x="44" y="311"/>
+<path d="M52 313L70 333" stroke="red" stroke-width="5" stroke-dasharray="none"/>
+<path d="M70 313L52 333" stroke="red" stroke-width="5" stroke-dasharray="none"/>
+<text x="166" y="330" font-size="21" fill="#121018">Unknown</text>
+<text x="137" y="393" font-size="24" fill="#49249e">Y(1) − Y(0) = ?</text>
+<text x="538" y="121" font-size="24" fill="#121018">Model A · top 20%</text>
+<use xlink:href="#mail" x="307" y="174"/>
+<circle cx="334" cy="191" r="12" fill="#5022a0" stroke="#f7cf24" stroke-width="2"/>
+<text x="334" y="196" font-size="14" fill="white">M</text>
+<use xlink:href="#buyer" transform="translate(372 170) scale(0.83)" color="#49249e"/>
+<path d="M381 168l5 5 10 -13" stroke="#121018" stroke-width="4" fill="none"/>
+<use xlink:href="#buyer" transform="translate(404 170) scale(0.83)" color="#49249e"/>
+<path d="M413 168l5 5 10 -13" stroke="#121018" stroke-width="4" fill="none"/>
+<use xlink:href="#buyer" transform="translate(436 170) scale(0.83)" color="#49249e"/>
+<path d="M445 168l5 5 10 -13" stroke="#121018" stroke-width="4" fill="none"/>
+<use xlink:href="#buyer" transform="translate(468 170) scale(0.83)" color="#49249e"/>
+<path d="M477 168l5 5 10 -13" stroke="#121018" stroke-width="4" fill="none"/>
+<use xlink:href="#buyer" transform="translate(500 170) scale(0.83)" color="#49249e"/>
+<use xlink:href="#buyer" transform="translate(532 170) scale(0.83)" color="#49249e"/>
+<use xlink:href="#buyer" transform="translate(564 170) scale(0.83)" color="#49249e"/>
+<use xlink:href="#buyer" transform="translate(596 170) scale(0.83)" color="#49249e"/>
+<use xlink:href="#buyer" transform="translate(628 170) scale(0.83)" color="#49249e"/>
+<use xlink:href="#buyer" transform="translate(660 170) scale(0.83)" color="#49249e"/>
+<text x="720" y="192" font-size="24" fill="#49249e">40%</text>
+<use xlink:href="#mail" x="307" y="262"/>
+<path d="M315 264L333 284" stroke="red" stroke-width="5" stroke-dasharray="none"/>
+<path d="M333 264L315 284" stroke="red" stroke-width="5" stroke-dasharray="none"/>
+<use xlink:href="#buyer" transform="translate(372 258) scale(0.83)" color="#00594b"/>
+<path d="M381 256l5 5 10 -13" stroke="#121018" stroke-width="4" fill="none"/>
+<use xlink:href="#buyer" transform="translate(404 258) scale(0.83)" color="#00594b"/>
+<path d="M413 256l5 5 10 -13" stroke="#121018" stroke-width="4" fill="none"/>
+<use xlink:href="#buyer" transform="translate(436 258) scale(0.83)" color="#00594b"/>
+<use xlink:href="#buyer" transform="translate(468 258) scale(0.83)" color="#00594b"/>
+<use xlink:href="#buyer" transform="translate(500 258) scale(0.83)" color="#00594b"/>
+<use xlink:href="#buyer" transform="translate(532 258) scale(0.83)" color="#00594b"/>
+<use xlink:href="#buyer" transform="translate(564 258) scale(0.83)" color="#00594b"/>
+<use xlink:href="#buyer" transform="translate(596 258) scale(0.83)" color="#00594b"/>
+<use xlink:href="#buyer" transform="translate(628 258) scale(0.83)" color="#00594b"/>
+<use xlink:href="#buyer" transform="translate(660 258) scale(0.83)" color="#00594b"/>
+<text x="720" y="280" font-size="24" fill="#00594b">20%</text>
+<text x="537" y="337" font-size="20" fill="#121018">✓ Visited within two weeks</text>
+<text x="537" y="394" font-size="32" fill="#49249e">40% − 20% = +20 pp</text>
+</svg>
