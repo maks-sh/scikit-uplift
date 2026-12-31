@@ -257,7 +257,9 @@ def check_pages(en, zh, templates, complete=False):
     for _, site in sites.values():
         # Line numbers in the rendered text break Python copied from Markdown.
         quick_start = site / "quick_start.html"
-        examples = read_html(quick_start).select('[role="main"] .highlight-python pre')
+        examples = read_html(quick_start).select(
+            '[role="main"] :is(.highlight-python, .highlight-python3, .highlight-py, .highlight-py3) pre'
+        )
         assert examples, quick_start
         for number, example in enumerate(examples, 1):
             compile(example.get_text(), f"{quick_start} block {number}", "exec")
