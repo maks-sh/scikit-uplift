@@ -61,6 +61,36 @@ class PublishedDocsTest(unittest.TestCase):
             with self.assertRaises(checks.CheckError):
                 checks.page(self.session, f"/{language}/stable/guide.html", path, version="0.9.0")
 
+    @patch.object(checks, "git")
+    def test_latest_home_pages_follow_the_deployed_template(self, git):
+        layout = "docs/_templates/layout.html"
+        files = {checks.CHINESE_REGISTRY, layout}
+        marker = '<meta name="sklift-release" content="0.9.0">'
+
+        def homes(tag, template):
+            git.return_value = template
+            return {probe.args[1]: probe for probe in checks.site_checks(self.session, tag, files)
+                    if probe.func == checks.page and probe.args[1].endswith("/latest/index.html")}
+
+        old = homes("v0.8.0", "<title>{{ title }}</title>")
+        current = homes("v0.9.0", marker)
+        for language, title in (("en", "Uplift modeling in Python"), ("zh-cn", "用 Python 做增量建模")):
+            path = f"/{language}/latest/index.html"
+            html = (f'<head><title>scikit-uplift — {title}</title>'
+                    f'<link rel="canonical" href="{checks.ORIGIN}{path}"></head>')
+            self.session.get.return_value = response(body=html)
+            old[path]()
+            valid = html.replace("</head>", marker + "</head>")
+            self.session.get.return_value = response(body=valid)
+            current[path]()
+            for bad in (html, valid.replace("0.9.0", "0.8.0"), valid.replace(marker, marker * 2),
+                        valid.replace("</title>", " — scikit-uplift</title>")):
+                self.session.get.return_value = response(body=bad)
+                with self.subTest(path=path, body=bad), self.assertRaises(checks.CheckError):
+                    current[path]()
+        self.assertEqual(git.call_args_list, [call("show", f"refs/tags/{tag}:{layout}")
+                                              for tag in ("v0.8.0", "v0.9.0")])
+
     def test_robots_and_alternate_links(self):
         path = "/en/latest/demo.html"
         for bad in (response(body=document(path), **{"X-Robots-Tag": "noindex,follow"}),
@@ -178,7 +208,7 @@ class PublishedDocsTest(unittest.TestCase):
         self.assertEqual([call.args[1] for call in notebook.call_args_list], ["commit", "commit"])
         git.assert_any_call("ls-tree", "--name-only", "commit", "docs/locale/zh_CN/tutorials.json",
                             "docs/user_guide/models/classification.rst", "docs/_ext/page_sitemaps.py",
-                            "docs/_extra/robots.txt")
+                            "docs/_extra/robots.txt", "docs/_templates/layout.html")
         git.assert_called_with("ls-remote", "--exit-code", "origin", "refs/heads/docs-release")
         self.assertEqual(site.call_args.args[1:], ("v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))
 
