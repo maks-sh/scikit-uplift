@@ -36,8 +36,8 @@ msgstr "Hillstrom 实验随机分配邮件。下一次活动用预测的干预�
 msgid "**Sending the same email to everyone is also a policy.** Here’s how four rules would treat the same three customers. Only the last one uses our model’s predictions."
 msgstr "**给所有人发同一封邮件也是一种策略。**\\ 下面对同三位顾客应用四种规则，只有最后一种使用模型的预测结果。"
 
-msgid "Same customers, different policies. Only the last rule uses the predictions"
-msgstr "同一批顾客，不同的策略. 只有最后一条规则使用预测结果"
+msgid "The first three rules email nobody, send M to everyone or send W to everyone. The fourth uses predictions to choose M for customer 1, W for customer 2 and no email for customer 3."
+msgstr "前三条规则分别是不给任何人发邮件、给所有人发 M、给所有人发 W。第四条规则根据预测给顾客 1 发 M，给顾客 2 发 W，不给顾客 3 发邮件。"
 
 msgid "How do we choose the best action for each customer? Would personalized emails bring more visitors than sending everyone the same email? What if our budget limits how many customers we can contact?"
 msgstr "如何为每位顾客选择最佳行动？与给所有人发送同一封邮件相比，个性化邮件能带来更多访客吗？如果预算有限，只能联系一部分顾客，又该怎么办？"

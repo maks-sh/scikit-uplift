@@ -19,7 +19,7 @@ msgid "Start with a T-learner"
 msgstr "从 T-learner 开始"
 
 msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, compare ``Mens E-Mail`` with ``No E-Mail``. We count a visit within 14 days. The probabilities below are illustrative, with equal assignment chances in this comparison."
-msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 中，比较男装邮件组与对照组 14 天内的访问情况。以下概率用于演示，假设两组等概率分配。"
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 中，比较男装邮件组 ``Mens E-Mail`` 与不发邮件的对照组 ``No E-Mail`` 在 14 天内的网站访问情况。以下概率用于演示，假设两组等概率分配。"
 
 msgid "With email 18%, without email 10%, a difference of 8 percentage points."
 msgstr "发邮件 18%，不发邮件 10%，相差 8 个百分点。"
@@ -187,7 +187,7 @@ msgid "Multiple treatments"
 msgstr "多种干预"
 
 msgid "Compare ``Mens E-Mail`` (M) and ``Womens E-Mail`` (W) with ``No E-Mail`` (C). The R-learner fits on pairs. Here both effect regressors use **all three groups**. A control visit changes both targets because both subtract the same control score. The orange lines mark which targets receive the correction."
-msgstr "将 ``Mens E-Mail`` （M）和 ``Womens E-Mail`` （W）分别与 ``No E-Mail`` （C）比较。R-learner 按组配对拟合，而这里两个效应回归模型都使用 **全部三组数据**。对照组的访问会改变两个目标值，因为两者都减去同一个对照得分。橙色下划线标出受到校正影响的目标。"
+msgstr "将男装邮件组 ``Mens E-Mail`` （M）和女装邮件组 ``Womens E-Mail`` （W）分别与不发邮件的对照组 ``No E-Mail`` （C）比较。R-learner 按组配对拟合，而这里两个效应回归模型都使用 **全部三组数据**。对照组的访问会改变两个目标值，因为两者都减去同一个对照得分。橙色下划线标出受到校正影响的目标。"
 
 msgid "Underlines mark targets affected by each correction. Correcting C affects both."
 msgstr "下划线标出受校正影响的目标。校正 C 会影响两个目标。"

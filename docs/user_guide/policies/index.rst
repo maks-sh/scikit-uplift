@@ -26,7 +26,7 @@ A **treatment policy** is a rule that chooses an action for each customer using 
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Same customers, different policies. Only the last rule uses the predictions
+      :alt: The first three rules email nobody, send M to everyone or send W to everyone. The fourth uses predictions to choose M for customer 1, W for customer 2 and no email for customer 3.
 
 How do we choose the best action for each customer? Would personalized emails bring more visitors than sending everyone the same email? What if our budget limits how many customers we can contact?
 

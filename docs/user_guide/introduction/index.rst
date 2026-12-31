@@ -156,8 +156,6 @@ For each group, we can estimate uplift in exactly the same way as before.
 
 The estimated uplift is higher among customers who purchased more recently (8.15 pp vs. 7.04 pp). However, the difference is small and could be due to chance. We cannot confidently conclude that the email works better for this group.
 
-.. _#fit-a-t-learner:
-.. _#would-the-ranking-work-again:
 .. _#from-experiments-to-uplift-modeling:
 
 From experiments to uplift modeling
@@ -192,6 +190,14 @@ We can give each customer a prediction, but we can never observe what the same c
 .. hint::
 
    In the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>`, compare visit rates for each email with the no-email group before pooling the two email groups.
+
+   .. _#fit-a-t-learner:
+
+   To estimate uplift for each customer, :ref:`fit a T-learner on Hillstrom <#two_models-examples>`. It predicts visit probabilities with and without the email.
+
+   .. _#would-the-ranking-work-again:
+
+   Would the ranking work on new customers? :ref:`Set aside a test group <#which-rule-should-we-use>` before choosing whom to email.
 
 Python examples
 ===============

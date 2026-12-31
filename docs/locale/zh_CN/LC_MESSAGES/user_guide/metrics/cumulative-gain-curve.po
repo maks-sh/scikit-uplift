@@ -61,7 +61,7 @@ msgid "1. Rank the eight customers"
 msgstr "1. 对八位顾客排序"
 
 msgid "Higher scores come first. Customers with the same score enter together. E spent nothing. G had a net refund of £2."
-msgstr "按分数降序排列，同分顾客一起入选。净收入包含零消费和退款。"
+msgstr "按分数降序排列，同分顾客一起入选。顾客 E 的消费金额为 £0。顾客 G 的净退款为 £2，因此净收入为 −£2。"
 
 msgid "2. Weight each outcome"
 msgstr "2. 对观测结果加权"
@@ -79,7 +79,7 @@ msgid "4. Calculate gain at 50% coverage"
 msgstr "4. 计算覆盖率为 50% 时的增益"
 
 msgid "Adding £24 − £16 + £20 − £16 gives £12. Spread that gain across the eight eligible customers."
-msgstr "四人的贡献合计 £12，按全部八人计算人均增益。"
+msgstr "前四位顾客的贡献合计为 £24 − £16 + £20 − £16 = £12。将这笔增益分摊到全部八位符合条件的顾客身上。"
 
 msgid "5. Expand the audience"
 msgstr "5. 扩大受众"

@@ -181,7 +181,7 @@ Reproduce the three rows in the diagrams, then make M unavailable. To match the 
 
 **Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`
 
-Would this personalized policy bring more visitors than sending everyone M? Let’s :doc:`evaluate the policy <../metrics/policy>` using the original Hillstrom experiment before launching another campaign.
+Now lift the budget limit and make both emails available again. Across all 19,200 Hillstrom test customers, would choosing M or W for each customer bring more visitors than sending M to everyone? Let’s :doc:`evaluate both policies <../metrics/policy>`.
 
 .. _choosing-a-treatment-references:
 

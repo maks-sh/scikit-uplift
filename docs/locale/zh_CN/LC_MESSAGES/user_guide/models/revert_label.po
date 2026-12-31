@@ -133,7 +133,7 @@ msgid "Recall the :doc:`four customer types <../introduction/clients>`, includin
 msgstr "回顾 :doc:`四类顾客 <../introduction/clients>`，其中一类是反感型 (Sleeping Dogs)，也称 Do Not Disturbs。如果能看到两种潜在结果，每类顾客在两种分配方案下分别会得到什么标签？"
 
 msgid "Email and control labels are 1 and 1 for Persuadables, 1 and 0 for Sure Things, 0 and 1 for Lost Causes and 0 and 0 for Sleeping Dogs."
-msgstr "两种标签依次为 11、10、01 和 00。"
+msgstr "每对标签中，第一个是邮件组标签，第二个是对照组标签。可说服型顾客为（1，1），必然响应型顾客为（1，0），无响应型顾客为（0，1），反感型顾客为（0，0）。"
 
 msgid "Persuadables always get 1 and Sleeping Dogs always get 0. Sure Things and Lost Causes each get 1 half the time under 50/50 assignment. Their contributions cancel when we double the probability and subtract one. A single observed label cannot identify a customer’s type."
 msgstr "可说服型总是得到 1，反感型总是得到 0。等概率分配时，其余两类各有一半机会得到 1。概率乘以 2 再减 1 后，这两类的贡献为零。不能根据单个观测标签确定顾客类型。"

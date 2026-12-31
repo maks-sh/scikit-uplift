@@ -4,8 +4,26 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from bs4 import BeautifulSoup
+
 import check_internal_links as links
+from check_guide_anchors import check_citation_urls
 from check_archived_releases import archive_targets, build_native_targets, check_archive_targets
+
+
+class GuideCitationsTest(unittest.TestCase):
+    def test_registry_covers_sections_and_rubrics_but_stops_before_credits(self):
+        citation = '<p><a class="external" href="https://example.org/study#page=3">Paper</a></p>'
+        credits = '<section id="credits"><a class="external" href="https://example.org/author">Author</a></section>'
+        for block in (
+            f'<section id="references">{citation}</section>',
+            f'<p class="rubric" id="references">参考文献</p>{citation}',
+        ):
+            with self.subTest(block=block):
+                main = BeautifulSoup(block + credits, "html.parser")
+                check_citation_urls(main, "index.html", {"https://example.org/study"})
+                with self.assertRaisesRegex(AssertionError, "example.org/study"):
+                    check_citation_urls(main, "index.html", set())
 
 
 class InternalLinksTest(unittest.TestCase):

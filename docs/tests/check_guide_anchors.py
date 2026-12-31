@@ -9,6 +9,21 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 
+def check_citation_urls(main, page, lookup):
+    blocks = main.select("section#references")
+    # The guide index uses a rubric so its one citation stays out of the sidebar.
+    rubric = main.select_one(".rubric#references")
+    if rubric:
+        for sibling in rubric.find_next_siblings():
+            if sibling.name == "section" or "rubric" in sibling.get("class", []):
+                break
+            blocks.append(sibling)
+    for block in blocks:
+        for link in block.select("a.external[href]"):
+            url = link["href"].split("#")[0]
+            assert url in lookup, (page, url)
+
+
 def check_references(root):
     registry = Path(__file__).resolve().parents[1] / "_data/references.json"
     papers = json.loads(registry.read_text(encoding="utf-8"))
@@ -38,10 +53,9 @@ def check_references(root):
                 compile(block.get_text(), str(page), "exec")
         if page.name == "references.html":
             continue
+        check_citation_urls(main, page, lookup)
         for link in main.select("a.external[href]"):
             url = link["href"].split("#")[0]
-            if link.find_parent("section", id="references"):
-                assert url in lookup, (page, url)
             if url in lookup:
                 expected[lookup[url]].add(page.relative_to(root).as_posix())
     for entry in entries:

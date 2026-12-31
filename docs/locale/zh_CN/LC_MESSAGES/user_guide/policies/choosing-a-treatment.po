@@ -111,8 +111,8 @@ msgstr "顾客 #33042 从 4.7% 升至 11.0%，增加 6.3 个百分点。#30038 �
 msgid "We’d send M to **#33042**. The predicted increase is 6.3 percentage points, compared with 3.9 for #30038. Across customers, the baselines differ, so they no longer cancel."
 msgstr "我们会给 **#33042** 发男装邮件。预计访问概率增加 6.3 个百分点，高于 #30038 的 3.9 个百分点。不同顾客的基准不同，不能再相互抵消。"
 
-msgid "Would this personalized policy bring more visitors than sending everyone M? Let’s :doc:`evaluate the policy <../metrics/policy>` using the original Hillstrom experiment before launching another campaign."
-msgstr "个性化策略能比统一发送男装邮件带来更多访客吗？在新活动上线前，我们可以用原来的 Hillstrom 实验数据\\ :doc:`评估策略 <../metrics/policy>`。"
+msgid "Now lift the budget limit and make both emails available again. Across all 19,200 Hillstrom test customers, would choosing M or W for each customer bring more visitors than sending M to everyone? Let’s :doc:`evaluate both policies <../metrics/policy>`."
+msgstr "现在取消预算限制，重新开放两种邮件。对于 Hillstrom 测试集中的全部 19,200 位顾客，分别为每人选择 M 或 W，能比统一发送 M 带来更多访客吗？下面来 :doc:`评估这两种策略 <../metrics/policy>`。"
 
 msgid "References"
 msgstr "参考文献"

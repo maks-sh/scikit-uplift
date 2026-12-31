@@ -168,6 +168,12 @@ msgstr "整个人群的 7.66 个百分点和某一画像的 12 个百分点分�
 msgid "In the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>`, compare visit rates for each email with the no-email group before pooling the two email groups."
 msgstr "在 :doc:`Hillstrom 数据分析教程 </tutorials/hillstrom-email-data-analysis>` 中，先分别比较两种邮件与不发邮件时的访问率，再合并两个邮件组。"
 
+msgid "To estimate uplift for each customer, :ref:`fit a T-learner on Hillstrom <#two_models-examples>`. It predicts visit probabilities with and without the email."
+msgstr "要估计每位顾客的增量，可以 :ref:`用 Hillstrom 数据训练 T-learner <#two_models-examples>`，分别预测发邮件和不发邮件时的访问概率。"
+
+msgid "Would the ranking work on new customers? :ref:`Set aside a test group <#which-rule-should-we-use>` before choosing whom to email."
+msgstr "这种排序对新顾客也有效吗？在决定给谁发邮件之前，先 :ref:`留出独立的测试集 <#which-rule-should-we-use>`。"
+
 msgid "Python examples"
 msgstr "Python 示例"
 

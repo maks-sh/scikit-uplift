@@ -146,6 +146,8 @@ Here each customer had a 50% chance of email. In the first bin IPS gives (4 × 2
 
    **See the scikit-uplift plot for a larger simulation**
 
+   .. _uplift-calibration-simulation:
+
    In this separate simulation, 50,000 customers each have a 50% chance of receiving an email. The outcome is a purchase. In the top bin the model predicts about +8 pp and the experiment estimates about +13 pp. At both ends the forecasts are too close to zero.
 
    .. image:: ../../_static/images/user_guide/ug_uplift_calibration.png
@@ -188,7 +190,7 @@ On the :doc:`calibration plot </api/viz/plot_policy_calibration>`, this band app
 
 Both the email and control must have had a positive assignment probability for every customer. Even then, a small band may have no matches on one side. The table marks the estimate as undefined (NaN). A customer who received the email and never visited still counts as a match.
 
-The plot skips bands with undefined estimates and warns you. Check the assignment counts for the full test sample. If it includes both customers who received the email and customers who received no email, try fewer bands. If either group is missing, you need a test sample with both groups. See the :ref:`worked example <uplift-calibration-plot>` for a simulated campaign.
+The plot skips bands with undefined estimates and warns you. Check the assignment counts for the full test sample. If it includes both customers who received the email and customers who received no email, try fewer bands. If either group is missing, you need a test sample with both groups. See the :ref:`calibration plot for 50,000 simulated customers <uplift-calibration-simulation>`.
 
 The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks through these checks for a real email campaign.
 
