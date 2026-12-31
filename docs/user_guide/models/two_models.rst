@@ -270,20 +270,36 @@ The true uplift is +3 percentage points, but the models predict −1. A rule tha
 
 Could we use the difference between observed outcomes and model predictions to learn treatment effects? That’s the idea behind the :doc:`X-learner <x_learner>`.
 
-References
-==========
-
-1️⃣ Betlei, Artem & Diemert, Eustache & Amini, Massih-Reza. (2018). `Uplift Prediction with Dependent Feature Representation in Imbalanced Treatment and Control Conditions <https://doi.org/10.1007/978-3-030-04221-9_5>`__\ : 25th International Conference, ICONIP 2018, Siem Reap, Cambodia, December 13–16, 2018, Proceedings, Part V. 10.1007/978-3-030-04221-9_5.
-
-2️⃣ Zhao, Yan & Fang, Xiao & Simchi-Levi, David. (2017). `Uplift Modeling with Multiple Treatments and General Response Types <https://doi.org/10.1137/1.9781611974973.66>`__\ . 10.1137/1.9781611974973.66.
-
-3️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\ .
-
 .. _#two_models-examples:
 .. _examples-using-sklift-models-twomodels:
 
-Examples
-========
+Python examples
+===============
+
+Fit TLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later).
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import TLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   classifier = DecisionTreeClassifier(
+       max_depth=4, min_samples_leaf=200, random_state=42
+   )
+   model = TLearner(classifier)
+   model.fit(X.loc[train], y.loc[train], w.loc[train])
+   uplift = model.predict(X.loc[test]).reshape(-1)
+   print((100 * uplift[:5]).round(2))
+
+**Run the full notebooks**
 
 :doc:`How do I evaluate a CausalML T-learner? </tutorials/evaluate-causalml-econml>`
    Use the predicted change in visit probability to calculate Uplift@10%, Qini and AUUC on Hillstrom.
@@ -296,3 +312,12 @@ Examples
 
 :doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
    Use SHAP to explain the difference between the predicted probabilities of a visit with and without an email.
+
+References
+==========
+
+1️⃣ Betlei, Artem & Diemert, Eustache & Amini, Massih-Reza. (2018). `Uplift Prediction with Dependent Feature Representation in Imbalanced Treatment and Control Conditions <https://doi.org/10.1007/978-3-030-04221-9_5>`__\ : 25th International Conference, ICONIP 2018, Siem Reap, Cambodia, December 13–16, 2018, Proceedings, Part V. 10.1007/978-3-030-04221-9_5.
+
+2️⃣ Zhao, Yan & Fang, Xiao & Simchi-Levi, David. (2017). `Uplift Modeling with Multiple Treatments and General Response Types <https://doi.org/10.1137/1.9781611974973.66>`__\ . 10.1137/1.9781611974973.66.
+
+3️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\ .

@@ -124,6 +124,13 @@ Use the known assignment probability. Even a 50/50 draw can produce unequal grou
 
 An uplift tree, for example, can split a node to separate groups with different treatment effects rather than to improve outcome prediction alone. Uplift trees, uplift forests and specialized boosting are not yet implemented in scikit-uplift. A model-agnostic method can still estimate an effect directly in its final step, as the R-learner does; it need not modify the base algorithm.
 
+Python examples
+===============
+
+In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, fit seven learners on the same training rows and compare their customer lists at the same budget.
+
+You can now choose a learner for your experiment and interpret its predictions. Try :doc:`fitting a model in a scikit-learn pipeline </tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics <../metrics/index>` to check how well it ranks customers.
+
 References
 ==========
 
@@ -146,7 +153,3 @@ References
    dr_learner
    revert_label
    transformed_outcome
-
-In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, fit seven learners on the same training rows and compare their customer lists at the same budget.
-
-You can now choose a learner for your experiment and interpret its predictions. Try :doc:`fitting a model in a scikit-learn pipeline </tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics <../metrics/index>` to check how well it ranks customers.

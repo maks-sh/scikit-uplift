@@ -292,6 +292,41 @@ Try it when assignment probabilities are known or you can estimate both outcome 
 
 For :doc:`doubly robust policy evaluation <../metrics/policy>`, obtain separate outcome predictions on an independent sample. Next, :doc:`Class Transformation <revert_label>` shows how to turn binary outcomes and assignments into classification labels.
 
+.. _#dr_learner-examples:
+
+Python examples
+===============
+
+Fit DRLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later).
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import DRLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   classifier = DecisionTreeClassifier(
+       max_depth=4, min_samples_leaf=200, random_state=42
+   )
+   regressor = DecisionTreeRegressor(
+       max_depth=3, min_samples_leaf=200, random_state=42
+   )
+   model = DRLearner(classifier, regressor, random_state=42)
+   model.fit(X.loc[train], y.loc[train], w.loc[train], propensity={0: 0.5, 1: 0.5})
+   uplift = model.predict(X.loc[test]).reshape(-1)
+   print((100 * uplift[:5]).round(2))
+
+**Run the full notebooks**
+
+Compare the two emails with a shared control in the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`.
+
 References
 ==========
 
@@ -300,10 +335,3 @@ References
 We use the DR targets from Section 4.2 with cross-fitting. The paper fits the first stage on the full sample.
 
 2️⃣ Kennedy, E. H. (2023). `Towards optimal doubly robust estimation of heterogeneous causal effects <https://doi.org/10.1214/23-EJS2157>`__\ .
-
-.. _#dr_learner-examples:
-
-Examples
-========
-
-Compare the two emails with a shared control in the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`.

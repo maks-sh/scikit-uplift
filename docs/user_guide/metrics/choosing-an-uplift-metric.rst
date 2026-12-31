@@ -209,7 +209,7 @@ Before comparing models
 
 .. _choosing-an-uplift-metric-worked-example:
 
-Worked examples
+Python examples
 ===============
 
 .. list-table::

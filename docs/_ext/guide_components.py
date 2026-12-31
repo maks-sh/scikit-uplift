@@ -33,6 +33,9 @@ def preserve_model_fragments(app, doctree, docname):
                "predicting-uplift", "id1", "id2", "multiple-treatments", "four-customer-types"}
     existing = {key for node in doctree.findall(nodes.Element) for key in node["ids"]}
     for node in doctree.findall(nodes.Element):
+        if "python-examples" in node["ids"] and "examples" not in existing:
+            node["ids"].append("examples")
+            existing.add("examples")
         for key in list(node["ids"]):
             alias = key.removeprefix(prefix)
             if alias in aliases and alias not in existing:
@@ -91,6 +94,8 @@ def preserve_chapter_fragments(app, doctree, docname):
     if docname.endswith(("/uplift-at-k", "/uplift-by-percentile")):
         first = next(doctree.findall(nodes.section))
         first["ids"].append("metric-" + prefix[:-1].replace("-", "_"))
+    if docname == "user_guide/metrics/choosing-an-uplift-metric" and "worked-examples" not in existing:
+        doctree.ids["python-examples"]["ids"].append("worked-examples")
     if docname != "user_guide/metrics/index":
         return
     section = next(doctree.findall(nodes.section))

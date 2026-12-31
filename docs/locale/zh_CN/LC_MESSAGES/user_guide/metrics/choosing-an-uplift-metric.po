@@ -276,8 +276,8 @@ msgstr "检查低覆盖率时干预组与对照组的人数。"
 msgid "Estimate uncertainty in the difference before declaring a winner."
 msgstr "判断优劣前估计差异的不确定性。"
 
-msgid "Worked examples"
-msgstr "实例分析"
+msgid "Python examples"
+msgstr "Python 示例"
 
 msgid "Your goal"
 msgstr "目标"

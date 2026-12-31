@@ -200,18 +200,36 @@ The usual conversion gives :math:`2\times0.756-1=0.512`, or 51.2 percentage poin
 
 Can we build the assignment probabilities into the target? That’s the idea behind :doc:`Transformed Outcome <transformed_outcome>`.
 
-References
-==========
-
-1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. `Uplift modeling for clinical trial data <https://home.ipipan.waw.pl/sj/pdf/logsemi.pdf>`__\ . ICML Workshop on Clinical Data Analysis, 2012.
-
-2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ , §3.2.
-
 .. _#revert_label-examples:
 .. _examples-using-sklift-models-classtransformation:
 
-Examples
-========
+Python examples
+===============
+
+Fit ClassTransformation on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later).
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import ClassTransformation
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   classifier = DecisionTreeClassifier(
+       max_depth=4, min_samples_leaf=200, random_state=42
+   )
+   model = ClassTransformation(classifier)
+   model.fit(X.loc[train], y.loc[train], w.loc[train])
+   uplift = model.predict(X.loc[test]).reshape(-1)
+   print((100 * uplift[:5]).round(2))
+
+**Run the full notebooks**
 
 :doc:`Explain an individual uplift prediction with SHAP </tutorials/uplift-model-shap-values>`.
 
@@ -226,3 +244,10 @@ Train a class transformation model and compare it with other uplift approaches i
 External notebook by `Kirill Liksakov <https://github.com/kirrlix1994>`__\  (English).
 
 `View notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__\  · `Source on GitHub <https://github.com/kirrlix1994/Retail_hero>`__\ .
+
+References
+==========
+
+1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. `Uplift modeling for clinical trial data <https://home.ipipan.waw.pl/sj/pdf/logsemi.pdf>`__\ . ICML Workshop on Clinical Data Analysis, 2012.
+
+2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ , §3.2.

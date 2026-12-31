@@ -165,8 +165,8 @@ msgstr "1️⃣ Maciej Jaskowski and Szymon Jaroszewicz. `Uplift modeling for cl
 msgid "2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ , §3.2."
 msgstr "2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ , §3.2."
 
-msgid "Examples"
-msgstr "示例"
+msgid "Python examples"
+msgstr "Python 示例"
 
 msgid ":doc:`Explain an individual uplift prediction with SHAP </tutorials/uplift-model-shap-values>`."
 msgstr ":doc:`用 SHAP 解释单个顾客的增量预测结果 </tutorials/uplift-model-shap-values>`。"
@@ -188,3 +188,9 @@ msgstr "由 `Kirill Liksakov <https://github.com/kirrlix1994>`__\\  编写的外
 
 msgid "`View notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__\\  · `Source on GitHub <https://github.com/kirrlix1994/Retail_hero>`__\\ ."
 msgstr "`查看 Notebook <https://nbviewer.jupyter.org/github/kirrlix1994/Retail_hero/blob/master/Retail_hero_contest_2nd_place_solution.ipynb>`__\\  · `查看 GitHub 源码 <https://github.com/kirrlix1994/Retail_hero>`__\\ 。"
+
+msgid "Fit ClassTransformation on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later)."
+msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照组训练 ClassTransformation。输出的五个数字表示测试集中前五位顾客的访问概率变化估计值，单位为百分点。七个模型示例使用相同的数据划分（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "**Run the full notebooks**"
+msgstr "**运行完整的笔记本**"

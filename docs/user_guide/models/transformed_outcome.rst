@@ -223,16 +223,41 @@ From uplift models to uplift metrics
 
 Which model should we choose if we never observe both potential outcomes for the same customer? In :doc:`Uplift metrics <../metrics/index>`, we’ll see how to evaluate predictions using treatment and control groups.
 
+.. _#transformed_outcome-examples:
+
+Python examples
+===============
+
+Fit ClassTransformationReg on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later).
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeRegressor
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import ClassTransformationReg
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   regressor = DecisionTreeRegressor(
+       max_depth=3, min_samples_leaf=200, random_state=42
+   )
+   model = ClassTransformationReg(regressor, propensity_val=0.5)
+   model.fit(X.loc[train], y.loc[train], w.loc[train])
+   uplift = model.predict(X.loc[test]).reshape(-1)
+   print((100 * uplift[:5]).round(2))
+
+**Run the full notebooks**
+
+:doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`
+
 References
 ==========
 
 1️⃣ Athey & Imbens (2016). `Recursive partitioning for heterogeneous causal effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC4941430/>`__\ .
 
 2️⃣ P. Richard Hahn, Jared S. Murray, and Carlos Carvalho. `Bayesian Regression Tree Models for Causal Inference: Regularization, Confounding, and Heterogeneous Effects <https://doi.org/10.1214/19-BA1195>`__\ . 2020.
-
-.. _#transformed_outcome-examples:
-
-Examples
-========
-
-:doc:`Explain a transformed-outcome prediction with SHAP </tutorials/uplift-model-shap-values>`

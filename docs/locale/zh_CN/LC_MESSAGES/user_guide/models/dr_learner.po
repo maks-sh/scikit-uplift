@@ -216,8 +216,14 @@ msgstr "我们用交叉拟合计算第 4.2 节中的双重稳健目标值。论�
 msgid "2️⃣ Kennedy, E. H. (2023). `Towards optimal doubly robust estimation of heterogeneous causal effects <https://doi.org/10.1214/23-EJS2157>`__\\ ."
 msgstr "2️⃣ Kennedy, E. H. (2023). `Towards optimal doubly robust estimation of heterogeneous causal effects <https://doi.org/10.1214/23-EJS2157>`__\\ ."
 
-msgid "Examples"
-msgstr "示例"
+msgid "Python examples"
+msgstr "Python 示例"
 
 msgid "Compare the two emails with a shared control in the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>`."
 msgstr "在 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>`\\ 中，将两种邮件与同一对照组比较。"
+
+msgid "Fit DRLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later)."
+msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照组训练 DRLearner。输出的五个数字表示测试集中前五位顾客的访问概率变化估计值，单位为百分点。七个模型示例使用相同的数据划分（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "**Run the full notebooks**"
+msgstr "**运行完整的笔记本**"

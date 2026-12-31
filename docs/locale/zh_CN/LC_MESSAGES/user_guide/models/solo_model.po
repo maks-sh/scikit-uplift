@@ -246,8 +246,8 @@ msgstr "1️⃣ Lo, Victor. (2002). `The True Lift Model <https://doi.org/10.114
 msgid "2️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ ."
 msgstr "2️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ ."
 
-msgid "Examples"
-msgstr "示例"
+msgid "Python examples"
+msgstr "Python 示例"
 
 msgid ":doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`"
 msgstr ":doc:`应该给哪些顾客发送短信？ </tutorials/retailhero-uplift-models>` · :doc:`俄文版 </tutorials/retailhero-uplift-models-ru>`"
@@ -266,3 +266,9 @@ msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplif
 
 msgid "Use SHAP to see how much past spending and other features contribute to the uplift predicted by SLearner."
 msgstr "用 SHAP 查看历史消费金额等特征对 SLearner 预测的增量各有多大贡献。"
+
+msgid "Fit SLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later)."
+msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照组训练 SLearner。输出的五个数字表示测试集中前五位顾客的访问概率变化估计值，单位为百分点。七个模型示例使用相同的数据划分（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "**Run the full notebooks**"
+msgstr "**运行完整的笔记本**"

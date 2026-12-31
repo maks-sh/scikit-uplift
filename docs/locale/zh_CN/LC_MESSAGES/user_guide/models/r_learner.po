@@ -237,8 +237,14 @@ msgstr "参考文献"
 msgid "1️⃣ Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://doi.org/10.1093/biomet/asaa076>`__\\ . We apply the binary R-loss in equation (4) separately to each treatment and control. See also the discussion of the binarized R-learner in Appendix C of `Acharki et al. (2023) <https://proceedings.mlr.press/v202/acharki23a.html>`__\\ ."
 msgstr "1️⃣ Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://doi.org/10.1093/biomet/asaa076>`__\\ 。我们将每种干预分别与对照组配对，对每一对应用公式（4）中的二元 R 损失。另见 `Acharki 等人（2023） <https://proceedings.mlr.press/v202/acharki23a.html>`__\\  在附录 C 中对二元化 R-learner 的讨论。"
 
-msgid "Examples"
-msgstr "示例"
+msgid "Python examples"
+msgstr "Python 示例"
 
 msgid "The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to pass weights through a pipeline and what changes when both emails are pooled."
 msgstr ":doc:`Hillstrom 教程 </tutorials/r-learner-weights>`\\ 介绍如何在流水线中传递权重，以及合并两种邮件的影响。"
+
+msgid "Fit RLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later)."
+msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照组训练 RLearner。输出的五个数字表示测试集中前五位顾客的访问概率变化估计值，单位为百分点。七个模型示例使用相同的数据划分（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "**Run the full notebooks**"
+msgstr "**运行完整的笔记本**"

@@ -303,18 +303,36 @@ In older scikit-uplift examples, you may see our original S-learner, ``SoloModel
 
 :ref:`Migrating from SoloModel to SLearner <migrate-to-slearner>`
 
-References
-==========
-
-1️⃣ Lo, Victor. (2002). `The True Lift Model <https://doi.org/10.1145/772862.772872>`__\  - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86.
-
-2️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\ .
-
 .. _#solo_model-examples:
 .. _examples-using-sklift-models-solomodel:
 
-Examples
-========
+Python examples
+===============
+
+Fit SLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later).
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import SLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   classifier = DecisionTreeClassifier(
+       max_depth=4, min_samples_leaf=200, random_state=42
+   )
+   model = SLearner(classifier)
+   model.fit(X.loc[train], y.loc[train], w.loc[train])
+   uplift = model.predict(X.loc[test]).reshape(-1)
+   print((100 * uplift[:5]).round(2))
+
+**Run the full notebooks**
 
 :doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`
    Compare how SLearner and four other models rank customers by predicted uplift in the X5 RetailHero campaign.
@@ -324,3 +342,10 @@ Examples
 
 :doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`
    Use SHAP to see how much past spending and other features contribute to the uplift predicted by SLearner.
+
+References
+==========
+
+1️⃣ Lo, Victor. (2002). `The True Lift Model <https://doi.org/10.1145/772862.772872>`__\  - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86.
+
+2️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\ .

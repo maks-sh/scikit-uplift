@@ -189,8 +189,14 @@ msgstr "参考文献"
 msgid "1️⃣ Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ . We apply Algorithm 3 separately to each treatment and the shared control."
 msgstr "1️⃣ Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ 。我们把每种干预分别与同一对照组配对，对每一对应用论文中的算法 3。"
 
-msgid "Examples"
-msgstr "示例"
+msgid "Python examples"
+msgstr "Python 示例"
 
 msgid "The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers."
 msgstr ":doc:`Hillstrom 教程 </tutorials/x-learner-hillstrom>`\\ 在相同测试顾客上比较 X、T 和 :doc:`DR-learner <dr_learner>`。"
+
+msgid "Fit XLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later)."
+msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照组训练 XLearner。输出的五个数字表示测试集中前五位顾客的访问概率变化估计值，单位为百分点。七个模型示例使用相同的数据划分（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "**Run the full notebooks**"
+msgstr "**运行完整的笔记本**"

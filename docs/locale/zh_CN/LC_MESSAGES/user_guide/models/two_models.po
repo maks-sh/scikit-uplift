@@ -210,8 +210,8 @@ msgstr "2️⃣ Zhao, Yan & Fang, Xiao & Simchi-Levi, David. (2017). `Uplift Mod
 msgid "3️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ ."
 msgstr "3️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ ."
 
-msgid "Examples"
-msgstr "示例"
+msgid "Python examples"
+msgstr "Python 示例"
 
 msgid ":doc:`How do I evaluate a CausalML T-learner? </tutorials/evaluate-causalml-econml>`"
 msgstr ":doc:`如何评估 CausalML 的 T-learner？ </tutorials/evaluate-causalml-econml>`"
@@ -236,3 +236,9 @@ msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplif
 
 msgid "Use SHAP to explain the difference between the predicted probabilities of a visit with and without an email."
 msgstr "用 SHAP 解释发送邮件和不发送邮件时，模型预测的网站访问概率为什么不同。"
+
+msgid "Fit TLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later)."
+msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照组训练 TLearner。输出的五个数字表示测试集中前五位顾客的访问概率变化估计值，单位为百分点。七个模型示例使用相同的数据划分（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "**Run the full notebooks**"
+msgstr "**运行完整的笔记本**"

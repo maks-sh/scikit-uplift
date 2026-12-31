@@ -313,14 +313,42 @@ Try it when past behavior explains much of the outcome and the effect is small. 
 
 The :doc:`DR-learner <dr_learner>` also uses assignment probabilities. What changes when we predict the outcome separately for each group?
 
+.. _#r_learner-examples:
+
+Python examples
+===============
+
+Fit RLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later).
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import RLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   classifier = DecisionTreeClassifier(
+       max_depth=4, min_samples_leaf=200, random_state=42
+   )
+   regressor = DecisionTreeRegressor(
+       max_depth=3, min_samples_leaf=200, random_state=42
+   )
+   model = RLearner(classifier, regressor, random_state=42)
+   model.fit(X.loc[train], y.loc[train], w.loc[train], propensity={0: 0.5, 1: 0.5})
+   uplift = model.predict(X.loc[test]).reshape(-1)
+   print((100 * uplift[:5]).round(2))
+
+**Run the full notebooks**
+
+The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to pass weights through a pipeline and what changes when both emails are pooled.
+
 References
 ==========
 
 1️⃣ Nie, X. and Wager, S. (2021). `Quasi-oracle estimation of heterogeneous treatment effects <https://doi.org/10.1093/biomet/asaa076>`__\ . We apply the binary R-loss in equation (4) separately to each treatment and control. See also the discussion of the binarized R-learner in Appendix C of `Acharki et al. (2023) <https://proceedings.mlr.press/v202/acharki23a.html>`__\ .
-
-.. _#r_learner-examples:
-
-Examples
-========
-
-The :doc:`Hillstrom tutorial </tutorials/r-learner-weights>` shows how to pass weights through a pipeline and what changes when both emails are pooled.

@@ -260,14 +260,42 @@ Try it when group sizes differ substantially or the effect follows a simpler pat
 
 A causal interpretation requires comparable groups given pre-treatment features and a positive chance of each option for the customers being compared. What if we account for predictable differences in both outcomes and assignment before learning the effect? That’s the idea behind the :doc:`R-learner <r_learner>`.
 
+.. _#x_learner-examples:
+
+Python examples
+===============
+
+Fit XLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later).
+
+.. code-block:: python
+
+   from sklearn.model_selection import train_test_split
+   from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import XLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+   X = X.loc[keep, ["recency", "history"]]
+   w = (arm[keep] == "Mens E-Mail").astype(int)
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+   classifier = DecisionTreeClassifier(
+       max_depth=4, min_samples_leaf=200, random_state=42
+   )
+   regressor = DecisionTreeRegressor(
+       max_depth=3, min_samples_leaf=200, random_state=42
+   )
+   model = XLearner(classifier, regressor)
+   model.fit(X.loc[train], y.loc[train], w.loc[train], propensity={0: 0.5, 1: 0.5})
+   uplift = model.predict(X.loc[test]).reshape(-1)
+   print((100 * uplift[:5]).round(2))
+
+**Run the full notebooks**
+
+The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers.
+
 References
 ==========
 
 1️⃣ Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). `Meta-learners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\ . We apply Algorithm 3 separately to each treatment and the shared control.
-
-.. _#x_learner-examples:
-
-Examples
-========
-
-The :doc:`Hillstrom tutorial </tutorials/x-learner-hillstrom>` compares the X-, T- and :doc:`DR-learners <dr_learner>` on the same test customers.
