@@ -25,6 +25,20 @@ the assumptions for causal inference hold, uplift estimates can help you choose
 actions and allocate budgets in marketing campaigns, product experiments and
 public health programs.
 
+.. container:: guide-roadmap
+
+   How uplift modeling works
+
+   * :ref:`Randomized experiment <guide-hillstrom>` Assign customers to groups at random.
+   * :ref:`Training data <guide-training-data>` Record features, actions and outcomes.
+   * :doc:`Uplift model <models/index>` Estimate how an email changes the chance of a visit.
+   * :doc:`Offline evaluation <metrics/index>` Test the ranking on customers outside the training set.
+   * :doc:`Treatment policy <policies/choosing-a-treatment>` Choose which email to send, if any.
+   * :doc:`A/B test <policies/ab_test>` Compare the new policy with the current one.
+   * :ref:`Deployment <guide-deployment>` Roll out the policy if the results support it.
+
+   Keep a random holdout group for the next experiment.
+
 .. rubric:: What you need to know
 
 You need a basic understanding of Python, scikit-learn, supervised learning,

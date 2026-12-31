@@ -23,6 +23,8 @@ This is where **scikit-uplift**, a Python library for uplift modeling, comes in.
 
 Let’s look at a real marketing experiment. The treatment is sending an email and the outcome is a visit to the retailer’s website.
 
+.. _guide-hillstrom:
+
 .. _#a-real-marketing-experiment-hillstrom:
 .. _what-does-a-three-point-increase-mean:
 .. _#how-much-did-the-email-change-the-visit-rate:
@@ -51,6 +53,8 @@ We count each customer in their assigned group, even if they never opened the em
       :alt: Of 64,000 customers, 2,262 of 21,306 in No E-Mail, 3,894 of 21,307 in Mens E-Mail and 3,238 of 21,387 in Womens E-Mail visited within two weeks. A check means visit = 1, no check means visit = 0.
 
 Random assignment lets us compare groups that are similar on average before the campaign. For more on designing experiments, see :doc:`Data collection for uplift modeling <data_collection>`.
+
+.. _guide-training-data:
 
 .. _#notation:
 

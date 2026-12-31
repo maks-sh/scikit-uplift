@@ -130,3 +130,30 @@ msgstr "参考文献"
 
 msgid "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ . In International Conference on Predictive Applications and APIs (pp. 1-13)."
 msgstr "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ . In International Conference on Predictive Applications and APIs (pp. 1-13)."
+
+msgid "How uplift modeling works"
+msgstr "增量建模的流程"
+
+msgid ":ref:`Randomized experiment <guide-hillstrom>` Assign customers to groups at random."
+msgstr ":ref:`随机实验 <guide-hillstrom>` 将顾客随机分组。"
+
+msgid ":ref:`Training data <guide-training-data>` Record features, actions and outcomes."
+msgstr ":ref:`训练数据 <guide-training-data>` 记录每位顾客的特征、干预和结果。"
+
+msgid ":doc:`Uplift model <models/index>` Estimate how an email changes the chance of a visit."
+msgstr ":doc:`增量模型 <models/index>` 估计发送邮件会如何改变访问概率。"
+
+msgid ":doc:`Offline evaluation <metrics/index>` Test the ranking on customers outside the training set."
+msgstr ":doc:`离线评估 <metrics/index>` 用未参与训练的顾客检验排序效果。"
+
+msgid ":doc:`Treatment policy <policies/choosing-a-treatment>` Choose which email to send, if any."
+msgstr ":doc:`干预策略 <policies/choosing-a-treatment>` 选择发送哪种邮件，或不发送。"
+
+msgid ":doc:`A/B test <policies/ab_test>` Compare the new policy with the current one."
+msgstr ":doc:`A/B 测试 <policies/ab_test>` 比较新策略与现行策略。"
+
+msgid ":ref:`Deployment <guide-deployment>` Roll out the policy if the results support it."
+msgstr ":ref:`部署 <guide-deployment>` 如果实验结果支持新策略，就推广使用。"
+
+msgid "Keep a random holdout group for the next experiment."
+msgstr "为下一次实验保留随机对照组。"

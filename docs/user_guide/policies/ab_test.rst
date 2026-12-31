@@ -260,6 +260,8 @@ What else can we compare?
 
 Hold coverage fixed to compare rankings. If the rules also change spending, compare net value including costs. Beating another model alone cannot tell us whether the campaign improves on doing nothing.
 
+.. _guide-deployment:
+
 .. _#from-experiment-to-deployment:
 
 From experiment to deployment

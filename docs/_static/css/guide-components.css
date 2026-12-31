@@ -156,3 +156,106 @@
     justify-content: center;
     gap: .75rem 1.5rem;
 }
+
+/* Chapter links with the same illustrations as the closing experiment diagram. */
+.rst-content .guide-roadmap {
+    container-type: inline-size;
+    background: #10111c;
+    color: #fff;
+    margin: 0 auto 1.5rem;
+    max-width: 800px;
+    text-align: center;
+}
+.guide-roadmap > p:first-child {
+    background: #0665a3;
+    font: bold clamp(20px, 4cqi, 32px)/1.2 Arial, sans-serif;
+    padding: .65em;
+    margin: 0;
+}
+.guide-roadmap > p:last-child {
+    color: #60e8b5;
+    font-weight: bold;
+    padding: 1em;
+    margin: 0;
+}
+.rst-content .guide-roadmap ul {
+    counter-reset: stage;
+    margin: 0 3%;
+    text-align: left;
+}
+.rst-content .guide-roadmap ul li {
+    --tone: #dba5ff;
+    counter-increment: stage;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 106px;
+    padding: .65rem 0 .65rem 9%;
+    margin: 0;
+    list-style: none;
+    border-bottom: 1px solid #30384a;
+}
+.guide-roadmap li > p { margin: 0; line-height: 1.35; }
+.guide-roadmap li::before {
+    content: counter(stage);
+    position: absolute;
+    left: 0;
+    width: 6.8%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tone);
+    color: #10111c;
+    font-weight: bold;
+}
+.guide-roadmap li a.reference {
+    display: block;
+    color: var(--tone);
+    font-size: clamp(18px, 3.3cqi, 26px);
+    font-weight: bold;
+    line-height: 1.25;
+    margin-bottom: .2em;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+    text-decoration-thickness: 1px;
+}
+.guide-roadmap li a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+.guide-roadmap li:hover, .guide-roadmap li:focus-within { background: #1c2436; }
+.guide-roadmap li a:focus-visible::after { outline: 2px solid white; }
+
+/* Crop the seven 111-unit rows of the original 800 by 940 SVG. */
+.guide-roadmap li::after {
+    content: "";
+    flex: 0 0 270px;
+    height: 88px;
+    margin-left: auto;
+    background: url("../images/user_guide/policies/policy-ab-journey.svg") no-repeat
+        -448px calc(-88px - var(--row) * 111px) / 800px 940px;
+}
+.rst-content .guide-roadmap li:nth-child(1) { --row: 0; }
+.rst-content .guide-roadmap li:nth-child(2) { --row: 1; }
+.rst-content .guide-roadmap li:nth-child(3) { --row: 2; --tone: #84bfff; }
+.rst-content .guide-roadmap li:nth-child(4) { --row: 3; --tone: #44ec8b; }
+.rst-content .guide-roadmap li:nth-child(5) { --row: 4; --tone: #ff994e; }
+.rst-content .guide-roadmap li:nth-child(6) { --row: 5; --tone: #ff994e; }
+.rst-content .guide-roadmap li:nth-child(7) { --row: 6; --tone: #60e8b5; }
+@container (max-width: 620px) {
+    .rst-content .guide-roadmap ul li { padding-left: 12%; flex-direction: column; align-items: start; }
+    .guide-roadmap li::before { width: 10%; }
+    .guide-roadmap li::after {
+        flex: none;
+        width: 100%;
+        max-width: 270px;
+        height: auto;
+        aspect-ratio: 270 / 88;
+        background-size: 296.2963% auto;
+        background-position: 84.52830% calc((88 + var(--row) * 111) / 852 * 100%);
+        margin: .3rem auto 0;
+    }
+}
