@@ -71,7 +71,13 @@ def page(session, path, canonical, *, version=None, anchor=None, alternates=None
     title = html.title.get_text(strip=True) if html.title else ""
     require(title and "404 Page Not Found" not in title and ".dev" not in title, f"{path}: invalid title {title!r}")
     if version:
-        require(f"scikit-uplift {version} " in title, f"{path}: expected version {version}, got {title!r}")
+        releases = [meta.get("content") for meta in html.select('head meta[name="sklift-release"]')]
+        if "/latest/" in path and releases:
+            require(releases == [version], f"{path}: expected version {version}, got {releases!r}")
+            require(title.endswith(" — scikit-uplift"), f"{path}: unexpected title {title!r}")
+        else:
+            # Archives and releases published before the shorter titles carry the version here.
+            require(f"scikit-uplift {version} " in title, f"{path}: expected version {version}, got {title!r}")
     if anchor:
         require(html.find(id=anchor) or html.find("a", attrs={"name": anchor}), f"{path}: missing #{anchor}")
     for language, target in (alternates or {}).items():

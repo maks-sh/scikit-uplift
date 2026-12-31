@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
 from docs._ext.dev_docs import dev_home, is_dev_build, remove_dev_downloads, set_dev_context
-from docs._ext.page_sitemaps import ORIGIN, translated_documents, write_sitemap
+from docs._ext.page_sitemaps import ORIGIN, latest_base, translated_documents, write_sitemap
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -335,7 +335,8 @@ def set_campaign_diagrams(app, pagename, templatename, context, doctree):
         )
 
 
-def set_release_canonical(app, pagename, templatename, context, doctree):
+def set_release_metadata(app, pagename, templatename, context, doctree):
+    context["latest_docs"] = bool(latest_base(app))
     # Sphinx generates indexes without a doctree. Include them on stable,
     # but keep error and search pages tied to the version the reader opened.
     if app.builder.name != "html" or not context["pageurl"] or pagename in {"404", "search", "opensearch"}:
@@ -672,7 +673,7 @@ def setup(app):
     app.connect("doctree-resolved", resolve_archive_links)
     app.connect("html-page-context", set_campaign_diagrams)
     # Build hreflang links from the canonical page URL.
-    app.connect("html-page-context", set_release_canonical, priority=400)
+    app.connect("html-page-context", set_release_metadata, priority=400)
     if dev_docs:
         app.set_translator("html", DevHTMLTranslator)
         app.connect("html-page-context", set_dev_context, priority=450)

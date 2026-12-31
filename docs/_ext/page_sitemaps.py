@@ -15,6 +15,16 @@ def translated_documents(srcdir, chinese_pages, tutorials):
     return translated - {"404"}
 
 
+def latest_base(app):
+    """Identify a latest HTML build even when other versions share its canonical URLs."""
+    edition = "zh-cn" if app.config.language == "zh_CN" else "en"
+    base = f"{ORIGIN}/{edition}/latest/"
+    if (app.builder.name == "html" and app.config.html_baseurl.rstrip("/") == base.rstrip("/")
+            and os.environ.get("READTHEDOCS_VERSION", "latest") == "latest"):
+        return base
+    return None
+
+
 def write_sitemap(app, exception, chinese_pages):
     if app.builder.name not in {"html", "singlehtml"}:
         return
@@ -22,15 +32,11 @@ def write_sitemap(app, exception, chinese_pages):
     # A failed rebuild or a different HTML output must not retain the old map.
     output = Path(app.outdir, "pages.xml")
     output.unlink(missing_ok=True)
-    if exception or app.builder.name != "html":
+    base = latest_base(app)
+    if exception or not base:
         return
 
     chinese = app.config.language == "zh_CN"
-    edition = "zh-cn" if chinese else "en"
-    base = f"{ORIGIN}/{edition}/latest/"
-    if (app.config.html_baseurl.rstrip("/") != base.rstrip("/")
-            or os.environ.get("READTHEDOCS_VERSION", "latest") != "latest"):
-        return
 
     # Each RTD build sees only its own HTML. Use the same reviewed sources
     # as the Chinese builder and the same Russian pairs as the HTML links.
