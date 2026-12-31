@@ -263,3 +263,12 @@ msgstr "1️⃣ Dudík, Langford & Li (2011)。`Doubly Robust Policy Evaluation 
 
 msgid "2️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ ."
 msgstr "2️⃣ Athey & Wager (2021)。`Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ 。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Use the three equally likely assignments in Hillstrom to estimate visit rates with the doubly robust estimator. The gain compares personalized email with sending no email. Requires scikit-uplift 0.9.0 or later."
+msgstr "Hillstrom 的三种分配等概率。使用双重稳健估计量估计访问率，并计算个性化邮件相对于不发邮件的增量。需要 scikit-uplift 0.9.0 或更高版本。"
+
+msgid "**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 多干预案例 </tutorials/multi-treatment-uplift>`"

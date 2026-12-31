@@ -281,6 +281,35 @@ We started with one customer and a simple question. Would sending an email chang
 
 After launch, record the action, its assignment probability and the outcome. Keep a randomized sample in which each action you want to compare still has a chance of being assigned. That gives the next model evidence about customers the current rule would skip.
 
+Python examples
+===============
+
+Find the minimum detectable increase in visit rate at 80% power using a two-sided 5% test and a normal approximation. Each group sends 5,000 emails to 25,000 eligible customers. Dividing by the contact share converts the gap to a per-contact scale.
+
+.. code-block:: python
+
+   from math import sqrt
+   from scipy.optimize import brentq
+   from scipy.stats import norm
+
+   n = 25_000
+   emails = 5_000
+   baseline = 0.13
+   critical = norm.ppf(0.975)
+
+   def power(delta):
+       a, b = baseline, baseline + delta
+       pooled = (a + b) / 2
+       threshold = critical * sqrt(2 * pooled * (1 - pooled) / n)
+       se = sqrt((a * (1 - a) + b * (1 - b)) / n)
+       return norm.sf((threshold - delta) / se) + norm.cdf((-threshold - delta) / se)
+
+   mde = brentq(lambda d: power(d) - 0.80, 0, 0.10)
+   print(f"Per eligible customer: {100 * mde:.3f} pp")
+   print(f"Equivalent gap per contact: {100 * mde / (emails / n):.2f} pp")
+
+**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
+
 .. _ab-test-references:
 
 References

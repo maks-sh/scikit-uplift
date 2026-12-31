@@ -309,6 +309,49 @@ Keep the rules fixed during :doc:`validation <validation>`. Rare matches carry l
 
 Both email policies contact everyone. :doc:`What if the budget only covers part of the audience? <budget>`
 
+Python examples
+===============
+
+Use the three equally likely assignments in Hillstrom to estimate visit rates with the doubly robust estimator. The gain compares personalized email with sending no email. Requires scikit-uplift 0.9.0 or later.
+
+.. code-block:: python
+
+   import pandas as pd
+   from sklearn.linear_model import LogisticRegression
+   from sklearn.model_selection import train_test_split
+   from sklearn.preprocessing import StandardScaler
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import TLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   control = "No E-Mail"
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+   features = ["recency", "history", "mens", "womens", "newbie"]
+   scaler = StandardScaler()
+   X_train = scaler.fit_transform(X.loc[train, features])
+   X_test = scaler.transform(X.loc[test, features])
+   model = TLearner(LogisticRegression(max_iter=1000, tol=1e-8), control=control)
+   model.fit(X_train, y.loc[train], arm.loc[train])
+   scores = pd.DataFrame(model.predict(X_test), index=test,
+                         columns=model.treatment_labels_)
+   from sklift.metrics import recommend_treatment
+
+   actions = recommend_treatment(scores, control=control)
+   from sklift.metrics import evaluate_policy
+
+   predictions = pd.DataFrame(model.predict_outcomes(X_test), index=test,
+                              columns=model.outcome_labels_)
+   options = dict(propensity={label: 1 / 3 for label in predictions},
+                  outcome_predictions=predictions)
+
+   result = evaluate_policy(y.loc[test], arm.loc[test], actions,
+                            control=control, **options)
+   print(f"Policy: {result.value:.2%}")
+   print(f"No email: {result.control_value:.2%}")
+   print(f"Gain: {100 * result.gain:+.2f} pp")
+
+**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`
+
 .. _policy-references:
 
 References

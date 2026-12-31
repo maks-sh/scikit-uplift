@@ -373,6 +373,51 @@ A policy can choose the right email while overstating its effect. Check :ref:`ca
 
 The next campaign may reach different customers at a different time. Will the selected policy still bring more visitors? :doc:`Run an A/B test <../policies/ab_test>` against the current policy to find out.
 
+Python examples
+===============
+
+Compare personalization with sending the men’s email to everyone. The paired bootstrap resamples the same customers for both policies. The 95% interval includes zero, so the data do not establish a winner. Requires scikit-uplift 0.9.0 or later.
+
+.. code-block:: python
+
+   import pandas as pd
+   from sklearn.linear_model import LogisticRegression
+   from sklearn.model_selection import train_test_split
+   from sklearn.preprocessing import StandardScaler
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import TLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   control = "No E-Mail"
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+   features = ["recency", "history", "mens", "womens", "newbie"]
+   scaler = StandardScaler()
+   X_train = scaler.fit_transform(X.loc[train, features])
+   X_test = scaler.transform(X.loc[test, features])
+   model = TLearner(LogisticRegression(max_iter=1000, tol=1e-8), control=control)
+   model.fit(X_train, y.loc[train], arm.loc[train])
+   scores = pd.DataFrame(model.predict(X_test), index=test,
+                         columns=model.treatment_labels_)
+   from sklift.metrics import recommend_treatment
+
+   actions = recommend_treatment(scores, control=control)
+   from sklift.metrics import evaluate_policy
+
+   predictions = pd.DataFrame(model.predict_outcomes(X_test), index=test,
+                              columns=model.outcome_labels_)
+   options = dict(propensity={label: 1 / 3 for label in predictions},
+                  outcome_predictions=predictions)
+
+   result = evaluate_policy(
+       y.loc[test], arm.loc[test], actions, control="Mens E-Mail",
+       n_bootstrap=1000, random_state=42, **options,
+   )
+   low, high = result.gain_interval
+   print(f"Gain vs men's email: {100 * result.gain:+.2f} pp")
+   print(f"95% interval: [{100 * low:+.2f}, {100 * high:+.2f}] pp")
+
+**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`
+
 .. _validation-references:
 
 References

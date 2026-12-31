@@ -122,3 +122,12 @@ msgstr "1️⃣ Künzel et al. (2019)。`Metalearners for estimating heterogeneo
 
 msgid "2️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ ."
 msgstr "2️⃣ Athey & Wager (2021)。`Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ 。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Compare the predicted gains in percentage points for five customers. The policy chooses no email if neither message has a positive predicted gain. Requires scikit-uplift 0.9.0 or later."
+msgstr "比较五名顾客的预测增量（以百分点为单位）。若两种邮件的预测增量均不为正，策略就选择不发邮件。需要 scikit-uplift 0.9.0 或更高版本。"
+
+msgid "**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 多干预案例 </tutorials/multi-treatment-uplift>`"

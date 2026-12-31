@@ -53,3 +53,12 @@ msgstr "1️⃣ Athey & Wager (2021)。`Policy Learning with Observational Data 
 
 msgid "Follow the :doc:`multi-treatment tutorial </tutorials/multi-treatment-uplift>` to choose between the two emails and no email. Compare the resulting policy with sending the same email to everyone."
 msgstr "在 :doc:`多干预教程 </tutorials/multi-treatment-uplift>` 中，选择发送哪种邮件或不发送，并将所得策略与向所有人发送同一种邮件进行比较。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Train a T-learner on 70% of Hillstrom customers. Count how many of the remaining 19,200 would receive each email under the learned policy. Requires scikit-uplift 0.9.0 or later."
+msgstr "使用 Hillstrom 中 70% 的顾客训练 T 学习器。统计按该策略，剩余 19,200 名顾客中分别有多少人会收到两种邮件。需要 scikit-uplift 0.9.0 或更高版本。"
+
+msgid "**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 多干预案例 </tutorials/multi-treatment-uplift>`"

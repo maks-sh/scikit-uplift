@@ -46,6 +46,40 @@ In this chapter, we’ll build a treatment policy, compare it with other rules u
    ../metrics/validation
    ab_test
 
+Python examples
+===============
+
+Train a T-learner on 70% of Hillstrom customers. Count how many of the remaining 19,200 would receive each email under the learned policy. Requires scikit-uplift 0.9.0 or later.
+
+.. code-block:: python
+
+   import pandas as pd
+   from sklearn.linear_model import LogisticRegression
+   from sklearn.model_selection import train_test_split
+   from sklearn.preprocessing import StandardScaler
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import TLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   control = "No E-Mail"
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+   features = ["recency", "history", "mens", "womens", "newbie"]
+   scaler = StandardScaler()
+   X_train = scaler.fit_transform(X.loc[train, features])
+   X_test = scaler.transform(X.loc[test, features])
+   model = TLearner(LogisticRegression(max_iter=1000, tol=1e-8), control=control)
+   model.fit(X_train, y.loc[train], arm.loc[train])
+   scores = pd.DataFrame(model.predict(X_test), index=test,
+                         columns=model.treatment_labels_)
+   from sklift.metrics import recommend_treatment
+
+   actions = recommend_treatment(scores, control=control)
+
+   print(pd.Series(actions).value_counts())
+   print("Customers:", len(actions))
+
+**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`
+
 .. _policies-references:
 
 References

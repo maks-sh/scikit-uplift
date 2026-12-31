@@ -140,6 +140,42 @@ We’d send M to **#33042**. The predicted increase is 6.3 percentage points, co
 
 Would this personalized policy bring more visitors than sending everyone M? Let’s :doc:`evaluate the policy <../metrics/policy>` using the original Hillstrom experiment before launching another campaign.
 
+Python examples
+===============
+
+Compare the predicted gains in percentage points for five customers. The policy chooses no email if neither message has a positive predicted gain. Requires scikit-uplift 0.9.0 or later.
+
+.. code-block:: python
+
+   import pandas as pd
+   from sklearn.linear_model import LogisticRegression
+   from sklearn.model_selection import train_test_split
+   from sklearn.preprocessing import StandardScaler
+   from sklift.datasets import fetch_hillstrom
+   from sklift.models import TLearner
+
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   control = "No E-Mail"
+   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+   features = ["recency", "history", "mens", "womens", "newbie"]
+   scaler = StandardScaler()
+   X_train = scaler.fit_transform(X.loc[train, features])
+   X_test = scaler.transform(X.loc[test, features])
+   model = TLearner(LogisticRegression(max_iter=1000, tol=1e-8), control=control)
+   model.fit(X_train, y.loc[train], arm.loc[train])
+   scores = pd.DataFrame(model.predict(X_test), index=test,
+                         columns=model.treatment_labels_)
+   from sklift.metrics import recommend_treatment
+
+   actions = recommend_treatment(scores, control=control)
+
+   preview = (100 * scores.head()).round(2)
+   preview["Action"] = actions[:5]
+   print(preview)
+   print("No positive prediction:", (scores.max(axis=1) <= 0).sum())
+
+**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`
+
 .. _choosing-a-treatment-references:
 
 References

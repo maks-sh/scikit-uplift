@@ -22,7 +22,7 @@ def check_references(root):
             not hint.find_parent("details") and not hint.find_parent(class_="carousel-step")
             for hint in main.select(".admonition.hint")
         ), f"No visible hint on {page}"
-        if page.parent.name == "metrics" and page.stem not in {"budget", "validation", "policy"}:
+        if page.parent.name in {"metrics", "policies"}:
             examples = main.select_one("section#python-examples")
             assert examples and examples.select_one("pre"), page
             assert examples.select_one('a[href*="tutorials/"]'), page

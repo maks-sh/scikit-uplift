@@ -209,3 +209,12 @@ msgstr "参考文献"
 
 msgid "1️⃣ Sverdrup et al. (2024, online). `Qini Curves for Multi-Armed Treatment Rules <https://doi.org/10.1080/10618600.2024.2418820>`__\\ ."
 msgstr "1️⃣ Sverdrup et al. (2024, online)。`Qini Curves for Multi-Armed Treatment Rules <https://doi.org/10.1080/10618600.2024.2418820>`__\\ 。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Share one budget of 4,800 emails across both offers. Check the number sent and estimate the gain across all 19,200 customers, including those who receive no email. Requires scikit-uplift 0.9.0 or later."
+msgstr "两种邮件共用 4,800 封的预算。检查发送量，并估计全部 19,200 名顾客的增量，包括未收到邮件的顾客。需要 scikit-uplift 0.9.0 或更高版本。"
+
+msgid "**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 多干预案例 </tutorials/multi-treatment-uplift>`"
