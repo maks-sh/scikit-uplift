@@ -32,13 +32,15 @@ myst:
 
 * 💥 Estimate the advantage of one fixed ranking over another and its paired standard error with [`rank_average_treatment_effect`](api/metrics/rank_average_treatment_effect.rst). [#365](https://github.com/maks-sh/scikit-uplift/pull/365).
 * 💥 Compare rankings for numeric or binary outcomes with [`gain_curve`](api/metrics/gain_curve.rst) and [`gain_auc_score`](api/metrics/gain_auc_score.rst), using assignment probabilities to estimate {ref}`gain per eligible customer <cumulative-gain>` and its area above random selection. [#357](https://github.com/maks-sh/scikit-uplift/pull/357).
-* 💥 Evaluate {ref}`continuous outcomes and counts <continuous-outcome-metrics>` with `uplift_at_k`, `weighted_average_uplift`, `average_squared_deviation` and percentile tables and plots. [`make_uplift_scorer`](api/metrics/make_uplift_scorer.rst) supports numeric outcomes for `uplift_at_k` and `weighted_average_uplift` in cross-validation. In percentile tables and plots, use `outcome_type="continuous"` for sample standard errors even if a subset contains only zeros and ones. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
+* 💥 Evaluate {ref}`continuous outcomes and counts <continuous-outcome-metrics>` with `uplift_at_k` (also in cross-validation), `average_squared_deviation` and percentile tables and plots. In percentile tables and plots, use `outcome_type="continuous"` for sample standard errors even if a subset contains only zeros and ones. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
+* ❗️ [`weighted_average_uplift`](api/metrics/weighted_average_uplift.rst) and its [`make_uplift_scorer`](api/metrics/make_uplift_scorer.rst) option are deprecated in 0.9.0 and will be removed in 1.0.0. Both retain the numeric outcome support added in [#355](https://github.com/maks-sh/scikit-uplift/pull/355). Calling the function or creating the scorer emits a `FutureWarning`. Opposite rankings can receive the same score. See the {ref}`migration guide <migrate-from-weighted-average-uplift>` to choose a metric for your campaign.
 * 🔨 Fix overflow and truncated response rates when summing NumPy integers and booleans in `object` arrays. Binary groups containing only integers and booleans now use `float64` means, as for regular integer and boolean arrays. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
 * 🔨 Check pandas row alignment in these metrics and validation IDs in `make_uplift_scorer`. [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) now rejects nonbinary outcomes and treatment labels. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
 
 {#v0-9-0-sklift-viz}
 ### [sklift.viz](api/viz/index.rst)
 
+* 📝 [`plot_uplift_by_percentile`](api/viz/plot_uplift_by_percentile.rst) now shows the full-sample treatment minus control mean from the `total` row as **Overall uplift**. The title stays the same across rankings and bin settings, even if a bin lacks one group.
 * 💥 Compare mean predicted uplift with the estimated effect in each score band for one or more treatments using [`plot_policy_calibration`](api/viz/plot_policy_calibration.rst). [#359](https://github.com/maks-sh/scikit-uplift/pull/359). Thanks to [@andreitsev](https://github.com/andreitsev) for the idea in [#94](https://github.com/maks-sh/scikit-uplift/pull/94).
 
 ## Version 0.8.0

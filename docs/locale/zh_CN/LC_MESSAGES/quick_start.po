@@ -53,10 +53,14 @@ msgstr "S-learner 和标签变换法的 Qini 曲线，以及随机排序和理�
 msgid "Uplift curves for the S-learner and class transformation (both AUCs round to 0.13), with random and perfect rankings"
 msgstr "S-learner 和标签变换法的增量曲线，以及随机排序和理想排序的参考线。两个模型的 AUC 保留两位小数后均为 0.13。"
 
-#: quick_start.rst
-msgid "Uplift and response rates by S-learner score decile, with a weighted average uplift of 0.0571"
-msgstr "按 S-learner 的预测分数从高到低分成十组，展示各组的增量和响应率。加权平均增量为 0.0571。"
-
 #: quick_start.rst:118
+msgid "From 0.9.0, the title shows the difference in purchase rates across all 2,000 validation customers (5.62 percentage points). This value stays the same if we reverse the ranking. For the 30% contact budget, use the 22.0 percentage point difference in the top 30% instead."
+msgstr "从 0.9.0 版开始，图标题显示整个验证集上两组购买率的差值（共 2,000 位顾客，相差 5.62 个百分点）。即使把排序完全颠倒，这个差值也不会改变。如果预算只能覆盖 30% 的顾客，请看排名前 30% 的顾客中两组购买率的差值（22.0 个百分点）。"
+
+#: quick_start.rst
+msgid "Uplift and response rates by S-learner score decile, with overall uplift of 0.0562"
+msgstr "按 S-learner 的预测得分从高到低分成十组，展示各组的增量和响应率。总体增量为 0.0562。"
+
+#: quick_start.rst:127
 msgid "See the API for :doc:`sklift.models <api/models/index>`, :doc:`sklift.metrics <api/metrics/index>` and :doc:`sklift.viz <api/viz/index>`."
 msgstr "另请参阅 :doc:`sklift.models <api/models/index>`、:doc:`sklift.metrics <api/metrics/index>` 和 :doc:`sklift.viz <api/viz/index>` 的 API 文档。"

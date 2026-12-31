@@ -161,7 +161,8 @@ plt.show()
 **How does uplift vary across the ranking?** [Uplift by percentile](https://www.uplift-modeling.com/en/latest/api/viz/plot_uplift_by_percentile.html)
 splits the ranking into ten groups of 200. The observed purchase-rate difference
 is positive in the first five groups and negative in the last five.
-The error bars show one standard error.
+The error bars show one standard error. From 0.9.0, the title reports the
+purchase-rate difference across all 2,000 customers (5.62 percentage points).
 
 ```python
 from sklift.viz import plot_uplift_by_percentile
@@ -172,7 +173,7 @@ plt.subplots_adjust(bottom=0.15)
 plt.show()
 ```
 
-<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/v0.8.0/docs/_static/images/quick_start_wau.png" width="620" alt="Purchase rates with and without the message by score decile. Observed uplift ranges from +25.8 percentage points in the first decile to −10.3 in the last.">
+<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/docs/_static/images/quick_start_wau.png" width="620" alt="Purchase rates with and without the message by score decile. Observed uplift ranges from +25.8 percentage points in the first decile to −10.3 in the last.">
 
 **Are both groups represented throughout the ranking?** The [treatment balance curve](https://www.uplift-modeling.com/en/latest/api/viz/plot_treatment_balance_curve.html)
 shows the share of customers who received a message in a sliding window of 200.

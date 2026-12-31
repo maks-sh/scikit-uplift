@@ -23,6 +23,19 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    In each language, replace temporary wheel instructions with the required package version.
    Record what was reviewed and resolve findings before merge.
 
+### Remove weighted average uplift in 1.0.0
+
+After the 0.9.0 deprecation cycle, check off these changes for 1.0.0.
+
+- [ ] Remove `weighted_average_uplift` and its warning from `sklift/metrics/metrics.py`.
+- [ ] Remove its import and `__all__` entry in `sklift/metrics/__init__.py`.
+- [ ] Remove its `make_uplift_scorer` option and the special case in `_score_uplift`.
+- [ ] Check callers and remove unused `_weighted_average_uplift` and `_weighted_uplift` helpers.
+- [ ] Retire the API page and toctree entry. Preserve published links with a redirect to the
+      migration guide, update both languages and record removal in the changelog.
+- [ ] Replace legacy API and warning tests with checks for the removed name and scorer option.
+      Keep the percentile plot tests and rerun the suite and both documentation builds.
+
 ### Check the crawl policy
 
 Immediately before pushing the tag, [check the hidden versions](dev-docs.md#review-the-crawl-policy)

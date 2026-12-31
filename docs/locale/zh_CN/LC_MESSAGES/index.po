@@ -113,9 +113,9 @@ msgstr ":ref:`增量曲线下面积 <uplift-auc>`"
 msgid ":ref:`Area Under Qini Curve <qini-auc>`"
 msgstr ":ref:`Qini 曲线下面积 <qini-auc>`"
 
-#: index.rst:57
-msgid ":ref:`Weighted average uplift <weighted-average-uplift>`"
-msgstr ":ref:`加权平均增量 <weighted-average-uplift>`"
+#: index.rst:69
+msgid ":ref:`Cumulative gain <cumulative-gain>`"
+msgstr ":ref:`累计增益 <cumulative-gain>`"
 
 #: index.rst:70
 msgid "**Treatment policies**"

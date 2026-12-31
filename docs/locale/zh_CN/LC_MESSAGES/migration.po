@@ -101,13 +101,13 @@ msgstr "选择 ``[:, 0]`` 即可得到原来的一维增量 ``offer - control``�
 msgid "``TLearner`` requires a dense NumPy array or a pandas DataFrame as ``X``. If ``OneHotEncoder`` passed a sparse matrix to ``TwoModels``, move it inside the base estimator's pipeline. Each group fits its own encoder and the encoded features stay sparse. For example, if all features are categorical, use the following pipeline."
 msgstr "``TLearner`` 要求 ``X`` 为稠密 NumPy 数组或 pandas DataFrame。如果以前用 ``OneHotEncoder`` 向 ``TwoModels`` 传入稀疏矩阵，请把编码器移到基估计器的流水线中。每组分别拟合编码器，编码后的特征仍为稀疏矩阵。如果所有特征都是类别特征，可使用以下流水线。"
 
-#: migration.rst
-msgid "S- and T-learner migration"
-msgstr "S-learner 和 T-learner 迁移指南"
+#: migration.rst:5
+msgid "Migration guide"
+msgstr "迁移指南"
 
-#: migration.rst
-msgid "Migrate from SoloModel and TwoModels to SLearner and TLearner in scikit-uplift 0.8. Keep treatment labels, weights and uplift predictions consistent."
-msgstr "从 scikit-uplift 0.8 开始，将 SoloModel 和 TwoModels 迁移到 SLearner 和 TLearner，并正确处理分组标签、权重和增量预测。"
+#: migration.rst:7
+msgid "Migrate from SoloModel and TwoModels to SLearner and TLearner. Choose an alternative to weighted average uplift before scikit-uplift 1.0.0."
+msgstr "从 SoloModel 和 TwoModels 迁移到 SLearner 和 TLearner，并在 scikit-uplift 1.0.0 发布前选择合适的指标替代加权平均增量。"
 
 #: migration.rst
 msgid "For one treatment and a control group, use ``model.predict(X)[:, 0]`` to get the one-dimensional scores expected by binary uplift metrics. With several treatments, each column corresponds to one label in ``model.treatment_labels_``."
@@ -116,3 +116,55 @@ msgstr "当只有一种干预和一个对照组时，用 ``model.predict(X)[:, 0
 #: migration.rst
 msgid "Weights and cross-validation"
 msgstr "权重与交叉验证"
+
+#: migration.rst:192
+msgid "Migrating from weighted average uplift"
+msgstr "如何替换加权平均增量"
+
+#: migration.rst:194
+msgid ":func:`.weighted_average_uplift` and the ``\"weighted_average_uplift\"`` option of :func:`.make_uplift_scorer` will be removed in 1.0.0."
+msgstr ":func:`.weighted_average_uplift` 和 :func:`.make_uplift_scorer` 的 ``\"weighted_average_uplift\"`` 选项将在 1.0.0 版中移除。"
+
+#: migration.rst:198
+msgid "Calling the function or creating the scorer emits a ``FutureWarning``. The scorer uses the same calculation on each fold without repeating the warning. To reproduce earlier results, keep the same ``strategy`` and ``bins``. Both interfaces still accept binary and continuous outcomes in 0.9.0."
+msgstr "调用该函数或创建评分器时会发出 ``FutureWarning``。交叉验证时，评分器在每一折中沿用原来的计算方法，不再重复发出警告。如需复现以往的结果，请保持 ``strategy`` 和 ``bins`` 的设置不变。0.9.0 版中，这两个接口均支持二元结果和连续结果。"
+
+#: migration.rst:204
+msgid "Why change the metric?"
+msgstr "为什么要更换指标？"
+
+#: migration.rst:206
+msgid "Weighted average uplift (WAU) weights each band's uplift by the number of treated customers in that band. Moving whole bands together with their weights leaves the sum unchanged. For example, suppose five equal bands each have ten treated and ten control customers. Their uplifts from highest to lowest score are +20, +10, 0, −10 and 0 percentage points. Reversing the order changes uplift in the top 20% from +20 to 0 percentage points. WAU is +4 percentage points in both rankings."
+msgstr "加权平均增量（WAU）以每个得分区间内的干预组人数为权重，对各区间的增量求加权平均。把整个区间连同权重一起调换位置，加权和保持不变。例如，将顾客等分为五个区间，每个区间有 10 名干预组顾客和 10 名对照组顾客。按得分从高到低排列，各区间的增量依次为 +20、+10、0、−10 和 0 个百分点。倒序排列后，排名前 20% 的顾客的增量从 +20 个百分点降至 0。两种排序的 WAU 都是 +4 个百分点。"
+
+#: migration.rst:214
+msgid "When each band contains the same fraction of all treated customers as of all controls, WAU equals the difference between the full-group means. With other group proportions, changing the band boundaries can change WAU."
+msgstr "如果每个区间内的干预组人数占全部干预组人数的比例，与该区间内的对照组人数占全部对照组人数的比例相同，WAU 就等于整个样本中两组的均值之差。如果比例不同，调整区间边界可能会改变 WAU。"
+
+#: migration.rst:219
+msgid "Choose a replacement"
+msgstr "如何选择替代指标"
+
+#: migration.rst:221
+msgid "**Fixed coverage.** Use :func:`.uplift_at_k` with the fraction you can contact. With ``strategy=\"overall\"`` the cutoff applies to the pooled ranking."
+msgstr "**覆盖比例固定。** 使用 :func:`.uplift_at_k`，将 ``k`` 设为可联系的顾客比例。设置 ``strategy=\"overall\"`` 时，将两组合并排序后按比例选取顾客。"
+
+#: migration.rst:223
+msgid "**Binary outcomes.** Use :func:`.uplift_auc_score` or :func:`.qini_auc_score` to compare rankings across audience sizes."
+msgstr "**二元结果。** 使用 :func:`.uplift_auc_score` 或 :func:`.qini_auc_score` 比较不同覆盖比例下的整体排序效果。"
+
+#: migration.rst:225
+msgid "**Numeric outcomes.** Use :func:`.gain_auc_score` to compare cumulative gain against random targeting across coverage levels. Supply the known assignment probabilities for both groups as ``propensity``."
+msgstr "**数值型结果。** 使用 :func:`.gain_auc_score` 比较不同覆盖比例下模型排序相对于随机选择的累计增益。通过 ``propensity`` 传入两组已知的分配概率。"
+
+#: migration.rst:228
+msgid "**Average effect.** In a randomized experiment with a common assignment probability, subtract the control mean from the treatment mean across the full sample. This estimates the average treatment effect (ATE). It cannot tell you which model ranks customers better."
+msgstr "**平均干预效应。** 在每位顾客接受干预的概率相同的随机实验中，用全部干预组顾客的结果均值减去全部对照组顾客的结果均值，即可估计平均干预效应（ATE）。这个差值无法判断哪个模型的排序更好。"
+
+#: migration.rst:233
+msgid "For example, suppose you can contact half the customers. Keep the same unique row IDs on the outcome and treatment Series for cross-validation."
+msgstr "例如，假设可以联系一半的顾客。交叉验证时，结果和分组标签这两个 Series 应使用相同且唯一的行索引。"
+
+#: migration.rst:249
+msgid "The top half has uplift +1. Reversing the ranking gives −1. The overall difference is 0 in both cases. From 0.9.0, :func:`.plot_uplift_by_percentile` shows this ``total`` value in the title. A band missing either group has no uplift estimate, but both groups still contribute to the full-sample difference."
+msgstr "排名前一半的顾客的增量为 +1，倒序排列后变为 −1。两种排序下总体差值均为 0。从 0.9.0 版开始，:func:`.plot_uplift_by_percentile` 在图标题中显示 ``total`` 行的这个值。某个区间缺少任意一组时，无法估计该区间的增量，但计算总体差值时仍会使用全部顾客的数据。"
