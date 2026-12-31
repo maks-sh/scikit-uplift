@@ -673,9 +673,10 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True, *, strategy='ove
         Surry, P. D., & Radcliffe, N. J. (2011).
         `Quality measures for uplift models
         <https://stochasticsolutions.com/pdf/kdd2011late.pdf#page=6>`_.
-        Section 4, equations (22) and (23) give the reference areas
-        for separate rankings with and without negative effects,
-        respectively, on a per-customer scale.
+        Section 4, Theorem 2 and equations (22) and (23) give the
+        normalizations for separate rankings with and without negative
+        effects, respectively, on a per-customer scale. Equation (24)
+        uses the zero-downlift reference (``negative_effect=False``).
     """
 
     _check_qini_strategy(strategy)
@@ -792,11 +793,25 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True, *, strategy=
 
     References:
         Betlei, A., Diemert, E., & Amini, M.-R. (2020).
+        `Optimization of treatment assignment with generalization guarantees
+        <https://causalrlworkshop.github.io/pdf/CLDM_13.pdf#page=4>`_.
+        `CLDM workshop at ICLR <https://causalrlworkshop.github.io/papers.html>`_.
+        Section 3.1, Proposition 1, equations (5) and (6) express the
+        normalized area using ranking losses with reversed control labels.
+
+        Betlei, A., Diemert, E., & Amini, M.-R. (2020).
         `Treatment targeting by AUUC maximization with generalization
-        guarantees <https://arxiv.org/pdf/2012.09897#page=13>`_.
-        Equations (16) and (17) in the supplementary proofs relate
-        the area under each group's response curve to ROC AUC.
-        See :func:`.perfect_qini_curve` for the normalization.
+        guarantees <https://arxiv.org/pdf/2012.09897v1#page=13>`_.
+        Appendix, equations (16) and (17) relate the Gini coefficient
+        and the area under a group's response curve to ROC AUC.
+
+        Betlei, A., Diemert, E., & Amini, M.-R. (2021).
+        `Uplift modeling with generalization guarantees
+        <https://doi.org/10.1145/3447548.3467395>`_. KDD, 55–65.
+        Definition 1 uses separate rankings. Equations (5)–(8) in the
+        proof of Proposition 1 relate the unnormalized area to ROC AUC.
+        See also the `author manuscript
+        <https://hal.science/hal-03268412v1/file/kdd_artem.pdf#page=6>`_.
     """
 
     # TODO: Add Continuous Outcomes

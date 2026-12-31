@@ -38,10 +38,11 @@ Evaluate both models on the same eight customers.
   From the second email recipient onward, cumulative buyer counts
   agree at every rank.
 
-Within a strategy the two models share the same
-:doc:`perfect curve <perfect_qini_curve>`. The winner changes because
-the :doc:`selected audiences <qini_curve>` change. Choose the strategy
-before comparing models and use the same one in every validation fold.
+The winner changes because the :doc:`selected audiences <qini_curve>`
+change. Even identical model curves can give different coefficients
+because each strategy has its own :doc:`perfect curve <perfect_qini_curve>`.
+Keep both ``strategy`` and ``negative_effect`` fixed across models and
+validation folds.
 
 The straight random line joins the origin to the full-audience result.
 It gives the expected ``"by_group"`` curve under a random permutation.
@@ -56,16 +57,22 @@ random in outcome units without this normalization.
 How separate rankings relate to ROC AUC
 ========================================
 
-With ``strategy="by_group"`` and ``negative_effect=True``, you can check
-the coefficient using two ordinary ROC AUCs. In each group :math:`g`,
-use the observed outcome as the label and the predicted uplift as the
-score. Keep the same score direction in both groups. Let :math:`p_g` be
-the response rate and :math:`v_g = p_g(1-p_g)`.
+With ``strategy="by_group"`` and ``negative_effect=True``, the coefficient
+is a weighted difference of within-group Gini coefficients
+(:math:`2\mathrm{AUC}_g-1`).
+This identity does not hold in general for ``"overall"`` because two
+within-group rankings do not determine the order of a pooled ranking.
+
+Compute ROC AUC separately in treatment and control. Use the observed
+binary outcomes and the original uplift scores in both groups, with
+higher scores ranked first. In group :math:`g`, let :math:`p_g` be the
+response rate and :math:`v_g = p_g(1-p_g)`.
 
 Write :math:`F_g(q)` for cumulative responses in the top fraction
-:math:`q`, divided by the **full group size**. Linear interpolation
-within a tie gives half credit to each tied pair of a responder and
-a non-responder, just as in ROC AUC. The area above the group's diagonal is
+:math:`q`, divided by the **full group size**. Group tied scores into
+blocks and interpolate linearly between block boundaries. This gives
+half credit in ROC AUC to each tied responder–nonresponder pair.
+For a group with both outcomes, the area above its diagonal is
 
 .. math::
 
@@ -73,10 +80,14 @@ a non-responder, just as in ROC AUC. The area above the group's diagonal is
     = v_g \left(\mathrm{AUC}_g-\tfrac12\right).
 
 This follows by subtracting :math:`p_g/2` from the response area in
-equation (17) of Betlei et al. (2020). Subtract the control area from
-the treatment area, then divide by the corresponding
-:doc:`perfect area <perfect_qini_curve>`. The common scale factor
-:math:`NT` (sample size times treatment group size) cancels, giving
+equation (17) of the Betlei et al. preprint (2020), or equation (8)
+of their KDD paper (2021). For a group with a constant outcome, use
+zero for the whole weighted term. Its ROC AUC is undefined.
+
+Subtract the control area from the treatment area and divide by the
+:doc:`perfect area above random <perfect_qini_curve>`. The common scale
+factor :math:`NT` (sample size times treatment group size) cancels.
+For :math:`v_T+v_C>0` this gives
 
 .. math::
 
@@ -85,9 +96,26 @@ the treatment area, then divide by the corresponding
          {v_T+v_C}.
 
 When :math:`v_T=v_C>0`, this reduces to
-:math:`\mathrm{AUC}_T-\mathrm{AUC}_C`. A group with a constant outcome
-contributes zero even though its ROC AUC is undefined. If both groups
-have constant outcomes, the coefficient is undefined.
+:math:`Q=\mathrm{AUC}_T-\mathrm{AUC}_C`. If both groups have constant
+outcomes, the coefficient is undefined. A constant **score** gives
+zero for ``"by_group"`` whenever the normalization is defined.
+
+.. note::
+
+   This is an algebraic identity. Conditioning on the class counts in
+   each group fixes the weights :math:`v_g`. Otherwise the response
+   rates and weights can vary across samples. In general, standard
+   ROC AUC confidence intervals alone do not give a confidence
+   interval for Qini.
+
+The same identity follows from `Surry and Radcliffe (2011)
+<https://stochasticsolutions.com/pdf/kdd2011late.pdf#page=3>`_.
+Combine their result for Gini (Lemma 1 and equation (9)) with their
+Qini normalization (Theorem 2 and equations (14) and (22)).
+Equation (24) uses a different denominator for :math:`q_0`.
+When both outcomes occur in each group and no responder ties with a
+nonresponder within a group, the ranking-loss formula in the CLDM
+paper by Betlei et al. (2020, equations (5)–(6)) is also equivalent.
 
 For ``"by_group"``, the scalar calculation uses integer pair counts up
 to the final division. :doc:`qini_curve <qini_curve>` returns
