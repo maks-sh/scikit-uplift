@@ -9,190 +9,281 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/introduction/comparison.rst:5
-msgid "Uplift modeling vs. response and look-alike modeling"
+msgid "Uplift vs. response vs. look-alike modeling"
 msgstr "增量模型、响应模型与相似人群模型的区别"
 
-#: user_guide/introduction/comparison.rst:7
-msgid "Compare three ways to select email recipients. Use Hillstrom visit rates to see when response and uplift rank customers in the same order."
-msgstr "比较三种选择邮件接收人的方法。用 Hillstrom 实验的网站访问率说明响应模型和增量模型何时给出相同的排序。"
+msgid "What can we learn from the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>` to make the next email campaign more effective? Suppose the retailer wants to attract as many additional visitors as possible and can send 10,000 emails. **Which 10,000 customers should we choose from today’s customer base?**"
+msgstr "怎样利用\\ :ref:`Hillstrom 随机实验 <#a-real-marketing-experiment-hillstrom>`\\ 的经验，让下一次邮件推广更有效？假设零售商希望吸引尽可能多的新增访客，但只能发送 10,000 封邮件。**从今天的顾客库中，应该选哪 10,000 人？**"
 
-#: user_guide/introduction/comparison.rst:12
-msgid "For this example, a retailer can send 100 emails. Should it choose people who resemble past visitors, people likely to visit after an email, or people whose chance of visiting increases most because of it? Each choice calls for a different score."
-msgstr "假设一家零售商可以发 100 封邮件。该选和过去访客相似的人、收到邮件后最可能访问的人，还是因为邮件而使访问概率提升最多的人？三种选择需要不同的评分。"
+msgid "We can train a machine learning model on data from the previous randomized experiment and use it to rank customers for the new campaign, including people who never took part in the experiment. The question is what we want the model to learn."
+msgstr "我们可以用上次随机实验的数据训练机器学习模型，给这次活动的候选顾客排序，其中也可以包括从未参加过实验的人。关键在于我们希望模型学到什么。"
 
-#: user_guide/introduction/comparison.rst:16
-msgid "**Look-alike. Who resembles past visitors?** Suppose an earlier campaign recorded some visits but missed others. We can use the known visitors as positive examples. The remaining customers are unlabeled. Some may have visited too. This is one use of **positive-unlabeled (PU) learning**. A high similarity score alone tells us little about what an email would change."
-msgstr "**相似人群模型。谁和过去的访客相似？** 假设以往的活动只记录了部分访问。可以把已知访客作为正例。其余顾客没有标签，其中也可能有人访问过网站。这是 **正例与未标记样本学习（PU 学习）** 的一种应用。仅凭较高的相似度，很难判断发邮件会带来什么变化。"
+msgid ":ref:`Look-alike modeling <#look-alike>` — Who looks most like our past visitors?"
+msgstr ":ref:`相似人群模型 <#look-alike>` — 哪些顾客与以往的访客最相似？"
 
-#: user_guide/introduction/comparison.rst:22
-msgid "**Response. Who is likely to visit after an email?** Train a classifier on customers assigned the email. Use their features from before the campaign and a label of 1 for a visit or 0 for no visit. Someone who would visit anyway can score highly."
-msgstr "**响应模型。谁收到邮件后最可能访问？** 用分到邮件组的顾客训练分类器。特征取自活动开始前，访问记为 1，未访问记为 0。即使不发邮件也会访问的顾客，得分也可能很高。"
+msgid ":ref:`Response modeling <#response>` — Who is most likely to visit the website after receiving an email?"
+msgstr ":ref:`响应模型 <#response>` — 哪些顾客收到邮件后最有可能访问网站？"
 
-#: user_guide/introduction/comparison.rst:26
-msgid "**Uplift. Whose chance of visiting increases most?** A :doc:`T-learner <../models/two_models>` also trains a classifier on customers assigned no email. For the same customer profile, subtract the predicted chance without the email from the predicted chance with it."
-msgstr "**增量模型。谁的访问概率提升最多？** :doc:`T-learner <../models/two_models>` 还用对照组顾客训练另一个分类器。对于同一组顾客特征，用发邮件时的预测访问概率减去不发邮件时的预测访问概率。"
+msgid ":ref:`Uplift modeling <#uplift>` — Whose probability of visiting the website increases the most because of the email?"
+msgstr ":ref:`增量模型 <#uplift>` — 哪些顾客的访问概率会因这封邮件而提高最多？"
 
-#: user_guide/introduction/comparison.rst:36
-msgid "A look-alike model uses examples of past visitors. A response model uses the email group. A T-learner estimates uplift using both the email and no-email groups."
-msgstr "相似人群模型参考以往的访客。响应模型使用邮件组的数据。T-learner 同时用邮件组和不发邮件的对照组估计增量。"
+msgid "From training to a new campaign"
+msgstr "从训练到新一轮营销活动"
 
-#: user_guide/introduction/comparison.rst:36
-msgid "Which examples does each model need?"
-msgstr "每种模型需要哪些样本？"
+msgid "We’ll train each model on the same two groups from the :ref:`Hillstrom training data <#notation>`, ``Mens E-Mail`` and ``No E-Mail``."
+msgstr "我们继续使用 :ref:`Hillstrom 实验的训练数据 <#notation>`，比较男士商品邮件组和对照组。"
 
-#: user_guide/introduction/comparison.rst:39
-msgid "Who should get the next 100 messages?"
-msgstr "接下来的 100 封邮件该发给谁？"
+msgid "For the next campaign, collect the same d features for m eligible customers. We still need to decide whom to email. We’ll observe visits only after the campaign."
+msgstr "下一次活动开始前，为 m 位候选顾客收集相同的 d 个特征。我们还要决定给谁发邮件，之后才能观察到访问情况。"
 
-#: user_guide/introduction/comparison.rst:41
-msgid "In the :ref:`Hillstrom experiment <#hillstrom>`, customers were randomly assigned to one of two emails or no email. Compare ``Mens E-Mail`` with ``No E-Mail``. Leave out ``Womens E-Mail`` for this decision. The outcome is at least one website visit within two weeks. Both groups have visit labels, so we can compare response and uplift directly."
-msgstr "在 :ref:`Hillstrom 实验 <#hillstrom>` 中，顾客被随机分到两种邮件组之一或不发邮件的对照组。这次只比较 ``Mens E-Mail`` 和 ``No E-Mail`` ，不使用 ``Womens E-Mail`` 组。结果变量是两周内是否至少访问过一次网站。两组都有访问记录，因此可以直接比较响应和增量。"
+msgid "Each approach gives us one score per customer. We’ll follow three illustrative profiles, A, B and C, through all three rankings."
+msgstr "每种方法都会给每位顾客打一个分。我们用 A、B、C 三个假设的顾客画像来比较三种排序。"
 
-#: user_guide/introduction/comparison.rst:46
-msgid "Group customers by months since their last purchase before the campaign (``recency``). Use only two bands, 1–6 and 7–12 months. Everyone in a band gets the same score for each model. Response uses the email column. Uplift uses the difference between the two visit rates in percentage points (pp)."
-msgstr "按活动开始时距上次购买的月数（``recency``）将顾客分为两组：1–6 个月和 7–12 个月。模型只使用这个分组，因此对同组顾客给出相同的分数。响应模型用邮件组的访问率打分。增量模型用邮件组的访问率减去对照组的访问率，单位是百分点（pp）。"
+msgid "Look-alike modeling"
+msgstr "相似人群模型"
 
-#: user_guide/introduction/comparison.rst:51
-msgid "Hillstrom visit rates by months since last purchase"
-msgstr "按距上次购买的月数分组的 Hillstrom 网站访问率"
+msgid "A look-alike model finds customers who resemble a chosen group, the **seed audience**. This could be repeat buyers, high spenders or, in our example, past visitors."
+msgstr "相似人群模型寻找与指定群体（**种子人群**）相似的顾客。种子人群可以是回头客、高消费顾客，也可以是本例中曾访问网站的人。"
 
-#: user_guide/introduction/comparison.rst:54
-msgid "Months"
-msgstr "月数"
+msgid "**Who looks most like our past visitors?**"
+msgstr "**哪些顾客与以往的访客最相似？**"
 
-#: user_guide/introduction/comparison.rst:55 user_guide/introduction/comparison.rst:99
-msgid "Email"
-msgstr "发邮件"
+msgid "The seed audience is often a small fraction of the customer base. We can use all the other customers as negative examples, but training on millions of rows can be slow. **Negative sampling** keeps every seed member and randomly selects a subset of the others. This reduces both the training set size and the class imbalance."
+msgstr "种子人群往往只占顾客总数的一小部分。我们可以把其余顾客全部作为负例，但用数百万条记录训练可能很慢。**负采样**\\ 会保留所有种子用户，再从其他顾客中随机抽取一部分，从而缩小训练集，缓解类别不平衡。"
 
-#: user_guide/introduction/comparison.rst:56 user_guide/introduction/comparison.rst:100
-msgid "None"
-msgstr "不发邮件"
+msgid "1. Define the seed audience"
+msgstr "1. 确定种子人群"
 
-#: user_guide/introduction/comparison.rst:57 user_guide/introduction/comparison.rst:101
+msgid "Start with customers who visited the website during the previous experiment. Use their purchase histories and shopping channels from before the campaign to describe their profiles."
+msgstr "选出在上次实验期间访问过网站的顾客。用活动开始前的购买记录和购物渠道描述他们的特征。"
+
+msgid "Customers more similar to the seed audience rank higher."
+msgstr "与种子人群越相似，排名越靠前。"
+
+msgid "2. Sample the negatives"
+msgstr "2. 对负例抽样"
+
+msgid "In this example, keep all 3 visitors (S = 1) and randomly select 3 of the 12 non-visitors (S = 0), regardless of email assignment. We chose a 1:1 ratio for illustration. Other ratios work too."
+msgstr "本例保留全部 3 位访客（S = 1），再从 12 位未访问者（S = 0）中随机选出 3 位，不考虑是否分配到邮件组。1:1 的比例仅用于演示，也可以采用其他比例。"
+
+msgid "All 3 positives and 3 randomly selected negatives remain. Selected rows: 1, 2, 3, 4, 5, 14"
+msgstr "保留全部 3 个正例和随机选出的 3 个负例。所选行号为 1, 2, 3, 4, 5, 14"
+
+msgid "3. Train the model"
+msgstr "3. 训练模型"
+
+msgid "The numbers identify rows in the original dataset. Use the same Boolean mask (keep) for X and S so each customer keeps the correct label. The classifier learns to predict seed membership from the features in X."
+msgstr "数字表示原始数据中的行号。用同一个布尔掩码（keep）筛选 X 和 S，保证每位顾客的特征与标签一一对应。分类器根据 X 中的特征预测顾客是否属于种子人群。"
+
+msgid "Rows 1, 2, 3, 4, 5, 14 with labels 1, 1, 1, 0, 0, 0."
+msgstr "行号 1, 2, 3, 4, 5, 14 对应标签 1、1、1、0、0、0。"
+
+msgid "4. Score the new audience"
+msgstr "4. 为新受众打分"
+
+msgid "Column 1 gives the predicted probability of seed membership under our sampling scheme. Use these m probabilities as affinity scores."
+msgstr "第 1 列（从 0 开始）给出该抽样方式下属于种子人群的预测概率。用这 m 个概率作为相似度得分。"
+
+msgid "Inference · One score per customer — model.predict_proba(X_new)[:, 1]"
+msgstr "预测 · 每位顾客一个得分 — model.predict_proba(X_new)[:, 1]"
+
+msgid "5. Select the top 10,000"
+msgstr "5. 选择前 10,000 人"
+
+msgid "Rank the full audience by affinity. Among the three profiles shown, C ranks first."
+msgstr "按相似度对全部候选顾客排序。三个示例中，C 排在首位。"
+
+msgid "Rank · Affinity — Top profile: C"
+msgstr "排序 · 相似度 — 排名第一：C"
+
+msgid "P(S=1\\mid X=x)"
+msgstr "P(S=1\\mid X=x)"
+
+msgid "This probability refers to the training sample. Sampling fewer non-visitors raises the share of visitors in that sample, so use the score to rank customers by affinity. It does not estimate their probability of visiting if emailed."
+msgstr "这个概率针对训练样本。抽取较少的未访问者会提高样本中的访客占比，因此我们用该分数按相似度排序。它不能直接表示发邮件后的访问概率。"
+
+msgid "Suppose a customer received no email and did not visit. We know they were outside the seed audience. Would they have visited if we had sent the email? Their record alone cannot tell us."
+msgstr "假设一位顾客没有收到邮件，也没有访问网站。我们知道这位顾客不属于种子人群。如果发了邮件，这位顾客会访问吗？仅凭这条记录无法判断。"
+
+msgid "If we know only some visitors and the remaining customers are unlabeled, positive-unlabeled (PU) learning is one option."
+msgstr "如果只知道部分访客，其余顾客都没有标签，可以考虑正例与未标记样本学习（PU 学习）。"
+
+msgid "Response modeling"
+msgstr "响应模型"
+
+msgid "A response model predicts the **probability of a visit if we send an email**. Both :doc:`Persuadables and Sure Things <clients>` would visit with the email. Only Persuadables need it to make the visit."
+msgstr "响应模型预测\\ **发邮件时顾客访问网站的概率**。:doc:`可说服型和必然响应型顾客 <clients>`\\ 收到邮件都会访问，但只有前者在不发邮件时不会访问。"
+
+msgid "**Who is most likely to visit the website after receiving an email?**"
+msgstr "**哪些顾客收到邮件后最有可能访问网站？**"
+
+msgid "1. Label visits in the email group"
+msgstr "1. 标记邮件组的访问结果"
+
+msgid "Start with customers assigned to Mens E-Mail. Mark a visit within two weeks as a positive example (Y = 1) and no visit as a negative example (Y = 0)."
+msgstr "从分到 Mens E-Mail 组的顾客开始。两周内访问过网站的记为正例（Y = 1），未访问的记为负例（Y = 0）。"
+
+msgid "A classifier uses visits and non-visits among customers assigned email."
+msgstr "分类器使用邮件组中访问和未访问的样本。"
+
+msgid "2. Prepare the training data"
+msgstr "2. 准备训练数据"
+
+msgid "Keep every row where wᵢ = 1, including customers who did not visit. Apply the same filter to X and Y. Let a and b denote the first and last retained row indices."
+msgstr "保留 wᵢ = 1 的所有行，包括未访问的顾客。对 X 和 Y 应用相同的筛选条件。用 a 和 b 表示保留的首行和末行的原始行号。"
+
+msgid "Fit a classifier to predict visits among customers assigned email. The filtered matrix still has d columns, but only the email group contributes rows."
+msgstr "用邮件组数据训练分类器预测访问。筛选后的矩阵仍有 d 列，但只包含邮件组的行。"
+
+msgid "Training · Response — model.fit(X[W == 1], Y[W == 1])"
+msgstr "训练 · Response — model.fit(X[W == 1], Y[W == 1])"
+
+msgid "Select the probability of class 1 for each new customer. The result is a vector of m predicted visit probabilities under email assignment."
+msgstr "为每位候选顾客选取类别 1 的预测概率，得到包含 m 个邮件组访问概率的向量。"
+
+msgid "Rank the full audience by predicted visit probability. Among the three profiles shown, A ranks first."
+msgstr "按预测访问概率对全部候选顾客排序。三个示例中，A 排在首位。"
+
+msgid "Rank · Visit probability — Top profile: A"
+msgstr "排序 · 访问概率 — 排名第一：A"
+
+msgid "P(Y=1\\mid X=x,\\,W=1)"
+msgstr "P(Y=1\\mid X=x,\\,W=1)"
+
+msgid "A loyal customer might score highly because they visit every week. Would they have visited even without the email?"
+msgstr "一位每周都会访问网站的老顾客可能得分很高。如果不发邮件，这位顾客也会来吗？"
+
+msgid "Uplift modeling"
+msgstr "增量模型"
+
+msgid "Uplift modeling estimates the **causal effect** of a treatment. By comparing treatment and control groups in a randomized experiment, we can learn how the effect varies with customer characteristics."
+msgstr "增量模型估计干预的\\ **因果效应**。通过比较随机实验中的干预组和对照组，我们可以了解干预效果如何随顾客特征而变化。"
+
+msgid "**Whose probability of visiting the website increases the most because of the email?**"
+msgstr "**哪些顾客的访问概率会因这封邮件而提高最多？**"
+
+msgid "1. Compare two scenarios for one profile"
+msgstr "1. 比较同一顾客特征下的两种情形"
+
+msgid "Take the profile from the introduction. The estimated visit probability is 22% with the email and 10% without it. Subtract the second estimate from the first to get an uplift of 12 percentage points."
+msgstr "沿用入门页的顾客特征，发邮件时的预计访问概率为 22%，不发邮件时为 10%。两者相减，得到 12 个百分点的增量。"
+
+msgid "For the illustrative profile, subtract 10% without email from 22% with email."
+msgstr "示例中发邮件时的 22% 减去不发邮件时的 10%。"
+
+msgid "Keep both groups. W tells us which treatment each customer was assigned. Y contains visits. We never observe an uplift label for an individual customer."
+msgstr "保留两组数据。W 记录顾客分组，Y 记录访问结果。我们无法直接观察单个顾客的增量标签。"
+
+msgid "A :doc:`T-learner <../models/two_models>` uses W to split the training data. It fits one visit classifier per group."
+msgstr ":doc:`T-learner <../models/two_models>` 根据 W 拆分训练数据，分别为两组训练访问分类器。"
+
+msgid "Training · Uplift — model.fit(X, Y, treatment=W)"
+msgstr "训练 · Uplift — model.fit(X, Y, treatment=W)"
+
+msgid "For each new profile, subtract the predicted probability without email from the probability with email. With one active treatment, column 0 contains the m estimated effects."
+msgstr "对每位候选顾客，用发邮件的预测访问概率减去不发邮件的预测访问概率。这里只有一个干预选项，第 0 列包含 m 个预估效果。"
+
+msgid "Inference · One score per customer — model.predict(X_new)[:, 0]"
+msgstr "预测 · 每位顾客一个得分 — model.predict(X_new)[:, 0]"
+
+msgid "Rank the full audience by predicted uplift. Among the three profiles shown, B ranks first."
+msgstr "按预测增量对全部候选顾客排序。三个示例中，B 排在首位。"
+
+msgid "Rank · Estimated uplift — Top profile: B"
+msgstr "排序 · 预估增量 — 排名第一：B"
+
+msgid "\\begin{aligned}&P(Y=1\\mid X=x,\\,W=1)\\\\&-\\;P(Y=1\\mid X=x,\\,W=0)\\end{aligned}"
+msgstr "\\begin{aligned}&P(Y=1\\mid X=x,\\,W=1)\\\\&-\\;P(Y=1\\mid X=x,\\,W=0)\\end{aligned}"
+
+msgid "The purple term is the response score. Subtract the green term, the probability of visiting without email. A :doc:`T-learner <../models/index>` estimates these probabilities with two models. Other uplift methods can estimate the difference directly."
+msgstr "紫色部分是响应得分。减去绿色部分，即不发邮件时的访问概率，就得到增量。:doc:`T-learner <../models/index>` 分别用两个模型估计这两个概率，其他方法也可以直接估计差值。"
+
+msgid "Who gets the 10,000 emails?"
+msgstr "这 10,000 封邮件该发给谁？"
+
+msgid "Suppose we have at least 10,000 customers of each profile. Each model can fill the entire mailing list with its top choice. The numbers below are illustrative predictions, not results from Hillstrom."
+msgstr "假设每种画像都有至少 10,000 位顾客，每个模型都可以只选排名第一的那一类。以下数字是假设的预测值，并非 Hillstrom 实验结果。"
+
+msgid "A, B, C have affinity scores 0.82, 0.54, 0.95. Visit rates with versus without email are 45% vs 40%, 22% vs 10%, 35% vs 33%."
+msgstr "A、B、C 的相似度分别为 0.82、0.54、0.95。发邮件与不发时的访问率分别为 45% 和 40%、22% 和 10%、35% 和 33%。"
+
+msgid "C looks most like past visitors. A has the highest predicted visit rate with email, but 40% would visit anyway. For B, the predicted rate rises from 10% to 22%. That gain of 12 percentage points (pp) means 12 extra visitors per 100 emails."
+msgstr "C 与过去的访客最相似。A 在收到邮件时的预测访问率最高，但即使不发邮件也有 40% 的人会访问。B 的预测访问率从 10% 升至 22%，提高了 12 个百分点（pp），相当于每发 100 封邮件多 12 位访客。"
+
+msgid "Expected extra visitors for C, A and B are 200, 500 and 1,200."
+msgstr "选择 C、A、B 时预计分别新增 200、500 和 1,200 位访客。"
+
+msgid "If these estimates hold, choosing B over A brings 700 more visitors across the whole audience, even though fewer recipients visit. To check which strategy works best, compare them in a randomized test with the same email budget."
+msgstr "如果估计准确，选 B 而非 A 时，虽然收件人中访问网站的人更少，但整个顾客群会多出 700 位访客。要验证哪种策略更有效，可以在邮件预算相同的条件下进行随机对照实验。"
+
+msgid "When do response and uplift models agree?"
+msgstr "响应模型和增量模型何时会给出相同排序？"
+
+msgid "Recall the :ref:`two Hillstrom segments <#email-effect>`. Using the observed rates as scores, recent buyers rank first both by response (20.68% vs. 15.09%) and by estimated uplift (+8.15 vs. +7.04 pp). The order agrees here, although the difference in uplift could be due to chance."
+msgstr "回顾 :ref:`Hillstrom 的两个细分群体 <#email-effect>`。用观测到的比例打分，近期购买者的响应率更高（20.68% 与 15.09%），估计增量也更高（8.15 与 7.04 个百分点）。两种排序一致，但增量差异可能只是随机波动。"
+
+msgid "Suppose the retailer emails a personal discount code that only the recipient can use. If the goal is **code use**, everyone has a zero chance of using the code without the email. Subtracting zero leaves the response ranking unchanged. The same holds for any constant baseline."
+msgstr "假设零售商通过邮件发送仅限收件人使用的专属优惠码。如果目标是\\ **使用优惠码**，不发邮件时每个人使用该码的概率都为零。减去零不会改变响应排序。只要基准概率对所有人相同，结论就成立。"
+
+msgid "A code redemption adds a buyer only if the customer would not otherwise buy."
+msgstr "只有原本不会购买时，使用优惠码才意味着新增一位买家。"
+
+msgid "For purchases, the situation changes. Customers can buy without a code, and that baseline probability can vary enough to change the ranking."
+msgstr "如果关注的是购买，情况就不同了。顾客不用优惠码也能购买，而不同顾客的基准购买概率可能相差很大，足以改变排序。"
+
+msgid "Key differences"
+msgstr "主要区别"
+
+msgid "Model"
+msgstr "模型"
+
+msgid "Typical data"
+msgstr "常用数据"
+
+msgid "Score"
+msgstr "得分"
+
+msgid "Look-alike"
+msgstr "相似人群"
+
+msgid "Seed and reference audiences"
+msgstr "种子人群和参考人群"
+
+msgid "Similarity"
+msgstr "相似度"
+
+msgid "Response"
+msgstr "响应"
+
+msgid "Email group and visits"
+msgstr "邮件组和访问记录"
+
+msgid "Visit probability with email"
+msgstr "发邮件时的访问概率"
+
 msgid "Uplift"
 msgstr "增量"
 
-#: user_guide/introduction/comparison.rst:58
-msgid "1–6"
-msgstr "1–6"
+msgid "Both groups and visits"
+msgstr "两组和访问记录"
 
-#: user_guide/introduction/comparison.rst:59
-msgid "20.68%"
-msgstr "20.68%"
+msgid "Change in visit probability"
+msgstr "访问概率的变化"
 
-#: user_guide/introduction/comparison.rst:60
-msgid "12.53%"
-msgstr "12.53%"
+msgid "To attract additional visitors, we want to estimate :ref:`how much the email changes the visit probability <#a-group-of-similar-customers>`. What should we record during the campaign to learn that effect? Next, see :doc:`Data collection for uplift modeling <data_collection>`."
+msgstr "为了吸引更多访客，我们要估计\\ :ref:`邮件使访问概率改变了多少 <#a-group-of-similar-customers>`。为此，活动中需要记录哪些数据？请看下一章\\ :doc:`增量建模的数据收集 <data_collection>`。"
 
-#: user_guide/introduction/comparison.rst:61
-msgid "8.15 pp"
-msgstr "8.15 个百分点"
+msgid "Compare the effects of both emails in the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` or see how different models rank the same customers in the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`."
+msgstr "在 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>`\\ 中比较两种邮件的效果，或在 :doc:`RetailHero 教程 </tutorials/retailhero-uplift-models>`\\ 中比较不同模型的顾客排序。"
 
-#: user_guide/introduction/comparison.rst:62
-msgid "7–12"
-msgstr "7–12"
-
-#: user_guide/introduction/comparison.rst:63
-msgid "15.09%"
-msgstr "15.09%"
-
-#: user_guide/introduction/comparison.rst:64
-msgid "8.05%"
-msgstr "8.05%"
-
-#: user_guide/introduction/comparison.rst:65
-msgid "7.04 pp"
-msgstr "7.04 个百分点"
-
-#: user_guide/introduction/comparison.rst:67
-msgid "**Both rankings put recent buyers first.** Among recent buyers, 2,511 of 12,142 visited after an email and 1,529 of 12,204 visited without one. Subtracting the second rate changes the size of the score but leaves the order unchanged."
-msgstr "**两种排序都把近期购买的顾客排在前面。** 在近期购买的顾客中，邮件组 12,142 人里有 2,511 人访问了网站，对照组 12,204 人里有 1,529 人访问了网站。减去对照组的访问率后，得分大小变了，排序没变。"
-
-#: user_guide/introduction/comparison.rst:71
-msgid "The estimated uplift differs by 1.11 pp between the two rows. The :doc:`approximate 95% interval for that difference <cate>` runs from −0.19 to +2.42 pp and includes zero. We cannot be sure that recent buyers benefit more."
-msgstr "两行的估计增量相差 1.11 个百分点。:doc:`该差值的近似 95% 置信区间 <cate>` 为 −0.19 至 +2.42 个百分点，包含零。我们无法确定近期购买的顾客获益更多。"
-
-#: user_guide/introduction/comparison.rst:75
-msgid "Thousands of recent buyers tie for 100 places. Break ties with the same random draw, without looking at outcomes, and both rankings select the same people."
-msgstr "数千位近期购买的顾客并列第一，但只有 100 个名额。处理同分时，不看访问结果，使用同一次随机抽签，两种排序就会选出相同的人。"
-
-#: user_guide/introduction/comparison.rst:78
-msgid "**How much does targeting add?** For 100 emails to recent buyers, we estimate 8.15 extra visitors. For 100 sent at random, weight the two uplift estimates by the group sizes (24,346 recent buyers out of 42,613). That gives 7.67 extra visitors. The estimated gain from targeting is 0.48 per 100 emails. These estimates use the full sample. Test each rule against random selection at the same budget in a new experiment."
-msgstr "**按评分挑选顾客能多带来多少访客？** 给近期购买的顾客发 100 封邮件，估计能新增 8.15 名访客。如果随机选人发 100 封邮件，就按两组人数加权计算平均增量（42,613 人中有 24,346 人近期购买过），估计能新增 7.67 名访客。因此，按评分选人每发 100 封邮件估计多带来 0.48 名访客。这些估计来自全部样本。应在新实验中用相同的预算，分别将两种规则与随机选择进行比较。"
-
-#: user_guide/introduction/comparison.rst:84
-msgid "**A fictional example where the rankings differ.** Suppose an email raises the visit rate from 16% to 17% in group A and from 4% to 9% in group B. Response favors A (17% vs. 9%). Uplift favors B (+5 vs. +1 pp)."
-msgstr "**一个排序不同的虚构例子。** 假设发邮件使甲组访问率从 16% 升到 17%，乙组从 4% 升到 9%。按响应概率选甲组（17% 对 9%），按增量选乙组（+5 对 +1 个百分点）。"
-
-#: user_guide/introduction/comparison.rst:89
-msgid "When should we use uplift modeling?"
-msgstr "什么时候该用增量建模？"
-
-#: user_guide/introduction/comparison.rst:91
-msgid "First decide what counts as success. Imagine a different retailer that emails a personal discount code. Only the recipient can use it. If the goal is **code use**, the probability without the email is zero for everyone."
-msgstr "先明确怎样才算成功。假设另一家零售商通过邮件发送专属折扣码，只有收件人可以使用。如果目标是 **使用折扣码** ，那么不发邮件时，每个人使用该码的概率都是零。"
-
-#: user_guide/introduction/comparison.rst:95
-msgid "Chance of using the personal code"
-msgstr "使用专属优惠码的概率"
-
-#: user_guide/introduction/comparison.rst:98
-msgid "Customer"
-msgstr "顾客"
-
-#: user_guide/introduction/comparison.rst:102
-msgid "Alice"
-msgstr "艾丽丝"
-
-#: user_guide/introduction/comparison.rst:103
-msgid "20%"
-msgstr "20%"
-
-#: user_guide/introduction/comparison.rst:104 user_guide/introduction/comparison.rst:108
-msgid "0%"
-msgstr "0%"
-
-#: user_guide/introduction/comparison.rst:105
-msgid "+20 pp"
-msgstr "+20 个百分点"
-
-#: user_guide/introduction/comparison.rst:106
-msgid "Bob"
-msgstr "鲍勃"
-
-#: user_guide/introduction/comparison.rst:107
-msgid "5%"
-msgstr "5%"
-
-#: user_guide/introduction/comparison.rst:109
-msgid "+5 pp"
-msgstr "+5 个百分点"
-
-#: user_guide/introduction/comparison.rst:111
-msgid "A response model is enough to rank customers for this goal. Subtracting zero leaves every score unchanged. More generally, subtracting the same baseline from every score preserves the order. Even a small baseline can change the order if it varies across customers."
-msgstr "为了这个目标，用响应模型排序就足够了。减去零不会改变任何人的得分。更一般地说，从每个人的得分中减去相同的基准值，排序就不会改变。如果基准值因人而异，即使很小也可能改变排序。"
-
-#: user_guide/introduction/comparison.rst
-msgid "A customer buys with a code. Without the email, they might have bought anyway or made no purchase. Only the second case adds a buyer."
-msgstr "一位顾客使用折扣码购买了商品。如果没发邮件，这位顾客可能照样购买，也可能不买。只有后一种情况新增了一名买家。"
-
-#: user_guide/introduction/comparison.rst:119
-msgid "If the goal is **additional buyers**, count purchases with or without a code. A customer might use a code for something they already planned to buy. To estimate how many extra buyers the email brings in, compare purchases in both arms."
-msgstr "如果目标是 **新增买家** ，无论是否用码都要统计购买。顾客可能把折扣码用在原本就打算买的商品上。要估计邮件能新增多少买家，应比较邮件组和对照组的购买率。"
-
-#: user_guide/introduction/comparison.rst:123
-msgid "When two rules pick different people, :doc:`test the rules in a new A/B experiment <../policies/ab_test>`. Randomly split eligible customers between the rules. Email the same share of each group and compare outcomes for everyone assigned to each rule, including those who get no email."
-msgstr "当两种规则选出不同的人时，可以 :doc:`用新的 A/B 实验检验两种规则 <../policies/ab_test>` 。把符合条件的顾客随机分给两种规则，向每组中相同比例的顾客发送邮件。比较各自分到的全部顾客的结果，包括没收到邮件的人。"
-
-#: user_guide/introduction/comparison.rst:128
-msgid "Try :doc:`both Hillstrom emails </tutorials/multi-treatment-uplift>` or compare models for a purchase outcome in the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`."
-msgstr "可以尝试 :doc:`比较 Hillstrom 的两种邮件 </tutorials/multi-treatment-uplift>` ，也可以在 :doc:`RetailHero 教程 </tutorials/retailhero-uplift-models>` 中比较以购买为结果的模型。"
-
-#: user_guide/introduction/comparison.rst:133
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/introduction/comparison.rst:135
-msgid "1️⃣ Radcliffe, N.J. (2007). Using control groups to target on predicted lift: Building and assessing uplift model. Direct Market J Direct Market Assoc Anal Council, 1:14–21, 2007."
-msgstr "1️⃣ Radcliffe, N.J. (2007). Using control groups to target on predicted lift: Building and assessing uplift model. Direct Market J Direct Market Assoc Anal Council, 1:14–21, 2007."
+msgid "1️⃣ Lo (2002). `The True Lift Model <https://doi.org/10.1145/772862.772872>`__\\ ."
+msgstr "1️⃣ Lo (2002). `The True Lift Model <https://doi.org/10.1145/772862.772872>`__\\ ."
+
+msgid "2️⃣ Ascarza (2018). `Retention Futility: Targeting High-Risk Customers Might Be Ineffective <https://journals.sagepub.com/doi/full/10.1509/jmr.16.0163>`__\\ ."
+msgstr "2️⃣ Ascarza (2018). `Retention Futility: Targeting High-Risk Customers Might Be Ineffective <https://journals.sagepub.com/doi/full/10.1509/jmr.16.0163>`__\\ ."
+
+msgid "3️⃣ Ma et al. (2016). `A Sub-linear, Massive-scale Look-alike Audience Extension System <https://proceedings.mlr.press/v53/ma16.html>`__\\ ."
+msgstr "3️⃣ Ma et al. (2016). `A Sub-linear, Massive-scale Look-alike Audience Extension System <https://proceedings.mlr.press/v53/ma16.html>`__\\ ."

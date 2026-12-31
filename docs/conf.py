@@ -413,6 +413,7 @@ CHINESE_PAGES = [
     'user_guide/introduction/cate',
     'user_guide/introduction/data_collection',
     'user_guide/introduction/clients',
+    'user_guide/introduction/evaluating-uplift-models',
     'user_guide/datasets/index',
     'user_guide/models/index',
     'user_guide/models/solo_model',

@@ -43,3 +43,44 @@
         content-visibility: visible;
     }
 }
+
+.rst-content img.intro-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto 1.25rem;
+    cursor: zoom-in;
+}
+
+.rst-content img.intro-w680 { max-width: 680px; }
+.rst-content img.intro-w560 { max-width: 560px; }
+.rst-content img.intro-w520 { max-width: 520px; }
+.rst-content img.intro-w420 { max-width: 420px; }
+.rst-content img.intro-w275 { max-width: 275px; }
+.rst-content img.intro-slide { max-width: 570px; }
+
+.rst-content .intro-narrow { display: none; }
+
+@media screen and (max-width: 680px), screen and (min-width: 769px) and (max-width: 1000px) {
+    .rst-content .intro-wide { display: none; }
+    .rst-content .intro-narrow { display: block; }
+}
+
+@media screen and (min-width: 1001px) {
+    .rst-content .intro-wide { margin-inline: -2rem; }
+}
+
+.rst-content .intro-score {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 1rem;
+    padding-inline: .75rem;
+    background: #f4ce24;
+    color: #4b2494;
+    overflow-x: auto;
+}
+
+.rst-content table.intro-table :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

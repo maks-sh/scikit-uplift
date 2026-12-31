@@ -9,154 +9,158 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/introduction/index.rst:126
 msgid "Contents"
 msgstr "目录"
 
-#: user_guide/introduction/index.rst:5
 msgid "What is uplift modeling?"
 msgstr "什么是增量建模？"
 
-#: user_guide/introduction/index.rst:7
-msgid "Use the Hillstrom email experiment and a T-learner to estimate how much sending an email changes the chance of a website visit."
-msgstr "用 Hillstrom 邮件实验和 T-learner 估计发邮件能使网站访问概率改变多少。"
+msgid "Uplift modeling is a machine learning approach to estimating the causal effect of a treatment on an outcome for different individuals or groups. It helps us decide whom to treat, rather than simply predict who is likely to respond."
+msgstr "增量建模是一种机器学习方法，用来估计干预对不同个体或群体的结果有多大的因果影响。它能帮助我们决定应该对谁进行干预，而不只是预测谁更可能作出响应。"
 
-#: user_guide/introduction/index.rst:12
-msgid "A retailer can send 100 emails. Should it contact the customers most likely to visit its website? Some of them may visit anyway."
-msgstr "一家零售商可以发 100 封邮件。应该发给最可能访问网站的顾客吗？其中一些人即使没收到邮件也可能会来。"
+msgid "A **treatment**, also called an *intervention*, is an action we take, such as giving a patient a pill, sending a push notification or offering a discount. An **outcome** is what we measure afterward, such as whether the patient recovers or how much a customer spends. In machine learning, the outcome we want to predict is often called the *target variable*."
+msgstr "**干预（treatment，也称 intervention）**\\ 是我们采取的行动，例如给患者用药、发送推送通知或提供折扣。**结果（outcome）**\\ 是我们随后测量的内容，例如患者是否康复，或顾客消费了多少钱。在机器学习中，我们希望预测的结果通常称为\\ *目标变量（target variable）*。"
 
-#: user_guide/introduction/index.rst:15
-msgid "A **response model** estimates the chance of a visit after an email. **Uplift modeling** estimates how much sending the email changes that chance compared with sending nothing. The goal is to attract as many **additional visitors** as possible with those 100 emails."
-msgstr "**响应模型** 估计发邮件后顾客访问网站的概率。**增量建模** 估计与不发邮件相比，发邮件能使访问概率改变多少。目标是用这 100 封邮件吸引尽可能多的 **新增访客** 。"
+msgid "Why does this matter? Some patients recover without medication, and some customers make a purchase without receiving an offer. We want to understand how much our intervention actually changes the outcome. This helps us use limited resources where they can make the greatest difference."
+msgstr "为什么要关注干预的效果？有些患者不吃药也会康复，有些顾客即使没收到优惠也会购物。我们想知道，干预究竟能让结果改变多少。这样就能把有限的资源用在最能发挥作用的地方。"
 
-#: user_guide/introduction/index.rst:22
-msgid "How much did the email change the visit rate?"
-msgstr "这封邮件使访问率改变了多少？"
+msgid "To estimate a treatment effect in an experiment, we compare the same outcome across groups."
+msgstr "为了估计干预效果，我们在实验中比较不同组的同一项结果指标。"
 
-#: user_guide/introduction/index.rst:24
-msgid "In the :ref:`Hillstrom experiment <#hillstrom>`, 64,000 customers were randomly assigned to one of three groups. One received an email promoting men's merchandise, one received an email promoting women's merchandise and one received no email. A customer counts once if they visited the website at least once in the following two weeks (``visit = 1``). No purchase was required."
-msgstr "在 :ref:`Hillstrom 实验 <#hillstrom>` 中，64,000 位顾客被随机分到三组，分别收到男士商品推广邮件、收到女士商品推广邮件或不收到邮件。接下来两周内，只要访问过网站就记为一名访客（``visit = 1``）。多次访问也只计一次，无需购买。"
+msgid "A **treatment group** includes the participants assigned to receive the intervention being tested. If we test several interventions, each can have its own treatment group."
+msgstr "**干预组（treatment group）**\\ 由被分配接受某项干预的参与者组成。如果要测试多种干预，可以为每种干预分别设置一个干预组。"
 
-#: user_guide/introduction/index.rst:30
-msgid "Start with one decision. Should we send the men's merchandise email or send nothing? We leave out the 21,387 customers assigned the other email."
-msgstr "先考虑一个决策。应该发男士商品推广邮件，还是不发邮件？这里不使用分到女士商品邮件组的 21,387 位顾客的数据。"
+msgid "The **control group** provides the baseline for comparison. Its members may receive no intervention, a placebo or the usual care."
+msgstr "**对照组（control group）**\\ 提供比较基准。组内成员可以不接受干预，也可以接受安慰剂或常规治疗。"
 
-#: user_guide/introduction/index.rst:33
+msgid "The process of deciding which group each participant belongs to is called **treatment assignment**. When chance determines which group each participant joins, we call it **random assignment**."
+msgstr "决定每位参与者进入哪个组的过程称为\\ **干预分配** （treatment assignment）。如果用随机方式决定每位参与者的分组，就称为\\ **随机分配** （random assignment）。"
+
+msgid "This is where **scikit-uplift**, a Python library for uplift modeling, comes in. It helps you estimate treatment effects and identify customers who are most likely to benefit from a treatment."
+msgstr "这正是 **scikit-uplift** 能帮上忙的地方。这个用于增量建模的 Python 库可以帮助你估计干预效果，找出最有可能从干预中受益的顾客。"
+
+msgid "Let’s look at a real marketing experiment. The treatment is sending an email and the outcome is a visit to the retailer’s website."
+msgstr "来看一个真实的营销实验。干预是发送邮件，结果是顾客是否访问了零售商的网站。"
+
+msgid "A real marketing experiment: Hillstrom"
+msgstr "真实营销实验：Hillstrom"
+
+msgid "In the :ref:`Hillstrom experiment <#hillstrom>`, 64,000 customers were randomly assigned to three groups. The two treatment groups were sent emails promoting men’s merchandise (``Mens E-Mail``) or women’s merchandise (``Womens E-Mail``). The control group received no campaign email (``No E-Mail``). See `Hillstrom’s original challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\\ ."
+msgstr "在 :ref:`Hillstrom 实验 <#hillstrom>` 中，64,000 位顾客被随机分到三组。两个干预组分别收到男士商品推广邮件（``Mens E-Mail``）和女士商品推广邮件（``Womens E-Mail``）。对照组没有收到推广邮件（``No E-Mail``）。参见 Hillstrom 的\\ `原始实验说明 <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\\ 。"
+
+msgid "We count each customer in their assigned group, even if they never opened the email. The outcome is whether they visited the website at least once in the following two weeks (``visit = 1``) or did not visit (``visit = 0``). No purchase was required."
+msgstr "即使顾客从未打开邮件，我们也按原来的分组统计。这里的结果是顾客在接下来两周内是否访问过网站。至少访问一次记为 ``visit = 1``，没有访问记为 ``visit = 0``，无需购买。"
+
+msgid "Of 64,000 customers, 2,262 of 21,306 in No E-Mail, 3,894 of 21,307 in Mens E-Mail and 3,238 of 21,387 in Womens E-Mail visited within two weeks. A check means visit = 1, no check means visit = 0."
+msgstr "64,000 位顾客中，两周内到访的人数分别为 No E-Mail 组 21,306 人中的 2,262 人、Mens E-Mail 组 21,307 人中的 3,894 人、Womens E-Mail 组 21,387 人中的 3,238 人。打勾表示 visit = 1，未打勾表示 visit = 0。"
+
+msgid "Random assignment lets us compare groups that are similar on average before the campaign. For more on designing experiments, see :doc:`Data collection for uplift modeling <data_collection>`."
+msgstr "随机分组使各组顾客在活动开始前的特征平均而言具有可比性。有关实验设计的介绍，请参阅《:doc:`增量建模的数据收集 <data_collection>`》。"
+
+msgid "From customers to training data"
+msgstr "从顾客到训练数据"
+
+msgid "For simplicity, let’s focus on two groups: ``Mens E-Mail`` and ``No E-Mail``."
+msgstr "为简单起见，我们只看两组：``Mens E-Mail`` 和 ``No E-Mail``。"
+
+msgid "1. Customer features"
+msgstr "1. 顾客特征"
+
+msgid "We describe customer :math:`i` using :math:`d` features, also called covariates. Together, the values known before the campaign form a feature vector :math:`\\mathbf{x}_i`."
+msgstr "顾客 :math:`i` 有 :math:`d` 个特征（也称协变量）。活动前已知的这些特征值组成特征向量 :math:`\\mathbf{x}_i`。"
+
+msgid "One customer, one vector — d features per customer"
+msgstr "一位顾客，一个向量 — 每位顾客有 d 个特征"
+
+msgid "2. Two customers, two observations"
+msgstr "2. 两位顾客，两条记录"
+
+msgid "For each customer, we record the treatment assignment :math:`w` and the observed outcome :math:`y`. Customer :math:`i` was sent an email but did not visit the website. Customer :math:`j` visited without receiving an email."
+msgstr "每位顾客都有一条分组记录 :math:`w` 和一个观测结果 :math:`y`。顾客 :math:`i` 收到了邮件，却没有访问网站。顾客 :math:`j` 没有收到邮件，却访问了网站。"
+
+msgid "Customer i: email, no visit. Customer j: no email, visited."
+msgstr "顾客 i 收到邮件但未访问，顾客 j 没收到邮件却访问了网站。"
+
+msgid "3. From customers to a dataset"
+msgstr "3. 从顾客到数据集"
+
+msgid "Stack the feature vectors of :math:`n` customers to form the matrix :math:`\\mathbf{X}`. Each column represents one of :math:`d` features. The vector :math:`W` records email assignments and the vector :math:`Y` records visits, in the same row order. Follow the highlighted rows across :math:`\\mathbf{X}`, :math:`W` and :math:`Y` to find the same two customers."
+msgstr "将 :math:`n` 位顾客的特征向量逐行排列成矩阵 :math:`\\mathbf{X}`，每列对应 :math:`d` 个特征中的一个。向量 :math:`W` 记录是否分配到邮件组，向量 :math:`Y` 记录是否访问网站。沿高亮行横向查看 :math:`\\mathbf{X}`、:math:`W` 和 :math:`Y`，就能找到刚才两位顾客的记录。"
+
+msgid "Highlighted rows i and j in X align with W and Y values (1, 0) and (0, 1), respectively."
+msgstr "X 的高亮行 i 和 j 对应的 W 和 Y 分别为 (1, 0) 和 (0, 1)。"
+
+msgid "How do we measure uplift?"
+msgstr "如何衡量增量？"
+
+msgid "Each row now tells us which group the customer was assigned to and whether they visited within two weeks. We can compare visit rates across the two groups."
+msgstr "每位顾客对应一行。按分组比较两周内的访问率，就能估计邮件的效果。"
+
 msgid "**Email** (``Mens E-Mail``). 3,894 of 21,307 customers visited (18.28%)."
 msgstr "**发邮件** （``Mens E-Mail``）。21,307 人中有 3,894 人访问网站（18.28%）。"
 
-#: user_guide/introduction/index.rst:34
 msgid "**Control** (``No E-Mail``). 2,262 of 21,306 customers visited (10.62%)."
 msgstr "**对照组** （``No E-Mail``）。21,306 人中有 2,262 人访问网站（10.62%）。"
 
-#: user_guide/introduction/index.rst:36
-msgid "The estimated uplift is **18.28% − 10.62% = 7.66 percentage points** (pp). Relative to the control rate, that is about a 72% increase. If this effect carries over to a similar audience, we expect about **77 additional visitors per 1,000 emails**. We cannot identify which people visited because of the email."
-msgstr "估计增量为 **18.28% − 10.62% = 7.66 个百分点** （pp）。相对于对照组的访问率，增幅约为 72%。如果效果在相似人群中保持不变，预计每发 1,000 封邮件可以 **新增约 77 名访客** 。我们无法确定哪些人是因为这封邮件才访问网站的。"
+msgid "Two-week visits: 2,262 of 21,306 without email and 3,894 of 21,307 with email. The difference is 7.66 percentage points."
+msgstr "两周内，对照组 21,306 人中有 2,262 人到访，邮件组 21,307 人中有 3,894 人到访。到访率相差 7.66 个百分点。"
 
-#: user_guide/introduction/index.rst:42
-msgid "Who gets the next 100 emails?"
-msgstr "接下来的 100 封邮件该发给谁？"
+msgid "The estimated uplift is **18.28% − 10.62% = 7.66 percentage points** (pp). Relative to the control group, this is an increase of approximately 72%. If we sent 1,000 emails to a similar audience, we would expect about **77 additional visitors**."
+msgstr "估计的增量为 **18.28% − 10.62% = 7.66 个百分点** （pp）。相对于对照组，访问率提高了约 72%。如果向类似的顾客群体发送 1,000 封邮件，预计会有约 **77 位额外访客**。"
 
-#: user_guide/introduction/index.rst:44
-msgid "Use one fact known before the experiment. How many months had passed since the customer's last purchase (``recency``)? Split the previous year into two halves. Each cell shows visitors divided by customers in that group."
-msgstr "用实验前就知道的一个信息来分组。距离顾客上一次购买过了几个月（``recency``）？将过去一年分成两个半年。表中每个访问率的分子是访客数，分母是该组顾客数。"
+msgid "In business, the term *uplift* is often used to describe an increase in a metric, such as conversion rate, revenue or customer retention. In our example, because customers were randomly assigned to groups, we can interpret this difference as an estimate of the average causal effect of sending an email."
+msgstr "在商业场景中，*uplift* 通常指某项指标的提升，例如转化率、收入或顾客留存率的提高。在这个实验中，由于顾客是随机分组的，我们可以用两组访问率的差异来估计发送邮件对访问网站这一行为的平均因果效应。"
 
-#: user_guide/introduction/index.rst:51
-msgid "Months"
-msgstr "月数"
+msgid "Notice that we have calculated uplift without building a single machine learning model. **So why do we need uplift modeling?**"
+msgstr "注意，我们还没有构建任何机器学习模型，就已经算出了增量。**那么，为什么还需要增量建模呢？**"
 
-#: user_guide/introduction/index.rst:52
-msgid "1–6"
-msgstr "1–6"
+msgid "Does the email have the same effect on everyone?"
+msgstr "邮件对每位顾客的影响都一样吗？"
 
-#: user_guide/introduction/index.rst:53
-msgid "7–12"
-msgstr "7–12"
+msgid "The average uplift of 7.66 percentage points tells us how effective the campaign was overall. It tells us little about which customers were most influenced by the email."
+msgstr "平均增量为 7.66 个百分点，反映了这次邮件推广的整体效果。但仅凭这个平均值，很难判断哪些顾客受邮件的影响最大。"
 
-#: user_guide/introduction/index.rst:54
-msgid "No email"
-msgstr "不发邮件"
+msgid "Some customers may visit the website whether or not they receive an email. Others may visit only because of it, and some may even be discouraged by it. We explore these possibilities in :doc:`Four customer types <clients>`."
+msgstr "有些顾客无论是否收到邮件都会访问网站，有些顾客只有收到邮件才会访问，还有些顾客反而会因为收到邮件而放弃访问。我们在《:doc:`四种顾客类型 <clients>`》中详细介绍了这些情况。"
 
-#: user_guide/introduction/index.rst:0
-msgid "12.53%"
-msgstr "12.53%"
+msgid "Can we see any differences in the effect of the email across groups? The Hillstrom feature ``recency`` tells us how many months had passed since each customer’s last purchase when the experiment began. Let’s use it to divide customers into two groups:"
+msgstr "邮件对不同群体的效果有差异吗？Hillstrom 数据集中的 ``recency`` 表示实验开始时距顾客上次购买的月数。我们据此将顾客分成两组："
 
-#: user_guide/introduction/index.rst:0
-msgid "1,529/12,204"
-msgstr "1,529/12,204"
+msgid "Customers who made their last purchase 1–6 months ago."
+msgstr "上次购买在 1–6 个月前的顾客。"
 
-#: user_guide/introduction/index.rst:0
-msgid "8.05%"
-msgstr "8.05%"
+msgid "Customers who made their last purchase 7–12 months ago."
+msgstr "上次购买在 7–12 个月前的顾客。"
 
-#: user_guide/introduction/index.rst:0
-msgid "733/9,102"
-msgstr "733/9,102"
+msgid "For each group, we can estimate uplift in exactly the same way as before."
+msgstr "对每一组，我们都可以用之前的方法估计增量。"
 
-#: user_guide/introduction/index.rst:59
-msgid "Email"
-msgstr "发邮件"
+msgid "Visit rates without and with email. 1–6 months: 12.53% to 20.68% (+8.15 pp). 7–12 months: 8.05% to 15.09% (+7.04 pp)."
+msgstr "未发邮件与发送邮件的访问率。1–6 个月组为 12.53% 和 20.68%，提升 8.15 个百分点。7–12 个月组为 8.05% 和 15.09%，提升 7.04 个百分点。"
 
-#: user_guide/introduction/index.rst:0
-msgid "20.68%"
-msgstr "20.68%"
+msgid "The estimated uplift is higher among customers who purchased more recently (8.15 pp vs. 7.04 pp). However, the difference is small and could be due to chance. We cannot confidently conclude that the email works better for this group."
+msgstr "最近购买过商品的顾客所在组的估计增量较高（8.15 个百分点，另一组为 7.04 个百分点）。但两组差距很小，可能只是随机波动。我们还不能确定邮件对这组顾客更有效。"
 
-#: user_guide/introduction/index.rst:0
-msgid "2,511/12,142"
-msgstr "2,511/12,142"
+msgid "From experiments to uplift modeling"
+msgstr "从实验到增量建模"
 
-#: user_guide/introduction/index.rst:0
-msgid "15.09%"
-msgstr "15.09%"
+msgid "We started by estimating the average effect of the email across **the entire population** in our comparison. We then divided customers into **segments** based on a single feature and estimated the effect for each segment."
+msgstr "我们先估计了邮件对\\ **参与比较的全体顾客**\\ 的平均影响，再根据一个特征把顾客分成不同的\\ **细分群体**，分别估计每个群体的平均效果。"
 
-#: user_guide/introduction/index.rst:0
-msgid "1,383/9,165"
-msgstr "1,383/9,165"
+msgid "What if we also consider how much customers spent, what they bought and where they shopped? As we combine more features, the number of groups grows. Some may have too few customers to estimate the effect reliably."
+msgstr "如果还要考虑顾客过去花了多少钱、买过哪些商品、通常在哪里购物呢？组合的特征越多，分出的群体就越多。有些群体的人数可能太少，难以可靠地估计干预效果。"
 
-#: user_guide/introduction/index.rst:64
-msgid "Uplift"
-msgstr "增量"
+msgid "An uplift model learns from experimental data how the effect varies with customer characteristics. For **each customer**, it uses information available before the campaign to predict how much sending an email would change their probability of visiting the website."
+msgstr "增量模型从实验数据中学习干预效果如何随顾客特征而变化。对于\\ **每位顾客**，模型利用活动开始前已知的信息，预测发送邮件会让其访问网站的概率改变多少。"
 
-#: user_guide/introduction/index.rst:65
-msgid "+8.15 pp"
-msgstr "+8.15 个百分点"
+msgid "Illustrative customer who bought menswear online, last purchased three months ago and spent $245 last year. Predicted visit probability rises from 10% without email to 22% with email, an uplift of 12 percentage points."
+msgstr "示例顾客在网上购买过男装，上次购买在三个月前，过去一年消费了 245 美元。预测访问概率从不发邮件时的 10% 提高到发邮件时的 22%，增量为 12 个百分点。"
 
-#: user_guide/introduction/index.rst:66
-msgid "+7.04 pp"
-msgstr "+7.04 个百分点"
+msgid "What does a predicted uplift of **+12 percentage points** mean? For customers with similar characteristics, the model estimates that sending an email would increase the probability of visiting the website from 10% to 22%."
+msgstr "预测增量为 **+12 个百分点**\\ 意味着什么？模型估计，对于特征相似的顾客，发送邮件会将访问网站的概率从 10% 提高到 22%。"
 
-#: user_guide/introduction/index.rst:68
-msgid "Both rankings put recent buyers first. Their visit rate after an email is higher, and so is their estimated uplift. For 100 emails the estimates suggest about **eight extra visitors versus seven**. The difference could be sampling noise. See :doc:`how uncertain it is <cate>` before choosing a group."
-msgstr "两种排序都把近期购买的顾客排在前面。他们收到邮件后的访问率更高，估计增量也更高。按估计值，每发 100 封邮件，两组分别能 **新增约 8 名和 7 名访客** 。两者的差异可能来自抽样波动。选择目标群体前，先了解 :doc:`估计的不确定性 <cate>` 。"
+msgid "We can give each customer a prediction, but we can never observe what the same customer would have done both with and without the email."
+msgstr "我们可以为每位顾客给出预测，但无法同时观察同一位顾客在发邮件和不发邮件两种情况下的行为。"
 
-#: user_guide/introduction/index.rst:75
-msgid "**When can the rankings disagree?** Consider a separate, made-up example. An email raises the visit rate from 16% to 17% in group A and from 4% to 9% in group B. Response favors A (17% versus 9%). Uplift favors B (+5 versus +1 pp). With equal group sizes the overall rate rises from 10% to 13%. That is +3 pp, a 30% relative increase, or 30 expected extra visitors per 1,000 emails."
-msgstr "**两种排序什么时候会不同？** 另举一个虚构的例子。发邮件使甲组访问率从 16% 升到 17%，乙组从 4% 升到 9%。按响应概率选甲组（17% 对 9%），按增量选乙组（+5 对 +1 个百分点）。两组人数相同时，总体访问率从 10% 升到 13%，即提高 3 个百分点，相对增幅为 30%，每发 1,000 封邮件预计新增 30 名访客。"
-
-#: user_guide/introduction/index.rst:82
-msgid "Fit a T-learner"
-msgstr "训练 T-learner"
-
-#: user_guide/introduction/index.rst:84
-msgid "Load the experiment and keep the two groups in our comparison. Each row represents one customer. The only feature is 0 for a purchase 1–6 months ago and 1 for a purchase 7–12 months ago."
-msgstr "加载实验数据，保留要比较的两组。每行代表一位顾客。唯一的特征用 0 表示上次购买在 1–6 个月前，用 1 表示在 7–12 个月前。"
-
-#: user_guide/introduction/index.rst:106
-msgid "``fit`` trains one tree per arm. Each tree can split once. For the same input, ``predict`` subtracts the control probability from the email probability. Multiplying by 100 gives the two estimates in percentage points, recent buyers first."
-msgstr "``fit`` 为干预组和对照组各训练一棵树。每棵树只能分裂一次。对同一输入，``predict`` 用发邮件时的访问概率减去不发邮件时的访问概率。乘以 100 后得到以百分点为单位的两组估计值，近期购买的顾客排在前面。"
-
-#: user_guide/introduction/index.rst:111
-msgid "Would the ranking work again?"
-msgstr "这个排序对新顾客还有效吗？"
-
-#: user_guide/introduction/index.rst:113
-msgid "These trees reproduce the full table. We have yet to test a targeting rule. For a new experiment, reserve a test sample before training. Fix the rule and budget, rank the held-out customers using pre-treatment features and compare email and control visit rates among those selected. A small sample can give a noisy estimate."
-msgstr "这两棵树复现了整张表，还没有检验顾客选择策略。在新实验中，应在训练前留出测试集。先确定规则和预算，再用干预前的特征给测试集中的顾客排序，在入选人群中比较邮件组和对照组的访问率。样本太小时估计值可能波动很大。"
-
-#: user_guide/introduction/index.rst:118
-msgid "The same reasoning applies to appointment reminders and offers of tutoring. Would more people attend their appointments or complete a course because of the offer?"
-msgstr "同样的思路也适用于就诊提醒和提供辅导机会。提醒能否让更多人按时就诊？提供辅导机会能否让更多人完成课程？"
-
-#: user_guide/introduction/index.rst:121
-msgid "Explore :doc:`how uplift models work <../models/index>` and :doc:`how to evaluate a ranking </quick_start>`. The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` brings back the second email and compares all three actions."
-msgstr "接下来可以了解 :doc:`增量模型的原理 <../models/index>` 和 :doc:`如何评估排序 </quick_start>` 。:doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>` 把第二封邮件也纳入分析，比较三种行动。"
+msgid "What do the 7.66 percentage points for the whole audience and the 12 percentage points for one profile actually measure? The next chapter explains :doc:`ATE, CATE and ITE <cate>`."
+msgstr "整个人群的 7.66 个百分点和某一画像的 12 个百分点分别衡量什么？下一章将介绍 :doc:`ATE、CATE 与 ITE <cate>`。"
