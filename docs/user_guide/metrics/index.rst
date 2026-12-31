@@ -39,6 +39,10 @@ Keep your trained model. For each test customer, pass the predicted effect of se
 
 Try the :doc:`CausalML and EconML tutorial </tutorials/evaluate-causalml-econml>` to evaluate a T-learner and a causal forest on the same Hillstrom test set.
 
+In the :doc:`Hillstrom case study </tutorials/hillstrom-campaign>`, choose
+10,000 email recipients and use paired estimates to check whether an uplift
+ranking brings in more visitors than a response model.
+
 .. _index-compare:
 
 Let’s start with :doc:`Uplift@k <uplift-at-k>`. For the :ref:`100 customers in the Introduction example <#compare>`, how much would emailing the top 20% change their visit rate?

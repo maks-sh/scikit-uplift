@@ -42,6 +42,9 @@ msgstr "scikit-uplift、CausalML 或 EconML 提供 uplift 向量，实验提供 
 msgid "Try the :doc:`CausalML and EconML tutorial </tutorials/evaluate-causalml-econml>` to evaluate a T-learner and a causal forest on the same Hillstrom test set."
 msgstr "在\\ :doc:`CausalML 与 EconML 教程 </tutorials/evaluate-causalml-econml>`\\ 中，用同一份 Hillstrom 测试集评估 T-learner 和因果森林。"
 
+msgid "In the :doc:`Hillstrom case study </tutorials/hillstrom-campaign>`, choose 10,000 email recipients and use paired estimates to check whether an uplift ranking brings in more visitors than a response model."
+msgstr "在 :doc:`Hillstrom 案例 </tutorials/hillstrom-campaign>` 中，选出 10,000 位邮件收件人，用配对估计检验按增量排序能否比响应模型带来更多访客。"
+
 msgid "Let’s start with :doc:`Uplift@k <uplift-at-k>`. For the :ref:`100 customers in the Introduction example <#compare>`, how much would emailing the top 20% change their visit rate?"
 msgstr "从 :doc:`Uplift@k <uplift-at-k>` 开始。对\\ :ref:`导论示例中的 100 位顾客 <#compare>`，给排名前 20% 的人发邮件会使他们的访问率改变多少？"
 
