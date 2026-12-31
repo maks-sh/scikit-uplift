@@ -32,6 +32,7 @@
 }
 </style>
 
+<style>.guide-carousel img{display:block;width:100%;max-width:570px;height:auto;margin:0 auto 18px}.guide-carousel code{white-space:normal;overflow-wrap:anywhere}</style>
 <section id="what-is-uplift-modeling">
 <span id="introduction"></span>
 <h1>What is uplift modeling?</h1>
@@ -78,7 +79,25 @@ they can make the greatest difference.</p>
 </div>
 
 <p>Random assignment lets us compare groups that are similar on average before the campaign. For more on designing experiments, see <a class="reference internal" href="data_collection.html">Data collection for uplift modeling</a>.</p>
-<p>For simplicity, let’s focus on two groups: <code class="docutils literal notranslate"><span class="pre">Mens</span> <span class="pre">E-Mail</span></code> and <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">E-Mail</span></code>. How much did the email promoting men’s merchandise change the visit rate?</p>
+</section>
+<section id="notation"><h2>From customers to training data</h2>
+<p>For simplicity, let’s focus on two groups: <code class="docutils literal notranslate"><span class="pre">Mens</span> <span class="pre">E-Mail</span></code> and <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">E-Mail</span></code>.</p>
+<section class="carousel-start carousel-step" id="ml-data-1">
+<h3>1. Customer features</h3>
+<p>We describe customer <span class="math notranslate">\(i\)</span> using <span class="math notranslate">\(d\)</span> features, also called covariates. Together, the values known before the campaign form a feature vector <span class="math notranslate">\(\mathbf{x}_i\)</span>.</p><a href="../../images/pen_symbol_data1.svg?v=0fa5a2a950">
+<img alt="One customer, one vector — d features per customer" src="../../images/pen_symbol_data1.svg?v=0fa5a2a950"/></a></section>
+<section class="carousel-step" id="ml-data-2">
+<h3>2. Two customers, two observations</h3>
+<p>For each customer, we record the treatment assignment <span class="math notranslate">\(w\)</span> and the observed outcome <span class="math notranslate">\(y\)</span>. Customer <span class="math notranslate">\(i\)</span> was sent an email but did not visit the website. Customer <span class="math notranslate">\(j\)</span> visited without receiving an email.</p><a href="../../images/assignment25.svg?v=d904c7f595">
+<img alt="Customer i: email, no visit. Customer j: no email, visited." src="../../images/assignment25.svg?v=d904c7f595"/></a></section>
+<section class="carousel-step" id="ml-data-3">
+<h3>3. From customers to a dataset</h3>
+<p>Stack the feature vectors of <span class="math notranslate">\(n\)</span> customers to form the matrix <span class="math notranslate">\(\mathbf{X}\)</span>. Each column represents one of <span class="math notranslate">\(d\)</span> features. The vector <span class="math notranslate">\(W\)</span> records email assignments and the vector <span class="math notranslate">\(Y\)</span> records visits, in the same row order. Follow the highlighted rows across <span class="math notranslate">\(\mathbf{X}\)</span>, <span class="math notranslate">\(W\)</span> and <span class="math notranslate">\(Y\)</span> to find the same two customers.</p><a href="../../images/pen_symbol_data3.svg?v=54b1741951">
+<img alt="Highlighted rows i and j in X align with W and Y values (1, 0) and (0, 1), respectively." src="../../images/pen_symbol_data3.svg?v=54b1741951"/></a></section>
+</section>
+<section id="how-do-we-measure-uplift"><h2>How do we measure uplift?</h2>
+<p>Each row now tells us which group the customer was assigned to and whether they visited within two weeks. We can compare visit rates across the two groups.</p>
+
 
 <ul class="simple">
 <li>

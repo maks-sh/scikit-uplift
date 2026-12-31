@@ -8,24 +8,11 @@
 <p>我们可以用上次随机实验的数据训练机器学习模型，给这次活动的候选顾客排序，其中也可以包括从未参加过实验的人。关键在于我们希望模型学到什么。</p>
 
 <ul class="simple"><li><a href="#look-alike"><strong>相似人群模型</strong></a> — 哪些顾客与以往的访客最相似？</li><li><a href="#response"><strong>响应模型</strong></a> — 哪些顾客收到邮件后最有可能访问网站？</li><li><a href="#uplift"><strong>增量模型</strong></a> — 哪些顾客的访问概率会因这封邮件而提高最多？</li></ul>
-<p>我们继续使用 Hillstrom 实验中的两组顾客，即 <code>Mens E-Mail</code> 和 <code>No E-Mail</code>。先看看怎样把他们的记录整理成训练数据。</p>
-<h2 id="notation">从顾客到训练数据</h2>
-<section class="carousel-start carousel-step" id="ml-data-1">
-<h3>1. 顾客特征</h3>
-<p>还记得入门页的顾客吗？我们用 d 个特征（也称协变量）描述顾客 i。活动前已知的这些特征值组成特征向量 <b>xᵢ</b>。</p><a href="../../images/zh-cn/pen_symbol_data1.svg?v=8e7270224d">
-<img alt="一位顾客，一个向量 — 每位顾客有 d 个特征" src="../../images/zh-cn/pen_symbol_data1.svg?v=8e7270224d"/></a></section>
-<section class="carousel-step" id="ml-data-2">
-<h3>2. 两位顾客，两条记录</h3>
-<p>每位顾客都有一条分组记录 <i>w</i> 和一个观测结果 <i>y</i>。顾客 <i>i</i> 收到了邮件，却没有访问网站。顾客 <i>j</i> 没有收到邮件，却访问了网站。</p><a href="../../images/zh-cn/assignment25.svg?v=16761d4e57">
-<img alt="顾客 i 收到邮件但未访问，顾客 j 没收到邮件却访问了网站。" src="../../images/zh-cn/assignment25.svg?v=16761d4e57"/></a></section>
-<section class="carousel-step" id="ml-data-3">
-<h3>3. 从顾客到数据集</h3>
-<p>将 n 位顾客的特征向量逐行排列成矩阵 <b>X</b>，每列对应 d 个特征中的一个。沿高亮行横向查看 <b>X</b>、<b>W</b> 和 <b>Y</b>，就能找到刚才两位顾客的记录。</p><a href="../../images/zh-cn/pen_symbol_data3.svg?v=b579e63944">
-<img alt="X 的高亮行 i 和 j 对应的 W 和 Y 分别为 (1, 0) 和 (0, 1)。" src="../../images/zh-cn/pen_symbol_data3.svg?v=b579e63944"/></a></section>
-<section class="carousel-step" id="ml-data-4">
-<h3>4. 为新一批顾客打分</h3>
+<span id="ml-data-1"></span><span id="ml-data-2"></span><span id="ml-data-3"></span><h2 id="notation">从训练到新一轮营销活动</h2>
+<p>我们继续使用 <a href="index.html#notation">Hillstrom 实验的训练数据</a>，比较男士商品邮件组和对照组。</p>
+<div id="ml-data-4">
 <p>下一次活动开始前，为 m 位候选顾客收集相同的 d 个特征。我们还要决定给谁发邮件，之后才能观察到访问情况。</p><a href="../../images/zh-cn/abc19_future.svg?v=b6268cfcb5">
-<img alt="下一次活动开始前，为 m 位候选顾客收集相同的 d 个特征。我们还要决定给谁发邮件，之后才能观察到访问情况。" src="../../images/zh-cn/abc19_future.svg?v=b6268cfcb5" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<img alt="下一次活动开始前，为 m 位候选顾客收集相同的 d 个特征。我们还要决定给谁发邮件，之后才能观察到访问情况。" src="../../images/zh-cn/abc19_future.svg?v=b6268cfcb5" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></div>
 <p>每种方法都会给每位顾客打一个分。我们用 A、B、C 三个假设的顾客画像来比较三种排序。</p>
 <h2 id="look-alike">相似人群模型</h2>
 <p>相似人群模型寻找与指定群体（<strong>种子人群</strong>）相似的顾客。种子人群可以是回头客、高消费顾客，也可以是本例中曾访问网站的人。</p>

@@ -8,24 +8,11 @@
 <p>We can train a machine learning model on data from the previous randomized experiment and use it to rank customers for the new campaign, including people who never took part in the experiment. The question is what we want the model to learn.</p>
 
 <ul class="simple"><li><a href="#look-alike"><strong>Look-alike modeling</strong></a> — Who looks most like our past visitors?</li><li><a href="#response"><strong>Response modeling</strong></a> — Who is most likely to visit the website after receiving an email?</li><li><a href="#uplift"><strong>Uplift modeling</strong></a> — Whose probability of visiting the website increases the most because of the email?</li></ul>
-<p>We’ll use the same two Hillstrom groups, <code>Mens E-Mail</code> and <code>No E-Mail</code>. Let’s first see how their records become training data.</p>
-<h2 id="notation">From customers to training data</h2>
-<section class="carousel-start carousel-step" id="ml-data-1">
-<h3>1. Customer features</h3>
-<p>Remember the customer from the introduction? We describe customer <i>i</i> using <i>d</i> features, also called covariates. Together, the values known before the campaign form a feature vector <b>xᵢ</b>.</p><a href="../../images/pen_symbol_data1.svg?v=0fa5a2a950">
-<img alt="One customer, one vector — d features per customer" src="../../images/pen_symbol_data1.svg?v=0fa5a2a950"/></a></section>
-<section class="carousel-step" id="ml-data-2">
-<h3>2. Two customers, two observations</h3>
-<p>For each customer, we record the treatment assignment <i>w</i> and the observed outcome <i>y</i>. Customer <i>i</i> was sent an email but did not visit the website. Customer <i>j</i> visited without receiving an email.</p><a href="../../images/assignment25.svg?v=d904c7f595">
-<img alt="Customer i: email, no visit. Customer j: no email, visited." src="../../images/assignment25.svg?v=d904c7f595"/></a></section>
-<section class="carousel-step" id="ml-data-3">
-<h3>3. From customers to a dataset</h3>
-<p>Stack the feature vectors of <i>n</i> customers to form the matrix <b>X</b>. Each column represents one of <i>d</i> features. Follow the highlighted rows across <b>X</b>, <b>W</b> and <b>Y</b> to find the same two customers.</p><a href="../../images/pen_symbol_data3.svg?v=54b1741951">
-<img alt="Highlighted rows i and j in X align with W and Y values (1, 0) and (0, 1), respectively." src="../../images/pen_symbol_data3.svg?v=54b1741951"/></a></section>
-<section class="carousel-step" id="ml-data-4">
-<h3>4. Score a new audience</h3>
+<span id="ml-data-1"></span><span id="ml-data-2"></span><span id="ml-data-3"></span><h2 id="notation">From training to a new campaign</h2>
+<p>We’ll train each model on the same two groups from the <a href="index.html#notation">Hillstrom training data</a>, <code>Mens E-Mail</code> and <code>No E-Mail</code>.</p>
+<div id="ml-data-4">
 <p>For the next campaign, collect the same d features for m eligible customers. We still need to decide whom to email. We’ll observe visits only after the campaign.</p><a href="../../images/abc19_future.svg?v=2fd5ebe390">
-<img alt="For the next campaign, collect the same d features for m eligible customers. We still need to decide whom to email. We’ll observe visits only after the campaign." src="../../images/abc19_future.svg?v=2fd5ebe390" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></section>
+<img alt="For the next campaign, collect the same d features for m eligible customers. We still need to decide whom to email. We’ll observe visits only after the campaign." src="../../images/abc19_future.svg?v=2fd5ebe390" style="display:block;width:100%;max-width:680px;margin:0 auto 20px"/></a></div>
 <p>Each approach gives us one score per customer. We’ll follow three illustrative profiles, A, B and C, through all three rankings.</p>
 <h2 id="look-alike">Look-alike modeling</h2>
 <p>A look-alike model finds customers who resemble a chosen group, the <strong>seed audience</strong>. This could be repeat buyers, high spenders or, in our example, past visitors.</p>
