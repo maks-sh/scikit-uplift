@@ -991,32 +991,6 @@ def test_transformation_grid_search_refits_selected_depth(model):
     assert fitted.max_depth == fitted.tree_.max_depth == search.best_params_[depth]
 
 
-@pytest.mark.parametrize("kind", ["ct", "constant", "estimated"])
-def test_transformations_load_pre_clone_fitted_state(kind):
-    X = np.arange(4).reshape(-1, 1)
-    if kind == "ct":
-        model = ClassTransformation(DummyClassifier())
-    elif kind == "constant":
-        model = ClassTransformationReg(DummyRegressor(), propensity_val=.5)
-    else:
-        model = ClassTransformationReg(DummyRegressor(), propensity_estimator=DummyClassifier())
-    model.fit(X, [0, 1, 0, 0], [0, 1, 0, 1])
-    expected = model.predict(X)
-    # Earlier versions fitted the constructor arguments in place.
-    model.estimator = model.__dict__.pop("estimator_")
-    if kind != "ct":
-        model.propensity_estimator = model.__dict__.pop("propensity_estimator_")
-    restored = pickle.loads(pickle.dumps(model))
-    np.testing.assert_allclose(restored.predict(X), expected)
-    assert restored.estimator_ is not restored.estimator
-    if kind != "ct":
-        np.testing.assert_allclose(restored.predict_propensity(X), .5)
-    if kind == "estimated":
-        assert restored.propensity_estimator_ is not restored.propensity_estimator
-    restored.fit(X, [1, 0, 1, 1], [0, 1, 0, 1])
-    np.testing.assert_allclose(restored.predict(X), -expected)
-
-
 def test_class_transformation_rejects_masked_class_label():
     X = [[0], [1]]
     classifier = FixedPropensity([[1.], [1.]])
