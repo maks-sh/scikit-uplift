@@ -10,55 +10,51 @@
 
 # scikit-uplift
 
-**scikit-uplift (sklift)** is a Python package for uplift modeling, with fast model implementations, evaluation metrics, and visualization tools built around the scikit-learn API.
-
-Uplift modeling estimates the causal effect of a treatment, helping identify customers whose behavior is most likely to change because of a marketing campaign.
-
-**Use cases for uplift modeling:**
-
-* Identify customers whose behavior is likely to change because of a campaign. This is especially useful when many customers would take the desired action anyway, such as installing an app without receiving a push notification.
-
-* Combine a churn model and an uplift model to offer some bonus to a group of customers who are likely to churn.
-
-* Focus campaigns on a small group of customers when the cost per customer is high.
-
-Read more about uplift modeling problem in [User Guide](https://www.uplift-modeling.com/en/latest/user_guide/index.html).
-
-Articles in Russian on habr.com: [Part 1](https://habr.com/ru/company/ru_mts/blog/485980/),
-[Part 2](https://habr.com/ru/company/ru_mts/blog/485976/)
-and [Part 3](https://habr.com/ru/company/ru_mts/blog/538934/).
-
-## Why sklift
-
-- **Learn uplift modeling.** The practical [User Guide](https://www.uplift-modeling.com/en/latest/user_guide/index.html)
-  walks you through the methods with diagrams and worked examples.
-
-- **Compare uplift models.** Use the familiar scikit-learn `fit` and `predict`
-  interface with S-, T-, X-, R- and DR-learners, class transformation
-  and transformed outcomes.
-
-- **Evaluate campaign targeting.** If you can contact only 10% of your customers,
-  use uplift@10% to estimate the effect among those your model ranks highest.
-  Qini curves show how the ranking performs as you contact a larger share.
-
-- **Compare treatment policies.** Choose a treatment or no treatment for each
-  customer, share a budget across customers and estimate policy value on a
-  randomized test sample.
-
-- **Experiment with ten uplift datasets.** Explore different treatment settings,
-  compare modeling approaches, and benchmark new methods for uplift research.
-
-Build scikit-learn pipelines and compare uplift models with cross-validation.
-
-## Installation
-
-This version requires Python 3.11 or later. To install from PyPI:
+Does sending a message make a customer more likely to buy? Uplift modeling
+estimates how much the message changes that probability. **scikit-uplift**
+(`sklift`) lets you train and evaluate uplift models in Python using the
+scikit-learn API.
 
 ```bash
 python -m pip install scikit-uplift
 ```
 
-Or install from source:
+[Train your first uplift model](https://www.uplift-modeling.com/en/latest/quick_start.html) ·
+[Understand uplift vs. response](https://www.uplift-modeling.com/en/latest/user_guide/introduction/comparison.html) ·
+[Browse the API](https://www.uplift-modeling.com/en/latest/api/index.html)
+
+## Why sklift
+
+- **Decide whom to contact.** In the [Hillstrom experiment](https://www.uplift-modeling.com/en/latest/user_guide/introduction/index.html),
+  the men’s email increased the website visit rate by an estimated 7.66 percentage points
+  on average. If you can email only 10,000 of 50,000 customers,
+  [whom would you choose?](https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/hillstrom_campaign.ipynb)
+
+- **Compare uplift models.** Start with an S-learner that uses treatment as a feature
+  or a T-learner that fits a separate model for each group. The
+  [model guide](https://www.uplift-modeling.com/en/latest/user_guide/models/index.html)
+  also covers X-, R- and DR-learners, class transformation and transformed outcomes.
+
+- **Evaluate a ranking.** Use uplift@10% to estimate the effect among the top 10%
+  of customers. [Compare uplift@k, AUUC, Qini and RATE](https://www.uplift-modeling.com/en/latest/user_guide/metrics/index.html)
+  or [check calibration](https://www.uplift-modeling.com/en/latest/user_guide/metrics/index.html#plotting-uplift-calibration)
+  to see whether predicted effects match those estimated from the experiment.
+
+- **Compare treatment policies.** [Choose a treatment or no treatment](https://www.uplift-modeling.com/en/latest/user_guide/policies/index.html)
+  for each customer, allocate a shared budget and estimate policy value on a randomized holdout.
+
+- **Work with real data.** Explore the [datasets](https://www.uplift-modeling.com/en/latest/user_guide/datasets/index.html)
+  or compare models for the X5 RetailHero SMS campaign in
+  [English](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html),
+  [Russian](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html)
+  or [Simplified Chinese](https://www.uplift-modeling.com/zh-cn/latest/tutorials/retailhero-uplift-models.html).
+
+Build a [scikit-learn pipeline](https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline.html)
+or compare models with [cross-validation](https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html).
+
+## Installation
+
+Use Python 3.11 or later. To install from source, run the following commands.
 
 ```bash
 git clone https://github.com/maks-sh/scikit-uplift.git
@@ -68,6 +64,8 @@ python -m pip install .
 
 ## Documentation
 
+Follow the Hillstrom experiment from random assignment to an A/B test in the
+[illustrated User Guide](https://www.uplift-modeling.com/en/latest/user_guide/index.html).
 The full documentation is available at [uplift-modeling.com](https://www.uplift-modeling.com/en/latest/).
 
 To build the documentation locally with [Sphinx](https://www.sphinx-doc.org/),
@@ -83,12 +81,6 @@ Open `docs/_build/html/index.html` in your browser.
 ## Quick Start
 
 This example requires scikit-uplift 0.8.0 or later.
-
-Follow the **RetailHero tutorial** in
-[English](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html),
-[Russian](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html)
-or [Simplified Chinese](https://www.uplift-modeling.com/zh-cn/latest/tutorials/retailhero-uplift-models.html)
-for a worked example.
 
 ### Train an uplift model and make predictions
 
@@ -156,7 +148,7 @@ ax.legend(loc="lower right")
 plt.show()
 ```
 
-<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/refs/pull/374/head/docs/_static/images/readme_qini.png" width="620" alt="S-learner Qini curve above random selection at 600 customers, with a Qini AUC of 0.11">
+<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/15f728e73ccdccb2030d7d87100bbc726f84f450/docs/_static/images/readme_qini.png" width="620" alt="S-learner Qini curve above random selection at 600 customers, with a Qini AUC of 0.11">
 
 **How does uplift vary across the ranking?** [Uplift by percentile](https://www.uplift-modeling.com/en/latest/api/viz/plot_uplift_by_percentile.html)
 splits the ranking into ten groups of 200. The observed purchase-rate difference
@@ -191,7 +183,7 @@ ax.legend(["200 customers", "All customers"], loc="upper right", ncol=2)
 plt.show()
 ```
 
-<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/refs/pull/374/head/docs/_static/images/readme_balance.png" width="620" alt="The share sent a message varies from 41.5% to 59.5% in windows of 200 customers, compared with 51.65% overall.">
+<img src="https://raw.githubusercontent.com/maks-sh/scikit-uplift/15f728e73ccdccb2030d7d87100bbc726f84f450/docs/_static/images/readme_balance.png" width="620" alt="The share sent a message varies from 41.5% to 59.5% in windows of 200 customers, compared with 51.65% overall.">
 
 See the API for [sklift.models](https://www.uplift-modeling.com/en/latest/api/models/index.html),
 [sklift.metrics](https://www.uplift-modeling.com/en/latest/api/metrics/index.html)
@@ -267,47 +259,12 @@ If you have any questions, please contact us at <team@uplift-modeling.com>
 
 ## Papers and materials
 
-1. Gutierrez, P., & Gérardy, J. Y.
-    Causal Inference and Uplift Modelling: A Review of the Literature.
-    In International Conference on Predictive Applications and APIs (pp. 1-13).
+Explore the [reading list](https://www.uplift-modeling.com/en/latest/index.html#papers-and-materials)
+for research on uplift modeling, ranking metrics and treatment policies.
 
-2. Artem Betlei, Criteo Research; Eustache Diemert, Criteo Research; Massih-Reza Amini, Univ. Grenoble Alpes
-    Dependent and Shared Data Representations improve Uplift Prediction in Imbalanced Treatment Conditions
-    FAIM'18 Workshop on CausalML.
-
-3. Eustache Diemert, Artem Betlei, Christophe Renaudin, and Massih-Reza Amini. 2018.
-    A Large Scale Benchmark for Uplift Modeling.
-    In Proceedings of AdKDD & TargetAd (ADKDD’18). ACM, New York, NY, USA, 6 pages.
-
-4. Athey, Susan, and Imbens, Guido. 2015.
-    Machine learning methods for estimating heterogeneous causal effects.
-    Preprint, arXiv:1504.01132. Google Scholar.
-
-5. Oscar Mesalles Naranjo. 2012.
-    Testing a New Metric for Uplift Models.
-    Dissertation Presented for the Degree of MSc in Statistics and Operational Research.
-
-6. Kane, K., V. S. Y. Lo, and J. Zheng. 2014.
-    Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling:
-    Comparison of New and Existing Methods.
-    Journal of Marketing Analytics 2 (4): 218–238.
-
-7. Maciej Jaskowski and Szymon Jaroszewicz.
-    Uplift modeling for clinical trial data.
-    ICML Workshop on Clinical Data Analysis, 2012.
-
-8. Lo, Victor. 2002.
-    The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing.
-    SIGKDD Explorations. 4. 78-86.
-
-9. Zhao, Yan & Fang, Xiao & Simchi-Levi, David. 2017.
-    Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66.
-
-10. Nicholas J Radcliffe. 2007.
-    Using control groups to target on predicted lift: Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007.
-
-11. Devriendt, F., Guns, T., & Verbeke, W. 2020.
-    Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
+Articles in Russian on habr.com: [Part 1](https://habr.com/ru/company/ru_mts/blog/485980/),
+[Part 2](https://habr.com/ru/company/ru_mts/blog/485976/)
+and [Part 3](https://habr.com/ru/company/ru_mts/blog/538934/).
 
 ---
 

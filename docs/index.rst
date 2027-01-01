@@ -40,7 +40,7 @@ Why sklift
   the effect among the customers your model ranks highest. A Qini curve shows
   how the ranking performs as you contact a larger share.
 * **Work through a real campaign.** In the X5 RetailHero SMS experiment,
-  compare five ways to choose whom to contact. Read the
+  compare uplift models to decide whom to contact. Read the
   :doc:`RetailHero tutorial in English <tutorials/retailhero-uplift-models>`
   or :doc:`in Russian <tutorials/retailhero-uplift-models-ru>`.
 
