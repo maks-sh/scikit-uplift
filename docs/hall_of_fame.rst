@@ -350,6 +350,14 @@ Books, talks and tools
   The `uplift modeling section <https://m-clark.github.io/book-of-models/causal.html#sec-causal-uplift>`__
   points readers to the scikit-uplift tutorials and documentation.
 
+* `scikit-upliftで始めるアップリフトモデリング入門 <https://www.codemajin.net/scikit-uplift-modeling-intro/>`__.
+  Tomonobu Inayama (Japanese-language tutorial, 2025).
+  Trains a ``SoloModel`` with LightGBM on synthetic data, computes uplift at a fixed targeting fraction and the Qini coefficient, and plots the Qini curve.
+
+* `Beyond Predictions: Uplift Modeling & the Science of Influence (Part I) <https://medium.com/data-science/beyond-predictions-uplift-modeling-the-science-of-influence-part-i-cb28c47d1b04>`__.
+  Lina Faik (technical article, 2024).
+  Uses scikit-uplift and CausalML to compare tree-based uplift models on Criteo, including uplift by percentile, AUUC and uplift at 30%.
+
 * `Introduction to Causal Inference with Machine Learning <https://doi.org/10.25080/tufy8474>`__.
   Hajime Takeda (SciPy talk, 2024).
   Shows how to fetch the Criteo dataset with ``sklift``. `Slide 51 <https://zenodo.org/records/13942325/files/Hajime%20Takeda%20-%20Introduction%20to%20Causal%20Inference%20with%20Machine%20Learning.pdf#page=51>`__.
@@ -363,10 +371,18 @@ Books, talks and tools
   Aleksander Molak (Packt, 2023).
   Lists scikit-uplift in its overview of Python causal inference libraries and links to the User Guide. `Chapter 7, p. 127 <https://subscription.packtpub.com/book/data/9781804612989/9/ch09lvl1sec50/introduction-to-dowhy-and-econml>`__.
 
+* `Uplift Modeling: From Causal Inference to Personalization <https://sites.google.com/view/uplift-modeling-cikm23>`__.
+  Felipe Moraes et al. (CIKM tutorial, 2023).
+  The `recorded tutorial <https://www.youtube.com/watch?v=OkWTEF3icFA>`__ includes scikit-uplift in its overview of open-source causal inference and uplift libraries.
+
 * `Introduction to Uplift Modeling <https://pycon.de/archive/2022/talks/introduction-to-uplift-modeling/>`__.
   Juan Camilo Orduz (PyCon DE & PyData Berlin, 2022).
   The `companion notebook <https://juanitorduz.github.io/uplift/>`__ builds on the scikit-uplift RetailHero tutorial
   and uses the package to compare models with Qini curves and uplift by percentile.
+
+* `Uplift Modelling - throw away your churn model <https://www.youtube.com/watch?v=A6a1MbH4fFk>`__.
+  Ivan Klimuk (Danske Tech Night talk, 2022).
+  Uses the four customer types illustration and the single-model approach diagram from the scikit-uplift User Guide and lists the package among uplift modeling libraries.
 
 * `Uplift Modeling Methods 1 <https://upliftworkshop.ipipan.waw.pl/pdf/01_methods1.pdf>`__.
   Szymon Jaroszewicz and Wouter Verbeke (ECML PKDD tutorial, 2022).

@@ -39,10 +39,13 @@ Why sklift
   If you can contact only 10% of your customers, use uplift@10% to estimate
   the effect among the customers your model ranks highest. A Qini curve shows
   how the ranking performs as you contact a larger share.
-* **Work through a real campaign.** In the X5 RetailHero SMS experiment,
-  compare five ways to choose whom to contact. Read the
-  :doc:`RetailHero tutorial in English <tutorials/retailhero-uplift-models>`
-  or :doc:`in Russian <tutorials/retailhero-uplift-models-ru>`.
+* :doc:`Compare uplift models on real retail data <tutorials/retailhero-uplift-models>`.
+  Use the X5 RetailHero SMS experiment to compare nine model variants on the same dataset.
+  Also available in :doc:`Russian <tutorials/retailhero-uplift-models-ru>`.
+* :doc:`See how others use scikit-uplift <hall_of_fame>`.
+  Explore research papers, courses, books and competition solutions.
+  The second-place solution in the X5 RetailHero competition
+  used scikit-uplift’s ``ClassTransformation`` with XGBoost.
 
 You can also :doc:`build a scikit-learn pipeline <tutorials/scikit-learn-uplift-pipeline>`
 or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cross-validation>`.
@@ -59,9 +62,7 @@ or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cro
 * :ref:`Transformed outcome <ClassTransformationReg>` fits a regressor to outcomes scaled
   by inverse assignment probabilities and negated for controls.
 
-Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner
-<migrate-to-slearner>` or :ref:`from TwoModels to TLearner
-<migrate-to-tlearner>`.
+**Upgrading scikit-uplift?** Check the :doc:`migration guide <migration>` for API changes, deprecated features and code examples.
 
 **Ranking metrics**
 
