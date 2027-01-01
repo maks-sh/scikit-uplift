@@ -314,3 +314,31 @@ msgstr "更新图表标签"
 #: migration.rst
 msgid "In 0.9, :func:`.plot_uplift_by_percentile` shows overall uplift in the title. The old title showed weighted average uplift. When distinct perfect curves share a Qini plot, their legend labels can include the strategy and ``negative_effect`` setting. If you generate reports, compute metrics directly and update any snapshots that depend on these labels."
 msgstr "在 0.9 中，:func:`.plot_uplift_by_percentile` 的标题显示整体增量。旧版标题显示加权平均增量。当同一张 Qini 图包含多条不同的理想曲线时，图例可能包含策略和 ``negative_effect`` 设置。生成报告时，请直接计算指标，并更新依赖这些标签的快照。"
+
+#: migration.rst
+msgid "Refitting a model with warm start"
+msgstr "使用热启动重新拟合模型"
+
+#: migration.rst
+msgid "In 0.9, each call to ``fit`` on either transformation starts with a fresh estimator copy. A scikit-learn estimator must support cloning. Check that ``sklearn.base.clone(estimator)`` works for custom estimators with ``get_params``. Objects without that method must support deep copying."
+msgstr "在 0.9 中，两种标签变换模型每次调用 ``fit`` 都会使用新的估计器副本。scikit-learn 估计器必须支持克隆。对于提供 ``get_params`` 的自定义估计器，请检查 ``sklearn.base.clone(estimator)`` 能否正常运行。没有该方法的对象必须支持深拷贝。"
+
+#: migration.rst
+msgid "A forest with ``warm_start=True`` can reuse trees only when you fit the same forest instance again. Run this setup with the training data above."
+msgstr "设置 ``warm_start=True`` 后，只有再次拟合同一个随机森林实例才能复用已有的树。请使用上面的训练数据运行以下代码。"
+
+#: migration.rst
+msgid "Both forests finish with three trees. In 0.9 the second fit trains all three from scratch. Set the desired tree count before fitting and allow time for a full refit."
+msgstr "两个版本最终都得到三棵树。0.9 在第二次拟合时会从头训练全部三棵树。请在拟合前设置所需的树数，并为完整的重新训练预留时间。"
+
+#: migration.rst
+msgid "Checking regression predictions"
+msgstr "检查回归预测结果"
+
+#: migration.rst
+msgid "In 0.9, ``ClassTransformationReg.predict`` requires one finite real value per row, with shape ``(n,)`` or ``(n, 1)``. It preserves the regressor's output format. If both input and predictions carry pandas indexes, their values and order must match. Without indexes, the model assumes the original row order."
+msgstr "在 0.9 中，``ClassTransformationReg.predict`` 要求每行对应一个有限实数，输出形状为 ``(n,)`` 或 ``(n, 1)``，并保留回归器的输出格式。如果输入和预测结果都有 pandas 索引，索引值和顺序必须一致。没有索引时，模型假定预测结果保持原始行序。"
+
+#: migration.rst
+msgid "For example, a custom regressor that sorts predictions by score can assign effects to the wrong customers when you convert the result to a NumPy array. In 0.9 a reversed pandas index raises ``ValueError``. Return predictions in input order and sort the complete table afterwards."
+msgstr "例如，如果自定义回归器按分数对预测结果排序，将结果转为 NumPy 数组后就可能把增量分配给错误的客户。在 0.9 中，顺序颠倒的 pandas 索引会触发 ``ValueError``。请按输入顺序返回预测结果，再对整张表排序。"

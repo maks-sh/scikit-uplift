@@ -57,6 +57,57 @@ Run this setup once, then choose the block for your version.
 With a known assignment probability such as ``propensity_val=0.5``, there is no classifier to
 inspect. In 0.9, ``model.propensity_estimator_`` is ``None``.
 
+Refitting a model with warm start
+---------------------------------
+
+In 0.9, each call to ``fit`` on either transformation starts with a fresh estimator copy. A
+scikit-learn estimator must support cloning. Check that ``sklearn.base.clone(estimator)`` works for
+custom estimators with ``get_params``. Objects without that method must support deep copying.
+
+A forest with ``warm_start=True`` can reuse trees only when you fit the same forest instance again.
+Run this setup with the training data above.
+
+.. code-block:: python
+
+    from sklearn.ensemble import RandomForestRegressor
+
+    forest = RandomForestRegressor(n_estimators=2, warm_start=True, random_state=3)
+    reg = ClassTransformationReg(forest, propensity_val=0.5)
+    reg.fit(X, y, treatment)
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    first = reg.estimator.estimators_[0]
+    forest.set_params(n_estimators=3)
+    reg.fit(X, y, treatment)
+    print(reg.estimator.estimators_[0] is first)  # True
+
+**After (0.9)**
+
+.. code-block:: python
+
+    first = reg.estimator_.estimators_[0]
+    forest.set_params(n_estimators=3)
+    reg.fit(X, y, treatment)
+    print(reg.estimator_.estimators_[0] is first)  # False
+
+Both forests finish with three trees. In 0.9 the second fit trains all three from scratch. Set the
+desired tree count before fitting and allow time for a full refit.
+
+Checking regression predictions
+-------------------------------
+
+In 0.9, ``ClassTransformationReg.predict`` requires one finite real value per row, with shape
+``(n,)`` or ``(n, 1)``. It preserves the regressor's output format. If both input and predictions
+carry pandas indexes, their values and order must match. Without indexes, the model assumes the
+original row order.
+
+For example, a custom regressor that sorts predictions by score can assign effects to the wrong
+customers when you convert the result to a NumPy array. In 0.9 a reversed pandas index raises
+``ValueError``. Return predictions in input order and sort the complete table afterwards.
+
 Choosing an outcome estimator
 -----------------------------
 
