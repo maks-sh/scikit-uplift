@@ -66,14 +66,14 @@ You can also [build a scikit-learn pipeline](https://www.uplift-modeling.com/en/
 
 **Ranking metrics**
 
-1. [Uplift@k](https://www.uplift-modeling.com/en/latest/user_guide/metrics/index.html#uplift-at-k)
-2. [Area under the uplift curve (AUUC)](https://www.uplift-modeling.com/en/latest/user_guide/metrics/index.html#uplift-auc)
-3. [Qini coefficient](https://www.uplift-modeling.com/en/latest/user_guide/metrics/index.html#qini-auc)
-4. [Cumulative gain](https://github.com/maks-sh/scikit-uplift/blob/dev/docs/user_guide/metrics/cumulative-gain-curve.rst)
-5. [Rank-weighted average treatment effects (RATE)](https://github.com/maks-sh/scikit-uplift/blob/dev/docs/user_guide/metrics/rate.rst)
+1. [Uplift@k](https://www.uplift-modeling.com/en/latest/user_guide/metrics/uplift-at-k.html)
+2. [Area under the uplift curve (AUUC)](https://www.uplift-modeling.com/en/latest/user_guide/metrics/uplift-curve.html)
+3. [Qini coefficient](https://www.uplift-modeling.com/en/latest/user_guide/metrics/qini-curve.html)
+4. [Cumulative gain](https://www.uplift-modeling.com/en/latest/user_guide/metrics/cumulative-gain-curve.html)
+5. [Rank-weighted average treatment effects (RATE)](https://www.uplift-modeling.com/en/latest/user_guide/metrics/rate.html)
 
-[Choose a metric](https://www.uplift-modeling.com/en/latest/user_guide/metrics/index.html) to
-compare rankings. To check the size of predicted effects, see [uplift calibration](https://www.uplift-modeling.com/en/latest/user_guide/metrics/index.html#plotting-uplift-calibration).
+[Choose a metric](https://www.uplift-modeling.com/en/latest/user_guide/metrics/choosing-an-uplift-metric.html) to
+compare rankings. To check the size of predicted effects, see [uplift calibration](https://www.uplift-modeling.com/en/latest/user_guide/metrics/uplift-calibration.html).
 
 **Treatment policies**
 
