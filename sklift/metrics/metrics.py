@@ -1067,6 +1067,33 @@ def gain_auc_score(y_true, uplift, treatment, *, propensity, outcome_predictions
     )[2]
 
 
+def _fractional_cutoff(n, k):
+    """Recover a unique budget m whose fraction m/n rounds to k."""
+    value = np.asarray(k)[()]
+    numerator, denominator = value.as_integer_ratio()
+    # 1 / units is the gap to the next float in the original format.
+    # The gap below a power of two is half as large, except at the
+    # smallest normal value and in the subnormal range.
+    info = np.finfo(value.dtype)
+    exponent = numerator.bit_length() - denominator.bit_length()
+    units = 1 << (int(info.nmant) - max(exponent, int(info.minexp)))
+    significand = numerator * (units // denominator)
+    half_gap_below = significand == (1 << int(info.nmant)) and exponent > info.minexp
+
+    # In quarter-gap units the two midpoints are integers. Include
+    # midpoint ties only for an even significand (round to nearest even).
+    center = 4 * significand
+    odd = significand % 2
+    lower = n * (center - (1 if half_gap_below else 2)) + odd
+    upper = n * (center + 2) - odd
+    first = -(-lower // (4 * units))
+    last = upper // (4 * units)
+    if first == last:
+        return first
+    # No unique budget. Floor the stored fraction without rounding n*k.
+    return n * numerator // denominator
+
+
 def _priority_scalar(value):
     """Keep mixed integer and floating-point scores comparable without rounding."""
     if isinstance(value, np.longdouble):
