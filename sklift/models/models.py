@@ -334,11 +334,16 @@ class ClassTransformation(_Transformation):
     Example::
 
         from sklearn.linear_model import LogisticRegression
+        from sklift.datasets import make_uplift_classification
         from sklift.models import ClassTransformation
 
-        ct = ClassTransformation(LogisticRegression())
-        ct.fit(X_train, y_train, treat_train)
-        uplift_ct = ct.predict(X_val)
+        X_train, y_train, treatment_train = make_uplift_classification(random_state=42)
+        X_test, _, _ = make_uplift_classification(n_samples=200, random_state=43)
+
+        model = ClassTransformation(LogisticRegression())
+        model.fit(X_train, y_train, treatment_train)
+        uplift = model.predict(X_test)
+        print(uplift.shape)  # (200,)
 
     References:
         Maciej Jaskowski and Szymon Jaroszewicz. Uplift modeling for clinical trial data.
@@ -508,18 +513,17 @@ class ClassTransformationReg(_Transformation):
 
     Example::
 
-        # import approach
+        from sklearn.linear_model import LinearRegression
+        from sklift.datasets import make_uplift_classification
         from sklift.models import ClassTransformationReg
-        # import any estimator adheres to scikit-learn conventions
-        from sklearn.linear_model import LinearRegression, LogisticRegression
 
+        X_train, y_train, treatment_train = make_uplift_classification(random_state=42)
+        X_test, _, _ = make_uplift_classification(n_samples=200, random_state=43)
 
-        # define approach
-        ct = ClassTransformationReg(estimator=LinearRegression(), propensity_estimator=LogisticRegression())
-        # fit the model
-        ct = ct.fit(X_train, y_train, treat_train)
-        # predict uplift
-        uplift_ct = ct.predict(X_val)
+        model = ClassTransformationReg(LinearRegression(), propensity_val=0.5)
+        model.fit(X_train, y_train, treatment_train)
+        uplift = model.predict(X_test)
+        print(uplift.shape)  # (200,)
 
     References:
         Athey, Susan & Imbens, Guido & Ramachandra, Vikas. (2015).

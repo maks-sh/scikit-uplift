@@ -76,28 +76,34 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
 
     Example::
 
+        from inspect import signature
+
+        import pandas as pd
+        from sklearn.linear_model import LogisticRegression
         from sklearn.model_selection import cross_validate
+        from sklift.datasets import make_uplift_classification
         from sklift.metrics import make_uplift_scorer
+        from sklift.models import TLearner
 
-        # X_cv, y_cv and trmnt_cv share the same unique pandas index.
-        # estimator is an uplift learner that accepts treatment in fit.
-        qini_scorer = make_uplift_scorer("qini_auc_score", trmnt_cv, strategy="by_group")
-        uplift50_scorer = make_uplift_scorer("uplift_at_k", trmnt_cv, strategy='overall', k=0.5)
+        X, y, treatment = make_uplift_classification(random_state=42)
+        X = pd.DataFrame(X)
+        y = pd.Series(y, index=X.index)
+        treatment = pd.Series(treatment, index=X.index)
 
-        cross_validate(
-            estimator,
-            X=X_cv,
-            y=y_cv,
-            params={"treatment": trmnt_cv},
-            scoring=qini_scorer,
-            error_score="raise",
+        scorer = make_uplift_scorer("qini_auc_score", treatment)
+        fit_key = "params" if "params" in signature(cross_validate).parameters else "fit_params"
+        results = cross_validate(
+            TLearner(LogisticRegression()), X, y, cv=3, scoring=scorer,
+            error_score="raise", **{fit_key: {"treatment": treatment}},
         )
+        print(results["test_score"])
 
     When X is a pandas object, its index must match the held-out y index
     in the same order. Arrays are matched by position. The scorer uses
     the held-out y index to retrieve assignments.
-    This example uses the default, with metadata routing disabled. With
-    scikit-learn versions before 1.4, use ``fit_params`` instead of ``params``.
+    The example uses the default setting with metadata routing disabled.
+    The keyword for fit arguments changed from ``fit_params`` to ``params``
+    in scikit-learn 1.4.
     """
     metrics_dict = {
         'gain_auc_score': gain_auc_score,
