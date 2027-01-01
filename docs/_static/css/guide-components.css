@@ -267,7 +267,7 @@
 .guide-resources > p + p::before {
     background-image: url("../images/user_guide/guide-references.svg");
 }
-.guide-resources a:hover { text-decoration-thickness: 2px; }
+.guide-roadmap a.reference:hover { text-decoration-thickness: 2px; }
 @container (max-width: 420px) {
     .guide-resources > p { padding: 0 .25rem; font-size: 14px; }
 }
