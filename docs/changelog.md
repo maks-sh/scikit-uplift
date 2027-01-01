@@ -15,35 +15,55 @@ myst:
 
 ## Version 0.9.0 (unreleased)
 
-{#v0-9-0-sklift-datasets}
-### [sklift.datasets](api/datasets/index.rst)
-
-* 💥 [`fetch_michigan`](api/datasets/fetch_michigan.rst) loads the 2006 Michigan experiment with separate household and geographic block identifiers for grouped evaluation. [#361](https://github.com/maks-sh/scikit-uplift/pull/361).
-
 {#v0-9-0-sklift-models}
 ### [sklift.models](api/models/index.rst)
 
-* 💥 Estimate effects on {ref}`spending and other numeric outcomes <hillstrom-spend-models>` with [`XLearner`](api/models/XLearner.rst), [`RLearner`](api/models/RLearner.rst) and [`DRLearner`](api/models/DRLearner.rst) by passing a regressor as `outcome_estimator`. All three learners use `predict` for estimators that scikit-learn identifies as regressors, even when `y` contains only zeros and ones. [#364](https://github.com/maks-sh/scikit-uplift/pull/364).
-* ❗️ Refitting `XLearner` or `RLearner` with an outcome regressor that also provides `predict_proba` can change the estimated effects. Both learners now use the regressor’s `predict` method. For binary class probabilities, pass a classifier as `outcome_estimator`. [#364](https://github.com/maks-sh/scikit-uplift/pull/364).
-* ❗️ After fitting [`ClassTransformation`](api/models/ClassTransformation.rst) or [`ClassTransformationReg`](api/models/ClassTransformationReg.rst), inspect `estimator_` instead of `estimator`. Both models now fit copies. For a learned propensity, use `propensity_estimator_` instead of `propensity_estimator`. [#379](https://github.com/maks-sh/scikit-uplift/pull/379).
+* 🔥 Estimate effects on {ref}`spending and other numeric outcomes <hillstrom-spend-models>` with [`XLearner`](api/models/XLearner.rst), [`RLearner`](api/models/RLearner.rst) and [`DRLearner`](api/models/DRLearner.rst) by passing a regressor as `outcome_estimator`. All five meta-learners now support numeric outcomes, including counts and continuous values. [#364](https://github.com/maks-sh/scikit-uplift/pull/364).
+* ❗️ Outcome regressors in `XLearner` and `RLearner` now use `predict` even when they also expose `predict_proba`. For binary class probabilities, pass a classifier as `outcome_estimator`. [#364](https://github.com/maks-sh/scikit-uplift/pull/364).
+* ❗️ [`ClassTransformation`](api/models/ClassTransformation.rst) and [`ClassTransformationReg`](api/models/ClassTransformationReg.rst) now fit independent estimator copies. Inspect the fitted `estimator_` and, where applicable, `propensity_estimator_` rather than the constructor parameters. Previously saved fitted models can still be loaded with the same scikit-learn version. [#379](https://github.com/maks-sh/scikit-uplift/pull/379).
+* 🔨 Preserve input features and outcomes when nested estimators modify them in place. Validate transformed labels and propensity probabilities, select probability columns by class label, and reject masked or misaligned training data and weights. [#370](https://github.com/maks-sh/scikit-uplift/pull/370), [#371](https://github.com/maks-sh/scikit-uplift/pull/371), [#380](https://github.com/maks-sh/scikit-uplift/pull/380), [#394](https://github.com/maks-sh/scikit-uplift/pull/394), [#396](https://github.com/maks-sh/scikit-uplift/pull/396). Reject misaligned pandas outcomes and treatments in the legacy models and class transformation ([#348](https://github.com/maks-sh/scikit-uplift/pull/348) by [@Egbertjing](https://github.com/Egbertjing)).
+* 🔨 Improve scikit-learn compatibility, including fitted feature metadata, missing-value support declared by the underlying estimators, and sample weight routing through pipelines. [#376](https://github.com/maks-sh/scikit-uplift/pull/376), [#381](https://github.com/maks-sh/scikit-uplift/pull/381), [#385](https://github.com/maks-sh/scikit-uplift/pull/385), [#404](https://github.com/maks-sh/scikit-uplift/pull/404).
 
 {#v0-9-0-sklift-metrics}
 ### [sklift.metrics](api/metrics/index.rst)
 
-* 💥 Use `strategy="by_group"` in [`uplift_curve`](api/metrics/uplift_curve.rst), [`perfect_uplift_curve`](api/metrics/perfect_uplift_curve.rst), [`uplift_auc_score`](api/metrics/uplift_auc_score.rst) and [`plot_uplift_curve`](api/viz/plot_uplift_curve.rst) to compare equal fractions of both groups. {ref}`Normalized AUUC equals Qini <auuc-qini-equality>` with `negative_effect=True`.
-* 💥 Rank treated and control customers separately with `strategy="by_group"` in [`qini_curve`](api/metrics/qini_curve.rst), [`perfect_qini_curve`](api/metrics/perfect_qini_curve.rst), [`qini_auc_score`](api/metrics/qini_auc_score.rst) and [`plot_qini_curve`](api/viz/plot_qini_curve.rst). Each strategy uses its own perfect curve. The default `"overall"` keeps the existing pooled ranking and scores. [#428](https://github.com/maks-sh/scikit-uplift/pull/428).
-* 💥 Estimate the advantage of one fixed ranking over another and its paired standard error with [`rank_average_treatment_effect`](api/metrics/rank_average_treatment_effect.rst). [#365](https://github.com/maks-sh/scikit-uplift/pull/365).
-* 💥 Compare rankings for numeric or binary outcomes with [`gain_curve`](api/metrics/gain_curve.rst) and [`gain_auc_score`](api/metrics/gain_auc_score.rst), using assignment probabilities to estimate {ref}`gain per eligible customer <cumulative-gain>` and its area above random selection. [#357](https://github.com/maks-sh/scikit-uplift/pull/357).
-* 💥 Evaluate {ref}`continuous outcomes and counts <continuous-outcome-metrics>` with `uplift_at_k` (also in cross-validation), `average_squared_deviation` and percentile tables and plots. In percentile tables and plots, use `outcome_type="continuous"` for sample standard errors even if a subset contains only zeros and ones. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
-* ❗️ [`weighted_average_uplift`](api/metrics/weighted_average_uplift.rst) and its [`make_uplift_scorer`](api/metrics/make_uplift_scorer.rst) option are deprecated in 0.9.0 and will be removed in 1.0.0. Both retain the numeric outcome support added in [#355](https://github.com/maks-sh/scikit-uplift/pull/355). Calling the function or creating the scorer emits a `FutureWarning`. Opposite rankings can receive the same score. See the {ref}`migration guide <migrate-from-weighted-average-uplift>` to choose a metric for your campaign.
-* 🔨 Fix overflow and truncated response rates when summing NumPy integers and booleans in `object` arrays. Binary groups containing only integers and booleans now use `float64` means, as for regular integer and boolean arrays. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
-* 🔨 Check pandas row alignment in these metrics and validation IDs in `make_uplift_scorer`. [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) now rejects nonbinary outcomes and treatment labels. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
+* 🔥 Compare uplift rankings for binary and numeric outcomes with [`gain_curve`](api/metrics/gain_curve.rst), [`gain_auc_score`](api/metrics/gain_auc_score.rst) and [`rank_average_treatment_effect`](api/metrics/rank_average_treatment_effect.rst). Estimate cumulative gain per eligible customer, the area above random selection, and QINI or AUTOC with standard errors and paired comparisons of fixed rankings. [#357](https://github.com/maks-sh/scikit-uplift/pull/357), [#365](https://github.com/maks-sh/scikit-uplift/pull/365).
+* 💥 Rank treatment and control separately using `strategy="by_group"` in [Qini](api/metrics/qini_auc_score.rst) and [AUUC](api/metrics/uplift_auc_score.rst), including their curves, perfect references, plots and cross-validation scorers. The default `"overall"` retains the pooled ranking. With separate group rankings, {ref}`normalized AUUC and Qini are equal <auuc-qini-equality>` when `negative_effect=True` and the reference area is nonzero. [#428](https://github.com/maks-sh/scikit-uplift/pull/428), [#432](https://github.com/maks-sh/scikit-uplift/pull/432).
+* 💥 Evaluate {ref}`continuous outcomes and counts <continuous-outcome-metrics>` with `uplift_at_k` (also in cross-validation), `average_squared_deviation` and percentile tables and plots. In percentile tables and plots, use `outcome_type="continuous"` for sample standard errors even when a subset contains only zeros and ones. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
+* ❗️ [`weighted_average_uplift`](api/metrics/weighted_average_uplift.rst) and its [`make_uplift_scorer`](api/metrics/make_uplift_scorer.rst) option are deprecated in 0.9.0 and will be removed in 1.0.0. Calls and scorer creation emit a `FutureWarning`; the calculation is unchanged. Opposite rankings can receive the same score. See the {ref}`migration guide <migrate-from-weighted-average-uplift>` to choose a metric for your campaign. [#425](https://github.com/maks-sh/scikit-uplift/pull/425).
+* 🔨 Improve numerical accuracy and input validation for uplift metrics: avoid integer overflow, preserve distinct large numeric scores and reject misaligned pandas rows. [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) rejects nonbinary outcomes and treatment labels. [#355](https://github.com/maks-sh/scikit-uplift/pull/355), [#375](https://github.com/maks-sh/scikit-uplift/pull/375), [#377](https://github.com/maks-sh/scikit-uplift/pull/377). Report nonbinary labels clearly instead of NumPy shape errors ([#408](https://github.com/maks-sh/scikit-uplift/pull/408) by [@ahad-hossin](https://github.com/ahad-hossin)).
+* 🔨 Save uplift scorers and fitted searches using pickle or joblib when their inputs are serializable, and reject misaligned pandas validation rows before scoring. [#382](https://github.com/maks-sh/scikit-uplift/pull/382), [#383](https://github.com/maks-sh/scikit-uplift/pull/383).
+
+{#v0-9-0-sklift-datasets}
+### [sklift.datasets](api/datasets/index.rst)
+
+* 💥 Add [`fetch_michigan`](api/datasets/fetch_michigan.rst) for the 2006 Michigan voting experiment, with household and geographic block identifiers for grouped evaluation. [#361](https://github.com/maks-sh/scikit-uplift/pull/361).
+* 🔨 Report the exact corrupt dataset archive and explain how to replace only that file without clearing the rest of the cache. [#418](https://github.com/maks-sh/scikit-uplift/pull/418) by [@ahad-hossin](https://github.com/ahad-hossin), [#419](https://github.com/maks-sh/scikit-uplift/pull/419).
 
 {#v0-9-0-sklift-viz}
 ### [sklift.viz](api/viz/index.rst)
 
-* 📝 [`plot_uplift_by_percentile`](api/viz/plot_uplift_by_percentile.rst) now shows the full-sample treatment minus control mean from the `total` row as **Overall uplift**. The title stays the same across rankings and bin settings, even if a bin lacks one group.
 * 💥 Compare mean predicted uplift with the estimated effect in each score band for one or more treatments using [`plot_policy_calibration`](api/viz/plot_policy_calibration.rst). [#359](https://github.com/maks-sh/scikit-uplift/pull/359). Thanks to [@andreitsev](https://github.com/andreitsev) for the idea in [#94](https://github.com/maks-sh/scikit-uplift/pull/94).
+* 📝 [`plot_uplift_by_percentile`](api/viz/plot_uplift_by_percentile.rst) now shows **Overall uplift**, the full-sample treatment minus control mean, rather than weighted average uplift. The title is independent of rankings and bin settings. [#425](https://github.com/maks-sh/scikit-uplift/pull/425).
+
+{#v0-9-0-user-guide}
+### [User Guide](user_guide/index.rst)
+
+* 🔥 Rebuild the English and Simplified Chinese User Guide around the Hillstrom randomized email experiment, from defining the causal question and collecting data to training models, evaluating uplift and choosing a treatment policy. New diagrams, step-by-step examples, formulas and runnable Python snippets explain the seven modeling approaches, ranking and calibration metrics, budget allocation and A/B testing. [#431](https://github.com/maks-sh/scikit-uplift/pull/431), [#433](https://github.com/maks-sh/scikit-uplift/pull/433).
+* 📝 Expand the [References](user_guide/references.rst) and connect relevant API pages, datasets and worked tutorials to each part of the guide. Refresh [Quick Start](quick_start.rst) and migration examples. [#426](https://github.com/maks-sh/scikit-uplift/pull/426), [#431](https://github.com/maks-sh/scikit-uplift/pull/431), [#433](https://github.com/maks-sh/scikit-uplift/pull/433).
+
+{#v0-9-0-tutorials}
+### [Tutorials](tutorials.rst)
+
+* 🔥 Follow the [Hillstrom campaign case study](tutorials/hillstrom-campaign.nblink) from a randomized experiment to a 10,000-email decision, including model selection, an independent holdout, monetary outcomes, budgets and the design of a new A/B test. [#429](https://github.com/maks-sh/scikit-uplift/pull/429).
+* 💥 [Evaluate models from CausalML and EconML](tutorials/evaluate-causalml-econml.nblink) with scikit-uplift metrics on the same randomized experiment. [#430](https://github.com/maks-sh/scikit-uplift/pull/430).
+* 📝 Add an [exploratory analysis of the Michigan household experiment](tutorials/michigan-household-experiment.nblink) and update metric and policy examples for continuous outcomes, calibration and ranking comparisons. [#355](https://github.com/maks-sh/scikit-uplift/pull/355), [#357](https://github.com/maks-sh/scikit-uplift/pull/357), [#359](https://github.com/maks-sh/scikit-uplift/pull/359), [#361](https://github.com/maks-sh/scikit-uplift/pull/361), [#365](https://github.com/maks-sh/scikit-uplift/pull/365).
+
+{#v0-9-0-miscellaneous}
+### Miscellaneous
+
+* ❗️ Require scikit-learn 1.1.3 or later, the first release with Python 3.11 wheels. If pinning scikit-learn 1.1.3, use NumPy 1.x. [#384](https://github.com/maks-sh/scikit-uplift/pull/384).
+* 📝 Improve documentation navigation and downloads with separate language and version menus, a shared GitHub and PyPI README, and independently built development documentation. [#354](https://github.com/maks-sh/scikit-uplift/pull/354), [#358](https://github.com/maks-sh/scikit-uplift/pull/358), [#366](https://github.com/maks-sh/scikit-uplift/pull/366), [#374](https://github.com/maks-sh/scikit-uplift/pull/374).
 
 ## Version 0.8.0
 
