@@ -258,3 +258,6 @@ msgstr "**ZH**: uplift增量建模, 因果推断, 因果效应, 因果关系, �
 
 msgid "User Guide"
 msgstr "用户指南"
+
+msgid "**See how others use scikit-uplift.** Explore research papers, courses, books and competition solutions in the :doc:`Hall of Fame <hall_of_fame>`. The second-place solution in the X5 Retail Hero competition used scikit-uplift’s ``ClassTransformation`` with XGBoost."
+msgstr "**看看其他人如何使用 scikit-uplift。** 在 :doc:`项目荣誉榜 <hall_of_fame>` 中浏览研究论文、课程、书籍和竞赛方案。X5 Retail Hero 竞赛的亚军方案将 scikit-uplift 的 ``ClassTransformation`` 与 XGBoost 结合使用。"

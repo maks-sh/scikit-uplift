@@ -43,6 +43,10 @@ Why sklift
   compare uplift models to decide whom to contact. Read the
   :doc:`RetailHero tutorial in English <tutorials/retailhero-uplift-models>`
   or :doc:`in Russian <tutorials/retailhero-uplift-models-ru>`.
+* **See how others use scikit-uplift.** Explore research papers, courses, books and
+  competition solutions in the :doc:`Hall of Fame <hall_of_fame>`. The second-place
+  solution in the X5 Retail Hero competition used scikit-uplift’s
+  ``ClassTransformation`` with XGBoost.
 
 You can also :doc:`build a scikit-learn pipeline <tutorials/scikit-learn-uplift-pipeline>`
 or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cross-validation>`.
