@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import pytest
 import numpy as np
 
@@ -402,3 +404,30 @@ def test_plot_treatment_balance_errors():
     _, uplift, treatment = make_predictions()
     with pytest.raises(ValueError):
         plot_treatment_balance_curve(uplift, treatment, winsize=5)
+
+
+@pytest.mark.parametrize("n, winsize, width", [
+    (100, 0.29, 29),
+    (300, 1 / 3, 100),
+    (100, np.nextafter(0.29, 0), 28),
+    (100, np.nextafter(0.29, 1), 29),
+    (300, np.float16(1 / 3), 100),
+    (100, np.float32(0.29), 29),
+    (100, np.nextafter(np.float16(0.09), np.float16(0)), 8),
+    (100, np.nextafter(np.float32(0.09), np.float32(0)), 8),
+    (100, Fraction(29, 100), 29),
+])
+def test_plot_treatment_balance_window(n, winsize, width):
+    uplift = np.arange(n)
+    treatment = (uplift % 7 < 2).astype(int)
+    ax = plot_treatment_balance_curve(uplift, treatment, winsize=winsize)
+
+    ranked = treatment[::-1]
+    expected = [ranked[i:i + width].mean() for i in range(n - width + 1)]
+    assert_allclose(ax.lines[0].get_xdata(), np.linspace(1, 100, len(expected)))
+    assert_allclose(ax.lines[0].get_ydata(), expected)
+
+
+def test_plot_treatment_balance_empty_window():
+    with pytest.raises(ValueError, match="winsize"):
+        plot_treatment_balance_curve([1, 0], [0, 1], winsize=0.1)

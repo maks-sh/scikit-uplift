@@ -1,6 +1,7 @@
 import itertools
 import pickle
 import warnings
+from decimal import localcontext
 from inspect import signature
 
 import joblib
@@ -21,6 +22,7 @@ from ..models import SLearner, TLearner, SoloModel
 from sklearn.utils._testing import assert_array_almost_equal
 
 from ..metrics import make_uplift_scorer, max_prof_uplift
+from ..metrics.metrics import _fractional_cutoff
 from ..metrics import uplift_curve, uplift_auc_score, perfect_uplift_curve
 from ..metrics import qini_curve, qini_auc_score, perfect_qini_curve
 from ..metrics import (uplift_at_k, response_rate_by_percentile,
@@ -734,8 +736,8 @@ def test_boxed_binary_values_retain_fractional_means(scalar):
 def test_boxed_floating_point_means_keep_binary_precision(dtype, middle):
     y = np.array([dtype(1), dtype(0), middle(0), middle(1), dtype(0), dtype(1)], dtype=object)
     table = uplift_by_percentile(y, np.arange(6), [1, 0] * 3, bins=1)
-    assert table.uplift.dtype == dtype
-    assert table.uplift.item() == dtype(1 / 3) - dtype(2 / 3)
+    assert table.uplift.dtype == np.float64
+    assert table.uplift.item() == 1 / 3 - 2 / 3
 
 
 def test_outcome_type_uses_full_sample_and_can_be_fixed():
@@ -765,8 +767,8 @@ def test_empty_band_preserves_binary_precision(dtype):
     y = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 1], dtype=dtype)
     args = (y, np.arange(10, 0, -1), [1, 1, 1] + [0] * 7)
     table = uplift_by_percentile(*args, bins=2, std=True, total=True)
-    expected = np.array([1 / 3, np.nan, 1 / 3], dtype=dtype)
-    assert table["response_rate_treatment"].dtype == dtype
+    expected = np.array([1 / 3, np.nan, 1 / 3], dtype=np.float64)
+    assert table["response_rate_treatment"].dtype == np.float64
     np.testing.assert_array_equal(table["response_rate_treatment"], expected)
     np.testing.assert_array_equal(
         table["std_treatment"],
@@ -802,11 +804,72 @@ def test_numeric_ties_follow_reverse_input_order():
     np.testing.assert_array_equal(uplift_by_percentile(*args, bins=2).uplift, [3, 5.5])
 
 
-def test_binary_fractional_cutoff_preserves_numpy_count_promotion():
-    y = [0] * 12 + [1, 0] + [0] * 6
-    args = (y, np.arange(20, 0, -1), [1, 0] * 10)
-    # NumPy multiplies a group count by float32(.7) just below 7.
-    assert uplift_at_k(*args, "by_group", k=np.float32(.7)) == 0
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("k, overall, by_group", [
+    (np.nextafter(.29, 0.), 0, 0),
+    (.29, -1 / 15, 1 / 58 - 1 / 29),
+    (np.float64(.29), -1 / 15, 1 / 58 - 1 / 29),
+    (np.nextafter(.29, 1.), -1 / 15, 1 / 58 - 1 / 29),
+    (.298, -1 / 15, 1 / 59 - 1 / 29),
+])
+def test_uplift_at_k_decimal_cutoff(strategy, k, overall, by_group):
+    if strategy == "overall":
+        treatment = np.arange(100) % 2
+        y = np.zeros(100, dtype=int)
+        y[28:30] = 1  # Control at rank 29, treatment at rank 30.
+        expected = overall
+    else:
+        treatment = [0] * 100 + [1] * 200
+        y = np.zeros(300, dtype=int)
+        y[28] = y[100 + 57] = 1  # Control at rank 29, treatment at rank 58.
+        expected = by_group
+
+    with localcontext() as context:
+        context.prec = 2
+        result = uplift_at_k(y, -np.arange(len(y)), treatment, strategy, k)
+    assert result == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("n", [6, 12, 300])
+def test_uplift_at_k_recovers_budget(strategy, n):
+    args = ([0, 1] + [0] * (n - 2), -np.arange(n), [0, 1] * (n // 2), strategy)
+    count = n // (3 if strategy == "overall" else 6)
+    assert uplift_at_k(*args, k=1 / 3) == uplift_at_k(*args, k=count)
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32, np.float64, np.longdouble])
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+def test_uplift_at_k_respects_fraction_precision(dtype, strategy):
+    n = 10 if strategy == "overall" else 20
+    y = np.zeros(n, dtype=int)
+    y[6 if strategy == "overall" else 12] = 1
+    args = (y, -np.arange(n), [1, 0] * (n // 2), strategy)
+    boundary = dtype("0.7")
+    assert uplift_at_k(*args, k=np.nextafter(boundary, dtype(0))) == 0
+    for k in (boundary, np.asarray(boundary), np.nextafter(boundary, dtype(1))):
+        assert uplift_at_k(*args, k=k) == uplift_at_k(*args, k=7)
+
+
+@pytest.mark.parametrize("n, k, count", [
+    (100, .57, 57), (100, .58, 58), (300, 2 / 3, 200),
+    (70, 1 / 7, 10), (700, 3 / 7, 300),
+])
+def test_cutoff_neighbors(n, k, count):
+    assert _fractional_cutoff(n, np.nextafter(k, 0.)) == count - 1
+    assert _fractional_cutoff(n, k) == count
+    assert _fractional_cutoff(n, np.nextafter(k, 1.)) == count
+
+
+def test_cutoff_ambiguous_budget_uses_stored_fraction():
+    # Budgets 7000 to 7004 all encode the same float16 fraction.
+    # Its exact product with 10000 is 7001.953125.
+    assert _fractional_cutoff(10000, np.float16(.7)) == 7001
+    assert _fractional_cutoff(50_000_000, np.float32(.7)) == 34_999_999
+
+
+def test_binary_fractional_cutoff_empty_group():
+    args = ([0, 1] * 10, -np.arange(20), [1, 0] * 10)
     assert np.isnan(uplift_at_k(*args, "by_group", k=.01))
 
 
@@ -1506,3 +1569,57 @@ def test_multimetric_uplift_scorers_share_one_prediction_per_fold():
                             error_score="raise", return_estimator=True)
     assert [model.calls_ for model in result["estimator"]] == [1, 1, 1]
     np.testing.assert_array_equal(result["test_a"], result["test_b"])
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32])
+def test_binary_rates_near_one(dtype):
+    y = np.ones(10000, dtype=dtype)
+    y[0] = 0
+    args = (y, np.arange(10000), np.repeat([1, 0], 5000))
+    rate = 4999 / 5000
+    variance = rate * (1 - rate) / 5000
+    table = uplift_by_percentile(*args, "by_group", bins=1, std=True)
+    assert table.uplift.item() == pytest.approx(-0.0002, abs=1e-15)
+    assert table.std_uplift.item() == pytest.approx(np.sqrt(variance), abs=1e-15)
+    means, variances, _ = response_rate_by_percentile(*args, "treatment", "by_group", 1)
+    assert means.item() == rate
+    assert variances.item() == pytest.approx(variance, abs=1e-20)
+    assert uplift_at_k(*args, "by_group", 5000) == pytest.approx(-0.0002, abs=1e-15)
+
+
+def test_asd_subtracts_effects_before_rounding():
+    offset = 2**54
+    scores = [4, 3, 2, 1]
+    treatment = [1, 0] * 2
+    train = [offset + 1, 0] * 2
+    valid = [offset, 0] * 2
+    assert average_squared_deviation(
+        train, scores, treatment, valid, scores, treatment, bins=2
+    ) == 1
+
+
+def test_weighted_uplift_averages_before_rounding():
+    offset = 2**54
+    y = [offset + 1, 0, -offset, 0]
+    assert _legacy_wau(y, [4, 3, 2, 1], [1, 0] * 2, bins=2) == 0.5
+
+
+def test_asd_mixed_outcomes_and_missing_bands():
+    scores = [4, 3, 2, 1]
+    treatment = [1, 0, 1, 1]
+    binary = ([1, 0, 0, 0], scores, treatment)
+    numeric = ([2, 0, 0, 0], scores, treatment)
+    assert average_squared_deviation(*binary, *numeric, bins=1) == pytest.approx(1 / 9)
+    assert np.isnan(average_squared_deviation(*binary, *numeric, bins=2))
+    assert average_squared_deviation(*binary, *binary, bins=2) == 0
+    disjoint = ([1, 0, 0, 0], scores, [1, 1, 0, 0])
+    assert np.isnan(average_squared_deviation(*disjoint, *disjoint, bins=2))
+
+
+def test_out_of_range_effects_raise_even_when_they_cancel():
+    limit = np.finfo(float).max
+    args = ([limit, -limit, -limit, limit], [4, 3, 2, 1], [1, 0] * 2)
+    with pytest.raises(ValueError, match="Rescale"):
+        average_squared_deviation(*args, *args, bins=2)
+    with pytest.raises(ValueError, match="Rescale"):
+        _legacy_wau(*args, bins=2)

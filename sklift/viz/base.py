@@ -12,8 +12,8 @@ from ..metrics import (
     policy_calibration_table
 )
 from ..metrics.metrics import (
-    _UndefinedCurveError, _curve_inputs, _group_rank_score, _group_uplift_curve,
-    _perfect_group_uplift, _ranked_groups,
+    _UndefinedCurveError, _curve_inputs, _fractional_cutoff, _group_rank_score,
+    _group_uplift_curve, _perfect_group_uplift, _ranked_groups,
 )
 
 
@@ -564,8 +564,11 @@ def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
         uplift (1d array-like): Predicted uplift, as returned by a model.
         treatment (1d array-like): Treatment labels.
         random (bool): Draw a random curve. Default is True.
-        winsize (float): Size of the sliding window to apply.
-            Should be between 0 and 1, extremes excluded. Default is 0.1.
+        winsize (float): Fraction of samples in each sliding window.
+            Must be strictly between 0 and 1 and select at least one
+            sample. If exactly one integer window size gives this
+            fraction at the supplied precision, use that size. Otherwise,
+            round the fractional sample count down. Default is 0.1.
 
     Returns:
         Object that stores computed values.
@@ -578,8 +581,16 @@ def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
         raise ValueError(
             'winsize should be between 0 and 1, extremes excluded')
 
-    x_tb, y_tb = treatment_balance_curve(
-        uplift, treatment, winsize=int(len(uplift) * winsize))
+    n = len(uplift)
+    fraction = np.asarray(winsize)
+    if fraction.ndim == 0 and fraction.dtype.kind == 'f':
+        width = _fractional_cutoff(n, fraction)
+    else:
+        width = int(n * winsize)
+    if width == 0:
+        raise ValueError('winsize must select at least one sample')
+
+    x_tb, y_tb = treatment_balance_curve(uplift, treatment, winsize=width)
 
     _, ax = plt.subplots(ncols=1, nrows=1, figsize=(14, 7))
 

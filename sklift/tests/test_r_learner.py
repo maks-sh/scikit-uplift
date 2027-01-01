@@ -108,7 +108,40 @@ def test_matches_direct_minimization_of_each_pairwise_r_loss(known, regression):
         # without forming weighted targets or calling the learner's regressor.
         design = (w - e)[:, None] * np.column_stack([np.ones(len(w)), features])
         beta = np.linalg.lstsq(design, outcomes - m, rcond=None)[0]
+        effect = model.estimators_[label]
+        fitted = np.r_[effect.intercept_, effect.coef_]
+        np.testing.assert_allclose(fitted, beta, atol=1e-12)
         np.testing.assert_allclose(effects[:, j], beta[0] + test @ beta[1:], atol=1e-12)
+
+        def loss(coefficients):
+            return np.sum((outcomes - m - design @ coefficients) ** 2)
+
+        np.testing.assert_allclose(loss(fitted), loss(beta))
+        for direction in np.eye(len(beta)):
+            assert loss(fitted) < loss(beta + .1 * direction)
+            assert loss(fitted) < loss(beta - .1 * direction)
+
+
+@pytest.mark.parametrize("allocation", [.5, .8, .95, None])
+def test_constant_r_loss_with_known_outcome_residuals(allocation):
+    X = np.arange(80)[:, None]
+    if allocation is None:
+        p = np.linspace(.1, .9, len(X))
+        w = np.arange(len(X)) % 2
+    else:
+        p = np.full(len(X), allocation)
+        w = (np.arange(len(X)) < allocation * len(X)).astype(int)
+    v = w - p
+    u = -3 * v + np.sin(X[:, 0])
+    model = RLearner(
+        DummyRegressor(strategy="constant", constant=2), Recorder(), cv=2, random_state=0
+    )
+    probabilities = pd.DataFrame({1: p, 0: 1 - p})
+    model.fit(X, 2 + u, w, propensity=probabilities)
+    optimum = (v @ u) / (v @ v)
+    assert optimum < 0
+    np.testing.assert_allclose(model.estimators_[1].weights_, v ** 2)
+    np.testing.assert_allclose(model.predict(np.array([[81], [82]])), np.full((2, 1), optimum))
 
 
 def test_both_classifiers_predict_only_held_out_rows_within_the_pair(sample):

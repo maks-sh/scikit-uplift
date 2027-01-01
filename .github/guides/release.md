@@ -30,7 +30,7 @@ After the 0.9.0 deprecation cycle, check off these changes for 1.0.0.
 - [ ] Remove `weighted_average_uplift` and its warning from `sklift/metrics/metrics.py`.
 - [ ] Remove its import and `__all__` entry in `sklift/metrics/__init__.py`.
 - [ ] Remove its `make_uplift_scorer` option and the special case in `_score_uplift`.
-- [ ] Check callers and remove unused `_weighted_average_uplift` and `_weighted_uplift` helpers.
+- [ ] Check callers and remove `_weighted_average_uplift` if unused.
 - [ ] Retire the API page and toctree entry. Preserve published links with a redirect to the
       migration guide, update both languages and record removal in the changelog.
 - [ ] Replace legacy API and warning tests with checks for the removed name and scorer option.

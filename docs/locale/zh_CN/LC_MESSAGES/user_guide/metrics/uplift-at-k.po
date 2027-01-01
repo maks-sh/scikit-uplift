@@ -207,6 +207,9 @@ msgstr "用两种选择策略比较排名前 10% 和 20% 的顾客。输出为�
 msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
 
+msgid "With 100 customers, both 29% and 29.8% select 29 customers. With 300 customers, ``k=1 / 3`` selects 100. If you know your exact budget, pass an integer. For example, ``k=100`` selects 100 customers in total with ``overall`` and 100 from each group with ``by_group``."
+msgstr "在 100 位顾客中，29% 和 29.8% 都会选出 29 位。在 300 位顾客中，``k=1 / 3`` 会选出 100 位。如果确切知道预算允许联系多少位顾客，请传入整数。例如，设置 ``k=100`` 时，``overall`` 总共选出 100 位顾客，``by_group`` 则从每组各选出 100 位。"
+
 msgid "For the 100% point in the illustration, subtract the two full-group visit rates directly. ``uplift_at_k`` rejects both ``k=1.0`` and a count equal to the full sample size."
 msgstr "要计算图中覆盖率为 100% 的点，直接将两组全体顾客的访问率相减。``uplift_at_k`` 不接受 ``k=1.0``，也不接受等于样本总量的整数。"
 
