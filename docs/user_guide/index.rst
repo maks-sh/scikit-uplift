@@ -57,14 +57,14 @@ probability and statistics. The guide introduces causal inference as you go.
   customer within a budget.
 * :doc:`Datasets <datasets/index>` — Find an experiment with the treatments and
   outcomes you want to study.
+* .. _references:
+
+  :doc:`References <references>` — Explore the research behind uplift modeling
+  and see where each paper is discussed in the guide.
 
 .. hint::
 
    For a hands-on route through the guide, :doc:`plan a Hillstrom campaign </tutorials/hillstrom-campaign>`. Choose 10,000 of 50,000 customers and design a test against the current targeting rule.
-
-.. _references:
-
-:doc:`Browse all guide references <references>` to see which chapters cite each source.
 
 .. toctree::
    :maxdepth: 3

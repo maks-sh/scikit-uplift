@@ -125,8 +125,8 @@ msgstr "你可以通过 `提交 Issue <https://github.com/maks-sh/scikit-uplift/
 msgid "If you also use the scikit-uplift library, you can cite it separately. See the :ref:`Citation section <citation>` for the library entry and a download of both BibTeX entries."
 msgstr "如果你也使用了 scikit-uplift 库，可以单独引用它。请参阅 :ref:`如何引用 <citation>`，查看库的引用信息并下载两条 BibTeX 引用记录。"
 
-msgid ":doc:`Browse all guide references <references>` to see which chapters cite each source."
-msgstr ":doc:`浏览全部参考文献 <references>`，查看每篇文献在哪些章节中被引用。"
+msgid ":doc:`References <references>` — Explore the research behind uplift modeling and see where each paper is discussed in the guide."
+msgstr ":doc:`参考文献 <references>` — 了解增量建模的研究基础，查看本指南在哪些章节讨论了每篇论文。"
 
 msgid "How uplift modeling works"
 msgstr "增量建模的流程"
