@@ -162,9 +162,6 @@ msgstr "面积差的配对标准误³"
 msgid "¹ Explicit adjustment for each customer’s treatment assignment probability. / ² Normalization applies to the area metric. / ³ For two rankings, use :ref:`rank_average_treatment_effect <#comparing-two-rankings>` with ``reference_uplift``. For gain AUC use ``target=\"qini\"`` with the same inputs. The standard error applies to the area difference across the ranking, not to a single cutoff."
 msgstr "¹ 显式校正每位顾客的干预分配概率。 / ² 归一化适用于面积指标。 / ³ 比较两种排序时，向 :ref:`rank_average_treatment_effect <#comparing-two-rankings>` 传入 ``reference_uplift``。比较增益曲线下面积时，使用相同输入并设置 ``target=\"qini\"``。标准误针对整个排序的面积差，不适用于单个截点。"
 
-msgid "In scikit-uplift, all four support binary outcomes with constant assignment probability. For continuous outcomes or varying assignment probabilities, use cumulative gain or RATE. AUTOC integrates TOC directly. RATE QINI weights TOC by coverage before integrating."
-msgstr "在 scikit-uplift 中，分配概率固定且结果为二元时，四种方法都适用。对于连续结果或不同的分配概率，可使用累计增益或 RATE。AUTOC 直接对 TOC 积分，RATE QINI 则先按覆盖率加权再积分。"
-
 msgid "Should I use AUTOC or QINI?"
 msgstr "该用 AUTOC 还是 QINI？"
 
@@ -366,5 +363,26 @@ msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以�
 msgid "Equal coverage by group"
 msgstr "分组等比例覆盖"
 
-msgid "With ``overall``, AUUC and classic Qini can :ref:`choose different models <#comparing-models>`. With ``by_group`` and ``negative_effect=True``, :ref:`one normalized score is enough <auuc-qini-equality>`. Plot uplift for all selected customers or Qini for selected treatment recipients. This identity does not apply to RATE QINI."
-msgstr "使用 ``overall`` 时，AUUC 和经典 Qini 可能 :ref:`选出不同的模型 <#comparing-models>`。使用 ``by_group`` 和 ``negative_effect=True`` 时，:ref:`只需一个归一化得分 <auuc-qini-equality>`。若关注所有入选顾客，画增量曲线；若只关注入选的干预组顾客，画 Qini 曲线。此恒等式不适用于 RATE QINI。"
+msgid "All four methods support binary outcomes with constant assignment probability. For continuous outcomes or varying assignment probabilities, use cumulative gain or RATE."
+msgstr "分配概率固定且结果为二元时，四种方法都适用。对于连续结果或不同的分配概率，可使用累计增益或 RATE。"
+
+msgid "How uplift ranking metrics are related"
+msgstr "增量排序指标之间有什么关系？"
+
+msgid "Which scores give you the same information? Start with the units. Classic Qini compares your ranking with a perfect ranking. RATE QINI measures the advantage over random selection in the units of the outcome."
+msgstr "哪些分数提供相同的信息？先看单位。经典 Qini 将你的排序与理想排序进行比较。RATE QINI 用结果变量的单位衡量排序相对于随机选择的优势。"
+
+msgid "With by_group and the default Qini normalization, AUUC equals classic Qini when defined. Gain AUC equals RATE QINI for the same inputs. AUTOC integrates TOC without the coverage weight."
+msgstr "使用 by_group 和默认 Qini 归一化方式时，若分母非零，AUUC 等于经典 Qini。输入相同时，增益曲线下面积等于 RATE QINI。AUTOC 直接对 TOC 积分，不乘以覆盖比例。"
+
+msgid "**Normalized scores.** With ``by_group``, we select the same fraction of each group. The uplift curve counts the effect across all selected customers. The Qini curve scales it to selected treatment recipients. The same scale factor cancels when we divide each area above random by its perfect counterpart. With ``negative_effect=True`` and a nonzero denominator, :ref:`one normalized score is enough <auuc-qini-equality>`. With ``overall``, the treatment share can change at each cutoff, so the scores can :ref:`choose different models <#comparing-models>`."
+msgstr "**归一化分数。** 使用 ``by_group`` 时，两组入选比例相同。增量曲线按所有入选顾客计算效应，Qini 曲线按入选的干预组顾客计算。将各曲线高于随机基线的面积除以对应理想曲线高于基线的面积时，比例因子抵消。若 ``negative_effect=True`` 且分母非零，:ref:`只需一个归一化分数 <auuc-qini-equality>`。使用 ``overall`` 时，不同截点的干预组占比可能不同，因此两个分数可能 :ref:`选出不同的模型 <#comparing-models>`。"
+
+msgid "**Outcome units.** At coverage :math:`q`, :ref:`TOC <#autoc-vs-qini>` measures the advantage per selected customer over random selection. Multiply by :math:`q` to get the advantage per eligible customer. This is the vertical gap between cumulative gain and its random baseline. Integrating that gap gives both :ref:`gain AUC <#gain-auc>` and :ref:`RATE QINI <#rate-qini>` for one ranking with the same rows, assignment probabilities and outcome predictions. AUTOC integrates TOC directly."
+msgstr "**结果单位。** 在覆盖比例 :math:`q` 下，:ref:`TOC <#autoc-vs-qini>` 衡量相对于随机选择，每位入选顾客的平均效应优势。乘以 :math:`q` 后，便得到按所有符合条件的顾客平均的优势，即累计增益曲线与随机基线的垂直距离。对同一排序，使用相同的样本、分配概率和结果预测时，对该距离积分既得到 :ref:`增益曲线下面积 <#gain-auc>`，也得到 :ref:`RATE QINI <#rate-qini>`。AUTOC 则直接对 TOC 积分。"
+
+msgid "**Check both equalities on Hillstrom.** Reuse the T-learner scores above. Switch from ``overall`` to ``by_group`` for the first pair. For the second pair, use the equal assignment probabilities in the two retained arms."
+msgstr "**用 Hillstrom 验证两组等式。** 沿用上面的 T-learner 分数。第一组将 ``overall`` 改为 ``by_group``。第二组使用保留的两个实验组相等的分配概率。"
+
+msgid "The first pair gives **0.004435**, a unitless score. The second gives **0.1593 percentage points** for the visit outcome. This averages the advantage over random selection across coverage levels. For a campaign limited to 20%, use the estimate at that cutoff."
+msgstr "第一组得到无量纲分数 **0.004435**。以是否访问网站为结果，第二组得到 **0.1593 个百分点**，表示在各覆盖比例下相对于随机选择的平均优势。如果活动只能覆盖 20% 的顾客，请使用该截点的估计值。"

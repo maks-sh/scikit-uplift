@@ -150,9 +150,24 @@ Selecting :math:`k` out of :math:`N` customers gives coverage :math:`q=k/N`. Her
 
 ¹ Explicit adjustment for each customer’s treatment assignment probability. / ² Normalization applies to the area metric. / ³ For two rankings, use :ref:`rank_average_treatment_effect <#comparing-two-rankings>` with ``reference_uplift``. For gain AUC use ``target="qini"`` with the same inputs. The standard error applies to the area difference across the ranking, not to a single cutoff.
 
-In scikit-uplift, all four support binary outcomes with constant assignment probability. For continuous outcomes or varying assignment probabilities, use cumulative gain or RATE. AUTOC integrates TOC directly. RATE QINI weights TOC by coverage before integrating.
+All four methods support binary outcomes with constant assignment probability. For continuous outcomes or varying assignment probabilities, use cumulative gain or RATE.
 
-With ``overall``, AUUC and classic Qini can :ref:`choose different models <#comparing-models>`. With ``by_group`` and ``negative_effect=True``, :ref:`one normalized score is enough <auuc-qini-equality>`. Plot uplift for all selected customers or Qini for selected treatment recipients. This identity does not apply to RATE QINI.
+.. _ranking-metric-relationships:
+
+How uplift ranking metrics are related
+======================================
+
+Which scores give you the same information? Start with the units. Classic Qini compares your ranking with a perfect ranking. RATE QINI measures the advantage over random selection in the units of the outcome.
+
+.. image:: ../../_static/images/user_guide/metrics/ranking-relationships.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: With by_group and the default Qini normalization, AUUC equals classic Qini when defined. Gain AUC equals RATE QINI for the same inputs. AUTOC integrates TOC without the coverage weight.
+
+**Normalized scores.** With ``by_group``, we select the same fraction of each group. The uplift curve counts the effect across all selected customers. The Qini curve scales it to selected treatment recipients. The same scale factor cancels when we divide each area above random by its perfect counterpart. With ``negative_effect=True`` and a nonzero denominator, :ref:`one normalized score is enough <auuc-qini-equality>`. With ``overall``, the treatment share can change at each cutoff, so the scores can :ref:`choose different models <#comparing-models>`.
+
+**Outcome units.** At coverage :math:`q`, :ref:`TOC <#autoc-vs-qini>` measures the advantage per selected customer over random selection. Multiply by :math:`q` to get the advantage per eligible customer. This is the vertical gap between cumulative gain and its random baseline. Integrating that gap gives both :ref:`gain AUC <#gain-auc>` and :ref:`RATE QINI <#rate-qini>` for one ranking with the same rows, assignment probabilities and outcome predictions. AUTOC integrates TOC directly.
 
 .. _#rate-choice:
 
@@ -257,6 +272,29 @@ On this split, **Recency leads at 20%** (8.90 pp vs. 8.22 pp) and on Qini (0.026
    We tried 1,000 row orders using NumPy’s ``default_rng(seed).permutation(len(score))`` for seeds 0 through 999. We applied each permutation to the outcomes, assignments and both sets of scores together.
 
    Only seed 880 put the T-learner ahead at 20% (8.42 pp vs. 8.24 pp). Both Qini coefficients stayed the same. This checks sensitivity to ties on one test set. Choose a tie rule before looking at outcomes.
+
+**Check both equalities on Hillstrom.** Reuse the T-learner scores above. Switch from ``overall`` to ``by_group`` for the first pair. For the second pair, use the equal assignment probabilities in the two retained arms.
+
+.. code-block:: python
+
+   import numpy as np
+   from sklift.metrics import (
+       gain_auc_score, qini_auc_score, rank_average_treatment_effect, uplift_auc_score,
+   )
+
+   data = (y_test, score, w_test)
+   auuc = uplift_auc_score(*data, strategy="by_group")
+   qini = qini_auc_score(*data, strategy="by_group", negative_effect=True)
+
+   p = {0: 0.5, 1: 0.5}
+   gain = gain_auc_score(*data, propensity=p)
+   rate = rank_average_treatment_effect(*data, propensity=p, target="qini", random_state=42)
+
+   np.testing.assert_allclose([auuc, gain], [qini, rate.estimate], atol=1e-12, rtol=0)
+   print(f"AUUC = Qini = {auuc:.6f}")
+   print(f"Gain AUC = RATE QINI = {100 * gain:.4f} pp")
+
+The first pair gives **0.004435**, a unitless score. The second gives **0.1593 percentage points** for the visit outcome. This averages the advantage over random selection across coverage levels. For a campaign limited to 20%, use the estimate at that cutoff.
 
 .. list-table::
    :header-rows: 1
