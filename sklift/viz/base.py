@@ -11,7 +11,10 @@ from ..metrics import (
     treatment_balance_curve, uplift_by_percentile, multi_treatment_qini_curve,
     policy_calibration_table
 )
-from ..metrics.metrics import _UndefinedQiniError
+from ..metrics.metrics import (
+    _UndefinedCurveError, _curve_inputs, _group_rank_score, _group_uplift_curve,
+    _perfect_group_uplift, _ranked_groups,
+)
 
 
 def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
@@ -65,7 +68,11 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
 
 def _reference_points(label, x, y):
     points = np.column_stack((x, y))
-    if label == "Perfect Qini" and len(points) > 2:
+    if label == "Perfect" and len(points) > 2:
+        # A repeated vertex creates a zero-length segment that can
+        # hide the bend on both sides of it in a direct display.
+        points = points[np.r_[True, np.any(points[1:] != points[:-1], axis=1)]]
+    if label in ("Perfect Qini", "Perfect") and len(points) > 2:
         # Compare only the bends. A ranking may add a point on a straight segment.
         dx, dy = np.diff(points, axis=0).T
         bends = dy[:-1] * dx[1:] != dy[1:] * dx[:-1]
@@ -80,22 +87,24 @@ def _reference_points(label, x, y):
     return points
 
 
-def _label_qini_references(ax, line, setting):
-    """Disambiguate distinct Qini references, including earlier calls on these axes."""
+def _label_references(ax, line, setting):
+    """Disambiguate distinct perfect references, including earlier calls on these axes."""
     # Several settings can produce the same curve. Keep one line for all of them.
-    if not hasattr(line, "_sklift_qini_settings"):
-        line._sklift_qini_settings = {}
+    if not hasattr(line, "_sklift_curve_settings"):
+        line._sklift_curve_settings = {}
     strategy, negative_effect = setting
-    line._sklift_qini_settings.setdefault(strategy, set()).add(negative_effect)
+    line._sklift_curve_settings.setdefault(strategy, set()).add(negative_effect)
 
-    references = [ref for ref in ax.lines if hasattr(ref, "_sklift_qini_settings")]
+    references = [ref for ref in ax.lines
+                  if getattr(ref, "_sklift_reference", None) == line._sklift_reference
+                  and hasattr(ref, "_sklift_curve_settings")]
     modes = set()
     for ref in references:
-        modes.update(*ref._sklift_qini_settings.values())
+        modes.update(*ref._sklift_curve_settings.values())
     labels = []
     for ref in references:
         options = []
-        for strategy, flags in ref._sklift_qini_settings.items():
+        for strategy, flags in ref._sklift_curve_settings.items():
             if len(modes) > 1:
                 value = "/".join(map(str, sorted(flags, reverse=True)))
                 options.append(f"{strategy}, negative_effect={value}")
@@ -105,22 +114,27 @@ def _label_qini_references(ax, line, setting):
     counts = Counter(labels)
     for i, (ref, label) in enumerate(zip(references, labels), 1):
         # Respect labels the caller has edited on the axes.
-        if ref.get_label() != getattr(ref, "_sklift_qini_label", "Perfect"):
+        if ref.get_label() != getattr(ref, "_sklift_curve_label", "Perfect"):
             continue
         # Different samples can also give distinct curves for the same settings.
         suffix = f" #{i}" if counts[label] > 1 else ""
-        ref._sklift_qini_label = f"Perfect ({label}{suffix})" if len(labels) > 1 else "Perfect"
-        ref.set_label(ref._sklift_qini_label)
+        ref._sklift_curve_label = f"Perfect ({label}{suffix})" if len(labels) > 1 else "Perfect"
+        ref.set_label(ref._sklift_curve_label)
 
 
-def _plot_reference(ax, x, y, label, *, qini=None):
-    reference = "Perfect Qini" if qini is not None else label
+def _plot_reference(ax, x, y, label, *, setting=None):
+    # Direct displays also use "Perfect" for uplift references.
+    reference = "Perfect Qini" if setting is not None and setting[1] is not None else label
     for line in ax.lines:
         if getattr(line, "_sklift_reference", None) != reference:
             continue
         previous = _reference_points(reference, *line.get_data())
         current = _reference_points(reference, x, y)
         if np.array_equal(previous, current):
+            break
+        if (reference == "Perfect" and previous.shape == current.shape
+                and np.allclose(previous, current, rtol=0,
+                                atol=4 * np.spacing(float(current[-1, 0])))):
             break
         # Qini subtracts counts of order N, so even identical baselines
         # can differ by a few units of roundoff at scale N near zero.
@@ -132,8 +146,8 @@ def _plot_reference(ax, x, y, label, *, qini=None):
     else:
         line, = ax.plot(x, y, label=label)
         line._sklift_reference = reference
-    if qini is not None:
-        _label_qini_references(ax, line, qini)
+    if setting is not None:
+        _label_references(ax, line, setting)
 
 
 class UpliftCurveDisplay:
@@ -200,7 +214,7 @@ class UpliftCurveDisplay:
 
         if self.perfect:
             _plot_reference(ax, self.x_perfect, self.y_perfect, "Perfect",
-                            qini=getattr(self, "_qini_reference", None))
+                            setting=getattr(self, "_curve_reference", None))
 
         ax.set_xlabel('Number targeted')
         ax.set_ylabel('Number of incremental outcome')
@@ -298,7 +312,7 @@ def plot_qini_curve(y_true, uplift, treatment,
             x_perfect, y_perfect = perfect_qini_curve(
                 y_true, treatment, negative_effect, strategy=strategy)
         auc = qini_auc_score(y_true, uplift, treatment, negative_effect, strategy=strategy)
-    except _UndefinedQiniError:
+    except _UndefinedCurveError:
         # A by-group reference can exist even when it coincides with the baseline.
         auc = None
         label = kwargs.get("label", name)
@@ -316,12 +330,13 @@ def plot_qini_curve(y_true, uplift, treatment,
         estimator_name=name,
     )
 
-    viz._qini_reference = (strategy, negative_effect)
+    viz._curve_reference = (strategy, negative_effect)
     return viz.plot(auc, ax=ax, title="AUC", **kwargs)
 
 
 def plot_uplift_curve(y_true, uplift, treatment,
-                      random=True, perfect=True, ax=None, name=None, **kwargs):
+                      random=True, perfect=True, ax=None, name=None, *,
+                      strategy='overall', **kwargs):
     """Plot Uplift curves from predictions.
 
     Pandas inputs must have the same index in the same order. Other inputs
@@ -329,43 +344,60 @@ def plot_uplift_curve(y_true, uplift, treatment,
 
     Args:
         y_true (1d array-like): Ground truth (correct) binary labels.
-        uplift (1d array-like): Predicted uplift, as returned by a model.
+        uplift (array-like): Scores of shape (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
-        random (bool): Draw a random curve. Default is True.
-        perfect (bool): Draw a perfect curve. Default is True.
-        ax (object): The graph on which the function will be built. Default is None.
-        name (string): The name of the function. Default is None.
+        random (bool): Draw the random baseline. Default is True.
+        perfect (bool): Draw the perfect curve. Default is True.
+        ax (object): Matplotlib axes. By default, create new axes.
+        name (str): Model name for the legend.
+        strategy (str): One threshold (``'overall'``, default) or equal
+            coverage within each group (``'by_group'``). An undefined
+            by-group score is marked in the legend.
+        **kwargs: Line properties passed to Matplotlib.
 
     Returns:
-        Object that stores computed values.
+        UpliftCurveDisplay: Curve coordinates, line, axes and figure.
+
+    See also:
+        :func:`sklift.metrics.uplift_auc_score`
+        :func:`sklift.viz.plot_qini_curve`
 
     Example::
 
         from sklift.viz import plot_uplift_curve
 
-
-        uplift_disp = plot_uplift_curve(
-            y_test, uplift_predicted, trmnt_test,
-            perfect=True, name='Model name'
-        );
-
-        uplift_disp.figure_.suptitle("Uplift curve");
+        display = plot_uplift_curve(
+            [1, 0, 1, 0], [1, 0, 0, 1], [1, 1, 0, 0],
+            strategy="by_group", name="Model"
+        )
     """
-    check_consistent_length(y_true, uplift, treatment)
-    check_is_binary(treatment)
-    check_is_binary(y_true)
-
-    x_actual, y_actual = uplift_curve(y_true, uplift, treatment)
+    x_perfect, y_perfect = None, None
+    if isinstance(strategy, str) and strategy == "by_group":
+        # Sort each group only once for the curve and the legend.
+        inputs = _curve_inputs(y_true, uplift, treatment, strategy)
+        treated, control = _ranked_groups(*inputs)
+        x_actual, y_actual = _group_uplift_curve(treated, control)
+        if perfect:
+            x_perfect, y_perfect = _perfect_group_uplift(treated[0], control[0])
+        try:
+            auc = _group_rank_score(treated, control, negative_effect=True)
+        except _UndefinedCurveError:
+            auc = None
+            label = kwargs.get("label", name)
+            kwargs["label"] = f"{label} (AUC = undefined)" if label else "AUC = undefined"
+    else:
+        check_consistent_length(y_true, uplift, treatment)
+        check_is_binary(treatment)
+        check_is_binary(y_true)
+        x_actual, y_actual = uplift_curve(y_true, uplift, treatment, strategy=strategy)
+        if perfect:
+            x_perfect, y_perfect = perfect_uplift_curve(y_true, treatment)
+        auc = uplift_auc_score(y_true, uplift, treatment)
 
     if random:
         x_baseline, y_baseline = x_actual, x_actual * y_actual[-1] / len(y_true)
     else:
         x_baseline, y_baseline = None, None
-
-    if perfect:
-        x_perfect, y_perfect = perfect_uplift_curve(y_true, treatment)
-    else:
-        x_perfect, y_perfect = None, None
 
     viz = UpliftCurveDisplay(
         x_actual=x_actual,
@@ -379,8 +411,7 @@ def plot_uplift_curve(y_true, uplift, treatment,
         estimator_name=name,
     )
 
-    auc = uplift_auc_score(y_true, uplift, treatment)
-
+    viz._curve_reference = (strategy, None)
     return viz.plot(auc, ax=ax, title="AUC", **kwargs)
 
 

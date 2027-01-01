@@ -195,8 +195,8 @@ msgstr "每位顾客只有一个可观测结果，如何得到理想曲线？实
 msgid "Email group, 12 visitors and 38 non-visitors. Control group, 10 visitors and 40 non-visitors."
 msgstr "邮件组 12 人访问、38 人未访问。对照组 10 人访问、40 人未访问。"
 
-msgid "**How scikit-uplift constructs the perfect curve**"
-msgstr "**scikit-uplift 如何构造理想曲线**"
+msgid "**How scikit-uplift constructs the perfect curve with overall**"
+msgstr "**scikit-uplift 如何使用 overall 构建完美曲线**"
 
 msgid ":doc:`perfect_uplift_curve </api/metrics/perfect_uplift_curve>` assigns one score per category. Treated visitors come first, then control nonvisitors. The function tries both orders for the remaining categories and keeps the larger trapezoidal area. Ties retain the historical order. Here both orders give 2,878.4. With treated nonvisitors third, the points are (0, 0), (12, 12), (52, 52), (90, 21.6) and (100, 4). The first 12 have no controls, so the zero-rate convention applies."
 msgstr ":doc:`perfect_uplift_curve </api/metrics/perfect_uplift_curve>` 为每类赋予同一分数。先选邮件组访客，再选对照组未访问者。比较其余两类的两种顺序，取梯形面积较大者，相等时沿用原顺序。本例两者均为 2,878.4。邮件组未访问者排第三时，各点为 (0, 0)、(12, 12)、(52, 52)、(90, 21.6)、(100, 4)。前 12 人没有对照样本，绘图时对照访问率取零。"
@@ -260,3 +260,30 @@ msgstr "覆盖率从 40% 到 60% 时，曲线达到峰值，新增访客为 6 �
 
 msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
 msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"
+
+msgid "What if we select the same fraction of each group?"
+msgstr "如果从两组中选取相同比例的顾客呢？"
+
+msgid "As in :doc:`Uplift@k <uplift-at-k>`, ``overall`` uses a common score threshold. With ``by_group``, rank the T email recipients and C controls separately. To reach 40% of our 100 customers, take 20 of 50 from each group. The score thresholds can differ."
+msgstr "与 :doc:`Uplift@k <uplift-at-k>` 一样，``overall`` 使用统一的分数阈值。``by_group`` 则分别对干预组的 T 人和对照组的 C 人排序。要覆盖 100 位顾客中的 40%，就从每组 50 人中各选 20 人。两组的分数阈值可以不同。"
+
+msgid "At coverage q, let the selected visitor counts be :math:`R_T(q)` and :math:`R_C(q)`. If we need three places from a tie of five, count each visitor in that tie with weight 3/5. This linearly interpolates cumulative counts between score thresholds. Use the coverage points from both groups. Even the audience size :math:`x=Nq` can be fractional, where :math:`N=T+C`."
+msgstr "在覆盖率 q 下，记入选访客数为 :math:`R_T(q)` 和 :math:`R_C(q)`。若同分的 5 人中需选 3 人，每位同分访客按 3/5 计入。这相当于在分数阈值之间对累计人数做线性插值。取两组覆盖率节点的并集，因此受众人数 :math:`x=Nq` 也可能是小数，其中 :math:`N=T+C`。"
+
+msgid "Start at zero. The height estimates additional visitors across the whole selected audience. This is an offline comparison of two fractions. A campaign with one score cutoff follows ``overall``. We return to that rule below."
+msgstr "曲线从原点出发。高度估计对全部入选顾客发邮件带来的新增访问人数。这是按相同覆盖率进行的离线比较。使用统一分数阈值的营销活动遵循 ``overall``。下文回到这一规则。"
+
+msgid "For ``by_group``, put visitors first among email recipients and last among controls. If the full visit rates are :math:`p_T` and :math:`p_C`, this selects as many treated visitors and as few control visitors as possible at every coverage. One ranking reaches both bounds at once, so it also maximizes area."
+msgstr "对于 ``by_group``，将干预组访客排在最前，对照组访客排在最后。设两组整体访问率为 :math:`p_T` 和 :math:`p_C`。在每个覆盖率下，这样选出的干预组访客最多，对照组访客最少。同一排序同时达到两个界限，因此面积也最大。"
+
+msgid "Here the curve rises to 24 at 24% coverage, stays flat until 80%, then falls to 4. Integrating the two terms over q gives :math:`p_T-p_T^2/2` and :math:`p_C^2/2`. Multiply by :math:`N^2` for both axes and subtract the random triangle to get the area available for normalization."
+msgstr "这里曲线在覆盖率 24% 时升至 24，保持水平直到 80%，最后降至 4。对两项分别按 q 积分得到 :math:`p_T-p_T^2/2` 和 :math:`p_C^2/2`。两轴换算后乘以 :math:`N^2`，再减去随机基线下的三角形面积，就得到归一化的分母。"
+
+msgid "U_{\\rm by\\_group}(q)=Nq\\left(\\frac{R_T(q)}{qT}-\\frac{R_C(q)}{qC}\\right),\\quad 0<q\\le1."
+msgstr "U_{\\rm by\\_group}(q)=Nq\\left(\\frac{R_T(q)}{qT}-\\frac{R_C(q)}{qC}\\right),\\quad 0<q\\le1."
+
+msgid "U^*(q)=N[\\min(q,p_T)-\\max(0,q+p_C-1)]."
+msgstr "U^*(q)=N[\\min(q,p_T)-\\max(0,q+p_C-1)]."
+
+msgid "A(U^*)-A(B)=\\frac{N^2}{2}[p_T(1-p_T)+p_C(1-p_C)]."
+msgstr "A(U^*)-A(B)=\\frac{N^2}{2}[p_T(1-p_T)+p_C(1-p_C)]."

@@ -1090,7 +1090,8 @@ def test_uplift_scorer_uses_validation_index_and_metric_options():
     assert scorer(estimator, X_val, y_val) == pytest.approx(1)
 
 
-def test_qini_strategies_use_held_out_assignments():
+@pytest.mark.parametrize("metric", ["qini_auc_score", "uplift_auc_score"])
+def test_curve_strategies_use_held_out_assignments(metric):
     # Each fold has five customers per arm. The arms switch order in the
     # second fold, and the scorer receives the full assignments in a third order.
     X = pd.DataFrame({"segment": [0, 1, 2, 3, 4] * 4}, index=range(41, 81, 2))
@@ -1102,7 +1103,7 @@ def test_qini_strategies_use_held_out_assignments():
     assignments = treatment.sample(frac=1, random_state=42)
     scoring = {
         "overall": make_uplift_scorer("qini_auc_score", assignments),
-        "by_group": make_uplift_scorer("qini_auc_score", assignments, strategy="by_group"),
+        "by_group": make_uplift_scorer(metric, assignments, strategy="by_group"),
     }
     model = TLearner(DecisionTreeClassifier(max_depth=1, random_state=0))
     key = "params" if "params" in signature(cross_validate).parameters else "fit_params"
@@ -1117,6 +1118,15 @@ def test_qini_strategies_use_held_out_assignments():
             expected = qini_auc_score(y.iloc[test], scores, treatment.iloc[test], strategy=strategy)
             assert result[f"test_{strategy}"][i] == pytest.approx(expected)
     np.testing.assert_allclose(result["test_by_group"], [2 / 3, 3 / 5])
+
+    if metric == "uplift_auc_score":
+        grid = GridSearchCV(model, {"estimator__max_depth": [1, 2]}, cv=folds,
+                            scoring=scoring["by_group"], error_score="raise")
+        grid.fit(X, y, treatment=treatment)
+        np.testing.assert_allclose(grid.cv_results_["split0_test_score"], [2 / 3, 1])
+        np.testing.assert_allclose(grid.cv_results_["split1_test_score"], [.6, .9])
+        assert grid.best_params_["estimator__max_depth"] == 2
+        return
 
     scorer = make_uplift_scorer("qini_auc_score", assignments,
                                 strategy="by_group", negative_effect=False)

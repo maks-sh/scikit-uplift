@@ -354,8 +354,8 @@ msgstr "使用上表的累计人数，每组 20 人同分。按原组序，A 的
 msgid "Can the two strategies pick different models?"
 msgstr "两种策略会选出不同的模型吗？"
 
-msgid "Back to our 100 customers. Model C swaps only the last two score bands of A. At 80% coverage, ``overall`` now counts 35 email recipients and 45 controls. Its gain rises from 2 to 10 − 10 × 35/45 ≈ 2.22. Within control, C moves a visitor ahead of a band with no visitors. This hurts its separate ranking."
-msgstr "回到 100 位顾客。模型 C 只交换 A 的最后两档。覆盖率为 80% 时，``overall`` 选中邮件组 35 人、对照组 45 人，增量从 2 上升到 10 − 10 × 35/45 ≈ 2.22。对照组内，C 把一位访客移到了没有访客的一档之前，分组排序因此变差。"
+msgid "Model C swaps only the last two score bands of A. At 80% coverage, ``overall`` now counts 35 email recipients and 45 controls. Its gain rises from 2 to 10 − 10 × 35/45 ≈ 2.22. Within control, C moves a visitor ahead of a band with no visitors. This hurts its separate ranking."
+msgstr "模型 C 只交换 A 的最后两档。覆盖率为 80% 时，``overall`` 选中邮件组 35 人、对照组 45 人，增量从 2 上升到 10 − 10 × 35/45 ≈ 2.22。对照组内，C 把一位访客移到了没有访客的一档之前，分组排序因此变差。"
 
 msgid "Qini"
 msgstr "Qini"
@@ -629,3 +629,57 @@ msgstr "这次前 40 人中有 24 人收到邮件，16 人未收到。两周内�
 
 msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
 msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"
+
+msgid "Use ``overall`` here and read the rate comparison where both groups are present."
+msgstr "这里使用 ``overall``，只在两组都有人入选时比较访问率。"
+
+msgid "Why do AUUC and Qini coincide with by_group?"
+msgstr "为什么使用 by_group 时 AUUC 与 Qini 相等？"
+
+msgid "We just saw the metrics choose different models. What changes if we select the same fraction of each group?"
+msgstr "刚才两个指标选出了不同的模型。如果从两组中选取相同比例的顾客，会怎样？"
+
+msgid "**With** ``strategy=\"by_group\"``, **normalized AUUC and the Qini coefficient are identical** in scikit-uplift when ``negative_effect=True`` and the reference area above random is nonzero."
+msgstr "在 scikit-uplift 中，使用 ``strategy=\"by_group\"`` 和 ``negative_effect=True`` 时，只要完美曲线与随机基线的面积差非零，**归一化 AUUC 就与 Qini 系数相等**。"
+
+msgid "At positive coverage q we select qT email recipients and qC controls. Their treatment share is always T/N. Use the :ref:`same interpolation within ties <auuc-group-coverage>` for both curves."
+msgstr "当覆盖率 q 为正时，选取干预组 qT 人和对照组 qC 人。干预组占比始终为 T/N。两条曲线使用 :ref:`相同的同分插值方法 <auuc-group-coverage>`。"
+
+msgid "At one, two and three fifths of the audience, one in five selected customers received email."
+msgstr "覆盖五分之一、五分之二和五分之三时，入选顾客中每五人就有一人收到邮件。"
+
+msgid "Let :math:`\\Delta(q)` be the difference in the two selected visit rates. Both curves start at zero. For positive coverage, only the number we multiply by changes."
+msgstr "设 :math:`\\Delta(q)` 为两组入选顾客访问率之差。两条曲线都从零开始。覆盖率为正时，区别仅在于乘以哪个人数。"
+
+msgid "Try five customers. The only email recipient visits. In descending score order the four controls have outcomes 0, 1, 0, 1. At 25% coverage we count a quarter of the email recipient and one control. Qini reaches 0.25 and uplift reaches 1.25."
+msgstr "以五位顾客为例。唯一收到邮件的人访问了网站。按分数从高到低，对照组四人的结果为 0、1、0、1。覆盖率为 25% 时，干预组计入四分之一人，对照组计入一人。Qini 曲线高度为 0.25，增量曲线高度为 1.25。"
+
+msgid "On the same audience axis, uplift reaches 2.5 and Qini reaches 0.5. Every height scales by five."
+msgstr "横轴均为受众人数，增量曲线达到 2.5，Qini 曲线达到 0.5。对应高度始终相差五倍。"
+
+msgid "The raw areas are 7.8125 and 1.5625. Both normalized scores are 0.5. With 80% treated, the multiplier would be 1.25 instead of 5."
+msgstr "原始面积分别为 7.8125 和 1.5625。归一化后两个得分都是 0.5。如果干预组占 80%，倍数就从 5 变为 1.25。"
+
+msgid "Why does the multiplier disappear? The random lines join scaled endpoints. The perfect rankings both put treated visitors first and control visitors last within their groups. So the model, random and perfect areas all scale by :math:`c=N/T` on the same horizontal axis. Write their Qini areas as :math:`A_Q, B_Q, P_Q`."
+msgstr "为什么倍数会消失？随机基线连接按比例缩放的端点。两种完美排序都把干预组访客排在组内最前，对照组访客排在组内最后。因此在相同横轴下，模型、随机和完美曲线的面积都乘以 :math:`c=N/T`。记对应的 Qini 面积为 :math:`A_Q, B_Q, P_Q`。"
+
+msgid "The same scale factor cancels above and below the fraction bar."
+msgstr "分子和分母中的相同倍数相互抵消。"
+
+msgid "Returning to our 100 customers, both normalized scores now favor Model B (0.1647) over Model A (0.1016)."
+msgstr "回到前面 100 位顾客的例子，两项归一化指标现在都更看好模型 B（0.1647），其得分高于模型 A（0.1016）。"
+
+msgid "**Which metric should I use?**"
+msgstr "**该选哪个指标？**"
+
+msgid "With ``strategy=\"by_group\"`` and the default Qini normalization, reporting both scores gives you the same information whenever the scores are defined. Choose the uplift curve to estimate additional visitors across the whole selected audience or the Qini curve to estimate additional visitors among selected email recipients."
+msgstr "使用 ``strategy=\"by_group\"`` 和 Qini 默认的归一化方式时，只要得分有定义，报告其中一项就足够了。要估计全部入选顾客中的新增访问人数，请看增量曲线。要估计入选且收到邮件的顾客中的新增访问人数，请看 Qini 曲线。"
+
+msgid "The :ref:`same identity <auuc-qini-equality>` extends the following ROC AUC formula to normalized AUUC with ``by_group``."
+msgstr "根据 :ref:`上述恒等式 <auuc-qini-equality>`，下面的 ROC AUC 公式也适用于 ``by_group`` 的归一化 AUUC。"
+
+msgid "Q(q)=qT\\Delta(q),\\qquad U(q)=qN\\Delta(q)=\\frac NT Q(q)."
+msgstr "Q(q)=qT\\Delta(q),\\qquad U(q)=qN\\Delta(q)=\\frac NT Q(q)."
+
+msgid "\\mathrm{AUUC}_{\\rm norm}\n=\\frac{c(A_Q-B_Q)}{c(P_Q-B_Q)}\n=\\frac{A_Q-B_Q}{P_Q-B_Q}=\\mathrm{Qini}."
+msgstr "\\mathrm{AUUC}_{\\rm norm}\n=\\frac{c(A_Q-B_Q)}{c(P_Q-B_Q)}\n=\\frac{A_Q-B_Q}{P_Q-B_Q}=\\mathrm{Qini}."

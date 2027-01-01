@@ -362,3 +362,9 @@ msgstr "只有种子 880 使 T-learner 在覆盖率为 20% 时领先（8.42 对 
 
 msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
 msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"
+
+msgid "Equal coverage by group"
+msgstr "分组等比例覆盖"
+
+msgid "With ``overall``, AUUC and classic Qini can :ref:`choose different models <#comparing-models>`. With ``by_group`` and ``negative_effect=True``, :ref:`one normalized score is enough <auuc-qini-equality>`. Plot uplift for all selected customers or Qini for selected treatment recipients. This identity does not apply to RATE QINI."
+msgstr "使用 ``overall`` 时，AUUC 和经典 Qini 可能 :ref:`选出不同的模型 <#comparing-models>`。使用 ``by_group`` 和 ``negative_effect=True`` 时，:ref:`只需一个归一化得分 <auuc-qini-equality>`。若关注所有入选顾客，画增量曲线；若只关注入选的干预组顾客，画 Qini 曲线。此恒等式不适用于 RATE QINI。"

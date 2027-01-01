@@ -10,3 +10,6 @@
 .. autofunction:: sklift.metrics.metrics.uplift_auc_score
 
 In the Lenta tutorial, :ref:`read the uplift curve and calculate normalized AUUC </tutorials/uplift-metrics.nblink#read-the-uplift-curve>`.
+
+See :ref:`equal coverage in both groups <auuc-group-coverage>` and
+:ref:`why normalized AUUC and Qini coincide <auuc-qini-equality>`.
