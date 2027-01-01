@@ -1,5 +1,6 @@
 .carousel-controls,
-.carousel-status {
+.carousel-status,
+.carousel-picker {
     display: none;
 }
 
@@ -49,6 +50,16 @@
         color: #385976;
         font: bold .9rem/1.2 Lato, sans-serif;
         cursor: pointer;
+    }
+
+    .carousel-controls .carousel-picker {
+        min-height: 2.5rem;
+        border: 0;
+        border-radius: .35rem;
+        background: #d5eafa;
+        color: #005c96;
+        padding-inline: .75rem;
+        font-size: 1rem;
     }
 
     .carousel-controls :is(button:enabled, a):hover,
@@ -164,7 +175,7 @@
         display: none;
     }
 
-    @container (max-width: 600px) {
+    @container (max-width: 42rem) {
         .carousel-controls .carousel-back,
         .carousel-controls .carousel-next {
             font-size: 0;
@@ -173,7 +184,15 @@
         }
     }
 
-    @container (max-width: 455px) {
+    @container (max-width: 32rem) {
+        .carousel-controls:has(a:nth-of-type(8)) a {
+            display: none;
+        }
+
+        .guide-carousel:not(.carousel-all) .carousel-controls:has(a:nth-of-type(8)) .carousel-picker {
+            display: block;
+        }
+
         .carousel-controls :is(.carousel-next, .carousel-back, a) {
             min-width: 10.5%;
         }

@@ -1,6 +1,8 @@
-include *.rst
+include README.md
 include requirements.txt
 exclude .git_archival.txt
+exclude .gitattributes .gitignore
+exclude .coderabbit.yaml .readthedocs.yml
 prune .github
 prune docs
 prune notebooks

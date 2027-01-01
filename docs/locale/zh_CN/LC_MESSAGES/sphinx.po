@@ -53,3 +53,36 @@ msgstr "已复制。"
 #: _templates/layout.html:34
 msgid "Select the command and copy it manually."
 msgstr "请选中命令并手动复制。"
+
+#: _templates/dev-notice.html:2
+msgid "Development version · unreleased"
+msgstr "开发版 · 尚未发布"
+
+#: _templates/dev-notice.html:4
+msgid "The guide and notebooks install the PyPI release. Some APIs may be missing."
+msgstr "指南和笔记本中的安装命令默认安装 PyPI 发布版，其中可能尚未包含部分 API。"
+
+#: _templates/dev-notice.html:5
+msgid "Documentation editions"
+msgstr "文档版本"
+
+#: _templates/dev-notice.html:6
+msgid "Released docs home"
+msgstr "正式版文档首页"
+
+#: _templates/dev-notice.html:15
+msgid "Install this development build in a fresh environment"
+msgstr "在新环境中安装此开发版本"
+
+# These labels come from sphinx_rtd_theme, outside the project's gettext extraction.
+msgid "Navigation menu"
+msgstr "导航菜单"
+
+msgid "Mobile navigation menu"
+msgstr "移动端导航菜单"
+
+msgid "Page navigation"
+msgstr "页面导航"
+
+msgid "Footer"
+msgstr "页脚"

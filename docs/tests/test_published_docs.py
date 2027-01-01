@@ -1,10 +1,19 @@
 """Exercise the live checker without contacting the documentation host."""
 import unittest
-from unittest.mock import Mock, patch
+from http.client import IncompleteRead
+from unittest.mock import Mock, call, patch
 
 import requests
 
 import check_published_docs as checks
+
+
+CURRENT_POLICY_FILES = {checks.ROBOTS_SOURCE, checks.LLMS_SOURCE}
+
+
+def legacy_policy():
+    lines = checks.check_rtd_robots.ROBOTS.read_bytes().splitlines(keepends=True)
+    return b"".join(line for line in lines if b"/latest/pages.xml" not in line)
 
 
 def response(status=200, body="", **headers):
@@ -40,9 +49,61 @@ class PublishedDocsTest(unittest.TestCase):
             with self.assertRaises(checks.CheckError):
                 checks.page(self.session, path, latest, version="0.4.1")
 
+    def test_latest_checks_release_independently_of_the_title(self):
+        meta = '<meta name="sklift-release" content="0.9.0">'
+        for language in ("en", "zh-cn"):
+            path = f"/{language}/latest/guide.html"
+            old = document(path)
+            short = old.replace(" 0.8.0 documentation", "")
+            current = short.replace("</head>", meta + "</head>")
+            self.session.get.return_value = response(body=old)
+            checks.page(self.session, path, path, version="0.8.0")
+            self.session.get.return_value = response(body=current)
+            checks.page(self.session, path, path, version="0.9.0")
+            for bad in (old, short, current.replace("0.9.0", "0.8.0"),
+                        current.replace(meta, meta * 2), old.replace("</head>", meta + "</head>")):
+                self.session.get.return_value = response(body=bad)
+                with self.assertRaises(checks.CheckError):
+                    checks.page(self.session, path, path, version="0.9.0")
+            self.session.get.return_value = response(body=current)
+            with self.assertRaises(checks.CheckError):
+                checks.page(self.session, f"/{language}/stable/guide.html", path, version="0.9.0")
+
+    @patch.object(checks, "git")
+    def test_latest_home_pages_follow_the_deployed_template(self, git):
+        layout = "docs/_templates/layout.html"
+        files = {checks.CHINESE_REGISTRY, layout}
+        marker = '<meta name="sklift-release" content="0.9.0">'
+
+        def homes(tag, template):
+            git.return_value = template
+            return {probe.args[1]: probe for probe in checks.site_checks(self.session, tag, files)
+                    if probe.func == checks.page and probe.args[1].endswith("/latest/index.html")}
+
+        old = homes("v0.8.0", "<title>{{ title }}</title>")
+        current = homes("v0.9.0", marker)
+        for language, title in (("en", "Uplift modeling in Python"), ("zh-cn", "用 Python 做增量建模")):
+            path = f"/{language}/latest/index.html"
+            html = (f'<head><title>scikit-uplift — {title}</title>'
+                    f'<link rel="canonical" href="{checks.ORIGIN}{path}"></head>')
+            self.session.get.return_value = response(body=html)
+            old[path]()
+            valid = html.replace("</head>", marker + "</head>")
+            self.session.get.return_value = response(body=valid)
+            current[path]()
+            for bad in (html, valid.replace("0.9.0", "0.8.0"), valid.replace(marker, marker * 2),
+                        valid.replace("</title>", " — scikit-uplift</title>")):
+                self.session.get.return_value = response(body=bad)
+                with self.subTest(path=path, body=bad), self.assertRaises(checks.CheckError):
+                    current[path]()
+        self.assertEqual(git.call_args_list, [call("show", f"refs/tags/{tag}:{layout}")
+                                              for tag in ("v0.8.0", "v0.9.0")])
+
     def test_robots_and_alternate_links(self):
         path = "/en/latest/demo.html"
         for bad in (response(body=document(path), **{"X-Robots-Tag": "noindex,follow"}),
+                    response(body=document(path), **{"X-Robots-Tag": "noimageindex"}),
+                    response(body=document(path, '<meta name="robots" content="noimageindex">')),
                     response(body=document(path, '<meta name="robots" content="noindex">'))):
             self.session.get.return_value = bad
             with self.assertRaisesRegex(checks.CheckError, "robots"):
@@ -154,7 +215,8 @@ class PublishedDocsTest(unittest.TestCase):
         checks.main()
         self.assertEqual([call.args[1] for call in notebook.call_args_list], ["commit", "commit"])
         git.assert_any_call("ls-tree", "--name-only", "commit", "docs/locale/zh_CN/tutorials.json",
-                            "docs/user_guide/models/classification.rst", "docs/_ext/page_sitemaps.py")
+                            "docs/user_guide/models/classification.rst", "docs/_ext/page_sitemaps.py",
+                            "docs/_extra/robots.txt", "docs/_extra/llms.txt", "docs/_templates/layout.html")
         git.assert_called_with("ls-remote", "--exit-code", "origin", "refs/heads/docs-release")
         self.assertEqual(site.call_args.args[1:], ("v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))
 
@@ -179,6 +241,175 @@ class PublishedDocsTest(unittest.TestCase):
                     checks.main()
                 self.assertEqual(navigation.call_count, 2)
                 self.assertFalse(any("checks passed" in str(call) for call in output.call_args_list))
+
+    @patch.object(checks.check_rtd_robots, "fetch")
+    @patch.object(checks.check_rtd_robots, "inventory", return_value={"en": {}, "zh-cn": {}})
+    @patch.object(checks.subprocess, "check_output")
+    def test_sitemap_directives_follow_the_deployed_tag(self, git, _inventory, fetch):
+        legacy = legacy_policy()
+        probes = checks.site_checks(self.session, "v0.8.1", {checks.ROBOTS_SOURCE})
+        old = next(probe for probe in probes if probe.func == checks.check_robots)
+        git.return_value = fetch.return_value = legacy
+        old()
+        fetch.return_value = checks.check_rtd_robots.ROBOTS.read_bytes()
+        with self.assertRaisesRegex(checks.CheckError, "robots.txt differs"):
+            old()
+        for invalid in (legacy.replace(b"/sitemap.xml", b"/other.xml"),
+                        legacy.replace(b"/en/dev/_images/", b"/en/dev/")):
+            git.return_value = fetch.return_value = invalid
+            with self.assertRaisesRegex(checks.CheckError, "crawl policy"):
+                old()
+
+        probes = checks.site_checks(self.session, "v0.9.0", CURRENT_POLICY_FILES)
+        new = next(probe for probe in probes if probe.func == checks.check_robots)
+        git.return_value = fetch.return_value = legacy
+        with self.assertRaisesRegex(checks.CheckError, "Sitemap"):
+            new()
+
+    @patch.object(checks.check_rtd_robots, "fetch")
+    @patch.object(checks.check_rtd_robots, "active_versions")
+    @patch.object(checks.subprocess, "check_output")
+    def test_crawl_policy_matches_the_tag_and_both_live_projects(self, git, inventory, fetch):
+        old = checks.site_checks(self.session, "v0.8.0", set())
+        self.assertNotIn(checks.check_robots, [probe.func for probe in old])
+        probes = checks.site_checks(self.session, "v0.9.0", CURRENT_POLICY_FILES)
+        check, = [probe for probe in probes if probe.func == checks.check_robots]
+        # The deployed tag has a rule for a planned branch absent from RTD.
+        policy = checks.check_rtd_robots.ROBOTS.read_bytes().replace(
+            b"Sitemap:", b"Disallow: /zh-cn/preview/\nSitemap:", 1)
+        git.return_value = policy
+        inventory.return_value = {"latest": {"hidden": False},
+                                  "dev": {"hidden": True, "type": "branch", "identifier": "dev"}}
+        fetch.side_effect = [policy, b"stale", policy, policy]
+        with self.assertRaisesRegex(checks.CheckError, "robots.txt differs"):
+            check()
+        check()
+        self.session.get.assert_not_called()
+        self.assertEqual(git.call_args_list, [
+            call(["git", "show", "refs/tags/v0.9.0:docs/_extra/robots.txt"], timeout=30)
+        ] * 2)
+        inventory.side_effect = [{}, {"unplanned": {"hidden": True}}]
+        with self.assertRaisesRegex(checks.CheckError, "/zh-cn/unplanned/"):
+            check()
+
+    @patch.object(checks.check_rtd_robots, "urlopen")
+    @patch.object(checks.subprocess, "check_output")
+    def test_crawl_policy_network_errors_are_retryable(self, git, urlopen):
+        git.return_value = checks.check_rtd_robots.ROBOTS.read_bytes()
+        response = urlopen.return_value.__enter__.return_value
+        response.status = 200
+        response.geturl.side_effect = lambda: urlopen.call_args.args[0].full_url
+        for error in (TimeoutError("read timeout"), IncompleteRead(b"partial")):
+            response.read.side_effect = error
+            with self.subTest(error=error), self.assertRaisesRegex(checks.CheckError, "readthedocs.org"):
+                checks.check_robots("v0.9.0", CURRENT_POLICY_FILES)
+
+    @patch("sys.argv", ["check_published_docs.py", "--target", "dev"])
+    @patch.object(checks, "deployed_release", return_value=("commit", "v0.8.0"))
+    @patch.object(checks, "git", return_value="")
+    @patch.object(checks, "check_robots")
+    @patch.object(checks, "check_notebook")
+    @patch("builtins.print")
+    def test_dev_target_skips_old_tags_and_inactive_versions(self, output, notebook, policy, git, _release):
+        checks.main()
+        policy.assert_not_called()
+        git.return_value = checks.ROBOTS_SOURCE
+        policy.return_value = []
+        checks.main()
+        policy.assert_called_once_with("v0.8.0", {checks.ROBOTS_SOURCE})
+        notebook.assert_not_called()
+        self.assertEqual([args.args[0] for args in git.call_args_list], ["ls-tree", "ls-tree"])
+        self.assertIn("Neither dev edition is active", str(output.call_args))
+
+    @patch.object(checks.check_rtd_robots, "inventory")
+    @patch.object(checks.check_rtd_robots, "check_live")
+    @patch.object(checks.subprocess, "check_output")
+    @patch.object(checks, "git")
+    @patch.object(checks, "check_dev")
+    def test_active_dev_editions_share_one_remote_revision(self, dev, git, policy, _live, inventory):
+        branch = {"dev": {"hidden": True, "type": "branch", "identifier": "dev"}}
+        revision = "a" * 40
+        git.return_value = f"{revision}\trefs/heads/dev\nrelease\trefs/heads/docs-release"
+        inventory.return_value = {"en": branch, "zh-cn": {}}
+        self.session.get.return_value = response(body="<urlset/>")
+        policy.return_value = legacy_policy()
+        checks.check_dev_editions(self.session, "v0.8.1", "release", {checks.ROBOTS_SOURCE})
+        dev.assert_called_once_with(self.session, "en", revision)
+        inventory.return_value["zh-cn"] = branch
+        dev.reset_mock()
+        git.reset_mock()
+        policy.return_value = checks.check_rtd_robots.ROBOTS.read_bytes()
+        checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)
+        read_tips = call("ls-remote", "--exit-code", "origin", "refs/heads/dev", "refs/heads/docs-release")
+        self.assertEqual(git.call_args_list, [read_tips, read_tips])
+        self.assertEqual([call.args[1:] for call in dev.call_args_list], [("en", revision), ("zh-cn", revision)])
+        self.session.get.return_value = response(body="<loc>https://www.uplift-modeling.com/en/dev/</loc>")
+        with self.assertRaisesRegex(checks.CheckError, "version sitemap"):
+            checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)
+
+    @patch.object(checks, "check_robots")
+    @patch.object(checks, "git")
+    @patch.object(checks, "check_dev")
+    @patch("builtins.print")
+    def test_dev_rejects_a_change_of_policy_owner_or_active_languages(self, output, _dev, git, policy):
+        tips = "release\trefs/heads/docs-release\n" + "a" * 40 + "\trefs/heads/dev"
+        self.session.get.return_value = response(body="<urlset/>")
+        policy.return_value = ["en"]
+        git.side_effect = [tips, tips.replace("release\t", "successor\t")]
+        with self.assertRaisesRegex(checks.CheckError, "docs-release"):
+            checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)
+        git.side_effect = [tips]
+        policy.side_effect = [["en"], ["en", "zh-cn"]]
+        with self.assertRaisesRegex(checks.CheckError, "Active dev editions"):
+            checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)
+        output.assert_not_called()
+
+    @patch.object(checks, "check_robots", return_value=["en", "zh-cn"])
+    @patch.object(checks, "dev_revision", side_effect=["old", "new", "new", "new"])
+    @patch.object(checks, "check_dev")
+    @patch.object(checks.time, "sleep")
+    @patch("builtins.print")
+    def test_push_during_dev_check_retries_both_languages(self, output, sleep, dev, *_):
+        self.session.get.return_value = response(body="<urlset/>")
+        checks.verify([lambda: checks.check_dev_editions(self.session, "v0.9.0", "release", CURRENT_POLICY_FILES)],
+                      checks.time.monotonic() + 900)
+        sleep.assert_called_once_with(60)
+        self.assertEqual([probe.args[1:] for probe in dev.call_args_list], [
+            ("en", "old"), ("zh-cn", "old"), ("en", "new"), ("zh-cn", "new")
+        ])
+        self.assertNotIn("Verified dev at old", str(output.call_args_list))
+        self.assertIn("Verified dev at new", str(output.call_args_list))
+
+    def test_dev_checks_served_html_and_both_unlinked_notebook_paths(self):
+        directory = "b" * 32
+        valid = ('<head><meta name="robots" content="noindex,follow,noimageindex"></head>'
+                 '<aside class="dev-notice" data-revision="abc"></aside>'
+                 f'<a download="renamed.ipynb" data-sphinx-dir="{directory}" '
+                 'href="data:application/octet-stream;base64,e30=">Download</a>')
+        pages = [response(body=valid)] * 4
+        self.session.get.side_effect = pages + [response(404)] * 4
+        checks.check_dev(self.session, "zh-cn", "abc")
+        urls = [call.args[0] for call in self.session.get.call_args_list]
+        self.assertFalse(any("/latest/" in url for url in urls))
+        self.assertEqual(set(urls[-4:]), {checks.ORIGIN + path for path in (
+            "/zh-cn/dev/pages.xml", f"/zh-cn/dev/{checks.RETAIL}.ipynb",
+            f"/zh-cn/dev/_downloads/{directory}/renamed.ipynb", "/_/downloads/zh-cn/dev/htmlzip/")})
+        for index in range(4):
+            self.session.get.side_effect = pages + [response(404)] * index + [response()]
+            with self.subTest(url=urls[-4 + index]), self.assertRaisesRegex(checks.CheckError, "expected HTTP 404"):
+                checks.check_dev(self.session, "zh-cn", "abc")
+        for bad in (valid.replace("data:", "https:"), valid.replace(directory, "../other"),
+                    valid.replace("data-sphinx-dir", "missing"), valid.replace("renamed", "../renamed"),
+                    valid.replace("renamed", "https://example.org/other")):
+            self.session.get.side_effect = pages[:3] + [response(body=bad)]
+            with self.subTest(bad=bad), self.assertRaises(checks.CheckError):
+                checks.check_dev(self.session, "en", "abc")
+        for bad in (valid.replace("noindex,", ""), valid.replace(",noimageindex", ""),
+                    valid.replace("abc", "stale"), valid + '<link rel="canonical">',
+                    valid + '<link hreflang="zh-CN">', valid + '<a href="_downloads/file">'):
+            self.session.get.side_effect = [response(body=bad)]
+            with self.subTest(bad=bad), self.assertRaises(checks.CheckError):
+                checks.check_dev(self.session, "en", "abc")
 
     def test_new_release_checks_stable_and_chinese_pages(self):
         probes = list(checks.site_checks(self.session, "v0.8.0", {"docs/locale/zh_CN/tutorials.json"}))

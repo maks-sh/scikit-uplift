@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="444" viewBox="0 0 500 444" text-anchor="middle" font-family="Arial,PingFang SC,Microsoft YaHei,sans-serif" font-weight="700">
+<title>How ranking scores connect</title>
+<rect width="500" height="444" fill="#10111b"/>
+<rect width="500" height="54" fill="#49ed81"/>
+<text x="250" y="36" font-size="26" fill="#10111b">How ranking scores connect</text>
+<text x="250" y="84" font-size="19" fill="#49ed81">Normalized · no units</text>
+<text x="130" y="122" font-size="28" fill="#86bfff">AUUC</text>
+<text x="250" y="122" font-size="27" fill="#ffffff">=</text>
+<text x="370" y="122" font-size="27" fill="#86bfff">Classic Qini</text>
+<text x="250" y="153" font-size="18" fill="#ffffff">by_group  ·  negative_effect=True</text>
+<text x="250" y="178" font-size="17" fill="#ffffff">Perfect area above random ≠ 0</text>
+<path d="M23 198H477" stroke="#46516a" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="250" y="228" font-size="19" fill="#49ed81">Same ranking and inputs · outcome units</text>
+<text x="250" y="266" font-size="22" fill="#86bfff">TOC at coverage q</text>
+<path d="M250 276V287H144V305M250 287H390V305M144 341V366m-7 -8 7 8 7 -8M390 341V366m-7 -8 7 8 7 -8" fill="none" stroke="#9faec5" stroke-width="2.5"/>
+<text x="144" y="330" font-size="23" fill="#ffa052">q × TOC(q)</text>
+<text x="390" y="330" font-size="23" fill="#be9aff">TOC(q)</text>
+<text x="144" y="397" font-size="22" fill="#ffa052">Gain AUC = RATE QINI</text>
+<text x="390" y="397" font-size="22" fill="#be9aff">AUTOC</text>
+<text x="250" y="429" font-size="18" fill="#ffffff">Integrate each branch from q = 0 to 1</text>
+</svg>

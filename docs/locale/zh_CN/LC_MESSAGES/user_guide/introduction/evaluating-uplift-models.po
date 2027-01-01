@@ -1,0 +1,91 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "How do we evaluate uplift models?"
+msgstr "如何评估增量模型？"
+
+msgid "Suppose two models recommend different customers for the next Hillstrom email campaign. Both predict how much the email would change each customer’s probability of visiting the website within two weeks. **How can we check those predictions?**"
+msgstr "假设两个模型为下一次 Hillstrom 邮件活动推荐了不同的顾客。它们都预测邮件会让每位顾客在两周内访问网站的概率改变多少。**如何检验这些预测？**"
+
+msgid "What can we observe?"
+msgstr "我们能观察到什么？"
+
+msgid "A classifier predicts a visit probability, and we observe whether the customer visited. A regression model predicts spending, and we observe the amount spent. For uplift, we would need to see what the same customer did both with and without the email."
+msgstr "分类模型预测访问概率，我们能观察顾客是否访问。回归模型预测消费金额，我们能观察实际金额。要直接检验个人增量，则需要同时知道同一位顾客收到和未收到邮件时的结果。"
+
+msgid "A visit and an amount are observable. The visit outcome without email is missing for this recipient."
+msgstr "能观察到访问和金额，但不知道这位收件人在未收到邮件时是否会访问。"
+
+msgid "Only one of those :doc:`potential outcomes <cate>` is observable. Even when someone visits after receiving an email, we cannot tell whether the email caused that visit."
+msgstr "两个\\ :doc:`潜在结果 <cate>`\\ 中只能观察到一个。即使顾客在收到邮件后访问了网站，也无法确定这次访问是否由邮件引起。"
+
+msgid "From one customer to a group"
+msgstr "从一位顾客到一组顾客"
+
+msgid "We can estimate the **average effect for a group**. Take 100 fictional customers in a :doc:`randomized test <data_collection>` inspired by Hillstrom. Model A ranks them using only information available before the campaign. Among its top 20, compare the visit rates of customers randomly assigned to receive the email and those assigned to receive none."
+msgstr "我们可以估计\\ **一组顾客的平均效应**。以 Hillstrom 为背景，假设有 100 位顾客参加\\ :doc:`随机实验 <data_collection>`。模型 A 仅根据活动前的信息排序。取前 20 人，比较其中随机分入邮件组和对照组的顾客的访问率。"
+
+msgid "The top 20 include 4 visitors among 10 email recipients and 2 among 10 controls."
+msgstr "前 20 人中，邮件组 10 人有 4 人访问，对照组 10 人有 2 人访问。"
+
+msgid "The estimated increase is **20 percentage points (pp)** for this group. With just ten customers in each arm, a single visit changes the estimate by 10 pp. We use this small example to show the calculation."
+msgstr "这组顾客的访问率估计提高了 **20 个百分点（pp）**。每个实验组只有十人，一次访问就会改变 10 个百分点。这个小例子用来说明计算过程。"
+
+msgid "What makes a good uplift model?"
+msgstr "怎样判断增量模型的好坏？"
+
+msgid "**Ranking** asks whether the customers near the top benefit more on average. :ref:`Calibration <uplift-calibration-plot>` asks whether the predicted size of the effect is credible. Among customers with predictions near +10 pp, for example, is the estimated increase close to 10 pp?"
+msgstr "**排序**\\ 关注排名靠前的顾客平均是否受益更多。:ref:`校准 <uplift-calibration-plot>`\\ 关注预测的效应大小是否可信。例如，预测增量接近 +10 个百分点的顾客，估计增量是否也接近 10 个百分点？"
+
+msgid "Illustrative score bands ordered by average effect and a calibration plot near the diagonal."
+msgstr "示意图展示按分数分组的平均效应以及靠近对角线的校准点。"
+
+msgid "Which model should rank the customers?"
+msgstr "该用哪个模型排序？"
+
+msgid "Now ask model B to rank the same 100 customers. The two top 20 lists have no customers in common. To compare the models fairly, keep the audience size fixed and estimate the average effect in each model’s selection."
+msgstr "用模型 B 对同样的 100 位顾客排序。两个模型各自选出的前 20 人没有重合。比较模型时固定入选人数，分别估计各自入选人群的平均效应。"
+
+msgid "At 20% A leads by 20 pp to 0. At 60% B leads by 16.7 pp to 10. Both reach 4 pp at 100%."
+msgstr "覆盖率 20% 时 A 领先，60% 时 B 领先，100% 时均为 4 个百分点。"
+
+msgid "At 20% coverage, A leads with +20 pp versus 0 pp. At 60%, B leads with +16.7 pp versus +10 pp. At 100%, both lists include everyone, so both estimates equal +4 pp. **The better ranking can depend on how many customers we contact.**"
+msgstr "覆盖率为 20% 时，A 以 +20 对 0 个百分点领先。覆盖率为 60% 时，B 以 +16.7 对 +10 个百分点领先。覆盖全部顾客时，两者的估计值均为 +4 个百分点。**哪个排序更好取决于要联系多少顾客。**"
+
+msgid "Next, see how :doc:`uplift models <../models/index>` learn these scores. If you already have predictions, go straight to :doc:`uplift metrics <../metrics/index>`."
+msgstr "接下来看看\\ :doc:`增量模型 <../models/index>`\\ 如何学习这些分数。如果已有预测，可直接阅读\\ :doc:`增量评估指标 <../metrics/index>`。"
+
+msgid "References"
+msgstr "参考文献"
+
+msgid "1️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Significance-Based Uplift Trees <https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10>`__\\ , §§4.1–4.3."
+msgstr "1️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Significance-Based Uplift Trees <https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10>`__\\ , §§4.1–4.3."
+
+msgid "2️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__\\ ."
+msgstr "2️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__\\ ."
+
+msgid "Try the same comparison on :doc:`two Lenta rankings </tutorials/compare-uplift-models-with-qini>`. Compare the models at a fixed budget, then follow their Qini curves across budgets."
+msgstr "在 :doc:`Lenta 模型比较教程 </tutorials/compare-uplift-models-with-qini>` 中，先在固定预算下比较两个模型，再沿着 Qini 曲线观察不同预算下的表现。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Switch from the 100 fictional customers to the real Hillstrom experiment. Rank customers by how recently they bought or how much they spent before the campaign. Neither rule was trained on the visit outcome."
+msgstr "现在从 100 位虚构顾客切换到真实的 Hillstrom 实验。按顾客在活动前最近一次购买的时间或历史消费金额排序。这两条规则都没有用访问结果进行训练。"
+
+msgid "**Full notebook** · :doc:`Compare two rankings on Lenta </tutorials/compare-uplift-models-with-qini>`"
+msgstr "**完整笔记本** · :doc:`比较 Lenta 数据上的两种排序 </tutorials/compare-uplift-models-with-qini>`"
+
+msgid "Uplift at 20% compares the rules at one budget. The :ref:`Qini coefficient <qini-auc>` measures how much the ranking improves on random selection across all budgets, relative to a reference ranking. Does the same rule win both comparisons?"
+msgstr "前 20% 顾客的增量衡量固定预算下的表现。:ref:`Qini 系数 <qini-auc>` 汇总不同预算下排序相比随机选择的改进，并用参考排序的改进进行归一化。同一条规则能在两种比较中都胜出吗？"
+
+msgid "Ranking by past spending leads on this sample, both at 20% coverage (9.38 pp vs. 8.66 pp) and across the ranking (Qini of 0.0184 vs. 0.0118)."
+msgstr "在这个样本中，按历史消费金额排序在覆盖率为 20% 时领先（9.38 对 8.66 个百分点），整个排序的 Qini 系数也更高（0.0184 对 0.0118）。"

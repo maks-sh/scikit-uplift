@@ -3,6 +3,7 @@ import sys
 import datetime
 import json
 import re
+from base64 import b64encode
 from importlib import import_module
 from shutil import copyfile
 from collections import Counter
@@ -18,11 +19,13 @@ from sphinx.util.nodes import explicit_title_re
 from sphinx.util.osutil import relative_uri
 from sphinx import addnodes, util
 from sphinx.util.nodes import traverse_parent
+from sphinx.writers.html5 import HTML5Translator
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "_ext")))
 from sklift import __version__
-from page_sitemaps import write_sitemap
+from docs._ext.dev_docs import dev_home, is_dev_build, remove_dev_downloads, set_dev_context
+from docs._ext.page_sitemaps import ORIGIN, latest_base, translated_documents, write_sitemap
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -49,6 +52,7 @@ copyright = "{}, {}".format(datetime.datetime.now().year, author)
 
 # The full version, including alpha/beta/rc tags
 release = __version__
+dev_docs = is_dev_build(os.environ)
 
 locale_dirs = ['locale']
 gettext_compact = False
@@ -63,6 +67,8 @@ if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn':
 # ones.
 extensions = [
     "carousel",
+    "guide_components",
+    "guide_references",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinx.ext.mathjax",
@@ -82,8 +88,12 @@ nbsphinx_widgets_path = ""
 nbsphinx_requirejs_path = ""
 # A downloaded notebook cannot link to its own revision or assume its translation is beside it.
 nbsphinx_prolog = """
-{% if env.docname in ('tutorials/multi-treatment-uplift', 'tutorials/r-learner-weights') %}
+{% if env.docname in ('tutorials/hillstrom-campaign', 'tutorials/multi-treatment-uplift', 'tutorials/r-learner-weights') %}
 {% set zh = env.config.language == 'zh_CN' %}
+{% if env.docname == 'tutorials/hillstrom-campaign' %}
+.. title:: {{ '用 Python 做增量建模：Hillstrom 邮件营销案例' if zh else 'Uplift modeling in Python: a Hillstrom case study' }}
+
+{% endif %}
 {% set zh_file = env.config.chinese_tutorials[env.docname]['file'] %}
 {% set en_file = zh_file.replace('_ZH.ipynb', '.ipynb') %}
 {% set translation = en_file if zh else zh_file %}
@@ -111,6 +121,9 @@ notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or ""
 
 # Keep links to sections published under earlier notebook headings.
 NOTEBOOK_SECTION_ALIASES = {
+    "tutorials/retailhero-uplift-models": {
+        "短信该发给谁？用-X5-RetailHero-数据比较九种模型方案": ("短信该发给谁？用-X5-RetailHero-数据比较五种增量模型",),
+    },
     "tutorials/compare-uplift-models-with-qini": {
         "Try-different-values-of-k": ("Uplift@k-for-ClassTransformation", "Uplift@k-for-TwoModels"),
     },
@@ -143,6 +156,10 @@ NOTEBOOK_SECTION_ALIASES = {
         "Compare-the-training-and-test-groups": ("Voucher-exposure-and-response",),
         "Train-a-first-uplift-model": ("Evaluate-a-two-model-ranking",),
         "Results": ("Reading-the-result",),
+    },
+    "tutorials/uplift-metrics": {
+        "Compare-visit-rates-across-the-full-sample": ("Find-the-weighted-average-uplift",),
+        "比较整个验证集的到店率": ("计算加权平均增量",),
     },
     "tutorials/uplift-model-shap-values": {
         "SHAP-values-for-a-T-learner-(TLearner)": ("SHAP-values-for-a-T-learner-(TwoModels)",),
@@ -284,7 +301,6 @@ def resolve_archive_links(app, tree, docname):
             link["refuri"] = "#" + anchor
 
 
-
 def copy_notebook_image_aliases(app, exception):
     """Keep published figure URLs when two notebook plots become one."""
     if exception is not None or app.builder.format != "html":
@@ -332,7 +348,8 @@ def set_campaign_diagrams(app, pagename, templatename, context, doctree):
         )
 
 
-def set_release_canonical(app, pagename, templatename, context, doctree):
+def set_release_metadata(app, pagename, templatename, context, doctree):
+    context["latest_docs"] = bool(latest_base(app))
     # Sphinx generates indexes without a doctree. Include them on stable,
     # but keep error and search pages tied to the version the reader opened.
     if app.builder.name != "html" or not context["pageurl"] or pagename in {"404", "search", "opensearch"}:
@@ -371,6 +388,7 @@ def set_tutorial_language(app, pagename, templatename, context, doctree):
         return
 
     context["language"] = "ru" if pagename == russian else "en"
+    context["has_russian_tutorial"] = True
     if context["pageurl"]:
         context["tutorial_alternates"] = {
             language: urljoin(context["pageurl"], app.builder.get_relative_uri(pagename, page))
@@ -398,11 +416,13 @@ CHINESE_PAGES = [
     'contributing',
     'hall_of_fame',
     'user_guide/index',
+    'user_guide/references',
     'user_guide/introduction/index',
     'user_guide/introduction/comparison',
     'user_guide/introduction/cate',
     'user_guide/introduction/data_collection',
     'user_guide/introduction/clients',
+    'user_guide/introduction/evaluating-uplift-models',
     'user_guide/datasets/index',
     'user_guide/models/index',
     'user_guide/models/solo_model',
@@ -412,9 +432,18 @@ CHINESE_PAGES = [
     'user_guide/models/r_learner',
     'user_guide/models/dr_learner',
     'user_guide/models/x_learner',
+    'user_guide/metrics/qini-curve',
     'user_guide/metrics/index',
+    'user_guide/metrics/uplift-at-k',
+    'user_guide/metrics/uplift-by-percentile',
+    'user_guide/metrics/cumulative-gain-curve',
+    'user_guide/metrics/rate',
+    'user_guide/metrics/uplift-calibration',
+    'user_guide/metrics/choosing-an-uplift-metric',
     'user_guide/policies/index',
+    'user_guide/policies/choosing-a-treatment',
     'user_guide/metrics/policy',
+    'user_guide/metrics/uplift-curve',
     'user_guide/metrics/budget',
     'user_guide/metrics/validation',
     'user_guide/policies/ab_test',
@@ -441,13 +470,15 @@ def load_chinese_tutorials(app):
     return result
 
 
-ENGLISH_DOCS = "https://www.uplift-modeling.com/en/latest/"
+ENGLISH_DOCS = f"{ORIGIN}/en/latest/"
 
 
 def read_chinese_tutorial(app, docname, source):
     lessons = app.config.chinese_tutorials
     if docname == 'tutorials':
         lines = ['实战教程', '========', '',
+                 '.. meta::',
+                 '   :description: 通过 Python 笔记本学习如何用真实实验数据比较增量模型、选择触达对象并评估干预策略。', '',
                  '每篇教程都附有完整的代码和运行结果。下载中文笔记本后，可以在 Jupyter 中运行。', '']
         sections = {}
         for name, item in lessons.items():
@@ -457,6 +488,25 @@ def read_chinese_tutorial(app, docname, source):
         source[0] = '\n'.join(lines)
     elif docname in lessons:
         source[0] = json.dumps({'path': '../../notebooks/' + lessons[docname]['file']})
+
+
+class DevHTMLTranslator(HTML5Translator):
+    """Keep the original download button and filename without a public file URL."""
+
+    def visit_download_reference(self, node):
+        if "filename" not in node:
+            return super().visit_download_reference(node)
+        _, source = self.builder.env.relfn2path(node["reftarget"], self.builder.current_docname)
+        path = Path(source)
+        data = b64encode(path.read_bytes()).decode("ascii")
+        attrs = {"class": "reference download internal", "download": path.name,
+                 "href": "data:application/octet-stream;base64," + data}
+        # Retain Sphinx's directory ID so the live check can probe the removed copy
+        # from this build without publishing a link or guessing the release filename.
+        if path.suffix == ".ipynb":
+            attrs["data-sphinx-dir"] = Path(node["filename"]).parent.name
+        self.body.append(self.starttag(node, "a", "", **attrs))
+        self.context.append("</a>")
 
 
 class TranslatedTocTree(TocTree):
@@ -530,6 +580,7 @@ def chinese_archive_context(app, pagename, templatename, context, doctree):
 
 def localize_original_links(app, doctree, docname):
     """Label references to the original English and Russian pages."""
+    destination = dev_home(app, "en") if dev_docs else ENGLISH_DOCS
     for link in doctree.findall(nodes.reference):
         uri = link.get('refuri', '')
         if app.builder.name == 'singlehtml' and 'source_doc' in link:
@@ -552,7 +603,7 @@ def localize_original_links(app, doctree, docname):
                 # A partial catalog must not send readers to an unreviewed notebook.
                 link.replace_self(nodes.Text(link.astext()))
                 continue
-        link['refuri'] = urljoin(ENGLISH_DOCS, page)
+        link['refuri'] = urljoin(destination, page)
         if '英文' not in link.astext() and '俄文' not in link.astext():
             link += nodes.Text('（俄文）' if page.endswith('-ru.html') else '（英文）')
 
@@ -574,7 +625,6 @@ def prepare_chinese_page(app, doctree):
     titles = {
         'user_guide/datasets/index': '用于 Python 增量建模的数据集',
         'user_guide/models/index': '用 Python 实现增量建模方法',
-        'user_guide/introduction/cate': '因果推断：条件平均处理效应（CATE）',
     }
     if app.env.docname in titles:
         doctree['title'] = titles[app.env.docname]
@@ -593,6 +643,9 @@ def configure_chinese_docs(app, config):
     if config.language.lower() == 'zh-cn':
         raise ConfigError('Use -D language=zh_CN for the Sphinx translation catalogs.')
     config.chinese_tutorials = load_chinese_tutorials(app)
+    # Include the reviewed paths in the standalone script used on frozen releases.
+    translated = translated_documents(app.srcdir, CHINESE_PAGES, config.chinese_tutorials)
+    config.html_context["translated_paths"] = sorted(name + ".html" for name in translated)
     if config.language == 'zh_CN':
         config.include_patterns = [page + ('.md' if page == 'contributing' else '.rst')
                                    for page in CHINESE_PAGES]
@@ -621,8 +674,8 @@ def configure_chinese_docs(app, config):
         app.connect('html-page-context', chinese_archive_context)
 
 
-def keep_model_chapters_in_menu(app, doctree):
-    if app.env.docname != 'user_guide/models/index':
+def keep_chapters_in_menu(app, doctree):
+    if app.env.docname not in ('user_guide/models/index', 'user_guide/metrics/index', 'user_guide/policies/index'):
         return
     # Sphinx nests the chapter list under the last H2 (References). Keep only
     # the chapter links in the navigation, leaving the page headings intact.
@@ -632,19 +685,50 @@ def keep_model_chapters_in_menu(app, doctree):
         sections[:] = list(sections.findall(addnodes.toctree))
 
 
+guide_metadata = json.loads(
+    (Path(__file__).parent / "_ext" / "guide_metadata.json").read_text(encoding="utf-8")
+)
+
+
+def set_guide_metadata(app, pagename, templatename, context, doctree):
+    if not pagename.startswith("user_guide/") or app.builder.name != "html":
+        return
+    language = (app.config.language or "en").lower().replace("_", "-")
+    entry = guide_metadata.get(language, {}).get(pagename[len("user_guide/"):])
+    if entry:
+        context["guide_title"], context["guide_description"] = entry
+        context["metatags"] = re.sub(
+            r'<meta\b[^>]*name="description"[^>]*>', '', context.get("metatags", ""), flags=re.I
+        )
+
+
+def configure_root_files(app):
+    # RTD serves both files at the domain root from the English default version.
+    if (latest_base(app) == f'{ORIGIN}/en/latest/'
+            and os.getenv('READTHEDOCS_PROJECT', 'scikit-uplift') == 'scikit-uplift'
+            and os.getenv('READTHEDOCS_LANGUAGE', 'en') == 'en'):
+        app.config.html_extra_path = ['_extra/robots.txt', '_extra/llms.txt']
+
+
 def setup(app):
+    app.connect("builder-inited", configure_root_files)
+    app.connect("html-page-context", set_guide_metadata)
     app.add_config_value("notebook_revision", "", "env")
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
-    app.connect("doctree-read", keep_model_chapters_in_menu, priority=900)
+    app.connect("doctree-read", keep_chapters_in_menu, priority=900)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)
     app.connect("doctree-resolved", resolve_archive_links)
     app.connect("html-page-context", set_campaign_diagrams)
     # Build hreflang links from the canonical page URL.
-    app.connect("html-page-context", set_release_canonical, priority=400)
+    app.connect("html-page-context", set_release_metadata, priority=400)
+    if dev_docs:
+        app.set_translator("html", DevHTMLTranslator)
+        app.connect("html-page-context", set_dev_context, priority=450)
+        app.connect("build-finished", remove_dev_downloads)
     app.connect("html-page-context", set_tutorial_language)
     app.connect("build-finished", copy_notebook_image_aliases)
     app.connect("build-finished", partial(write_sitemap, chinese_pages=CHINESE_PAGES))
@@ -681,6 +765,9 @@ html_static_path = ['_static']
 html_css_files = [
     'css/custom.css',
 ]
+if dev_docs:
+    html_copy_source = False
+    html_css_files.append('css/dev-notice.css')
 html_js_files = [
     'https://buttons.github.io/buttons.js',
     ('js/external-links.js', {'defer': 'defer'}),
@@ -696,7 +783,8 @@ html_theme_options = {
 }
 
 if (
-    os.environ.get('READTHEDOCS_PROJECT') == 'scikit-uplift'
+    not dev_docs
+    and os.environ.get('READTHEDOCS_PROJECT') in ('scikit-uplift', 'scikit-uplift-zh-cn')
     and os.environ.get('READTHEDOCS_VERSION_TYPE') in ('branch', 'tag')
 ):
     html_theme_options['analytics_id'] = 'G-FGKE2YFGYT'

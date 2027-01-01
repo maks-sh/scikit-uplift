@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-weight="700" font-family="Arial,PingFang SC,sans-serif"><title>Ten customers in each band</title>
+<rect width="640" height="360" fill="#10111b"/><path fill="#49ed81" d="M0 0H640V58H0Z"/>
+<text x="320" y="39" font-size="25" fill="#10111b" text-anchor="middle">Ten customers in each band</text>
+<text x="25" y="156" font-size="23" fill="#fff" text-anchor="start">Uplift</text>
+<path d="M208 149H613" stroke="#a3adc0" stroke-width="2"/>
+<rect x="239" y="101.0" width="72" height="48.0" fill="#49ed81"/>
+<text x="275" y="91" font-size="21" fill="#49ed81" text-anchor="middle">+20 pp</text>
+<rect x="374" y="147" width="72" height="4" fill="#fff"/>
+<text x="410" y="133" font-size="21" fill="#fff" text-anchor="middle">0 pp</text>
+<rect x="509" y="149" width="72" height="24.0" fill="#ff7084"/>
+<text x="545" y="200" font-size="21" fill="#ff7084" text-anchor="middle">−10 pp</text>
+<path d="M24 217H616" stroke="#334058" stroke-width="2"/>
+<text x="25" y="253" font-size="21" fill="#49ed81" text-anchor="start">Persuadables</text>
+<text x="275" y="253" font-size="23" fill="#49ed81" text-anchor="middle">3</text>
+<text x="410" y="253" font-size="23" fill="#49ed81" text-anchor="middle">2</text>
+<text x="545" y="253" font-size="23" fill="#49ed81" text-anchor="middle">1</text>
+<text x="25" y="294" font-size="21" fill="#ff7084" text-anchor="start">Sleeping Dogs</text>
+<text x="275" y="294" font-size="23" fill="#ff7084" text-anchor="middle">1</text>
+<text x="410" y="294" font-size="23" fill="#ff7084" text-anchor="middle">2</text>
+<text x="545" y="294" font-size="23" fill="#ff7084" text-anchor="middle">2</text>
+<text x="25" y="335" font-size="21" fill="#fff" text-anchor="start">No change</text>
+<text x="275" y="335" font-size="23" fill="#fff" text-anchor="middle">6</text>
+<text x="410" y="335" font-size="23" fill="#fff" text-anchor="middle">6</text>
+<text x="545" y="335" font-size="23" fill="#fff" text-anchor="middle">7</text>
+</svg>

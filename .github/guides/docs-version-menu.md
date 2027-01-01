@@ -1,26 +1,31 @@
 # Documentation version menu
 
-The version menu opens the selected version's homepage. It does not append the
-current filename: a tutorial added recently may not exist in an older release,
-and old API indexes use different paths. The destination is explicit before a
-reader follows, copies or opens a link in another tab.
+Both the English and Chinese sites show language and version selectors above search.
+On narrow screens the language selector is also in the top bar.
+Choose **English → 简体中文** to open the matching Chinese page and
+**简体中文 → English** to return to its English edition. An untranslated page
+such as `api/models/index.html` opens the Chinese homepage. English tutorials
+with a Russian edition also offer **Русский** in that list.
 
-The menu uses the documented Read the Docs Addons data. It keeps same-origin
-language homepages supplied by the linked translation projects, and HTML, PDF
-and EPUB downloads actually offered for the current version. It does not add
-unavailable download formats or infer translation paths from the current page.
-The code is scoped to the main `scikit-uplift` RTD project; translated RTD
-projects keep their existing menus and settings.
+Both builds bundle the same reviewed paths as the Chinese sitemap in
+`_static/js/version-menu.js`. The menu recognizes directory indexes and the
+`-ru.html` tutorials. Read the Docs can return the current version in a
+translation URL even if that language has no such build. Switching between
+English and Chinese from `stable` or an archive therefore opens the matching
+`latest` page, or its language homepage if the path is missing. The menu
+never probes the server. On `dev`, it opens the other language's `dev` homepage
+because the two development builds can finish at different times.
 
-Native `details`, `summary` and anchor elements provide keyboard operation.
-Repeated Addons events do not replace focused elements when the data is
-unchanged. Missing or invalid Addons data leaves the documentation intact.
-Local/offline builds without RTD data do not show a host-dependent menu.
+The version selector always opens the chosen release's homepage. The download
+icon links directly to a single available file or opens a list of formats.
+All destinations are same-origin links. Use Tab to move between controls,
+Enter to open a list and Escape to close it.
 
 ## Independent installation
 
-`docs/_static/js/version-menu.js` is a standalone, self-installing script. It has
-no dependency on an archive rebuild overlay, HTML postprocessor or other PR.
+Sphinx renders [the script template](../../docs/_static/js/version-menu.js_t)
+with [the menu implementation](../../docs/_templates/version-menu.js). Use the
+built script for archives. It runs independently of the archive rebuild overlay.
 
 New Sphinx builds include it as a deferred asset. The template requests Addons
 API version 1. Before publication, review the generated menu in a preview and
@@ -32,12 +37,16 @@ can load the same file at serve time without rebuilding those versions. This is
 an optional later activation step, not something performed by opening or merging
 this PR:
 
-1. Publish a reviewed copy of the script, then verify that
+1. Before publishing, record the current **Addons → Custom Script** URL and
+   **Flyout** setting. If the URL points to `latest`, publishing a new release
+   also changes the script on archives. Keep a verified, versioned URL for
+   the previous script if you need to restore it. If the script includes
+   other features, keep them in the new entry point and preserve the original.
+2. Publish a reviewed copy of the script, then verify that
    `https://www.uplift-modeling.com/en/latest/_static/js/version-menu.js` serves
    that copy. For a pinned asset, use its published version URL instead.
-2. Record the current **Addons → Custom Script** URL and **Flyout** setting.
-   If a custom script already exists, integrate the installers in a reviewed
-   entry point rather than replacing an unrelated script.
+   Check that both languages are live and the paths in the served script
+   match `/zh-cn/latest/pages.xml` before enabling it on archives.
 3. With explicit approval for the RTD change, set **Custom Script** to the
    verified public script URL. The standalone installer reads cached Addons
    data because serve-time scripts load after the initial data event. It also
@@ -46,28 +55,34 @@ this PR:
    The currently published RTD client uses API 1 by default; its public `data()`
    accessor still requires this tag. The archive regression fixture includes
    that check. New builds declare the API version before Addons starts.
-4. Verify a current tutorial and an old flat API page. Follow a version link,
-   switch language, download an available archive, and use the menu on a narrow
-   screen with the keyboard.
+4. After both languages are published, try a translated tutorial, an old flat
+   API page and v0.8.0, which already embeds the earlier menu. Check for a
+   single menu above search, switch languages in both directions, follow a version
+   link, download an archive and test the narrow layout with the keyboard.
 5. Only after those checks, disable the standard RTD flyout for the main project
    so its filename-preserving version links are not exposed alongside the new
    menu. Other Addons and translation-project settings remain independent.
 
-The public script URL must exist before activation. A URL under `latest` follows
-future published updates; a versioned asset URL fixes the installed copy until
-the setting is changed. Loading the script both from Sphinx and Custom Script
-creates one menu and one data listener.
+Use the script under `latest` to keep the embedded translation list current.
+A pinned script must be updated when the translated paths change. The new
+script replaces the visible v0.8.0 menu. Subsequent loads refresh the list
+without adding another menu or registering duplicate event handlers.
 
 ## Rollback
 
-If Flyout is disabled and the Custom Script or Addons data fails to load, no
-replacement menu appears on that page. Restore Flyout first to make the standard
-navigation available while investigating the failure.
+Enable Flyout first so readers can navigate while you restore the previous menu.
 
-Restore the recorded Flyout setting first, then restore the recorded Custom
-Script URL. This removes the serve-time installation from frozen versions.
-It does not remove a script already included in a newly built page: revert its
-Sphinx asset/template integration and republish that build if necessary.
+If Custom Script was empty, clear it. If the recorded URL still serves the
+previous file, restore that URL.
+Reusing a `latest` URL after publication keeps the new script. In that case,
+use the verified versioned URL or clear **Custom Script** if it only provided
+the menu. For a shared script, restore the entry point with the other features
+intact. Reload a frozen page. Only disable Flyout again if it was previously
+disabled and you have verified that the replacement menu works.
+
+Changing Custom Script leaves any menu bundled with the page in place.
+To roll back a bundled menu, revert its Sphinx asset or template and republish
+the affected build.
 
 No RTD setting, public build, release or merge is required to review this change.
 
@@ -90,28 +105,43 @@ predictable fallback that preserves the reader's chosen release.
 node --test .github/tests/*.test.cjs docs/tests/*.test.cjs
 ```
 
-Follow `docs/AGENTS.md` for the Sphinx build and tutorial checks. For a browser
-review using that HTML, start the local-only fixture server:
+Install Pandoc and the [documentation dependencies](../../docs/AGENTS.md#check-the-built-site).
+From the repository root, build both languages and start the local server in
+the same shell. Use `-a` to refresh the static assets after editing menu templates.
 
 ```sh
-python docs/tests/serve_version_menu_fixture.py --html-root /tmp/docs-html \
-  --archive-html-root v0.1.2=/tmp/docs-v0.1.2 \
-  --request-log /tmp/version-menu-requests.jsonl
+preview_dir="$(mktemp -d)"
+export READTHEDOCS_GIT_COMMIT_HASH="$(git rev-parse HEAD)"
+export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/en/latest/
+python -m sphinx -W -a -b html docs "$preview_dir/en"
+(
+  export READTHEDOCS=True READTHEDOCS_LANGUAGE=zh-cn READTHEDOCS_VERSION=latest
+  export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/zh-cn/latest/
+  python -m sphinx -W -a -b html docs "$preview_dir/zh-cn"
+)
+python docs/tests/serve_version_menu_fixture.py \
+  --html-root "$preview_dir/en" --zh-html-root "$preview_dir/zh-cn" \
+  --request-log "$preview_dir/requests.jsonl"
 ```
 
 Open the printed local tutorial URL. `?data=event` exercises data arriving after
 the script, `?api=missing` removes the original API meta declaration to exercise
 the standalone archive installer, and `?data=missing` exercises unavailable
 Addons data. `/__fixture/mobile?data=event` wraps the real documentation in an
-iframe whose own viewport is 375px wide; `?page=archive&api=missing` uses the
-configured old flat API page in that frame. The fixture
-uses real Sphinx page markup and local assets, but supplies controlled RTD data
-with version homepages, a linked Chinese homepage and three download formats.
-The Chinese homepage may use the English layout as a navigation fixture; it is
-not a translation-content check. Pass `--zh-html-root` to use a Chinese build.
+iframe with a 375px viewport. Use `/__fixture/mobile?page=zh-cn` to start in
+Chinese. The fixture loads each language's own script with controlled RTD data.
+Switch between `latest`, `stable` and `v0.8.0` in the Chinese version menu.
+Each link should open the selected Chinese homepage and mark that version as current.
+Try `/en/stable/user_guide/introduction/comparison.html` and the same path
+under `/en/v0.8.0/`. Both should open the Chinese chapter under `/zh-cn/latest/`.
+The fixture also simulates both hidden `dev` routes using the local HTML.
 
-The server records requests and statuses, so the reviewer can confirm that
-version selection requests only the selected homepage. It does not contact RTD
-or mutate published documentation. An optional old-version HTML root lets the
-reviewer also start from a real old flat API page.
+To test an archive, add `--archive-html-root VERSION=PATH` to the server command.
+Use the directory containing that release's built `index.html`. With `v0.1.2`,
+open `/__fixture/mobile?page=archive&api=missing` to check the old flat API page
+and three download formats. Use `v0.8.0` to test upgrading its menu in place.
+
+The server records requests and statuses in `$preview_dir/requests.jsonl`.
+Check that selecting a version requests only its homepage. The server does
+not contact RTD or change published documentation.
 

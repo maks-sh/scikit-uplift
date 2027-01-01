@@ -33,13 +33,20 @@ jobs:
           cd "$RUNNER_TEMP"
           python - <<'PY'
           import os
-          from importlib.metadata import requires
+          from importlib.metadata import metadata, requires
           from packaging.requirements import Requirement
           from sklift import __version__
 
           dependencies = {Requirement(item).name for item in requires("scikit-uplift")}
           if "scikit-learn" not in dependencies:
               raise SystemExit("The wheel is missing the scikit-learn dependency")
+          package = metadata("scikit-uplift")
+          if package.get("Description-Content-Type", "").split(";")[0] != "text/markdown":
+              raise SystemExit("The PyPI description must use Markdown")
+          if not package.get("Description", "").strip():
+              raise SystemExit("The PyPI description is empty")
+          if not any(link.startswith("Documentation, ") for link in package.get_all("Project-URL", [])):
+              raise SystemExit("The wheel is missing the documentation link")
           if os.environ["GITHUB_REF_TYPE"] == "tag":
               tag = os.environ["GITHUB_REF_NAME"]
               if tag != f"v{__version__}":

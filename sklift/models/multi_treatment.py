@@ -3,13 +3,16 @@
 import numpy as np
 import pandas as pd
 from sklearn import get_config
-from sklearn.base import BaseEstimator, clone, is_regressor
+from sklearn.base import clone, is_regressor
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_consistent_length, check_is_fitted, has_fit_parameter
 
-from ..utils._validation import _check_indices, _check_labels, _numeric, _python_scalar, _same_index
+from ..utils._validation import (
+    _check_indices, _check_labels, _numeric, _python_scalar, _same_index,
+)
+from ._base import _UpliftEstimator, _declares_allow_nan, _routed_weight_names
 from .models import _stringify_integer_columns
 
 
@@ -32,12 +35,22 @@ def _copy_features(X):
 def _check_training_data(X, y, treatment, control, *, regression=False):
     _check_features(X)
     _check_indices(X, y, treatment)
-    y = _numeric(y, 'y', 1) if regression else _check_labels(y, 'y')
+    integer_vector = type(y) is np.ndarray and y.ndim == 1 and y.size > 0 and y.dtype.kind in 'biu'
+    if regression:
+        y = _numeric(y, 'y', 1)
+    elif not integer_vector:
+        y = _check_labels(y, 'y')
     assignments = _check_labels(treatment, 'treatment')
     check_consistent_length(X, y, assignments)
     if not regression:
-        if not np.isin(y, [0, 1]).all() or np.unique(y).size != 2:
+        # Only integer and boolean vectors can be checked by extrema alone.
+        if integer_vector:
+            binary = y.min() == 0 and y.max() == 1
+        else:
+            binary = np.isin(y, [0, 1]).all() and np.unique(y).size == 2
+        if not binary:
             raise ValueError("y must contain both 0 and 1 and no other values.")
+        # A classifier may write to its training labels. Keep the caller's array private.
         y = y.astype(int)
     # Some pandas versions merge strings that differ after a null byte.
     groups = np.asarray(list(dict.fromkeys(assignments)), dtype=object)
@@ -130,7 +143,9 @@ def _weight_parameter(estimator):
             path.append(name)
         else:
             # TransformedTargetRegressor uses LinearRegression by default.
-            predictor = predictor.regressor if predictor.regressor is not None else LinearRegression()
+            predictor = (
+                predictor.regressor if predictor.regressor is not None else LinearRegression()
+            )
     if not get_config().get('enable_metadata_routing'):
         _require_sample_weight(predictor)
         return '__'.join([*path, 'sample_weight'])
@@ -150,9 +165,11 @@ def _weight_parameter(estimator):
                              for child in routes.values() for step in child.mapping)
         request = own.router if own and callbacks_only else None
     if request is None:
-        raise ValueError(f"Cannot verify sample_weight routing through {type(predictor).__name__}. "
-                         "Use a direct predictor, Pipeline or TransformedTargetRegressor. "
-                         "Run parameter search around the learner.")
+        raise ValueError(
+            f"Cannot verify sample_weight routing through {type(predictor).__name__}. "
+            "Use a direct predictor, Pipeline or TransformedTargetRegressor. "
+            "Run parameter search around the learner."
+        )
     if predictor is estimator:
         _require_sample_weight(predictor)
     # An alias can send sample_weight to validation instead of training.
@@ -162,35 +179,16 @@ def _weight_parameter(estimator):
     return 'sample_weight'
 
 
-def _has_weight_alias(estimator, options):
-    """Check fit-to-fit routes, including those inside nested pipelines."""
-    if not options or not get_config().get('enable_metadata_routing'):
-        return False
-
-    from sklearn.utils.metadata_routing import MetadataRouter, get_routing_for_object
-
-    def routes_weight(router):
-        if not isinstance(router, MetadataRouter):
-            return router.fit.requests.get('sample_weight') in options
-        return any(routes_weight(child.router) for _, child in router
-                   if any(step.caller == step.callee == 'fit' for step in child.mapping))
-
-    try:
-        router = get_routing_for_object(estimator)
-    except NotImplementedError:
-        return False
-    # A direct fit call does not translate aliases. Only routers do.
-    return isinstance(router, MetadataRouter) and routes_weight(router)
-
-
 def _fit_outcome(estimator, X, y, sample_weight, fit_params=None):
     if fit_params is not None and not isinstance(fit_params, dict):
         raise TypeError("Estimator fit parameters must be a dict.")
     options = dict(fit_params or {})
     if any(not isinstance(key, str) for key in options):
         raise TypeError("Estimator fit parameter names must be strings.")
+    # S/T reserve every training weight alias for the explicit sample_weight argument.
+    routed = _routed_weight_names(estimator, include_self_aliases=True) if options else None
     if (any(key.split('__')[-1] == 'sample_weight' for key in options)
-            or _has_weight_alias(estimator, options)):
+            or (routed and not routed.isdisjoint(options))):
         raise ValueError("Pass sample_weight directly to the learner's fit method.")
     if sample_weight is not None:
         options[_weight_parameter(estimator)] = sample_weight
@@ -242,7 +240,7 @@ def _ddr_features(X, prediction, method):
     return features
 
 
-class TLearner(BaseEstimator):
+class TLearner(_UpliftEstimator):
     """Estimate each treatment's uplift relative to a shared control.
 
     Fit one model per group, including control. Subtract the control prediction
@@ -274,17 +272,28 @@ class TLearner(BaseEstimator):
     Example::
 
         from sklearn.linear_model import LogisticRegression
+        from sklift.datasets import make_uplift_classification
         from sklift.models import TLearner
 
-        model = TLearner(LogisticRegression(), control="No E-Mail")
+        X_train, y_train, treatment_train = make_uplift_classification(random_state=42)
+        X_test, _, _ = make_uplift_classification(n_samples=200, random_state=43)
+
+        model = TLearner(LogisticRegression())
         model.fit(X_train, y_train, treatment_train)
-        effects = model.predict(X_test)
+        uplift = model.predict(X_test)
+        print(uplift.shape)  # (200, 1)
     """
 
     def __init__(self, estimator, *, control=0, method='vanilla'):
         self.estimator = estimator
         self.control = control
         self.method = method
+
+    def _allows_nan(self):
+        if isinstance(self.estimator, dict):
+            return bool(self.estimator) and all(
+                _declares_allow_nan(template) for template in self.estimator.values())
+        return _declares_allow_nan(self.estimator)
 
     def fit(self, X, y, treatment, *, sample_weight=None, fit_params_by_arm=None):
         """Fit one outcome model for each observed group.
@@ -323,11 +332,15 @@ class TLearner(BaseEstimator):
         y, treatment, labels, control = _check_training_data(
             X, y, treatment, self.control, regression=regression)
         if self.method != 'vanilla' and len(labels) != 1:
-            raise ValueError(f"method={self.method!r} requires one treatment and one control group. "
-                             "Use method='vanilla' for multiple treatments.")
+            raise ValueError(
+                f"method={self.method!r} requires one treatment and one control group. "
+                "Use method='vanilla' for multiple treatments."
+            )
         groups = (control, *labels)
         if by_arm and set(self.estimator) != set(groups):
-            raise ValueError("estimator must cover exactly the observed labels, including control.")
+            raise ValueError(
+                "estimator must cover exactly the observed labels, including control."
+            )
         options = {} if fit_params_by_arm is None else fit_params_by_arm
         if not isinstance(options, dict) or not all(isinstance(v, dict) for v in options.values()):
             raise TypeError("fit_params_by_arm must map labels to dictionaries.")
@@ -344,7 +357,9 @@ class TLearner(BaseEstimator):
             if not observed.size:
                 raise ValueError(f"Group {group!r} needs positive total sample_weight.")
             if not regression and np.unique(observed).size != 2:
-                raise ValueError(f"Group {group!r} needs both 0 and 1 with positive sample_weight.")
+                raise ValueError(
+                    f"Group {group!r} needs both 0 and 1 with positive sample_weight."
+                )
             template = self.estimator[group] if by_arm else self.estimator
             features = X[mask]
             if self.method != 'vanilla' and estimators:
@@ -443,7 +458,7 @@ def _design_matrix(X, indicators, method):
     return design
 
 
-class SLearner(BaseEstimator):
+class SLearner(_UpliftEstimator):
     """Estimate uplift for one or more treatments with a shared outcome model.
 
     Represent each active treatment by a separate indicator. The control has
@@ -476,11 +491,16 @@ class SLearner(BaseEstimator):
     Example::
 
         from sklearn.linear_model import LogisticRegression
+        from sklift.datasets import make_uplift_classification
         from sklift.models import SLearner
 
-        model = SLearner(LogisticRegression(), control="No E-Mail")
+        X_train, y_train, treatment_train = make_uplift_classification(random_state=42)
+        X_test, _, _ = make_uplift_classification(n_samples=200, random_state=43)
+
+        model = SLearner(LogisticRegression(), method="treatment_interaction")
         model.fit(X_train, y_train, treatment_train)
-        effects = model.predict(X_test)
+        uplift = model.predict(X_test)
+        print(uplift.shape)  # (200, 1)
     """
 
     def __init__(self, estimator, *, control=0, method='dummy'):
@@ -527,6 +547,9 @@ class SLearner(BaseEstimator):
                 raise ValueError("Both 0 and 1 need positive sample_weight.")
         indicators = treatment[:, None] == labels
         design = _design_matrix(_prepare_features(X, self.method), indicators, self.method)
+        # A target transformer can modify the original float64 outcomes in place.
+        if regression:
+            y = y.copy()
         self.estimator_ = _fit_outcome(self.estimator, design, y, weights, estimator_fit_params)
         self.method_ = self.method
         _set_fit_attributes(self, X, control, labels)

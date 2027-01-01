@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="448" viewBox="0 0 408 448"
+     lang="zh-CN" role="img" aria-labelledby="title desc"
+     font-family="'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif"
+     font-size="18" fill="#233645" text-anchor="middle">
+  <title id="title">发邮件能使访问率改变多少？</title>
+  <desc id="desc">一位访客在没收到邮件时的结果未知。上次购买在 1–6 个月前的顾客中，不发和发邮件时的访问率分别为 12.53% 和 20.68%。上次购买在 7–12 个月前的顾客中，分别为 8.05% 和 15.09%。估计增量分别为 8.15 和 7.04 个百分点。</desc>
+  <rect width="408" height="448" fill="white"/>
+  <g font-weight="bold" font-size="21">
+    <text x="204" y="24">同一位顾客，我们只能看到一种结果</text>
+    <text x="204" y="163">两周内的网站访问率</text>
+  </g>
+  <rect x="6" y="42" width="192" height="86" rx="9" fill="#e5f4f1"/>
+  <rect x="210" y="42" width="192" height="86" rx="9" fill="#f8fafc"
+        stroke="#788994" stroke-dasharray="5 4" stroke-width="1.5"/>
+  <text x="102" y="69">发邮件</text>
+  <text x="306" y="69">不发邮件</text>
+  <g font-weight="bold">
+    <text x="102" y="106" fill="#036c73">访问了网站</text>
+    <text x="306" y="106">是否会访问？未知</text>
+  </g>
+  <text x="204" y="189">男士商品邮件与不发邮件对比</text>
+  <text x="204" y="212">21,307 人与 21,306 人</text>
+  <rect x="301" y="228" width="101" height="99" rx="8" fill="#e5f4f1"/>
+  <g font-weight="bold">
+    <text x="9" y="249" text-anchor="start">上次购买</text>
+    <text x="168" y="249">不发邮件</text>
+    <text x="255" y="249">发邮件</text>
+    <text x="352" y="249" fill="#036c73">估计增量</text>
+  </g>
+  <path d="M6 258H402 M6 294H402" stroke="#cbd6dc"/>
+  <g text-anchor="start">
+    <text x="9" y="283">1–6 个月</text>
+    <text x="9" y="319">7–12 个月</text>
+  </g>
+  <g font-size="19">
+    <text x="168" y="283">12.53%</text>
+    <text x="255" y="283">20.68%</text>
+    <text x="168" y="319">8.05%</text>
+    <text x="255" y="319">15.09%</text>
+    <g font-weight="bold" fill="#036c73">
+      <text x="352" y="283">+8.15 pp</text>
+      <text x="352" y="319">+7.04 pp</text>
+    </g>
+  </g>
+  <g text-anchor="start">
+    <text x="9" y="362">1–6 个月</text>
+    <text x="9" y="397">7–12 个月</text>
+    <rect x="118" y="347" width="192" height="16" rx="3" fill="#036c73"/>
+    <rect x="118" y="382" width="166" height="16" rx="3" fill="#036c73"/>
+    <text x="318" y="362">+8.15 pp</text>
+    <text x="292" y="397">+7.04 pp</text>
+  </g>
+  <text x="204" y="436" fill="#455d6c">距上次购买的月数 · pp 表示百分点</text>
+</svg>

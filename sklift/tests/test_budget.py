@@ -59,7 +59,10 @@ def test_collinear_upgrade_needs_no_assignment_support(effects):
 
 
 def test_small_but_distinct_return_keeps_intermediate_upgrade():
-    options = dict(uplift=[[.1 + 1e-12, .3]], treatment_labels=["A", "B"], control="C", costs=[1, 3])
+    options = dict(
+        uplift=[[.1 + 1e-12, .3]], treatment_labels=["A", "B"],
+        control="C", costs=[1, 3]
+    )
     assert treatment_policy_at_budget(**options, budget=1).tolist() == ["A"]
     plan = treatment_policy_at_budget(**options, budget=1, return_type="probabilities")
     np.testing.assert_allclose(plan, [[0, 1, 0]])
@@ -80,7 +83,9 @@ def test_equal_effects_favor_lower_cost_then_smaller_label():
     uplift = pd.DataFrame({"B": [2, 2], "A": [2, 2]}, index=[6, 2])
     costs = pd.DataFrame({"B": [1, 1], "A": [2, 1]}, index=uplift.index)
     for order in (["B", "A"], ["A", "B"]):
-        labels = treatment_policy_at_budget(uplift[order], costs=costs[order], control="C", budget=2)
+        labels = treatment_policy_at_budget(
+            uplift[order], costs=costs[order], control="C", budget=2
+        )
         assert labels.tolist() == ["B", "A"]
 
 
@@ -90,7 +95,9 @@ def test_hard_limit_uses_final_prices_after_rounding():
     assert treatment_policy_at_budget(**options, budget=np.nextafter(.21, 0.)).tolist() == [1]
     assert treatment_policy_at_budget(**options, budget=.21).tolist() == [2]
     for limit, count in [(1000, 10000), (np.nextafter(1000., 0.), 9999)]:
-        labels = treatment_policy_at_budget(np.ones((10000, 1)), [1], control=0, costs=[.1], budget=limit)
+        labels = treatment_policy_at_budget(
+            np.ones((10000, 1)), [1], control=0, costs=[.1], budget=limit
+        )
         assert labels.sum() == count
 
 
@@ -176,7 +183,9 @@ def test_invalid_allocation_inputs(changes):
         treatment_policy_at_budget(**{**options, **changes})
 
 
-@pytest.mark.parametrize("key", ["costs", "available", "outcome_predictions", "propensity", "y_true"])
+@pytest.mark.parametrize(
+    "key", ["costs", "available", "outcome_predictions", "propensity", "y_true"]
+)
 def test_curve_rejects_rows_out_of_order(holdout, key):
     holdout.update(costs=holdout["uplift"] + 1, available=holdout["uplift"] > 0,
                    outcome_predictions=pd.DataFrame(0., index=range(3), columns=list("ABC")),
@@ -213,9 +222,9 @@ def test_curve_does_not_require_propensity_for_excluded_action(b_cost):
     available = pd.DataFrame({"A": [True] * 4, "B": [False] * 4})
 
     spend, gain = multi_treatment_qini_curve(**common, propensity=probabilities,
-                                           available=available)
+                                             available=available)
     expected = multi_treatment_qini_curve(**common, propensity={**probabilities, "B": 0},
-                                         available=available)
+                                          available=available)
     np.testing.assert_array_equal((spend, gain), expected)
     np.testing.assert_allclose((spend, gain), [[0, 2, 4], [0, 1, 1]])
 

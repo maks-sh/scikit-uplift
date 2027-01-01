@@ -11,6 +11,23 @@ build:
     python: "3.11"
   apt_packages:
     - pandoc
+  jobs:
+    post_checkout:
+      # Keep the checked-out SHA. setuptools-scm needs tags beyond RTD's shallow history.
+      - |
+        set -eu
+        if [ "$READTHEDOCS_VERSION" = dev ]; then
+          test "$READTHEDOCS_VERSION_TYPE" = branch
+          test "$READTHEDOCS_GIT_IDENTIFIER" = dev
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --unshallow --tags origin refs/heads/dev
+          else
+            git fetch --tags origin refs/heads/dev
+          fi
+          git describe --tags --match 'v[0-9]*' --long HEAD
+        fi
+    post_build:
+      - sh docs/tests/prepare_dev_upload.sh
 
 # Build documentation in the docs/ directory with Sphinx
 sphinx:

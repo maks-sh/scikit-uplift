@@ -12,7 +12,10 @@ from .policy import _assignment_probabilities, evaluate_policy, recommend_treatm
 def _check_row_ids(series, name):
     if not isinstance(series, pd.Series):
         raise TypeError(f"{name} must be a pandas Series indexed by sample ID.")
-    index = series.index
+    _check_sample_ids(series.index, name)
+
+
+def _check_sample_ids(index, name):
     missing = (any((codes == -1).any() for codes in index.codes)
                if isinstance(index, pd.MultiIndex) else index.hasnans)
     if not index.is_unique or missing:
@@ -40,7 +43,8 @@ def _score_policy(estimator, X, y, *, metric_name, treatment, arms, propensity, 
 
     p = propensity.iloc[rows] if isinstance(propensity, pd.DataFrame) else propensity
     allowed = available.iloc[rows] if available is not None else None
-    # Check the selected IDs even if the learner returns an unindexed array.
+    # Check the selected IDs even if the learner returns
+    # an unindexed array.
     _check_indices(y, actual, p, allowed)
     uplift = estimator.predict(X)
     _check_indices(y, uplift)
@@ -87,6 +91,8 @@ def make_policy_scorer(metric_name, treatment, *, propensity, available=None):
     arms = set(_check_labels(treatment, 'treatment'))
     _, columns = _assignment_probabilities(propensity, len(treatment))
     if len(arms) < 2 or arms != columns.keys():
-        raise ValueError("treatment and propensity must contain the same groups, including control.")
+        raise ValueError(
+            "treatment and propensity must contain the same groups, including control."
+        )
     return partial(_score_policy, metric_name=metric_name, treatment=treatment, arms=arms,
                    propensity=propensity, available=available)

@@ -64,7 +64,8 @@ def recommend_treatment(uplift, treatment_labels=None, *, control, available=Non
         ValueError: If labels, effects or the availability mask are invalid.
     """
     effects, actions = _check_uplift(uplift, treatment_labels, control, available)
-    # Sort before argmax so permuting the columns cannot change a tied choice.
+    # Sort before argmax so permuting the columns cannot change
+    # a tied choice.
     order = np.argsort(actions[1:])
     best = order[effects[:, order].argmax(axis=1)]
     positive = effects[np.arange(len(best)), best] > 0
@@ -78,21 +79,25 @@ def _assignment_probabilities(propensity, n):
         probabilities = _numeric(list(propensity.values()), 'propensity', 1)
         probabilities = np.broadcast_to(probabilities, (n, len(labels)))
     elif isinstance(propensity, pd.DataFrame):
-        is_float32 = all(getattr(dtype, 'numpy_dtype', dtype) == np.float32 for dtype in propensity.dtypes)
+        is_float32 = all(
+            getattr(dtype, 'numpy_dtype', dtype) == np.float32 for dtype in propensity.dtypes
+        )
         probabilities = _numeric(propensity, 'propensity', 2)
         labels = _columns(propensity, None, 'propensity')
         if len(probabilities) != n:
             raise ValueError("propensity must have one row per sample.")
     else:
         raise ValueError("Use a dict or a DataFrame of assignment probabilities by action.")
-    # Float64 accumulation retains roundoff from a float32 normalization.
-    # Keep the previous tolerance (rtol=1e-7 plus atol=1e-8 at one) otherwise.
+    # Float64 accumulation retains roundoff from
+    # a float32 normalization. Keep the previous tolerance
+    # (rtol=1e-7 plus atol=1e-8 at one) otherwise.
     tolerance = 2 * np.finfo(np.float32).eps if is_float32 else 1.1e-7
     if (np.any((probabilities < 0) | (probabilities > 1))
             or not np.allclose(probabilities.sum(axis=1), 1, atol=tolerance, rtol=0)):
         raise ValueError("Each row of propensity must be in [0, 1] and sum to one.")
-    # An assignment with probability one excludes every other action, even
-    # when a tiny positive probability fits inside the sum tolerance.
+    # An assignment with probability one excludes every other
+    # action, even when a tiny positive probability fits inside
+    # the sum tolerance.
     if np.any((probabilities == 1).any(axis=1) & ((probabilities > 0).sum(axis=1) > 1)):
         raise ValueError("An action with probability one must be the only possible action.")
     return probabilities, {label: j for j, label in enumerate(labels)}
@@ -143,8 +148,9 @@ def _bootstrap_intervals(scores, baseline, n_bootstrap, confidence_level, random
     if not 0 < level < 1:
         raise ValueError("confidence_level must be between 0 and 1.")
     rng = check_random_state(random_state)
-    # Each score already includes the row's outcome, assignment, propensity
-    # and, for DR, the prediction for the corresponding action.
+    # Each score already includes the row's outcome,
+    # assignment, propensity and, for DR,
+    # the prediction for the corresponding action.
     difference = scores - baseline
     draws = np.empty((n_bootstrap, 3))
     for i in range(n_bootstrap):
@@ -251,7 +257,8 @@ def evaluate_policy(y_true, treatment, policy, *, control=None, propensity, refe
         count = int(match.sum())
         has_evidence = not changed.any() or match[changed].any()
         if not count:
-            warnings.warn(f"No assignments match {name} on this holdout.", UserWarning, stacklevel=3)
+            warnings.warn(f"No assignments match {name} on this holdout.",
+                          UserWarning, stacklevel=3)
         elif not has_evidence:
             warnings.warn(f"No assignments match {name} where the policies differ.",
                           UserWarning, stacklevel=3)
@@ -275,8 +282,14 @@ def evaluate_policy(y_true, treatment, policy, *, control=None, propensity, refe
                 )
                 missing = (np.nan, np.nan)
                 result.value_interval = tuple(value) if n_matches else missing
-                result[f'{reference_name}_value_interval'] = tuple(reference_value) if n_reference else missing
-                result.gain_interval = tuple(gain) if policy_evidence and reference_evidence else missing
+                result[f'{reference_name}_value_interval'] = (
+                    tuple(reference_value) if n_reference else missing
+                )
+                result.gain_interval = (
+                    tuple(gain) if policy_evidence and reference_evidence else missing
+                )
             return result
         except FloatingPointError as exc:
-            raise ValueError("Non-finite score. Check outcomes and assignment probabilities.") from exc
+            raise ValueError(
+                "Non-finite score. Check outcomes and assignment probabilities."
+            ) from exc

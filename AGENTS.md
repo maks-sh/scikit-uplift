@@ -15,6 +15,17 @@ explanation and runnable notebook example. Link them together. Teach the reasoni
 guide and update the Simplified Chinese translation alongside the English source.
 For fixes, cover the failing case and correct affected examples.
 
+## Keep the project descriptions consistent
+
+GitHub and PyPI share [README.md](README.md). [setup.py](setup.py) reads it directly
+when building the package. Use absolute links and image URLs so they work on both sites.
+When you edit the README or the [documentation home page](docs/index.rst), review both
+in the same change.
+
+Check that installation commands, model names, feature claims in **Why sklift**, examples
+and links still agree. Update any stale information. Each page can use different wording
+and examples for its audience.
+
 ## Find the right instructions
 
 Read each relevant section, even when starting at the root. Run commands from the repository

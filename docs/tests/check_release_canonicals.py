@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import sys
+from importlib import metadata
 from pathlib import Path
 
 
@@ -110,6 +111,21 @@ def check_published_paths(en, zh):
     raise AssertionError(("Missing published canonical targets", sorted(missing)))
 
 
+def check_latest_titles(site):
+    from check_tutorial_links import read_html
+
+    release = metadata.version("scikit-uplift")
+    for path in site.rglob("*.html"):
+        head = read_html(path).head
+        markers = [meta.get("content") for meta in head.select('meta[name="sklift-release"]')]
+        assert markers == [release], (path, markers)
+        title = head.title.get_text(strip=True)
+        if path == site / "index.html":
+            assert title.startswith("scikit-uplift — ") and title.count("scikit-uplift") == 1, (path, title)
+        else:
+            assert title.endswith(" — scikit-uplift") and release not in title, (path, title)
+
+
 def check_release(site, latest, language, version):
     from check_tutorial_links import read_html
 
@@ -121,6 +137,11 @@ def check_release(site, latest, language, version):
         assert "genindex.html" in files
     for filename in sorted(files):
         page = read_html(site / filename)
+        assert not page.head.select('meta[name="sklift-release"]'), filename
+        if filename == "user_guide/introduction/comparison.html":
+            label = "文档" if language == "zh-cn" else "documentation"
+            suffix = f" — scikit-uplift {metadata.version('scikit-uplift')} {label}"
+            assert page.title.get_text(strip=True).endswith(suffix), (filename, page.title)
         links = page.head.select('link[rel~="canonical"]')
         if version == "stable":
             shared = filename not in {"404.html", "search.html"}
@@ -143,6 +164,8 @@ if __name__ == "__main__":
 
     output = Path(sys.argv[1])
     check_published_paths(output / "docs", output / "docs-zh")
+    check_latest_titles(output / "docs")
+    check_latest_titles(output / "docs-zh")
     check_release(output / "tag", output / "docs", "en", "v1.2.3")
     check_release(output / "stable-en", output / "docs", "en", "stable")
     check_release(output / "stable", output / "docs-zh", "zh-cn", "stable")

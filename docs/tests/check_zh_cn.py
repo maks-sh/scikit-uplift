@@ -116,6 +116,7 @@ def check_tutorials(zh, index, lessons, base):
         assert links and all((page.parent / a["href"]).resolve() == zh / lesson
                              and "英文" not in a.text for a in links), source
     expected = DOCS.parent / "notebooks/RetailHero_ZH.ipynb"
+
     # A tutorial must display the same ranking, CSV preview and feature scores
     # in all three languages. Compare the executable cells as well as the text.
     def final_steps(path):
@@ -184,10 +185,22 @@ def check_templates(sites):
         for path in folder.rglob("*.html"):
             filename = path.relative_to(folder).as_posix()
             html = read_html(path)
-            noindex = html.select('head meta[name="robots"][content*="noindex"]')
-            assert bool(noindex) == (filename == "404.html"), (locale, filename)
+            robots = html.select('head meta[name="robots" i], head meta[name="googlebot" i]')
+            directives = [(tag["name"].lower(), tag.get("content")) for tag in robots]
+            expected = [("robots", "noindex,follow")] if filename in {"404.html", "search.html"} else []
+            assert directives == expected, (locale, filename, directives)
             author, = html.select('footer [role="contentinfo"] a[href="https://uk.linkedin.com/in/maks-sh"]')
             assert author.get_text(strip=True) == "Maksim Shevchenko", (locale, filename)
+            if filename == "user_guide/models/r_learner.html":
+                for selector, en_label, zh_label in (
+                    (".wy-menu[role='navigation']", "Navigation menu", "导航菜单"),
+                    ("nav.wy-nav-top", "Mobile navigation menu", "移动端导航菜单"),
+                    ("[role='navigation']:has(> .wy-breadcrumbs)", "Page navigation", "页面导航"),
+                    ("footer [role='navigation']", "Footer", "页脚"),
+                ):
+                    label = zh_label if locale == "zh-cn" else en_label
+                    landmark, = html.select(selector)
+                    assert landmark.get("aria-label") == label, (locale, selector)
             cards = html.select(".translation-feedback")
             if locale == "zh-cn":
                 card, = cards
@@ -196,6 +209,20 @@ def check_templates(sites):
                 assert link["href"] == "https://github.com/maks-sh/scikit-uplift/issues/290", filename
             else:
                 assert not cards, filename
+
+
+def translated_math(formula):
+    # Only the explanatory labels in the equations are localized.
+    labels = {
+        "Policy gain": "策略增益", "policy": "候选策略", "reference": "参照策略",
+        "Uplift": "增量", "Response": "响应",
+        "Selected customers": "入选顾客", "Everyone": "全部顾客",
+        "Weight": "权重", "Advantage": "优势", "Qini curve": "Qini 曲线",
+        "Treatment share": "干预组占比", "Uplift curve": "增量曲线",
+    }
+    for source, translation in labels.items():
+        formula = formula.replace(r"\text{" + source + "}", r"\text{" + translation + "}")
+    return formula
 
 
 def check_pages(en, zh, templates, complete=False):
@@ -244,6 +271,15 @@ def check_pages(en, zh, templates, complete=False):
     api = read_html(zh / "api/index.html")
     assert api.select_one('[role="main"] a[href="https://www.uplift-modeling.com/en/latest/api/index.html"]')
     for _, site in sites.values():
+        # Line numbers in the rendered text break Python copied from Markdown.
+        quick_start = site / "quick_start.html"
+        examples = read_html(quick_start).select(
+            '[role="main"] :is(.highlight-python, .highlight-python3, .highlight-py, .highlight-py3) pre'
+        )
+        assert examples, quick_start
+        for number, example in enumerate(examples, 1):
+            compile(example.get_text(), f"{quick_start} block {number}", "exec")
+
         menu = read_html(site / "api/index.html").select_one(".wy-menu-vertical")
         assert menu.select_one('.toctree-l2 > a[href="../migration.html"]')
         assert not menu.select_one('.toctree-l1 > a[href="../migration.html"]')
@@ -295,13 +331,21 @@ def check_pages(en, zh, templates, complete=False):
             assert CHINESE.search(html.select_one('meta[name="description"]')["content"]), filename
         for image in html.select('[role="main"] img'):
             assert CHINESE.search(image.get("alt", "")), (filename, image)
+            if filename == "user_guide/metrics/uplift-calibration.html" and image["src"].endswith(".svg"):
+                assert image["src"].endswith(".zh_CN.svg"), (filename, image)
         for ref in html.select('[role="main"] .xref'):
             assert ref.find_parent("a", href=True), (filename, ref)
         if filename.removesuffix(".html") in tutorials:
             # The catalog is shorter and the notebook has its own headings and examples.
             continue
         for selector in ('[role="main"] pre', '[role="main"] .math'):
-            assert [s.text for s in original.select(selector)] == [s.text for s in html.select(selector)], filename
+            expected = [s.text for s in original.select(selector)]
+            if selector.endswith(".math") and filename in {
+                "user_guide/metrics/rate.html", "user_guide/metrics/qini-curve.html",
+                "user_guide/metrics/policy.html", "user_guide/policies/ab_test.html",
+            }:
+                expected = [translated_math(formula) for formula in expected]
+            assert expected == [s.text for s in html.select(selector)], filename
         for node in original.select('[role="main"] [id]'):
             assert html.find(id=node["id"]), (filename, node["id"])
     print(f"Checked {len(pages)} translated documents, search, navigation, assets and English targets.")

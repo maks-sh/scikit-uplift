@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="242" viewBox="0 0 412 242"
+     lang="zh-CN" role="img" aria-labelledby="title desc"
+     font-family="'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif"
+     font-size="18" fill="#233645" text-anchor="middle">
+  <title id="title">折扣码能带来一名新增买家吗？</title>
+  <desc id="desc">一位顾客使用折扣码购买了商品。如果没发邮件，这位顾客可能照样购买，也可能不买。只有后一种情况新增了一名买家。</desc>
+  <rect width="412" height="242" fill="white"/>
+  <rect x="6" y="6" width="400" height="58" rx="8" fill="#e5f4f1"/>
+  <text x="206" y="29" font-weight="bold">发邮件 · 实际观测结果</text>
+  <text x="206" y="52">一位顾客使用折扣码购买了商品</text>
+  <text x="206" y="96" font-weight="bold">不发邮件 · 两种可能</text>
+  <g stroke="#788994" stroke-dasharray="5 4" stroke-width="1.5" fill="#f8fafc">
+    <path d="M206 108V119 M104 135V119H308V135" fill="none"/>
+    <rect x="6" y="135" width="196" height="100" rx="8"/>
+    <rect x="210" y="135" width="196" height="100" rx="8"/>
+  </g>
+  <text x="104" y="166" font-weight="bold">仍然购买</text>
+  <text x="308" y="166" font-weight="bold">不购买</text>
+  <text x="104" y="194">没有使用折扣码</text>
+  <text x="308" y="194">没有使用折扣码</text>
+  <text x="104" y="220" font-weight="bold">新增 0 名买家</text>
+  <text x="308" y="220" font-weight="bold" fill="#036c73">新增 1 名买家</text>
+</svg>

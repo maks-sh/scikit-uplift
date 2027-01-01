@@ -1,3 +1,4 @@
+from fractions import Fraction
 from inspect import signature
 
 import numpy as np
@@ -15,6 +16,107 @@ from sklearn.tree import DecisionTreeRegressor
 
 from sklift.metrics import make_policy_scorer
 from sklift.models import DRLearner
+
+
+class RecordingRegressor(DummyRegressor):
+    def fit(self, X, y):
+        self.targets_ = y.copy()
+        return super().fit(X, y)
+
+
+@pytest.mark.parametrize("offset", [0, 2**52, -2**52])
+def test_small_effect_on_large_baseline(offset):
+    treatment = np.tile([0, 1, 1, 1], 6)
+    X = np.arange(len(treatment))[:, None]
+    model = DRLearner(
+        DummyRegressor(strategy="constant", constant=offset),
+        RecordingRegressor(), cv=3, random_state=11,
+    ).fit(X, offset + treatment, treatment, propensity={0: .25, 1: .75})
+
+    np.testing.assert_array_equal(model.estimators_[1].targets_, treatment / .75)
+    np.testing.assert_allclose(model.predict(X[:1]), [[1.]])
+
+
+# Each group's prediction comes from the first feature in its training rows.
+class ArmRegressor(DummyRegressor):
+    def fit(self, X, y):
+        self.prediction_ = X[0, 0]
+        return self
+
+    def predict(self, X):
+        return np.full(len(X), self.prediction_)
+
+
+@pytest.mark.parametrize("sign", [-1, 1])
+@pytest.mark.parametrize("control", [0, 1])
+def test_dr_targets_at_float64_limit(sign, control):
+    # Older sklearn versions sum targets during validation, which can overflow.
+    class TargetRecorder(DummyRegressor):
+        def fit(self, X, y):
+            self.targets_ = y.copy()
+            return self
+
+    maximum = np.finfo(float).max
+    groups = np.tile([0, 1], 4)
+    X = sign * np.where(groups, maximum / 8, -maximum / 2)[:, None]
+    model = DRLearner(
+        ArmRegressor(), TargetRecorder(),
+        control=control, random_state=0,
+    )
+
+    def fit(outcome):
+        y = np.where(groups, sign * outcome, 0.)
+        return model.fit(X, y, groups, propensity={0: .5, 1: .5})
+
+    # The exact treated contrast is sign * (2 * outcome + 3 * maximum / 8).
+    boundary = float.fromhex("0x1.4p+1022")
+    with pytest.raises(ValueError, match="Non-finite DR targets"):
+        fit(boundary)
+
+    fitted = fit(np.nextafter(boundary, -np.inf))
+    targets = fitted.estimators_[1 - control].targets_
+    expected = sign * maximum
+    np.testing.assert_array_equal(targets[groups == 1], expected if control == 0 else -expected)
+
+
+@pytest.mark.parametrize("control", [0, 1])
+@pytest.mark.parametrize("baseline, observed, outcome, p", [
+    (0., 2.**54, 1., np.nextafter(1., 0.)),  # The residual loses one unit.
+    (1., 2.**54, 2.**53, .5),  # Contrast rounds away the baseline before cancellation.
+    (-1.e308, 1.e308, 0., .5),  # Both the contrast and the correction overflow.
+    (0., 1.e308, 0., .5),  # Only the correction overflows.
+])
+def test_cancelling_dr_terms(control, baseline, observed, outcome, p):
+    groups = np.tile([0, 1], 4)
+    X = np.where(groups, observed, baseline)[:, None]
+    y = np.where(groups, outcome, 0.)
+    model = DRLearner(
+        ArmRegressor(), RecordingRegressor(strategy="constant", constant=0),
+        control=control, random_state=0,
+    ).fit(X, y, groups, propensity={0: 1 - p, 1: p})
+    corrected = Fraction(observed) + (Fraction(outcome) - Fraction(observed)) / Fraction(p)
+    expected = float(corrected - Fraction(baseline))
+    targets = model.estimators_[1 - control].targets_
+    np.testing.assert_array_equal(targets[groups == 1], expected if control == 0 else -expected)
+
+
+def test_large_baseline_with_row_specific_multinomial_propensities():
+    index = [13, 7, 21, 20, 4, 8]
+    X = pd.DataFrame({"x": np.arange(6)}, index=index)
+    groups = pd.Series(["B", "C", "A"] * 2, index=index)
+    offset = 2**52
+    y = pd.Series(offset + np.array([1, -1, 0, 2, 1, -1]), index=index)
+    p = pd.DataFrame({"B": [.6] * 3 + [.2] * 3, "C": .3, "A": [.1] * 3 + [.5] * 3}, index=index)
+    model = DRLearner(
+        DummyRegressor(strategy="constant", constant=offset),
+        RecordingRegressor(), control="C", random_state=11,
+    ).fit(X, y, groups, propensity=p)
+
+    # The control correction enters both columns with the opposite sign.
+    expected = [[0, 1/.6], [1/.3, 1/.3], [0, 0], [0, 2/.2], [-1/.3, -1/.3], [-1/.5, 0]]
+    targets = np.column_stack([model.estimators_[a].targets_ for a in model.treatment_labels_])
+    np.testing.assert_array_equal(targets, expected)
+    np.testing.assert_allclose(model.predict(X.iloc[:1]), np.mean(expected, axis=0, keepdims=True))
 
 
 @pytest.fixture
@@ -144,7 +246,9 @@ def test_cross_fit_excludes_every_held_out_id_and_aligns_reversed_classes(sample
             calls.append((self.seen_, set(X.index)))
             return np.tile(self.proba_, (len(X), 1))
 
-    model = learner(propensity_estimator=SpyClassifier()).set_params(outcome_estimator=SpyClassifier())
+    model = learner(
+        propensity_estimator=SpyClassifier()
+    ).set_params(outcome_estimator=SpyClassifier())
     model.fit(frame, y, groups)
     assert not hasattr(model.propensity_estimator, "seen_")
     # Each ID needs three outcome predictions and one assignment prediction.
@@ -230,15 +334,15 @@ def test_bad_dr_inputs(sample, kwargs, propensity, error):
         learner(**kwargs).fit(*sample, propensity=propensity)
 
 
-def test_dr_rejects_regressor_with_predict_proba(sample):
-    class DualRegressor(DummyRegressor):
-        def predict_proba(self, X):
-            return np.tile([.1, .9], (len(X), 1))
-
-    # The fold means from predict are in [0, 1] but are not the probabilities above.
-    model = learner().set_params(outcome_estimator=DualRegressor())
-    with pytest.raises(TypeError, match="classifier with predict_proba"):
-        model.fit(*sample, propensity=dict.fromkeys("ABC", 1/3))
+def test_regression_corrects_the_shared_control_with_held_out_means():
+    X = np.arange(6)[:, None]
+    groups = np.repeat(["B", "C", "A"], 2)
+    y = [-2.5, -2.5, 3., 7., 11., 11.]
+    model = learner().set_params(outcome_estimator=DummyRegressor())
+    model.fit(X, y, groups, propensity={"A": .25, "B": .25, "C": .5})
+    # Each control row uses the other control's outcome as its prediction.
+    # The corrected control means are 7 + (3 - 7)/.5 = -1 and 3 + (7 - 3)/.5 = 11.
+    np.testing.assert_allclose(model.predict(X[2:4]), [[12, -1.5], [0, -13.5]])
 
 
 def test_estimators_must_support_their_roles(sample):
@@ -249,7 +353,7 @@ def test_estimators_must_support_their_roles(sample):
     with pytest.raises(TypeError, match="predict_proba"):
         learner(propensity_estimator=DummyRegressor()).fit(*sample)
     with pytest.raises(TypeError, match="predict_proba"):
-        learner().set_params(outcome_estimator=DummyRegressor()).fit(
+        learner().set_params(outcome_estimator=KMeans(n_clusters=3)).fit(
             *sample, propensity=dict.fromkeys("ABC", 1/3))
 
 

@@ -69,7 +69,17 @@ Keep earlier versions and their links intact.
 
 ### Python
 
-Follow PEP 8 and use Google-style docstrings for public functions and classes.
+Follow [PEP 8](https://peps.python.org/pep-0008/) and use Google-style docstrings for public
+functions and classes. Keep code within 99 characters and aim for 72 in comments and docstring
+prose. CI runs Ruff's stable pycodestyle rules on Python files. Line length (E501) remains
+a review guideline while existing long lines are wrapped incrementally.
+
+Run the same check from the repository root. Ruff skips notebook files.
+
+```sh
+python -m pip install ruff==0.17.8
+ruff check .
+```
 
 ### Git Commit Messages
 

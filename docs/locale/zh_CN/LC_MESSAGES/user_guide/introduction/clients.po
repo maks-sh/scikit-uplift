@@ -9,54 +9,206 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/introduction/clients.rst:3
-msgid "Types of customers"
-msgstr "顾客类型"
+msgid "Four customer types"
+msgstr "四种顾客类型"
 
-#: user_guide/introduction/clients.rst:5
-msgid "Compare four customer types in uplift modeling. See how persuadables, sure things, lost causes and sleeping dogs would respond with and without a message."
-msgstr "比较增量建模中的四类顾客，了解可说服型、必买型、不购买型和勿扰型顾客在收到消息与没收到消息时各有什么反应。"
+msgid "Would a customer visit the website within two weeks if we sent an email? What if we sent nothing? The two yes-or-no answers give **four customer types**. Only one answer is observable for each customer."
+msgstr "如果发邮件，顾客会在两周内访问网站吗？如果不发呢？两个问题各有“是”和“否”两种答案，组合起来就是 **四种顾客类型**。对每位顾客，我们只能观察到其中一个问题的答案。"
 
-#: user_guide/introduction/clients.rst:10
-msgid "Consider whether a customer would buy a product with and without a particular message. The two possible outcomes define four customer types."
-msgstr "考虑顾客在收到和没有收到某条消息时是否会购买商品。两种情况下的结果组合起来，可以将顾客分为四类。"
+msgid "Clockwise from the top left, the four types are Sleeping Dogs, Lost Causes, Persuadables and Sure Things."
+msgstr "从左上角顺时针依次为反感型、无响应型、可说服型和必然响应型。"
 
-#: user_guide/introduction/clients.rst
-msgid "Classification of customers based on their response to a treatment"
-msgstr "按干预对购买行为的影响将顾客分为四类。左上为勿扰型，右上为不购买型，左下为必买型，右下为可说服型。"
+msgid "The “Do Not Disturbs” in the top left are also called **Sleeping Dogs**. An email can put them off visiting."
+msgstr "左上角是反感型（Do Not Disturbs，也称 Sleeping Dogs），右上角是无响应型（Lost Causes），左下角是必然响应型（Sure Things），右下角是可说服型（Persuadables）。"
 
-#: user_guide/introduction/clients.rst:18
-msgid ":guilabel:`Do-Not-Disturbs` (also called *Sleeping Dogs*) would buy only without a message."
-msgstr ":guilabel:`勿扰型（Do-Not-Disturbs，也称 Sleeping Dogs）` 顾客只有在没收到消息时才会购买。"
+msgid "How do customers respond to treatment?"
+msgstr "顾客如何响应干预？"
 
-#: user_guide/introduction/clients.rst:19
-msgid ":guilabel:`Lost Causes` would buy in neither case."
-msgstr ":guilabel:`不购买型（Lost Causes）` 顾客无论是否收到消息，都不会购买这件商品。"
+msgid "Imagine we could see both :ref:`potential outcomes <#potential-outcomes>` for the same customer. Would they visit within two weeks without the email, :math:`Y_i(0)`, and with it, :math:`Y_i(1)`? Each answer is either 1 (visit) or 0 (no visit). Explore all four combinations below."
+msgstr "假设我们能看到同一位顾客的两种\\ :ref:`潜在结果 <#potential-outcomes>`。不发邮件时 :math:`Y_i(0)` 和发邮件时 :math:`Y_i(1)`，顾客会在两周内访问网站吗？每个结果只有两种取值：1（访问）和 0（未访问）。下面是四种组合。"
 
-#: user_guide/introduction/clients.rst:20
-msgid ":guilabel:`Sure Things` would buy with or without the message."
-msgstr ":guilabel:`必买型（Sure Things）` 顾客无论是否收到消息，都会购买。"
+msgid "1. Persuadables"
+msgstr "1. 可说服型 · Persuadables"
 
-#: user_guide/introduction/clients.rst:21
-msgid ":guilabel:`Persuadables` would buy only if they received the message."
-msgstr ":guilabel:`可说服型（Persuadables）` 顾客只有收到消息才会购买。"
+msgid "The customer visits only if we send the email. Reaching this customer brings one additional visitor."
+msgstr "只有发邮件才会访问。给这位顾客发邮件会新增一位访客。"
 
-#: user_guide/introduction/clients.rst:23
-msgid "We observe only one of the two :doc:`potential outcomes <cate>` for each customer. A customer who bought after receiving the message could be a Sure Thing or a Persuadable."
-msgstr "对每位顾客，我们只能观测到两种 :doc:`潜在结果 <cate>` 中的一种。收到消息后购买的顾客可能是必买型，也可能是可说服型。"
+msgid "Persuadables. Y(0) = 0, Y(1) = 1, ITE = +1."
+msgstr "可说服型 · Persuadables. Y(0) = 0, Y(1) = 1, ITE = +1."
 
-#: user_guide/introduction/clients.rst:27
-msgid "Uplift estimates the net effect for customers with similar characteristics. For example, suppose a message persuades 8 out of 100 customers to buy and discourages 2 others. The purchase rate increases by 6 percentage points. This increase alone cannot tell us how many customers belong to each type."
-msgstr "增量估计的是消息对特征相似的顾客的净影响。例如，假设在 100 位顾客中，消息让原本不会购买的 8 人改为购买，也让原本会购买的 2 人放弃购买。购买率提高了 6 个百分点。仅凭这一增幅，无法判断每类顾客各有多少人。"
+msgid "2. Sure Things"
+msgstr "2. 必然响应型 · Sure Things"
 
-#: user_guide/introduction/clients.rst:30
+msgid "The customer visits either way. We would count a visit after sending the email, even though the email adds nothing."
+msgstr "无论是否发邮件都会访问。发邮件后能观察到访问，但邮件并未带来新增访客。"
+
+msgid "Sure Things. Y(0) = 1, Y(1) = 1, ITE = 0."
+msgstr "必然响应型 · Sure Things. Y(0) = 1, Y(1) = 1, ITE = 0."
+
+msgid "3. Lost Causes"
+msgstr "3. 无响应型 · Lost Causes"
+
+msgid "The customer does not visit in either scenario. A different offer might still work."
+msgstr "两种情形下都不会访问。换一种优惠仍可能有效。"
+
+msgid "Lost Causes. Y(0) = 0, Y(1) = 0, ITE = 0."
+msgstr "无响应型 · Lost Causes. Y(0) = 0, Y(1) = 0, ITE = 0."
+
+msgid "4. Sleeping Dogs"
+msgstr "4. 反感型 · Sleeping Dogs"
+
+msgid "The customer would visit without the email. Sending it costs us a visit."
+msgstr "不发邮件时顾客会访问，发邮件反而损失一位访客。"
+
+msgid "Sleeping Dogs. Y(0) = 1, Y(1) = 0, ITE = −1."
+msgstr "反感型 · Sleeping Dogs. Y(0) = 1, Y(1) = 0, ITE = −1."
+
+msgid "These types describe a specific decision. A customer might be a Persuadable for one offer and a Sleeping Dog for another. Even for the same email, their type can change if we measure purchases instead of visits or extend the observation window."
+msgstr "类型取决于具体决策。同一位顾客对一种优惠可能属于可说服型，对另一种优惠可能属于反感型。即使邮件相同，改为衡量购买或延长观察期也可能改变类型。"
+
+msgid "Can we identify a customer’s type?"
+msgstr "能确定某位顾客的类型吗？"
+
+msgid "Suppose a customer received the email and visited. We observed :math:`Y_i(1)=1`. To tell whether the email caused that visit, we would also need to know :math:`Y_i(0)`."
+msgstr "假设一位顾客收到邮件后访问了网站。我们观察到 :math:`Y_i(1)=1`。要判断是否是邮件促成了访问，还需要知道 :math:`Y_i(0)`。"
+
+msgid "The visitor could be a Persuadable or a Sure Thing."
+msgstr "这位访客可能属于可说服型或必然响应型。"
+
+msgid "**Uplift modeling is not a four-class classification problem.** Even in a randomized experiment, each record leaves two possible types. There is no observed type label to train on."
+msgstr "**增量建模不是四分类问题。**\\ 即使在随机实验中，每条记录也对应两种可能的类型。我们无法直接获得每位顾客的类型标签。"
+
+msgid "Assignment"
+msgstr "分组"
+
+msgid "Visit"
+msgstr "访问"
+
+msgid "Possible types"
+msgstr "可能的类型"
+
+msgid "Email"
+msgstr "发邮件"
+
+msgid "1"
+msgstr "1"
+
+msgid "Persuadables or Sure Things"
+msgstr "可说服型或必然响应型"
+
+msgid "0"
+msgstr "0"
+
+msgid "Lost Causes or Sleeping Dogs"
+msgstr "无响应型或反感型"
+
+msgid "No email"
+msgstr "不发邮件"
+
+msgid "Sure Things or Sleeping Dogs"
+msgstr "必然响应型或反感型"
+
+msgid "Persuadables or Lost Causes"
+msgstr "可说服型或无响应型"
+
+msgid "How do customer types relate to uplift?"
+msgstr "顾客类型与增量有什么关系？"
+
+msgid "Among customers with profile :math:`x`, each Persuadable contributes +1 to the total effect and each Sleeping Dog contributes −1. The other two types contribute zero. Averaging these contributions gives the :ref:`CATE <#a-group-of-similar-customers>`."
+msgstr "对于画像为 :math:`x` 的顾客，每位可说服型顾客贡献 +1，每位反感型顾客贡献 −1，另外两类都贡献 0。取平均就得到\\ :ref:`条件平均干预效应 <#a-group-of-similar-customers>`。"
+
+msgid "\\begin{aligned}\\tau(x)&=P(\\text{Persuadable}\\mid X=x)\\\\&\\quad-P(\\text{Sleeping Dog}\\mid X=x)\\end{aligned}"
+msgstr "\\begin{aligned}\\tau(x)&=P(\\text{Persuadable}\\mid X=x)\\\\&\\quad-P(\\text{Sleeping Dog}\\mid X=x)\\end{aligned}"
+
+msgid "The difference tells us the expected net gain. Knowing it does not tell us either share separately."
+msgstr "两类顾客占比之差告诉我们预期净增量，但仅凭这个差值无法推断各自的占比。"
+
+msgid "Same uplift, different customers"
+msgstr "增量相同，顾客构成不同"
+
+msgid "Imagine two possible populations of 100 customers each. In either population, 20 would visit without email and 26 would visit with email. Here are two ways that could happen. These are hypothetical examples, not observed Hillstrom results."
+msgstr "假设有两个人群，各 100 人。无论哪个人群，不发邮件会有 20 人访问，发邮件会有 26 人访问。下图展示两种可能的构成。这是教学示例，并非 Hillstrom 的观测结果。"
+
+msgid "A has 8 Persuadables, 2 Sleeping Dogs, 18 Sure Things and 72 Lost Causes. B has 6, 0, 20 and 74 respectively."
+msgstr "按可说服型、反感型、必然响应型、无响应型的顺序，A 组分别有 8、2、18、72 人，B 组有 6、0、20、74 人。"
+
+msgid "In **Group A**, 18 customers visit either way. The email brings in 8 visitors and costs us 2. In **Group B**, 20 visit either way. The email brings in 6 visitors and puts nobody off. Both groups gain six visitors per 100 emails."
+msgstr "**A 组**\\ 有 18 人无论如何都会访问。邮件带来 8 位访客，又使 2 人放弃访问。**B 组**\\ 有 20 人无论如何都会访问，邮件带来 6 位访客，没有人因此放弃访问。两组每发 100 封邮件都净增 6 位访客。"
+
+msgid "Random assignment lets us estimate both visit rates. Even if we knew them exactly, we could not recover all four shares without extra assumptions. When you :doc:`collect training data <data_collection>`, record each customer’s assignment and observed outcome. Leave the other outcome unknown."
+msgstr "随机分配让我们能估计两种访问率。即使精确知道这两个数，没有额外假设也无法推断四种类型各占多少。:doc:`收集训练数据 <data_collection>`\\ 时，记录每位顾客的分组和实际结果，另一种结果保留为未知。"
+
+msgid "We’d like to reach Persuadables and avoid contacting Sleeping Dogs. How can we choose whom to email without knowing each customer’s type? Next, we’ll compare :doc:`uplift, response and look-alike modeling <comparison>`."
+msgstr "我们希望联系可说服型顾客，避免打扰反感型顾客。在不知道个人类型的情况下，该给谁发邮件？下一章将比较\\ :doc:`增量模型、响应模型和相似人群模型 <comparison>`。"
+
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/introduction/clients.rst:32
-msgid "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238. 2014."
-msgstr "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238. 2014."
+msgid "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. `Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods <https://link.springer.com/article/10.1057/jma.2014.18>`__\\ . Journal of Marketing Analytics 2 (4): 218–238. 2014."
+msgstr "1️⃣ Kane, K., V. S. Y. Lo, and J. Zheng. `Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods <https://link.springer.com/article/10.1057/jma.2014.18>`__\\ . Journal of Marketing Analytics 2 (4): 218–238. 2014."
 
-#: user_guide/introduction/clients.rst:34
-msgid "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
-msgstr "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
+msgid "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). `Profit Driven Business Analytics: A Practitioner’s Guide to Transforming Big Data into Added Value <https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119443179.ch4>`__\\ ."
+msgstr "2️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). `Profit Driven Business Analytics: A Practitioner’s Guide to Transforming Big Data into Added Value <https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119443179.ch4>`__\\ ."
+
+msgid "3️⃣ Holland, P. W. (1986). `Statistics and Causal Inference <https://doi.org/10.1080/01621459.1986.10478354>`__. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354."
+msgstr "3️⃣ Holland, P. W. (1986). `Statistics and Causal Inference <https://doi.org/10.1080/01621459.1986.10478354>`__. Journal of the American Statistical Association, 81(396), 945–960. doi:10.1080/01621459.1986.10478354."
+
+msgid "In the :doc:`synthetic data tutorial </tutorials/synthetic-uplift-classification>`, compare the known response probabilities with the outcomes you observe. Can you tell which of the four types a customer belongs to from one observed outcome?"
+msgstr "在 :doc:`模拟数据教程 </tutorials/synthetic-uplift-classification>` 中，比较已知的响应概率和实际观测结果。仅凭一次观测，你能判断顾客属于哪一类吗？"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Give four fictional customers both potential outcomes. Hide one outcome according to the email assignment. Which two types could explain each observed visit or non-visit?"
+msgstr "为四位虚构顾客设定两种潜在结果。根据是否分配邮件隐藏其中一种结果。每次观察到的访问或未访问分别可能对应哪两类顾客？"
+
+msgid "**Full notebook** · :doc:`Synthetic uplift data </tutorials/synthetic-uplift-classification>`"
+msgstr "**完整笔记本** · :doc:`合成增量数据 </tutorials/synthetic-uplift-classification>`"
+
+msgid "Type per 100 customers"
+msgstr "每 100 位顾客中的人数"
+
+msgid "Persuadables"
+msgstr "可说服型"
+
+msgid "Sleeping Dogs"
+msgstr "反感型"
+
+msgid "Sure Things"
+msgstr "必然响应型"
+
+msgid "Lost Causes"
+msgstr "无响应型"
+
+msgid "**Extra visitors**"
+msgstr "**新增访客**"
+
+msgid "Group A"
+msgstr "A 组"
+
+msgid "Group B"
+msgstr "B 组"
+
+msgid "8"
+msgstr "8"
+
+msgid "6"
+msgstr "6"
+
+msgid "2"
+msgstr "2"
+
+msgid "18"
+msgstr "18"
+
+msgid "20"
+msgstr "20"
+
+msgid "72"
+msgstr "72"
+
+msgid "74"
+msgstr "74"
+
+msgid "**+6**"
+msgstr "**+6**"

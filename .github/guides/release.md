@@ -20,7 +20,30 @@ shown by GitHub. Complete both checks before merging. If the head changes, repea
    tables and notebook downloads as applicable. For changed tutorials, confirm the
    [reader's setup cell](../../notebooks/AGENTS.md#setup-and-package-verification) upgrades the
    unconstrained `scikit-uplift` requirement with `%pip install --upgrade scikit-uplift`.
+   In each language, replace temporary wheel instructions with the required package version.
    Record what was reviewed and resolve findings before merge.
+
+### Remove weighted average uplift in 1.0.0
+
+After the 0.9.0 deprecation cycle, check off these changes for 1.0.0.
+
+- [ ] Remove `weighted_average_uplift` and its warning from `sklift/metrics/metrics.py`.
+- [ ] Remove its import and `__all__` entry in `sklift/metrics/__init__.py`.
+- [ ] Remove its `make_uplift_scorer` option and the special case in `_score_uplift`.
+- [ ] Check callers and remove `_weighted_average_uplift` if unused.
+- [ ] Retire the API page and toctree entry. Preserve published links with a redirect to the
+      migration guide, update both languages and record removal in the changelog.
+- [ ] Replace legacy API and warning tests with checks for the removed name and scorer option.
+      Keep the percentile plot tests and rerun the suite and both documentation builds.
+
+### Check the crawl policy
+
+Immediately before pushing the tag, [check the hidden versions](dev-docs.md#review-the-crawl-policy)
+in both Read the Docs projects. Stop on any mismatch. Coordinate with RTD operators
+to keep visibility and activation rules unchanged through the live check. The tag
+workflow advances `docs-release` automatically and does not query RTD.
+After deployment, repeat the check with `--live` before changing any settings.
+The [development documentation rollout](dev-docs.md#activate-dev) requires separate approval.
 
 ### Configure the model guide redirects
 
@@ -120,8 +143,10 @@ reconcile them on `master` and publish a new release from that history.
 
 The [Published documentation workflow](../workflows/published-docs.yml) runs after a
 successful tag workflow and every Friday at 07:17 UTC. For a manual check, select
-**Actions → Published documentation → Run workflow** on `master`. The check runs
-separately from package publication. A failure here does not undo an upload to PyPI.
+**Actions → Published documentation → Run workflow** on `master`. The workflow
+reports separate results for `release` and `dev`. Use **Check published release
+documentation** to verify the release. A delayed dev build can turn the workflow
+red while the release check passes. Neither job changes the package on PyPI.
 
 The checker reads the release tag at `origin/docs-release`, including after a backport.
 It first checks the commit in the metrics tutorial's Colab link and compares the public
@@ -136,9 +161,16 @@ and tutorial in English and Simplified Chinese on the public domain. Confirm HTT
 and a canonical URL in the page's own language. Check that any `hreflang` links are
 reciprocal and point to the matching published pages.
 
+For tags containing `docs/_extra/robots.txt`, the checker verifies both public
+copies against that tag and rechecks the active hidden versions in both projects.
+It accepts prefixes reserved by the tag for inactive versions. The separate
+[`dev` job](dev-docs.md#verify-both-editions) checks the active development
+builds against their own branch. Investigate dev failures before sharing
+development URLs or changing visibility.
+
 For releases with page sitemaps, the checker compares both maps and their language
-links with the sources at the deployed tag. Wait for both projects to finish and the
-check to pass before submitting these URLs once in Google Search Console.
+links with the sources at the deployed tag. Wait for both release builds to finish
+and the release check to pass before submitting these URLs once in Google Search Console.
 
 * [English pages and Russian tutorials](https://www.uplift-modeling.com/en/latest/pages.xml)
 * [Simplified Chinese pages](https://www.uplift-modeling.com/zh-cn/latest/pages.xml)
@@ -161,7 +193,7 @@ To run the same checks locally, use a full checkout with release tags, the proje
 
 ```sh
 git fetch origin docs-release --tags
-python docs/tests/check_published_docs.py
+python docs/tests/check_published_docs.py --target release
 ```
 
 ## Publish the GitHub Release

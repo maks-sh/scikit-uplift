@@ -13,7 +13,9 @@ _DATASET_RELEASES = 'https://github.com/maks-sh/scikit-uplift-data/releases/down
 
 # The original cache and x5-v1 use different gzip encodings for train and purchases.
 _X5_MD5 = {
-    'uplift_train.csv.gz': {'2720bbb659daa9e0989b2777b6a42d19', '1e8cc349ec573a25a3ae476938dc6c74'},
+    'uplift_train.csv.gz': {
+        '2720bbb659daa9e0989b2777b6a42d19', '1e8cc349ec573a25a3ae476938dc6c74'
+    },
     'clients.csv.gz': {'b9cdeb2806b732771de03e819b3354c5'},
     'purchases.csv.gz': {'48d2de13428e24e8b61d66fef02957a8', '9930b62febb9b321b35d6dabc06d5bb1'},
 }
@@ -24,7 +26,8 @@ def get_data_dir():
 
     This folder is used by some large dataset loaders to avoid downloading the data several times.
 
-    By default the data dir is set to a folder named ``scikit-uplift-data`` in the user home folder.
+    By default the data dir is set to a folder named
+    ``scikit-uplift-data`` in the user home folder.
 
     Returns:
         string: The path to scikit-uplift data dir.
@@ -47,7 +50,9 @@ def _download(url, dest_path, content_length_header_key='Content-Length', desc=N
     Args:
         url (str): URL address, must be a string.
         dest_path (str): Destination of the file.
-        content_length_header_key (str): The key in the HTTP response headers that lists the response size in bytes.
+        content_length_header_key (str): The key
+            in the HTTP response headers that lists
+            the response size in bytes.
             Used for progress bar.
     """
     if isinstance(url, str):
@@ -73,10 +78,13 @@ def _get_data(data_home, url, dest_subdir, dest_filename, download_if_missing,
         url (str): The URL to the dataset.
         dest_subdir (str): The name of the folder in which the dataset is stored.
         dest_filename (str): The name of the dataset.
-        download_if_missing (bool): If False, raise a IOError if the data is not locally available instead of
-            trying to download the data from the source site.
+        download_if_missing (bool): If False, raise a IOError
+            if the data is not locally available
+            instead of trying to download the data from the source site.
         sha256 (str): Optional expected SHA-256 of the file.
-        content_length_header_key (str): The key in the HTTP response headers that lists the response size in bytes.
+        content_length_header_key (str): The key
+            in the HTTP response headers that lists
+            the response size in bytes.
             Used for progress bar.
 
     Returns:
@@ -126,6 +134,14 @@ def _get_file_hash(path):
         return hashlib.file_digest(file_to_check, 'md5').hexdigest()
 
 
+def _raise_corrupt_cache_error(path):
+    raise ValueError(
+        f"The cached file is broken: {path}\n"
+        "Delete only this file and retry with the same cache settings "
+        "and download_if_missing=True."
+    )
+
+
 def clear_data_dir(path=None):
     """Delete all the content of the data home cache.
 
@@ -154,7 +170,8 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
     Args:
         data_home (str): The path to the folder where datasets are stored.
         dest_subdir (str): The name of the folder in which the dataset is stored.
-        download_if_missing (bool): Download the data if not present. Raises an IOError if False and data is missing.
+        download_if_missing (bool): Download the data if not present.
+            Raises an IOError if False and data is missing.
         return_X_y_t (bool): If True, returns (data, target, treatment) instead of a Bunch object.
 
     Returns:
@@ -189,11 +206,13 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
 
         :func:`.fetch_x5`: Load and return the X5 RetailHero dataset (classification).
 
-        :func:`.fetch_criteo`: Load and return the Criteo Uplift Prediction Dataset (classification).
+        :func:`.fetch_criteo`: Load and return the
+        Criteo Uplift Prediction Dataset (classification).
 
         :func:`.fetch_hillstrom`: Load the Hillstrom email marketing dataset from MineThatData.
 
-        :func:`.fetch_megafon`: Load and return the MegaFon Uplift Competition dataset (classification).
+        :func:`.fetch_megafon`: Load and return the
+        MegaFon Uplift Competition dataset (classification).
     """
     lenta_metadata = {
         'desc': 'Lenta dataset',
@@ -206,10 +225,9 @@ def fetch_lenta(data_home=None, dest_subdir=None, download_if_missing=True, retu
                          dest_filename=filename,
                          download_if_missing=download_if_missing,
                          desc=lenta_metadata['desc'])
-    
+
     if _get_file_hash(csv_path) != lenta_metadata['hash']:
-        raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
+        _raise_corrupt_cache_error(csv_path)
 
     target_col = 'response_att'
     treatment_col = 'group'
@@ -249,7 +267,8 @@ def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
     Args:
         data_home (str, unicode): The path to the folder where datasets are stored.
         dest_subdir (str, unicode): The name of the folder in which the dataset is stored.
-        download_if_missing (bool): Download the data if not present. Raises an IOError if False and data is missing
+        download_if_missing (bool): Download the data if not present.
+            Raises an IOError if False and data is missing
 
     Returns:
         Bunch: dataset.
@@ -293,19 +312,20 @@ def fetch_x5(data_home=None, dest_subdir=None, download_if_missing=True):
 
         :func:`.fetch_lenta`: Load and return the Lenta dataset (classification).
 
-        :func:`.fetch_criteo`: Load and return the Criteo Uplift Prediction Dataset (classification).
+        :func:`.fetch_criteo`: Load and return the
+        Criteo Uplift Prediction Dataset (classification).
 
         :func:`.fetch_hillstrom`: Load the Hillstrom email marketing dataset from MineThatData.
 
-        :func:`.fetch_megafon`: Load and return the MegaFon Uplift Competition dataset (classification).
+        :func:`.fetch_megafon`: Load and return the
+        MegaFon Uplift Competition dataset (classification).
     """
     def load_csv(filename, desc):
         path = _get_data(data_home=data_home, url=f'{_DATASET_RELEASES}/x5-v1/{filename}',
                          dest_subdir=dest_subdir, dest_filename=filename,
                          download_if_missing=download_if_missing, desc=desc)
         if _get_file_hash(path) not in _X5_MD5[filename]:
-            raise ValueError(f"The {filename} file is broken, please clean the directory "
-                             f"with the clear_data_dir() function, and run the function again")
+            _raise_corrupt_cache_error(path)
         return pd.read_csv(path)
 
     train = load_csv('uplift_train.csv.gz', 'Part 1: X5 train')
@@ -353,17 +373,21 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
     * ``f0, ... , f11`` (float): feature values
 
     Args:
-        target_col (string, 'visit', 'conversion' or 'all', default='visit'): Selects which column from dataset
-            will be target. If 'all', return a DataFrame with all targets cols.
+        target_col (string, 'visit', 'conversion' or 'all', default='visit'):
+            Selects which column from dataset will be target.
+            If 'all', return a DataFrame with all targets cols.
         treatment_col (str): Return random assignment (``'treatment'``, the default),
             ad delivery (``'exposure'``) or both columns (``'all'``). Ad delivery depends
             on the auction result and is not randomized.
         data_home (string): Specify a download and cache folder for the datasets.
         dest_subdir (string): The name of the folder in which the dataset is stored.
-        download_if_missing (bool, default=True): If False, raise an IOError if the data is not locally available
-            instead of trying to download the data from the source site.
+        download_if_missing (bool, default=True):
+            If False, raise an IOError if the data is
+            not locally available instead of trying to download the data
+            from the source site.
         percent10 (bool, default=False): Whether to load only 10 percent of the data.
-        return_X_y_t (bool, default=False): If True, returns (data, target, treatment) instead of a Bunch object.
+        return_X_y_t (bool, default=False): If True,
+            returns (data, target, treatment) instead of a Bunch object.
 
     Returns:
         Bunch or tuple: dataset.
@@ -408,7 +432,8 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
 
         :func:`.fetch_hillstrom`: Load the Hillstrom email marketing dataset from MineThatData.
 
-        :func:`.fetch_megafon`: Load and return the MegaFon Uplift Competition dataset (classification).
+        :func:`.fetch_megafon`: Load and return the
+        MegaFon Uplift Competition dataset (classification).
     """
     treatment_cols = ['exposure', 'treatment']
     if treatment_col == 'all':
@@ -444,8 +469,7 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
                          desc=criteo_metadata['desc'])
 
     if _get_file_hash(csv_path) != criteo_metadata['hash']:
-        raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
+        _raise_corrupt_cache_error(csv_path)
 
     dtypes = {
         'exposure': 'Int8',
@@ -467,8 +491,8 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
     with open(os.path.join(module_path, 'descr', 'criteo.rst')) as rst_file:
         fdescr = rst_file.read()
 
-    return Bunch(data=data, target=target, treatment=treatment, DESCR=fdescr, feature_names=feature_names,
-                 target_name=target_col, treatment_name=treatment_col)
+    return Bunch(data=data, target=target, treatment=treatment, DESCR=fdescr,
+                 feature_names=feature_names, target_name=target_col, treatment_name=treatment_col)
 
 
 def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, download_if_missing=True,
@@ -480,18 +504,22 @@ def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, downlo
 
     Major columns:
 
-    * ``visit`` (binary): target. 1/0 indicator, 1 = Customer visited website in the following two weeks.
-    * ``conversion`` (binary): target. 1/0 indicator, 1 = Customer purchased merchandise in the following two weeks.
+    * ``visit`` (binary): target. 1/0 indicator,
+      1 = Customer visited website in the following two weeks.
+    * ``conversion`` (binary): target. 1/0 indicator,
+      1 = Customer purchased merchandise in the following two weeks.
     * ``spend`` (float): target. Actual dollars spent in the following two weeks.
     * ``segment`` (str): treatment. The e-mail campaign the customer received
 
     Args:
-        target_col (string, 'visit' or 'conversion', 'spend' or 'all', default='visit'): Selects which column from dataset
-            will be target
+        target_col (string, 'visit' or 'conversion', 'spend' or 'all', default='visit'):
+            Selects which column from dataset will be target
         data_home (str): The path to the folder where datasets are stored.
         dest_subdir (str): The name of the folder in which the dataset is stored.
-        download_if_missing (bool): Download the data if not present. Raises an IOError if False and data is missing.
-        return_X_y_t (bool, default=False): If True, returns (data, target, treatment) instead of a Bunch object.
+        download_if_missing (bool): Download the data if not present.
+            Raises an IOError if False and data is missing.
+        return_X_y_t (bool, default=False): If True,
+            returns (data, target, treatment) instead of a Bunch object.
 
     Returns:
         Bunch or tuple: dataset.
@@ -530,9 +558,11 @@ def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, downlo
 
         :func:`.fetch_x5`: Load and return the X5 RetailHero dataset (classification).
 
-        :func:`.fetch_criteo`: Load and return the Criteo Uplift Prediction Dataset (classification).
+        :func:`.fetch_criteo`: Load and return the
+        Criteo Uplift Prediction Dataset (classification).
 
-        :func:`.fetch_megafon`: Load and return the MegaFon Uplift Competition dataset (classification)
+        :func:`.fetch_megafon`: Load and return the
+        MegaFon Uplift Competition dataset (classification)
     """
     target_cols = ['visit', 'conversion', 'spend']
     if target_col == 'all':
@@ -546,16 +576,15 @@ def fetch_hillstrom(target_col='visit', data_home=None, dest_subdir=None, downlo
         'url': f'{_DATASET_RELEASES}/hillstrom-v1/hillstorm_no_indices.csv.gz',
         'hash': 'a68a81291f53a14f4e29002629803ba3'
     }
- 
+
     filename = hillstrom_metadata['url'].split('/')[-1]
-    csv_path = _get_data(data_home=data_home, url=hillstrom_metadata['url'], dest_subdir=dest_subdir,
-                         dest_filename=filename,
+    csv_path = _get_data(data_home=data_home, url=hillstrom_metadata['url'],
+                         dest_subdir=dest_subdir, dest_filename=filename,
                          download_if_missing=download_if_missing,
                          desc=hillstrom_metadata['desc'])
-    
+
     if _get_file_hash(csv_path) != hillstrom_metadata['hash']:
-        raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
+        _raise_corrupt_cache_error(csv_path)
 
     treatment_col = 'segment'
 
@@ -592,7 +621,8 @@ def fetch_megafon(data_home=None, dest_subdir=None, download_if_missing=True,
     Args:
         data_home (str): The path to the folder where datasets are stored.
         dest_subdir (str): The name of the folder in which the dataset is stored.
-        download_if_missing (bool): Download the data if not present. Raises an IOError if False and data is missing.
+        download_if_missing (bool): Download the data if not present.
+            Raises an IOError if False and data is missing.
         return_X_y_t (bool): If True, returns (data, target, treatment) instead of a Bunch object.
 
     Returns:
@@ -629,7 +659,8 @@ def fetch_megafon(data_home=None, dest_subdir=None, download_if_missing=True,
 
         :func:`.fetch_x5`: Load and return the X5 RetailHero dataset (classification).
 
-        :func:`.fetch_criteo`: Load and return the Criteo Uplift Prediction Dataset (classification).
+        :func:`.fetch_criteo`: Load and return the
+        Criteo Uplift Prediction Dataset (classification).
 
         :func:`.fetch_hillstrom`: Load the Hillstrom email marketing dataset from MineThatData.
     """
@@ -644,11 +675,10 @@ def fetch_megafon(data_home=None, dest_subdir=None, download_if_missing=True,
                          dest_filename=filename,
                          download_if_missing=download_if_missing,
                          desc=megafon_metadata['desc'])
-    
+
     if _get_file_hash(csv_path) != megafon_metadata['hash']:
-        raise ValueError(f"The {filename} file is broken, please clean the directory "
-                         f"with the clean_data_dir() function, and run the function again")
-        
+        _raise_corrupt_cache_error(csv_path)
+
     train = pd.read_csv(csv_path)
 
     target_col = 'conversion'

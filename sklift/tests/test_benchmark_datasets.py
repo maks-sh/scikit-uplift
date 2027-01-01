@@ -6,14 +6,22 @@ from zipfile import ZipFile
 import pandas as pd
 import pytest
 
-from sklift.datasets import fetch_criteo_uvet, fetch_gym, fetch_lazada, fetch_orange
+from sklift.datasets import (
+    fetch_criteo_uvet,
+    fetch_gym,
+    fetch_lazada,
+    fetch_michigan,
+    fetch_orange
+)
 from sklift.datasets import _benchmarks
 
 
 def cache_file(cache, name, csv, monkeypatch):
     path = cache / name
     path.write_bytes(gzip.compress(csv.encode(), mtime=0))
-    monkeypatch.setitem(_benchmarks._CHECKSUMS, name, hashlib.sha256(path.read_bytes()).hexdigest())
+    monkeypatch.setitem(
+        _benchmarks._CHECKSUMS, name, hashlib.sha256(path.read_bytes()).hexdigest()
+    )
     return path
 
 
@@ -23,7 +31,9 @@ def test_lazada_uses_original_split_and_excludes_id(tmp_path, monkeypatch):
         for split, label in [("train", 0), ("test", 1)]:
             archive.writestr(f"lzd_data_public/full_{split}set.csv",
                              f"data_id,label,is_treat,f0\n{split}_0,{label},1,0.5\n")
-    monkeypatch.setitem(_benchmarks._CHECKSUMS, path.name, hashlib.sha256(path.read_bytes()).hexdigest())
+    monkeypatch.setitem(
+        _benchmarks._CHECKSUMS, path.name, hashlib.sha256(path.read_bytes()).hexdigest()
+    )
     for split, label in [("train", 0), ("test", 1)]:
         bunch = fetch_lazada(split, data_home=tmp_path, download_if_missing=False)
         assert bunch.feature_names == ["f0"]
@@ -45,14 +55,19 @@ def test_orange_verified_download_and_offline_tuple(tmp_path, monkeypatch):
     bunch = fetch_orange(data_home=tmp_path, dest_subdir="cache")
     assert bunch.feature_names == ["PC1", "FACTOR1"]
     assert (bunch.target_name, bunch.treatment_name) == ("y", "t")
-    X, y, t = fetch_orange(data_home=tmp_path / "cache", download_if_missing=False, return_X_y_t=True)
+    X, y, t = fetch_orange(
+        data_home=tmp_path / "cache", download_if_missing=False, return_X_y_t=True
+    )
     pd.testing.assert_frame_equal(X, bunch.data)
     assert (y.iloc[0], t.iloc[0]) == (0, 1)
 
 
 def test_failed_checksum_does_not_cache_partial_file(tmp_path, monkeypatch):
     from sklift.datasets import datasets
-    monkeypatch.setattr(datasets, "_download", lambda url, path, *args: Path(path).write_bytes(b"partial"))
+    monkeypatch.setattr(
+        datasets, "_download",
+        lambda url, path, *args: Path(path).write_bytes(b"partial")
+    )
     with pytest.raises(ValueError, match="SHA-256"):
         fetch_orange(data_home=tmp_path)
     assert list(tmp_path.iterdir()) == []
@@ -98,3 +113,87 @@ def test_uvet_parts_split_and_outcome_selection(tmp_path, monkeypatch):
 def test_invalid_selections_fail_before_download(tmp_path, fetch, kwargs):
     with pytest.raises(ValueError):
         fetch(data_home=tmp_path, download_if_missing=False, **kwargs)
+
+
+# Artificial records, including distinct household keys with the same integer part.
+_MICHIGAN = (
+    b"cluster\thh_id\thh_size\tg2000\tg2002\tg2004\tp2000\tp2002\tp2004\tsex\tyob\t"
+    b"numberofnames\tp2004_mean\tg2004_mean\ttreatment\tvoted\n"
+    b"7\t42\t2\t1\t0\t1\t0\t1\t0\t0\t1980\t2\t0.5\t1\t4\t1\n"
+    b"7\t42\t2\t0\t1\t1\t1\t0\t1\t1\t1982\t2\t0.5\t1\t4\t0\n"
+    b"8\t42.5\t1\t1\t1\t1\t0\t0\t0\t0\t1984\t1\t0\t1\t0\t1\n"
+)
+_MICHIGAN_NAME = "michigan-42238.tab.gz"
+
+
+def test_michigan_assignment_groups_and_cache(tmp_path, monkeypatch):
+    from sklift.datasets import datasets
+
+    contents = gzip.compress(_MICHIGAN, mtime=0)
+
+    def download(url, dest_path, *args):
+        assert url == f"https://github.com/maks-sh/scikit-uplift-data/releases/download/michigan-v1/{_MICHIGAN_NAME}"
+        Path(dest_path).write_bytes(contents)
+
+    monkeypatch.setattr(datasets, "_download", download)
+    monkeypatch.setattr(_benchmarks, "_MICHIGAN_ROWS", 3)
+    monkeypatch.setitem(
+        _benchmarks._CHECKSUMS, _MICHIGAN_NAME, hashlib.sha256(contents).hexdigest()
+    )
+    study = fetch_michigan(data_home=tmp_path, dest_subdir="study")
+    assert study.feature_names == ["g2000", "g2002", "g2004", "p2000", "p2002", "p2004", "hh_size"]
+    assert study.data.columns.tolist() == study.feature_names
+    assert study.data.values.tolist() == [
+        [1, 0, 1, 0, 1, 0, 2],
+        [0, 1, 1, 1, 0, 1, 2],
+        [1, 1, 1, 0, 0, 0, 1]
+    ]
+    assert (study.target_name, study.treatment_name) == ("voted", "treatment")
+    assert study.target.tolist() == [1, 0, 1]
+    assert study.treatment.tolist() == [4, 4, 0]
+    assert study.hh_id.tolist() == ["42", "42", "42.5"]
+    assert study.cluster.tolist() == [7, 7, 8]
+    assert "10.60600/YU/CGMWNW" in study.DESCR
+    assert "michigan-v1" in study.DESCR
+    assert (tmp_path / "study" / _MICHIGAN_NAME).read_bytes() == contents
+    for series in (study.target, study.treatment, study.hh_id, study.cluster):
+        pd.testing.assert_index_equal(study.data.index, series.index)
+
+    X, y, t = fetch_michigan(
+        data_home=tmp_path / "study", download_if_missing=False, return_X_y_t=True
+    )
+    pd.testing.assert_frame_equal(X, study.data)
+    pd.testing.assert_series_equal(y, study.target)
+    pd.testing.assert_series_equal(t, study.treatment)
+
+
+def test_michigan_missing_and_corrupt_files(tmp_path, monkeypatch):
+    from sklift.datasets import datasets
+
+    with pytest.raises(OSError, match="Dataset missing"):
+        fetch_michigan(data_home=tmp_path, download_if_missing=False)
+    monkeypatch.setattr(
+        datasets, "_download",
+        lambda url, path, *args: Path(path).write_bytes(b"truncated")
+    )
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        fetch_michigan(data_home=tmp_path)
+    path = tmp_path / _MICHIGAN_NAME
+    assert not path.exists()
+    path.write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        fetch_michigan(data_home=tmp_path, download_if_missing=False)
+
+
+@pytest.mark.parametrize("rows, contents", [
+    (4, _MICHIGAN),
+    (3, _MICHIGAN.replace(b"voted", b"missing")),
+    (3, _MICHIGAN.replace(b"4\t1\n", b"5\t1\n")),
+    (3, _MICHIGAN.replace(b"4\t1\n", b"4\t2\n")),
+    (3, _MICHIGAN.replace(b"42.5", b"")),
+])
+def test_michigan_invalid_schema(tmp_path, monkeypatch, rows, contents):
+    cache_file(tmp_path, _MICHIGAN_NAME, contents.decode(), monkeypatch)
+    monkeypatch.setattr(_benchmarks, "_MICHIGAN_ROWS", rows)
+    with pytest.raises(ValueError, match="Unexpected rows|Usecols"):
+        fetch_michigan(data_home=tmp_path, download_if_missing=False)

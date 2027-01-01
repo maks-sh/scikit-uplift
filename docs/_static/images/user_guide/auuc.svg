@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="335" viewBox="0 0 480 335"
+     lang="en" role="img" aria-labelledby="title desc"
+     font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#253f50">
+  <title id="title">Uplift curve for an email campaign</title>
+  <desc id="desc">At 40% coverage the model gives 180 extra buyers against 24 for random selection.</desc>
+  <rect width="480" height="335" fill="white"/>
+  <text x="52" y="27" font-weight="bold">Extra buyers if all selected receive email</text>
+  <path d="M52 67H452 M52 133H452 M52 199H452" stroke="#dce3e8"/>
+  <path d="M52 53V265H452" fill="none" stroke="#8294a1"/>
+  <g text-anchor="end">
+    <text x="43" y="73">180</text><text x="43" y="139">120</text>
+    <text x="43" y="205">60</text><text x="43" y="271">0</text>
+  </g>
+  <path d="M52 265L92 199 212 67 452 199Z" fill="#e0eff9"/>
+  <path d="M92 199V265 M212 67V265 M452 199V265" stroke="#687e8c" stroke-dasharray="3 4"/>
+  <path d="M52 265L452 199" stroke="#545e6b" stroke-width="3" stroke-dasharray="9 5"/>
+  <path d="M52 265L92 199 212 67 452 199" stroke="#205a90" stroke-width="4" fill="none"/>
+  <g fill="#205a90">
+    <circle cx="92" cy="199" r="6"/><circle cx="212" cy="67" r="6"/><circle cx="452" cy="199" r="6"/>
+    <text x="295" y="97" font-weight="bold">Model</text>
+  </g>
+  <circle cx="212" cy="238.6" r="5" fill="#545e6b"/>
+  <text x="220" y="229" fill="#374959">24</text>
+  <text x="321" y="245" fill="#374959">Random</text>
+  <g text-anchor="middle">
+    <text x="92" y="291">10%</text><text x="212" y="291">40%</text>
+    <text x="445" y="291">100%</text>
+    <text x="250" y="325">Share of customers selected</text>
+  </g>
+</svg>

@@ -31,13 +31,12 @@ class Carousel(SphinxDirective):
 
 
 class CarouselArchiveTranslator(HTML5Translator):
-    """Keep step headings valid when singlehtml nests pages inside chapters."""
+    """Keep headings within the six HTML levels when singlehtml nests pages."""
 
     def visit_title(self, node):
-        if 'carousel-step' not in node.parent['classes'] or self.section_level <= 6:
+        if self.section_level <= 6:
             return super().visit_title(node)
 
-        # The carousel uses the heading for its accessible navigation labels.
         level = self.section_level
         self.section_level = 6
         try:

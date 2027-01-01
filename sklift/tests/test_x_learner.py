@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from sklearn.base import BaseEstimator, clone
+from sklearn.compose import TransformedTargetRegressor
 from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.exceptions import NotFittedError
 from sklearn.linear_model import LinearRegression, LogisticRegression
@@ -74,6 +75,44 @@ def test_imputed_effects_and_pairwise_weights(sample):
     assert clone(model).effect_estimator.random_state == 12
     with pytest.raises(NotFittedError):
         clone(model).predict(test)
+
+
+def test_regression_imputes_both_directions_and_weights_each_pair():
+    X = np.tile([[0.], [1.]], (3, 1))
+    groups = np.repeat(["B", "C", "A"], 2)
+    y = [-.5, 7.5, 2.5, 4.5, 10.5, -1.5]
+    model = XLearner(DummyRegressor(), LinearRegression(), control="C")
+    model.fit(X, y, groups, propensity={"B": .375, "C": .5, "A": .125})
+    # The two imputed effects are [2, 0] and [7, -5] for A, [1, -1]
+    # and [-4, 4] for B. Control rows get weights 1/5 and 3/7.
+    np.testing.assert_allclose(model.predict(X[:2]), [[6, -13/7], [-4, 13/7]])
+
+
+def test_in_place_target_scaling_preserves_observed_outcomes():
+    X = np.tile(np.arange(6.), 3)[:, None]
+    groups = np.repeat([0, 1, 2], 6)
+    y = 5 + X[:, 0] + 2 * groups
+    original_X, original_y = X.copy(), y.copy()
+    for copy in (True, False):
+        pipe = Pipeline([("scale", StandardScaler(copy=copy)), ("reg", LinearRegression())])
+        outcome = TransformedTargetRegressor(regressor=pipe, transformer=StandardScaler(copy=copy))
+        model = XLearner(outcome, pipe).fit(X, y, groups, propensity={0: .5, 1: .25, 2: .25})
+        np.testing.assert_allclose(model.predict(X), np.tile([2., 4.], (len(X), 1)))
+        np.testing.assert_array_equal(X, original_X)
+        np.testing.assert_array_equal(y, original_y)
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_pairwise_average_stays_finite_at_float_limit(sample, sign):
+    value = sign * np.finfo(float).max
+    model = XLearner(
+        DummyRegressor(),
+        DummyRegressor(strategy="constant", constant=value),
+        control="C"
+    )
+    model.fit(*sample, propensity={"C": .6, "A": .1, "B": .3})
+    with np.errstate(over="raise"):
+        np.testing.assert_allclose(model.predict(sample[0][:1]), value, rtol=1e-15)
 
 
 def test_impute_only_across_groups_and_share_one_control_fit(sample):
@@ -172,7 +211,10 @@ def test_each_column_matches_an_independent_binary_x_learner():
         tau0 = LinearRegression().fit(X0, mu1.predict_proba(X0)[:, 1] - y0)
         tau1 = LinearRegression().fit(X1, y1 - mu0.predict_proba(X1)[:, 1])
         e = p[label] / (p["C"] + p[label])
-        np.testing.assert_allclose(actual[:, j], e * tau0.predict(test) + (1 - e) * tau1.predict(test))
+        np.testing.assert_allclose(
+            actual[:, j],
+            e * tau0.predict(test) + (1 - e) * tau1.predict(test)
+        )
 
 
 @pytest.mark.parametrize("known", [True, False])
@@ -229,9 +271,10 @@ def test_reject_invalid_groups_and_estimators(sample):
     X, y, groups = sample
     with pytest.raises(ValueError, match="control"):
         learner().set_params(control="absent").fit(*sample)
-    for role in ["outcome_estimator", "propensity_estimator"]:
-        with pytest.raises(TypeError, match="predict_proba"):
-            learner().set_params(**{role: LinearRegression()}).fit(*sample)
+    with pytest.raises(TypeError, match="predict_proba"):
+        learner().set_params(outcome_estimator=StandardScaler()).fit(*sample)
+    with pytest.raises(TypeError, match="predict_proba"):
+        learner(propensity_estimator=LinearRegression()).fit(*sample)
     for estimator in [DummyClassifier(), None]:
         with pytest.raises(TypeError, match="regressor"):
             learner().set_params(effect_estimator=estimator).fit(*sample)
@@ -249,7 +292,9 @@ def test_reject_invalid_predictions(sample, invalid):
     with pytest.raises(ValueError, match="Outcome predictions"):
         learner().set_params(outcome_estimator=BadOutcome()).fit(*sample)
     with pytest.raises(ValueError, match="positive"):
-        model = learner(propensity_estimator=DummyClassifier(strategy="most_frequent")).fit(*sample)
+        model = learner(
+            propensity_estimator=DummyClassifier(strategy="most_frequent")
+        ).fit(*sample)
         model.predict(sample[0])
 
 

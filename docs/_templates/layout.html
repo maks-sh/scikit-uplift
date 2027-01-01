@@ -1,19 +1,33 @@
 {% extends "!layout.html" %}
   {% block document %}
+    {% if dev_docs %}{% include "dev-notice.html" %}{% endif %}
     {% if builder == "singlehtml" and language == "zh-CN" %}<span id="document-{{ root_doc|e }}"></span>{% endif %}
     {{ super() }}
   {% endblock %}
   {%- block htmltitle %}
-    {%- if pagename == root_doc %}
+    {%- if guide_title %}
+      <title>{{ guide_title|e }} — {{ docstitle|e }}</title>
+    {%- elif pagename == root_doc %}
       <title>{{ title|striptags|e }}</title>
     {%- else %}
       {{ super() }}
     {%- endif %}
   {%- endblock %}
   {%- block extrahead %}
+    {%- if guide_description %}
+    <meta name="description" content="{{ guide_description|e }}" />
+    {%- endif %}
     {{ super() }}
-    {%- if pagename == '404' %}
+    {%- if latest_docs %}
+    <meta name="sklift-release" content="{{ release|e }}" />
+    {%- endif %}
+    {%- if dev_docs %}
+    <meta name="robots" content="noindex,follow,noimageindex" />
+    {%- elif pagename in ('404', 'search') %}
     <meta name="robots" content="noindex,follow" />
+    {%- endif %}
+    {%- if dev_docs and has_russian_tutorial %}
+    <meta name="sklift-russian-tutorial" content="true" />
     {%- endif %}
     <meta name="readthedocs-addons-api-version" content="1" />
     {%- if has_campaign_diagrams %}
@@ -69,12 +83,15 @@
     {{ super() }}
     {% if language == 'zh-CN' %}
     <ul class="english-references">
-      <li class="toctree-l1"><a class="reference" href="https://www.uplift-modeling.com/en/latest/changelog.html">版本历史（英文）</a></li>
+      <li class="toctree-l1"><a class="reference" href="{{ dev_english|default('https://www.uplift-modeling.com/en/latest/') }}changelog.html">版本历史（英文）</a></li>
     </ul>
     {% endif %}
   {% endblock %}
 
-{%- if pagename in ("user_guide/datasets/index", "user_guide/models/index",
-                     "user_guide/introduction/cate", "api/datasets/index") or pagename.startswith("api/datasets/fetch_") %}
+{%- if latest_docs or pagename in ("user_guide/datasets/index", "user_guide/models/index",
+                     "user_guide/introduction/cate", "api/datasets/index",
+                     "api/metrics/qini_curve", "api/metrics/qini_auc_score",
+                     "api/metrics/uplift_auc_score", "api/metrics/uplift_at_k",
+                     "api/viz/plot_qini_curve") or pagename.startswith("api/datasets/fetch_") %}
   {%- set docstitle = project %}
 {%- endif %}

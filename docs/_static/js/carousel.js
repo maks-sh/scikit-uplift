@@ -51,6 +51,17 @@
             return link;
         });
         nav.setAttribute('aria-label', labels.label + ' · ' + pages[0].title);
+        // Keep direct navigation when a row of numbered links will not fit.
+        const picker = document.createElement('select');
+        picker.className = 'carousel-picker';
+        picker.setAttribute('aria-label', labels.label);
+        pages.forEach((page, i) => {
+            const option = new Option(`${i + 1} / ${pages.length}`, i);
+            option.setAttribute('aria-label', page.title);
+            picker.add(option);
+        });
+        picker.addEventListener('change', () => goTo(picker.selectedIndex));
+        nav.append(picker);
         const next = button('carousel-next', labels.next);
         const mode = button('carousel-mode', labels.all);
         back.setAttribute('aria-keyshortcuts', 'ArrowLeft');
@@ -60,6 +71,7 @@
 
         function show(index) {
             current = index;
+            picker.selectedIndex = index;
             steps.forEach((step, i) => {
                 step.classList.toggle('carousel-current', i === index);
                 if (i === index) pages[i].setAttribute('aria-current', 'step');
@@ -115,7 +127,7 @@
         });
         window.addEventListener('hashchange', followLink);
         document.addEventListener('keydown', event => {
-            if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+            if (event.target === picker || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
                 reader.classList.contains('carousel-all')) return;
             if (event.target !== document.body && !nav.contains(event.target)) return;
             const {top, bottom} = nav.getBoundingClientRect();

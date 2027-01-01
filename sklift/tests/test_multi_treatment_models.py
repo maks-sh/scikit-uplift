@@ -19,6 +19,26 @@ from sklift.models import DRLearner, RLearner, SLearner, TLearner, XLearner, Sol
 LEARNERS = [TLearner, SLearner]
 
 
+@pytest.mark.parametrize("indexed", [False, True])
+def test_s_inplace_target_transform_preserves_outcomes(indexed):
+    X = np.zeros((8, 1))
+    y = np.arange(1., 9.)
+    treatment = np.arange(8) % 2
+    if indexed:
+        X = pd.DataFrame(X, index=np.arange(8)[::-1])
+        y = pd.Series(y, index=X.index)
+    original = y.copy()
+    reg = TransformedTargetRegressor(transformer=StandardScaler(copy=False))
+    pipe = make_pipeline(StandardScaler(), SLearner(reg))
+    pipe.fit(X, y, slearner__treatment=treatment)
+
+    np.testing.assert_array_equal(y, original)
+    np.testing.assert_allclose(pipe.predict(X), np.ones((8, 1)))
+    # A second model trained on the same outcomes must still predict in the original units.
+    other = TLearner(LinearRegression()).fit(X, y, treatment)
+    np.testing.assert_allclose(other.predict(X), pipe.predict(X))
+
+
 @pytest.mark.parametrize("learner", LEARNERS)
 @pytest.mark.parametrize("dtype", [int, bool])
 def test_default_control_and_binary_prediction(learner, dtype):
@@ -304,6 +324,50 @@ def test_invalid_treatment(sample, labels, message):
         TLearner(LogisticRegression(), control="none").fit(X, y, labels)
 
 
+@pytest.mark.parametrize("dtype", [bool, np.int8, np.int64, np.uint64])
+def test_binary_outcome_is_a_private_integer_vector(sample, dtype):
+    class WritesLabels(DecisionTreeClassifier):
+        def fit(self, X, y):
+            self.labels_ = y.copy()
+            super().fit(X, y)
+            y[:] = 0
+            return self
+
+    X, y, treatment = sample
+    labels = y.astype(dtype)[::-1]
+    labels.flags.writeable = False
+    model = SLearner(WritesLabels(random_state=0), control="none")
+    model.fit(X, labels, treatment)
+    assert model.estimator_.labels_.dtype == np.dtype(int)
+    np.testing.assert_array_equal(model.estimator_.labels_, y[::-1])
+    np.testing.assert_array_equal(labels, y[::-1])
+
+
+@pytest.mark.parametrize("dtype, value", [
+    (np.int64, np.iinfo(np.int64).min),
+    (np.uint64, np.iinfo(np.uint64).max),
+    (float, 0.5),
+])
+def test_binary_outcome_rejects_other_values_before_cast(sample, dtype, value):
+    X, y, treatment = sample
+    labels = y.astype(dtype)
+    labels[0] = value
+    model = TLearner(DecisionTreeClassifier(), control="none")
+    with pytest.raises(ValueError, match="y must contain both 0 and 1"):
+        model.fit(X, labels, treatment)
+
+
+def test_binary_outcome_keeps_masks_and_error_order(sample):
+    X, y, treatment = sample
+    model = SLearner(DecisionTreeClassifier(), control="none")
+    with pytest.raises(ValueError, match="masked labels"):
+        model.fit(X, np.ma.array(y, mask=y == 1), treatment)
+    with pytest.raises(ValueError, match="inconsistent"):
+        model.fit(X, np.zeros(len(y), dtype=bool), treatment[:-1])
+    with pytest.raises(ValueError, match="y must contain both 0 and 1"):
+        model.fit(X, np.ones(len(y), dtype=bool), treatment)
+
+
 def test_invalid_training_data(sample):
     X, y, treatment = sample
     model = TLearner(LogisticRegression(), control="none")
@@ -342,7 +406,10 @@ def test_s_regression_matches_weighted_solo(sample, method):
     np.testing.assert_allclose(model.predict(test)[:, 0], legacy.predict(test))
     expected = np.column_stack((legacy.ctrl_preds_, legacy.trmnt_preds_))
     np.testing.assert_allclose(model.predict_outcomes(test), expected)
-    np.testing.assert_array_equal(model.estimator_.feature_names_in_, legacy.estimator.feature_names_in_)
+    np.testing.assert_array_equal(
+        model.estimator_.feature_names_in_,
+        legacy.estimator.feature_names_in_
+    )
 
 
 def test_s_preserves_categorical_frame_and_fit_options():
@@ -382,12 +449,16 @@ def test_s_named_interaction_order_and_collisions(sample):
         model.fit(frame.astype("category"), y, treatment)
 
 
-@pytest.mark.parametrize("columns", [[0., 1.], ["first", 2], pd.MultiIndex.from_tuples([("a", 1), ("b", 2)])])
+@pytest.mark.parametrize(
+    "columns", [[0., 1.], ["first", 2], pd.MultiIndex.from_tuples([("a", 1), ("b", 2)])]
+)
 def test_s_non_string_feature_names(sample, columns):
     X, y, t = sample
     frame = pd.DataFrame(X, columns=columns)
     model = SLearner(LogisticRegression(), control="none").fit(frame, y, t)
-    assert model.estimator_.feature_names_in_.tolist() == [*map(str, columns), "treatment_0", "treatment_1"]
+    assert model.estimator_.feature_names_in_.tolist() == [
+        *map(str, columns), "treatment_0", "treatment_1"
+    ]
     assert model.predict(frame.iloc[:1]).shape == (1, 2)
     assert frame.columns.equals(pd.Index(columns))
     with pytest.raises(ValueError, match="overlap"):
@@ -440,7 +511,10 @@ def test_logistic_regression_consumes_weights_with_routing(learner):
         for estimator in (clf, pipe):
             model = learner(estimator).fit(X, y, treatment, sample_weight=weights)
             repeated = learner(estimator).fit(X[rows], y[rows], treatment[rows])
-            np.testing.assert_allclose(model.predict_outcomes(X[:1]), repeated.predict_outcomes(X[:1]))
+            np.testing.assert_allclose(
+                model.predict_outcomes(X[:1]),
+                repeated.predict_outcomes(X[:1])
+            )
 
         clf.set_fit_request(sample_weight=False)
         with pytest.raises(ValueError, match="final pipeline step"):
@@ -539,7 +613,10 @@ def test_validation_weight_alias_cannot_replace_training_weights(learner):
         reg.set_fit_request(sample_weight=False, sample_weight_val="sample_weight")
         model = learner(Pipeline([("reg", reg)]))
         with pytest.raises(ValueError, match="sample_weight"):
-            model.fit(np.zeros((8, 1)), [0, 0, 2, 4] * 2, [0, 1] * 4, sample_weight=[1, 3, 3, 1] * 2)
+            model.fit(
+                np.zeros((8, 1)), [0, 0, 2, 4] * 2, [0, 1] * 4,
+                sample_weight=[1, 3, 3, 1] * 2
+            )
 
 
 @pytest.mark.parametrize("learner", LEARNERS)
@@ -679,6 +756,41 @@ def test_t_arm_options_follow_labels(sample):
     assert model.predict(X).shape == (12, 2)
 
 
+@pytest.mark.parametrize("learner", LEARNERS)
+@pytest.mark.parametrize("nested", [False, True])
+def test_transformer_weight_alias(learner, nested):
+    pytest.importorskip("sklearn", minversion="1.4")
+    X = np.arange(8.)[:, None]
+    y = X[:, 0] ** 2
+    t = np.arange(8) % 2
+    with config_context(enable_metadata_routing=True):
+        scale = StandardScaler().set_fit_request(sample_weight="w")
+        reg = LinearRegression().set_fit_request(sample_weight=False)
+        pipe = make_pipeline(make_pipeline(scale) if nested else scale, reg)
+        model = learner(pipe)
+        if learner is TLearner:
+            params = {"fit_params_by_arm": {1: {"w": [1, 0, 0, 0]}}}
+        else:
+            params = {"estimator_fit_params": {"w": [1, 0] * 4}}
+        with pytest.raises(ValueError, match="Pass sample_weight directly"):
+            model.fit(X, y, t, **params)
+
+        # Passing the weights directly must still reach both steps.
+        scale.set_fit_request(sample_weight=True)
+        reg.set_fit_request(sample_weight=True)
+        weights = np.arange(1., 9.) ** 2
+        model.fit(X, y, t, sample_weight=weights)
+        fitted = model.estimators_[1] if learner is TLearner else model.estimator_
+        rows = t == 1 if learner is TLearner else np.ones(len(t), dtype=bool)
+        scaler = fitted[0][0] if nested else fitted[0]
+        np.testing.assert_allclose(scaler.mean_[0], np.average(X[rows, 0], weights=weights[rows]))
+        # The weighted feature means after scaling are zero.
+        np.testing.assert_allclose(
+            fitted[-1].intercept_,
+            np.average(y[rows], weights=weights[rows])
+        )
+
+
 def test_t_arm_options_cannot_route_training_weights_by_alias():
     pytest.importorskip("sklearn", minversion="1.4")
 
@@ -711,7 +823,10 @@ def test_t_dict_grid_search(method):
     specs = [{1: DecisionTreeClassifier(random_state=0),
               0: DecisionTreeClassifier(max_depth=d, random_state=0)} for d in (1, 2)]
     model = Pipeline([("scale", StandardScaler()), ("model", TLearner(specs[0], method=method))])
-    search = GridSearchCV(model, {"model__estimator": specs}, cv=2, scoring=score, error_score="raise")
+    search = GridSearchCV(
+        model, {"model__estimator": specs}, cv=2,
+        scoring=score, error_score="raise"
+    )
     search.fit(X, y, model__treatment=treatment)
     assert search.best_score_ == 0
     assert search.best_params_["model__estimator"][0].max_depth == 2

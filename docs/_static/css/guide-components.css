@@ -1,0 +1,317 @@
+.rst-content .guide-details {
+    margin-block: 1rem 1.5rem;
+    padding: .75rem 1rem;
+    border: 1px solid #b9cfdf;
+    border-radius: .5rem;
+}
+
+.rst-content .guide-details > summary {
+    cursor: pointer;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.rst-content .guide-details[open] > summary {
+    margin-bottom: 1rem;
+}
+
+.rst-content .guide-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.rst-content .guide-pair > *,
+.rst-content .guide-carousel .carousel-step {
+    min-width: 0;
+}
+
+/* Keep raw TeX inside the page when MathJax is unavailable. */
+.rst-content div.math:not(:has(mjx-container)) {
+    overflow-wrap: anywhere;
+}
+
+.rst-content .guide-details code .pre {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.rst-content div.math {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.rst-content :is(.guide-pair, .carousel-step) img[src*=".svg"] {
+    width: 100%;
+    height: auto;
+}
+
+@media print {
+    .rst-content .guide-details::details-content {
+        content-visibility: visible;
+    }
+}
+
+.rst-content img.intro-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto 1.25rem;
+    cursor: zoom-in;
+}
+
+.rst-content img.intro-w680 { max-width: 680px; }
+.rst-content img.intro-w560 { max-width: 560px; }
+.rst-content img.intro-w540 { max-width: 540px; }
+.rst-content img.intro-w520 { max-width: 520px; }
+.rst-content img.intro-w420 { max-width: 420px; }
+.rst-content img.intro-w275 { max-width: 275px; }
+.rst-content img.intro-slide { max-width: 570px; }
+
+.rst-content .intro-narrow { display: none; }
+
+@media screen and (max-width: 680px), screen and (min-width: 769px) and (max-width: 1000px) {
+    .rst-content .intro-wide { display: none; }
+    .rst-content .intro-narrow { display: block; }
+}
+
+@media screen and (min-width: 1001px) {
+    .rst-content .intro-wide { margin-inline: -2rem; }
+}
+
+.rst-content .intro-score {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 1rem;
+    padding-inline: .75rem;
+    background: #f4ce24;
+    color: #4b2494;
+    overflow-x: auto;
+}
+
+.rst-content table.intro-table :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Show a working fallback link when a visitor opens an old bookmark without JS. */
+.metric-bookmarks { margin: 0; }
+.metric-bookmark:not(:target) { display: none; }
+
+/* Keep the two equations selectable between the halves of the Qini illustration. */
+.q-pair {
+    container-type: inline-size;
+    background: #10111b;
+    color: white;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.q-pair .q-strip { overflow: hidden; }
+.q-pair .q-strip img { margin: 0 !important; }
+.q-pair .q-head { height: 16.6cqw; }
+.q-pair .q-body { height: 39.65cqw; }
+.q-pair .q-body img { transform: translateY(-16.6cqw); }
+
+.q-pair .q-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    padding: 2.5cqw 0 3cqw;
+    background: linear-gradient(to right, transparent 49.85%, #435163 49.85% 50.15%, transparent 50.15%);
+}
+
+.rst-content .q-pair .math { font-size: 3.22cqw; line-height: 1; color: white; margin: 0; }
+.q-pair mjx-container { margin: 0 !important; }
+.q-identity p { text-align: center; }
+
+.budgets {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rst-content table:is(.metric-grid, .metric-table) { width: 100%; }
+.rst-content table.metric-grid { table-layout: fixed; }
+.rst-content table.metric-grid :is(th, td) {
+    text-align: center;
+    padding: 10px 6px;
+    vertical-align: middle;
+}
+.rst-content table.metric-grid :is(th, td):first-child { text-align: left; font-weight: bold; }
+.rst-content table.metric-grid thead { background: #e6f5ef; }
+
+@media screen and (max-width: 680px) {
+    .budgets { grid-template-columns: 1fr; }
+    .rst-content table.metric-grid, .metric-grid tbody { display: block; }
+    .metric-grid thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+    .metric-grid tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rst-content table.metric-grid td:first-child { grid-column: 1 / -1; text-align: center; background: #eff3f6; }
+    .metric-grid td::before { display: block; font-weight: bold; color: #216256; }
+    .metric-grid td:nth-child(2)::before { content: "Uplift"; }
+    .metric-grid td:nth-child(3)::before { content: "Qini"; }
+    .metric-grid td:nth-child(4)::before { content: "Gain"; }
+    .metric-grid td:nth-child(5)::before { content: "TOC"; }
+    :lang(zh) .metric-grid td:nth-child(2)::before { content: "增量曲线"; }
+    :lang(zh) .metric-grid td:nth-child(4)::before { content: "累计增益"; }
+}
+
+/* Let the no-email baseline wrap independently on narrow screens. */
+.policy-rule p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem 1.5rem;
+}
+
+/* Chapter links with the same illustrations as the closing experiment diagram. */
+.rst-content .guide-roadmap {
+    container-type: inline-size;
+    background: #10111c;
+    color: #fff;
+    margin: 0 auto 1.5rem;
+    max-width: 800px;
+    text-align: center;
+}
+.guide-roadmap > p:first-child {
+    background: #0665a3;
+    font: bold clamp(20px, 4cqi, 32px)/1.2 Arial, sans-serif;
+    padding: .65em;
+    margin: 0;
+}
+.guide-roadmap > p:last-of-type {
+    color: #60e8b5;
+    font-weight: bold;
+    padding: 1em;
+    margin: 0;
+}
+.rst-content .guide-roadmap ul {
+    counter-reset: stage;
+    margin: 0 3%;
+    text-align: left;
+}
+.rst-content .guide-roadmap ul li {
+    --tone: #dba5ff;
+    counter-increment: stage;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 106px;
+    padding: .65rem 0 .65rem 9%;
+    margin: 0;
+    list-style: none;
+    border-bottom: 1px solid #30384a;
+}
+.guide-roadmap li > p { margin: 0; line-height: 1.35; }
+.guide-roadmap li::before {
+    content: counter(stage);
+    position: absolute;
+    left: 0;
+    width: 6.8%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tone);
+    color: #10111c;
+    font-weight: bold;
+}
+.guide-roadmap li a.reference,
+.guide-resources a.reference {
+    display: block;
+    color: var(--tone);
+    font-size: clamp(18px, 3.3cqi, 26px);
+    font-weight: bold;
+    line-height: 1.25;
+    margin-bottom: .2em;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+    text-decoration-thickness: 1px;
+}
+.guide-roadmap a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+.guide-roadmap a:focus-visible::after { outline: 2px solid white; }
+
+.guide-roadmap .guide-resources {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 3%;
+    padding: 1rem 0;
+    border-top: 1px solid #465470;
+}
+.guide-resources > p {
+    --tone: #84bfff;
+    position: relative;
+    margin: 0;
+    padding: 0 .75rem;
+    line-height: 1.35;
+}
+.guide-resources > p + p {
+    --tone: #dba5ff;
+    border-left: 1px solid #465470;
+}
+.guide-resources > p::before {
+    content: "";
+    display: block;
+    height: 48px;
+    margin-bottom: .4rem;
+    background: url("../images/user_guide/guide-datasets.svg") center / contain no-repeat;
+}
+.guide-resources > p + p::before {
+    background-image: url("../images/user_guide/guide-references.svg");
+}
+.guide-roadmap a.reference:hover { text-decoration-thickness: 2px; }
+@container (max-width: 420px) {
+    .guide-resources > p { padding: 0 .25rem; font-size: 14px; }
+}
+
+/* Crop the seven 111-unit rows of the original 800 by 940 SVG. */
+.guide-roadmap li::after {
+    content: "";
+    flex: 0 0 270px;
+    height: 88px;
+    margin-left: auto;
+    background: url("../images/user_guide/policies/policy-ab-journey.svg") no-repeat
+        -448px calc(-88px - var(--row) * 111px) / 800px 940px;
+}
+.rst-content .guide-roadmap li:nth-child(1) { --row: 0; }
+.rst-content .guide-roadmap li:nth-child(2) { --row: 1; }
+.rst-content .guide-roadmap li:nth-child(3) { --row: 2; --tone: #84bfff; }
+.rst-content .guide-roadmap li:nth-child(4) { --row: 3; --tone: #44ec8b; }
+.rst-content .guide-roadmap li:nth-child(5) { --row: 4; --tone: #ff994e; }
+.rst-content .guide-roadmap li:nth-child(6) { --row: 5; --tone: #ff994e; }
+.rst-content .guide-roadmap li:nth-child(7) { --row: 6; --tone: #60e8b5; }
+@container (max-width: 620px) {
+    .rst-content .guide-roadmap ul li { padding-left: 12%; flex-direction: column; align-items: start; }
+    .guide-roadmap li::before { width: 10%; }
+    .guide-roadmap li::after {
+        flex: none;
+        width: 100%;
+        max-width: 270px;
+        height: auto;
+        aspect-ratio: 270 / 88;
+        background-size: 296.2963% auto;
+        background-position: 84.52830% calc((88 + var(--row) * 111) / 852 * 100%);
+        margin: .3rem auto 0;
+    }
+}
+
+.rst-content .reading-entry {
+    border-left: 4px solid var(--topic-color, #8997a6);
+    margin: 1.25rem 0;
+    padding-left: 1rem;
+}
+.rst-content .reading-entry p, .rst-content .reading-start p { margin-bottom: .4rem; }
+.reading-authors { color: #555; }
+.reading-intro { --topic-color: #9952bd; }
+.reading-models { --topic-color: #257bc5; }
+.reading-metrics { --topic-color: #16995c; }
+.reading-policy { --topic-color: #e67a26; }
+.reading-data { --topic-color: #07878f; }

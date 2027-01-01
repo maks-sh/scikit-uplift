@@ -3,10 +3,17 @@ Tutorials
 
 Read the tutorials and their saved results on the
 `documentation website <https://www.uplift-modeling.com/en/latest/tutorials.html>`__.
-Each tutorial includes links to download the notebook and open it in Colab.
+Download the notebooks to run them in Jupyter. The English tutorials also
+include links to open them in Colab.
 
 Basic
 -----
+
+* **From a randomized experiment to an uplift campaign: the Hillstrom case study.**
+  Start here after the User Guide. Compare seven uplift models, choose 10,000
+  recipients from 50,000 customers for visits or revenue and plan the next A/B test.
+  `English <hillstrom_campaign.ipynb>`__ ·
+  `简体中文 <hillstrom_campaign_ZH.ipynb>`__.
 
 * **Compare uplift models on X5 RetailHero.** Train and compare uplift models
   in a retail SMS campaign.
@@ -57,6 +64,10 @@ Uplift metrics
 * `Compare uplift models with Qini curves <https://www.uplift-modeling.com/en/latest/tutorials/compare-uplift-models-with-qini.html>`__.
   Work through the advanced metrics tutorial and compare model rankings.
 
+* `Evaluate CausalML and EconML models with scikit-uplift <evaluate_causalml_econml.ipynb>`__ ·
+  `简体中文 <evaluate_causalml_econml_ZH.ipynb>`__.
+  Score treatment effects on the Hillstrom experiment and check uplift at a 10% email budget.
+
 Exploratory data analysis
 -------------------------
 
@@ -70,4 +81,5 @@ Explore treatment assignment, outcomes and baseline models for the bundled datas
 * `Lazada voucher experiment <https://www.uplift-modeling.com/en/latest/tutorials/lazada-vouchers-data-analysis.html>`__.
 * `Orange Belgium retention campaign <https://www.uplift-modeling.com/en/latest/tutorials/orange-churn-data-analysis.html>`__.
 * `Gym attendance experiments <https://www.uplift-modeling.com/en/latest/tutorials/gym-incentives-data-analysis.html>`__.
+* `Michigan household randomization <https://www.uplift-modeling.com/en/latest/tutorials/michigan-household-experiment.html>`__.
 * `Criteo UVET bidding experiment <https://www.uplift-modeling.com/en/latest/tutorials/criteo-uvet-data-analysis.html>`__.

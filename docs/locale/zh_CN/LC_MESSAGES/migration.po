@@ -101,13 +101,11 @@ msgstr "选择 ``[:, 0]`` 即可得到原来的一维增量 ``offer - control``�
 msgid "``TLearner`` requires a dense NumPy array or a pandas DataFrame as ``X``. If ``OneHotEncoder`` passed a sparse matrix to ``TwoModels``, move it inside the base estimator's pipeline. Each group fits its own encoder and the encoded features stay sparse. For example, if all features are categorical, use the following pipeline."
 msgstr "``TLearner`` 要求 ``X`` 为稠密 NumPy 数组或 pandas DataFrame。如果以前用 ``OneHotEncoder`` 向 ``TwoModels`` 传入稀疏矩阵，请把编码器移到基估计器的流水线中。每组分别拟合编码器，编码后的特征仍为稀疏矩阵。如果所有特征都是类别特征，可使用以下流水线。"
 
-#: migration.rst
-msgid "S- and T-learner migration"
-msgstr "S-learner 和 T-learner 迁移指南"
+#: migration.rst:5
+msgid "Migration guide"
+msgstr "迁移指南"
 
-#: migration.rst
-msgid "Migrate from SoloModel and TwoModels to SLearner and TLearner in scikit-uplift 0.8. Keep treatment labels, weights and uplift predictions consistent."
-msgstr "从 scikit-uplift 0.8 开始，将 SoloModel 和 TwoModels 迁移到 SLearner 和 TLearner，并正确处理分组标签、权重和增量预测。"
+#: migration.rst:7
 
 #: migration.rst
 msgid "For one treatment and a control group, use ``model.predict(X)[:, 0]`` to get the one-dimensional scores expected by binary uplift metrics. With several treatments, each column corresponds to one label in ``model.treatment_labels_``."
@@ -116,3 +114,235 @@ msgstr "当只有一种干预和一个对照组时，用 ``model.predict(X)[:, 0
 #: migration.rst
 msgid "Weights and cross-validation"
 msgstr "权重与交叉验证"
+
+#: migration.rst:192
+msgid "Migrating from weighted average uplift"
+msgstr "如何替换加权平均增量"
+
+#: migration.rst:194
+msgid ":func:`.weighted_average_uplift` and the ``\"weighted_average_uplift\"`` option of :func:`.make_uplift_scorer` will be removed in 1.0.0."
+msgstr ":func:`.weighted_average_uplift` 和 :func:`.make_uplift_scorer` 的 ``\"weighted_average_uplift\"`` 选项将在 1.0.0 版中移除。"
+
+#: migration.rst:198
+msgid "Calling the function or creating the scorer emits a ``FutureWarning``. The scorer uses the same calculation on each fold without repeating the warning. To reproduce earlier results, keep the same ``strategy`` and ``bins``. Both interfaces still accept binary and continuous outcomes in 0.9.0."
+msgstr "调用该函数或创建评分器时会发出 ``FutureWarning``。交叉验证时，评分器在每一折中沿用原来的计算方法，不再重复发出警告。如需复现以往的结果，请保持 ``strategy`` 和 ``bins`` 的设置不变。0.9.0 版中，这两个接口均支持二元结果和连续结果。"
+
+#: migration.rst:204
+msgid "Why change the metric?"
+msgstr "为什么要更换指标？"
+
+#: migration.rst:206
+msgid "Weighted average uplift (WAU) weights each band's uplift by the number of treated customers in that band. Moving whole bands together with their weights leaves the sum unchanged. For example, suppose five equal bands each have ten treated and ten control customers. Their uplifts from highest to lowest score are +20, +10, 0, −10 and 0 percentage points. Reversing the order changes uplift in the top 20% from +20 to 0 percentage points. WAU is +4 percentage points in both rankings."
+msgstr "加权平均增量（WAU）以每个得分区间内的干预组人数为权重，对各区间的增量求加权平均。把整个区间连同权重一起调换位置，加权和保持不变。例如，将顾客等分为五个区间，每个区间有 10 名干预组顾客和 10 名对照组顾客。按得分从高到低排列，各区间的增量依次为 +20、+10、0、−10 和 0 个百分点。倒序排列后，排名前 20% 的顾客的增量从 +20 个百分点降至 0。两种排序的 WAU 都是 +4 个百分点。"
+
+#: migration.rst:214
+msgid "When each band contains the same fraction of all treated customers as of all controls, WAU equals the difference between the full-group means. With other group proportions, changing the band boundaries can change WAU."
+msgstr "如果每个区间内的干预组人数占全部干预组人数的比例，与该区间内的对照组人数占全部对照组人数的比例相同，WAU 就等于整个样本中两组的均值之差。如果比例不同，调整区间边界可能会改变 WAU。"
+
+#: migration.rst:219
+msgid "Choose a replacement"
+msgstr "如何选择替代指标"
+
+#: migration.rst:221
+msgid "**Fixed coverage.** Use :func:`.uplift_at_k` with the fraction you can contact. With ``strategy=\"overall\"`` the cutoff applies to the pooled ranking."
+msgstr "**覆盖比例固定。** 使用 :func:`.uplift_at_k`，将 ``k`` 设为可联系的顾客比例。设置 ``strategy=\"overall\"`` 时，将两组合并排序后按比例选取顾客。"
+
+#: migration.rst:223
+msgid "**Binary outcomes.** Use :func:`.uplift_auc_score` or :func:`.qini_auc_score` to compare rankings across audience sizes."
+msgstr "**二元结果。** 使用 :func:`.uplift_auc_score` 或 :func:`.qini_auc_score` 比较不同覆盖比例下的整体排序效果。"
+
+#: migration.rst:225
+msgid "**Numeric outcomes.** Use :func:`.gain_auc_score` to compare cumulative gain against random targeting across coverage levels. Supply the known assignment probabilities for both groups as ``propensity``."
+msgstr "**数值型结果。** 使用 :func:`.gain_auc_score` 比较不同覆盖比例下模型排序相对于随机选择的累计增益。通过 ``propensity`` 传入两组已知的分配概率。"
+
+#: migration.rst:228
+msgid "**Average effect.** In a randomized experiment with a common assignment probability, subtract the control mean from the treatment mean across the full sample. This estimates the average treatment effect (ATE). It cannot tell you which model ranks customers better."
+msgstr "**平均干预效应。** 在每位顾客接受干预的概率相同的随机实验中，用全部干预组顾客的结果均值减去全部对照组顾客的结果均值，即可估计平均干预效应（ATE）。这个差值无法判断哪个模型的排序更好。"
+
+#: migration.rst:233
+msgid "For example, suppose you can contact half the customers. Keep the same unique row IDs on the outcome and treatment Series for cross-validation."
+msgstr "例如，假设可以联系一半的顾客。交叉验证时，结果和分组标签这两个 Series 应使用相同且唯一的行索引。"
+
+#: migration.rst:249
+msgid "The top half has uplift +1. Reversing the ranking gives −1. The overall difference is 0 in both cases. From 0.9.0, :func:`.plot_uplift_by_percentile` shows this ``total`` value in the title. A band missing either group has no uplift estimate, but both groups still contribute to the full-sample difference."
+msgstr "排名前一半的顾客的增量为 +1，倒序排列后变为 −1。两种排序下总体差值均为 0。从 0.9.0 版开始，:func:`.plot_uplift_by_percentile` 在图标题中显示 ``total`` 行的这个值。某个区间缺少任意一组时，无法估计该区间的增量，但计算总体差值时仍会使用全部顾客的数据。"
+
+#: migration.rst
+msgid "Upgrade scikit-uplift from 0.8 to 0.9 or from 0.7 to 0.8 with examples of fitted estimators, uplift metrics and model predictions."
+msgstr "通过拟合后的估计器、增量指标和模型预测示例，了解如何将 scikit-uplift 从 0.8 升级到 0.9 或从 0.7 升级到 0.8。"
+
+#: migration.rst
+msgid "Start with the version you use today. If you are upgrading from 0.7 to 0.9, follow :ref:`the 0.8 steps <upgrade-08>` first, then :ref:`the 0.9 steps <upgrade-09>`."
+msgstr "请从当前使用的版本开始。如果要从 0.7 升级到 0.9，请先按 :ref:`0.8 的步骤 <upgrade-08>` 操作，再按 :ref:`0.9 的步骤 <upgrade-09>` 操作。"
+
+#: migration.rst
+msgid "Migrating from 0.8 to 0.9"
+msgstr "从 0.8 升级到 0.9"
+
+#: migration.rst
+msgid "Fitted estimators in class transformation"
+msgstr "标签变换模型中拟合后的估计器"
+
+#: migration.rst
+msgid "If you inspect feature importance or coefficients after fitting :class:`.ClassTransformation` or :class:`.ClassTransformationReg`, use the attributes ending in an underscore. In 0.9, each model fits a copy and leaves the estimator you supplied unchanged. Calls to ``model.predict(X)`` stay the same."
+msgstr "拟合 :class:`.ClassTransformation` 或 :class:`.ClassTransformationReg` 后，使用以下划线结尾的属性查看特征重要性或系数。0.9 会拟合估计器的副本，传入的估计器保持不变。调用 ``model.predict(X)`` 的方式不变。"
+
+#: migration.rst
+msgid "Run this setup once, then choose the block for your version."
+msgstr "先运行下面的准备代码，再选择对应版本的代码块。"
+
+#: migration.rst
+msgid "**Before (0.8)**"
+msgstr "**升级前（0.8）**"
+
+#: migration.rst
+msgid "**After (0.9)**"
+msgstr "**升级后（0.9）**"
+
+#: migration.rst
+msgid "With a known assignment probability such as ``propensity_val=0.5``, there is no classifier to inspect. In 0.9, ``model.propensity_estimator_`` is ``None``."
+msgstr "如果已知分组概率并设置了 ``propensity_val=0.5``，则无需拟合分组模型。在 0.9 中，``model.propensity_estimator_`` 为 ``None``。"
+
+#: migration.rst
+msgid "Choosing an outcome estimator"
+msgstr "选择结果估计器"
+
+#: migration.rst
+msgid "In 0.9, :doc:`XLearner </api/models/XLearner>`, :doc:`RLearner </api/models/RLearner>` and :doc:`DRLearner </api/models/DRLearner>` accept numeric outcomes such as spending. They call ``predict`` for a regressor, even if it also exposes ``predict_proba`` or the sample contains only zeros and ones. Refitting an X- or R-learner with such a dual-interface regressor can change your results."
+msgstr "从 0.9 起，:doc:`XLearner </api/models/XLearner>`、:doc:`RLearner </api/models/RLearner>` 和 :doc:`DRLearner </api/models/DRLearner>` 支持消费金额等数值型结果。对于回归器，即使它还提供 ``predict_proba`` 方法，或样本中只有 0 和 1，也会调用 ``predict``。如果原来的 X-learner 或 R-learner 使用了同时提供这两种方法的回归器，重新拟合后结果可能改变。"
+
+#: migration.rst
+msgid "Keep a classifier for purchase probabilities. To estimate the effect on spending, change both the outcome estimator and the training target. Reuse ``X``, ``y`` and ``treatment`` above."
+msgstr "估计购买概率时继续使用分类器。要估计对消费金额的影响，请同时更换结果估计器和训练目标。以下示例沿用上面的 ``X``、``y`` 和 ``treatment``。"
+
+#: migration.rst
+msgid "Aligning pandas rows by customer ID"
+msgstr "按顾客编号对齐 pandas 数据"
+
+#: migration.rst
+msgid "In 0.9, uplift metrics check the order of pandas indexes. A score Series sorted separately from the outcomes can raise ``ValueError``. Keep unique customer IDs and align the scores to the outcome index. Resetting both indexes can hide a mismatch."
+msgstr "0.9 会检查增量指标输入的 pandas 索引顺序。单独排序预测分数可能导致 ``ValueError``。请保留唯一的顾客编号，按结果变量的索引对齐分数。分别重置索引可能掩盖错位。"
+
+#: migration.rst
+msgid "The old positional comparison gives −1. With aligned IDs, customers 101 and 102 rank first and the estimate is +1. For cross-validation, keep the same IDs on the treatment Series passed to :func:`.make_uplift_scorer`."
+msgstr "旧版按位置计算得到 −1。对齐编号后，排在前两位的是顾客 101 和 102，估计值为 +1。交叉验证时，传给 :func:`.make_uplift_scorer` 的干预分组 Series 也要保留相同的顾客编号。"
+
+#: migration.rst
+msgid "Dependency requirements"
+msgstr "依赖版本要求"
+
+#: migration.rst
+msgid "Version 0.9 requires Python 3.11 or later and scikit-learn 1.1.3 or later. If you pin an older scikit-learn version, update that pin before installing scikit-uplift. Check the environment with ``python -m pip check``."
+msgstr "0.9 需要 Python 3.11 或更高版本以及 scikit-learn 1.1.3 或更高版本。如果固定了更早的 scikit-learn 版本，请先更新版本约束，再安装 scikit-uplift。用 ``python -m pip check`` 检查环境。"
+
+#: migration.rst
+msgid "Migrating from 0.7 to 0.8"
+msgstr "从 0.7 升级到 0.8"
+
+#: migration.rst
+msgid "**Before (0.7)**"
+msgstr "**升级前（0.7）**"
+
+#: migration.rst
+msgid "**After (0.8)**"
+msgstr "**升级后（0.8）**"
+
+#: migration.rst
+msgid "Validating ranking scores"
+msgstr "检查排序分数"
+
+#: migration.rst
+msgid "Qini and AUUC expect one finite real score per observation. In 0.8, a NaN could put a customer first in the ranking. In 0.9, both metrics raise ``ValueError`` for NaN, infinity, missing values and masked scores, including masks inside a list of rows."
+msgstr "Qini 和 AUUC 要求每条观测都有一个有限的实数分数。在 0.8 版中，如果某位客户的预测值为 NaN，该客户可能会被排在首位。在 0.9 版中，遇到 NaN、无穷大、缺失值或被掩码遮蔽的分数时，这两个指标都会抛出 ``ValueError``。即使掩码位于列表中的某一行，也会触发此错误。"
+
+#: migration.rst
+msgid "Check the predictions before scoring. For this numeric array, the check reports row 0. Trace the missing prediction to its source, fix it and regenerate scores for the same rows."
+msgstr "计算指标前，请先检查预测值。对于上面的数值数组，检查结果指出第 0 行有问题。请找出预测值缺失的原因，修复后再为原来的各行重新生成分数。"
+
+#: migration.rst
+msgid "Mixed integer and floating-point scores keep their original order. For example, ``2**53 + 1`` ranks above ``float(2**53)`` in a Python list. If you already stored both values in a ``float64`` array, they compare equal. The metrics cannot recover the lost precision."
+msgstr "整数和浮点数混用时，分数会保留原有的大小关系。例如，在 Python 列表中，``2**53 + 1`` 排在 ``float(2**53)`` 前面。如果事先将这两个值存入 ``float64`` 数组，它们就会变得相等。计算指标时无法恢复已经丢失的精度。"
+
+#: migration.rst
+msgid "Choosing a profitable cutoff"
+msgstr "选择有利可图的投放规模"
+
+#: migration.rst
+msgid "The first customer in this ranking received treatment. Until the ranking includes a control customer too, :func:`.max_prof_uplift` cannot estimate the difference in response rates. In 0.9 those cutoffs have ``NaN`` profit. ``np.argmax`` can silently select one of them."
+msgstr "排名第一的客户接受了干预。在排名靠前的客户中出现对照组客户之前，:func:`.max_prof_uplift` 无法估计两组的响应率之差。在 0.9 中，这些投放规模的利润为 ``NaN``。使用 ``np.argmax`` 可能会选中这样的规模，且不会报错。"
+
+#: migration.rst
+msgid "The old code selects 25% in 0.9. Skipping undefined estimates selects 50%, or two customers. Profit is expressed per customer in the full sample. The guard also works if you first restrict the search to a smaller budget."
+msgstr "旧代码在 0.9 中会选择 25%。跳过无法估计的利润后，选择的是 50%，即两位客户。利润按全体样本中的每位客户计算。如果先按预算缩小搜索范围，上面的检查也能处理所有候选值均为缺失值的情况。"
+
+#: migration.rst
+msgid "Checking the audience size at k"
+msgstr "核对 k 对应的客户数"
+
+#: migration.rst
+msgid "With 100 customers, ``0.29 * 100`` evaluates to ``28.999999999999996``. In 0.8, truncation dropped customer 29, the only buyer in this ranking. In 0.9, :func:`.uplift_at_k` recognizes the 29% boundary. Pass an integer to specify a fixed count."
+msgstr "对于 100 位客户，``0.29 * 100`` 的计算结果是 ``28.999999999999996``。0.8 截断小数后漏掉了第 29 位客户，恰好是唯一的买家。0.9 中的 :func:`.uplift_at_k` 能识别 29% 对应的边界。要指定固定人数，请传入整数。"
+
+#: migration.rst
+msgid "With ``strategy=\"by_group\"``, check each group's cutoff separately. An integer budget applies to each group."
+msgstr "使用 ``strategy=\"by_group\"`` 时，请分别核对两组的截点。整数预算表示每组各选取的人数。"
+
+#: migration.rst
+msgid "Scoring a bootstrap sample"
+msgstr "为自助抽样样本评分"
+
+#: migration.rst
+msgid "A customer can appear twice in a bootstrap sample. In 0.9, :func:`.make_uplift_scorer` needs unique row IDs to look up treatment. Sample the held-out features, outcomes and assignments together, then give each draw its own ID. Keep the original customer ID for tracing."
+msgstr "自助抽样可能多次抽到同一位客户。0.9 中的 :func:`.make_uplift_scorer` 需要唯一的行标识来查找干预分配。对留出集中的特征、结果和干预分配一起抽样，再为每次抽取分配唯一标识。保留原客户编号以便追溯。"
+
+#: migration.rst
+msgid "Preparing inputs for class transformation"
+msgstr "准备类别转换的输入"
+
+#: migration.rst
+msgid "Pass one-dimensional outcome and treatment vectors to :class:`.ClassTransformation` and :class:`.ClassTransformationReg`. Selecting one pandas column by name preserves its index."
+msgstr "向 :class:`.ClassTransformation` 和 :class:`.ClassTransformationReg` 传入一维结果和干预向量。按列名选取单列可以保留 pandas 索引。"
+
+#: migration.rst
+msgid "If you use a custom classifier with ``ClassTransformation``, expose the transformed labels in ``classes_`` in the same order as the columns of ``predict_proba``. A single class is valid. Test ``predict`` after loading a saved model. If the classifier lacks these labels, update the classifier and refit."
+msgstr "如果在 ``ClassTransformation`` 中使用自定义分类器，请在 ``classes_`` 中按 ``predict_proba`` 的列顺序提供转换后的标签。只有一个类别也可以。加载已保存的模型后，请测试 ``predict``。如果分类器缺少这些标签，请更新分类器并重新拟合。"
+
+#: migration.rst
+msgid "Updating plot labels"
+msgstr "更新图表标签"
+
+#: migration.rst
+msgid "In 0.9, :func:`.plot_uplift_by_percentile` shows overall uplift in the title. The old title showed weighted average uplift. When distinct perfect curves share a Qini plot, their legend labels can include the strategy and ``negative_effect`` setting. If you generate reports, compute metrics directly and update any snapshots that depend on these labels."
+msgstr "在 0.9 中，:func:`.plot_uplift_by_percentile` 的标题显示整体增量。旧版标题显示加权平均增量。当同一张 Qini 图包含多条不同的理想曲线时，图例可能包含策略和 ``negative_effect`` 设置。生成报告时，请直接计算指标，并更新依赖这些标签的快照。"
+
+#: migration.rst
+msgid "Refitting a model with warm start"
+msgstr "使用热启动重新拟合模型"
+
+#: migration.rst
+msgid "In 0.9, each call to ``fit`` on either transformation starts with a fresh estimator copy. A scikit-learn estimator must support cloning. Check that ``sklearn.base.clone(estimator)`` works for custom estimators with ``get_params``. Objects without that method must support deep copying."
+msgstr "在 0.9 中，两种标签变换模型每次调用 ``fit`` 都会使用新的估计器副本。scikit-learn 估计器必须支持克隆。对于提供 ``get_params`` 的自定义估计器，请检查 ``sklearn.base.clone(estimator)`` 能否正常运行。没有该方法的对象必须支持深拷贝。"
+
+#: migration.rst
+msgid "A forest with ``warm_start=True`` can reuse trees only when you fit the same forest instance again. Run this setup with the training data above."
+msgstr "设置 ``warm_start=True`` 后，只有再次拟合同一个随机森林实例才能复用已有的树。请使用上面的训练数据运行以下代码。"
+
+#: migration.rst
+msgid "Both forests finish with three trees. In 0.9 the second fit trains all three from scratch. Set the desired tree count before fitting and allow time for a full refit."
+msgstr "两个版本最终都得到三棵树。0.9 在第二次拟合时会从头训练全部三棵树。请在拟合前设置所需的树数，并为完整的重新训练预留时间。"
+
+#: migration.rst
+msgid "Checking regression predictions"
+msgstr "检查回归预测结果"
+
+#: migration.rst
+msgid "In 0.9, ``ClassTransformationReg.predict`` requires one finite real value per row, with shape ``(n,)`` or ``(n, 1)``. It preserves the regressor's output format. If both input and predictions carry pandas indexes, their values and order must match. Without indexes, the model assumes the original row order."
+msgstr "在 0.9 中，``ClassTransformationReg.predict`` 要求每行对应一个有限实数，输出形状为 ``(n,)`` 或 ``(n, 1)``，并保留回归器的输出格式。如果输入和预测结果都有 pandas 索引，索引值和顺序必须一致。没有索引时，模型假定预测结果保持原始行序。"
+
+#: migration.rst
+msgid "For example, a custom regressor that sorts predictions by score can assign effects to the wrong customers when you convert the result to a NumPy array. In 0.9 a reversed pandas index raises ``ValueError``. Return predictions in input order and sort the complete table afterwards."
+msgstr "例如，如果自定义回归器按分数对预测结果排序，将结果转为 NumPy 数组后就可能把增量分配给错误的客户。在 0.9 中，顺序颠倒的 pandas 索引会触发 ``ValueError``。请按输入顺序返回预测结果，再对整张表排序。"
+
+#: migration.rst
+msgid "For a complete example with sample weights and metadata routing, see :func:`.make_uplift_scorer`."
+msgstr "有关如何结合使用样本权重和元数据路由的完整示例，请参阅 :func:`.make_uplift_scorer`。"

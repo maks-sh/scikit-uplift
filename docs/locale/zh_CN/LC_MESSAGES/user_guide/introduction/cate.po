@@ -9,70 +9,221 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/introduction/cate.rst
-msgid "Causal Inference: Basics"
-msgstr "因果推断基础"
+msgid "ATE, CATE and ITE"
+msgstr "ATE、CATE 与 ITE"
 
-#: user_guide/introduction/cate.rst
-msgid "The conditional average treatment effect (CATE) is the average effect of a treatment for people with the same measured characteristics. See how it relates to uplift."
-msgstr "条件平均处理效应（CATE）指干预对观测特征相同的一组人产生的平均影响。本节介绍它与增量的关系。"
+msgid "The **average treatment effect (ATE)** describes the effect across the population. The **conditional average treatment effect (CATE)** describes the average for customers with the same features. The **individual treatment effect (ITE)** concerns one customer."
+msgstr "**平均干预效应（ATE）** 描述整个群体的平均效应，**条件平均干预效应（CATE）** 描述特征相同的顾客群体的平均效应，**个体干预效应（ITE）** 描述某一位顾客的效应。"
 
-#: user_guide/introduction/cate.rst
-msgid "Joke about Schrodinger's cat"
-msgstr "一则关于薛定谔的猫的笑话"
+msgid "Potential outcomes and counterfactuals"
+msgstr "潜在结果与反事实"
 
-#: user_guide/introduction/cate.rst
+msgid "Imagine one customer :math:`i` at the start of the campaign. Would they visit the website in the next two weeks if we assigned them to ``Mens E-Mail``? What if we assigned them to ``No E-Mail``? We call the two answers **potential outcomes**. We write them as :math:`Y_i(1)` and :math:`Y_i(0)`. In each case, 1 means a visit and 0 means no visit."
+msgstr "设想活动开始时的一位顾客 :math:`i`。如果分到 ``Mens E-Mail`` 组，这位顾客会在接下来两周内访问网站吗？如果分到 ``No E-Mail`` 组呢？这两种情形下的结果称为\\ **潜在结果**，分别记为 :math:`Y_i(1)` 和 :math:`Y_i(0)`。1 表示访问，0 表示未访问。"
+
+msgid "Customer i visited under email assignment. Their outcome without email is unknown."
+msgstr "顾客 i 分到邮件组后访问了网站，未发邮件时的结果未知。"
+
+msgid "The customer received the email and visited the website. What would have happened without the email? That unobserved outcome is the **counterfactual**."
+msgstr "这位顾客收到了邮件，随后访问了网站。如果没有发邮件，结果会怎样？这个未观测到的结果就是 **反事实结果**。"
+
+msgid "The fundamental problem of causal inference"
+msgstr "因果推断的基本问题"
+
+msgid "Why can’t we just try both options for the same customer?"
+msgstr "为什么不能在同一位顾客身上把两种方案都试一遍？"
+
+msgid "Schrödinger’s cat presses both buttons, one for each possible outcome."
+msgstr "薛定谔的猫同时按下了代表两种可能结果的按钮。"
+
+msgid "Schrödinger’s cat presses both buttons, “Being alive” and “Being dead”. For a customer we observe just one outcome, with or without the email."
+msgstr "薛定谔的猫同时按下了“活着”和“死去”两个按钮。对同一位顾客，我们只能观察到发邮件或不发邮件其中一种情况下的结果。"
+
+msgid "Even if we repeat the campaign next month, the timing and the customer’s history will have changed. For this decision at this moment, we observe only one potential outcome. This is the **fundamental problem of causal inference**."
+msgstr "即使下个月再做一次活动，时间和顾客的经历也已经改变。对于此时此刻的决策，我们只能观察到一个潜在结果。这就是\\ **因果推断的基本问题**。"
+
+msgid "Individual Treatment Effect (ITE)"
+msgstr "个体干预效应（ITE）"
+
+msgid "How much did the email change this customer’s outcome? The **individual treatment effect** is the difference between their two potential outcomes."
+msgstr "邮件给这位顾客带来了多大变化？**个体干预效应**\\ 是同一个人的两个潜在结果之差。"
+
+msgid "\\tau_i=Y_i(1)-Y_i(0)"
+msgstr "\\tau_i=Y_i(1)-Y_i(0)"
+
+msgid "The email can cause a visit (+1), leave the outcome unchanged (0), or prevent a visit (−1)."
+msgstr "邮件可能促成访问（+1）、不改变结果（0）或阻止访问（−1）。"
+
+msgid "For the visitor above, the effect could be +1 if the email prompted the visit, or 0 if they would have visited anyway. For someone who would have visited only without the email, the effect would be −1. Even random assignment cannot tell us an individual’s ITE. What can it tell us about the audience as a whole?"
+msgstr "上面的顾客如果是因为邮件才访问，效应就是 +1。如果本来就会访问，效应就是 0。对于只有不发邮件才会访问的人，效应则是 −1。即使随机分配也无法揭示每个人的 ITE。那我们能了解整个人群的哪些情况呢？"
+
+msgid "Average Treatment Effect (ATE)"
+msgstr "平均干预效应（ATE）"
+
+msgid "The **average treatment effect** is the average of the individual effects in the population we care about. The symbol :math:`\\mathbb E` means an average."
+msgstr "**平均干预效应**\\ 是目标人群中所有个体效应的平均值。符号 :math:`\\mathbb E` 表示取平均。"
+
+msgid "\\mathrm{ATE}=\\mathbb E[Y(1)-Y(0)]"
+msgstr "\\mathrm{ATE}=\\mathbb E[Y(1)-Y(0)]"
+
+msgid "Random assignment makes the groups comparable on average. We can therefore estimate the average effect by comparing their visit rates. That’s the calculation we made in the :doc:`Hillstrom experiment <index>`."
+msgstr "随机分配使两组在平均意义上具有可比性。因此，我们可以用两组访问率之差估计平均效应。这正是我们在 :doc:`Hillstrom 实验 <index>`\\ 中做的计算。"
+
+msgid "\\begin{aligned}\\widehat{\\mathrm{ATE}}&=\\bar Y_{W=1}-\\bar Y_{W=0}\\\\&=\\frac{3894}{21307}-\\frac{2262}{21306}\\\\&\\approx18.28\\%-10.62\\%\\\\&=7.66\\ \\mathrm{pp}\\end{aligned}"
+msgstr "\\begin{aligned}\\widehat{\\mathrm{ATE}}&=\\bar Y_{W=1}-\\bar Y_{W=0}\\\\&=\\frac{3894}{21307}-\\frac{2262}{21306}\\\\&\\approx18.28\\%-10.62\\%\\\\&=7.66\\ \\mathrm{pp}\\end{aligned}"
+
+msgid "The hat marks an **estimate** from a sample. The increase of 7.66 percentage points (pp) amounts to about 77 extra visitors per 1,000 emails for a similar audience. Does the effect vary with purchase history?"
+msgstr "符号上方的帽子表示根据样本得到的\\ **估计值**。提高 7.66 个百分点（pp）意味着对类似人群每发 1,000 封邮件，预计会多约 77 位访客。效应是否随购买历史而变化？"
+
+msgid "Conditional Average Treatment Effect (CATE)"
+msgstr "条件平均干预效应（CATE）"
+
+msgid "The **conditional average treatment effect** answers the same question for customers who share features :math:`X=x` measured before assignment. The vertical bar tells us which customers to average over."
+msgstr "**条件平均干预效应**\\ 关注的是分组前具有相同特征 :math:`X=x` 的顾客。竖线表示在满足给定条件的人群中取平均。"
+
+msgid "\\tau(x)=\\mathbb E[Y(1)-Y(0)\\mid X=x]"
+msgstr "\\tau(x)=\\mathbb E[Y(1)-Y(0)\\mid X=x]"
+
+msgid "Start with one feature, time since the last purchase. Compare email and control **within each group**. Among recent buyers, 2,511 of 12,142 visited with email and 1,529 of 12,204 without it."
+msgstr "先看一个特征，即距上次购买的时间。在\\ **每个细分群体内部**\\ 比较邮件组和对照组。近期购买者中，邮件组 12,142 人有 2,511 人访问，对照组 12,204 人有 1,529 人访问。"
+
+msgid "Two-week visit rates, no email versus men’s email. Last order 1–6 months ago: 12.53% vs 20.68% (+8.15 pp). 7–12 months ago: 8.05% vs 15.09% (+7.04 pp)."
+msgstr "未发邮件组与男装邮件组的两周访问率：1–6 个月组为 12.53% 和 20.68%（+8.15 个百分点），7–12 个月组为 8.05% 和 15.09%（+7.04 个百分点）。"
+
+msgid "The estimated increases are **8.15 pp** for buyers from 1–6 months ago and **7.04 pp** for buyers from 7–12 months ago. The difference is 1.11 pp, with an approximate 95% confidence interval from −0.19 to +2.42 pp. It includes zero, so the experiment gives no clear evidence that one group benefits more."
+msgstr "上次购买在 1–6 个月前和 7–12 个月前的两组顾客，估计增量分别为 **8.15** 和 **7.04** 个百分点。两者相差 1.11 个百分点，近似 95% 置信区间为 −0.19 到 +2.42 个百分点。区间包含零，尚无明确证据说明哪组获益更多。"
+
+msgid "How is the confidence interval calculated?"
+msgstr "如何计算置信区间？"
+
+msgid "Treat the four sample rates as independent. For each unrounded rate :math:`r` on a 0–1 scale with group size :math:`n`, compute :math:`r(1-r)/n`. Add the four values and take the square root to get the standard error. Add and subtract 1.96 standard errors from the unrounded difference in effects, then multiply by 100 to report percentage points."
+msgstr "将四个样本访问率视为相互独立。对每组用未舍入的访问率 :math:`r` （0 到 1）和人数 :math:`n` 计算 :math:`r(1-r)/n`。将四项相加后开平方得到标准误。在未舍入的效应差上加减 1.96 倍标准误，再乘以 100 换算成百分点。"
+
+msgid "If the next audience is split equally between these groups and both effects carry over, averaging the unrounded estimates gives **7.59 pp**. The mix of customers determines how much each group contributes to the new ATE."
+msgstr "如果下一次活动的两类顾客各占一半，且各组效应保持不变，将未舍入的估计值等权平均，得到 **7.59 个百分点**。目标人群的构成决定各组在新 ATE 中的权重。"
+
+msgid "What does an uplift model predict?"
+msgstr "增量模型预测什么？"
+
+msgid "A model can combine purchase history, spending and shopping channel. It returns a score for each customer. When trained to estimate uplift on the probability scale, that score estimates the **average change in visit probability for customers with that profile**."
+msgstr "模型可以综合购买历史、消费金额和购物渠道，为每位顾客输出一个分数。当模型估计概率尺度上的增量时，这个分数表示\\ **具有该画像的顾客访问概率的平均变化**。"
+
+msgid "Estimated ATE +7.66 pp, CATE for recent buyers +8.15 pp. The individual effect remains unknown."
+msgstr "总体估计效应为 +7.66 个百分点，近期购买者为 +8.15 个百分点，个人效应未知。"
+
+msgid "For the customer profile in the introduction, the illustrative prediction of **+12 pp** means a net gain of about 12 visitors per 100 similar customers emailed. We still cannot identify which customers would change their behavior, or whether the estimate is accurate for a new campaign."
+msgstr "在入门页的顾客画像示例中，预测增量为 **+12 个百分点**\\ 意味着，每给 100 位类似顾客发邮件，预计净增约 12 位访客。我们仍然无法确定哪些人会改变行为，也无法保证预测在下一次活动中依然准确。"
+
+msgid "When can we estimate causal effects?"
+msgstr "何时可以估计因果效应？"
+
+msgid "We observe visits :math:`Y` and assignment :math:`W`. When can the difference in visit rates tell us what the email caused? Check four conditions within the audience you want to score."
+msgstr "我们观察到访问结果 :math:`Y` 和干预分配 :math:`W`。什么时候访问率之差能说明邮件的因果效应？对目标人群检查以下四个条件。"
+
+msgid "1. Consistency"
+msgstr "1. 一致性"
+
+msgid "Define the exact campaign and outcome window. The outcome we observe must match the potential outcome for the assigned option. For an assignment effect, even an unopened email stays in the email group."
+msgstr "明确邮件内容和观察窗口。观测结果必须等于分配方案对应的潜在结果。估计分配效应时，即使未打开邮件，顾客仍归入邮件组。"
+
+msgid "Use the same visit window — Start at assignment · Count visitors over 14 days"
+msgstr "使用相同的访问观察窗口 — 从分组时开始，统计 14 天内的访客人数"
+
+msgid "2. No interference"
+msgstr "2. 无干扰"
+
+msgid "One customer’s assignment should not affect another customer’s visit. If a recipient forwards the offer to a friend in the control group, the friend may visit because of it."
+msgstr "一位顾客的分组不应影响其他顾客是否访问。如果收件人把优惠转发给对照组的朋友，朋友可能因此访问网站。"
+
+msgid "What if the offer gets shared? — A forwarded offer can affect the control group"
+msgstr "如果有人转发优惠呢？ — 转发优惠可能影响对照组"
+
+msgid "3. Exchangeability"
+msgstr "3. 可交换性"
+
+msgid "Within a profile, assignment should be independent of both potential outcomes. Random assignment achieves this. If staff email only customers who sound interested, unrecorded interest could explain a higher visit rate."
+msgstr "对于相同画像的顾客，分组应与两个潜在结果独立。随机分配可以做到这一点。如果员工只给听起来感兴趣的人发邮件，未记录的兴趣就可能解释更高的访问率。"
+
+msgid "How were customers assigned? — Hidden interest can bias the comparison"
+msgstr "如何决定顾客分组？ — 未记录的兴趣可能使比较产生偏差"
+
+msgid "4. Overlap"
+msgstr "4. 重叠性"
+
+msgid "Each profile must have a chance of either assignment. If all recent buyers always receive email, we lack a control group for them. A model would have to extrapolate."
+msgstr "每种画像都必须有机会分到任一组。如果所有近期购买者都必定收到邮件，就缺少这类顾客的对照组，模型只能依靠外推。"
+
+msgid "Can either assignment occur? — No control for recent buyers in this design"
+msgstr "两种分配都有可能吗？ — 这种设计下，近期购买者没有对照组"
+
+msgid "Under consistency and no interference, the assignment :math:`W` tells us which potential outcome we observe for each customer."
+msgstr "在满足一致性和无干扰假设时，分组变量 :math:`W` 决定了我们能观察到每位顾客的哪一个潜在结果。"
+
+msgid "Y=W\\cdot Y(1)+(1-W)\\cdot Y(0)"
+msgstr "Y=W\\cdot Y(1)+(1-W)\\cdot Y(0)"
+
+msgid "**Mens E-Mail** :math:`(W=1)`"
+msgstr "**Mens E-Mail** :math:`(W=1)`"
+
+msgid "Y=1\\cdot Y(1)+0\\cdot Y(0)=Y(1)"
+msgstr "Y=1\\cdot Y(1)+0\\cdot Y(0)=Y(1)"
+
+msgid "**No E-Mail** :math:`(W=0)`"
+msgstr "**No E-Mail** :math:`(W=0)`"
+
+msgid "Y=0\\cdot Y(1)+1\\cdot Y(0)=Y(0)"
+msgstr "Y=0\\cdot Y(1)+1\\cdot Y(0)=Y(0)"
+
+msgid "The zero in the formula comes from the assignment. The other potential outcome is still unknown."
+msgstr "公式中的零来自分组变量。另一个潜在结果仍然未知。"
+
+msgid "Exchangeability means that, within a profile, knowing the assignment tells us nothing about the pair of potential outcomes."
+msgstr "可交换性意味着对于相同画像的顾客，知道分组不会提供关于两个潜在结果的额外信息。"
+
+msgid "(Y(0),Y(1))\\perp\\!\\!\\!\\perp W\\mid X"
+msgstr "(Y(0),Y(1))\\perp\\!\\!\\!\\perp W\\mid X"
+
+msgid "The **propensity score** is the probability of assignment to treatment given the profile. Overlap requires it to lie strictly between zero and one."
+msgstr "**倾向得分**\\ 是给定画像后被分配到干预组的概率。重叠性要求该概率严格介于 0 和 1 之间。"
+
+msgid "0 < p(x)=P(W=1\\mid X=x) < 1"
+msgstr "0 < p(x)=P(W=1\\mid X=x) < 1"
+
+msgid "If each of the three original groups had an equal chance of assignment, the chance of ``Mens E-Mail`` among the two groups we kept would be :math:`(1/3)/(1/3+1/3)=1/2`. Check the experiment design. Similar group sizes alone do not establish equal probabilities."
+msgstr "假设原来三个组的分配概率相同，那么在保留的两组中，分到 ``Mens E-Mail`` 的概率为 :math:`(1/3)/(1/3+1/3)=1/2`。应查看实验设计，仅凭各组人数接近不能确定分配概率相等。"
+
+msgid "Under these conditions, we can compare observed outcomes for customers with the same profile. For a binary visit indicator, the two averages are visit probabilities. Their difference gives us the CATE that an uplift model aims to estimate."
+msgstr "在这些条件下，可以比较同一画像下的观测结果。对于二元访问指标，两个均值分别是两种情况下的访问概率，两者之差就是增量模型要估计的 CATE。"
+
+msgid "\\begin{aligned}\\tau(x)&=\\mathbb E[Y\\mid X=x,W=1]\\\\&\\quad-\\mathbb E[Y\\mid X=x,W=0]\\end{aligned}"
+msgstr "\\begin{aligned}\\tau(x)&=\\mathbb E[Y\\mid X=x,W=1]\\\\&\\quad-\\mathbb E[Y\\mid X=x,W=0]\\end{aligned}"
+
+msgid "Even a zero average effect can hide customers who benefit and others who are put off. The next chapter explores the :doc:`four customer types <clients>` behind these averages."
+msgstr "即使平均效应为零，也可能有人受到促进，有人受到抑制。下一章介绍这些平均值背后的\\ :doc:`四类顾客 <clients>`。"
+
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/introduction/cate.rst
-msgid "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
-msgstr "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
+msgid "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ . In International Conference on Predictive Applications and APIs (pp. 1-13)."
+msgstr "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ . In International Conference on Predictive Applications and APIs (pp. 1-13)."
 
-#: user_guide/introduction/cate.rst
-msgid "In the :doc:`coffee promotion <comparison>`, what would the same customer do with and without a text message? We can observe only one of these two **potential outcomes**."
-msgstr "在 :doc:`咖啡促销活动 <comparison>` 中，同一位顾客收到短信和没有收到短信时分别会怎样做？我们只能观察到这两个 **潜在结果** 中的一个。"
+msgid "2️⃣ Hernán, M. A., & Robins, J. M. (2020). `Causal Inference: What If <https://miguelhernan.org/whatifbook>`__\\ . Chapman & Hall/CRC, chapters 1–3."
+msgstr "2️⃣ Hernán, M. A., & Robins, J. M. (2020). `Causal Inference: What If <https://miguelhernan.org/whatifbook>`__\\ . Chapman & Hall/CRC, chapters 1–3."
 
-#: user_guide/introduction/cate.rst
-msgid "For customer :math:`i`, let :math:`Y_i^1` record whether they would buy coffee if sent a message and :math:`Y_i^0` whether they would buy it without a message. The difference is the individual :guilabel:`causal effect`."
-msgstr "对于顾客 :math:`i`，用 :math:`Y_i^1` 表示发短信时是否会购买咖啡，用 :math:`Y_i^0` 表示不发短信时是否会购买。两者之差就是个体的 :guilabel:`因果效应`。"
+msgid "3️⃣ Holland (1986). `Statistics and Causal Inference <https://doi.org/10.2307/2289064>`__\\ ."
+msgstr "3️⃣ Holland (1986). `Statistics and Causal Inference <https://doi.org/10.2307/2289064>`__\\ ."
 
-#: user_guide/introduction/cate.rst
-msgid "\\tau_i = Y_i^1 - Y_i^0\n\n"
-msgstr "\\tau_i = Y_i^1 - Y_i^0\n\n"
+msgid "In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, compare the visit uplift for recent buyers with that for customers whose last purchase was longer ago. How much does the overall average hide?"
+msgstr "在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中，比较近期购买和上次购买距今较久的顾客的访问率增量。总体平均值掩盖了多少差异？"
 
-#: user_guide/introduction/cate.rst
-msgid "The assignment indicator :math:`W_i \\in \\{0, 1\\}` records whether we sent a message (1 for treatment, 0 for control). It determines which outcome we observe."
-msgstr "分组标记 :math:`W_i \\in \\{0, 1\\}` 记录是否发送了短信，1 表示干预组，0 表示对照组。它决定了我们能观察到哪一个结果。"
+msgid "Python examples"
+msgstr "Python 示例"
 
-#: user_guide/introduction/cate.rst
-msgid "Y_i = W_i Y_i^1 + (1 - W_i) Y_i^0\n\n"
-msgstr "Y_i = W_i Y_i^1 + (1 - W_i) Y_i^0\n\n"
+msgid "Estimate the average effect of the men’s email, then repeat the calculation within each purchase window. Each difference estimates a group average. An individual customer’s other outcome remains unknown."
+msgstr "先估计男士商品邮件的平均效应，再按距上次购买的时间分组计算。每个差值估计的是组内平均效应，单个顾客在另一种情况下的结果仍然未知。"
 
-#: user_guide/introduction/cate.rst
-msgid "Instead of trying to recover an individual's missing outcome, we estimate the average effect for customers who share features :math:`X_i=x` measured before assignment, such as past coffee purchases. This is the **conditional average treatment effect** (CATE)."
-msgstr "我们可以估计干预前特征 :math:`X_i=x` 相同的一组顾客的平均效应，例如以往购买咖啡的次数相同的顾客。这个量称为 **条件平均处理效应** （CATE）。"
+msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
 
-#: user_guide/introduction/cate.rst
-msgid "\\mathrm{CATE}(x) = E[Y_i^1 - Y_i^0 \\mid X_i = x]\n\n"
-msgstr "\\mathrm{CATE}(x) = E[Y_i^1 - Y_i^0 \\mid X_i = x]\n\n"
-
-#: user_guide/introduction/cate.rst
-msgid "In a randomized experiment we can compare the purchase rates of treated and control customers with these features."
-msgstr "在随机实验中，我们可以比较具有这些特征的干预组和对照组顾客的购买率。"
-
-#: user_guide/introduction/cate.rst
-msgid "\\mathrm{CATE}(x) = E[Y_i \\mid X_i = x, W_i = 1] - E[Y_i \\mid X_i = x, W_i = 0]\n\n"
-msgstr "\\mathrm{CATE}(x) = E[Y_i \\mid X_i = x, W_i = 1] - E[Y_i \\mid X_i = x, W_i = 0]\n\n"
-
-#: user_guide/introduction/cate.rst
-msgid "This comparison assumes **conditional independence** (also called *unconfoundedness*). Given :math:`X_i`, assignment must be independent of both potential outcomes. Random assignment ensures this condition."
-msgstr "上述比较依赖 **条件独立假设** （也称为 *无混杂假设* ）。给定 :math:`X_i` 后，分组必须与两个潜在结果组成的向量独立。随机分组可以保证这一点。"
-
-#: user_guide/introduction/cate.rst
-msgid "(Y_i^0, Y_i^1) \\perp \\!\\!\\! \\perp W_i \\mid X_i\n\n"
-msgstr "(Y_i^0, Y_i^1) \\perp \\!\\!\\! \\perp W_i \\mid X_i\n\n"
-
-#: user_guide/introduction/cate.rst
-msgid "We also need **overlap**. The :guilabel:`propensity score` :math:`p(x) = P(W_i=1 \\mid X_i=x)` is the chance of receiving treatment. It must lie strictly between zero and one so that customers with these features can appear in both groups."
-msgstr "我们还需要满足 **重叠性** 条件。:guilabel:`倾向得分` :math:`p(x) = P(W_i=1 \\mid X_i=x)` 是接受干预的概率。它必须严格介于 0 和 1 之间，这样两组中才都有可能出现具有这些特征的顾客。"
+msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, the estimated increase in the visit rate was **7.66 percentage points**. Can we tell whether the email caused a particular customer to visit?"
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>` 中，估计邮件使访问率提高了 **7.66 个百分点**。能据此判断某位顾客是否因为收到邮件才访问网站吗？"

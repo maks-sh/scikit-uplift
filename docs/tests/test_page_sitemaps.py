@@ -6,11 +6,22 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
+from check_sitemaps import check_llms_links, check_menu_paths
 from docs._ext.page_sitemaps import write_sitemap
 
 
 BASE = "https://www.uplift-modeling.com/en/latest/"
 CHINESE = "https://www.uplift-modeling.com/zh-cn/latest/"
+
+
+class LLMsIndexTest(unittest.TestCase):
+    def test_only_published_pages_in_either_language(self):
+        pages = {BASE + "index.html", CHINESE + "index.html"}
+        check_llms_links("\n".join(f"- [Guide]({url})" for url in pages), pages)
+        for entry in ("", "- [Missing URL]", f"- [Old page]({BASE}removed.html)",
+                      "- [Preview](https://www.uplift-modeling.com/en/dev/index.html)"):
+            with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, "llms.txt"):
+                check_llms_links(entry, pages)
 
 
 @patch.dict("os.environ", READTHEDOCS_VERSION="latest")
@@ -28,6 +39,12 @@ class PageSitemapsTest(unittest.TestCase):
         self.app.outdir.mkdir()
         (self.app.outdir / "index.html").touch()
         self.output = self.app.outdir / "pages.xml"
+
+    def test_menu_rejects_missing_and_untranslated_pages(self):
+        menu = self.app.outdir / "version-menu.js"
+        menu.write_text('install(window, new Set(["404.html"]));', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r"missing translations .*index\.html.*unexpected .*404\.html"):
+            check_menu_paths(menu, {"index.html"})
 
     def test_incremental_build_ignores_leftover_html(self):
         write_sitemap(self.app, None, [])

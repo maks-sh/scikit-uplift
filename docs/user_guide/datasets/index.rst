@@ -6,6 +6,8 @@ Uplift modeling datasets
 .. meta::
    :description: Compare public uplift modeling datasets by treatment, outcome, experiment design, size, and license. Load them in Python and explore worked examples.
 
+For a first uplift experiment, start with **Hillstrom**. :ref:`Load the data in Python <hillstrom-loading-example>` to compare the men’s email with no email, or :ref:`compare all ten datasets <reported-treatment-and-response-figures>` by treatment, outcome and size.
+
 To check predictions against a known effect without downloading data, try
 :doc:`make_uplift_classification </api/datasets/make_uplift_classification>`.
 It assumes a constant control response rate and a linear effect of one feature.
@@ -18,7 +20,8 @@ Seven datasets support this uplift ranking task with a binary outcome. Choose fr
 :ref:`Criteo Uplift Prediction <#criteo-uplift>`, :ref:`Lazada <#lazada>`
 and :ref:`Orange Belgium <#orange-belgium>`.
 
-Two datasets in the catalog address related questions. :ref:`Gym <#gym>` measures
+Three datasets address related questions. :ref:`Michigan <#michigan>` records individual
+outcomes after households were randomized. :ref:`Gym <#gym>` measures
 how attendance varies across incentive groups. :ref:`Criteo UVET <#criteo-uvet>`
 asks which bid multiplier to use to maximize total advertising value within a budget.
 
@@ -54,8 +57,13 @@ data can change both the treatment share and the outcome rate.
 
 Download sizes are rounded, compressed sizes from the
 `versioned data releases <https://github.com/maks-sh/scikit-uplift-data#library-dataset-catalog>`__.
-Rows refer to the unit used for evaluation. Follow the publisher link in the
-last column for the source and reuse terms.
+Rows refer to the unit used for evaluation.
+
+.. note::
+
+   The library's `MIT license <https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE>`__
+   covers its software. Each dataset retains its provider's terms. Check the
+   source in the last column before reusing the data.
 
 .. Prefix row labels with # to keep their Sphinx names distinct from the API
    labels while preserving short HTML fragments such as #hillstrom.
@@ -155,6 +163,19 @@ last column for the source and reuse terms.
        and 3.64% in the control group. Use ``1 - dataset.target`` for retention.
      - 11,896 customers · 16.5 MB (`orange-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/orange-v1>`__).
        `OpenML (CC BY-NC-ND, version unspecified) <https://www.openml.org/d/45580>`__.
+   * - .. _#michigan:
+
+       **Michigan household experiment**
+
+       `Python loader <../../api/datasets/fetch_michigan.html>`__ ·
+       `Analysis notebook <../../tutorials/michigan-household-experiment.html>`__
+     - Households received one of four mailings or no mailing (control).
+       Overall, 31.59% of registered voters participated in the August 2006
+       primary (``voted``). Keep geographic blocks together when splitting
+       the data. Rows from the same household share one assignment.
+     - 344,084 people in 180,002 households and 10,000 blocks · 2.3 MB
+       (`michigan-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/michigan-v1>`__).
+       `Yale Dataverse, V2.0, file 42238 (CC0 1.0) <https://doi.org/10.60600/YU/CGMWNW>`__.
    * - .. _#gym:
 
        **Gym attendance incentives**
@@ -185,23 +206,35 @@ last column for the source and reuse terms.
        The worked example uses 212 MB across validation and test (`criteo-uvet-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-uvet-v1>`__).
        `Criteo dataset card (CC BY-NC-SA 4.0) <https://huggingface.co/datasets/criteo/uvet-benchmark>`__.
 
+.. _hillstrom-loading-example:
+
 Load a dataset in Python
 ------------------------
 
-For a binary treatment example, compare Hillstrom's men's email with no email. Each arm's mean conversion is the fraction who purchased. Their
-difference estimates the incremental purchase rate for this email.
+Compare the same two randomized groups twice. First measure whether a customer purchased (``conversion``), then whether they visited the website (``visit``). Both outcomes cover the two weeks after assignment.
 
 .. code-block:: python
 
    from sklift.datasets import fetch_hillstrom
 
-   email = fetch_hillstrom(target_col="conversion")
-   rates = email.target.groupby(email.treatment).mean()
-   uplift_pp = 100 * (rates["Mens E-Mail"] - rates["No E-Mail"])
-   print(f"Purchase uplift: {uplift_pp:+.2f} percentage points")
+   for outcome in ["conversion", "visit"]:
+       email = fetch_hillstrom(target_col=outcome)
+       rates = email.target.groupby(email.treatment).mean()
+       treated, control = rates["Mens E-Mail"], rates["No E-Mail"]
+       print(f"{outcome}: {control:.2%} to {treated:.2%} "
+             f"({100 * (treated - control):+.2f} pp)")
 
-In this experiment, 1.25% of customers who received the men's email purchased,
-compared with 0.57% of controls, a difference of 0.68 percentage points.
-To evaluate which customers to target next, follow the
-:doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`.
-For cache options and return types, see the :doc:`dataset API </api/datasets/index>`.
+The purchase rate rises from 0.57% to 1.25% (**+0.68 percentage points**). The visit rate rises from 10.62% to 18.28% (**+7.66 percentage points**), as in the :doc:`introduction <../introduction/index>`. The customers and email are the same. Only the outcome changes.
+
+.. hint::
+
+   To evaluate which customers to target next, follow the
+   :doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`.
+   For cache options and return types, see the :doc:`dataset API </api/datasets/index>`.
+
+References
+----------
+
+1️⃣ Radcliffe (2008). `The Hillstrom Challenge <https://stochasticsolutions.com/pdf/HillstromChallenge.pdf>`__.
+
+2️⃣ Diemert et al. (2018). `A Large Scale Benchmark for Uplift Modeling <https://www.adkdd.org/papers/a-large-scale-benchmark-for-uplift-modeling/2018>`__.

@@ -1,0 +1,6 @@
+// Standalone Read the Docs menu, also served to archived versions via Custom Script.
+(function () {
+    'use strict';
+    {% include "version-menu.js" %}
+    install(window, new Set({{ translated_paths | tojson }}));
+}());

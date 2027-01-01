@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="388" viewBox="0 0 412 388"
+     lang="en" role="img" aria-labelledby="title desc"
+     font-family="Arial, 'Liberation Sans', sans-serif"
+     font-size="18" fill="#233645" text-anchor="middle">
+  <title id="title">Which data feed each score?</title>
+  <desc id="desc">A look-alike model uses examples of past visitors. A response model uses the email group. A T-learner estimates uplift using both the email and no-email groups.</desc>
+  <rect width="412" height="388" fill="white"/>
+  <rect x="6" y="6" width="400" height="56" rx="8" fill="#f0f4f6"/>
+  <text x="206" y="28" font-weight="bold">Look-alike · Earlier records</text>
+  <text x="206" y="50">Known visitors → similarity score</text>
+  <text x="206" y="96" font-weight="bold">Hillstrom · 64,000 customers</text>
+  <text x="206" y="120">Three groups assigned at random</text>
+  <text x="206" y="143">Set aside 21,387 in the other email arm</text>
+  <path d="M206 151V163 M104 179V163H308V179" stroke="#788994" stroke-width="2" fill="none"/>
+  <rect x="6" y="178" width="196" height="84" rx="8" fill="#e5f4f1"/>
+  <rect x="210" y="178" width="196" height="84" rx="8" fill="#f0f4f6"/>
+  <text x="104" y="202" font-weight="bold">Men’s email</text>
+  <text x="308" y="202" font-weight="bold">No email</text>
+  <text x="104" y="227">3,894 / 21,307</text>
+  <text x="308" y="227">2,262 / 21,306</text>
+  <text x="104" y="251" font-weight="bold" fill="#036c73">18.28% visited</text>
+  <text x="308" y="251" font-weight="bold">10.62% visited</text>
+  <text x="206" y="293" font-weight="bold">For the same customer profile</text>
+  <rect x="6" y="307" width="400" height="75" rx="8" fill="#e5f4f1"/>
+  <text x="206" y="335">Response = P(visit with email)</text>
+  <text x="206" y="364" font-weight="bold" fill="#036c73">Uplift = response − P(visit without email)</text>
+</svg>

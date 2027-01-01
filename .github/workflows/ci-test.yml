@@ -23,6 +23,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+      - name: Check Python style
+        run: |
+          python -m pip install ruff==0.17.8
+          ruff check .
       - name: Check CI workflow guards
         run: node --test .github/tests/*.test.cjs docs/tests/*.test.cjs
       - name: Install package and test dependencies
@@ -92,17 +96,24 @@ jobs:
       - name: Build Simplified Chinese HTML and archive with warnings as errors
         env:
           READTHEDOCS: 'True'
+          READTHEDOCS_PROJECT: scikit-uplift-zh-cn
           READTHEDOCS_VERSION: latest
+          READTHEDOCS_VERSION_TYPE: branch
           READTHEDOCS_LANGUAGE: zh-cn
           READTHEDOCS_CANONICAL_URL: https://www.uplift-modeling.com/zh-cn/latest/
         run: |
           python -m sphinx -W -b html docs "$RUNNER_TEMP/docs-zh"
+          test "$(grep -cF 'www.googletagmanager.com/gtag/js?id=G-' "$RUNNER_TEMP/docs-zh/index.html")" -eq 1
+          test "$(grep -cF 'js/notebook-links.js' "$RUNNER_TEMP/docs-zh/index.html")" -eq 1
           python -m sphinx -W -b singlehtml -d "$RUNNER_TEMP/docs-zh/.doctrees" docs "$RUNNER_TEMP/docs-zh-archive"
       - name: Check all Chinese pages, tutorials and downloads
         run: python docs/tests/check_zh_cn.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh" "$RUNNER_TEMP/gettext" --complete --archive "$RUNNER_TEMP/docs-zh-archive"
       - name: Check page sitemaps against both HTML builds
         run: |
           python -m unittest discover -s docs/tests -p test_page_sitemaps.py
+          python -m unittest discover -s docs/tests -p test_rtd_robots.py
+          cmp docs/_extra/robots.txt "$RUNNER_TEMP/docs/robots.txt"
+          test ! -e "$RUNNER_TEMP/docs-zh/robots.txt"
           python docs/tests/check_sitemaps.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh"
           test ! -e "$RUNNER_TEMP/docs-zh-archive/pages.xml"
       - name: Test the published documentation checker offline
@@ -111,6 +122,7 @@ jobs:
         run: |
           python -m unittest discover -s docs/tests -p test_internal_links.py
           python docs/tests/check_internal_links.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh"
+          python docs/tests/check_guide_anchors.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh"
       - name: Check that unchanged documentation reuses the build cache
         shell: bash
         run: |
@@ -152,3 +164,25 @@ jobs:
           export READTHEDOCS_CANONICAL_URL=https://www.uplift-modeling.com/zh-cn/stable/
           READTHEDOCS_LANGUAGE=zh-cn python -m sphinx -W -b html -d "$RUNNER_TEMP/docs-zh/.doctrees" docs "$RUNNER_TEMP/stable"
           python docs/tests/check_release_canonicals.py "$RUNNER_TEMP"
+          for site in stable stable-en tag; do test ! -e "$RUNNER_TEMP/$site/robots.txt"; done
+      - name: Check development editions before publication
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev'
+        run: |
+          python -m unittest discover -s docs/tests -p 'test_dev*.py'
+          bash docs/tests/build_dev_docs.sh "$RUNNER_TEMP"
+      - name: Save the two development editions for review
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dev-docs-${{ github.sha }}
+          path: ${{ runner.temp }}/dev/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save the offline development copies outside the public site
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dev-offline-${{ github.sha }}
+          path: ${{ runner.temp }}/zip/
+          if-no-files-found: error
+          retention-days: 7

@@ -3,33 +3,25 @@
 import numpy as np
 import pandas as pd
 from sklearn import get_config
-from sklearn.base import BaseEstimator, clone
+from sklearn.base import clone
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import has_fit_parameter
 
 from ..utils._validation import _check_indices
+from ._base import _UpliftEstimator
 from ._effect import (
-    _check_effect_estimator, _encode_treatment, _ordered_propensity, _predict_effect,
-    _predict_outcome, _predict_propensity,
+    _check_effect_estimator, _cross_fit_strata, _encode_treatment, _ordered_propensity,
+    _predict_effect, _predict_outcome, _predict_propensity,
 )
 from .multi_treatment import (
     _check_prediction_data, _check_training_data, _fit_classifier, _set_feature_info,
+    _uses_regression,
 )
 
 
 def _rows(X, indices):
     return X.iloc[indices] if isinstance(X, pd.DataFrame) else X[indices]
-
-
-def _cross_fit_strata(y, codes, n_groups, cv):
-    """Keep both outcomes from each group represented in every fold."""
-    if not isinstance(cv, (int, np.integer)) or cv < 2:
-        raise ValueError("cv must be an integer of at least 2.")
-    strata = 2 * codes + y
-    if np.bincount(strata, minlength=2 * n_groups).min() < cv:
-        raise ValueError("Each group needs at least cv examples of both 0 and 1.")
-    return strata
 
 
 def _weight_parameter(estimator):
@@ -45,7 +37,9 @@ def _weight_parameter(estimator):
                 raise TypeError("The effect pipeline must not transform sample_weight.")
             router = estimator.get_metadata_routing()
             if not hasattr(router, "route_params"):
-                raise TypeError("Routing sample_weight through Pipeline requires scikit-learn >= 1.4.")
+                raise TypeError(
+                    "Routing sample_weight through Pipeline requires scikit-learn >= 1.4."
+                )
             routed = router.route_params(caller="fit", params={"sample_weight": object()})
             if "sample_weight" not in routed[name]["fit"]:
                 raise TypeError("The final regressor must request sample_weight for fit.")
@@ -58,21 +52,23 @@ def _weight_parameter(estimator):
 
         # A meta-estimator can route sample_weight exclusively to score.
         if isinstance(get_routing_for_object(estimator), MetadataRouter):
-            raise TypeError("Cannot verify sample_weight delivery through another metadata router. "
-                            "Use a direct regressor or a Pipeline ending in one.")
+            raise TypeError(
+                "Cannot verify sample_weight delivery through another metadata router. "
+                "Use a direct regressor or a Pipeline ending in one."
+            )
 
     if not has_fit_parameter(estimator, "sample_weight"):
         raise TypeError("The effect regressor's fit must accept sample_weight.")
     return "__".join([*path, "sample_weight"])
 
 
-class RLearner(BaseEstimator):
+class RLearner(_UpliftEstimator):
     """Estimate each treatment's uplift by regressing residuals within a pair.
 
     For each treatment, pool its rows with the control rows. Predict the
     outcome from the features alone. Subtract this prediction from the
     outcome and the within-pair treatment probability from the treatment
-    indicator. Each fitted classifier predicts only on held-out folds.
+    indicator. Each nuisance model predicts only on held-out folds.
 
     With outcome residual u and treatment residual v, fit an effect regressor
     to u / v with sample weights v squared. For squared error this minimizes
@@ -80,8 +76,11 @@ class RLearner(BaseEstimator):
     Only the fitted effect regressors are needed at prediction time.
 
     Args:
-        outcome_estimator (classifier): Cloneable binary classifier with
-            ``predict_proba``. One clone is fitted per pair and fold.
+        outcome_estimator (estimator): A classifier with ``predict_proba`` for binary
+            outcomes or a regressor with ``predict`` for numeric outcomes. A regressor
+            uses ``predict`` even if it also implements ``predict_proba`` or the
+            observed values are all zeros and ones.
+            One clone is fitted per pair and fold.
         effect_estimator (regressor): Cloneable squared-error regressor with
             an explicit ``sample_weight`` parameter in ``fit``. For a scikit-learn
             Pipeline, the weights go to its final regressor. With metadata
@@ -94,7 +93,8 @@ class RLearner(BaseEstimator):
         propensity_estimator (classifier, optional): Binary classifier with
             ``predict_proba`` to estimate assignment within each pair and fold.
             Leave unset when passing known probabilities to ``fit``.
-        cv (int): Number of shuffled folds stratified by assignment and outcome.
+        cv (int): Number of shuffled folds stratified by assignment and,
+            for classifiers, by outcome too.
         random_state (int, optional): Seed for the folds. Set seeds on the
             base estimators separately.
 
@@ -115,16 +115,20 @@ class RLearner(BaseEstimator):
         self.cv = cv
         self.random_state = random_state
 
-    def _fit_pair(self, X, y, treated, strata, known, weight_param):
+    def _fit_pair(self, X, y, treated, strata, known, weight_param, regression):
         folds = StratifiedKFold(self.cv, shuffle=True, random_state=self.random_state)
         outcome_residual = np.empty(len(y))
         p = np.empty((len(y), 2)) if known is None else known
         for train, valid in folds.split(X, strata):
             # Select rows separately: an outcome pipeline can scale its inputs in place.
-            outcome = _fit_classifier(self.outcome_estimator, _rows(X, train), y[train])
-            outcome_residual[valid] = y[valid] - _predict_outcome(outcome, _rows(X, valid))
+            outcome = clone(self.outcome_estimator).fit(_rows(X, train), y[train])
+            prediction = _predict_outcome(outcome, _rows(X, valid), regression)
+            with np.errstate(over="ignore"):
+                outcome_residual[valid] = y[valid] - prediction
             if known is None:
-                assignment = _fit_classifier(self.propensity_estimator, _rows(X, train), treated[train])
+                assignment = _fit_classifier(
+                    self.propensity_estimator, _rows(X, train), treated[train]
+                )
                 predicted = _predict_propensity(assignment, _rows(X, valid))
                 p[valid] = _ordered_propensity(predicted, len(valid), [0, 1])
 
@@ -143,8 +147,9 @@ class RLearner(BaseEstimator):
 
         Args:
             X (ndarray or DataFrame): Features observed before assignment.
-            y (array-like): Binary outcomes with at least ``cv`` examples of
-                each outcome in every group.
+            y (array-like): One outcome per row. A classifier needs at least
+                ``cv`` examples of both 0 and 1 per group. A regressor needs
+                finite numeric outcomes and at least ``cv`` rows per group.
             treatment (array-like): One assignment per row, all strings or all
                 numbers. Pandas inputs must share the same index in the same order.
             propensity (dict or DataFrame, optional): Assignment probabilities
@@ -162,14 +167,18 @@ class RLearner(BaseEstimator):
             TypeError: If an estimator does not support its role.
         """
         _check_indices(X, y, treatment, propensity)
-        y, treatment, labels, control = _check_training_data(X, y, treatment, self.control)
+        regression = _uses_regression(self.outcome_estimator)
+        y, treatment, labels, control = _check_training_data(
+            X, y, treatment, self.control, regression=regression)
         if (propensity is None) == (self.propensity_estimator is None):
             raise ValueError("Supply exactly one of propensity and propensity_estimator.")
         _check_effect_estimator(self.effect_estimator)
         weight_param = _weight_parameter(self.effect_estimator)
 
         groups, codes = _encode_treatment(treatment, control, labels)
-        strata = _cross_fit_strata(y, codes, len(groups), self.cv)
+        if not isinstance(self.cv, (int, np.integer)) or self.cv < 2:
+            raise ValueError("cv must be an integer of at least 2.")
+        strata = _cross_fit_strata(y, codes, len(groups), self.cv, regression)
         known = None
         if propensity is not None:
             known = _ordered_propensity(propensity, len(y), groups)
@@ -180,7 +189,7 @@ class RLearner(BaseEstimator):
             treated = (codes[pair] == j).astype(int)
             pair_p = None if known is None else known[np.ix_(pair, [0, j])]
             estimators[label] = self._fit_pair(
-                X[pair], y[pair], treated, strata[pair], pair_p, weight_param
+                X[pair], y[pair], treated, strata[pair], pair_p, weight_param, regression
             )
 
         self.estimators_ = estimators
@@ -198,7 +207,7 @@ class RLearner(BaseEstimator):
         Returns:
             ndarray: Effects of shape (n_samples, n_active_treatments) in
             ``treatment_labels_`` order. With one active treatment the shape is
-            (n_samples, 1). Estimates can fall outside [-1, 1].
+            (n_samples, 1). Effects are in outcome units and can fall outside [-1, 1].
 
         Raises:
             ValueError: If the features or effect predictions are invalid.

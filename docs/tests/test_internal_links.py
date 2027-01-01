@@ -4,8 +4,43 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from bs4 import BeautifulSoup
+
 import check_internal_links as links
 from check_archived_releases import archive_targets, build_native_targets, check_archive_targets
+from check_guide_anchors import ArchiveGuideAnchors, check_citation_urls
+
+
+class ArchiveGuideTest(unittest.TestCase):
+    def test_examples_permalink_stays_in_its_chapter(self):
+        def chapter(name, key, target):
+            return (f'<span id="document-user_guide/{name}"></span>'
+                    f'<section id="{key}"><h6>Python examples'
+                    f'<a class="headerlink" href="#{target}">¶</a></h6></section>')
+
+        intro = chapter("introduction/index", "python-examples", "python-examples")
+        for key, target, problem in (
+            ("python-examples", "python-examples", "Duplicate"),
+            ("qini-examples", "python-examples", "Misplaced"),
+        ):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, problem):
+                ArchiveGuideAnchors().feed(intro + chapter("metrics/qini-curve", key, target))
+        ArchiveGuideAnchors().feed(intro + chapter("metrics/qini-curve", "qini-examples", "qini-examples"))
+
+
+class GuideCitationsTest(unittest.TestCase):
+    def test_registry_covers_sections_and_rubrics_but_stops_before_credits(self):
+        citation = '<p><a class="external" href="https://example.org/study#page=3">Paper</a></p>'
+        credits = '<section id="credits"><a class="external" href="https://example.org/author">Author</a></section>'
+        for block in (
+            f'<section id="references">{citation}</section>',
+            f'<p class="rubric" id="references">参考文献</p>{citation}',
+        ):
+            with self.subTest(block=block):
+                main = BeautifulSoup(block + credits, "html.parser")
+                check_citation_urls(main, "index.html", {"https://example.org/study"})
+                with self.assertRaisesRegex(AssertionError, "example.org/study"):
+                    check_citation_urls(main, "index.html", set())
 
 
 class InternalLinksTest(unittest.TestCase):
@@ -24,7 +59,8 @@ class InternalLinksTest(unittest.TestCase):
 
     def check(self, **kwargs):
         return links.check_site(self.sites, {"v0.5.0"}, kwargs.get("archived", set()),
-                                kwargs.get("published", set()), backport=kwargs.get("backport", False))
+                                kwargs.get("published", set()), backport=kwargs.get("backport", False),
+                                dev=kwargs.get("dev", False))
 
     def test_nested_page_and_cross_language_links(self):
         self.write("guide/demo.html", """
@@ -35,6 +71,11 @@ class InternalLinksTest(unittest.TestCase):
             <img src="data:image/png;base64,AA=="><a href="mailto:user@example.net"></a>
         """)
         self.assertEqual(self.check(), [])
+
+    def test_dev_links_require_an_explicit_preview_and_real_destinations(self):
+        self.write("guide.html", '<a href="/zh-cn/dev/#示例"></a><a href="/en/dev/#missing"></a>')
+        self.assertEqual(sum("unknown documentation version" in error for error in self.check()), 2)
+        self.assertEqual(self.check(dev=True), ["en/guide.html: /en/dev/#missing (missing anchor)"])
 
     def test_missing_links_include_source_and_target(self):
         self.write("api/demo.html", """

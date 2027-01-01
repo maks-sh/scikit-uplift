@@ -1,0 +1,426 @@
+[
+  {
+    "topic": "data",
+    "title": "The Hillstrom Challenge",
+    "authors": "Radcliffe (2008)",
+    "url": "https://stochasticsolutions.com/pdf/HillstromChallenge.pdf",
+    "en": "Compare alternative ways to score the Hillstrom email challenge.",
+    "zh": "比较 Hillstrom 邮件挑战赛的评估方法。",
+    "aliases": [
+      "https://www.stochasticsolutions.com/pdf/HillstromChallenge.pdf"
+    ]
+  },
+  {
+    "topic": "data",
+    "title": "A Large Scale Benchmark for Uplift Modeling",
+    "authors": "Diemert et al. (2018)",
+    "url": "https://www.adkdd.org/papers/a-large-scale-benchmark-for-uplift-modeling/2018",
+    "en": "See how a large randomized advertising experiment became the Criteo benchmark.",
+    "zh": "了解 Criteo 如何从大规模随机广告实验构建基准数据集。",
+    "aliases": [
+      "https://lig-pimlig.liglab.fr/_amini/Publis/large-scale-benchmark.pdf"
+    ]
+  },
+  {
+    "topic": "intro",
+    "title": "Causal Inference and Uplift Modelling: A Review of the Literature",
+    "authors": "Gutierrez & Gérardy (2017)",
+    "url": "https://proceedings.mlr.press/v67/gutierrez17a.html",
+    "en": "Start with the link between causal inference and uplift modeling.",
+    "zh": "从因果推断与增量建模的关系入门。",
+    "start": true
+  },
+  {
+    "topic": "intro",
+    "title": "Causal Inference: What If",
+    "authors": "Hernán & Robins (2020)",
+    "url": "https://miguelhernan.org/whatifbook",
+    "en": "What assumptions let us estimate causal effects from observed data?",
+    "zh": "在什么假设下可以从观测数据估计因果效应？"
+  },
+  {
+    "topic": "intro",
+    "title": "Statistics and Causal Inference",
+    "authors": "Holland (1986)",
+    "url": "https://doi.org/10.2307/2289064",
+    "en": "Why can we observe only one potential outcome for each customer?",
+    "zh": "为什么每位顾客只能观测到一个潜在结果？",
+    "aliases": [
+      "https://doi.org/10.1080/01621459.1986.10478354"
+    ]
+  },
+  {
+    "topic": "intro",
+    "title": "Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods",
+    "authors": "Kane, Lo & Zheng (2014)",
+    "url": "https://link.springer.com/article/10.1057/jma.2014.18",
+    "en": "Compare methods for finding customers who respond because of a campaign.",
+    "zh": "比较识别因营销活动而响应的顾客的方法。"
+  },
+  {
+    "topic": "intro",
+    "title": "Profit Driven Business Analytics: A Practitioner’s Guide to Transforming Big Data into Added Value",
+    "authors": "Verbeke, Baesens & Bravo (2018)",
+    "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119443179.ch4",
+    "en": "Connect predictions to the costs and benefits of business decisions.",
+    "zh": "把预测与商业决策的成本和收益联系起来。"
+  },
+  {
+    "topic": "intro",
+    "title": "The True Lift Model",
+    "authors": "Lo (2002)",
+    "url": "https://doi.org/10.1145/772862.772872",
+    "en": "Distinguish customers likely to respond from those influenced by an offer.",
+    "zh": "区分可能响应的顾客与受优惠影响而响应的顾客。"
+  },
+  {
+    "topic": "intro",
+    "title": "Retention Futility: Targeting High-Risk Customers Might Be Ineffective",
+    "authors": "Ascarza (2018)",
+    "url": "https://journals.sagepub.com/doi/full/10.1509/jmr.16.0163",
+    "en": "Why can targeting customers at high risk of churn fail to retain them?",
+    "zh": "为什么针对高流失风险顾客的挽留策略可能失效？"
+  },
+  {
+    "topic": "intro",
+    "title": "A Sub-linear, Massive-scale Look-alike Audience Extension System",
+    "authors": "Ma et al. (2016)",
+    "url": "https://proceedings.mlr.press/v53/ma16.html",
+    "en": "How does a look-alike model find customers similar to an existing audience?",
+    "zh": "相似人群模型如何找到与现有受众相似的顾客？"
+  },
+  {
+    "topic": "intro",
+    "title": "The central role of the propensity score in observational studies for causal effects",
+    "authors": "Rosenbaum & Rubin (1983)",
+    "url": "https://doi.org/10.1093/biomet/70.1.41",
+    "en": "Study how propensity scores balance observed covariates.",
+    "zh": "了解倾向得分如何平衡可观测协变量。"
+  },
+  {
+    "topic": "policy",
+    "title": "Confidence intervals for policy evaluation in adaptive experiments",
+    "authors": "Hadad et al. (2021)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8054003/",
+    "en": "Estimate uncertainty when assignment probabilities change as data arrive.",
+    "zh": "当分配概率随数据更新而变化时，如何估计不确定性？"
+  },
+  {
+    "topic": "models",
+    "title": "Real-World Uplift Modelling with Significance-Based Uplift Trees",
+    "authors": "Radcliffe & Surry (2011)",
+    "url": "https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf",
+    "en": "See how a tree can split customers by differences in treatment effects.",
+    "zh": "了解如何根据干预效应差异划分顾客。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects",
+    "authors": "Yadlowsky et al. (2025)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/",
+    "en": "Compare rankings by weighting the effects in different top fractions of the list.",
+    "zh": "对排名靠前的不同比例人群的效应加权，比较多个排序。",
+    "aliases": [
+      "https://arxiv.org/abs/2111.07966",
+      "https://arxiv.org/pdf/2111.07966"
+    ],
+    "start": true
+  },
+  {
+    "topic": "policy",
+    "title": "Qini Curves for Multi-Armed Treatment Rules",
+    "authors": "Sverdrup et al. (2024, online)",
+    "url": "https://doi.org/10.1080/10618600.2024.2418820",
+    "en": "Trace the value of several actions as the available budget changes.",
+    "zh": "观察预算变化时多种干预方案的价值。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Uplift modeling tutorial: metrics, Part 3 (Russian)",
+    "authors": "MTS · Habr",
+    "url": "https://habr.com/ru/companies/ru_mts/articles/538934/",
+    "en": "Work through uplift metrics and their plots in this Russian-language tutorial.",
+    "zh": "通过这篇俄语教程学习增量指标及其图形。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Calibration Error for Heterogeneous Treatment Effects",
+    "authors": "Xu & Yadlowsky (2022)",
+    "url": "https://proceedings.mlr.press/v151/xu22c.html",
+    "en": "Measure the gap between predicted effects and effects estimated in comparable groups.",
+    "zh": "衡量预测效应与相似群体中估计效应之间的差距。"
+  },
+  {
+    "topic": "metrics",
+    "title": "A Generalization of Sampling Without Replacement From a Finite Universe",
+    "authors": "Horvitz & Thompson (1952)",
+    "url": "https://doi.org/10.1080/01621459.1952.10483446",
+    "en": "See why inverse probability weights account for unequal sampling chances.",
+    "zh": "理解逆概率加权如何处理不等概率抽样。"
+  },
+  {
+    "topic": "policy",
+    "title": "Doubly Robust Policy Evaluation and Learning",
+    "authors": "Dudík, Langford & Li (2011)",
+    "url": "https://arxiv.org/abs/1103.4601",
+    "en": "Combine outcome predictions and assignment probabilities to evaluate a policy.",
+    "zh": "结合结果预测和分配概率评估策略。"
+  },
+  {
+    "topic": "policy",
+    "title": "Policy Learning with Observational Data",
+    "authors": "Athey & Wager (2021)",
+    "url": "https://doi.org/10.3982/ECTA15732",
+    "en": "Learn treatment rules from observational data under explicit assumptions.",
+    "zh": "在明确假设下用观测数据学习干预规则。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Using control groups to target on predicted lift",
+    "authors": "Radcliffe (2007)",
+    "url": "https://www.research.ed.ac.uk/en/publications/using-control-groups-to-target-on-predicted-lift-building-and-ass/",
+    "en": "Read the original motivation for measuring gains against a control group.",
+    "zh": "了解利用对照组衡量增量收益的初衷。"
+  },
+  {
+    "topic": "models",
+    "title": "Decision Trees for Uplift Modeling",
+    "authors": "Rzepakowski & Jaroszewicz (2010)",
+    "url": "https://home.ipipan.waw.pl/sj/pdf/ICDM10web.pdf",
+    "en": "Compare treatment and control outcomes within uplift tree leaves.",
+    "zh": "比较增量树叶节点内干预组与对照组的结果。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Quality Measures for Uplift Models",
+    "authors": "Surry & Radcliffe (2011)",
+    "url": "https://stochasticsolutions.com/pdf/kdd2011late.pdf",
+    "en": "Compare Qini normalizations with and without negative treatment effects.",
+    "zh": "比较允许或排除负干预效应时的 Qini 归一化方法。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Adjusted Qini (§3.1.3)",
+    "authors": "Yi & Frost (2020)",
+    "url": "https://ryi.me/papers/uplift_eval.pdf",
+    "en": "Follow the local adjustment for unequal group counts at a score threshold.",
+    "zh": "了解如何在每个得分阈值处校正组间人数差异。"
+  },
+  {
+    "topic": "metrics",
+    "title": "CLDM workshop paper on uplift ranking and AUC",
+    "authors": "Betlei, Diemert & Amini (2020)",
+    "url": "https://causalrlworkshop.github.io/pdf/CLDM_13.pdf",
+    "en": "Explore the workshop formulation of uplift ranking through pairwise comparisons.",
+    "zh": "了解研讨会论文如何通过成对比较表述增量排序。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Uplift Modeling with Generalization Guarantees",
+    "authors": "Betlei, Diemert & Amini (2020)",
+    "url": "https://arxiv.org/pdf/2012.09897",
+    "en": "Relate area under an uplift curve to ranking performance within each arm.",
+    "zh": "将增量曲线下面积与各组内的排序表现联系起来。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Generic Machine Learning Inference on Heterogeneous Treatment Effects in Randomized Experiments",
+    "authors": "Chernozhukov et al. (2025)",
+    "url": "https://doi.org/10.3982/ECTA19303",
+    "en": "Assess broad patterns of effect heterogeneity in randomized experiments.",
+    "zh": "评估随机实验中干预效应异质性的总体模式。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Improving uplift model evaluation on randomized controlled trial data",
+    "authors": "Bokelmann & Lessmann (2024)",
+    "url": "https://doi.org/10.1016/j.ejor.2023.09.018",
+    "en": "Explore how outcome adjustment can reduce noise in ranking evaluation.",
+    "zh": "了解如何通过结果调整减少排序评估中的噪声。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Causal Isotonic Calibration for Heterogeneous Treatment Effects",
+    "authors": "van der Laan et al. (2023)",
+    "url": "https://proceedings.mlr.press/v202/van-der-laan23a.html",
+    "en": "Recalibrate effect predictions while preserving their order.",
+    "zh": "在保持预测顺序的同时重新校准效应。"
+  },
+  {
+    "topic": "models",
+    "title": "Learning to Rank for Uplift Modeling",
+    "authors": "Devriendt et al. (2022)",
+    "url": "https://doi.org/10.1109/TKDE.2020.3048510",
+    "en": "Compare learning to rank with estimating individual response probabilities.",
+    "zh": "比较直接学习排序与估计个体响应概率。",
+    "aliases": [
+      "https://arxiv.org/abs/2002.05897"
+    ]
+  },
+  {
+    "topic": "metrics",
+    "title": "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation",
+    "authors": "Cawley & Talbot (2010)",
+    "url": "https://www.jmlr.org/papers/v11/cawley10a.html",
+    "en": "Understand why tuning and reporting performance on the same sample can be optimistic.",
+    "zh": "理解在同一样本上调参与报告表现为何会过于乐观。"
+  },
+  {
+    "topic": "metrics",
+    "title": "Bootstrap Methods: Another Look at the Jackknife",
+    "authors": "Efron (1979)",
+    "url": "https://doi.org/10.1214/aos/1176344552",
+    "en": "Use resampling to estimate the uncertainty of a statistic.",
+    "zh": "通过重抽样估计统计量的不确定性。"
+  },
+  {
+    "topic": "models",
+    "title": "Comparison of meta-learners for estimating multi-valued treatment heterogeneous effects",
+    "authors": "Acharki et al. (2023)",
+    "url": "https://proceedings.mlr.press/v202/acharki23a.html",
+    "en": "Compare meta-learners when several treatments share one control group.",
+    "zh": "比较多个干预共享同一个对照组时的元学习器。"
+  },
+  {
+    "topic": "models",
+    "title": "Towards optimal doubly robust estimation of heterogeneous causal effects",
+    "authors": "Kennedy, E. H. (2023)",
+    "url": "https://doi.org/10.1214/23-EJS2157",
+    "en": "Study the two stages of doubly robust treatment effect estimation.",
+    "zh": "学习双重稳健干预效应估计的两个阶段。"
+  },
+  {
+    "topic": "models",
+    "title": "Metalearners for estimating heterogeneous treatment effects using machine learning",
+    "authors": "Künzel et al. (2019)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/",
+    "en": "Compare S-, T- and X-learners and see when group sizes matter.",
+    "zh": "比较 S、T 和 X 学习器，了解组别规模何时重要。",
+    "aliases": [
+      "https://doi.org/10.1073/pnas.1804597116"
+    ],
+    "start": true
+  },
+  {
+    "topic": "models",
+    "title": "Nonparametric estimation of heterogeneous treatment effects: From theory to learning algorithms",
+    "authors": "Curth and van der Schaar (2021)",
+    "url": "https://proceedings.mlr.press/v130/curth21a.html",
+    "en": "Connect assumptions about response functions to the choice of learner.",
+    "zh": "将响应函数的假设与学习器选择联系起来。"
+  },
+  {
+    "topic": "models",
+    "title": "Estimating individual treatment effect: generalization bounds and algorithms",
+    "authors": "Shalit, Johansson & Sontag (2017)",
+    "url": "https://proceedings.mlr.press/v70/shalit17a.html",
+    "en": "Study how representation learning addresses differences between groups.",
+    "zh": "了解表示学习如何处理组间差异。"
+  },
+  {
+    "topic": "models",
+    "title": "Quasi-oracle estimation of heterogeneous treatment effects",
+    "authors": "Nie, X. and Wager, S. (2021)",
+    "url": "https://doi.org/10.1093/biomet/asaa076",
+    "en": "See how residualizing outcomes and assignments leads to the R-learner.",
+    "zh": "了解如何通过结果和分配的残差构建 R 学习器。"
+  },
+  {
+    "topic": "models",
+    "title": "Uplift modeling for clinical trial data",
+    "authors": "Jaśkowski & Jaroszewicz (2012)",
+    "url": "https://home.ipipan.waw.pl/sj/pdf/logsemi.pdf",
+    "en": "Turn uplift estimation into a classification problem for randomized trials.",
+    "zh": "将随机试验中的增量估计转化为分类问题。"
+  },
+  {
+    "topic": "models",
+    "title": "Recursive partitioning for heterogeneous causal effects",
+    "authors": "Athey & Imbens (2016)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4941430/",
+    "en": "Discover subgroups with different treatment effects using causal trees.",
+    "zh": "利用因果树发现干预效应不同的子群。"
+  },
+  {
+    "topic": "models",
+    "title": "Bayesian Regression Tree Models for Causal Inference: Regularization, Confounding, and Heterogeneous Effects",
+    "authors": "Hahn, Murray & Carvalho (2020)",
+    "url": "https://doi.org/10.1214/19-BA1195",
+    "en": "Separate baseline risk and treatment effects with Bayesian trees.",
+    "zh": "用贝叶斯树分离基线风险与干预效应。"
+  },
+  {
+    "topic": "models",
+    "title": "Uplift Prediction with Dependent Feature Representation in Imbalanced Treatment and Control Conditions",
+    "authors": "Betlei, Diemert & Amini (2018)",
+    "url": "https://doi.org/10.1007/978-3-030-04221-9_5",
+    "en": "Learn feature representations when treatment and control sizes differ.",
+    "zh": "在干预组和对照组规模不同时学习特征表示。"
+  },
+  {
+    "topic": "policy",
+    "title": "Uplift Modeling with Multiple Treatments and General Response Types",
+    "authors": "Zhao, Fang & Simchi-Levi (2017)",
+    "url": "https://doi.org/10.1137/1.9781611974973.66",
+    "en": "Choose among several treatments for different types of outcomes.",
+    "zh": "针对不同类型的结果在多种干预中进行选择。"
+  },
+  {
+    "topic": "policy",
+    "title": "Trustworthy Online Controlled Experiments",
+    "authors": "Kohavi, Tang & Xu (2020)",
+    "url": "https://doi.org/10.1017/9781108653985",
+    "en": "Plan a controlled experiment and decide which outcomes to monitor.",
+    "zh": "设计对照实验并确定要监测的结果。",
+    "start": true
+  },
+  {
+    "topic": "policy",
+    "title": "What is meant by intention to treat analysis? Survey of published randomised controlled trials",
+    "authors": "Hollis & Campbell (1999)",
+    "url": "https://doi.org/10.1136/bmj.319.7211.670",
+    "en": "Understand why analyses should retain participants in their assigned groups.",
+    "zh": "理解为何分析时应保留参与者最初的分组。"
+  },
+  {
+    "topic": "policy",
+    "title": "Controlled experiments on the web: survey and practical guide",
+    "authors": "Kohavi et al. (2009)",
+    "url": "https://doi.org/10.1007/s10618-008-0114-1",
+    "en": "Review practical pitfalls in online randomized experiments.",
+    "zh": "了解在线随机实验的常见陷阱。"
+  },
+  {
+    "topic": "data",
+    "title": "MineThatData E-Mail Analytics and Data Mining Challenge",
+    "authors": "Hillstrom (2008)",
+    "url": "https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html",
+    "en": "Read the retailer’s original questions about email visits, orders and spending.",
+    "zh": "阅读零售商最初提出的邮件访问、下单和消费问题。",
+    "start": true
+  },
+  {
+    "topic": "extra",
+    "title": "Dependent and Shared Data Representations Improve Uplift Prediction in Imbalanced Treatment Conditions",
+    "authors": "Betlei, Diemert & Amini (2018) · FAIM Workshop on CausalML",
+    "url": null,
+    "en": "Consider shared representations for experiments with unequal group sizes.",
+    "zh": "了解不等组实验中的共享表示。"
+  },
+  {
+    "topic": "extra",
+    "title": "Machine Learning Methods for Estimating Heterogeneous Causal Effects",
+    "authors": "Athey & Imbens (2015)",
+    "url": "https://arxiv.org/abs/1504.01132",
+    "en": "Read the earlier working paper on discovering heterogeneous effects.",
+    "zh": "阅读关于发现异质效应的早期工作论文。"
+  },
+  {
+    "topic": "extra",
+    "title": "Testing a New Metric for Uplift Models",
+    "authors": "Mesalles Naranjo (2012) · MSc dissertation",
+    "url": null,
+    "en": "Explore an alternative metric for comparing uplift models.",
+    "zh": "了解比较增量模型的另一种指标。"
+  }
+]
