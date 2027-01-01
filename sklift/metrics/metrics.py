@@ -56,7 +56,7 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
         treatment (pandas.Series): Assignments for all rows. Use unique,
             nonmissing sample IDs shared with the outcome Series.
         kwargs: Metric options such as ``strategy``, ``k`` or ``bins``.
-            For ``'qini_auc_score'``, set ``strategy='by_group'`` to rank
+            For AUUC and Qini, set ``strategy='by_group'`` to rank
             treatment and control separately within each validation fold.
             For ``'gain_auc_score'``, supply ``propensity``. Pass row-specific
             probabilities and any independently trained outcome predictions
@@ -169,10 +169,12 @@ def _score_uplift(y_true, uplift, *, metric, treatment_value, **kwargs):
     return metric(y_true, uplift, t, **kwargs)
 
 
-def uplift_curve(y_true, uplift, treatment):
+def uplift_curve(y_true, uplift, treatment, *, strategy='overall'):
     """Compute Uplift curve.
 
-    For computing the area under the Uplift Curve, see :func:`.uplift_auc_score`.
+    Multiply the response rate difference by the selected audience
+    size. With ``'by_group'`` this equals the Qini curve times the
+    ratio of total to treated sample size.
 
     Pandas inputs must have the same index in the same order. Other inputs
     are matched by position.
@@ -182,9 +184,16 @@ def uplift_curve(y_true, uplift, treatment):
         uplift (array-like): One predicted score per sample, with shape
             (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
+        strategy (str): Use one threshold (``'overall'``, default) or
+            equal coverage in separately ranked groups (``'by_group'``).
+            The latter interpolates responses linearly within ties.
 
     Returns:
-        array (shape = [>2]), array (shape = [>2]): Points on a curve.
+        tuple: Audience sizes (possibly fractional) and estimated
+        incremental outcomes, starting at the origin.
+
+    Raises:
+        ValueError: For invalid strategies or missing experimental groups.
 
     See also:
         :func:`.uplift_auc_score`: Compute normalized
@@ -198,16 +207,14 @@ def uplift_curve(y_true, uplift, treatment):
 
     References:
         Devriendt, F., Guns, T., & Verbeke, W. (2020).
-        Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
+        `Learning to rank for uplift modeling
+        <https://arxiv.org/abs/2002.05897>`_. See the discussion of
+        joint and separate rankings.
     """
 
-    check_consistent_length(y_true, uplift, treatment)
-    _check_indices(y_true, uplift, treatment)
-    uplift = _binary_uplift_scores(uplift)
-    check_is_binary(treatment)
-    check_is_binary(y_true)
-
-    y_true, treatment = np.array(y_true), np.array(treatment)
+    y_true, uplift, treatment = _curve_inputs(y_true, uplift, treatment, strategy)
+    if strategy == 'by_group':
+        return _group_uplift_curve(*_ranked_groups(y_true, uplift, treatment))
 
     desc_score_indices = np.argsort(uplift, kind="mergesort")[::-1]
     y_true, uplift, treatment = (
@@ -244,12 +251,12 @@ def uplift_curve(y_true, uplift, treatment):
     return num_all, curve_values
 
 
-def perfect_uplift_curve(y_true, treatment):
+def perfect_uplift_curve(y_true, treatment, *, strategy='overall'):
     """Compute the perfect (optimum) Uplift curve.
 
     Maximizes trapezoidal area over rankings, including tied scores.
-    For computing the
-    area under the Uplift Curve, see :func:`.uplift_auc_score`.
+    With ``'by_group'``, rank treated responders first and control
+    responders last to attain the largest gain at every coverage.
 
     Pandas inputs must have the same index in the same order. Other inputs
     are matched by position.
@@ -257,9 +264,16 @@ def perfect_uplift_curve(y_true, treatment):
     Args:
         y_true (1d array-like): Correct (true) binary target values.
         treatment (1d array-like): Treatment labels.
+        strategy (str): Use one threshold (``'overall'``, default) or
+            equal coverage in separately ranked groups (``'by_group'``).
+            The latter interpolates responses linearly within ties.
 
     Returns:
-        array (shape = [>2]), array (shape = [>2]): Points on a curve.
+        tuple: Audience sizes (possibly fractional) and estimated
+        incremental outcomes, starting at the origin.
+
+    Raises:
+        ValueError: For invalid strategies or missing experimental groups.
 
     See also:
         :func:`.uplift_curve`: Compute the points of the uplift curve.
@@ -270,11 +284,13 @@ def perfect_uplift_curve(y_true, treatment):
         :func:`.plot_uplift_curve`: Plot Uplift curves from predictions.
     """
 
+    _check_curve_strategy(strategy)
     check_consistent_length(y_true, treatment)
     _check_indices(y_true, treatment)
-    check_is_binary(treatment)
-    check_is_binary(y_true)
-    y_true, treatment = np.array(y_true), np.array(treatment)
+    y_true, treatment = _curve_labels(y_true, treatment, strategy)
+    if strategy == 'by_group':
+        treated = treatment == 1
+        return _perfect_group_uplift(y_true[treated], y_true[~treated])
 
     cr_num = int(np.sum((y_true == 1) & (treatment == 0)))  # Control Responders
     tn_num = int(np.sum((y_true == 0) & (treatment == 1)))  # Treated Non-Responders
@@ -314,7 +330,7 @@ def perfect_uplift_curve(y_true, treatment):
     return uplift_curve(y_true, perfect_uplift, treatment)
 
 
-def uplift_auc_score(y_true, uplift, treatment):
+def uplift_auc_score(y_true, uplift, treatment, *, strategy='overall'):
     """Compute the normalized area under the uplift curve (AUUC).
 
     Use AUUC to compare rankings across audience sizes. Subtract the
@@ -331,6 +347,9 @@ def uplift_auc_score(y_true, uplift, treatment):
         uplift (array-like): One predicted score per sample, with shape
             (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment (1) and control (0) labels.
+        strategy (str): Use one threshold (``'overall'``, default) or
+            equal coverage in separately ranked groups (``'by_group'``).
+            The latter interpolates responses linearly within ties.
 
     Returns:
         float: Normalized AUUC. A score of 0 matches the area for
@@ -339,7 +358,9 @@ def uplift_auc_score(y_true, uplift, treatment):
         targeting.
 
     Raises:
-        ZeroDivisionError: With scikit-learn 1.7 or later, if the perfect
+        ValueError: For an unknown strategy or zero reference area
+            with ``'by_group'``.
+        ZeroDivisionError: For ``'overall'`` with scikit-learn 1.7 or later, if the perfect
             and random reference curves have the same area. The normalized
             score is undefined in this case. Earlier versions can return
             NaN or infinity with a runtime warning instead.
@@ -351,7 +372,8 @@ def uplift_auc_score(y_true, uplift, treatment):
 
         :func:`.plot_uplift_curve`: Plot the uplift curve.
 
-        :func:`.qini_auc_score`: Compute the Qini coefficient.
+        :func:`.qini_auc_score`: With ``'by_group'`` and
+            ``negative_effect=True``, gives exactly the same score.
 
     Example::
 
@@ -361,19 +383,18 @@ def uplift_auc_score(y_true, uplift, treatment):
         scores = [0.4, 0.3, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3]
         treatment = [0, 1, 1, 1, 0, 0, 1, 0]
         print(uplift_auc_score(purchased, scores, treatment))
+        print(uplift_auc_score(purchased, scores, treatment, strategy="by_group"))
 
-    The normalized AUUC is about 0.565. The model captures about
+    The default AUUC is about 0.565. The model captures about
     56% of the area between the random and perfect uplift curves.
     For a fixed budget, use :func:`.uplift_at_k` to check the
     selected audience.
     """
 
-    check_consistent_length(y_true, uplift, treatment)
-    _check_indices(y_true, uplift, treatment)
-    uplift = _binary_uplift_scores(uplift)
-    check_is_binary(treatment)
-    check_is_binary(y_true)
-    y_true, treatment = np.array(y_true), np.array(treatment)
+    y_true, uplift, treatment = _curve_inputs(y_true, uplift, treatment, strategy)
+    if strategy == 'by_group':
+        # Scaling all three curves by N/T cancels in normalization.
+        return _group_rank_score(*_ranked_groups(y_true, uplift, treatment), negative_effect=True)
 
     x_actual, y_actual = uplift_curve(y_true, uplift, treatment)
     x_perfect, y_perfect = perfect_uplift_curve(y_true, treatment)
@@ -386,16 +407,16 @@ def uplift_auc_score(y_true, uplift, treatment):
     return auc_score_actual / auc_score_perfect
 
 
-class _UndefinedQiniError(ValueError):
+class _UndefinedCurveError(ValueError):
     """A valid sample has no reference or no area to normalize by."""
 
 
-def _check_qini_strategy(strategy):
+def _check_curve_strategy(strategy):
     if not isinstance(strategy, str) or strategy not in ('overall', 'by_group'):
         raise ValueError(f"strategy must be 'overall' or 'by_group', got {strategy!r}.")
 
 
-def _qini_labels(y_true, treatment, strategy):
+def _curve_labels(y_true, treatment, strategy):
     if strategy == 'by_group':
         if np.ma.is_masked(y_true) or np.ma.is_masked(treatment):
             raise ValueError("y_true and treatment cannot contain masked values.")
@@ -406,8 +427,8 @@ def _qini_labels(y_true, treatment, strategy):
     return np.asarray(y_true), np.asarray(treatment)
 
 
-def _qini_inputs(y_true, uplift, treatment, strategy):
-    _check_qini_strategy(strategy)
+def _curve_inputs(y_true, uplift, treatment, strategy):
+    _check_curve_strategy(strategy)
     check_consistent_length(y_true, uplift, treatment)
     _check_indices(y_true, uplift, treatment)
     if strategy == 'by_group':
@@ -417,11 +438,11 @@ def _qini_inputs(y_true, uplift, treatment, strategy):
         if isinstance(uplift, (list, tuple)):
             uplift = np.asarray(uplift, dtype=object)
     uplift = _binary_uplift_scores(uplift)
-    y_true, treatment = _qini_labels(y_true, treatment, strategy)
+    y_true, treatment = _curve_labels(y_true, treatment, strategy)
     return y_true, uplift, treatment
 
 
-def _qini_groups(y_true, uplift, treatment):
+def _ranked_groups(y_true, uplift, treatment):
     """Yield responses in descending score order and the ends of ties."""
     for group in (1, 0):
         mask = treatment == group
@@ -435,11 +456,23 @@ def _response_curve(responses, ends):
     return np.r_[0., np.flatnonzero(ends) + 1], np.r_[0., counts]
 
 
-def _group_qini_curve(y_true, uplift, treatment):
-    t = int(np.count_nonzero(treatment))
-    c = len(treatment) - t
-    (qt, rt), (qc, rc) = (_response_curve(*group)
-                          for group in _qini_groups(y_true, uplift, treatment))
+def _perfect_group_uplift(treated, control):
+    t, c = len(treated), len(control)
+    a, b = int(np.count_nonzero(treated)), int(np.count_nonzero(control))
+    x, gain = _perfect_group_qini(t, c, a, b, negative_effect=True)
+    return x, gain * ((t + c) / t)
+
+
+def _group_uplift_curve(treated, control):
+    x, gain = _group_qini_curve(treated, control)
+    gain *= (len(treated[0]) + len(control[0])) / len(treated[0])
+    return x, gain
+
+
+def _group_qini_curve(treated, control):
+    t, c = len(treated[0]), len(control[0])
+    qt, rt = _response_curve(*treated)
+    qc, rc = _response_curve(*control)
     # Interpolate in units of 1/(t*c) coverage and 1/c responses.
     # Equal fractions then share an integer knot, and pure response
     # blocks have slope 0 or 1 even when the two curves nearly cancel.
@@ -450,14 +483,14 @@ def _group_qini_curve(y_true, uplift, treatment):
     gain = np.interp(q, qt, rt * c) - np.interp(q, qc, rc * t)
     gain /= c
     gain[-1] = endpoint
-    return len(treatment) * (q / (t * c)), gain
+    return (t + c) * (q / (t * c)), gain
 
 
 def _qini_delta(t, c, a, b):
     """Return the numerator of the rate difference over t * c."""
     delta = a * c - b * t
     if delta < 0:
-        raise _UndefinedQiniError("negative_effect=False requires non-negative observed net gain.")
+        raise _UndefinedCurveError("negative_effect=False requires non-negative observed net gain.")
     return delta
 
 
@@ -476,7 +509,7 @@ def _perfect_group_qini(t, c, a, b, negative_effect):
     return (t + c) * q, gain
 
 
-def _qini_concordance(responses, ends):
+def _group_concordance(responses, ends):
     """Count concordant minus discordant responder/non-responder pairs."""
     n = len(responses)
     a = int(np.count_nonzero(responses))
@@ -493,11 +526,10 @@ def _qini_concordance(responses, ends):
     return a, int(positives @ (n - stop - start))
 
 
-def _group_qini_score(y_true, uplift, treatment, negative_effect):
-    t = int(np.count_nonzero(treatment))
-    c = len(treatment) - t
-    (a, ht), (b, hc) = (_qini_concordance(*group)
-                        for group in _qini_groups(y_true, uplift, treatment))
+def _group_rank_score(treated, control, *, negative_effect):
+    t, c = len(treated[0]), len(control[0])
+    a, ht = _group_concordance(*treated)
+    b, hc = _group_concordance(*control)
     # Twice the area above random in each group, on unit axes, is
     # its signed pair count divided by group size squared. Cancel
     # the common scale and keep products exact until the final ratio.
@@ -507,8 +539,8 @@ def _group_qini_score(y_true, uplift, treatment, negative_effect):
         delta = _qini_delta(t, c, a, b)
         denominator = delta * (t * c - delta)
     if denominator == 0:
-        raise _UndefinedQiniError(
-            "Qini with strategy='by_group' requires a nonzero reference area above random."
+        raise _UndefinedCurveError(
+            "Qini and AUUC with strategy='by_group' require a nonzero reference area above random."
         )
     return (ht * c**2 - hc * t**2) / denominator
 
@@ -593,10 +625,10 @@ def qini_curve(y_true, uplift, treatment, *, strategy='overall'):
         separate and joint rankings, respectively.
     """
 
-    y_true, uplift, treatment = _qini_inputs(y_true, uplift, treatment, strategy)
+    y_true, uplift, treatment = _curve_inputs(y_true, uplift, treatment, strategy)
 
     if strategy == 'by_group':
-        return _group_qini_curve(y_true, uplift, treatment)
+        return _group_qini_curve(*_ranked_groups(y_true, uplift, treatment))
 
     desc_score_indices = np.argsort(uplift, kind="mergesort")[::-1]
 
@@ -679,10 +711,10 @@ def perfect_qini_curve(y_true, treatment, negative_effect=True, *, strategy='ove
         uses the zero-downlift reference (``negative_effect=False``).
     """
 
-    _check_qini_strategy(strategy)
+    _check_curve_strategy(strategy)
     check_consistent_length(y_true, treatment)
     _check_indices(y_true, treatment)
-    y_true, treatment = _qini_labels(y_true, treatment, strategy)
+    y_true, treatment = _curve_labels(y_true, treatment, strategy)
     n_samples = len(y_true)
 
     if not isinstance(negative_effect, bool):
@@ -815,13 +847,14 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True, *, strategy=
     """
 
     # TODO: Add Continuous Outcomes
-    y_true, uplift, treatment = _qini_inputs(y_true, uplift, treatment, strategy)
+    y_true, uplift, treatment = _curve_inputs(y_true, uplift, treatment, strategy)
 
     if not isinstance(negative_effect, bool):
         raise TypeError(f'Negative_effects flag should be bool, got: {type(negative_effect)}')
 
     if strategy == 'by_group':
-        return _group_qini_score(y_true, uplift, treatment, negative_effect)
+        return _group_rank_score(*_ranked_groups(y_true, uplift, treatment),
+                                 negative_effect=negative_effect)
 
     x_actual, y_actual = qini_curve(y_true, uplift, treatment)
     x_perfect, y_perfect = perfect_qini_curve(y_true, treatment, negative_effect)
