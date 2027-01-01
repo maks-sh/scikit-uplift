@@ -153,7 +153,7 @@ Both strategies select ranks 1, 2 and 3. With **by_group**, rank 6 replaces rank
 
    A fraction ``0 < k < 1`` gives a customer count rounded down. An integer ``k`` specifies the count directly. The cutoff applies to the full ranking with ``overall`` and to each group with ``by_group``. With ``overall``, a selection missing either group raises ``ValueError``.
 
-   With 100 customers, both ``k=0.29`` and ``k=0.298`` select 29. The calculation uses the shortest decimal that converts back to the same floating-point value. It first widens NumPy ``float16`` and ``float32`` values to Python floats. For example, ``np.float32(0.7)`` is slightly below 0.7, so it selects 6 of 10 customers.
+   With 100 customers, both 29% and 29.8% select 29 customers. With 300 customers, ``k=1 / 3`` selects 100. If you know your exact budget, pass an integer. For example, ``k=100`` selects 100 customers in total with ``overall`` and 100 from each group with ``by_group``.
 
    For the 100% point in the illustration, subtract the two full-group visit rates directly. ``uplift_at_k`` rejects both ``k=1.0`` and a count equal to the full sample size.
 
