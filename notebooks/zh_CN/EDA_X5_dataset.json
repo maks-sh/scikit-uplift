@@ -1,10 +1,10 @@
 {
-  "sha256": "83f931ec9ba9e26a63d0540307580575310019d1bba8fedaf8556b55c58eaa64",
+  "sha256": "6f7e09e35ab648ddc1cc8e3e035a89ee71700911eeebf7c7ac76fdd55e4c2e4a",
   "markdown": {
     "0": "# 用 X5 RetailHero 的购物记录分析短信营销效果",
     "1": "X5 Retail Group 为 2019 年冬季的 [RetailHero 竞赛](https://ods.ai/competitions/x5-retailhero-uplift-modeling/data)提供了这份数据。如果短信预算只够覆盖一成顾客，能否用活动前的购物记录帮助选人？我们先把购物明细整理成每位顾客一行的特征表，再给顾客打分，比较高分人群中短信组和对照组的购买率。",
     "2": "## 加载数据",
-    "3": "本例需要 scikit-uplift 0.8.0 或更高版本。用 Plotly 绘图，通过 Kaleido 将图表显示为 PNG 图片。重新运行绘图单元格时需要 Chrome 或 Chromium。安装下面的依赖后，如果系统里还没有浏览器，可以在终端运行 `plotly_get_chrome` 安装 Chrome。要显示中文标注，系统中还需要支持中文的字体，例如 Noto Sans CJK SC。\n\n用 [fetch_x5()（API 文档，英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_x5.html#x5-retailhero-uplift-modeling-dataset) 加载数据。首次下载的三个压缩文件合计约 620 MB。购物明细有 4,500 多万行，读入内存和合并表格时需要预留足够空间。",
+    "3": "本例需要 scikit-uplift 0.8.0 或更高版本。用 Plotly 绘图，通过 Kaleido 将图表显示为 PNG 图片。重新运行绘图单元格时需要 Chrome 或 Chromium。安装下面的依赖后，如果系统里还没有浏览器，可在本地终端运行 `plotly_get_chrome`，或在 Colab 代码单元格中运行 `!plotly_get_chrome` 安装 Chrome。要显示中文标注，系统中还需要支持中文的字体，例如 Noto Sans CJK SC。\n\n用 [fetch_x5()（API 文档，英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_x5.html#x5-retailhero-uplift-modeling-dataset) 加载数据。首次下载的三个压缩文件合计约 620 MB。购物明细有 4,500 多万行，读入内存和合并表格时需要预留足够空间。",
     "6": "用 `keys()` 查看可以按名称读取的字段。`dataset['data']` 中有顾客表 `clients`、有标签的顾客名单 `train` 和历史购买明细表 `purchases`。与 `train` 逐行对应的干预标记和购买标签分别保存在 `dataset['treatment']` 和 `dataset['target']` 中。",
     "9": "## 合并前先核对每张表中一行代表什么\n\n分组和购买标签对应参加活动的顾客，购物明细表中同一位顾客却可能有多条记录。如果把每条明细都算作一位参加活动的顾客，分母就会偏大。下面先核对顾客编号，再做右连接，并将购物明细汇总为每位顾客一行。\n\n构造特征时只应使用活动分组之前的交易。把数据随机划分为训练集和测试集，无法消除使用后续交易造成的信息泄漏。",
     "10": "完整的缓存数据集包含 400,162 位顾客、200,039 条活动标签和 45,786,568 条购物明细。一次性合并全部购物明细并对交易编号和商品编号分别去重计数，得到的模型输入与分块汇总一致。两张图均在 Linux x86_64 上用 Plotly 7.2.0 生成。由于运行环境限制了 Kaleido 对本地文件的访问，保存的图片由本机 Chromium 通过本地 HTTP 服务渲染。",
