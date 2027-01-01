@@ -314,13 +314,13 @@ From experiment to deployment
 
 We started with one customer and a simple question. Would sending an email change their decision to visit? We still cannot observe both outcomes for that customer. What we can test is whether using our estimates to decide whom to contact brings more people to the website.
 
-After launch, record the action, its assignment probability and the outcome. Keep a randomized sample in which each action you want to compare still has a chance of being assigned. That gives the next model evidence about customers the current rule would skip.
+After launch, record the action, its assignment probability and the outcome. For a sample of customers, keep assigning actions at random. Each customer in that sample should have a chance of receiving the men’s email, the women’s email or no email. This lets us estimate effects even for customers the current policy would skip.
 
 .. image:: ../../_static/images/user_guide/policies/policy-ab-journey.svg
    :align: center
    :width: 100%
    :class: intro-art
-   :alt: Randomize, align X, W and Y, estimate uplift, evaluate the ranking, choose a policy, A/B test and deploy. Preserve randomization for future evaluation.
+   :alt: Randomize, align X, W and Y, estimate uplift, evaluate the ranking, choose a policy, A/B test and deploy. Keep randomizing actions for a sample of customers.
 
 **Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
 

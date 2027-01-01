@@ -12,8 +12,8 @@ msgstr ""
 msgid "References"
 msgstr "参考文献"
 
-msgid "Select a title to open the source. The links below each entry take you to the guide pages that cite it."
-msgstr "点击标题打开原文。每条文献下方的链接可带你前往引用它的指南页面。"
+msgid "Select a linked title to open the source. Links below an entry take you to the guide pages that cite it."
+msgstr "点击带链接的标题即可打开原文。文献下方的链接可带你前往引用它的指南页面。"
 
 msgid "Where should I start?"
 msgstr "从哪里开始？"

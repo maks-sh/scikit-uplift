@@ -4,9 +4,35 @@ import json
 import re
 import sys
 from collections import Counter
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 from bs4 import BeautifulSoup
+
+
+class ArchiveGuideAnchors(HTMLParser):
+    """Check permalinks in the combined book without loading the notebook DOM."""
+
+    def __init__(self):
+        super().__init__()
+        self.owner = ""
+        self.targets = {}
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        key = attrs.get("id", "")
+        if tag == "span" and key.startswith("document-"):
+            self.owner = key
+        in_guide = self.owner.startswith("document-user_guide/")
+        if key:
+            previous = self.targets.setdefault(key, self.owner)
+            if previous != self.owner and (in_guide or previous.startswith("document-user_guide/")):
+                raise ValueError(f"Duplicate archive ID {key} in {previous} and {self.owner}")
+        if in_guide and tag == "a" and "headerlink" in attrs.get("class", "").split():
+            target = unquote(attrs["href"].removeprefix("#"))
+            if self.targets.get(target) != self.owner:
+                raise ValueError(f"Misplaced archive permalink #{target} in {self.owner}")
 
 
 def check_citation_urls(main, page, lookup):
@@ -84,7 +110,8 @@ def check(directory, pages):
             # A surviving numeric ID must still land on its original topic.
             expected = {
                 "id1": "uplift-by-percentile.html#id1",
-                "id2": "uplift-by-percentile.html#weighted-average-uplift",
+                "id2": "../../migration.html#migrate-from-weighted-average-uplift",
+                "weighted-average-uplift": "../../migration.html#migrate-from-weighted-average-uplift",
                 "id3": "choosing-an-uplift-metric.html#cheat-sheet",
                 "id4": "uplift-by-percentile.html#id4",
                 "id5": "choosing-an-uplift-metric.html#compare-curves",

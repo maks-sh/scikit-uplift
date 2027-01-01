@@ -210,14 +210,14 @@ msgstr "比较排序时保持覆盖率一致。如果策略还改变支出，应
 msgid "From experiment to deployment"
 msgstr "从实验到上线"
 
-msgid "Randomize, align X, W and Y, estimate uplift, evaluate the ranking, choose a policy, A/B test and deploy. Preserve randomization for future evaluation."
-msgstr "随机分配，对齐 X、W 和 Y，估计增量，评估排序，选择策略，开展 A/B 测试并上线。保留随机分配用于后续评估。"
+msgid "Randomize, align X, W and Y, estimate uplift, evaluate the ranking, choose a policy, A/B test and deploy. Keep randomizing actions for a sample of customers."
+msgstr "随机分配，对齐 X、W 和 Y，估计增量，评估排序，选择策略，开展 A/B 测试并上线。继续将一部分顾客随机分配到各干预组和对照组。"
 
 msgid "We started with one customer and a simple question. Would sending an email change their decision to visit? We still cannot observe both outcomes for that customer. What we can test is whether using our estimates to decide whom to contact brings more people to the website."
 msgstr "一开始，我们问的是给一位顾客发邮件会不会改变他的访问决定。我们依然无法同时观察同一位顾客收邮件和不收邮件的结果。但现在我们可以检验，按估计结果选择联系对象能否带来更多访客。"
 
-msgid "After launch, record the action, its assignment probability and the outcome. Keep a randomized sample in which each action you want to compare still has a chance of being assigned. That gives the next model evidence about customers the current rule would skip."
-msgstr "上线后，记录行动、分配概率和结果。保留一部分随机实验样本，让要比较的每种行动都有机会被分配。下一轮模型就能了解当前策略会跳过的顾客。"
+msgid "After launch, record the action, its assignment probability and the outcome. For a sample of customers, keep assigning actions at random. Each customer in that sample should have a chance of receiving the men’s email, the women’s email or no email. This lets us estimate effects even for customers the current policy would skip."
+msgstr "上线后，记录行动、分配概率和结果。继续对一部分顾客随机分配行动，让其中每位顾客都有机会收到男装邮件、收到女装邮件或不收到邮件。这样，即使对当前策略不会联系的顾客，我们也能估计邮件的效果。"
 
 msgid "References"
 msgstr "参考文献"

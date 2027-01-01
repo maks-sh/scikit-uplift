@@ -262,9 +262,57 @@ The second row in all seven Python examples is Hillstrom customer ``21569``. Eac
    :class: intro-art
    :alt: Predicted changes in percentage points for customer 21569. S +2.88, T +0.38, X −1.34, R +3.79, DR +3.58, Class Transformation +4.97 and Transformed Outcome +1.28.
 
-Suppose we email customers only when predicted uplift is positive. The :ref:`S-learner <#solo_model-examples>` and :ref:`T-learner <#two_models-examples>` would send the email. The :ref:`X-learner <#x_learner-examples>` would skip it. We can observe only one outcome for this customer. How do we decide which ranking to trust?
+Email everyone with positive predicted uplift. Under this rule, the :ref:`S-learner <#solo_model-examples>` and :ref:`T-learner <#two_models-examples>` would email this customer. The :ref:`X-learner <#x_learner-examples>` would skip them. Would a better ranking settle the question?
 
-Use :doc:`uplift metrics <../metrics/index>` to compare the rankings on held-out customers.
+.. _same-ranking-different-decisions:
+
+Take the X-learner’s predictions for all 12,784 test customers. Add **2 percentage points** to every prediction without retraining the model. Customer 21569 moves from −1.34 pp to +0.66 pp and now gets the email. Who changes position in the ranking?
+
+.. image:: ../../_static/images/user_guide/models/xlearner_threshold.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Adding 2 pp leaves Qini at 0.007278. The number of positive predictions rises from 12,587 to 12,784.
+
+**Nobody changes rank.** The :doc:`Qini coefficient <../metrics/qini-curve>` stays the same. A fixed budget of 1,000 emails would reach the same people in the same order. The zero threshold, however, adds **197 recipients**. Shifting the scores gives us no evidence that those extra emails will bring more visitors.
+
+.. container:: guide-details
+
+   Reproduce the X-learner comparison in Python
+
+   Use the same split and trees as in the :ref:`X-learner example <#x_learner-examples>`. Scores are changes in probability, so 0.02 means two percentage points.
+
+   .. code-block:: python
+
+      from sklearn.model_selection import train_test_split
+      from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+      from sklift.datasets import fetch_hillstrom
+      from sklift.metrics import qini_auc_score
+      from sklift.models import XLearner
+
+      X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+      keep = arm.isin(["Mens E-Mail", "No E-Mail"])
+      X = X.loc[keep, ["recency", "history"]]
+      w = (arm[keep] == "Mens E-Mail").astype(int)
+      train, test = train_test_split(X.index, test_size=0.3, random_state=42)
+
+      classifier = DecisionTreeClassifier(
+          max_depth=4, min_samples_leaf=200, random_state=42
+      )
+      regressor = DecisionTreeRegressor(
+          max_depth=3, min_samples_leaf=200, random_state=42
+      )
+      model = XLearner(classifier, regressor)
+      model.fit(X.loc[train], y.loc[train], w.loc[train], propensity={0: 0.5, 1: 0.5})
+      uplift = model.predict(X.loc[test]).reshape(-1)
+
+      for scores in (uplift, uplift + 0.02):
+          qini = qini_auc_score(y.loc[test], scores, w.loc[test])
+          emails = (scores > 0).sum()
+          print(f"Customer {test[1]}: {100 * scores[1]:+.2f} pp")
+          print(f"Emails: {emails:,}, Qini: {qini:.6f}")
+
+With a fixed budget, use :doc:`uplift metrics <../metrics/index>` to compare rankings. To check the size of predicted effects, look at :doc:`calibration <../metrics/uplift-calibration>`. To decide whether to email everyone above zero, :doc:`evaluate that policy <../metrics/policy>` on held-out customers.
 
 References
 ==========

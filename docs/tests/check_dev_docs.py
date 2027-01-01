@@ -15,6 +15,7 @@ from packaging.version import Version
 
 import sklift
 from check_archived_releases import ORIGIN, PROJECT
+from check_guide_anchors import ArchiveGuideAnchors
 from check_internal_links import HOSTS
 from check_rtd_robots import check_images
 
@@ -39,6 +40,10 @@ def download_sources(language):
 
 
 def check_page(name, text, language, revision, version, archive, source=None, offline=None):
+    if archive:
+        anchors = ArchiveGuideAnchors()
+        anchors.feed(text)
+        anchors.close()
     # Avoid building a DOM for the large notebook outputs in singlehtml.
     tags = SoupStrainer(["head", "meta", "link", "aside", "a"])
     page = BeautifulSoup(text, "html.parser", parse_only=tags)

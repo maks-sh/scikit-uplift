@@ -78,6 +78,9 @@ msgstr "在 sklift 中，调用 :doc:`uplift_by_percentile()（英文） </api/m
 msgid "The :ref:`selection strategy <uplift-at-k-strategies>` also applies here. With **by_group**, split treatment and control rankings separately and compare matching bands."
 msgstr "这里也适用\\ :ref:`筛选策略 <uplift-at-k-strategies>`。选择 **by_group** 时分别划分干预组和对照组，再比较对应区间。"
 
+msgid "If you used weighted average uplift (WAU), see :ref:`how to choose a replacement <migrate-from-weighted-average-uplift>`."
+msgstr "如果之前使用加权平均增量（WAU），请参阅\\ :ref:`如何选择替代指标 <migrate-from-weighted-average-uplift>`。"
+
 msgid "How do I read the plot?"
 msgstr "如何解读图表？"
 
@@ -135,8 +138,11 @@ msgstr "对于人均订单数等计数数据，如果样本可能只有 0 和 1�
 msgid "Mean outcomes and missing estimates"
 msgstr "均值与缺失估计"
 
-msgid "The table reports ``mean_outcome_treatment`` and ``mean_outcome_control``. With independent observations, each group’s mean has estimated variance :math:`s^2/n`, where :math:`s^2` is the sample variance and :math:`n` is the group size. The ``std_*`` columns show standard errors. In the top half, the two means have standard errors of £1 and £2. The standard error of uplift is :math:`\\sqrt{1^2 + 2^2}`, about £2.24."
-msgstr "表格中的 ``mean_outcome_treatment`` 和 ``mean_outcome_control`` 分别表示干预组和对照组的均值。当各观测值相互独立时，组均值的方差估计为 :math:`s^2/n`，其中 :math:`s^2` 为样本方差，:math:`n` 为组内人数。``std_*`` 各列给出的是标准误。在排名前一半的顾客中，两组均值的标准误分别为 1 英镑和 2 英镑。增量的标准误为 :math:`\\sqrt{1^2 + 2^2}`，约为 2.24 英镑。"
+msgid "The table reports ``mean_outcome_treatment`` and ``mean_outcome_control``. With independent observations, each group’s mean has estimated variance :math:`s^2/n`, where :math:`s^2` is the sample variance and :math:`n` is the group size. The ``std_*`` columns show standard errors."
+msgstr "表格中的 ``mean_outcome_treatment`` 和 ``mean_outcome_control`` 分别表示干预组和对照组的均值。当各观测值相互独立时，组均值的方差估计为 :math:`s^2/n`，其中 :math:`s^2` 为样本方差，:math:`n` 为组内人数。``std_*`` 各列给出的是标准误。"
+
+msgid "In the top half, the two message recipients spent £12 and £10. The two controls spent £6 and £10. The group means are £11 and £8, with standard errors of £1 and £2. The standard error of uplift is :math:`\\sqrt{1^2 + 2^2}`, about £2.24."
+msgstr "在排名前半段的顾客中，干预组两人分别消费 £12 和 £10，对照组两人分别消费 £6 和 £10。两组均值分别为 £11 和 £8，标准误分别为 £1 和 £2。增量的标准误为 :math:`\\sqrt{1^2 + 2^2}`，约为 £2.24。"
 
 msgid "With one observation, the group mean is available but its standard error and the standard error of uplift are ``NaN``. With no observations, the group mean and uplift are also ``NaN``. The total row uses all observations in each group to estimate its mean and standard error."
 msgstr "如果组内只有一个观测值，仍能计算组均值，但均值和增量的标准误均为 ``NaN``。如果组内没有观测值，组均值和增量也为 ``NaN``。汇总行使用各组的全部观测值估计该组的均值和标准误。"

@@ -1,6 +1,9 @@
 """Render translated guide containers after gettext and cross-reference resolution."""
 
+from collections import Counter, defaultdict
+
 from docutils import nodes
+from sphinx import addnodes
 from sphinx.errors import ExtensionError
 
 
@@ -22,6 +25,49 @@ def prepare_details(app, doctree, docname):
             raise ExtensionError(f"{docname}: guide-details needs a summary paragraph and body")
         summary = GuideSummary("", *block[0].children)
         block.replace_self(GuideDetails("", summary, *block.children[1:], **block.attributes))
+
+
+def _document_elements(node, docname):
+    # singlehtml nests the included documents, so retain the enclosing page
+    # when returning from a child toctree.
+    if isinstance(node, addnodes.start_of_file):
+        docname = node["docname"]
+    yield docname, node
+    for child in node.children:
+        if isinstance(child, nodes.Element):
+            yield from _document_elements(child, docname)
+
+
+def scope_archive_fragments(app, doctree, docname):
+    """Disambiguate repeated guide IDs before singlehtml drops the document part of links."""
+    if app.builder.name != "singlehtml":
+        return
+    counts = Counter(key for node in doctree.findall(nodes.Element) for key in node["ids"])
+    aliases = defaultdict(dict)
+    links = {}
+    for page, node in _document_elements(doctree, docname):
+        if not page.startswith("user_guide/"):
+            continue
+        for i, key in enumerate(node["ids"]):
+            if counts[key] > 1:
+                scoped = f"{page.replace('/', '-')}--{key}"
+                node["ids"][i] = scoped
+                aliases[page][key] = scoped
+                links[app.builder.get_target_uri(page) + "#" + key] = "#" + scoped
+
+    # Local references carry a refid. Cross-document links still have both
+    # fragments, e.g. index.html#document-user_guide/models/index#references.
+    for page, node in _document_elements(doctree, docname):
+        local = aliases.get(page, {})
+        if node.get("refid") in local:
+            node["refid"] = local[node["refid"]]
+        if node.get("backrefs"):
+            node["backrefs"] = [local.get(key, key) for key in node["backrefs"]]
+        uri = node.get("refuri", "")
+        if uri in links:
+            node["refuri"] = links[uri]
+        elif uri.startswith("#") and uri[1:] in local:
+            node["refuri"] = "#" + local[uri[1:]]
 
 
 def preserve_model_fragments(app, doctree, docname):
@@ -50,9 +96,9 @@ METRIC_BOOKMARKS = {
     "uplift-k": "uplift-at-k",
     "uplift-by-percentile": "uplift-by-percentile",
     "id1": "uplift-by-percentile",
-    "id2": "uplift-by-percentile#weighted-average-uplift",
+    "id2": "/migration#migrate-from-weighted-average-uplift",
     "id4": "uplift-by-percentile",
-    "weighted-average-uplift": "uplift-by-percentile",
+    "weighted-average-uplift": "/migration#migrate-from-weighted-average-uplift",
     "continuous-outcomes-and-counts": "uplift-by-percentile",
     "continuous-outcome-metrics": "uplift-by-percentile",
     "area-under-uplift-curve": "uplift-curve",
@@ -103,7 +149,7 @@ def preserve_chapter_fragments(app, doctree, docname):
     section += bookmarks
     for old, target in METRIC_BOOKMARKS.items():
         page, _, anchor = target.partition("#")
-        dest = "user_guide/metrics/" + page
+        dest = page[1:] if page.startswith("/") else "user_guide/metrics/" + page
         url = app.builder.get_relative_uri(docname, dest) + "#" + (anchor or old)
         bookmarks += nodes.reference("", app.env.titles[dest].astext(), internal=True,
                                    refuri=url, ids=[old], classes=["metric-bookmark"])
@@ -134,6 +180,7 @@ def setup(app):
     app.add_node(GuideDetails, html=(open_details, close_details))
     app.add_node(GuideSummary, html=(open_summary, close_summary))
     app.connect("doctree-resolved", prepare_details)
+    app.connect("doctree-resolved", scope_archive_fragments, priority=800)
     app.connect("doctree-resolved", preserve_model_fragments)
     app.connect("doctree-resolved", preserve_chapter_fragments)
     app.connect("html-page-context", metric_scripts)

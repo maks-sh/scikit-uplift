@@ -33,7 +33,12 @@
     overflow-wrap: anywhere;
 }
 
-.rst-content :is(.guide-details, .guide-pair, .carousel-step) div.math {
+.rst-content .guide-details code .pre {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.rst-content div.math {
     overflow-x: auto;
     max-width: 100%;
 }

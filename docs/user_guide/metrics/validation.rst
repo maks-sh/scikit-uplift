@@ -102,7 +102,7 @@ This is **selection bias**. When we pick the largest estimate, we also tend to p
 How should we split the data?
 =============================
 
-Let’s rewind to the original Hillstrom split. How would we choose a limit before seeing test outcomes? Compare 10%, 20% and 25% coverage using only the 44,800 development customers. At each limit, rank customers by the largest positive uplift across M and W.
+Let’s rewind to the original Hillstrom split. How would we choose a limit before seeing test outcomes? Use only the 44,800 development customers to compare coverage limits of 10%, 20% and 25%. For each customer, compare the predicted uplifts for the men’s email (M) and the women’s email (W). Rank customers by the higher estimate. Skip anyone for whom neither estimate is positive.
 
 .. carousel::
    :local:
@@ -189,7 +189,9 @@ Let’s rewind to the original Hillstrom split. How would we choose a limit befo
 
    How we reproduced the Hillstrom comparison
 
-   Use the :doc:`tutorial’s split and training row order </tutorials/multi-treatment-uplift>`. For this budget comparison, use four shuffled folds stratified by assignment (seed 42). Refit StandardScaler and the logistic T-learner within each fold. Apply treatment_policy_at_budget separately at 1,120, 2,240 and 2,800 emails, then use evaluate_policy with assignment probabilities of ⅓. Compute means before rounding. These estimates compare three limits, not every possible budget.
+   Use the :doc:`tutorial’s 70/30 split </tutorials/multi-treatment-uplift>` (seed 42). Sort the development rows by assignment with ``Womens E-Mail`` first, then ``Mens E-Mail`` and ``No E-Mail``. Use the tutorial’s ``assignment.sort_values()`` to match the row order within each group. Then create four shuffled folds stratified by assignment (seed 42).
+
+   Refit ``StandardScaler`` and the logistic T-learner within each fold. Apply ``treatment_policy_at_budget`` separately at 1,120, 2,240 and 2,800 emails, then use ``evaluate_policy`` with assignment probabilities of ⅓. Compute means before rounding. These estimates compare only the three limits we tried.
 
 .. hint::
 

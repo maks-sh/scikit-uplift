@@ -7,7 +7,7 @@ This reading list covers uplift modeling from experiment design to policy evalua
 
 .. hint::
 
-   Select a title to open the source. The links below each entry take you to the guide pages that cite it.
+   Select a linked title to open the source. Links below an entry take you to the guide pages that cite it.
 
 Where should I start?
 --------------------------------------------------------------------------------

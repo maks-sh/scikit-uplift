@@ -7,8 +7,25 @@ from unittest.mock import patch
 from bs4 import BeautifulSoup
 
 import check_internal_links as links
-from check_guide_anchors import check_citation_urls
 from check_archived_releases import archive_targets, build_native_targets, check_archive_targets
+from check_guide_anchors import ArchiveGuideAnchors, check_citation_urls
+
+
+class ArchiveGuideTest(unittest.TestCase):
+    def test_examples_permalink_stays_in_its_chapter(self):
+        def chapter(name, key, target):
+            return (f'<span id="document-user_guide/{name}"></span>'
+                    f'<section id="{key}"><h6>Python examples'
+                    f'<a class="headerlink" href="#{target}">¶</a></h6></section>')
+
+        intro = chapter("introduction/index", "python-examples", "python-examples")
+        for key, target, problem in (
+            ("python-examples", "python-examples", "Duplicate"),
+            ("qini-examples", "python-examples", "Misplaced"),
+        ):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, problem):
+                ArchiveGuideAnchors().feed(intro + chapter("metrics/qini-curve", key, target))
+        ArchiveGuideAnchors().feed(intro + chapter("metrics/qini-curve", "qini-examples", "qini-examples"))
 
 
 class GuideCitationsTest(unittest.TestCase):

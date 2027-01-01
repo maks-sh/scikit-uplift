@@ -15,8 +15,8 @@ msgstr "S-learner（单模型法）"
 msgid "An **S-learner** trains a single model on both groups and uses the treatment assignment as an extra feature. The S stands for **single**."
 msgstr "**S-learner** 将干预分配作为额外特征，用两组数据训练同一个模型。S 代表单个模型（single）。"
 
-msgid "For the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, suppose we want to predict whether a customer will visit the website within 14 days. We can use an ordinary classifier such as logistic regression."
-msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>` 中，我们想预测顾客是否会在 14 天内访问网站。可以使用逻辑回归等常规分类模型。"
+msgid "For the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, suppose we want to predict whether a customer will visit the website within 14 days. We’ll use a decision tree as the base classifier."
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>` 中，我们想预测顾客是否会在 14 天内访问网站。这里用决策树作为基础分类器。"
 
 msgid "Once the model is trained, we can ask it two questions about the same customer."
 msgstr "模型训练好后，我们可以针对同一位顾客提出两个问题。"
@@ -84,8 +84,8 @@ msgstr "对 m 行数据预测 m 个访问概率，分组标记为 0"
 msgid "6. Estimate uplift"
 msgstr "6. 估计增量"
 
-msgid "The next three predictions illustrate the calculation. The second customer is most likely to visit after an email. The first has the largest predicted increase. For the third, the model predicts a decrease of 15 percentage points."
-msgstr "下面用三个假设的预测结果说明计算过程。第二位顾客收到邮件后的访问概率最高，第一位的预计增幅最大，第三位的预计访问概率则下降 15 个百分点。"
+msgid "Suppose the decision tree gives the predictions below. The second customer is most likely to visit after an email. The first has the largest predicted increase. For the third, the tree predicts a decrease of 15 percentage points."
+msgstr "假设决策树给出以下预测。第二位顾客收到邮件后的访问概率最高，第一位的预计增幅最大，第三位的预计访问概率则下降 15 个百分点。"
 
 msgid "Estimated effects in percentage points: +20, +5, −15."
 msgstr "估计增量分别为 +20、+5、−15 个百分点。"
@@ -147,14 +147,14 @@ msgstr "原来的 :math:`x_1` 项抵消了。交互项保留下来，因为 :mat
 msgid "For numeric features, ``SLearner`` can add these products automatically with ``method=\"treatment_interaction\"``."
 msgstr "对于数值特征，``SLearner`` 可通过 ``method=\"treatment_interaction\"`` 自动添加这些乘积项。"
 
-msgid "The S-learner adds products of the features and the treatment flag."
-msgstr "S-learner 将特征与干预标记的乘积作为额外特征。"
+msgid "The S-learner inserts X · W between X and W. The first row becomes (1, 42, 1, 42, 1) and the second becomes (0, 19, 0, 0, 0)."
+msgstr "S-learner 在 X 和 W 之间插入交互项 X · W。第一行变为 (1, 42, 1, 42, 1)，第二行变为 (0, 19, 0, 0, 0)。"
 
-msgid "For logistic regression without interactions, the effect is constant on the log-odds scale. The change in probability can still vary across customers."
-msgstr "对于不含交互项的逻辑回归，效应在对数几率尺度上是恒定的，但概率的变化仍可能因人而异。"
+msgid "In logistic regression without interactions, the email shifts every customer’s log-odds of a visit by the same amount. The change in visit probability can vary in size, but its sign is the same for everyone."
+msgstr "在不含交互项的逻辑回归中，发邮件与不发邮件时的访问对数几率之差对所有顾客都相同。访问概率的变化幅度可以因人而异，但变化方向一致。"
 
-msgid "Trees and neural networks can learn interactions without explicit product terms. A tree that never splits on treatment, however, gives identical predictions for both settings of the flag."
-msgstr "树和神经网络可以自行学习交互关系。但如果一棵树从未按干预标记切分，两种设置的预测值就完全相同。"
+msgid "Trees and neural networks can learn interactions without explicit product terms. With ``method=\"dummy\"``, a tree that never splits on :math:`W` predicts zero uplift for every customer. With ``method=\"treatment_interaction\"``, the tree can still split on a product such as :math:`x_1 \\cdot w`."
+msgstr "决策树和神经网络可以自行学习交互关系。使用 ``method=\"dummy\"`` 时，如果决策树从未按 :math:`W` 切分，它为每位顾客预测的增量都为零。使用 ``method=\"treatment_interaction\"`` 时，即使不按邮件标记切分，决策树仍可按 :math:`x_1 \\cdot w` 等交互项切分。"
 
 msgid "Single model with multiple treatments"
 msgstr "用单个模型比较多种干预"
@@ -276,5 +276,5 @@ msgstr "**运行完整的笔记本**"
 msgid "Training uses the observed assignments. At prediction time, the same model scores each row twice, with the email flag set to 1 and then to 0."
 msgstr "上图是训练过程，使用实验中的实际分组。下图是预测过程，同一模型对每行预测两次，先将邮件标记设为 1，再设为 0。"
 
-msgid "The new interaction columns copy the original features for email recipients and contain zeros for controls."
-msgstr "右表新增了交互项。邮件组的交互项等于原始特征，对照组的交互项都为零。"
+msgid "Multiply each row of :math:`X` by its email flag :math:`W`. The new columns copy the original features for the email group and contain zeros for controls. The flag stays in the last column."
+msgstr "将 :math:`X` 的每一行乘以该行的邮件标记 :math:`W`。邮件组的交互项等于原始特征，对照组的交互项都为零。邮件标记仍在最后一列。"

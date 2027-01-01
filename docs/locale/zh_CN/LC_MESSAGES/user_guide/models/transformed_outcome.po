@@ -168,9 +168,6 @@ msgstr "概率接近零时，少数邮件组样本会主导拟合。概率接近
 msgid "From uplift models to uplift metrics"
 msgstr "从增量模型到评估指标"
 
-msgid "Suppose we email customers only when predicted uplift is positive. The :ref:`S-learner <#solo_model-examples>` and :ref:`T-learner <#two_models-examples>` would send the email. The :ref:`X-learner <#x_learner-examples>` would skip it. We can observe only one outcome for this customer. How do we decide which ranking to trust?"
-msgstr "假设只向预测增量为正的顾客发邮件。:ref:`S-learner <#solo_model-examples>` 和 :ref:`T-learner <#two_models-examples>` 会发邮件，:ref:`X-learner <#x_learner-examples>` 则不会。我们只能观察到这位顾客的一种结果，怎样判断哪种排序更可靠？"
-
 msgid "References"
 msgstr "参考文献"
 
@@ -198,5 +195,23 @@ msgstr "七个 Python 示例的第二行都对应 Hillstrom 顾客 ``21569``。�
 msgid "Predicted changes in percentage points for customer 21569. S +2.88, T +0.38, X −1.34, R +3.79, DR +3.58, Class Transformation +4.97 and Transformed Outcome +1.28."
 msgstr "顾客 21569 的预测增量（百分点）依次为 S +2.88、T +0.38、X −1.34、R +3.79、DR +3.58、标签变换法 +4.97 和结果变换法 +1.28。"
 
-msgid "Use :doc:`uplift metrics <../metrics/index>` to compare the rankings on held-out customers."
-msgstr "用 :doc:`增量评估指标 <../metrics/index>` 在留出的测试顾客上比较这些排序。"
+msgid "Email everyone with positive predicted uplift. Under this rule, the :ref:`S-learner <#solo_model-examples>` and :ref:`T-learner <#two_models-examples>` would email this customer. The :ref:`X-learner <#x_learner-examples>` would skip them. Would a better ranking settle the question?"
+msgstr "假设只给预测增量为正的顾客发邮件。按照这条规则，:ref:`S-learner <#solo_model-examples>` 和 :ref:`T-learner <#two_models-examples>` 会给这位顾客发邮件，:ref:`X-learner <#x_learner-examples>` 则不会。比较排序的优劣能帮助我们做出这个决定吗？"
+
+msgid "Take the X-learner’s predictions for all 12,784 test customers. Add **2 percentage points** to every prediction without retraining the model. Customer 21569 moves from −1.34 pp to +0.66 pp and now gets the email. Who changes position in the ranking?"
+msgstr "取 X-learner 对全部 12,784 位测试顾客的预测值，给每个预测值都加上 **2 个百分点**，模型保持不变。顾客 21569 的预测增量从 −1.34 个百分点变为 +0.66 个百分点，现在会收到邮件。谁在排序中的位置发生了变化？"
+
+msgid "Adding 2 pp leaves Qini at 0.007278. The number of positive predictions rises from 12,587 to 12,784."
+msgstr "所有预测值增加 2 个百分点后，Qini 仍为 0.007278。预测增量为正的顾客从 12,587 人增加到 12,784 人。"
+
+msgid "**Nobody changes rank.** The :doc:`Qini coefficient <../metrics/qini-curve>` stays the same. A fixed budget of 1,000 emails would reach the same people in the same order. The zero threshold, however, adds **197 recipients**. Shifting the scores gives us no evidence that those extra emails will bring more visitors."
+msgstr "**每个人的排名都没变。** :doc:`Qini 系数 <../metrics/qini-curve>` 也保持不变。如果邮件预算固定为 1,000 封，入选的顾客和顺序都一样。但以零为阈值时，**会多给 197 人发邮件**。平移预测值并不能证明多发的邮件会带来更多访客。"
+
+msgid "Reproduce the X-learner comparison in Python"
+msgstr "用 Python 复现 X-learner 对比"
+
+msgid "Use the same split and trees as in the :ref:`X-learner example <#x_learner-examples>`. Scores are changes in probability, so 0.02 means two percentage points."
+msgstr "沿用 :ref:`X-learner 示例 <#x_learner-examples>` 的数据划分和决策树。预测值表示概率的变化，因此 0.02 代表两个百分点。"
+
+msgid "With a fixed budget, use :doc:`uplift metrics <../metrics/index>` to compare rankings. To check the size of predicted effects, look at :doc:`calibration <../metrics/uplift-calibration>`. To decide whether to email everyone above zero, :doc:`evaluate that policy <../metrics/policy>` on held-out customers."
+msgstr "预算固定时，用 :doc:`增量评估指标 <../metrics/index>` 比较排序。要判断预测的增量大小是否可信，请检查 :doc:`校准情况 <../metrics/uplift-calibration>`。要决定是否给所有预测增量为正的顾客发邮件，请在独立测试集上 :doc:`评估这条策略 <../metrics/policy>`。"

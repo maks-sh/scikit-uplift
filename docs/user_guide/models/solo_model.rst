@@ -7,7 +7,7 @@ S-learner (single model)
 
 An **S-learner** trains a single model on both groups and uses the treatment assignment as an extra feature. The S stands for **single**.
 
-For the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, suppose we want to predict whether a customer will visit the website within 14 days. We can use an ordinary classifier such as logistic regression.
+For the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, suppose we want to predict whether a customer will visit the website within 14 days. We’ll use a decision tree as the base classifier.
 
 Once the model is trained, we can ask it two questions about the same customer.
 
@@ -96,7 +96,7 @@ How does one model learn from both groups? We train it on :math:`n` customers wi
    6. Estimate uplift
    ------------------
 
-   The next three predictions illustrate the calculation. The second customer is most likely to visit after an email. The first has the largest predicted increase. For the third, the model predicts a decrease of 15 percentage points.
+   Suppose the decision tree gives the predictions below. The second customer is most likely to visit after an email. The first has the largest predicted increase. For the third, the tree predicts a decrease of 15 percentage points.
 
    .. image:: ../../_static/images/user_guide/models/slearner46_6.svg
       :align: center
@@ -173,17 +173,17 @@ The original :math:`x_1` term cancels. The interaction survives because :math:`1
 
    For numeric features, ``SLearner`` can add these products automatically with ``method="treatment_interaction"``.
 
-.. figure:: ../../_static/images/user_guide/models/SoloModel_treatment_intercation.png
+.. figure:: ../../_static/images/user_guide/models/slearner_interaction_columns.svg
    :align: center
    :width: 100%
    :class: intro-art
-   :alt: The S-learner adds products of the features and the treatment flag.
+   :alt: The S-learner inserts X · W between X and W. The first row becomes (1, 42, 1, 42, 1) and the second becomes (0, 19, 0, 0, 0).
 
-   The new interaction columns copy the original features for email recipients and contain zeros for controls.
+   Multiply each row of :math:`X` by its email flag :math:`W`. The new columns copy the original features for the email group and contain zeros for controls. The flag stays in the last column.
 
-For logistic regression without interactions, the effect is constant on the log-odds scale. The change in probability can still vary across customers.
+In logistic regression without interactions, the email shifts every customer’s log-odds of a visit by the same amount. The change in visit probability can vary in size, but its sign is the same for everyone.
 
-Trees and neural networks can learn interactions without explicit product terms. A tree that never splits on treatment, however, gives identical predictions for both settings of the flag.
+Trees and neural networks can learn interactions without explicit product terms. With ``method="dummy"``, a tree that never splits on :math:`W` predicts zero uplift for every customer. With ``method="treatment_interaction"``, the tree can still split on a product such as :math:`x_1 \cdot w`.
 
 .. _#single-model-with-multiple-treatments:
 .. _multiple-treatments:

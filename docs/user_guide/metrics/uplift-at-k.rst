@@ -15,7 +15,7 @@ Suppose we can email only **20% of our customers**. How much would sending the e
 How is Uplift@k calculated?
 ===========================
 
-Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate the effect on visits within two weeks using the same randomized test set.
+Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate the effect on visits within two weeks. In this randomized test, every customer had the same chance of receiving the email. This makes recipients and controls comparable on average within the top 20%.
 
 .. carousel::
    :local:
@@ -64,26 +64,26 @@ Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate th
    4. Select the top 20%
    ---------------------
 
-   Select the top fifth before checking outcomes. In this example, 10 customers from each group make the cut.
+   Select the top fifth before checking outcomes. Each icon represents two customers. The first row covers ranks 1 to 20.
 
    .. image:: ../../_static/images/user_guide/metrics/met67_3.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: The first 20 of 100 customers include ten email recipients and ten controls.
+      :alt: Each of five rows shows ten icons, two customers per icon. The highlighted first row contains the top 20 of 100 customers.
 
    .. _#calc-5:
 
    5. Calculate conversion rates
    -----------------------------
 
-   Split the selected customers by their original assignment. In each group, calculate the conversion rate as the percentage who visited the website within two weeks.
+   Now each icon represents one customer. Split the 20 customers by their original assignment. In each group, calculate the percentage who visited within two weeks.
 
    .. image:: ../../_static/images/user_guide/metrics/met67_4.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Four of ten email recipients visited, compared with two of ten controls.
+      :alt: Each icon represents one customer. Check marks show visits by four of ten email recipients and two of ten controls.
 
    .. _#calc-6:
 
@@ -119,10 +119,18 @@ Within the selection, :math:`N_T` and :math:`N_C` count treatment and control cu
 
 For spending, the same formula gives the difference in average spending per customer. Include customers who spent nothing.
 
+**What if assignment probabilities vary?** Suppose each half of a ranking contains 50 new and 50 returning customers. New customers have an 80% chance of receiving the email and returning customers a 20% chance. In each half, 40 new and 10 returning customers receive it.
+
+With or without email, all new customers visit and no returning customers do. The true effect is **zero**. Yet in the top half, the raw difference is **40/50 − 10/50 = +60 percentage points**. The email group has more new customers.
+
+With :ref:`inverse probability weighting <cumulative-gain-curve-propensity>`, each visit counts more if its assignment was less likely. The weighted visitor counts are 40/0.8 = 50 with email and 10/0.2 = 50 without it. The estimated effect is zero.
+
 .. _uplift-at-k-strategies:
 
 Two ways to select the top customers
 ====================================
+
+Neither selection strategy adjusts for differences in assignment probabilities.
 
 We can apply the same fraction *k* in two ways. The numbers below each customer show their original rank among all *n* customers. In this example, the treatment and control groups are equally large.
 
@@ -156,7 +164,7 @@ Use **overall** to evaluate a campaign with a fixed budget. If you can email 10%
 
 Use **by_group** to control how many observations each experimental group contributes. Selecting a fraction or count separately can help when a single cutoff leaves too few controls. The trade-off is that the groups may have different score thresholds.
 
-Both strategies work for offline evaluation on randomized data. In a new campaign, customers have yet to be assigned to groups. Rank the whole audience together to decide whom to contact.
+For a new campaign, rank the whole audience together to decide whom to contact. Customers have yet to be assigned to experimental groups.
 
 In large randomized experiments where everyone has the same chance of receiving treatment, both strategies usually give similar estimates when you select the same fraction.
 

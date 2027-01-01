@@ -4,7 +4,6 @@ Uplift by percentile
 ********************
 
 .. _uplift-by-percentile:
-.. _weighted-average-uplift:
 
 The :doc:`Uplift@k <uplift-at-k>` example showed what happens if we email the top 20% of customers. Suppose we can double the campaign size. How much would the email help the **next 20%**?
 
@@ -97,6 +96,10 @@ Use :ref:`Model A and the 100 fictional customers from the Introduction <#compar
 
 The :ref:`selection strategy <uplift-at-k-strategies>` also applies here. With **by_group**, split treatment and control rankings separately and compare matching bands.
 
+.. _weighted-average-uplift:
+
+If you used weighted average uplift (WAU), see :ref:`how to choose a replacement <migrate-from-weighted-average-uplift>`.
+
 .. _#interpretation:
 
 How do I read the plot?
@@ -178,7 +181,9 @@ For counts such as orders per customer, use ``outcome_type="continuous"`` when a
 
    Mean outcomes and missing estimates
 
-   The table reports ``mean_outcome_treatment`` and ``mean_outcome_control``. With independent observations, each group’s mean has estimated variance :math:`s^2/n`, where :math:`s^2` is the sample variance and :math:`n` is the group size. The ``std_*`` columns show standard errors. In the top half, the two means have standard errors of £1 and £2. The standard error of uplift is :math:`\sqrt{1^2 + 2^2}`, about £2.24.
+   The table reports ``mean_outcome_treatment`` and ``mean_outcome_control``. With independent observations, each group’s mean has estimated variance :math:`s^2/n`, where :math:`s^2` is the sample variance and :math:`n` is the group size. The ``std_*`` columns show standard errors.
+
+   In the top half, the two message recipients spent £12 and £10. The two controls spent £6 and £10. The group means are £11 and £8, with standard errors of £1 and £2. The standard error of uplift is :math:`\sqrt{1^2 + 2^2}`, about £2.24.
 
    With one observation, the group mean is available but its standard error and the standard error of uplift are ``NaN``. With no observations, the group mean and uplift are also ``NaN``. The total row uses all observations in each group to estimate its mean and standard error.
 

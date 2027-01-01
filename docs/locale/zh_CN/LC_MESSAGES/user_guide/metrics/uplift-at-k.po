@@ -21,8 +21,8 @@ msgstr "**Uplift@k** 估计排名靠前的顾客的平均干预效应。*k* 可�
 msgid "How is Uplift@k calculated?"
 msgstr "如何计算 Uplift@k？"
 
-msgid "Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate the effect on visits within two weeks using the same randomized test set."
-msgstr "沿用\\ :ref:`导论示例 <#compare>`\\ 的模型 A 和随机实验测试集，估计邮件对两周内访问率的影响。"
+msgid "Use Model A from the :ref:`Introduction example <#compare>`. We’ll estimate the effect on visits within two weeks. In this randomized test, every customer had the same chance of receiving the email. This makes recipients and controls comparable on average within the top 20%."
+msgstr "沿用\\ :ref:`导论示例 <#compare>`\\ 中的模型 A，估计邮件对两周内访问率的影响。在这次随机实验中，每位顾客收到邮件的概率相同。因此，在排名前 20% 的顾客中，干预组和对照组平均而言具有可比性。"
 
 msgid "1. Start with a held-out experiment"
 msgstr "1. 使用留出的实验数据"
@@ -54,20 +54,20 @@ msgstr "按预测增量降序排列，顾客的分组和结果随整行一起移
 msgid "4. Select the top 20%"
 msgstr "4. 选出前 20%"
 
-msgid "Select the top fifth before checking outcomes. In this example, 10 customers from each group make the cut."
-msgstr "查看结果之前选择前 20%。本例中两组各入选 10 人。"
+msgid "Select the top fifth before checking outcomes. Each icon represents two customers. The first row covers ranks 1 to 20."
+msgstr "查看结果前选出排名前 20% 的顾客。每个图标代表两位顾客，第一行对应第 1 至 20 名。"
 
-msgid "The first 20 of 100 customers include ten email recipients and ten controls."
-msgstr "前 20 位顾客中，邮件组和对照组各有 10 人。"
+msgid "Each of five rows shows ten icons, two customers per icon. The highlighted first row contains the top 20 of 100 customers."
+msgstr "图中共五行，每行有 10 个图标，每个图标代表两位顾客。高亮的第一行是 100 位顾客中排名前 20 的顾客。"
 
 msgid "5. Calculate conversion rates"
 msgstr "5. 计算转化率"
 
-msgid "Split the selected customers by their original assignment. In each group, calculate the conversion rate as the percentage who visited the website within two weeks."
-msgstr "按原始分组划分入选顾客。分别计算两组在两周内访问网站的顾客占比，即转化率。"
+msgid "Now each icon represents one customer. Split the 20 customers by their original assignment. In each group, calculate the percentage who visited within two weeks."
+msgstr "现在每个图标代表一位顾客。将入选的 20 人按实验中的分组分开，分别计算两周内访问过网站的顾客占比。"
 
-msgid "Four of ten email recipients visited, compared with two of ten controls."
-msgstr "邮件组 10 人中有 4 人访问，对照组 10 人中有 2 人访问。"
+msgid "Each icon represents one customer. Check marks show visits by four of ten email recipients and two of ten controls."
+msgstr "每个图标代表一位顾客，勾号表示访问过网站。干预组 10 人中有 4 人访问，对照组 10 人中有 2 人访问。"
 
 msgid "6. Calculate uplift"
 msgstr "6. 计算增量"
@@ -96,8 +96,20 @@ msgstr "在入选顾客中，:math:`N_T` 和 :math:`N_C` 分别为干预组和�
 msgid "For spending, the same formula gives the difference in average spending per customer. Include customers who spent nothing."
 msgstr "如果结果为消费金额，公式给出人均消费之差。未消费的顾客也要计入。"
 
+msgid "**What if assignment probabilities vary?** Suppose each half of a ranking contains 50 new and 50 returning customers. New customers have an 80% chance of receiving the email and returning customers a 20% chance. In each half, 40 new and 10 returning customers receive it."
+msgstr "**如果分配概率因人而异呢？**\\ 假设排名的前半段和后半段各有 50 位新顾客和 50 位老顾客。实验中新顾客收到邮件的概率为 80%，老顾客为 20%。在每一段中，恰好有 40 位新顾客和 10 位老顾客收到邮件。"
+
+msgid "With or without email, all new customers visit and no returning customers do. The true effect is **zero**. Yet in the top half, the raw difference is **40/50 − 10/50 = +60 percentage points**. The email group has more new customers."
+msgstr "无论是否收到邮件，新顾客都会访问网站，老顾客都不会访问。邮件的真实效应为\\ **零**。但在排名前半段，干预组中的新顾客更多，直接比较访问率得到的差值为 **40/50 − 10/50 = +60 个百分点**。"
+
+msgid "With :ref:`inverse probability weighting <cumulative-gain-curve-propensity>`, each visit counts more if its assignment was less likely. The weighted visitor counts are 40/0.8 = 50 with email and 10/0.2 = 50 without it. The estimated effect is zero."
+msgstr "用\\ :ref:`逆概率加权法 <cumulative-gain-curve-propensity>`\\ 校正分配概率的差异。加权后，干预组的访客数为 40/0.8 = 50，对照组为 10/0.2 = 50，估计效应为零。"
+
 msgid "Two ways to select the top customers"
 msgstr "两种筛选方式"
+
+msgid "Neither selection strategy adjusts for differences in assignment probabilities."
+msgstr "以下两种筛选策略都无法校正分配概率的差异。"
 
 msgid "We can apply the same fraction *k* in two ways. The numbers below each customer show their original rank among all *n* customers. In this example, the treatment and control groups are equally large."
 msgstr "同一比例 *k* 有两种用法。每位顾客下方的数字表示在全部 *n* 人中的原始排名。本例中干预组与对照组人数相同。"
@@ -129,8 +141,8 @@ msgstr "如果营销预算固定，可使用 **overall**。例如，只能给 10
 msgid "Use **by_group** to control how many observations each experimental group contributes. Selecting a fraction or count separately can help when a single cutoff leaves too few controls. The trade-off is that the groups may have different score thresholds."
 msgstr "如果需要控制每个实验组的入选人数，可使用 **by_group**。当统一筛选导致对照组入选人数过少时，可以在各组内分别选取一定比例或人数。这样两组的分数阈值可能不同。"
 
-msgid "Both strategies work for offline evaluation on randomized data. In a new campaign, customers have yet to be assigned to groups. Rank the whole audience together to decide whom to contact."
-msgstr "两种策略都适用于随机实验数据的离线评估。开展新活动时，顾客尚未分组，需对所有顾客统一排序，再决定联系谁。"
+msgid "For a new campaign, rank the whole audience together to decide whom to contact. Customers have yet to be assigned to experimental groups."
+msgstr "开展新活动时，顾客尚未分组。先对所有顾客统一排序，再决定联系谁。"
 
 msgid "In large randomized experiments where everyone has the same chance of receiving treatment, both strategies usually give similar estimates when you select the same fraction."
 msgstr "在每人接受干预的概率相同的大型随机实验中，如果选取相同比例，两种策略的估计结果通常接近。"

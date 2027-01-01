@@ -13,7 +13,7 @@ msgid "Class Transformation"
 msgstr "标签变换法"
 
 msgid "**Can one binary classifier estimate uplift?** Class Transformation, also called Class Variable Transformation or Revert Label, changes the labels before training. Keep the outcome for customers assigned to treatment and flip it for controls."
-msgstr "**能否用一个二分类器估计增量？**\\ 类别转换（Class Transformation，也称为 Class Variable Transformation 或 Revert Label）在训练前改变标签。干预组保留原始结果，对照组翻转结果。"
+msgstr "**能否用一个二分类器估计增量？**\\ 标签变换法（Class Transformation，也称为 Class Variable Transformation 或 Revert Label）在训练前改变标签。干预组保留原始结果，对照组翻转结果。"
 
 msgid "This version needs a binary treatment, a binary outcome and **a 50% chance of treatment for each customer**. We’ll use an illustrative 50/50 comparison inspired by :ref:`Hillstrom <#a-real-marketing-experiment-hillstrom>`. The outcome is a website visit within 14 days."
 msgstr "这种方法要求干预和结果均为二元变量，且\\ **每位顾客接受干预的概率均为 50%**。下面以 :ref:`Hillstrom <#a-real-marketing-experiment-hillstrom>` 为背景，用假设的等概率随机实验演示。结果为 14 天内是否访问网站。"
@@ -34,7 +34,7 @@ msgid "Equivalently, :math:`Z_i=\\mathbf{1}\\{Y_i=W_i\\}`. A visit after an emai
 msgstr "等价地，:math:`Z_i=\\mathbf{1}\\{Y_i=W_i\\}`。收到邮件后访问、未收到邮件且未访问，这两种情况都标为正类。"
 
 msgid "How does Class Transformation work?"
-msgstr "类别转换如何工作？"
+msgstr "标签变换法如何工作？"
 
 msgid "1. Read the four training rows"
 msgstr "1. 读取四行训练数据"

@@ -18,6 +18,9 @@ msgstr "增量评估指标"
 msgid "Use **uplift metrics** to evaluate predictions on a :doc:`held-out randomized experiment <../introduction/data_collection>`. Fix the model before looking at test outcomes. Score every test customer using only features available before treatment, including customers assigned to control."
 msgstr "使用\\ :doc:`独立随机实验测试集 <../introduction/data_collection>`\\ 上的\\ **增量评估指标**\\ 检验预测。在查看测试结果之前固定模型。只用干预前的特征为每位测试顾客打分，包括对照组顾客。"
 
+msgid "Uplift@k compares visit rates directly. This assumes every customer had the same chance of receiving the email. If the experiment used different probabilities for different customers, use :ref:`cumulative gain <cumulative-gain-curve-propensity>` or :doc:`RATE <rate>` with those probabilities."
+msgstr "Uplift@k 直接比较两组的访问率，前提是每位顾客收到邮件的概率相同。如果实验中的分配概率因人而异，请将这些概率传给\\ :ref:`累计增益 <cumulative-gain-curve-propensity>`\\ 或 :doc:`RATE <rate>` 的计算函数。"
+
 msgid "What data do we need?"
 msgstr "增量评估需要哪些数据？"
 
@@ -27,8 +30,8 @@ msgstr "大多数排序指标使用三个逐行对齐的向量。对顾客 *i*�
 msgid "metric takes observed outcomes, predicted uplift and treatment assignments in matching customer order."
 msgstr "观测结果、预测增量和干预分配须按顾客一一对应。"
 
-msgid "In scikit-uplift, these inputs are ``y_true`` (observed outcomes), ``uplift`` (predicted effects) and ``treatment`` (assignment). :ref:`Cumulative gain <cumulative-gain-curve-propensity>` and :doc:`RATE <rate>` also require assignment probabilities."
-msgstr "在 scikit-uplift 中，这三个输入分别为 ``y_true`` （观测结果）、``uplift`` （预测效应）和 ``treatment`` （分组）。:ref:`累计增益 <cumulative-gain-curve-propensity>`\\ 和 :doc:`RATE <rate>` 还需提供分配概率。"
+msgid "In scikit-uplift, these inputs are ``y_true`` (observed outcomes), ``uplift`` (predicted effects) and ``treatment`` (assignment). For cumulative gain and RATE, also pass the assignment probabilities as ``propensity``."
+msgstr "在 scikit-uplift 中，这三个输入分别为 ``y_true`` （观测结果）、``uplift`` （预测效应）和 ``treatment`` （分组）。计算累计增益和 RATE 时，还需通过 ``propensity`` 传入分配概率。"
 
 msgid "Already have uplift predictions?"
 msgstr "已有增量预测值？"

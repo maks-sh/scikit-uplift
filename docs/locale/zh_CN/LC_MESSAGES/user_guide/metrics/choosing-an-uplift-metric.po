@@ -21,8 +21,8 @@ msgstr "从实际决策出发"
 msgid "Check calibration for effect size, percentiles for segments and campaign coverage for ranking."
 msgstr "检验预测值用校准，分析群体用分位数，比较排序时考虑覆盖率。"
 
-msgid "Jump to the :ref:`metric cheat sheet <#cheat-sheet>` for links to each method. If you already have a rule that assigns actions to customers, evaluate the :doc:`treatment policy <../policies/index>` directly."
-msgstr ":ref:`指标速查表 <#cheat-sheet>`\\ 链接到各方法。若已确定如何为顾客分配干预，可以直接评估\\ :doc:`干预策略 <../policies/index>`。"
+msgid "Jump to the :ref:`metric cheat sheet <#cheat-sheet>` for links to each method. If you already have a rule that assigns actions to customers, :doc:`evaluate the policy <policy>` directly."
+msgstr ":ref:`指标速查表 <#cheat-sheet>`\\ 链接到各方法。若已确定如何为顾客分配干预，可以直接\\ :doc:`评估这条策略 <policy>`。"
 
 msgid "Does campaign size matter?"
 msgstr "覆盖率会影响选择吗？"
@@ -177,8 +177,11 @@ msgstr "在\\ :ref:`八位顾客的例子 <#model-choice>`\\ 中，AUTOC 更看�
 msgid "Do you trust the order or the forecast?"
 msgstr "要检验排序还是预测值？"
 
-msgid "Doubling every prediction leaves the ranking unchanged but doubles the forecast. A model that predicts the population average effect for everyone can be perfectly calibrated while giving every customer the same priority. Check :doc:`uplift calibration <uplift-calibration>` when you need a forecast as well as a contact list."
-msgstr "所有预测翻倍后，排序不变，预计增量却翻倍。对所有人都预测总体平均效应的模型可以校准完美，却无法区分优先级。若还要预测总增量，请检查\\ :doc:`增量校准 <uplift-calibration>`。"
+msgid "In the :ref:`Hillstrom X-learner example <same-ranking-different-decisions>`, adding two percentage points to every prediction leaves the ranking and Qini unchanged. A fixed budget reaches the same people. A rule that emails everyone with positive predicted uplift reaches 197 more. :doc:`Evaluate that rule <policy>` on held-out customers."
+msgstr "在 :ref:`Hillstrom 的 X-learner 示例 <same-ranking-different-decisions>` 中，给每个预测值加上两个百分点，排序和 Qini 都不变。预算固定时，收到邮件的顾客也不变。但如果给所有预测增量为正的顾客发邮件，就会多发 197 封。请在独立测试集上\\ :doc:`评估这条策略 <policy>`。"
+
+msgid "Check :doc:`uplift calibration <uplift-calibration>` to see whether predicted changes match estimated group effects. A model that predicts the population average effect for everyone can be perfectly calibrated while giving every customer the same priority."
+msgstr "检查\\ :doc:`增量校准情况 <uplift-calibration>`，了解预测增量与各组的效应估计值是否一致。对所有人都预测总体平均效应的模型可以校准得很好，却无法区分顾客的优先级。"
 
 msgid "Uplift metrics cheat sheet"
 msgstr "增量指标速查表"
@@ -252,8 +255,8 @@ msgstr ":doc:`增量校准 <uplift-calibration>`"
 msgid "Estimate the value of a decision rule"
 msgstr "估计决策规则的价值"
 
-msgid ":doc:`Policy evaluation <../policies/index>`"
-msgstr ":doc:`策略评估 <../policies/index>`"
+msgid ":doc:`Policy evaluation <policy>`"
+msgstr ":doc:`策略评估 <policy>`"
 
 msgid "Before comparing models"
 msgstr "比较模型前的检查清单"

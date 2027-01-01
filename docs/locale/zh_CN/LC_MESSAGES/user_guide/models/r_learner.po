@@ -39,8 +39,8 @@ msgstr "记访问残差为 :math:`\\widetilde Y=Y-m(X)`，分组残差为 :math:
 msgid "1. Start with both groups"
 msgstr "1. 合并两组数据"
 
-msgid "Keep the email and control rows together. Follow the same four customers through the next steps. The columns show features, assignment and visits."
-msgstr "合并邮件组和对照组。接下来跟踪这四位顾客，依次查看特征、分组和访问记录。"
+msgid "Keep the email and control rows together. We’ll follow four customers from a larger training set. With a visit classifier and ``cv=2``, ``RLearner`` needs at least two visitors and two non-visitors in each group."
+msgstr "合并邮件组和对照组的数据。下面只展示训练集中的四位顾客。用分类器预测访问且设置 ``cv=2`` 时，``RLearner`` 要求每组至少有两位访问过网站的顾客和两位未访问网站的顾客。"
 
 msgid "Four rows align features X, assignments W = (1, 0, 0, 1) and visits Y = (1, 0, 1, 0)."
 msgstr "四行数据将特征 X、分组 W = (1, 0, 0, 1) 和访问结果 Y = (1, 0, 1, 0) 逐行对齐。"

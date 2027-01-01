@@ -7,6 +7,8 @@ Uplift metrics
 
 Use **uplift metrics** to evaluate predictions on a :doc:`held-out randomized experiment <../introduction/data_collection>`. Fix the model before looking at test outcomes. Score every test customer using only features available before treatment, including customers assigned to control.
 
+Uplift@k compares visit rates directly. This assumes every customer had the same chance of receiving the email. If the experiment used different probabilities for different customers, use :ref:`cumulative gain <cumulative-gain-curve-propensity>` or :doc:`RATE <rate>` with those probabilities.
+
 * Fixed mailing budget? :doc:`Estimate uplift at the cutoff <uplift-at-k>`.
 * Comparing whole rankings? :ref:`Choose a curve and an area metric <choosing-an-uplift-metric-compare-curves>`.
 * Forecasting extra visits? :doc:`Check uplift calibration <uplift-calibration>`.
@@ -26,7 +28,7 @@ Most ranking metrics take three aligned vectors. For customer *i*, record whethe
 
 .. hint::
 
-   In scikit-uplift, these inputs are ``y_true`` (observed outcomes), ``uplift`` (predicted effects) and ``treatment`` (assignment). :ref:`Cumulative gain <cumulative-gain-curve-propensity>` and :doc:`RATE <rate>` also require assignment probabilities.
+   In scikit-uplift, these inputs are ``y_true`` (observed outcomes), ``uplift`` (predicted effects) and ``treatment`` (assignment). For cumulative gain and RATE, also pass the assignment probabilities as ``propensity``.
 
 .. _#external-predictions:
 

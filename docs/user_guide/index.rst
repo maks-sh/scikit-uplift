@@ -39,7 +39,7 @@ public health programs.
    * :doc:`A/B test <policies/ab_test>` Compare the new policy with the current one.
    * :ref:`Deployment <guide-deployment>` Roll out the policy if the results support it.
 
-   Keep a random holdout group for the next experiment.
+   Keep randomizing actions for a sample of customers.
 
 .. rubric:: What you need to know
 

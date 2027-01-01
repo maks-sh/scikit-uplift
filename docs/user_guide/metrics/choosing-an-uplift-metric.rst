@@ -20,7 +20,7 @@ Start with the decision
 * Which segments benefit? :doc:`Compare uplift by percentile <uplift-by-percentile>`.
 * Can you trust the forecast? :doc:`Check uplift calibration <uplift-calibration>`.
 
-Jump to the :ref:`metric cheat sheet <#cheat-sheet>` for links to each method. If you already have a rule that assigns actions to customers, evaluate the :doc:`treatment policy <../policies/index>` directly.
+Jump to the :ref:`metric cheat sheet <#cheat-sheet>` for links to each method. If you already have a rule that assigns actions to customers, :doc:`evaluate the policy <policy>` directly.
 
 .. _#campaign-size:
 
@@ -161,7 +161,9 @@ In the :ref:`eight-customer example <#model-choice>`, AUTOC favors A and RATE QI
 Do you trust the order or the forecast?
 =======================================
 
-Doubling every prediction leaves the ranking unchanged but doubles the forecast. A model that predicts the population average effect for everyone can be perfectly calibrated while giving every customer the same priority. Check :doc:`uplift calibration <uplift-calibration>` when you need a forecast as well as a contact list.
+In the :ref:`Hillstrom X-learner example <same-ranking-different-decisions>`, adding two percentage points to every prediction leaves the ranking and Qini unchanged. A fixed budget reaches the same people. A rule that emails everyone with positive predicted uplift reaches 197 more. :doc:`Evaluate that rule <policy>` on held-out customers.
+
+Check :doc:`uplift calibration <uplift-calibration>` to see whether predicted changes match estimated group effects. A model that predicts the population average effect for everyone can be perfectly calibrated while giving every customer the same priority.
 
 .. _#cheat-sheet:
 
@@ -197,7 +199,7 @@ Uplift metrics cheat sheet
    * - Check predicted effect sizes
      - :doc:`Uplift calibration <uplift-calibration>`
    * - Estimate the value of a decision rule
-     - :doc:`Policy evaluation <../policies/index>`
+     - :doc:`Policy evaluation <policy>`
 
 .. _#before-comparing:
 

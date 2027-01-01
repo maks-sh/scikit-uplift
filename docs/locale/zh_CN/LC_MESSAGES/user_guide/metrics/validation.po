@@ -78,8 +78,8 @@ msgstr "每次测试有 6,000 位顾客。邮件分配概率因人而异，平�
 msgid "How should we split the data?"
 msgstr "如何划分数据？"
 
-msgid "Let’s rewind to the original Hillstrom split. How would we choose a limit before seeing test outcomes? Compare 10%, 20% and 25% coverage using only the 44,800 development customers. At each limit, rank customers by the largest positive uplift across M and W."
-msgstr "回到最初的 Hillstrom 划分。在查看测试结果前，怎样选择上限？只用开发集的 44,800 位顾客比较 10%、20% 和 25% 的覆盖率。每种上限下，按 M 和 W 中最大的正增量排序。"
+msgid "Let’s rewind to the original Hillstrom split. How would we choose a limit before seeing test outcomes? Use only the 44,800 development customers to compare coverage limits of 10%, 20% and 25%. For each customer, compare the predicted uplifts for the men’s email (M) and the women’s email (W). Rank customers by the higher estimate. Skip anyone for whom neither estimate is positive."
+msgstr "回到最初的 Hillstrom 划分。在查看测试结果前，怎样选择上限？只用开发集的 44,800 位顾客比较 10%、20% 和 25% 的覆盖率。对每位顾客，比较男装邮件（M）和女装邮件（W）的预测增量，取较大值对顾客排序。若两个预测值都不为正，则不发邮件。"
 
 msgid "1. Set aside the final test set"
 msgstr "1. 留出最终测试集"
@@ -138,8 +138,11 @@ msgstr "在 44,800 位顾客上重新训练，在测试集中选择四分之一�
 msgid "How we reproduced the Hillstrom comparison"
 msgstr "如何复现 Hillstrom 比较"
 
-msgid "Use the :doc:`tutorial’s split and training row order </tutorials/multi-treatment-uplift>`. For this budget comparison, use four shuffled folds stratified by assignment (seed 42). Refit StandardScaler and the logistic T-learner within each fold. Apply treatment_policy_at_budget separately at 1,120, 2,240 and 2,800 emails, then use evaluate_policy with assignment probabilities of ⅓. Compute means before rounding. These estimates compare three limits, not every possible budget."
-msgstr "使用\\ :doc:`教程的数据划分和训练行顺序 </tutorials/multi-treatment-uplift>`。本次预算比较按分配组分层，打乱后分四折（随机种子 42）。每折重新拟合 StandardScaler 和逻辑回归 T-learner。用 treatment_policy_at_budget 分别分配 1,120、2,240 和 2,800 封邮件，再用 evaluate_policy 评估，各组分配概率为 ⅓。先求均值再四舍五入。这里仅比较三种上限。"
+msgid "Use the :doc:`tutorial’s 70/30 split </tutorials/multi-treatment-uplift>` (seed 42). Sort the development rows by assignment with ``Womens E-Mail`` first, then ``Mens E-Mail`` and ``No E-Mail``. Use the tutorial’s ``assignment.sort_values()`` to match the row order within each group. Then create four shuffled folds stratified by assignment (seed 42)."
+msgstr "按\\ :doc:`教程 </tutorials/multi-treatment-uplift>`\\ 中的方法以 70/30 的比例划分数据（随机种子 42）。将开发集中的行按分配组依次排为 ``Womens E-Mail``、``Mens E-Mail``、``No E-Mail``。像教程中一样使用 ``assignment.sort_values()``，确保各组内的行顺序也与教程一致。然后按分配组分层，打乱后分为四折（随机种子 42）。"
+
+msgid "Refit ``StandardScaler`` and the logistic T-learner within each fold. Apply ``treatment_policy_at_budget`` separately at 1,120, 2,240 and 2,800 emails, then use ``evaluate_policy`` with assignment probabilities of ⅓. Compute means before rounding. These estimates compare only the three limits we tried."
+msgstr "每折重新拟合 ``StandardScaler`` 和逻辑回归 T-learner。用 ``treatment_policy_at_budget`` 分别分配 1,120、2,240 和 2,800 封邮件，再用 ``evaluate_policy`` 评估，各组分配概率为 ⅓。先求均值再四舍五入。这里仅比较试过的三种上限。"
 
 msgid "In scikit-uplift, :doc:`make_policy_scorer </api/metrics/make_policy_scorer>` estimates value or gain with IPS. It does not enforce a budget. For a capped policy, :doc:`allocate each fold’s budget <budget>` first and score those decisions with ``evaluate_policy``."
 msgstr "在 scikit-uplift 中，:doc:`make_policy_scorer </api/metrics/make_policy_scorer>` 用 IPS 估计价值或增益，不会执行预算限制。请先\\ :doc:`分配每折的预算 <budget>`，再用 ``evaluate_policy`` 评估决策。"

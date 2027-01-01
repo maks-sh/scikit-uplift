@@ -39,7 +39,7 @@ Write :math:`\widetilde Y=Y-m(X)` for the visit residual and :math:`\widetilde W
    1. Start with both groups
    -------------------------
 
-   Keep the email and control rows together. Follow the same four customers through the next steps. The columns show features, assignment and visits.
+   Keep the email and control rows together. We’ll follow four customers from a larger training set. With a visit classifier and ``cv=2``, ``RLearner`` needs at least two visitors and two non-visitors in each group.
 
    .. image:: ../../_static/images/user_guide/models/rlearn57_0.svg
       :align: center
