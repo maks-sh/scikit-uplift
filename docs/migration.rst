@@ -641,5 +641,7 @@ With metadata routing enabled, call
 to cross-validation or parameter search. This lets the outer router pass both the
 assignments and the weights to the learner.
 
+For a complete example with sample weights and metadata routing, see :func:`.make_uplift_scorer`.
+
 For weighted fits with metadata routing, put parameter search around the learner.
 A nested search may send weights only to a transformer, so the learner rejects it.
