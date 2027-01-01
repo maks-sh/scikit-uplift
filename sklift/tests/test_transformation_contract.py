@@ -1,6 +1,8 @@
 """Public fit and prediction contracts for the two outcome transformations."""
 
 import pickle
+from decimal import Decimal
+from fractions import Fraction
 
 import numpy as np
 import pandas as pd
@@ -124,3 +126,62 @@ def test_transformation_rejects_invalid_inputs(trial):
         model.set_params(propensity_val=1., propensity_estimator=None)
         with pytest.raises(ValueError, match="propensity_val"):
             model.fit(X, y, treatment)
+
+
+class _FixedRegressor(LinearRegression):
+    def __init__(self, predictions):
+        super().__init__()
+        self.predictions = predictions
+
+    def predict(self, X):
+        return self.predictions
+
+
+def _fit_regressor(predictions):
+    X = pd.DataFrame({"x": [0., 0., 1., 1.]}, index=[17, 9, 45, 3])
+    model = ClassTransformationReg(_FixedRegressor(predictions), propensity_val=.5)
+    return model.fit(X, [0., 1., 0., 3.], [0, 1, 0, 1])
+
+
+@pytest.mark.parametrize("output", [
+    pd.Series([1., 3.], index=[17, 45]),
+    pd.DataFrame({"effect": [1., 3.]}, index=[17, 45]),
+    pd.Series([1., 3.], index=[17, 17], dtype="Float64"),
+    np.array([1., 3.], dtype=np.float32),
+    np.array([[1.], [3.]]),
+    np.array([1., np.finfo(np.longdouble).max], dtype=np.longdouble),
+    [1., 3.],
+    np.array([Decimal("1e400"), Fraction(1, 3)], dtype=object),
+    np.array([np.bool_(True), False], dtype=object),
+])
+def test_regression_preserves_prediction_format(output):
+    index = output.index if isinstance(output, (pd.Series, pd.DataFrame)) else [17, 45]
+    X = pd.DataFrame({"x": [0., 1.]}, index=index)
+    model = _fit_regressor(output)
+    result = model.predict(X)
+    assert result is model.estimator_.predictions
+    assert_array_equal(result, output)
+
+
+@pytest.mark.parametrize("output", [
+    pd.Series([3., 1.], index=[45, 17]),
+    pd.DataFrame({"effect": [1., 3.]}, index=[17, 46]),
+    pd.Series([1., 3.], index=[17, 17]),
+])
+def test_regression_rejects_misaligned_predictions(output):
+    X = pd.DataFrame({"x": [0., 1.]}, index=[17, 45])
+    with pytest.raises(ValueError, match="indices"):
+        _fit_regressor(output).predict(X)
+
+
+@pytest.mark.parametrize("output", [
+    [Decimal("Inf"), 1], np.array([np.timedelta64(1, "D"), 1], dtype=object),
+    1., [1.], [1., 2., 3.], np.ones((2, 2)), np.ones((2, 1, 1)),
+    [1., np.nan], [1., np.inf], [1., -np.inf], ["1", "3"], [1., 3j],
+    [np.ma.array([1.], mask=True), np.array([3.])],
+    np.ma.array([1., 3.], mask=[False, True]), np.array([1., None], dtype=object),
+])
+def test_regression_rejects_invalid_predictions(output):
+    X = pd.DataFrame({"x": [0., 1.]})
+    with pytest.raises(ValueError, match="prediction|inconsistent|finite"):
+        _fit_regressor(output).predict(X)

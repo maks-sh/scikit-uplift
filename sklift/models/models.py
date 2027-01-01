@@ -7,6 +7,7 @@ from sklearn.base import BaseEstimator, clone
 from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
+from ..metrics.metrics import _finite_score
 from ..utils import check_is_binary
 from ..utils._validation import _check_indices, _numeric, _same_index
 from ._base import _UpliftEstimator, _declares_allow_nan, _routed_weight_names
@@ -700,12 +701,35 @@ class ClassTransformationReg(_Transformation):
                 and n_features is the number of features.
 
         Returns:
-            array (shape (n_samples,)): uplift
+            array-like of shape (n_samples,) or (n_samples, 1): Uplift
+            in the regressor's original output format.
+
+        Raises:
+            ValueError: If the regressor does not return one finite real
+                prediction per row, or pandas indices differ in value or
+                order. Without indices, row order is assumed.
         """
 
         check_is_fitted(self, "is_fitted_")
         self._check_features(X)
-        return self.estimator_.predict(deepcopy(X))
+        predictions = self.estimator_.predict(deepcopy(X))
+        _check_indices(X, predictions)
+        sequence = isinstance(predictions, (list, tuple))
+        if np.ma.is_masked(predictions) or (sequence and any(map(np.ma.is_masked, predictions))):
+            raise ValueError("Masked predictions are not supported.")
+        values = np.asarray(predictions, dtype=object if sequence else None)
+        if values.ndim != 1 and not (values.ndim == 2 and values.shape[1] == 1):
+            raise ValueError("Expected one prediction per row, shape (n,) or (n, 1).")
+        check_consistent_length(X, predictions)
+
+        # Check finiteness without narrowing extended-precision predictions.
+        if values.dtype.kind == "O":
+            valid = all(map(_finite_score, values.flat))
+        else:
+            valid = values.dtype.kind in "biuf" and np.isfinite(values).all()
+        if not valid:
+            raise ValueError("Predictions must contain finite real numbers without missing values.")
+        return predictions
 
 
 class TwoModels(BaseEstimator):
