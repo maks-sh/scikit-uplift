@@ -15,20 +15,20 @@ import nbformat as nb
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / 'RetailHero_EN.ipynb'
 TARGET = HERE.parent / 'RetailHero_ZH.ipynb'
-SOURCE_SHA256 = '56c6f0d1868f851c2924d57039732fb1a41308e27ebcd6da336fedd71db9bbf9'
+SOURCE_SHA256 = '93d49196c7933368820265b807d2c0f62ef0d4376716d6d910edbbb9aa40b268'
 # Keep published image filenames independent of the estimator labels.
 PLOTS = {
     11: ('solomodel', 'SLearner'),
-    17: ('twomodels', 'TLearner'),
-    19: ('twomodels_ddr_control', 'TLearner_ddr_control'),
-    21: ('twomodels_ddr_treatment', 'TLearner_ddr_treatment'),
+    19: ('twomodels', 'TLearner'),
+    21: ('twomodels_ddr_control', 'TLearner_ddr_control'),
+    23: ('twomodels_ddr_treatment', 'TLearner_ddr_treatment'),
 }
 ALT = ('{model} 在验证集上的三幅直方图。从左到右依次是发短信时的预测购买概率、不发短信时的预测购买概率，'
        '以及每位顾客这两个概率之差。纵轴表示各区间内的顾客人数。')
 
 # Each entry replaces one consecutive block of comments, never executable lines.
 COMMENTS = {
-    2: ['在当前内核中升级 scikit-uplift，并安装 CatBoost 和 pandas。'],
+    2: ['在当前内核中安装 scikit-uplift、CatBoost 和 pandas。'],
     7: [
         '按顾客编号对齐顾客信息、干预标记和购买标签。',
         '把 first_issue_date 和 first_redeem_date 转换为时间戳，并计算两者的时间差。',
@@ -125,7 +125,7 @@ def snapshot(draft, executed, record):
         cell.outputs = list(clean_outputs(i, run.outputs)) if record else run.outputs
         if i in PLOTS and sum('image/png' in o.get('data', {}) for o in cell.outputs) != 1:
             raise ValueError(f'Expected one plot in cell {i}.')
-        if i in (4, 5, 13, 23, 25, 26) and not cell.outputs:
+        if i in (4, 5, 13, 31, 33, 34) and not cell.outputs:
             raise ValueError(f'No results in cell {i}.')
     checksum = digest([c for c in draft.cells if c.cell_type == 'code'])
     if not record and executed.metadata.retailhero.get('execution_sha256') != checksum:
