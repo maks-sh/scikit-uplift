@@ -30,8 +30,8 @@ msgid "scikit-uplift — Uplift modeling in Python"
 msgstr "scikit-uplift — 用 Python 做增量建模"
 
 #: index.rst:14
-msgid "Does sending a message make a customer more likely to buy? Uplift modeling estimates that change. Use **scikit-uplift** (``sklift``) to train and evaluate uplift models with a scikit-learn-style API."
-msgstr "给顾客发一条消息，能提高购买概率吗？增量建模（uplift modeling）可以估计这条消息让购买概率改变了多少。 **scikit-uplift** （``sklift``）提供与 scikit-learn 风格一致的 API，用于训练和评估增量模型。"
+msgid "How much does a message change a customer’s chance of buying? Uplift modeling uses :ref:`causal machine learning <#uplift-modeling-vs-causal-inference>` to estimate how that effect varies across customers. Use **scikit-uplift** (``sklift``) to train and evaluate uplift models with a scikit-learn-style API."
+msgstr "给顾客发一条消息，能让购买概率改变多少？增量建模（uplift modeling）通过 :ref:`因果机器学习 <#uplift-modeling-vs-causal-inference>` 估计这种影响在不同顾客之间有何差异。 **scikit-uplift** （``sklift``）提供与 scikit-learn 风格一致的 API，用于训练和评估增量模型。"
 
 #: index.rst:23
 msgid ":doc:`Train your first uplift model <quick_start>` · :doc:`Understand uplift vs. response <user_guide/introduction/comparison>` · :doc:`Browse the API <api/index>`"
@@ -42,8 +42,8 @@ msgid "Why sklift"
 msgstr "为什么用 sklift"
 
 #: index.rst
-msgid ":doc:`A practical User Guide <user_guide/index>` — learn uplift modeling through clear explanations, diagrams, and worked examples."
-msgstr ":doc:`实用用户指南 <user_guide/index>` 通过清晰的讲解、图示和分步示例，帮助你学习增量建模。"
+msgid "Follow the Hillstrom email experiment in the :doc:`User Guide <user_guide/index>`. The men’s email raised the visit rate by an estimated 7.66 percentage points on average. With a budget of 10,000 emails, :doc:`whom would you contact <tutorials/hillstrom-campaign>`?"
+msgstr "跟着 :doc:`用户指南 <user_guide/index>` 分析 Hillstrom 邮件实验。我们估计，发送男装邮件使网站访问率平均提高了 7.66 个百分点。如果只能发送 10,000 封邮件，\\ :doc:`你会发给谁 <tutorials/hillstrom-campaign>`？"
 
 #: index.rst:32
 msgid ":doc:`Choose an uplift model <user_guide/models/index>`. One approach trains a single model with a feature that records who received the message. Another trains two models, one for customers who received it and one for those who did not. Both work with scikit-learn estimators."
@@ -106,16 +106,24 @@ msgid ":ref:`Uplift@k <uplift-at-k>`"
 msgstr ":ref:`Uplift@k <uplift-at-k>`"
 
 #: index.rst:55
-msgid ":ref:`Area Under Uplift Curve <uplift-auc>`"
-msgstr ":ref:`增量曲线下面积 <uplift-auc>`"
+msgid ":ref:`Area under the uplift curve (AUUC) <uplift-auc>`"
+msgstr ":ref:`增量曲线下面积（AUUC） <uplift-auc>`"
 
 #: index.rst:56
-msgid ":ref:`Area Under Qini Curve <qini-auc>`"
-msgstr ":ref:`Qini 曲线下面积 <qini-auc>`"
+msgid ":ref:`Qini coefficient <qini-auc>`"
+msgstr ":ref:`Qini 系数 <qini-auc>`"
 
 #: index.rst:69
 msgid ":ref:`Cumulative gain <cumulative-gain>`"
 msgstr ":ref:`累计增益 <cumulative-gain>`"
+
+#: index.rst
+msgid ":doc:`Rank-weighted average treatment effects (RATE) <user_guide/metrics/rate>`"
+msgstr ":doc:`秩加权平均干预效应（RATE） <user_guide/metrics/rate>`"
+
+#: index.rst
+msgid ":doc:`Choose a metric <user_guide/metrics/choosing-an-uplift-metric>` to compare rankings. To check the size of predicted effects, see :doc:`uplift calibration <user_guide/metrics/uplift-calibration>`."
+msgstr ":doc:`选择合适的指标 <user_guide/metrics/choosing-an-uplift-metric>` 来比较模型的排序。要检验预测的效应大小是否准确，请参阅 :doc:`增量校准 <user_guide/metrics/uplift-calibration>`。"
 
 #: index.rst:70
 msgid "**Treatment policies**"

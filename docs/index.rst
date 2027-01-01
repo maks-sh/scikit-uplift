@@ -11,9 +11,10 @@
 scikit-uplift — Uplift modeling in Python
 *****************************************
 
-Does sending a message make a customer more likely to buy? Uplift modeling
-estimates that change. Use **scikit-uplift** (``sklift``) to train and evaluate
-uplift models with a scikit-learn-style API.
+How much does a message change a customer’s chance of buying? Uplift modeling uses
+:ref:`causal machine learning <#uplift-modeling-vs-causal-inference>` to estimate
+how that effect varies across customers. Use **scikit-uplift** (``sklift``) to
+train and evaluate uplift models with a scikit-learn-style API.
 
 .. code-block:: bash
     :class: pip-install
@@ -27,8 +28,10 @@ uplift models with a scikit-learn-style API.
 Why sklift
 ##########
 
-* :doc:`A practical User Guide <user_guide/index>` — learn uplift modeling through
-  clear explanations, diagrams, and worked examples.
+* Follow the Hillstrom email experiment in the :doc:`User Guide <user_guide/index>`.
+  The men’s email raised the visit rate by an estimated 7.66 percentage points
+  on average. With a budget of 10,000 emails, :doc:`whom would you contact
+  <tutorials/hillstrom-campaign>`?
 * :doc:`Choose an uplift model <user_guide/models/index>`.
   One approach trains a single model with a feature that records who received
   the message. Another trains two models, one for customers who received it
@@ -64,9 +67,14 @@ Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner
 **Ranking metrics**
 
 1. :ref:`Uplift@k <uplift-at-k>`
-2. :ref:`Area Under Uplift Curve <uplift-auc>`
-3. :ref:`Area Under Qini Curve <qini-auc>`
+2. :ref:`Area under the uplift curve (AUUC) <uplift-auc>`
+3. :ref:`Qini coefficient <qini-auc>`
 4. :ref:`Cumulative gain <cumulative-gain>`
+5. :doc:`Rank-weighted average treatment effects (RATE) <user_guide/metrics/rate>`
+
+:doc:`Choose a metric <user_guide/metrics/choosing-an-uplift-metric>` to compare
+rankings. To check the size of predicted effects, see
+:doc:`uplift calibration <user_guide/metrics/uplift-calibration>`.
 
 **Treatment policies**
 
