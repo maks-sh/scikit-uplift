@@ -145,6 +145,8 @@ Recalculate the group sizes at each cutoff. If there are no controls, :doc:`qini
 Is the Qini curve always half the uplift curve?
 ===============================================
 
+Use ``overall`` here and read the rate comparison where both groups are present.
+
 For the top :math:`k` customers, :math:`U(k)` is the height of the **uplift curve** and :math:`Q(k)` is the height of the **Qini curve**. To get :math:`Q(k)`, multiply :math:`U(k)` by the share of those customers who received the email.
 
 .. math::
@@ -371,6 +373,55 @@ If both rankings have the same constant treatment share at every cutoff, the two
 
    Use the counts above. In each group of 20, assign all customers the same score. In the original group order, use (5, 4, 3, 2, 1) for A and (5, 4, 2, 3, 1) for B. Keep the same outcomes and assignments for both calls to :doc:`uplift_auc_score </api/metrics/uplift_auc_score>` and :doc:`qini_auc_score </api/metrics/qini_auc_score>` with default settings.
 
+.. _auuc-qini-equality:
+
+Why do AUUC and Qini coincide with by_group?
+================================================
+
+We just saw the metrics choose different models. What changes if we select the same fraction of each group?
+
+**With** ``strategy="by_group"``, **normalized AUUC and the Qini coefficient are identical** in scikit-uplift when ``negative_effect=True`` and the reference area above random is nonzero.
+
+At positive coverage q we select qT email recipients and qC controls. Their treatment share is always T/N. Use the :ref:`same interpolation within ties <auuc-group-coverage>` for both curves.
+
+.. image:: ../../_static/images/user_guide/metrics/group_share.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: At one, two and three fifths of the audience, one in five selected customers received email.
+
+Let :math:`\Delta(q)` be the difference in the two selected visit rates. Both curves start at zero. For positive coverage, only the number we multiply by changes.
+
+.. math::
+
+   Q(q)=qT\Delta(q),\qquad U(q)=qN\Delta(q)=\frac NT Q(q).
+
+Try five customers. The only email recipient visits. In descending score order the four controls have outcomes 0, 1, 0, 1. At 25% coverage we count a quarter of the email recipient and one control. Qini reaches 0.25 and uplift reaches 1.25.
+
+.. image:: ../../_static/images/user_guide/metrics/group_heights.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: On the same audience axis, uplift reaches 2.5 and Qini reaches 0.5. Every height scales by five.
+
+The raw areas are 7.8125 and 1.5625. Both normalized scores are 0.5. With 80% treated, the multiplier would be 1.25 instead of 5.
+
+Why does the multiplier disappear? The random lines join scaled endpoints. The perfect rankings both put treated visitors first and control visitors last within their groups. So the model, random and perfect areas all scale by :math:`c=N/T` on the same horizontal axis. Write their Qini areas as :math:`A_Q, B_Q, P_Q`.
+
+.. math::
+
+   \mathrm{AUUC}_{\rm norm}
+   =\frac{c(A_Q-B_Q)}{c(P_Q-B_Q)}
+   =\frac{A_Q-B_Q}{P_Q-B_Q}=\mathrm{Qini}.
+
+.. image:: ../../_static/images/user_guide/metrics/group_cancel.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: The same scale factor cancels above and below the fraction bar.
+
+With equal coverage both scores favor B (0.1647) over A (0.1016). Use either score to compare models. Choose the curve according to whose additional visits you want to count.
+
 .. _#strategy-winners:
 
 Can the two strategies pick different models?
@@ -529,6 +580,8 @@ Both rows have the same visit rate, so their binary outcomes have equal variance
 What if the visit rates differ?
 -------------------------------
 
+The :ref:`same identity <auuc-qini-equality>` extends the following ROC AUC formula to normalized AUUC with ``by_group``.
+
 Let p be the visit rate in each group. Its variance weight is v = p(1 − p). Convert each AUC to a Gini coefficient, G = 2 AUC − 1, then subtract the weighted control term.
 
 .. math::
@@ -569,15 +622,15 @@ Use the full Men’s E-Mail and No E-Mail arms of Hillstrom. Rank more recent bu
    from sklift.datasets import fetch_hillstrom
    from sklift.metrics import qini_auc_score
 
-   X, y, group = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   full_X, full_y, group = fetch_hillstrom(target_col="visit", return_X_y_t=True)
    keep = group.isin(["Mens E-Mail", "No E-Mail"])
-   y = y[keep].to_numpy()
+   full_y = full_y[keep].to_numpy()
    t = (group[keep] == "Mens E-Mail").to_numpy()
-   score = -X.loc[keep, "recency"].astype(float).to_numpy()
+   full_score = -full_X.loc[keep, "recency"].astype(float).to_numpy()
 
    def components(mask):
-       p = y[mask].mean()
-       return p * (1 - p), roc_auc_score(y[mask], score[mask])
+       p = full_y[mask].mean()
+       return p * (1 - p), roc_auc_score(full_y[mask], full_score[mask])
 
    vt, at = components(t)
    vc, ac = components(~t)
@@ -586,7 +639,7 @@ Use the full Men’s E-Mail and No E-Mail arms of Hillstrom. Rank more recent bu
    print(f"Control ROC AUC: {ac:.6f}")
    scores = {}
    for strategy in ("overall", "by_group"):
-       value = qini_auc_score(y, score, t.astype(int), strategy=strategy)
+       value = qini_auc_score(full_y, full_score, t.astype(int), strategy=strategy)
        scores[strategy] = value
        print(f"Qini ({strategy}): {value:.6f}")
    print(f"Qini from two ROC AUCs: {q:.6f}")
@@ -640,14 +693,18 @@ Keep the predictions fixed and plot both Qini strategies on the same axes. Each 
 
 .. code-block:: python
 
-   from sklift.metrics import qini_auc_score
+   import numpy as np
+   from sklift.metrics import qini_auc_score, uplift_auc_score
    from sklift.viz import plot_qini_curve
    import matplotlib.pyplot as plt
 
    fig, ax = plt.subplots()
    for strategy in ["overall", "by_group"]:
        q = qini_auc_score(y_test, score, w_test, strategy=strategy)
-       print(strategy, round(q, 5))
+       auuc = uplift_auc_score(y_test, score, w_test, strategy=strategy)
+       print(strategy, auuc, q)
+       if strategy == "by_group":
+           np.testing.assert_allclose(auuc, q)
        plot_qini_curve(y_test, score, w_test, strategy=strategy, ax=ax, name=strategy)
    plt.show()
 

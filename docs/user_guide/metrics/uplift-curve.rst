@@ -111,6 +111,21 @@ Keep the five bands from :doc:`Uplift by percentile <uplift-by-percentile>` and 
 
 Read a point only when both groups are present. If either group is missing, the plotting function uses zero for its rate as a drawing convention.
 
+.. _auuc-group-coverage:
+
+What if we select the same fraction of each group?
+----------------------------------------------------
+
+As in :doc:`Uplift@k <uplift-at-k>`, ``overall`` uses a common score threshold. With ``by_group``, rank the T email recipients and C controls separately. To reach 40% of our 100 customers, take 20 of 50 from each group. The score thresholds can differ.
+
+At coverage q, let the selected visitor counts be :math:`R_T(q)` and :math:`R_C(q)`. If we need three places from a tie of five, count each visitor in that tie with weight 3/5. This linearly interpolates cumulative counts between score thresholds. Use the coverage points from both groups. Even the audience size :math:`x=Nq` can be fractional, where :math:`N=T+C`.
+
+.. math::
+
+   U_{\rm by\_group}(q)=Nq\left(\frac{R_T(q)}{qT}-\frac{R_C(q)}{qC}\right),\quad 0<q\le1.
+
+Start at zero. The height estimates additional visits across the whole selected audience. This is an offline comparison of two fractions. A campaign with one score cutoff follows ``overall``. We return to that rule below.
+
 .. _#why-can-the-curve-rise-as-uplift-falls:
 
 How to read an uplift curve
@@ -256,9 +271,21 @@ We only observe one outcome per customer. So how can we draw a perfect curve? Af
 
 .. container:: guide-details
 
-   **How scikit-uplift constructs the perfect curve**
+   **How scikit-uplift constructs the perfect curve with overall**
 
    :doc:`perfect_uplift_curve </api/metrics/perfect_uplift_curve>` assigns one score per category. Treated visitors come first, then control nonvisitors. The function tries both orders for the remaining categories and keeps the larger trapezoidal area. Ties retain the historical order. Here both orders give 2,878.4. With treated nonvisitors third, the points are (0, 0), (12, 12), (52, 52), (90, 21.6) and (100, 4). The first 12 have no controls, so the zero-rate convention applies.
+
+For ``by_group``, put visitors first among email recipients and last among controls. If the full visit rates are :math:`p_T` and :math:`p_C`, this selects as many treated visitors and as few control visitors as possible at every coverage. One ranking reaches both bounds at once, so it also maximizes area.
+
+.. math::
+
+   U^*(q)=N[\min(q,p_T)-\max(0,q+p_C-1)].
+
+Here the curve rises to 24 at 24% coverage, stays flat until 80%, then falls to 4. Integrating the two terms over q gives :math:`p_T-p_T^2/2` and :math:`p_C^2/2`. Multiply by :math:`N^2` for both axes and subtract the random triangle to get the area available for normalization.
+
+.. math::
+
+   A(U^*)-A(B)=\frac{N^2}{2}[p_T(1-p_T)+p_C(1-p_C)].
 
 .. _#auuc-of-one:
 
@@ -314,8 +341,10 @@ Plot the estimated number of additional visitors at each coverage level and calc
    from sklift.viz import plot_uplift_curve
    import matplotlib.pyplot as plt
 
-   print("AUUC:", uplift_auc_score(y_test, score, w_test))
-   plot_uplift_curve(y_test, score, w_test)
+   fig, ax = plt.subplots()
+   for strategy in ("overall", "by_group"):
+       print(strategy, uplift_auc_score(y_test, score, w_test, strategy=strategy))
+       plot_uplift_curve(y_test, score, w_test, strategy=strategy, ax=ax, name=strategy)
    plt.show()
 
 **Full notebook** · :doc:`Lenta uplift metrics </tutorials/uplift-metrics>`

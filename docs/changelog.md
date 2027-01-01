@@ -30,6 +30,7 @@ myst:
 {#v0-9-0-sklift-metrics}
 ### [sklift.metrics](api/metrics/index.rst)
 
+* 💥 Use `strategy="by_group"` in [`uplift_curve`](api/metrics/uplift_curve.rst), [`perfect_uplift_curve`](api/metrics/perfect_uplift_curve.rst), [`uplift_auc_score`](api/metrics/uplift_auc_score.rst) and [`plot_uplift_curve`](api/viz/plot_uplift_curve.rst) to compare equal fractions of both groups. {ref}`Normalized AUUC equals Qini <auuc-qini-equality>` with `negative_effect=True`.
 * 💥 Rank treated and control customers separately with `strategy="by_group"` in [`qini_curve`](api/metrics/qini_curve.rst), [`perfect_qini_curve`](api/metrics/perfect_qini_curve.rst), [`qini_auc_score`](api/metrics/qini_auc_score.rst) and [`plot_qini_curve`](api/viz/plot_qini_curve.rst). Each strategy uses its own perfect curve. The default `"overall"` keeps the existing pooled ranking and scores. [#428](https://github.com/maks-sh/scikit-uplift/pull/428).
 * 💥 Estimate the advantage of one fixed ranking over another and its paired standard error with [`rank_average_treatment_effect`](api/metrics/rank_average_treatment_effect.rst). [#365](https://github.com/maks-sh/scikit-uplift/pull/365).
 * 💥 Compare rankings for numeric or binary outcomes with [`gain_curve`](api/metrics/gain_curve.rst) and [`gain_auc_score`](api/metrics/gain_auc_score.rst), using assignment probabilities to estimate {ref}`gain per eligible customer <cumulative-gain>` and its area above random selection. [#357](https://github.com/maks-sh/scikit-uplift/pull/357).

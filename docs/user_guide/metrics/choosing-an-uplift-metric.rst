@@ -132,6 +132,11 @@ Selecting :math:`k` out of :math:`N` customers gives coverage :math:`q=k/N`. Her
      - ✅
      - ❌
      - ❌
+   * - Equal coverage by group
+     - ✅
+     - ✅
+     - ❌
+     - ❌
    * - Area metric
      - :doc:`AUUC </api/metrics/uplift_auc_score>`
      - :doc:`Qini coefficient </api/metrics/qini_auc_score>`
@@ -146,6 +151,8 @@ Selecting :math:`k` out of :math:`N` customers gives coverage :math:`q=k/N`. Her
 ¹ Explicit adjustment for each customer’s treatment assignment probability. / ² Normalization applies to the area metric. / ³ For two rankings, use :ref:`rank_average_treatment_effect <#comparing-two-rankings>` with ``reference_uplift``. For gain AUC use ``target="qini"`` with the same inputs. The standard error applies to the area difference across the ranking, not to a single cutoff.
 
 In scikit-uplift, all four support binary outcomes with constant assignment probability. For continuous outcomes or varying assignment probabilities, use cumulative gain or RATE. AUTOC integrates TOC directly. RATE QINI weights TOC by coverage before integrating.
+
+With ``overall``, AUUC and classic Qini can :ref:`choose different models <#comparing-models>`. With ``by_group`` and ``negative_effect=True``, :ref:`one normalized score is enough <auuc-qini-equality>`. Plot uplift for all selected customers or Qini for selected treatment recipients. This identity does not apply to RATE QINI.
 
 .. _#rate-choice:
 
