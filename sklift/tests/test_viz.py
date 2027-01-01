@@ -324,6 +324,64 @@ def test_plot_uplift_preds(log):
         plot_uplift_preds(trmnt_preds, ctrl_preds, log=True, bins=0)
 
 
+def test_prediction_histogram_counts_and_edges():
+    edges = [-4, 0, 2, 5]
+    axes = plot_uplift_preds([-2, 1, 4], [1, 1, 4], bins=edges)
+    assert isinstance(axes, np.ndarray)
+    assert axes.shape == (3,)
+    assert [ax.get_xlabel() for ax in axes] == [
+        'Treatment prediction', 'Control prediction', 'Treatment prediction - Control prediction'
+    ]
+    # Differences are -3, 0 and 0. Check the upper steps of each histogram.
+    for ax, counts in zip(axes, ([1, 1, 1], [0, 2, 1], [1, 2, 0])):
+        assert ax.get_ylabel() == 'Count'
+        steps = ax.patches[0].get_xy()[1:7]
+        assert_allclose(steps[:, 0], np.repeat(edges, 2)[1:-1])
+        assert_allclose(steps[:, 1], np.repeat(counts, 2))
+
+
+@pytest.mark.parametrize('log', [False, True])
+def test_unsigned_prediction_differences(log):
+    axes = plot_uplift_preds(
+        np.array([1, 255], dtype=np.uint8), np.array([3, 1], dtype=np.uint8),
+        log=log, bins=np.int64(4)
+    )
+    expected = [-np.log(2), np.log(128)] if log else [-2, 254]
+    assert_allclose(axes[2].dataLim.intervalx, expected)
+    if log:
+        assert axes[2].get_xlabel() == 'log1p(treatment) - log1p(control)'
+        assert axes[2].get_title() == 'Difference of log predictions'
+        assert axes[2].get_legend().get_texts()[0].get_text() == 'Difference'
+
+
+@pytest.mark.parametrize('bins', [True, -1, 2.5, [], [0], [1, 0], [0, 0], [0, np.inf]])
+def test_invalid_prediction_bins(bins):
+    with pytest.raises(ValueError, match='bins'):
+        plot_uplift_preds([1], [2], bins=bins)
+
+
+@pytest.mark.parametrize('treatment, control', [
+    ([], []), ([1], [1, 2]), ([[1]], [2]), ([np.nan], [2]), ([1], [np.inf]),
+    ([1j], [1]), ([1], ['2']), ([1e308], [-1e308]),
+])
+def test_invalid_prediction_inputs(treatment, control):
+    with pytest.raises(ValueError):
+        plot_uplift_preds(treatment, control)
+
+
+def test_misaligned_prediction_inputs():
+    import pandas as pd
+
+    with pytest.raises(ValueError, match='indices'):
+        plot_uplift_preds(pd.Series([1, 2]), pd.Series([2, 1], index=[1, 0]))
+
+
+@pytest.mark.parametrize('treatment, control', [([-1], [1]), ([1], [-2])])
+def test_prediction_log_domain(treatment, control):
+    with pytest.raises(ValueError, match='greater than -1'):
+        plot_uplift_preds(treatment, control, log=True)
+
+
 def test_plot_uplift_by_percentile():
     y_true, uplift, treatment = make_predictions()
 
