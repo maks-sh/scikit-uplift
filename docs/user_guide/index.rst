@@ -36,23 +36,23 @@ probability and statistics. The guide introduces causal inference as you go.
 
    How uplift modeling works
 
-   * :ref:`Randomized experiment <guide-hillstrom>` Assign customers to groups at random.
-   * :ref:`Training data <guide-training-data>` Record features, actions and outcomes.
-   * :doc:`Uplift model <models/index>` Estimate how an email changes the chance of a visit.
-   * :doc:`Offline evaluation <metrics/index>` Test the ranking on customers outside the training set.
-   * :doc:`Treatment policy <policies/choosing-a-treatment>` Choose which email to send, if any.
-   * :doc:`A/B test <policies/ab_test>` Compare the new policy with the current one.
-   * :ref:`Deployment <guide-deployment>` Roll out the policy if the results support it.
+   * :ref:`Randomized experiment <guide-hillstrom>` Assign customers to groups at random
+   * :ref:`Training data <guide-training-data>` Record features, actions and outcomes
+   * :doc:`Uplift model <models/index>` Estimate how an email changes the chance of a visit
+   * :doc:`Offline evaluation <metrics/index>` Test the ranking on customers outside the training set
+   * :doc:`Treatment policy <policies/choosing-a-treatment>` Choose which email to send, if any
+   * :doc:`A/B test <policies/ab_test>` Compare the new policy with the current one
+   * :ref:`Deployment <guide-deployment>` Roll out the policy if the results support it
 
-   Keep randomizing actions for a sample of customers.
+   Keep randomizing actions for a sample of customers
 
    .. container:: guide-resources
 
-      :doc:`Datasets <datasets/index>` Explore real-world experiments.
+      :doc:`Datasets <datasets/index>` Explore real-world experiments
 
       .. _references:
 
-      :doc:`References <references>` Find the research behind the guide.
+      :doc:`References <references>` Find the research behind the guide
 
 .. hint::
 
