@@ -173,6 +173,9 @@ def test_repeated_perfect_vertex_keeps_the_bend():
                      ([0, 2], [0, 0])]:
             display = UpliftCurveDisplay([0, 2], [0, 0], x_perfect=x, y_perfect=y, perfect=True)
             display.plot(None, ax=ax)
-        assert ax.get_legend_handles_labels()[1] == ["Perfect", "Perfect"]
+        references = [line for line in ax.lines if line.get_label() == "Perfect"]
+        assert len(references) == 2
+        np.testing.assert_array_equal(references[0].get_data(), [[0, 1, 1, 2], [0, 1, 1, 0]])
+        np.testing.assert_array_equal(references[1].get_data(), [[0, 2], [0, 0]])
     finally:
         plt.close(fig)
