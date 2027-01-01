@@ -10,25 +10,37 @@
 
 # scikit-uplift
 
-Does sending a message make a customer more likely to buy? Uplift modeling
-estimates how much the message changes that probability. **scikit-uplift**
-(`sklift`) lets you train and evaluate uplift models in Python using the
-scikit-learn API.
+**scikit-uplift** (`sklift`) is a Python library for training and evaluating uplift
+models with the scikit-learn API. Its illustrated **User Guide**
+teaches uplift modeling through a real randomized email experiment, with
+step-by-step diagrams and Python examples you can run.
 
 ```bash
 python -m pip install scikit-uplift
 ```
 
-[Train your first uplift model](https://www.uplift-modeling.com/en/latest/quick_start.html) ·
-[Understand uplift vs. response](https://www.uplift-modeling.com/en/latest/user_guide/introduction/comparison.html) ·
-[Browse the API](https://www.uplift-modeling.com/en/latest/api/index.html)
+[User Guide in English](https://www.uplift-modeling.com/en/latest/user_guide/index.html) ·
+[中文版](https://www.uplift-modeling.com/zh-cn/latest/user_guide/index.html) ·
+[Quick Start](https://www.uplift-modeling.com/en/latest/quick_start.html) ·
+[API Reference](https://www.uplift-modeling.com/en/latest/api/index.html)
+
+## A Practical Guide to Uplift Modeling
+
+**You can email 10,000 of 50,000 customers. Whom would you choose?**
+
+In the [Hillstrom experiment](https://www.uplift-modeling.com/en/latest/user_guide/introduction/index.html),
+18.28% of customers who received the men’s email visited the website within two
+weeks, compared with 10.62% of those who received no email. That’s an estimated
+lift of **7.66 percentage points**. But some customers would have visited anyway.
+
+The guide walks you through that decision. You’ll turn experiment records into training data,
+[compare response and uplift models](https://www.uplift-modeling.com/en/latest/user_guide/introduction/comparison.html),
+evaluate your ranking on held-out customers and design an A/B test for your new targeting rule.
+
+[Try the Hillstrom campaign notebook](https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/hillstrom_campaign.ipynb)
+to build your own mailing list and compare it with the existing rule.
 
 ## Why sklift
-
-- **Decide whom to contact.** In the [Hillstrom experiment](https://www.uplift-modeling.com/en/latest/user_guide/introduction/index.html),
-  the men’s email increased the website visit rate by an estimated 7.66 percentage points
-  on average. If you can email only 10,000 of 50,000 customers,
-  [whom would you choose?](https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/hillstrom_campaign.ipynb)
 
 - **Compare uplift models.** Start with an S-learner that uses treatment as a feature
   or a T-learner that fits a separate model for each group. The
@@ -64,8 +76,6 @@ python -m pip install .
 
 ## Documentation
 
-Follow the Hillstrom experiment from random assignment to an A/B test in the
-[illustrated User Guide](https://www.uplift-modeling.com/en/latest/user_guide/index.html).
 The full documentation is available at [uplift-modeling.com](https://www.uplift-modeling.com/en/latest/).
 
 To build the documentation locally with [Sphinx](https://www.sphinx-doc.org/),
