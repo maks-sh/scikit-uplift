@@ -1,6 +1,6 @@
 # scikit-uplift
 
-> scikit-uplift is a Python library for uplift modeling and causal machine learning. Estimate conditional average treatment effects (CATE) to study how treatment effects vary across customers. Compare S-, T-, X-, R- and DR-learners, evaluate uplift rankings and choose treatment policies under budget constraints. Use scikit-learn estimators, pipelines and cross-validation.
+> scikit-uplift is a Python library for uplift modeling and causal machine learning. Estimate conditional average treatment effects (CATE) to study how treatment effects vary across customers. Compare S-, T-, X-, R- and DR-learners with class transformation and transformed outcome regression. Evaluate uplift rankings and choose treatment policies under budget constraints. Use scikit-learn estimators, pipelines and cross-validation.
 
 You can evaluate rankings from CausalML or EconML without retraining. On held-out data from a randomized experiment, pass one predicted effect (treatment minus control) per row. For binary outcomes, compare full rankings with Qini curves or normalized AUUC. Use uplift@k for a fixed contact budget.
 
@@ -30,6 +30,8 @@ Install with `python -m pip install scikit-uplift` and import `sklift`. The link
 - [XLearner](https://www.uplift-modeling.com/en/latest/api/models/XLearner.html) — Impute missing outcomes and combine effect estimates from the treated and control groups.
 - [RLearner](https://www.uplift-modeling.com/en/latest/api/models/RLearner.html) — Estimate heterogeneous treatment effects from outcome and treatment residuals for each treatment and control pair.
 - [DRLearner](https://www.uplift-modeling.com/en/latest/api/models/DRLearner.html) — Use cross-fitting and assignment probabilities to correct outcome predictions before estimating effects.
+- [ClassTransformation](https://www.uplift-modeling.com/en/latest/api/models/ClassTransformation.html) — Use class variable transformation (revert label) for binary outcomes when each customer has a 50% chance of receiving treatment at random.
+- [ClassTransformationReg](https://www.uplift-modeling.com/en/latest/api/models/ClassTransformationReg.html) — Fit a regressor to a transformed outcome using a known treatment probability or probabilities estimated by a classifier.
 - [sklift.metrics.make_uplift_scorer](https://www.uplift-modeling.com/en/latest/api/metrics/make_uplift_scorer.html) — Use pandas Series with the same unique index for outcomes and treatment assignments.
 - [Cross-validation with scikit-learn](https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html) — Pass treatment assignments to both the scorer and the learner. Evaluate an S-learner with `cross_validate` and tune it with `GridSearchCV`.
 
