@@ -1,3 +1,4 @@
+from fractions import Fraction
 from inspect import signature
 
 import numpy as np
@@ -15,6 +16,74 @@ from sklearn.tree import DecisionTreeRegressor
 
 from sklift.metrics import make_policy_scorer
 from sklift.models import DRLearner
+
+
+class RecordingRegressor(DummyRegressor):
+    def fit(self, X, y):
+        self.targets_ = y.copy()
+        return super().fit(X, y)
+
+
+@pytest.mark.parametrize("offset", [0, 2**52, -2**52])
+def test_small_effect_on_large_baseline(offset):
+    treatment = np.tile([0, 1, 1, 1], 6)
+    X = np.arange(len(treatment))[:, None]
+    model = DRLearner(
+        DummyRegressor(strategy="constant", constant=offset),
+        RecordingRegressor(), cv=3, random_state=11,
+    ).fit(X, offset + treatment, treatment, propensity={0: .25, 1: .75})
+
+    np.testing.assert_array_equal(model.estimators_[1].targets_, treatment / .75)
+    np.testing.assert_allclose(model.predict(X[:1]), [[1.]])
+
+
+@pytest.mark.parametrize("control", [0, 1])
+@pytest.mark.parametrize("baseline, observed, outcome, p", [
+    (0., 2.**54, 1., np.nextafter(1., 0.)),  # The residual loses one unit.
+    (1., 2.**54, 2.**53, .5),  # Contrast rounds away the baseline before cancellation.
+    (-1.e308, 1.e308, 0., .5),  # Both the contrast and the correction overflow.
+    (0., 1.e308, 0., .5),  # Only the correction overflows.
+])
+def test_cancelling_dr_terms(control, baseline, observed, outcome, p):
+    # Each group's prediction comes from the first feature in its training rows.
+    class ArmRegressor(DummyRegressor):
+        def fit(self, X, y):
+            self.prediction_ = X[0, 0]
+            return self
+
+        def predict(self, X):
+            return np.full(len(X), self.prediction_)
+
+    groups = np.tile([0, 1], 4)
+    X = np.where(groups, observed, baseline)[:, None]
+    y = np.where(groups, outcome, 0.)
+    model = DRLearner(
+        ArmRegressor(), RecordingRegressor(strategy="constant", constant=0),
+        control=control, random_state=0,
+    ).fit(X, y, groups, propensity={0: 1 - p, 1: p})
+    corrected = Fraction(observed) + (Fraction(outcome) - Fraction(observed)) / Fraction(p)
+    expected = float(corrected - Fraction(baseline))
+    targets = model.estimators_[1 - control].targets_
+    np.testing.assert_array_equal(targets[groups == 1], expected if control == 0 else -expected)
+
+
+def test_large_baseline_with_row_specific_multinomial_propensities():
+    index = [13, 7, 21, 20, 4, 8]
+    X = pd.DataFrame({"x": np.arange(6)}, index=index)
+    groups = pd.Series(["B", "C", "A"] * 2, index=index)
+    offset = 2**52
+    y = pd.Series(offset + np.array([1, -1, 0, 2, 1, -1]), index=index)
+    p = pd.DataFrame({"B": [.6] * 3 + [.2] * 3, "C": .3, "A": [.1] * 3 + [.5] * 3}, index=index)
+    model = DRLearner(
+        DummyRegressor(strategy="constant", constant=offset),
+        RecordingRegressor(), control="C", random_state=11,
+    ).fit(X, y, groups, propensity=p)
+
+    # The control correction enters both columns with the opposite sign.
+    expected = [[0, 1/.6], [1/.3, 1/.3], [0, 0], [0, 2/.2], [-1/.3, -1/.3], [-1/.5, 0]]
+    targets = np.column_stack([model.estimators_[a].targets_ for a in model.treatment_labels_])
+    np.testing.assert_array_equal(targets, expected)
+    np.testing.assert_allclose(model.predict(X.iloc[:1]), np.mean(expected, axis=0, keepdims=True))
 
 
 @pytest.fixture
