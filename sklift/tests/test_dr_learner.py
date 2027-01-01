@@ -37,6 +37,48 @@ def test_small_effect_on_large_baseline(offset):
     np.testing.assert_allclose(model.predict(X[:1]), [[1.]])
 
 
+# Each group's prediction comes from the first feature in its training rows.
+class ArmRegressor(DummyRegressor):
+    def fit(self, X, y):
+        self.prediction_ = X[0, 0]
+        return self
+
+    def predict(self, X):
+        return np.full(len(X), self.prediction_)
+
+
+@pytest.mark.parametrize("sign", [-1, 1])
+@pytest.mark.parametrize("control", [0, 1])
+def test_dr_targets_at_float64_limit(sign, control):
+    # Older sklearn versions sum targets during validation, which can overflow.
+    class TargetRecorder(DummyRegressor):
+        def fit(self, X, y):
+            self.targets_ = y.copy()
+            return self
+
+    maximum = np.finfo(float).max
+    groups = np.tile([0, 1], 4)
+    X = sign * np.where(groups, maximum / 8, -maximum / 2)[:, None]
+    model = DRLearner(
+        ArmRegressor(), TargetRecorder(),
+        control=control, random_state=0,
+    )
+
+    def fit(outcome):
+        y = np.where(groups, sign * outcome, 0.)
+        return model.fit(X, y, groups, propensity={0: .5, 1: .5})
+
+    # The exact treated contrast is sign * (2 * outcome + 3 * maximum / 8).
+    boundary = float.fromhex("0x1.4p+1022")
+    with pytest.raises(ValueError, match="Non-finite DR targets"):
+        fit(boundary)
+
+    fitted = fit(np.nextafter(boundary, -np.inf))
+    targets = fitted.estimators_[1 - control].targets_
+    expected = sign * maximum
+    np.testing.assert_array_equal(targets[groups == 1], expected if control == 0 else -expected)
+
+
 @pytest.mark.parametrize("control", [0, 1])
 @pytest.mark.parametrize("baseline, observed, outcome, p", [
     (0., 2.**54, 1., np.nextafter(1., 0.)),  # The residual loses one unit.
@@ -45,15 +87,6 @@ def test_small_effect_on_large_baseline(offset):
     (0., 1.e308, 0., .5),  # Only the correction overflows.
 ])
 def test_cancelling_dr_terms(control, baseline, observed, outcome, p):
-    # Each group's prediction comes from the first feature in its training rows.
-    class ArmRegressor(DummyRegressor):
-        def fit(self, X, y):
-            self.prediction_ = X[0, 0]
-            return self
-
-        def predict(self, X):
-            return np.full(len(X), self.prediction_)
-
     groups = np.tile([0, 1], 4)
     X = np.where(groups, observed, baseline)[:, None]
     y = np.where(groups, outcome, 0.)

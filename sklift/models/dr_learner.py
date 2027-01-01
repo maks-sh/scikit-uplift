@@ -2,6 +2,7 @@
 
 from fractions import Fraction
 from functools import lru_cache
+from math import ulp
 
 import numpy as np
 import pandas as pd
@@ -36,7 +37,7 @@ def _observed_propensity(propensity, assignments, groups):
 
 
 def _exact_contrast(observed, other, outcome, probability):
-    """Recompute a cancellation or intermediate overflow from the original floats."""
+    """Recompute a cancellation or possible overflow from the original floats."""
     observed, other, outcome, probability = map(
         Fraction, (observed, other, outcome, probability))
     try:
@@ -59,11 +60,14 @@ def _dr_targets(scores, y, codes, p):
             rows = np.flatnonzero(codes)
             targets[rows, codes[rows] - 1] += correction[rows]
 
-        # Revisit cancellations that can cost half the significand
-        # and intermediate overflows, only on corrected entries.
+        # Revisit cancellations that can cost half the significand.
         limit = np.sqrt(np.finfo(float).eps) * np.abs(correction)
-        retry = ~np.isfinite(targets)
-        retry |= np.abs(targets) < limit[:, None]
+        # Rounding the contrast, residual, division and sum can hide overflow.
+        # Allow one top-binade ULP per operation. Negating < also catches NaN.
+        maximum = np.finfo(float).max
+        magnitude = np.abs(targets)
+        retry = ~(magnitude < maximum - 4 * ulp(maximum))
+        retry |= magnitude < limit[:, None]
 
     if not retry.any():
         return targets
