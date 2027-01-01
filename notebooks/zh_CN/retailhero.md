@@ -79,7 +79,7 @@ $$
 
 本例使用 X5 Retail Group 为 [RetailHero.ai 竞赛](https://ods.ai/competitions/x5-retailhero-uplift-modeling/data)提供的数据。开头的畅销商品只是一个例子。X5 数据中的 `target` 记录的是顾客随后是否购买，不区分具体商品，也不表示购买件数。
 
-下面先安装依赖，再调用 `fetch_x5()` 加载数据。
+本教程需要 scikit-uplift 0.9.0 或更高版本。下面先安装依赖，再调用 `fetch_x5()` 加载数据。
 
 <!-- cell: 76e99aut_1nH -->
 
