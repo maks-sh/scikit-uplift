@@ -1067,6 +1067,33 @@ def gain_auc_score(y_true, uplift, treatment, *, propensity, outcome_predictions
     )[2]
 
 
+def _fractional_cutoff(n, k):
+    """Recover a unique budget m whose fraction m/n rounds to k."""
+    value = np.asarray(k)[()]
+    numerator, denominator = value.as_integer_ratio()
+    # 1 / units is the gap to the next float in the original format.
+    # The gap below a power of two is half as large, except at the
+    # smallest normal value and in the subnormal range.
+    info = np.finfo(value.dtype)
+    exponent = numerator.bit_length() - denominator.bit_length()
+    units = 1 << (int(info.nmant) - max(exponent, int(info.minexp)))
+    significand = numerator * (units // denominator)
+    half_gap_below = significand == (1 << int(info.nmant)) and exponent > info.minexp
+
+    # In quarter-gap units the two midpoints are integers. Include
+    # midpoint ties only for an even significand (round to nearest even).
+    center = 4 * significand
+    odd = significand % 2
+    lower = n * (center - (1 if half_gap_below else 2)) + odd
+    upper = n * (center + 2) - odd
+    first = -(-lower // (4 * units))
+    last = upper // (4 * units)
+    if first == last:
+        return first
+    # No unique budget. Floor the stored fraction without rounding n*k.
+    return n * numerator // denominator
+
+
 def _priority_scalar(value):
     """Keep mixed integer and floating-point scores comparable without rounding."""
     if isinstance(value, np.longdouble):
@@ -1187,7 +1214,10 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
         k (float or int): Fraction strictly between 0 and 1, rounded down
             to a row count, or a positive count below the sample size.
             With ``'by_group'``, the fraction or count applies to each
-            group separately.
+            group separately. If exactly one row count gives the supplied
+            fraction in its original floating-point type, use that count.
+            Otherwise round down the product of the stored fraction and
+            the ranking size. Pass an integer for an exact budget.
 
     Returns:
         float: Difference in outcome units. For binary outcomes with
@@ -1232,16 +1262,14 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
                          f'of samples {n_samples} or a float in the (0, 1) range.')
 
     if strategy == 'overall':
-        size = int(n_samples * k) if k_type == 'f' else k
+        size = _fractional_cutoff(n_samples, k) if k_type == 'f' else k
         control = y[:size][groups[:size] == 0]
         treated = y[:size][groups[:size] == 1]
     else:
         control, treated = y[groups == 0], y[groups == 1]
         if k_type == 'f':
-            # Preserve NumPy's promotion of the
-            # original group counts with k.
-            control = control[:int(np.intp(len(control)) * k)]
-            treated = treated[:int(np.intp(len(treated)) * k)]
+            control = control[:_fractional_cutoff(len(control), k)]
+            treated = treated[:_fractional_cutoff(len(treated), k)]
             if binary and (not len(control) or not len(treated)):
                 return np.nan
         else:

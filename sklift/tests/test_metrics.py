@@ -1,6 +1,7 @@
 import itertools
 import pickle
 import warnings
+from decimal import localcontext
 from inspect import signature
 
 import joblib
@@ -21,6 +22,7 @@ from ..models import SLearner, TLearner, SoloModel
 from sklearn.utils._testing import assert_array_almost_equal
 
 from ..metrics import make_uplift_scorer, max_prof_uplift
+from ..metrics.metrics import _fractional_cutoff
 from ..metrics import uplift_curve, uplift_auc_score, perfect_uplift_curve
 from ..metrics import qini_curve, qini_auc_score, perfect_qini_curve
 from ..metrics import (uplift_at_k, response_rate_by_percentile,
@@ -802,11 +804,72 @@ def test_numeric_ties_follow_reverse_input_order():
     np.testing.assert_array_equal(uplift_by_percentile(*args, bins=2).uplift, [3, 5.5])
 
 
-def test_binary_fractional_cutoff_preserves_numpy_count_promotion():
-    y = [0] * 12 + [1, 0] + [0] * 6
-    args = (y, np.arange(20, 0, -1), [1, 0] * 10)
-    # NumPy multiplies a group count by float32(.7) just below 7.
-    assert uplift_at_k(*args, "by_group", k=np.float32(.7)) == 0
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("k, overall, by_group", [
+    (np.nextafter(.29, 0.), 0, 0),
+    (.29, -1 / 15, 1 / 58 - 1 / 29),
+    (np.float64(.29), -1 / 15, 1 / 58 - 1 / 29),
+    (np.nextafter(.29, 1.), -1 / 15, 1 / 58 - 1 / 29),
+    (.298, -1 / 15, 1 / 59 - 1 / 29),
+])
+def test_uplift_at_k_decimal_cutoff(strategy, k, overall, by_group):
+    if strategy == "overall":
+        treatment = np.arange(100) % 2
+        y = np.zeros(100, dtype=int)
+        y[28:30] = 1  # Control at rank 29, treatment at rank 30.
+        expected = overall
+    else:
+        treatment = [0] * 100 + [1] * 200
+        y = np.zeros(300, dtype=int)
+        y[28] = y[100 + 57] = 1  # Control at rank 29, treatment at rank 58.
+        expected = by_group
+
+    with localcontext() as context:
+        context.prec = 2
+        result = uplift_at_k(y, -np.arange(len(y)), treatment, strategy, k)
+    assert result == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("n", [6, 12, 300])
+def test_uplift_at_k_recovers_budget(strategy, n):
+    args = ([0, 1] + [0] * (n - 2), -np.arange(n), [0, 1] * (n // 2), strategy)
+    count = n // (3 if strategy == "overall" else 6)
+    assert uplift_at_k(*args, k=1 / 3) == uplift_at_k(*args, k=count)
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32, np.float64, np.longdouble])
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+def test_uplift_at_k_respects_fraction_precision(dtype, strategy):
+    n = 10 if strategy == "overall" else 20
+    y = np.zeros(n, dtype=int)
+    y[6 if strategy == "overall" else 12] = 1
+    args = (y, -np.arange(n), [1, 0] * (n // 2), strategy)
+    boundary = dtype("0.7")
+    assert uplift_at_k(*args, k=np.nextafter(boundary, dtype(0))) == 0
+    for k in (boundary, np.asarray(boundary), np.nextafter(boundary, dtype(1))):
+        assert uplift_at_k(*args, k=k) == uplift_at_k(*args, k=7)
+
+
+@pytest.mark.parametrize("n, k, count", [
+    (100, .57, 57), (100, .58, 58), (300, 2 / 3, 200),
+    (70, 1 / 7, 10), (700, 3 / 7, 300),
+])
+def test_cutoff_neighbors(n, k, count):
+    assert _fractional_cutoff(n, np.nextafter(k, 0.)) == count - 1
+    assert _fractional_cutoff(n, k) == count
+    assert _fractional_cutoff(n, np.nextafter(k, 1.)) == count
+
+
+def test_cutoff_ambiguous_budget_uses_stored_fraction():
+    # Budgets 7000 to 7004 all encode the same float16 fraction.
+    # Its exact product with 10000 is 7001.953125.
+    assert _fractional_cutoff(10000, np.float16(.7)) == 7001
+    assert _fractional_cutoff(50_000_000, np.float32(.7)) == 34_999_999
+
+
+def test_binary_fractional_cutoff_empty_group():
+    args = ([0, 1] * 10, -np.arange(20), [1, 0] * 10)
     assert np.isnan(uplift_at_k(*args, "by_group", k=.01))
 
 
