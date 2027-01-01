@@ -34,13 +34,13 @@ python -m pip install scikit-uplift
 - [Evaluate an uplift model with uplift@k and Qini curves](https://www.uplift-modeling.com/en/latest/tutorials/uplift-metrics.html). If you can
   contact only 10% of your customers, use uplift@10% to estimate the effect among the customers your
   model ranks highest. A Qini curve shows how the ranking performs as you contact a larger share.
-- **Work through a real campaign.** In the X5 RetailHero SMS experiment, compare uplift models to
-  decide whom to contact. Read the [RetailHero tutorial in English](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html), [in Russian](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html) or
-  [in Simplified Chinese](https://www.uplift-modeling.com/zh-cn/latest/tutorials/retailhero-uplift-models.html).
-- **See how others use scikit-uplift.** Explore research papers, courses, books and
-  competition solutions in the [Hall of Fame](https://www.uplift-modeling.com/en/latest/hall_of_fame.html). The second-place
-  solution in the X5 Retail Hero competition used scikit-uplift’s
-  `ClassTransformation` with XGBoost.
+- [Compare uplift models on real retail data](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html).
+  Use the X5 RetailHero SMS experiment to compare nine model variants on the same dataset.
+  Also available in [Russian](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html) and [Simplified Chinese](https://www.uplift-modeling.com/zh-cn/latest/tutorials/retailhero-uplift-models.html).
+- [See how others use scikit-uplift](https://www.uplift-modeling.com/en/latest/hall_of_fame.html).
+  Explore research papers, courses, books and competition solutions.
+  The second-place solution in the X5 RetailHero competition
+  used scikit-uplift’s `ClassTransformation` with XGBoost.
 
 You can also [build a scikit-learn pipeline](https://www.uplift-modeling.com/en/latest/tutorials/scikit-learn-uplift-pipeline.html) or
 [compare uplift models with cross-validation](https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html).
