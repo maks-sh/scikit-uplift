@@ -304,6 +304,9 @@ If you have any questions, please contact us at <team@uplift-modeling.com>
 Explore the [reading list](https://www.uplift-modeling.com/en/latest/index.html#papers-and-materials)
 for research on uplift modeling, ranking metrics and treatment policies.
 
+[Contribute a Papers in Practice notebook](https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice)
+to compare your results with a published finding.
+
 ---
 
 ### Tags

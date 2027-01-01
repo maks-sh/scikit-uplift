@@ -1,0 +1,54 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: papers_in_practice.rst:1
+msgid "Papers in Practice"
+msgstr "论文实践"
+
+#: papers_in_practice.rst:4
+msgid "Can you reproduce a published result with scikit-uplift? Pick one figure, table or claim from an uplift modeling paper. In a Jupyter notebook, run the experiment and show your result alongside the authors’ result."
+msgstr "能用 scikit-uplift 复现论文中的结果吗？从一篇增量建模论文中选一张图、一张表或一个结论。在 Jupyter 笔记本中运行实验，把你的结果与原文的结果并排展示。"
+
+#: papers_in_practice.rst:8
+msgid "What would you compare?"
+msgstr "可以比较什么？"
+
+#: papers_in_practice.rst:11
+msgid "Suppose you have many more control customers than treated customers. **When does an X-learner estimate treatment effects more accurately than a T-learner?**"
+msgstr "假设对照组顾客远多于干预组顾客。**在什么条件下，X-learner 能比 T-learner 更准确地估计干预效应？**"
+
+#: papers_in_practice.rst:14
+msgid "One place to start is `Künzel et al. (2019) <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__. Choose one simulation from the paper. Match the way the authors generate the data, the group sizes and the base learners. Compare both models on the same test observations using the paper’s error measure."
+msgstr "可以从 `Künzel 等人（2019 年）的论文 <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__ 入手。选择文中的一项模拟实验，沿用原文的数据生成方法、各组样本量和基学习器。在同一批测试样本上，用论文中的误差指标比较两个模型。"
+
+#: papers_in_practice.rst:19
+msgid "In a simulation you know the true conditional effect. In the :doc:`Hillstrom tutorial <tutorials/x-learner-hillstrom>`, you observe each customer’s outcome under just one assignment. You can compare the value of the email policies the models recommend, but that answers a different question."
+msgstr "在模拟实验中，你知道真实的条件平均干预效应。在 :doc:`Hillstrom 教程 <tutorials/x-learner-hillstrom>` 中，每位顾客只能观测到一种分组下的结果。你可以比较两个模型推荐的邮件投放策略的价值，但这回答的是另一个问题。"
+
+#: papers_in_practice.rst:24
+msgid "What if the results differ?"
+msgstr "结果不同怎么办？"
+
+#: papers_in_practice.rst:27
+msgid "**Negative results are welcome.** Report the size of the gap and how much your estimate varies across runs. If you try a different base learner or change the treatment share, show that experiment separately so readers can see what changed."
+msgstr "**我们也欢迎未能复现原文结论的实验。** 请报告结果相差多少，以及多次运行时估计值的波动范围。如果你更换了基学习器或调整了干预组比例，请单独展示这次实验，方便读者看出变化。"
+
+#: papers_in_practice.rst:31
+msgid "Contribute a notebook"
+msgstr "提交笔记本"
+
+#: papers_in_practice.rst:34
+msgid "Choose a paper from the :doc:`User Guide references <user_guide/references>` or bring your own. Cite the exact result, data and any code you use. Record package versions, random seeds and data splits. Restart the kernel, run all cells in order and save the outputs."
+msgstr "可以从 :doc:`用户指南参考文献 <user_guide/references>` 中选一篇论文，也可以自己选。请注明要复现的具体结果、数据来源和使用的代码，记录软件包版本、随机种子和数据划分方式。重启内核，按顺序运行所有单元格并保存输出。"
+
+#: papers_in_practice.rst:38
+msgid "Follow the `notebook submission guide <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__ and open a pull request against ``dev``. Write the notebook in English. A Simplified Chinese translation is optional."
+msgstr "请按照 `笔记本提交指南 <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__ 向 ``dev`` 分支提交拉取请求。请用英文编写笔记本，也可附上简体中文译本。"

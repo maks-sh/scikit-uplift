@@ -162,6 +162,7 @@ If you have any questions, please contact us at team@uplift-modeling.com
    User Guide <user_guide/index>
    api/index
    tutorials
+   papers_in_practice
    contributing
    changelog
    hall_of_fame
@@ -173,6 +174,8 @@ Papers and materials
 #####################
 
 Browse the :doc:`User Guide references <user_guide/references>` to find research on uplift modeling and the chapters that use it.
+
+Reproduce a finding in :doc:`Papers in Practice <papers_in_practice>` and compare your results with the paper.
 
 ===============
 
