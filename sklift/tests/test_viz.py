@@ -1,7 +1,9 @@
+from decimal import Decimal
 from fractions import Fraction
 
 import pytest
 import numpy as np
+import pandas as pd
 
 from numpy.testing import assert_allclose
 
@@ -324,6 +326,87 @@ def test_plot_uplift_preds(log):
         plot_uplift_preds(trmnt_preds, ctrl_preds, log=True, bins=0)
 
 
+def test_prediction_histogram_counts_and_edges():
+    edges = [-4, 0, 2, 5]
+    axes = plot_uplift_preds([-2, 1, 4], [1, 1, 4], bins=edges)
+    assert isinstance(axes, np.ndarray)
+    assert axes.shape == (3,)
+    assert [ax.get_xlabel() for ax in axes] == [
+        'Treatment prediction', 'Control prediction', 'Treatment prediction - Control prediction'
+    ]
+    # Differences are -3, 0 and 0. Check the upper steps of each histogram.
+    for ax, counts in zip(axes, ([1, 1, 1], [0, 2, 1], [1, 2, 0])):
+        assert ax.get_ylabel() == 'Count'
+        steps = ax.patches[0].get_xy()[1:7]
+        assert_allclose(steps[:, 0], np.repeat(edges, 2)[1:-1])
+        assert_allclose(steps[:, 1], np.repeat(counts, 2))
+
+
+@pytest.mark.parametrize('log', [False, True])
+def test_unsigned_prediction_differences(log):
+    axes = plot_uplift_preds(
+        np.array([1, 255], dtype=np.uint8), np.array([3, 1], dtype=np.uint8),
+        log=log, bins=np.int64(4)
+    )
+    expected = [-np.log(2), np.log(128)] if log else [-2, 254]
+    assert_allclose(axes[2].dataLim.intervalx, expected)
+    if log:
+        assert axes[2].get_xlabel() == 'log1p(treatment) - log1p(control)'
+        assert axes[2].get_title() == 'Difference of log predictions'
+        assert axes[2].get_legend().get_texts()[0].get_text() == 'Difference'
+
+
+@pytest.mark.parametrize('bins', [True, -1, 2.5, [], [0], [1, 0], [0, 0], [0, np.inf]])
+def test_invalid_prediction_bins(bins):
+    with pytest.raises(ValueError, match='bins'):
+        plot_uplift_preds([1], [2], bins=bins)
+
+
+@pytest.mark.parametrize('treatment, control', [
+    ([], []), ([1], [1, 2]), ([[1, 2]], [2]), ([1], [[[2]]]),
+    (np.ma.array([[1]], mask=True), [2]), ([np.nan], [2]), ([1], [np.inf]),
+    ([1j], [1]), ([1], ['2']), ([1e308], [-1e308]),
+])
+def test_invalid_prediction_inputs(treatment, control):
+    with pytest.raises(ValueError):
+        plot_uplift_preds(treatment, control)
+
+
+@pytest.mark.parametrize('treatment_column, control_column', [
+    (True, True), (True, False), (False, True)
+])
+@pytest.mark.parametrize('log', [False, True])
+def test_prediction_columns_pair_rows(treatment_column, control_column, log):
+    treatment = np.array([1, 7])
+    control = np.array([3, 7])
+    axes = plot_uplift_preds(
+        treatment[:, None] if treatment_column else treatment,
+        control[:, None] if control_column else control,
+        log=log
+    )
+    assert len(axes[2].patches) == 1
+    expected = [-np.log(2), 0] if log else [-2, 0]
+    assert_allclose(axes[2].dataLim.intervalx, expected)
+
+
+def test_single_row_prediction_column():
+    axes = plot_uplift_preds([[1]], [3], bins=[-3, -1, 0, 4])
+    assert axes[2].patches[0].get_xy()[1, 1] == 1
+
+
+def test_misaligned_prediction_inputs():
+    import pandas as pd
+
+    with pytest.raises(ValueError, match='indices'):
+        plot_uplift_preds(pd.DataFrame({'pred': [1, 2]}), pd.Series([2, 1], index=[1, 0]))
+
+
+@pytest.mark.parametrize('treatment, control', [([-1], [1]), ([1], [-2])])
+def test_prediction_log_domain(treatment, control):
+    with pytest.raises(ValueError, match='greater than -1'):
+        plot_uplift_preds(treatment, control, log=True)
+
+
 def test_plot_uplift_by_percentile():
     y_true, uplift, treatment = make_predictions()
 
@@ -400,10 +483,27 @@ def test_plot_treatment_balance_curve(random):
         assert_allclose(viz.lines[1].get_ydata(), treatment.mean())
 
 
-def test_plot_treatment_balance_errors():
-    _, uplift, treatment = make_predictions()
-    with pytest.raises(ValueError):
-        plot_treatment_balance_curve(uplift, treatment, winsize=5)
+def test_plot_treatment_balance_curve_alignment():
+    index = [3, 1, 4, 2]
+    uplift = pd.DataFrame({"score": [2, 4, 1, 3]}, index=index)
+    treatment = pd.Series([0, 1, 0, 1], index=index)
+    with pytest.raises(ValueError, match="Pandas indices"):
+        plot_treatment_balance_curve(uplift, treatment.iloc[::-1], winsize=0.5)
+
+    for scores in (uplift, uplift.to_numpy()):
+        ax = plot_treatment_balance_curve(scores, treatment, winsize=0.5)
+        assert_allclose(ax.lines[0].get_xdata(), [1, 50.5, 100])
+        assert_allclose(ax.lines[0].get_ydata(), [1, 0.5, 0])
+        plt.close(ax.figure)
+
+
+@pytest.mark.parametrize("winsize", [
+    -0.1, 0, 1, 5, np.nan, np.inf, -np.inf, [0.5], np.array([0.5]), 0.5j, None,
+    np.timedelta64(1, "D"), Decimal("NaN"),
+])
+def test_plot_treatment_balance_errors(winsize):
+    with pytest.raises(ValueError, match="winsize"):
+        plot_treatment_balance_curve([4, 3, 2, 1], [1, 1, 0, 0], winsize=winsize)
 
 
 @pytest.mark.parametrize("n, winsize, width", [
@@ -416,6 +516,8 @@ def test_plot_treatment_balance_errors():
     (100, np.nextafter(np.float16(0.09), np.float16(0)), 8),
     (100, np.nextafter(np.float32(0.09), np.float32(0)), 8),
     (100, Fraction(29, 100), 29),
+    (100, np.array(0.29), 29),
+    (100, Decimal("0.29"), 29),
 ])
 def test_plot_treatment_balance_window(n, winsize, width):
     uplift = np.arange(n)

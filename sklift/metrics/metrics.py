@@ -76,28 +76,34 @@ def make_uplift_scorer(metric_name, treatment, **kwargs):
 
     Example::
 
+        from inspect import signature
+
+        import pandas as pd
+        from sklearn.linear_model import LogisticRegression
         from sklearn.model_selection import cross_validate
+        from sklift.datasets import make_uplift_classification
         from sklift.metrics import make_uplift_scorer
+        from sklift.models import TLearner
 
-        # X_cv, y_cv and trmnt_cv share the same unique pandas index.
-        # estimator is an uplift learner that accepts treatment in fit.
-        qini_scorer = make_uplift_scorer("qini_auc_score", trmnt_cv, strategy="by_group")
-        uplift50_scorer = make_uplift_scorer("uplift_at_k", trmnt_cv, strategy='overall', k=0.5)
+        X, y, treatment = make_uplift_classification(random_state=42)
+        X = pd.DataFrame(X)
+        y = pd.Series(y, index=X.index)
+        treatment = pd.Series(treatment, index=X.index)
 
-        cross_validate(
-            estimator,
-            X=X_cv,
-            y=y_cv,
-            params={"treatment": trmnt_cv},
-            scoring=qini_scorer,
-            error_score="raise",
+        scorer = make_uplift_scorer("qini_auc_score", treatment)
+        fit_key = "params" if "params" in signature(cross_validate).parameters else "fit_params"
+        results = cross_validate(
+            TLearner(LogisticRegression()), X, y, cv=3, scoring=scorer,
+            error_score="raise", **{fit_key: {"treatment": treatment}},
         )
+        print(results["test_score"])
 
     When X is a pandas object, its index must match the held-out y index
     in the same order. Arrays are matched by position. The scorer uses
     the held-out y index to retrieve assignments.
-    This example uses the default, with metadata routing disabled. With
-    scikit-learn versions before 1.4, use ``fit_params`` instead of ``params``.
+    The example uses the default setting with metadata routing disabled.
+    The keyword for fit arguments changed from ``fit_params`` to ``params``
+    in scikit-learn 1.4.
     """
     metrics_dict = {
         'gain_auc_score': gain_auc_score,
@@ -1506,21 +1512,38 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
 
 
 def treatment_balance_curve(uplift, treatment, winsize):
-    """Compute the treatment balance curve: proportion of treatment group
-    in the ordered predictions.
+    """Compute the treated fraction in windows of decreasing uplift.
+
+    If both inputs are pandas objects, their indices must match
+    in the same order. Otherwise, rows are paired by position.
 
     Args:
         uplift (array-like): One predicted score per sample, with shape
             (n_samples,) or (n_samples, 1).
-        treatment (1d array-like): Treatment labels.
-        winsize(int): Size of the sliding window
-            for calculating the balance between treatment and control.
+        treatment (1D array-like): Treatment (1) or control (0).
+        winsize (int): Number of samples per sliding window, from
+            1 to n_samples inclusive.
 
     Returns:
-        array (shape = [>2]), array (shape = [>2]): Points on a curve.
+        tuple: Percentage coordinates and treated fractions, each a
+        1D array of length ``n_samples - winsize + 1``. Coordinates
+        are evenly spaced from 1 to 100, starting at 1 even for
+        a single window.
+
+    Raises:
+        ValueError: If pandas indices differ in labels or order, or
+            winsize is not an integer from 1 to n_samples.
     """
 
     check_consistent_length(uplift, treatment)
+    _check_indices(uplift, treatment)
+    if isinstance(winsize, np.ndarray) and winsize.ndim == 0:
+        winsize = winsize[()]
+    if (isinstance(winsize, (bool, np.timedelta64))
+            or not isinstance(winsize, (int, np.integer))
+            or not 1 <= winsize <= len(uplift)):
+        raise ValueError("winsize must be an integer between 1 and n_samples inclusive.")
+    winsize = int(winsize)
     uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     treatment = np.array(treatment)

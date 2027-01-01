@@ -342,3 +342,7 @@ msgstr "在 0.9 中，``ClassTransformationReg.predict`` 要求每行对应一�
 #: migration.rst
 msgid "For example, a custom regressor that sorts predictions by score can assign effects to the wrong customers when you convert the result to a NumPy array. In 0.9 a reversed pandas index raises ``ValueError``. Return predictions in input order and sort the complete table afterwards."
 msgstr "例如，如果自定义回归器按分数对预测结果排序，将结果转为 NumPy 数组后就可能把增量分配给错误的客户。在 0.9 中，顺序颠倒的 pandas 索引会触发 ``ValueError``。请按输入顺序返回预测结果，再对整张表排序。"
+
+#: migration.rst
+msgid "For a complete example with sample weights and metadata routing, see :func:`.make_uplift_scorer`."
+msgstr "有关如何结合使用样本权重和元数据路由的完整示例，请参阅 :func:`.make_uplift_scorer`。"

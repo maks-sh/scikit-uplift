@@ -1,10 +1,13 @@
 from collections import Counter
+from decimal import Decimal
+from numbers import Real
 
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.utils.validation import check_consistent_length
 
 from ..utils import check_is_binary
+from ..utils._validation import _check_indices, _numeric
 from ..metrics import (
     uplift_curve, perfect_uplift_curve, uplift_auc_score,
     qini_curve, perfect_qini_curve, qini_auc_score,
@@ -17,51 +20,92 @@ from ..metrics.metrics import (
 )
 
 
+def _prediction_vector(values, name):
+    shape = np.shape(values)
+    if len(shape) == 2 and shape[1] == 1:
+        return _numeric(values, name, ndim=2)[:, 0]
+    return _numeric(values, name, ndim=1)
+
+
 def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
     """Plot histograms of treatment, control and uplift predictions.
 
+    The third panel shows the treatment prediction minus the control
+    prediction for each observation. All panels show observation counts.
+    Predictions are converted to float64 before subtraction, so integers
+    with magnitude above ``2**53`` may lose precision.
+
     Args:
-        trmnt_preds (1d array-like): Predictions for all observations if they are treatment.
-        ctrl_preds (1d array-like): Predictions for all observations if they are control.
-        log (bool): Logarithm of source samples. Default is False.
-        bins (integer or sequence): Number of histogram bins to be used. Default is 100.
-            If an integer is given, bins + 1 bin edges are calculated and returned.
-            If bins is a sequence, gives bin edges,
-            including left edge of first bin and right edge of last bin.
-            In this case, bins is returned unmodified. Default is 100.
+        trmnt_preds (array-like): Finite real treatment predictions of
+            shape (n_samples,) or (n_samples, 1).
+        ctrl_preds (array-like): Finite real control predictions of
+            shape (n_samples,) or (n_samples, 1) for the same observations
+            in the same order. A single column is paired row by row
+            with either shape. If both inputs are pandas Series or
+            DataFrames, their indices must match.
+        log (bool): Apply ``log1p`` to both predictions before subtraction.
+            The third panel then shows ``log1p(treatment) - log1p(control)``.
+            Both inputs must be greater than -1. Default is False.
+        bins (int or sequence): Positive bin count for each panel
+            (default 100), or at least two strictly increasing finite
+            bin edges shared by all panels. Values outside the edges
+            are excluded from the counts.
 
     Returns:
-        Object that stores computed values.
-    """
+        numpy.ndarray: Array of three Matplotlib Axes in treatment,
+        control and difference order.
 
-    # TODO: Add k as parameter: vertical line on plots
+    Raises:
+        ValueError: If predictions are invalid or misaligned, a prediction
+            is at most -1 in log mode, or the bins are invalid.
+    """
+    _check_indices(trmnt_preds, ctrl_preds)
+    trmnt_preds = _prediction_vector(trmnt_preds, 'trmnt_preds')
+    ctrl_preds = _prediction_vector(ctrl_preds, 'ctrl_preds')
     check_consistent_length(trmnt_preds, ctrl_preds)
 
-    if not isinstance(bins, int) or bins <= 0:
-        raise ValueError(
-            f'Bins should be positive integer. Invalid value for bins: {bins}')
+    if isinstance(bins, (int, np.integer)):
+        if isinstance(bins, bool) or bins <= 0:
+            raise ValueError('bins must be a positive integer or a sequence of edges.')
+        bins = int(bins)
+    else:
+        bins = _numeric(bins, 'bins', ndim=1)
+        if bins.size < 2 or np.any(bins[1:] <= bins[:-1]):
+            raise ValueError('bins must contain at least two strictly increasing edges.')
 
+    treatment_label, control_label = 'Treatment prediction', 'Control prediction'
     if log:
-        trmnt_preds = np.log(trmnt_preds + 1)
-        ctrl_preds = np.log(ctrl_preds + 1)
+        if np.any(trmnt_preds <= -1) or np.any(ctrl_preds <= -1):
+            raise ValueError('Both predictions must be greater than -1 when log=True.')
+        trmnt_preds = np.log1p(trmnt_preds)
+        ctrl_preds = np.log1p(ctrl_preds)
+        treatment_label, control_label = 'log1p(treatment)', 'log1p(control)'
 
-    fig, axes = plt.subplots(ncols=3, nrows=1, figsize=(20, 7))
+    with np.errstate(over='ignore'):
+        difference = trmnt_preds - ctrl_preds
+    if not np.isfinite(difference).all():
+        raise ValueError('Prediction differences must be finite.')
+
+    _, axes = plt.subplots(ncols=3, nrows=1, figsize=(20, 7))
     axes[0].hist(
         trmnt_preds, bins=bins, alpha=0.3, color='b', label='Treated', histtype='stepfilled')
-    axes[0].set_ylabel('Probability hist')
-    axes[0].legend()
     axes[0].set_title('Treatment predictions')
+    axes[0].set_xlabel(treatment_label)
 
     axes[1].hist(
         ctrl_preds, bins=bins, alpha=0.5, color='y', label='Not treated', histtype='stepfilled')
-    axes[1].legend()
     axes[1].set_title('Control predictions')
+    axes[1].set_xlabel(control_label)
 
     axes[2].hist(
-        trmnt_preds - ctrl_preds, bins=bins, alpha=0.5, color='green', label='Uplift',
+        difference, bins=bins, alpha=0.5, color='green', label='Difference' if log else 'Uplift',
         histtype='stepfilled')
-    axes[2].legend()
-    axes[2].set_title('Uplift predictions')
+    axes[2].set_title('Difference of log predictions' if log else 'Uplift predictions')
+    axes[2].set_xlabel(f'{treatment_label} - {control_label}')
+
+    for ax in axes:
+        ax.set_ylabel('Count')
+        ax.legend()
 
     return axes
 
@@ -154,11 +198,12 @@ class UpliftCurveDisplay:
     """Qini and Uplift curve visualization.
 
     Args:
-        x_actual, y_actual (array (shape = [>2]), array (shape = [>2])): Points on a curve
-        x_baseline, y_baseline (array (shape = [>2]), array (shape = [>2])):
-            Points on a random curve
-        x_perfect, y_perfect (array (shape = [>2]), array (shape = [>2])):
-            Points on a perfect curve
+        x_actual (1D array-like): Horizontal coordinates of the model curve.
+        y_actual (1D array-like): Model values matching x_actual.
+        x_baseline (1D array-like, optional): Random curve coordinates.
+        y_baseline (1D array-like, optional): Random values matching x_baseline.
+        x_perfect (1D array-like, optional): Perfect curve coordinates.
+        y_perfect (1D array-like, optional): Perfect values matching x_perfect.
         random (bool): Plotting a random curve
         perfect (bool): Plotting a perfect curve
         estimator_name (str): Name of estimator. If None, the estimator name is not shown.
@@ -558,33 +603,45 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
 
 
 def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
-    """Plot Treatment Balance curve.
+    """Plot the treated fraction in windows of decreasing uplift.
+
+    If both inputs are pandas objects, their indices must match
+    in the same order. Otherwise, rows are paired by position.
 
     Args:
-        uplift (1d array-like): Predicted uplift, as returned by a model.
-        treatment (1d array-like): Treatment labels.
-        random (bool): Draw a random curve. Default is True.
-        winsize (float): Fraction of samples in each sliding window.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
+        treatment (1D array-like): Treatment (1) or control (0).
+        random (bool): Show the overall treated fraction. Default is True.
+        winsize (float): Finite fraction of samples in each window.
             Must be strictly between 0 and 1 and select at least one
             sample. If exactly one integer window size gives this
             fraction at the supplied precision, use that size. Otherwise,
             round the fractional sample count down. Default is 0.1.
 
     Returns:
-        Object that stores computed values.
+        matplotlib.axes.Axes: Axes containing the balance curve with
+        ``n_samples - width + 1`` points, where width is the number
+        of samples per window.
+
+    Raises:
+        ValueError: If pandas indices differ in labels or order, or
+            the window fraction is invalid or selects no samples.
     """
 
     check_consistent_length(uplift, treatment)
     check_is_binary(treatment)
 
-    if (winsize <= 0) or (winsize >= 1):
-        raise ValueError(
-            'winsize should be between 0 and 1, extremes excluded')
+    if isinstance(winsize, np.ndarray) and winsize.ndim == 0:
+        winsize = winsize[()]
+    if (not isinstance(winsize, (Real, Decimal)) or isinstance(winsize, np.timedelta64)
+            or (isinstance(winsize, Decimal) and not winsize.is_finite())
+            or not 0 < winsize < 1):
+        raise ValueError("winsize must be a finite scalar strictly between 0 and 1.")
 
     n = len(uplift)
-    fraction = np.asarray(winsize)
-    if fraction.ndim == 0 and fraction.dtype.kind == 'f':
-        width = _fractional_cutoff(n, fraction)
+    if isinstance(winsize, (float, np.floating)):
+        width = _fractional_cutoff(n, winsize)
     else:
         width = int(n * winsize)
     if width == 0:
