@@ -1,6 +1,9 @@
 Tutorials
 =========
 
+.. meta::
+   :description: Use Python notebooks to compare uplift models on real experiments, choose whom to contact and evaluate treatment policies.
+
 Basic
 -----
 

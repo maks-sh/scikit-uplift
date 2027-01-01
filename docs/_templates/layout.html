@@ -23,7 +23,7 @@
     {%- endif %}
     {%- if dev_docs %}
     <meta name="robots" content="noindex,follow,noimageindex" />
-    {%- elif pagename == '404' %}
+    {%- elif pagename in ('404', 'search') %}
     <meta name="robots" content="noindex,follow" />
     {%- endif %}
     {%- if dev_docs and has_russian_tutorial %}

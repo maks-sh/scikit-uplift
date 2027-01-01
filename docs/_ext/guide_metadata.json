@@ -1,11 +1,11 @@
 {
   "en": {
     "datasets/index": [
-      "Uplift modeling datasets for Python: Hillstrom and Criteo",
+      "Uplift modeling datasets: Hillstrom and Criteo",
       "Find randomized marketing datasets, compare treatments and outcomes and load data for uplift modeling in Python."
     ],
     "index": [
-      "Uplift Modeling Guide with Python Examples",
+      "A Practical Guide to Uplift Modeling",
       "Learn how to design an experiment, estimate treatment effects, evaluate uplift models and choose which customers to contact."
     ],
     "introduction/cate": [
@@ -85,7 +85,7 @@
       "Combine propensity scores and outcome predictions to build doubly robust targets and estimate treatment effects with cross-fitting."
     ],
     "models/index": [
-      "Uplift models and meta-learners in Python",
+      "Uplift models and meta-learners",
       "Explore how meta-learners, outcome transformations and neural networks estimate uplift, with an example from the Hillstrom email experiment."
     ],
     "models/r_learner": [
@@ -131,11 +131,11 @@
   },
   "zh-cn": {
     "datasets/index": [
-      "Python 增量建模数据集：Hillstrom 和 Criteo",
+      "增量建模数据集：Hillstrom 和 Criteo",
       "查找随机营销实验数据集，比较干预方式和结果变量，并用 Python 加载数据。"
     ],
     "index": [
-      "增量建模指南与 Python 示例",
+      "增量建模实用指南",
       "从随机实验出发，学习如何估计干预效应、评估增量模型并选择营销对象。"
     ],
     "introduction/cate": [
@@ -215,7 +215,7 @@
       "结合倾向得分和结果预测构造双重稳健的伪结果，了解交叉拟合在效应估计中的作用。"
     ],
     "models/index": [
-      "Python 增量模型与元学习器",
+      "增量模型与元学习器",
       "结合 Hillstrom 邮件实验，了解元学习器、结果变换和神经网络如何估计增量。"
     ],
     "models/r_learner": [
