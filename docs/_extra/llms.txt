@@ -25,42 +25,57 @@ Install with `python -m pip install scikit-uplift` and import `sklift`. The link
 ## Fit and cross-validate uplift models
 
 - [Compare uplift models](https://www.uplift-modeling.com/en/latest/user_guide/models/index.html) — Compare S-, T-, X-, R- and DR-learners.
-- [SLearner](https://www.uplift-modeling.com/en/latest/api/models/SLearner.html) — Fit one model with treatment as a feature.
-- [TLearner](https://www.uplift-modeling.com/en/latest/api/models/TLearner.html) — Fit a separate model for each group.
-- [XLearner](https://www.uplift-modeling.com/en/latest/api/models/XLearner.html) — Impute missing outcomes and combine effect estimates from the treated and control groups.
-- [RLearner](https://www.uplift-modeling.com/en/latest/api/models/RLearner.html) — Estimate heterogeneous treatment effects from outcome and treatment residuals for each treatment and control pair.
-- [DRLearner](https://www.uplift-modeling.com/en/latest/api/models/DRLearner.html) — Use cross-fitting and assignment probabilities to correct outcome predictions before estimating effects.
-- [ClassTransformation](https://www.uplift-modeling.com/en/latest/api/models/ClassTransformation.html) — Use class variable transformation (revert label) for binary outcomes when each customer has a 50% chance of receiving treatment at random.
-- [ClassTransformationReg](https://www.uplift-modeling.com/en/latest/api/models/ClassTransformationReg.html) — Fit a regressor to a transformed outcome using a known treatment probability or probabilities estimated by a classifier.
-- [sklift.metrics.make_uplift_scorer](https://www.uplift-modeling.com/en/latest/api/metrics/make_uplift_scorer.html) — Use pandas Series with the same unique index for outcomes and treatment assignments.
+- [S-learner](https://www.uplift-modeling.com/en/latest/user_guide/models/solo_model.html) — Fit one model with treatment as a feature.
+- [sklift.models.SLearner API](https://www.uplift-modeling.com/en/latest/api/models/SLearner.html)
+- [T-learner](https://www.uplift-modeling.com/en/latest/user_guide/models/two_models.html) — Fit a separate model for each group.
+- [sklift.models.TLearner API](https://www.uplift-modeling.com/en/latest/api/models/TLearner.html)
+- [X-learner](https://www.uplift-modeling.com/en/latest/user_guide/models/x_learner.html) — Impute missing outcomes and combine effect estimates from the treated and control groups.
+- [sklift.models.XLearner API](https://www.uplift-modeling.com/en/latest/api/models/XLearner.html)
+- [R-learner](https://www.uplift-modeling.com/en/latest/user_guide/models/r_learner.html) — Estimate heterogeneous treatment effects from outcome and treatment residuals for each treatment and control pair.
+- [sklift.models.RLearner API](https://www.uplift-modeling.com/en/latest/api/models/RLearner.html)
+- [DR-learner](https://www.uplift-modeling.com/en/latest/user_guide/models/dr_learner.html) — Use cross-fitting and assignment probabilities to correct outcome predictions before estimating effects.
+- [sklift.models.DRLearner API](https://www.uplift-modeling.com/en/latest/api/models/DRLearner.html)
+- [Class transformation](https://www.uplift-modeling.com/en/latest/user_guide/models/revert_label.html) — Use class variable transformation (revert label) for binary outcomes when each customer has a 50% chance of receiving treatment at random.
+- [sklift.models.ClassTransformation API](https://www.uplift-modeling.com/en/latest/api/models/ClassTransformation.html)
+- [Transformed outcome regression](https://www.uplift-modeling.com/en/latest/user_guide/models/transformed_outcome.html) — Fit a regressor to a transformed outcome using a known treatment probability or probabilities estimated by a classifier.
+- [sklift.models.ClassTransformationReg API](https://www.uplift-modeling.com/en/latest/api/models/ClassTransformationReg.html)
+- [sklift.metrics.make_uplift_scorer API](https://www.uplift-modeling.com/en/latest/api/metrics/make_uplift_scorer.html) — Use pandas Series with the same unique index for outcomes and treatment assignments.
 - [Cross-validation with scikit-learn](https://www.uplift-modeling.com/en/latest/tutorials/uplift-model-cross-validation.html) — Pass treatment assignments to both the scorer and the learner. Evaluate an S-learner with `cross_validate` and tune it with `GridSearchCV`.
 
 ## Choose and evaluate a treatment policy
 
 - [Choose between multiple treatments](https://www.uplift-modeling.com/en/latest/user_guide/policies/choosing-a-treatment.html) — Compare two email offers with sending no email for each customer.
-- [sklift.metrics.recommend_treatment](https://www.uplift-modeling.com/en/latest/api/metrics/recommend_treatment.html) — Each prediction column corresponds to one label in `model.treatment_labels_`. Pass the full matrix to `recommend_treatment(model.predict(X), model.treatment_labels_, control=model.control_)`.
-- [sklift.metrics.treatment_policy_at_budget](https://www.uplift-modeling.com/en/latest/api/metrics/treatment_policy_at_budget.html) — Choose at most one treatment per customer under a total spending limit. Rank upgrades by predicted gain per unit of extra cost.
-- [sklift.metrics.evaluate_policy](https://www.uplift-modeling.com/en/latest/api/metrics/evaluate_policy.html) — On a randomized holdout, pass observed assignments as `treatment`, recommended action labels as `policy` and assignment probabilities as `propensity`. Set `control` or `reference_policy` for comparison.
-- [sklift.metrics.make_policy_scorer](https://www.uplift-modeling.com/en/latest/api/metrics/make_policy_scorer.html) — Score treatment decisions on each validation fold. Keep the original sample IDs and include every group in each fold.
+- [sklift.metrics.recommend_treatment API](https://www.uplift-modeling.com/en/latest/api/metrics/recommend_treatment.html) — Each prediction column corresponds to one label in `model.treatment_labels_`. Pass the full matrix to `recommend_treatment(model.predict(X), model.treatment_labels_, control=model.control_)`.
+- [Set a campaign budget](https://www.uplift-modeling.com/en/latest/user_guide/metrics/budget.html) — Choose actions when costs vary and the total budget is fixed.
+- [sklift.metrics.treatment_policy_at_budget API](https://www.uplift-modeling.com/en/latest/api/metrics/treatment_policy_at_budget.html) — Choose at most one treatment per customer under a total spending limit. Rank upgrades by predicted gain per unit of extra cost.
+- [Evaluate a treatment policy](https://www.uplift-modeling.com/en/latest/user_guide/metrics/policy.html) — Compare the value of a targeting rule with a reference policy.
+- [sklift.metrics.evaluate_policy API](https://www.uplift-modeling.com/en/latest/api/metrics/evaluate_policy.html) — On a randomized holdout, pass observed assignments as `treatment`, recommended action labels as `policy` and assignment probabilities as `propensity`. Set `control` or `reference_policy` for comparison.
+- [Validate a treatment policy](https://www.uplift-modeling.com/en/latest/user_guide/metrics/validation.html) — Choose a cutoff on validation folds and compare fixed policies on independent test data.
+- [sklift.metrics.make_policy_scorer API](https://www.uplift-modeling.com/en/latest/api/metrics/make_policy_scorer.html) — Score treatment decisions on each validation fold. Keep the original sample IDs and include every group in each fold.
 - [Multiple treatments with Hillstrom](https://www.uplift-modeling.com/en/latest/tutorials/multi-treatment-uplift.html) — Choose between two emails and no email. Evaluate the policy on held-out data.
 - [Compare targeting policies](https://www.uplift-modeling.com/en/latest/tutorials/compare-targeting-policies.html) — Compare a new email policy with an existing one on the same randomized holdout. Estimate uncertainty with a paired bootstrap.
 
 ## Evaluate an uplift ranking
 
 - [Choose an uplift metric](https://www.uplift-modeling.com/en/latest/user_guide/metrics/choosing-an-uplift-metric.html) — Choose a metric for a fixed campaign size, a range of budgets or a forecast of additional outcomes.
-- [Uplift at a fixed budget](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_at_k.html) — Use `strategy="overall"` and `k=0.10` for the top 10% of a single ranked audience.
+- [Uplift@k](https://www.uplift-modeling.com/en/latest/user_guide/metrics/uplift-at-k.html) — Estimate the difference in response rates among the top-ranked customers.
+- [sklift.metrics.uplift_at_k API](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_at_k.html) — Use `strategy="overall"` and `k=0.10` for the top 10% of a single ranked audience.
 - [Uplift by percentile](https://www.uplift-modeling.com/en/latest/user_guide/metrics/uplift-by-percentile.html) — Compare treatment and control response rates within each score band to see which groups benefit.
+- [sklift.metrics.uplift_by_percentile API](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_by_percentile.html) — Set `bins=10` to compare treatment and control means by decile.
 - [Qini curve and Qini coefficient](https://www.uplift-modeling.com/en/latest/user_guide/metrics/qini-curve.html) — Calculate extra buyers among treated customers and interpret a negative coefficient.
-- [Qini curve coordinates](https://www.uplift-modeling.com/en/latest/api/metrics/qini_curve.html) — Get the points of the curve, including tied scores.
+- [sklift.metrics.qini_curve API](https://www.uplift-modeling.com/en/latest/api/metrics/qini_curve.html) — Get the points of the curve, including tied scores.
+- [sklift.metrics.qini_auc_score API](https://www.uplift-modeling.com/en/latest/api/metrics/qini_auc_score.html) — Compare the area above random targeting with a reference curve.
 - [Plot a Qini curve](https://www.uplift-modeling.com/en/latest/api/viz/plot_qini_curve.html) — Use `from sklift.viz import plot_qini_curve`.
-- [Normalized Qini coefficient](https://www.uplift-modeling.com/en/latest/api/metrics/qini_auc_score.html) — Compare the area above random targeting with a reference curve.
 - [Uplift curve and AUUC](https://www.uplift-modeling.com/en/latest/user_guide/metrics/uplift-curve.html) — Estimate extra buyers if everyone in the selected audience receives treatment. See why the curve can rise as average uplift falls.
-- [Normalized AUUC](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_auc_score.html) — Use `strategy="overall"` for a common score threshold or `strategy="by_group"` for equal coverage in separately ranked treatment and control groups.
+- [sklift.metrics.uplift_curve API](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_curve.html) — Get audience sizes and estimated incremental responses at each cutoff.
+- [sklift.metrics.uplift_auc_score API](https://www.uplift-modeling.com/en/latest/api/metrics/uplift_auc_score.html) — Use `strategy="overall"` for a common score threshold or `strategy="by_group"` for equal coverage in separately ranked treatment and control groups.
 - [Cumulative gain curve and gain AUC](https://www.uplift-modeling.com/en/latest/user_guide/metrics/cumulative-gain-curve.html) — Estimate how much extra revenue a campaign generates at different audience sizes.
-- [sklift.metrics.gain_auc_score](https://www.uplift-modeling.com/en/latest/api/metrics/gain_auc_score.html) — Evaluate rankings for continuous outcomes such as revenue. Pass the known assignment probabilities as `propensity`. The score is in outcome units.
+- [sklift.metrics.gain_curve API](https://www.uplift-modeling.com/en/latest/api/metrics/gain_curve.html) — Estimate cumulative gain per eligible customer as coverage increases.
+- [sklift.metrics.gain_auc_score API](https://www.uplift-modeling.com/en/latest/api/metrics/gain_auc_score.html) — Evaluate rankings for continuous outcomes such as revenue. Pass the known assignment probabilities as `propensity`. The score is in outcome units.
 - [Rank-weighted average treatment effects (RATE)](https://www.uplift-modeling.com/en/latest/user_guide/metrics/rate.html) — Compare rankings with AUTOC and RATE QINI. See how they weight the targeting operator characteristic (TOC) curve.
-- [sklift.metrics.rank_average_treatment_effect](https://www.uplift-modeling.com/en/latest/api/metrics/rank_average_treatment_effect.html) — Compute RATE and its standard error in outcome units. RATE QINI differs from the normalized Qini coefficient.
+- [sklift.metrics.rank_average_treatment_effect API](https://www.uplift-modeling.com/en/latest/api/metrics/rank_average_treatment_effect.html) — Compute RATE and its standard error in outcome units. RATE QINI differs from the normalized Qini coefficient.
 - [Uplift calibration](https://www.uplift-modeling.com/en/latest/user_guide/metrics/uplift-calibration.html) — Check whether predicted effects agree with observed treatment and control differences across score bands.
+- [sklift.metrics.policy_calibration_table API](https://www.uplift-modeling.com/en/latest/api/metrics/policy_calibration_table.html) — Compare mean predictions with experimental estimates for each treatment and score band.
 - [Worked example in Python](https://www.uplift-modeling.com/en/latest/tutorials/uplift-metrics.html) — Compare the Qini coefficient, AUUC and uplift at a fixed contact budget.
 - [Compare two models on the Lenta dataset](https://www.uplift-modeling.com/en/latest/tutorials/compare-uplift-models-with-qini.html) — Compare ClassTransformation and TLearner at fixed contact budgets and across Qini curves.
 
