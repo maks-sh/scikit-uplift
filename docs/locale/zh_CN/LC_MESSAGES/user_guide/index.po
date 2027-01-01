@@ -22,8 +22,8 @@ msgid "Contents"
 msgstr "目录"
 
 #: user_guide/index.rst:5
-msgid "User Guide"
-msgstr "用户指南"
+msgid "A Practical Guide to Uplift Modeling"
+msgstr "增量建模实战指南"
 
 #: user_guide/index.rst:7
 msgid "Learn to design an experiment, compare uplift models in Python, evaluate their predictions and choose a treatment policy with scikit-uplift."

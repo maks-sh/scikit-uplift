@@ -1,8 +1,10 @@
 .. _user_guide:
 
-**********
-User Guide
-**********
+.. _user-guide:
+
+************************************
+A Practical Guide to Uplift Modeling
+************************************
 
 .. meta::
     :description:
