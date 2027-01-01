@@ -12,7 +12,7 @@ msgstr ""
 msgid "Uplift calibration"
 msgstr "增量校准"
 
-msgid "Suppose we double every predicted uplift. The same customers still make the top 20%, and Uplift@k, AUUC, the Qini coefficient and both RATE scores stay the same. Yet a campaign forecast of 100 additional visits becomes 200. **Which forecast should we trust?**"
+msgid "Suppose we double every predicted uplift. The same customers still make the top 20%, and Uplift@k, AUUC, the Qini coefficient and both RATE scores stay the same. Yet a campaign forecast of 100 additional visitors becomes 200. **Which forecast should we trust?**"
 msgstr "如果所有预测增量都翻倍，排名前 20% 的顾客不变，Uplift@k、AUUC、Qini 系数和两种 RATE 得分也不变。然而，预计新增访问人数从 100 变成 200。**哪个预测更可信？**"
 
 msgid "Doubling all four predictions preserves customer order."
@@ -81,8 +81,8 @@ msgstr "对角线上方表示估计效应高于预测值，下方则相反。负
 msgid "Points on, above and below the diagonal show agreement, underestimation and overestimation."
 msgstr "对角线上、上方和下方分别表示一致、低估和高估。"
 
-msgid "Look for a pattern across bins. With only ten customers per group in each bin, one extra visit changes the estimate by 10 pp. More bins reveal finer differences but leave fewer observations in each group."
-msgstr "应关注多个组的整体规律。每组中干预和对照各只有十人，一次额外访问就能让估计值改变 10 个百分点。分组越细，每组观测数就越少。"
+msgid "Look for a pattern across bins. With only ten customers per group in each bin, one additional visitor changes the estimate by 10 pp. More bins reveal finer differences but leave fewer observations in each group."
+msgstr "应关注多个组的整体规律。每组中干预和对照各只有十人，多一位访客就能让估计值改变 10 个百分点。分组越细，每组观测数就越少。"
 
 msgid "**How large are the calibration errors?**"
 msgstr "**校准误差有多大？**"
@@ -114,8 +114,8 @@ msgstr "假设总体平均干预效应为 +4 个百分点。模型对每位顾�
 msgid "All eight predictions are +4 pp. One point lies exactly on the diagonal."
 msgstr "八人预测均为 +4 个百分点，唯一的点恰好在对角线上。"
 
-msgid "Now suppose we can email only 20% of customers. Every score ties, so the model gives us no reason to prioritize anyone. With random tie-breaking we do as well as random selection on average. **Check ranking when deciding whom to contact. Check calibration when forecasting how many additional visits to expect.**"
-msgstr "如果只能给 20% 的顾客发送邮件，所有人同分，模型无法判断应优先联系谁。随机打破平局时，平均效果等同于随机选择。**决定联系谁时看排序，预测新增访问人数时看校准。**"
+msgid "With a budget for 20% of customers, the model leaves us with a tie across the entire audience. Breaking ties at random gives the same expected result as random selection. **Use ranking to choose recipients and calibration to forecast additional visitors.**"
+msgstr "如果预算只够给 20% 的顾客发邮件，这个模型给所有人的分数都一样。随机打破并列，预期效果与随机选择相同。**选收件人时看排序，预测新增访客人数时看校准。**"
 
 msgid "How do we check calibration for multiple treatments?"
 msgstr "如何检查多种干预的校准情况？"
@@ -162,8 +162,8 @@ msgstr "2️⃣ van der Laan et al. (2023). `Causal Isotonic Calibration for Het
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
-msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+msgid "Where does the model overestimate the effect of the email?"
+msgstr "模型在哪些组高估了邮件的效果？"
 
 msgid "Compare the mean prediction and the IPS estimate in percentage points (pp). Only these two columns change units. The customer counts stay the same."
 msgstr "以百分点（pp）比较平均预测值与 IPS 估计值。只换算这两列的单位，顾客人数保持不变。"
@@ -172,7 +172,7 @@ msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campa
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
 
 msgid "The calibration table uses :ref:`inverse propensity scoring (IPS) <cumulative-gain-curve-propensity>`. Weight each visit by the reciprocal of the probability of its assignment. Subtract weighted control visits from weighted email visits and divide by everyone in the bin."
-msgstr "校准表采用 :ref:`逆倾向评分加权（IPS） <cumulative-gain-curve-propensity>`。每次访问的权重为顾客分到所在组的概率的倒数。用邮件组加权访问人数减去对照组加权访问人数，再除以区间内的总人数。"
+msgstr "校准表采用 :ref:`逆倾向评分加权（IPS） <cumulative-gain-curve-propensity>`。每位访客的权重为顾客分到所在组的概率的倒数。用邮件组加权访问人数减去对照组加权访问人数，再除以区间内的总人数。"
 
 msgid "Here each customer had a 50% chance of email. In the first bin IPS gives (4 × 2 − 2 × 2) / 20 = 20%. This equals the difference in visit rates because both groups have ten customers. With unequal group sizes, the two estimates can differ."
 msgstr "本例中，每位顾客收到邮件的概率为 50%。第一个区间的 IPS 估计为 (4 × 2 − 2 × 2) / 20 = 20%。由于两组各有十人，这与访问率之差相等。两组人数不等时，两种估计可能不同。"
@@ -182,3 +182,6 @@ msgstr "**为什么第一个区间只有 2,401 位顾客？** 12,784 的五分�
 
 msgid "The first bin has a mean prediction of **11.46 pp** and an IPS estimate of **8.00 pp**. With the same scores, :doc:`Uplift@k <uplift-at-k>` rounds down to 2,556 customers (8.22 pp). :doc:`Uplift by percentile <uplift-by-percentile>` distributes the remainder among the first bins, giving 2,557 customers (8.20 pp). Both use visit rate differences. The customers and the estimator can both change."
 msgstr "第一个区间的平均预测值为 **11.46 个百分点**，IPS 估计为 **8.00 个百分点**。使用同样的分数，:doc:`Uplift@k <uplift-at-k>` 向下取整，选出 2,556 人（8.22 个百分点）。:doc:`按百分位区间计算增量 <uplift-by-percentile>` 将余数分配到前几个区间，第一个区间有 2,557 人（8.20 个百分点）。这两种方法都用访问率之差。与校准表相比，入选顾客和估计方法都可能不同。"
+
+msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
+msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"

@@ -24,8 +24,8 @@ msgstr "设想活动开始时的一位顾客 :math:`i`。如果分到 ``Mens E-M
 msgid "Customer i visited under email assignment. Their outcome without email is unknown."
 msgstr "顾客 i 分到邮件组后访问了网站，未发邮件时的结果未知。"
 
-msgid "Suppose we assigned this customer to the email group and they visited. We know what happened. What would have happened without the email is the **counterfactual**."
-msgstr "假设这位顾客被分到邮件组，随后访问了网站。我们知道实际发生了什么。假如没有发邮件会怎样？这就是\\ **反事实结果**。"
+msgid "The customer received the email and visited the website. What would have happened without the email? That unobserved outcome is the **counterfactual**."
+msgstr "这位顾客收到了邮件，随后访问了网站。如果没有发邮件，结果会怎样？这个未观测到的结果就是 **反事实结果**。"
 
 msgid "The fundamental problem of causal inference"
 msgstr "因果推断的基本问题"

@@ -180,8 +180,8 @@ msgstr "这种排序对新顾客也有效吗？在决定给谁发邮件之前，
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Reproduce the two-week visit rates for the men’s email and the control group. Subtract the rates before rounding to estimate extra visits per 1,000 emails."
-msgstr "计算男士商品邮件组和对照组的两周访问率。先用未舍入的访问率求差，再估算每发出 1,000 封邮件能增加多少次访问。"
+msgid "Reproduce the two-week visit rates for the men’s email and the control group. Subtract the rates before rounding to estimate additional visitors per 1,000 emails."
+msgstr "计算男士商品邮件组和对照组的两周访问率。先用未舍入的访问率求差，再估算每发出 1,000 封邮件能增加多少位访客。"
 
 msgid "**Full notebook** · :doc:`Hillstrom data analysis </tutorials/hillstrom-email-data-analysis>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 数据分析 </tutorials/hillstrom-email-data-analysis>`"

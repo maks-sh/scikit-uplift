@@ -6,7 +6,7 @@ Uplift calibration
 .. _#plotting-uplift-calibration:
 .. _uplift-calibration-plot:
 
-Suppose we double every predicted uplift. The same customers still make the top 20%, and Uplift@k, AUUC, the Qini coefficient and both RATE scores stay the same. Yet a campaign forecast of 100 additional visits becomes 200. **Which forecast should we trust?**
+Suppose we double every predicted uplift. The same customers still make the top 20%, and Uplift@k, AUUC, the Qini coefficient and both RATE scores stay the same. Yet a campaign forecast of 100 additional visitors becomes 200. **Which forecast should we trust?**
 
 .. image:: ../../_static/images/user_guide/metrics/met67_cal.svg
    :align: center
@@ -126,7 +126,7 @@ Above the diagonal, the estimated effect is higher than predicted. Below it, the
    :class: intro-art
    :alt: Points on, above and below the diagonal show agreement, underestimation and overestimation.
 
-Look for a pattern across bins. With only ten customers per group in each bin, one extra visit changes the estimate by 10 pp. More bins reveal finer differences but leave fewer observations in each group.
+Look for a pattern across bins. With only ten customers per group in each bin, one additional visitor changes the estimate by 10 pp. More bins reveal finer differences but leave fewer observations in each group.
 
 .. container:: guide-details
 
@@ -169,7 +169,7 @@ Suppose the population average treatment effect is +4 pp. A model predicts +4 pp
    :class: intro-art
    :alt: All eight predictions are +4 pp. One point lies exactly on the diagonal.
 
-Now suppose we can email only 20% of customers. Every score ties, so the model gives us no reason to prioritize anyone. With random tie-breaking we do as well as random selection on average. **Check ranking when deciding whom to contact. Check calibration when forecasting how many additional visits to expect.**
+With a budget for 20% of customers, the model leaves us with a tie across the entire audience. Breaking ties at random gives the same expected result as random selection. **Use ranking to choose recipients and calibration to forecast additional visitors.**
 
 .. _#do-the-predicted-effects-match-the-experiment:
 
@@ -197,28 +197,18 @@ The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` walks through 
 Python examples
 ===============
 
-Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+Where does the model overestimate the effect of the email?
 
 Compare the mean prediction and the IPS estimate in percentage points (pp). Only these two columns change units. The customer counts stay the same.
 
+.. container:: guide-details
+
+   Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)
+
+   .. literalinclude:: ../../_examples/hillstrom_ranking.py
+      :language: python
+
 .. code-block:: python
-
-   from sklearn.model_selection import train_test_split
-   from sklearn.tree import DecisionTreeClassifier
-   from sklift.datasets import fetch_hillstrom
-   from sklift.models import TLearner
-
-   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
-   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
-   X = X.loc[keep, ["recency", "history"]]
-   w = (arm[keep] == "Mens E-Mail").astype(int)
-   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
-
-   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
-   model = TLearner(tree)
-   model.fit(X.loc[train], y.loc[train], w.loc[train])
-   score = model.predict(X.loc[test]).reshape(-1)
-   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
 
    from sklift.metrics import policy_calibration_table
 

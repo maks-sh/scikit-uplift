@@ -15,8 +15,8 @@ msgstr "增量曲线与 AUUC"
 msgid "The **uplift curve** plots the size of the audience on the horizontal axis and the estimated total effect of treating that audience on the vertical axis. **AUUC** stands for *area under the uplift curve*. It summarizes the ranking across audience sizes."
 msgstr "**增量曲线** 的横轴表示选中的顾客人数或占比，纵轴表示对这些顾客实施干预的估计总效应。**AUUC** 是增量曲线下的面积，用来概括排序在不同覆盖范围下的表现。"
 
-msgid "Suppose we rank customers by predicted uplift. :doc:`Uplift@k <uplift-at-k>` estimates the average effect among the top :math:`k` customers. How many extra visits could we expect in total if we emailed the top 20%, the top 40% or everyone?"
-msgstr "假设按预测增量从高到低排列顾客。:doc:`Uplift@k <uplift-at-k>` 估计排名前 :math:`k` 位顾客的平均干预效应。如果给前 20%、前 40% 或所有顾客发送邮件，预计总共能增加多少位访客？"
+msgid "How many additional visitors could we expect if we emailed the top 20%, the top 40% or everyone? :doc:`Uplift@k <uplift-at-k>` estimates the average effect among the top :math:`k` customers. Multiplying by the number selected gives the estimated total gain."
+msgstr "如果给排名前 20%、前 40% 或全部顾客发邮件，预计能新增多少位访客？:doc:`Uplift@k <uplift-at-k>` 估计前 :math:`k` 位顾客的平均效应。乘以选中的顾客人数，就能估计总增益。"
 
 msgid "We’ll use Model A and the :ref:`100 fictional customers <#compare>` from the Introduction. As in Hillstrom, we compare the men’s email with no email and count customers who visit the website within two weeks."
 msgstr "沿用引言中的模型 A 和 :ref:`100 名虚构顾客 <#compare>`。与 Hillstrom 示例一样，我们比较发送男装推广邮件和不发邮件两种情况，统计两周内访问网站的顾客人数。"
@@ -192,7 +192,7 @@ msgstr "什么是理想增量曲线？"
 msgid "We only observe one outcome per customer. So how can we draw a perfect curve? After the experiment, we can use assignment and observed visits to construct a ranking that maximizes the area. These four observed categories differ from the :doc:`four customer types <../introduction/clients>`. We still cannot tell who visited because of the email."
 msgstr "每位顾客只有一个可观测结果，如何得到理想曲线？实验结束后，可以用分组和实际访问记录构造面积最大的排序。下图四类观测记录与\\ :doc:`四种顾客类型 <../introduction/clients>`\\ 不同。我们依然无法判断谁因邮件而访问。"
 
-msgid "Email group, 12 visits and 38 nonvisits. Control group, 10 visits and 40 nonvisits."
+msgid "Email group, 12 visitors and 38 non-visitors. Control group, 10 visitors and 40 non-visitors."
 msgstr "邮件组 12 人访问、38 人未访问。对照组 10 人访问、40 人未访问。"
 
 msgid "**How scikit-uplift constructs the perfect curve**"
@@ -229,7 +229,7 @@ msgid "A negative score means less area than random. Zero means equal areas, eve
 msgstr "负分表示面积低于随机基线。零分表示面积相等，即使曲线相交也可能如此。1 表示达到理想面积。理想面积与随机面积相等时，分数无定义。示意图使用不同的纵轴比例。"
 
 msgid "An AUUC of 0.30 does **not** mean a 30% increase in visits. A higher score can still lose at your :doc:`campaign budget <budget>`. Choose coverage on validation data and check it on an independent test set. Next, the :doc:`Qini curve <qini-curve>` scales the rate difference by the number of treated customers in the selection."
-msgstr "AUUC 为 0.30 并\\ **不**\\ 表示访问量提高 30%。得分更高的模型在\\ :doc:`固定预算 <budget>`\\ 下仍可能表现较差。请用验证集选择覆盖率，再用独立测试集评估。下一节的 :doc:`Qini 曲线 <qini-curve>`\\ 将访问率之差乘以入选的干预组人数。"
+msgstr "AUUC 为 0.30 并\\ **不**\\ 表示访客人数提高 30%。得分更高的模型在\\ :doc:`固定预算 <budget>`\\ 下仍可能表现较差。请用验证集选择覆盖率，再用独立测试集评估。下一节的 :doc:`Qini 曲线 <qini-curve>`\\ 将访问率之差乘以入选的干预组人数。"
 
 msgid "References"
 msgstr "参考文献"
@@ -246,14 +246,17 @@ msgstr "3️⃣ Elisova & Shevchenko (2021). `Uplift modeling tutorial: metrics,
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
-msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+msgid "At what point does the model start to outperform random targeting?"
+msgstr "从哪个覆盖比例开始，模型的表现优于随机选择？"
 
-msgid "Plot cumulative incremental visits and compute the normalized AUUC. Where does the model curve rise above random targeting?"
-msgstr "绘制累计新增访问人数曲线并计算归一化 AUUC。模型曲线在哪些位置高于随机选择基线？"
+msgid "Plot the estimated number of additional visitors at each coverage level and calculate normalized AUUC."
+msgstr "绘制各覆盖比例下预计新增的访客人数，并计算归一化 AUUC。"
 
 msgid "**Full notebook** · :doc:`Lenta uplift metrics </tutorials/uplift-metrics>`"
 msgstr "**完整笔记本** · :doc:`Lenta 增量指标 </tutorials/uplift-metrics>`"
 
 msgid "The curve peaks at 6 additional visitors from 40% to 60% coverage and ends at 4."
 msgstr "覆盖率从 40% 到 60% 时，曲线达到峰值，新增访客为 6 人。覆盖全部顾客时为 4 人。"
+
+msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
+msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"

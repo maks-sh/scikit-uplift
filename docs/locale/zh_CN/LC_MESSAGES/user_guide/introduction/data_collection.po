@@ -141,7 +141,7 @@ msgstr "从 8,000 人中选取得分最高的 2,000 人。"
 msgid "4. Randomize within each sample"
 msgstr "4. 在各样本内随机分组"
 
-msgid "Randomly assign half of each sample to email. Some high scorers would visit anyway. Keeping controls in both samples lets us measure the extra visits separately."
+msgid "Randomly assign half of each sample to email. Some high scorers would visit anyway. Keeping controls in both samples lets us measure the additional visitors separately."
 msgstr "在两个样本内分别随机选一半人发邮件。有些高分顾客本来就会访问。两个样本各自保留对照组，才能分别估计新增访问。"
 
 msgid "Random sample: 500 email and 500 control. Top scores: 1,000 email and 1,000 control."

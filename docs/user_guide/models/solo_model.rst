@@ -139,7 +139,7 @@ For classification, we subtract predicted probabilities. Here the estimated incr
 Can the effect vary by customer?
 ================================
 
-Suppose we use linear regression to predict spending. Like any other feature, the treatment indicator :math:`w` has its own coefficient, :math:`\beta_w`.
+In a linear regression for spending, the coefficient :math:`\beta_w` tells us how much predicted spending changes when the email flag :math:`w` switches from 0 to 1, holding the other features fixed.
 
 .. math::
 

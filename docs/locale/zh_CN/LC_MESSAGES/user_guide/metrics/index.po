@@ -66,8 +66,8 @@ msgstr "2️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Ru
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
-msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+msgid "Train a :doc:`T-learner <../models/two_models>` on Hillstrom to predict how the men’s email changes the probability of a visit. Keep the test customers separate. You can reuse these predictions throughout this chapter with scikit-uplift 0.9.0 or later."
+msgstr "用 Hillstrom 数据训练 :doc:`T-learner <../models/two_models>`，预测男装邮件对访问概率的影响。测试集中的顾客不参与训练。本章后续示例可复用这些预测结果，请使用 scikit-uplift 0.9.0 或更高版本。"
 
 msgid "Check that the three vectors have the same customer IDs in the same order. Then verify that the uplift score equals the predicted visit probability with email (1) minus the probability without it (0)."
 msgstr "确认三个向量中的顾客 ID 及顺序一致。再验证增量分数是否等于发邮件（1）与不发邮件（0）时预测访问概率之差。"
@@ -81,5 +81,5 @@ msgstr "发送预算固定？ :doc:`估计指定覆盖率下的增量 <uplift-at
 msgid "Comparing whole rankings? :ref:`Choose a curve and an area metric <choosing-an-uplift-metric-compare-curves>`."
 msgstr "要比较完整排序？ :ref:`选择曲线和面积指标 <choosing-an-uplift-metric-compare-curves>`。"
 
-msgid "Forecasting extra visits? :doc:`Check uplift calibration <uplift-calibration>`."
+msgid "Forecasting additional visitors? :doc:`Check uplift calibration <uplift-calibration>`."
 msgstr "要预测新增访客数？ :doc:`检查增量校准情况 <uplift-calibration>`。"

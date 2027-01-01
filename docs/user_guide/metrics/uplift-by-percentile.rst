@@ -118,7 +118,7 @@ Read each column from the bottom up. In the second band, the gap between 30% and
 Where do the four customer types fit?
 =====================================
 
-Consider a separate example with three bands of ten customers. Imagine we knew both potential outcomes for everyone. Each :doc:`Persuadable <../introduction/clients>` adds one visit when emailed. Each Sleeping Dog costs one visit. Sure Things and Lost Causes contribute no change.
+Consider a separate example with three bands of ten customers. Imagine we knew both potential outcomes for everyone. Each :doc:`Persuadable <../introduction/clients>` visits only if emailed. Each Sleeping Dog visits only without the email. Sure Things and Lost Causes contribute no change.
 
 .. _uplift-by-percentile-id1:
 .. _uplift-by-percentile-id4:
@@ -194,28 +194,18 @@ Use the :doc:`Lenta metrics tutorial </tutorials/uplift-metrics>` to plot uplift
 Python examples
 ===============
 
-Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+Which fifth of the ranking shows the largest estimated increase in visit rate?
 
 Split the ranking into five bands. The table shows uplift and its standard error in percentage points (pp). Each customer appears in just one band.
 
+.. container:: guide-details
+
+   Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)
+
+   .. literalinclude:: ../../_examples/hillstrom_ranking.py
+      :language: python
+
 .. code-block:: python
-
-   from sklearn.model_selection import train_test_split
-   from sklearn.tree import DecisionTreeClassifier
-   from sklift.datasets import fetch_hillstrom
-   from sklift.models import TLearner
-
-   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
-   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
-   X = X.loc[keep, ["recency", "history"]]
-   w = (arm[keep] == "Mens E-Mail").astype(int)
-   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
-
-   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
-   model = TLearner(tree)
-   model.fit(X.loc[train], y.loc[train], w.loc[train])
-   score = model.predict(X.loc[test]).reshape(-1)
-   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
 
    from sklift.metrics import uplift_by_percentile
    from sklift.viz import plot_uplift_by_percentile

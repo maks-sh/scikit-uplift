@@ -117,8 +117,8 @@ msgstr "默认情况下，:doc:`SLearner </api/models/SLearner>` 使用 ``method
 msgid "Can the effect vary by customer?"
 msgstr "干预效应会因人而异吗？"
 
-msgid "Suppose we use linear regression to predict spending. Like any other feature, the treatment indicator :math:`w` has its own coefficient, :math:`\\beta_w`."
-msgstr "假设我们用线性回归预测消费金额。和其他特征一样，干预标记 :math:`w` 也有自己的系数 :math:`\\beta_w`。"
+msgid "In a linear regression for spending, the coefficient :math:`\\beta_w` tells us how much predicted spending changes when the email flag :math:`w` switches from 0 to 1, holding the other features fixed."
+msgstr "在线性回归中，其他特征保持不变时，系数 :math:`\\beta_w` 表示邮件标记 :math:`w` 从 0 变为 1 时预测消费金额的变化。"
 
 msgid "\\hat y(x,w)=\\beta_0+\\beta_1x_1+\\dots+\\beta_dx_d+\\beta_w\\cdot w"
 msgstr "\\hat y(x,w)=\\beta_0+\\beta_1x_1+\\dots+\\beta_dx_d+\\beta_w\\cdot w"

@@ -110,8 +110,8 @@ Why does the chance of receiving an email matter? Imagine two randomized experim
 
 :doc:`Class Transformation <revert_label>` flips the binary labels for controls. The classifier estimates the probability *q* of a positive label. A visit counts as positive with an email, but **no visit** counts as positive for controls.
 
-* **50% chance of email.** With 18 visits among 100 email recipients and 90 non-visitors among 100 controls, *q* = (18 + 90) / 200 = 0.54. ``ClassTransformation`` gives 2 × 0.54 − 1 = 0.08.
-* **20% chance of email.** With 18 visits among 100 email recipients and 360 non-visitors among 400 controls, *q* = (18 + 360) / 500 = 0.756. The same formula gives 2 × 0.756 − 1 = 0.512. **This overstates uplift.** The formula requires a 50% chance of email for every customer.
+* **50% chance of email.** With 18 visitors among 100 email recipients and 90 non-visitors among 100 controls, *q* = (18 + 90) / 200 = 0.54. ``ClassTransformation`` gives 2 × 0.54 − 1 = 0.08.
+* **20% chance of email.** With 18 visitors among 100 email recipients and 360 non-visitors among 400 controls, *q* = (18 + 360) / 500 = 0.756. The same formula gives 2 × 0.756 − 1 = 0.512. **This overstates uplift.** The formula requires a 50% chance of email for every customer.
 
 :doc:`Transformed Outcome <transformed_outcome>` divides each visit by its group’s assignment probability and gives control visits a minus sign. Here the group shares match the assignment probabilities, so the weights cancel the group shares. The mean transformed outcome is the same in both experiments.
 

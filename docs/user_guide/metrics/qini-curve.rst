@@ -104,7 +104,7 @@ We’ll use this split to plot one point on the Qini curve for 100 customers.
    2. Calculate Qini at k = 40
    ---------------------------
 
-   The control group has only 16 customers. At its visit rate, we would expect :math:`4 \cdot 24/16 = 6` of the 24 email recipients to visit without the email. We observed 9 visits, so the estimated gain is 3 visitors.
+   The control group has only 16 customers. At its visit rate, we would expect :math:`4 \cdot 24/16 = 6` of the 24 email recipients to visit without the email. We observed 9 visitors, so the estimated gain is 3 visitors.
 
    .. image:: ../../_static/images/user_guide/metrics/qn80_qini-step2.svg
       :align: center
@@ -582,21 +582,25 @@ Use the full Men’s E-Mail and No E-Mail arms of Hillstrom. Rank more recent bu
    vt, at = components(t)
    vc, ac = components(~t)
    q = (vt * (2 * at - 1) - vc * (2 * ac - 1)) / (vt + vc)
+   print(f"Treatment ROC AUC: {at:.6f}")
+   print(f"Control ROC AUC: {ac:.6f}")
    scores = {}
    for strategy in ("overall", "by_group"):
        value = qini_auc_score(y, score, t.astype(int), strategy=strategy)
        scores[strategy] = value
-       print(strategy, round(value, 6))
-   print("ROC AUC", round(q, 6))
+       print(f"Qini ({strategy}): {value:.6f}")
+   print(f"Qini from two ROC AUCs: {q:.6f}")
    np.testing.assert_allclose(scores["by_group"], q, atol=1e-12)
 
 .. code-block:: text
 
-   overall 0.011849
-   by_group 0.012917
-   ROC AUC 0.012917
+   Treatment ROC AUC: 0.559925
+   Control ROC AUC: 0.577692
+   Qini (overall): 0.011849
+   Qini (by_group): 0.012917
+   Qini from two ROC AUCs: 0.012917
 
-The last line combines the two AUCs. It reproduces ``by_group`` even with ties. The two AUCs alone do not tell us how the groups interleave in ``overall``.
+The last line reproduces the ``by_group`` Qini coefficient using the two ROC AUCs and the visit rates. It agrees even with tied scores. To calculate ``overall``, we also need to know how the two groups interleave in the ranking.
 
 To compare trained models, :doc:`plot the two Lenta Qini curves </tutorials/compare-uplift-models-with-qini>`. Does the model you prefer at one budget also lead across the full ranking?
 
@@ -623,28 +627,18 @@ Use the classic Qini coefficient for a binary outcome with a common random assig
 Python examples
 ===============
 
-Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+How much does the Qini coefficient change when we switch from a single ranking to separate rankings for the two groups?
 
 Keep the predictions fixed and plot both Qini strategies on the same axes. Each coefficient uses its own perfect curve.
 
+.. container:: guide-details
+
+   Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)
+
+   .. literalinclude:: ../../_examples/hillstrom_ranking.py
+      :language: python
+
 .. code-block:: python
-
-   from sklearn.model_selection import train_test_split
-   from sklearn.tree import DecisionTreeClassifier
-   from sklift.datasets import fetch_hillstrom
-   from sklift.models import TLearner
-
-   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
-   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
-   X = X.loc[keep, ["recency", "history"]]
-   w = (arm[keep] == "Mens E-Mail").astype(int)
-   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
-
-   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
-   model = TLearner(tree)
-   model.fit(X.loc[train], y.loc[train], w.loc[train])
-   score = model.predict(X.loc[test]).reshape(-1)
-   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
 
    from sklift.metrics import qini_auc_score
    from sklift.viz import plot_qini_curve

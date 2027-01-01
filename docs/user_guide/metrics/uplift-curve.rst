@@ -5,7 +5,7 @@ Uplift curve and AUUC
 
 The **uplift curve** plots the size of the audience on the horizontal axis and the estimated total effect of treating that audience on the vertical axis. **AUUC** stands for *area under the uplift curve*. It summarizes the ranking across audience sizes.
 
-Suppose we rank customers by predicted uplift. :doc:`Uplift@k <uplift-at-k>` estimates the average effect among the top :math:`k` customers. How many extra visits could we expect in total if we emailed the top 20%, the top 40% or everyone?
+How many additional visitors could we expect if we emailed the top 20%, the top 40% or everyone? :doc:`Uplift@k <uplift-at-k>` estimates the average effect among the top :math:`k` customers. Multiplying by the number selected gives the estimated total gain.
 
 We’ll use Model A and the :ref:`100 fictional customers <#compare>` from the Introduction. As in Hillstrom, we compare the men’s email with no email and count customers who visit the website within two weeks.
 
@@ -252,7 +252,7 @@ We only observe one outcome per customer. So how can we draw a perfect curve? Af
    :align: center
    :width: 100%
    :class: intro-art
-   :alt: Email group, 12 visits and 38 nonvisits. Control group, 10 visits and 40 nonvisits.
+   :alt: Email group, 12 visitors and 38 non-visitors. Control group, 10 visitors and 40 non-visitors.
 
 .. container:: guide-details
 
@@ -297,28 +297,18 @@ An AUUC of 0.30 does **not** mean a 30% increase in visits. A higher score can s
 Python examples
 ===============
 
-Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+At what point does the model start to outperform random targeting?
 
-Plot cumulative incremental visits and compute the normalized AUUC. Where does the model curve rise above random targeting?
+Plot the estimated number of additional visitors at each coverage level and calculate normalized AUUC.
+
+.. container:: guide-details
+
+   Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)
+
+   .. literalinclude:: ../../_examples/hillstrom_ranking.py
+      :language: python
 
 .. code-block:: python
-
-   from sklearn.model_selection import train_test_split
-   from sklearn.tree import DecisionTreeClassifier
-   from sklift.datasets import fetch_hillstrom
-   from sklift.models import TLearner
-
-   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
-   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
-   X = X.loc[keep, ["recency", "history"]]
-   w = (arm[keep] == "Mens E-Mail").astype(int)
-   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
-
-   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
-   model = TLearner(tree)
-   model.fit(X.loc[train], y.loc[train], w.loc[train])
-   score = model.predict(X.loc[test]).reshape(-1)
-   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
 
    from sklift.metrics import uplift_auc_score
    from sklift.viz import plot_uplift_curve

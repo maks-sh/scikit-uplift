@@ -180,9 +180,9 @@ Uplift metrics cheat sheet
      - :doc:`Uplift@k <uplift-at-k>`
    * - Compare separate score bands
      - :doc:`Uplift by percentile <uplift-by-percentile>`
-   * - Estimate extra visits if everyone selected gets an email
+   * - Estimate additional visitors if everyone selected gets an email
      - :doc:`Uplift curve <uplift-curve>`
-   * - Estimate extra visits among treated customers
+   * - Estimate additional visitors among treated customers
      - :doc:`Qini curve <qini-curve>`
    * - Compare rankings for binary outcomes
      - :doc:`AUUC <uplift-curve>` or :doc:`Qini coefficient <qini-curve>`
@@ -218,30 +218,20 @@ Before comparing models
 Python examples
 ===============
 
-Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+Can the T-learner beat a simple rule that puts recent buyers first?
 
-Compare the T-learner with a rule that ranks recent buyers first. If you can email only 20%, compare uplift at that cutoff. Use Qini to compare the full rankings.
+Uplift@20% compares the two mailing lists at a fixed budget. Qini compares the full rankings.
 
 The split fixes a random test order with ``random_state=42``. Keep this order for both rankings. If scores tie at the cutoff, :doc:`uplift_at_k </api/metrics/uplift_at_k>` takes the last rows in the tie first. The Qini curve includes the entire tie at once.
 
+.. container:: guide-details
+
+   Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)
+
+   .. literalinclude:: ../../_examples/hillstrom_ranking.py
+      :language: python
+
 .. code-block:: python
-
-   from sklearn.model_selection import train_test_split
-   from sklearn.tree import DecisionTreeClassifier
-   from sklift.datasets import fetch_hillstrom
-   from sklift.models import TLearner
-
-   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
-   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
-   X = X.loc[keep, ["recency", "history"]]
-   w = (arm[keep] == "Mens E-Mail").astype(int)
-   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
-
-   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
-   model = TLearner(tree)
-   model.fit(X.loc[train], y.loc[train], w.loc[train])
-   score = model.predict(X.loc[test]).reshape(-1)
-   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
 
    from sklift.metrics import uplift_at_k, qini_auc_score
 

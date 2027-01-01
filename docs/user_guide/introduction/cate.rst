@@ -21,7 +21,7 @@ Imagine one customer :math:`i` at the start of the campaign. Would they visit th
    :class: intro-art intro-w680
    :alt: Customer i visited under email assignment. Their outcome without email is unknown.
 
-Suppose we assigned this customer to the email group and they visited. We know what happened. What would have happened without the email is the **counterfactual**.
+The customer received the email and visited the website. What would have happened without the email? That unobserved outcome is the **counterfactual**.
 
 .. _#fundamental-problem:
 

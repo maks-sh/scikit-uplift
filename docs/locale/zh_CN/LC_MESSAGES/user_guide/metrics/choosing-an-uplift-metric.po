@@ -204,10 +204,10 @@ msgstr "比较不同分数组"
 msgid ":doc:`Uplift by percentile <uplift-by-percentile>`"
 msgstr ":doc:`分位数增量 <uplift-by-percentile>`"
 
-msgid "Estimate extra visits if everyone selected gets an email"
+msgid "Estimate additional visitors if everyone selected gets an email"
 msgstr "估计给入选顾客全发邮件的新增访问人数"
 
-msgid "Estimate extra visits among treated customers"
+msgid "Estimate additional visitors among treated customers"
 msgstr "估计入选干预组的新增访问人数"
 
 msgid "Compare rankings for binary outcomes"
@@ -330,11 +330,11 @@ msgstr "3️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Sign
 msgid "4️⃣ Xu & Yadlowsky (2022). `Calibration Error for Heterogeneous Treatment Effects <https://proceedings.mlr.press/v151/xu22c.html>`__\\ ."
 msgstr "4️⃣ Xu & Yadlowsky (2022). `Calibration Error for Heterogeneous Treatment Effects <https://proceedings.mlr.press/v151/xu22c.html>`__\\ ."
 
-msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
-msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+msgid "Can the T-learner beat a simple rule that puts recent buyers first?"
+msgstr "T-learner 能胜过优先联系近期买家的简单规则吗？"
 
-msgid "Compare the T-learner with a rule that ranks recent buyers first. If you can email only 20%, compare uplift at that cutoff. Use Qini to compare the full rankings."
-msgstr "将 T 学习器与优先选择近期买家的规则进行比较。若只能向 20% 的顾客发邮件，请比较该阈值处的增量。用 Qini 比较完整排序。"
+msgid "Uplift@20% compares the two mailing lists at a fixed budget. Qini compares the full rankings."
+msgstr "用 Uplift@20% 比较固定预算下的两份名单，再用 Qini 比较完整排序。"
 
 msgid "Who gets the email? :ref:`Compare gains at 25% <#campaign-size>` or :ref:`compare full rankings with AUUC, Qini or RATE <choosing-an-uplift-metric-compare-curves>`."
 msgstr "给谁发邮件？ :ref:`比较覆盖率为 25% 时的增益 <#campaign-size>`，或 :ref:`用 AUUC、Qini 或 RATE 比较完整排序 <choosing-an-uplift-metric-compare-curves>`。"
@@ -359,3 +359,6 @@ msgstr "我们用 NumPy 的 ``default_rng(seed).permutation(len(score))`` 生成
 
 msgid "Only seed 880 put the T-learner ahead at 20% (8.42 pp vs. 8.24 pp). Both Qini coefficients stayed the same. This checks sensitivity to ties on one test set. Choose a tie rule before looking at outcomes."
 msgstr "只有种子 880 使 T-learner 在覆盖率为 20% 时领先（8.42 对 8.24 个百分点）。两个 Qini 系数都没有变化。这个检查只反映当前测试集对同分顺序的敏感性。请在查看结果之前确定如何处理同分。"
+
+msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
+msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"

@@ -128,7 +128,7 @@ To decide whether to send anything, include the no-email prediction in the compa
 What if we can send only one email?
 ===================================
 
-Suppose we can send M to just one of two customers. Who should get it? Ranking by the predicted probability of a visit with M puts #30038 first. But that customer is already likely to visit without an email.
+One email, two customers. Who should receive M? Customer #30038 has the higher predicted visit probability with M, but is already likely to visit without it.
 
 .. image:: ../../_static/images/user_guide/policies/hillstrom-choice-one.svg
    :align: center

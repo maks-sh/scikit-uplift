@@ -181,7 +181,7 @@ We need to balance two goals. We use what the model has learned to reach promisi
    4. Randomize within each sample
    -------------------------------
 
-   Randomly assign half of each sample to email. Some high scorers would visit anyway. Keeping controls in both samples lets us measure the extra visits separately.
+   Randomly assign half of each sample to email. Some high scorers would visit anyway. Keeping controls in both samples lets us measure the additional visitors separately.
 
    .. image:: ../../_static/images/user_guide/introduction/campaign38_split.svg
       :align: center

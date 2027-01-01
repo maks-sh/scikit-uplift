@@ -12,8 +12,8 @@ msgstr ""
 msgid "Uplift@k"
 msgstr "Uplift@k"
 
-msgid "Suppose we can email only **20% of our customers**. How much would sending the email change the visit rate among those we select?"
-msgstr "如果只能给 **20% 的顾客**\\ 发邮件，邮件会使入选顾客的访问率改变多少？"
+msgid "Our budget covers **20% of customers**. How much would an email change the visit rate among the customers we select?"
+msgstr "预算只够给 **20% 的顾客** 发邮件。对选中的顾客而言，发邮件会让访问率改变多少？"
 
 msgid "**Uplift@k** estimates the average treatment effect among the highest-ranked customers. The cutoff *k* can be a fraction of the audience or a number of customers."
 msgstr "**Uplift@k** 估计排名靠前的顾客的平均干预效应。*k* 可以是顾客比例或人数。"
@@ -198,8 +198,8 @@ msgstr ":doc:`Hillstrom 营销教程 </tutorials/hillstrom-campaign>` 计划在�
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
-msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+msgid "What happens to the estimated uplift when we double the mailing budget?"
+msgstr "如果邮件预算翻倍，估计增量会怎样变化？"
 
 msgid "Compare the top 10% and 20% under both selection strategies. The output is the difference in visit rates in percentage points."
 msgstr "用两种选择策略比较排名前 10% 和 20% 的顾客。输出为访问率之差，单位为百分点。"
@@ -212,3 +212,6 @@ msgstr "要计算图中覆盖率为 100% 的点，直接将两组全体顾客的
 
 msgid "**What if scores tie at the cutoff?** ``uplift_at_k`` takes tied customers in reverse input order. Fix a random row order before checking outcomes and use it for every model. Keep each customer’s outcome, score and assignment together. See the :ref:`Hillstrom comparison <choosing-an-uplift-metric-worked-example>`."
 msgstr "**如果分界处有同分顾客怎么办？** ``uplift_at_k`` 按输入行的逆序选取同分顾客。查看结果前先固定一个随机行序，对所有模型使用相同的行序。每位顾客的结果、分数和分组必须保持对齐。参见 :ref:`Hillstrom 比较示例 <choosing-an-uplift-metric-worked-example>`。"
+
+msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
+msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"

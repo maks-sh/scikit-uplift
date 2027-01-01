@@ -6,7 +6,7 @@ Uplift@k
 .. _#uplift-k:
 .. _uplift-at-k:
 
-Suppose we can email only **20% of our customers**. How much would sending the email change the visit rate among those we select?
+Our budget covers **20% of customers**. How much would an email change the visit rate among the customers we select?
 
 **Uplift@k** estimates the average treatment effect among the highest-ranked customers. The cutoff *k* can be a fraction of the audience or a number of customers.
 
@@ -198,28 +198,18 @@ Uplift@k includes everyone above the cutoff. To compare the first 20% with the *
 Python examples
 ===============
 
-Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+What happens to the estimated uplift when we double the mailing budget?
 
 Compare the top 10% and 20% under both selection strategies. The output is the difference in visit rates in percentage points.
 
+.. container:: guide-details
+
+   Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)
+
+   .. literalinclude:: ../../_examples/hillstrom_ranking.py
+      :language: python
+
 .. code-block:: python
-
-   from sklearn.model_selection import train_test_split
-   from sklearn.tree import DecisionTreeClassifier
-   from sklift.datasets import fetch_hillstrom
-   from sklift.models import TLearner
-
-   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
-   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
-   X = X.loc[keep, ["recency", "history"]]
-   w = (arm[keep] == "Mens E-Mail").astype(int)
-   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
-
-   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
-   model = TLearner(tree)
-   model.fit(X.loc[train], y.loc[train], w.loc[train])
-   score = model.predict(X.loc[test]).reshape(-1)
-   y_test, w_test = y.loc[test].to_numpy(), w.loc[test].to_numpy()
 
    from sklift.metrics import uplift_at_k
 

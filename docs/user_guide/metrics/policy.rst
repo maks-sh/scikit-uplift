@@ -156,13 +156,13 @@ We observe the outcome under the recommended action only on matches. IPS gives t
    4. Divide by the full test size
    -------------------------------
 
-   The 1,174 visits on matches contribute 3,522 weighted visits. Divide by all 19,200 test customers, including those whose actions did not match.
+   The 1,174 visitors among the matches each carry a weight of 3, giving a weighted count of 3,522. Divide by all 19,200 test customers, including those whose actions did not match.
 
    .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-9.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: The 1,174 visits on matches contribute 3,522 weighted visits. Divide by all 19,200 test customers, including those whose actions did not match.
+      :alt: The 1,174 visitors among the matches each carry a weight of 3, giving a weighted count of 3,522. Divide by all 19,200 test customers, including those whose actions did not match.
 
    .. _#evaluation-10:
 
@@ -187,7 +187,7 @@ For customer i, let Iᵢ be 1 for a match and 0 otherwise, Yᵢ the observed vis
 
    Why not divide by the number of matches?
 
-   Here 1,174 / 6,381 ≈ 18.40%. This is self-normalized IPS because every match has the same weight. In general, divide the weighted sum of visits by the sum of match weights. A simple average can overrepresent customers whose recommended action was more likely to be assigned.
+   Here 1,174 / 6,381 ≈ 18.40%. This is self-normalized IPS because every match has the same weight. In general, divide the weighted count of visitors by the sum of match weights. A simple average can overrepresent customers whose recommended action was more likely to be assigned.
 
 .. _#doubly-robust:
 

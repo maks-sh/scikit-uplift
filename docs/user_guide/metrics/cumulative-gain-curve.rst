@@ -337,29 +337,18 @@ For a side-by-side comparison of outcomes, units and normalization, see :ref:`Ho
 Python examples
 ===============
 
-Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+Does a ranking trained on visits also improve spending?
 
-Does a ranking trained on visits also improve spending? Evaluate two-week spending, including zeros. The first result is the estimated extra dollars per eligible customer at 20% coverage.
+Evaluate two-week spending for every test customer, including those who spent nothing. At 20% coverage, the first result gives the estimated gain in dollars per eligible customer.
+
+.. container:: guide-details
+
+   Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)
+
+   .. literalinclude:: ../../_examples/hillstrom_ranking.py
+      :language: python
 
 .. code-block:: python
-
-   from sklearn.model_selection import train_test_split
-   from sklearn.tree import DecisionTreeClassifier
-   from sklift.datasets import fetch_hillstrom
-   from sklift.models import TLearner
-
-   X, outcomes, arm = fetch_hillstrom(target_col="all", return_X_y_t=True)
-   y = outcomes["visit"]
-   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
-   X = X.loc[keep, ["recency", "history"]]
-   w = (arm[keep] == "Mens E-Mail").astype(int)
-   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
-
-   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
-   model = TLearner(tree)
-   model.fit(X.loc[train], y.loc[train], w.loc[train])
-   score = model.predict(X.loc[test]).reshape(-1)
-   w_test = w.loc[test].to_numpy()
 
    import numpy as np
    from sklift.metrics import gain_curve, gain_auc_score

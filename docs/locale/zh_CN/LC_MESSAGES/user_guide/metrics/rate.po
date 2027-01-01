@@ -204,8 +204,8 @@ msgstr "1️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Ru
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
-msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+msgid "How sensitive is the ranking score to the weight we give the first few customers?"
+msgstr "如果更看重排名靠前的顾客，排序得分会怎样变化？"
 
 msgid "Compare AUTOC and RATE QINI with their standard errors in percentage points. Check how large each estimate is relative to its uncertainty."
 msgstr "比较 AUTOC 和 RATE QINI 及其标准误，单位为百分点。观察各估计值相对于其不确定性的大小。"
@@ -221,3 +221,6 @@ msgstr "假设商店目前只按 A–D 和 E–H 划分两个优先级，QINI �
 
 msgid "A model can rank customers well and still overstate the gain. How close are its predicted effects to the effects we observe for groups of customers? Next, check :doc:`uplift calibration <uplift-calibration>`."
 msgstr "模型即使能正确排序，也可能高估增益。预测效应与各组顾客的实验估计值有多接近？接下来检查 :doc:`增量校准 <uplift-calibration>`。"
+
+msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
+msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"

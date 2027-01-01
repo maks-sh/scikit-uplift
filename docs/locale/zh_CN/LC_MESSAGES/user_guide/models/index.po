@@ -123,10 +123,10 @@ msgstr "收到邮件的概率为什么会影响增量估计？假设我们在特
 msgid ":doc:`Class Transformation <revert_label>` flips the binary labels for controls. The classifier estimates the probability *q* of a positive label. A visit counts as positive with an email, but **no visit** counts as positive for controls."
 msgstr ":doc:`标签变换法 <revert_label>` 将对照组的二元标签翻转。分类器估计标签为正的概率 *q*。在邮件组，访问网站算正例。在对照组，**未访问网站** 才算正例。"
 
-msgid "**50% chance of email.** With 18 visits among 100 email recipients and 90 non-visitors among 100 controls, *q* = (18 + 90) / 200 = 0.54. ``ClassTransformation`` gives 2 × 0.54 − 1 = 0.08."
+msgid "**50% chance of email.** With 18 visitors among 100 email recipients and 90 non-visitors among 100 controls, *q* = (18 + 90) / 200 = 0.54. ``ClassTransformation`` gives 2 × 0.54 − 1 = 0.08."
 msgstr "**收到邮件的概率为 50%。** 邮件组的 100 人中有 18 人访问网站，对照组的 100 人中有 90 人未访问，因此 *q* = (18 + 90) / 200 = 0.54。``ClassTransformation`` 给出的增量为 2 × 0.54 − 1 = 0.08。"
 
-msgid "**20% chance of email.** With 18 visits among 100 email recipients and 360 non-visitors among 400 controls, *q* = (18 + 360) / 500 = 0.756. The same formula gives 2 × 0.756 − 1 = 0.512. **This overstates uplift.** The formula requires a 50% chance of email for every customer."
+msgid "**20% chance of email.** With 18 visitors among 100 email recipients and 360 non-visitors among 400 controls, *q* = (18 + 360) / 500 = 0.756. The same formula gives 2 × 0.756 − 1 = 0.512. **This overstates uplift.** The formula requires a 50% chance of email for every customer."
 msgstr "**收到邮件的概率为 20%。** 邮件组的 100 人中有 18 人访问网站，对照组的 400 人中有 360 人未访问，因此 *q* = (18 + 360) / 500 = 0.756。套用同一公式得到 2 × 0.756 − 1 = 0.512。**这会高估增量。** 该公式要求每位顾客收到邮件的概率均为 50%。"
 
 msgid ":doc:`Transformed Outcome <transformed_outcome>` divides each visit by its group’s assignment probability and gives control visits a minus sign. Here the group shares match the assignment probabilities, so the weights cancel the group shares. The mean transformed outcome is the same in both experiments."

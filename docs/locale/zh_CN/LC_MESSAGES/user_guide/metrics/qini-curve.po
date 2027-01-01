@@ -72,11 +72,11 @@ msgstr "前 40 位顾客中，邮件组 24 人有 9 人访问，对照组 16 人
 msgid "2. Calculate Qini at k = 40"
 msgstr "2. 计算 k = 40 时的 Qini"
 
-msgid "The control group has only 16 customers. At its visit rate, we would expect :math:`4 \\cdot 24/16 = 6` of the 24 email recipients to visit without the email. We observed 9 visits, so the estimated gain is 3 visitors."
+msgid "The control group has only 16 customers. At its visit rate, we would expect :math:`4 \\cdot 24/16 = 6` of the 24 email recipients to visit without the email. We observed 9 visitors, so the estimated gain is 3 visitors."
 msgstr "对照组只有 16 人。按对照组的访问率估算，邮件组的 24 人如果没有收到邮件，预计会有 :math:`4 \\cdot 24/16 = 6` 人访问。实际有 9 人访问，因此预计新增 3 位访客。"
 
 msgid "Scaling four control visits to 24 recipients gives six expected visits without email. Nine minus six gives three."
-msgstr "把对照组的 4 次访问按 24 人折算，预计不发邮件会有 6 位访客。9 减去 6 得到 3。"
+msgstr "把对照组的 4 位访客按 24 人折算，预计不发邮件会有 6 位访客。9 减去 6 得到 3。"
 
 msgid "3. Plot the point"
 msgstr "3. 标出这一点"
@@ -558,8 +558,8 @@ msgstr "用 Hillstrom 数据验证等式"
 msgid "Use the full Men’s E-Mail and No E-Mail arms of Hillstrom. Rank more recent buyers first using months since their last purchase. This fixed rule gives many ties and needs no training. Both groups contain visitors and nonvisitors. Run with scikit-uplift 0.9.0 or later."
 msgstr "使用 Hillstrom 男装邮件组和无邮件组的全部记录。按距上次购买的月数从小到大排序。该规则无需训练，会产生大量同分。两组都含访客和未访问者。请使用 scikit-uplift 0.9.0 或更高版本。"
 
-msgid "The last line combines the two AUCs. It reproduces ``by_group`` even with ties. The two AUCs alone do not tell us how the groups interleave in ``overall``."
-msgstr "最后一行组合两个 AUC，即使有同分也能复现 ``by_group``。仅靠这两个 AUC 无法知道两组在 ``overall`` 中如何交错排列。"
+msgid "The last line reproduces the ``by_group`` Qini coefficient using the two ROC AUCs and the visit rates. It agrees even with tied scores. To calculate ``overall``, we also need to know how the two groups interleave in the ranking."
+msgstr "最后一行用两组的 ROC AUC 和访问率算出 ``by_group`` 的 Qini 系数。即使得分有并列，结果也一致。计算 ``overall`` 还需要知道两组顾客在统一排序中的相对位置。"
 
 msgid "Which Qini strategy should I use?"
 msgstr "如何选择 Qini 策略？"
@@ -612,8 +612,8 @@ msgstr "要比较训练好的模型，请在 :doc:`Lenta 教程中绘制两条 Q
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
-msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+msgid "How much does the Qini coefficient change when we switch from a single ranking to separate rankings for the two groups?"
+msgstr "把统一排序改为干预组和对照组各自排序，Qini 系数会变化多少？"
 
 msgid "Keep the predictions fixed and plot both Qini strategies on the same axes. Each coefficient uses its own perfect curve."
 msgstr "保持预测值不变，将两种策略的 Qini 曲线画在同一坐标系中。每个系数都用各自的理想曲线归一化。"
@@ -626,3 +626,6 @@ msgstr ":ref:`绘制曲线 <#how-to-calculate-a-point>` · :ref:`overall 与 by_
 
 msgid "This time, 24 of the top 40 received the email and 16 did not. Within two weeks, 9 of 24 recipients visited (37.5%), compared with 4 of 16 controls (25%). The difference is **12.5 percentage points**."
 msgstr "这次前 40 人中有 24 人收到邮件，16 人未收到。两周内，邮件组有 9 人访问网站（9/24 = 37.5%），对照组有 4 人访问网站（4/16 = 25%），相差 12.5 个百分点。"
+
+msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
+msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"

@@ -249,11 +249,11 @@ msgstr "4️⃣ Radcliffe. `Hillstrom Challenge <https://www.stochasticsolutions
 msgid "Python examples"
 msgstr "Python 示例"
 
-msgid "Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later)."
-msgstr "使用 Hillstrom 示例中的 :doc:`T 学习器 <../models/two_models>` 预测男士商品邮件对访问概率的影响。仅在测试集上评估（scikit-uplift 0.9.0 或更高版本）。"
+msgid "Does a ranking trained on visits also improve spending?"
+msgstr "按访问概率的增量排序，也能提高消费金额吗？"
 
-msgid "Does a ranking trained on visits also improve spending? Evaluate two-week spending, including zeros. The first result is the estimated extra dollars per eligible customer at 20% coverage."
-msgstr "用访问数据训练的排序也能提高消费额吗？使用两周内的消费额（包括零消费）评估。第一项结果是覆盖率为 20% 时每位符合条件的顾客的估计新增消费额（美元）。"
+msgid "Evaluate two-week spending for every test customer, including those who spent nothing. At 20% coverage, the first result gives the estimated gain in dollars per eligible customer."
+msgstr "用所有测试顾客两周内的消费金额进行评估，包括消费为零的顾客。第一项结果是覆盖率为 20% 时每位符合条件的顾客带来的估计增益（美元）。"
 
 msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
@@ -263,3 +263,6 @@ msgstr "原始 Hillstrom 挑战面向 64,000 人，限发 10,000 封邮件（覆
 
 msgid ":ref:`Calculate gain <#calculate-gain>` · :ref:`Gain AUC <#gain-auc>` · :ref:`Unequal probabilities <cumulative-gain-curve-propensity>` · :ref:`Hillstrom spending <#hillstrom-spend-ranking>` · :ref:`Python examples <gain-examples>`"
 msgstr ":ref:`计算累计增益 <#calculate-gain>` · :ref:`增益曲线下面积 <#gain-auc>` · :ref:`分配概率不等 <cumulative-gain-curve-propensity>` · :ref:`Hillstrom 消费金额 <#hillstrom-spend-ranking>` · :ref:`Python 示例 <gain-examples>`"
+
+msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
+msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"

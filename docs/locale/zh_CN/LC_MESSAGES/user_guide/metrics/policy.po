@@ -96,7 +96,7 @@ msgstr "匹配时将访问指标乘以三。不匹配时，即使顾客访问了
 msgid "4. Divide by the full test size"
 msgstr "4. 除以测试集总人数"
 
-msgid "The 1,174 visits on matches contribute 3,522 weighted visits. Divide by all 19,200 test customers, including those whose actions did not match."
+msgid "The 1,174 visitors among the matches each carry a weight of 3, giving a weighted count of 3,522. Divide by all 19,200 test customers, including those whose actions did not match."
 msgstr "匹配的 1,174 位访客加权后为 3,522。除以全部 19,200 位测试顾客，包括不匹配的顾客。"
 
 msgid "5. Compare with no email"
@@ -114,7 +114,7 @@ msgstr "\\widehat V_{\\mathrm{IPS}}=\\frac{1}{n}\\sum_{i=1}^n\\frac{I_iY_i}{p_i}
 msgid "Why not divide by the number of matches?"
 msgstr "为什么不直接除以匹配人数？"
 
-msgid "Here 1,174 / 6,381 ≈ 18.40%. This is self-normalized IPS because every match has the same weight. In general, divide the weighted sum of visits by the sum of match weights. A simple average can overrepresent customers whose recommended action was more likely to be assigned."
+msgid "Here 1,174 / 6,381 ≈ 18.40%. This is self-normalized IPS because every match has the same weight. In general, divide the weighted count of visitors by the sum of match weights. A simple average can overrepresent customers whose recommended action was more likely to be assigned."
 msgstr "这里 1,174 / 6,381 ≈ 18.40%。因为匹配权重相同，这相当于自归一化 IPS。一般情况下，应将加权访问人数除以匹配权重之和。直接平均可能让更容易匹配的顾客占比过高。"
 
 msgid "Can we use the other 12,819 customers?"

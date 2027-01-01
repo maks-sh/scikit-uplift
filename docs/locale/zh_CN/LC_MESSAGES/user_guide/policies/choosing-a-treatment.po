@@ -102,8 +102,8 @@ msgstr "决定是否发送时，还需比较不发邮件的预测概率。对 #3
 msgid "What if we can send only one email?"
 msgstr "如果只能发一封邮件呢？"
 
-msgid "Suppose we can send M to just one of two customers. Who should get it? Ranking by the predicted probability of a visit with M puts #30038 first. But that customer is already likely to visit without an email."
-msgstr "假设只能给两位顾客中的一位发送男装邮件。该选谁？按收到男装邮件后的预测访问概率排序，#30038 排在前面。但这位顾客即使不收到邮件也有较高的访问概率。"
+msgid "One email, two customers. Who should receive M? Customer #30038 has the higher predicted visit probability with M, but is already likely to visit without it."
+msgstr "两位顾客中，只有一位能收到 M。该选谁？顾客 #30038 收到 M 后的预测访问概率更高，但即使不发邮件，这位顾客也很可能访问网站。"
 
 msgid "Customer #33042 goes from 4.7% to 11.0% (+6.3 pp). Customer #30038 goes from 29.8% to 33.7% (+3.9 pp)."
 msgstr "顾客 #33042 从 4.7% 升至 11.0%，增加 6.3 个百分点。#30038 从 29.8% 升至 33.7%，增加 3.9 个百分点。"

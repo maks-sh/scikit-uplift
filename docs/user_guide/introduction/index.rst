@@ -205,7 +205,7 @@ We can give each customer a prediction, but we can never observe what the same c
 Python examples
 ===============
 
-Reproduce the two-week visit rates for the men’s email and the control group. Subtract the rates before rounding to estimate extra visits per 1,000 emails.
+Reproduce the two-week visit rates for the men’s email and the control group. Subtract the rates before rounding to estimate additional visitors per 1,000 emails.
 
 .. code-block:: python
 

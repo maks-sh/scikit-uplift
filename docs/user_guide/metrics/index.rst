@@ -11,7 +11,7 @@ Uplift@k compares visit rates directly. This assumes every customer had the same
 
 * Fixed mailing budget? :doc:`Estimate uplift at the cutoff <uplift-at-k>`.
 * Comparing whole rankings? :ref:`Choose a curve and an area metric <choosing-an-uplift-metric-compare-curves>`.
-* Forecasting extra visits? :doc:`Check uplift calibration <uplift-calibration>`.
+* Forecasting additional visitors? :doc:`Check uplift calibration <uplift-calibration>`.
 
 .. _index-ranking:
 
@@ -75,30 +75,19 @@ For a decision checklist, see :doc:`Choosing an uplift metric <choosing-an-uplif
 Python examples
 ===============
 
-Use the :doc:`T-learner <../models/two_models>` from the Hillstrom example to predict how the men’s email changes visit probability. Evaluate only held-out customers (scikit-uplift 0.9.0 or later).
+Train a :doc:`T-learner <../models/two_models>` on Hillstrom to predict how the men’s email changes the probability of a visit. Keep the test customers separate. You can reuse these predictions throughout this chapter with scikit-uplift 0.9.0 or later.
 
 Check that the three vectors have the same customer IDs in the same order. Then verify that the uplift score equals the predicted visit probability with email (1) minus the probability without it (0).
+
+.. literalinclude:: ../../_examples/hillstrom_ranking.py
+   :language: python
 
 .. code-block:: python
 
    import numpy as np
    import pandas as pd
-   from sklearn.model_selection import train_test_split
-   from sklearn.tree import DecisionTreeClassifier
-   from sklift.datasets import fetch_hillstrom
-   from sklift.models import TLearner
 
-   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
-   keep = arm.isin(["Mens E-Mail", "No E-Mail"])
-   X = X.loc[keep, ["recency", "history"]]
-   w = (arm[keep] == "Mens E-Mail").astype(int)
-   train, test = train_test_split(X.index, test_size=0.3, random_state=42)
-
-   tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=200, random_state=42)
-   model = TLearner(tree)
-   model.fit(X.loc[train], y.loc[train], w.loc[train])
-   X_test = X.loc[test]
-   score = pd.Series(model.predict(X_test).ravel(), index=X_test.index)
+   score = pd.Series(score, index=X_test.index)
    y_test, w_test = y.loc[test], w.loc[test]
 
    assert score.index.is_unique

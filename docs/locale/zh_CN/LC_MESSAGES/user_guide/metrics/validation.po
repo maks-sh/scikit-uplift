@@ -226,7 +226,7 @@ msgid "From offline evaluation to an online experiment"
 msgstr "从离线评估到线上实验"
 
 msgid "A policy can choose the right email while overstating its effect. Check :ref:`calibration for each email <#do-the-predicted-effects-match-the-experiment>` before using predicted gains to forecast visits."
-msgstr "策略可能选对邮件却高估效果。用预测增益估算访问量前，请检查\\ :ref:`每种邮件的校准情况 <#do-the-predicted-effects-match-the-experiment>`。"
+msgstr "策略可能选对邮件却高估效果。用预测增益估算访客人数前，请检查\\ :ref:`每种邮件的校准情况 <#do-the-predicted-effects-match-the-experiment>`。"
 
 msgid "The next campaign may reach different customers at a different time. Will the selected policy still bring more visitors? :doc:`Run an A/B test <../policies/ab_test>` against the current policy to find out."
 msgstr "下一次活动的顾客和时间可能不同。选出的策略还能带来更多访客吗？与现行策略进行 :doc:`A/B 测试 <../policies/ab_test>`\\ 来验证。"
