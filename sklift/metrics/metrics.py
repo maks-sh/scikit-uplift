@@ -1535,37 +1535,56 @@ def average_squared_deviation(y_true_train, uplift_train, treatment_train, y_tru
 def max_prof_uplift(
         df_sorted, treatment_name, churn_name, pos_outcome, benefit,
         c_incentive, c_contact, a_cost=0):
-    """Compute the maximum profit generated from an uplift model decided campaign
+    """Estimate campaign profit at each targeting cutoff.
 
-    This can be visualised by plotting plt.plot(perc, cumulative_profit)
+    For the first k customers, estimate incremental responses as k
+    times the difference between treatment and control response rates.
+    The calculation assumes that every treated customer with a positive
+    outcome receives the incentive, including those who would have
+    responded without treatment. Use the same currency for all amounts.
 
     Args:
-      df_sorted (pandas dataframe): dataframe
-          with descending uplift predictions for each customer
-          (i.e. highest 1st)
-      treatment_name (string): column name of the treatment indicator (0 or 1)
-      churn_name (string): column name of the binary outcome (0 or 1)
-      pos_outcome (int or float): 1 or 0 value in churn column
-          indicating a positive outcome
-          (i.e. purchase = 1, whereas churn = 0)
-      benefit (int or float): the benefit of retaining a customer
-          (e.g., the average customer lifetime value)
-      c_incentive (int or float): the cost of the incentive if a customer accepts the offer
-      c_contact (int or float): the cost of contacting a customer regardless of conversion
-      a_cost (int or float): the fixed administration cost for the campaign
+        df_sorted (pandas.DataFrame): Customers ranked by decreasing
+            predicted uplift, one row per customer.
+        treatment_name (str): Column with treatment (1) and control (0).
+        churn_name (str): Column with binary outcomes (0 or 1).
+        pos_outcome (int or float): Outcome counted as a response,
+            e.g., 1 for purchase or 0 for no churn.
+        benefit (int or float): Benefit per incremental response.
+        c_incentive (int or float): Incentive cost per treated responder.
+        c_contact (int or float): Cost per targeted customer.
+        a_cost (int or float): Fixed campaign cost. Defaults to 0.
 
     Returns:
-      1d array-like: the incremental increase in x, for plotting
-      1d array-like: the cumulative profit per customer
+        tuple: Two pandas Series of length n, the total customer count.
+            Coverage is the fraction targeted (k / n). Profit is the
+            estimated net campaign profit divided by n, in currency
+            units per customer in the full sample. Profit is NaN until
+            both groups appear among the first k customers.
 
     Raises:
-      ValueError: If the outcome or treatment column contains values other than 0 and 1.
+        ValueError: If the sample is empty, either group is missing,
+            or the treatment, outcome or pos_outcome is not binary
+            (0 or 1).
+
+    Examples:
+        >>> import pandas as pd
+        >>> from sklift.metrics import max_prof_uplift
+        >>> ranked = pd.DataFrame({"offer": [1, 0], "purchase": [1, 1]})
+        >>> coverage, profit = max_prof_uplift(
+        ...     ranked, "offer", "purchase", pos_outcome=1,
+        ...     benefit=100, c_incentive=0, c_contact=1,
+        ... )
+        >>> coverage.tolist()
+        [0.5, 1.0]
+        >>> profit.tolist()
+        [nan, -1.0]
 
     References:
         Floris Devriendt, Jeroen Berrevoets, Wouter Verbeke.
         Why you should stop predicting customer churn
         and start using uplift models.
-  """
+    """
     #   VARIABLES
 
     #       n_ct0             no. people not treated
@@ -1582,6 +1601,9 @@ def max_prof_uplift(
     for name in (treatment_name, churn_name):
         if not df_sorted[name].isin([0, 1]).all():
             raise ValueError(f"max_prof_uplift requires binary values (0 or 1) in {name}.")
+
+    if df_sorted[treatment_name].nunique() != 2:
+        raise ValueError("max_prof_uplift requires both treatment and control observations.")
 
     n_ct0 = np.where(df_sorted[treatment_name] == 0, 1, 0)
     cs_n_ct0 = pd.Series(n_ct0.cumsum())
@@ -1602,8 +1624,8 @@ def max_prof_uplift(
     cs_n_y1_ct0 = pd.Series(n_y1_ct0.cumsum())
     cs_n_y1_ct1 = pd.Series(n_y1_ct1.cumsum())
 
-    cs_r_y1_ct0 = (cs_n_y1_ct0 / cs_n_ct0).fillna(0)
-    cs_r_y1_ct1 = (cs_n_y1_ct1 / cs_n_ct1).fillna(0)
+    cs_r_y1_ct0 = cs_n_y1_ct0 / cs_n_ct0
+    cs_r_y1_ct1 = cs_n_y1_ct1 / cs_n_ct1
 
     cs_uplift = cs_r_y1_ct1 - cs_r_y1_ct0
 

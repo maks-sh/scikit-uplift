@@ -1140,8 +1140,8 @@ def test_curve_strategies_use_held_out_assignments(metric):
 
 
 @pytest.mark.parametrize("pos_outcome, campaign_profit", [
-    (1, [3, 10, 5, -12]),
-    (0, [-5, -26, -25, -12]),
+    (1, [np.nan, 10, 5, -12]),
+    (0, [np.nan, -26, -25, -12]),
 ])
 def test_max_prof_uplift(pos_outcome, campaign_profit):
     ranked = pd.DataFrame({"offer": [1, 0, 1, 0], "outcome": [1, 0, 0, 1]})
@@ -1154,6 +1154,31 @@ def test_max_prof_uplift(pos_outcome, campaign_profit):
     # benefit, four units of incentive, four of contact and four of fixed cost.
     np.testing.assert_allclose(targeted, [0.25, 0.5, 0.75, 1])
     np.testing.assert_allclose(profit_per_customer, np.array(campaign_profit) / 4)
+
+
+@pytest.mark.parametrize("offer, pos_outcome", [
+    ([1, 0], 1),
+    ([1, 1, 0], 0),
+    ([0, 0, 1], 1),
+    ([0, 1], 0),
+])
+def test_max_prof_uplift_undefined_until_both_groups_appear(offer, pos_outcome):
+    ranked = pd.DataFrame({"offer": offer, "outcome": pos_outcome})
+    coverage, profit = max_prof_uplift(
+        ranked, "offer", "outcome", pos_outcome, benefit=100, c_incentive=0, c_contact=1,
+    )
+
+    # Both groups respond at the same rate, leaving only contact costs.
+    n = len(offer)
+    np.testing.assert_allclose(coverage, np.arange(1, n + 1) / n)
+    np.testing.assert_allclose(profit, [np.nan] * (n - 1) + [-1])
+
+
+@pytest.mark.parametrize("offer", [[], [0, 0], [1, 1]])
+def test_max_prof_uplift_requires_both_groups(offer):
+    ranked = pd.DataFrame({"offer": offer, "outcome": 1})
+    with pytest.raises(ValueError, match="both treatment and control"):
+        max_prof_uplift(ranked, "offer", "outcome", 1, 10, 2, 1)
 
 
 def test_max_prof_uplift_requires_binary_positive_outcome():
