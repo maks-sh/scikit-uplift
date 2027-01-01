@@ -1525,11 +1525,19 @@ def treatment_balance_curve(uplift, treatment, winsize):
         a single window.
 
     Raises:
-        ValueError: If pandas indices differ in labels or order.
+        ValueError: If pandas indices differ in labels or order, or
+            winsize is not an integer from 1 to n_samples.
     """
 
     check_consistent_length(uplift, treatment)
     _check_indices(uplift, treatment)
+    if isinstance(winsize, np.ndarray) and winsize.ndim == 0:
+        winsize = winsize[()]
+    if (isinstance(winsize, (bool, np.timedelta64))
+            or not isinstance(winsize, (int, np.integer))
+            or not 1 <= winsize <= len(uplift)):
+        raise ValueError("winsize must be an integer between 1 and n_samples inclusive.")
+    winsize = int(winsize)
     uplift = _binary_uplift_scores(uplift)
     check_is_binary(treatment)
     treatment = np.array(treatment)

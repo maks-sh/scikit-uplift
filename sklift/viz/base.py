@@ -1,4 +1,6 @@
 from collections import Counter
+from decimal import Decimal
+from numbers import Real
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -569,7 +571,7 @@ def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
             (n_samples,) or (n_samples, 1).
         treatment (1D array-like): Treatment (1) or control (0).
         random (bool): Show the overall treated fraction. Default is True.
-        winsize (float): Fraction of samples in each sliding window.
+        winsize (float): Finite fraction of samples in each window.
             Must be strictly between 0 and 1 and select at least one
             sample. If exactly one integer window size gives this
             fraction at the supplied precision, use that size. Otherwise,
@@ -588,14 +590,16 @@ def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
     check_consistent_length(uplift, treatment)
     check_is_binary(treatment)
 
-    if (winsize <= 0) or (winsize >= 1):
-        raise ValueError(
-            'winsize should be between 0 and 1, extremes excluded')
+    if isinstance(winsize, np.ndarray) and winsize.ndim == 0:
+        winsize = winsize[()]
+    if (not isinstance(winsize, (Real, Decimal)) or isinstance(winsize, np.timedelta64)
+            or (isinstance(winsize, Decimal) and not winsize.is_finite())
+            or not 0 < winsize < 1):
+        raise ValueError("winsize must be a finite scalar strictly between 0 and 1.")
 
     n = len(uplift)
-    fraction = np.asarray(winsize)
-    if fraction.ndim == 0 and fraction.dtype.kind == 'f':
-        width = _fractional_cutoff(n, fraction)
+    if isinstance(winsize, (float, np.floating)):
+        width = _fractional_cutoff(n, winsize)
     else:
         width = int(n * winsize)
     if width == 0:

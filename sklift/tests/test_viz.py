@@ -1,3 +1,4 @@
+from decimal import Decimal
 from fractions import Fraction
 
 import pytest
@@ -415,10 +416,13 @@ def test_plot_treatment_balance_curve_alignment():
         plt.close(ax.figure)
 
 
-def test_plot_treatment_balance_errors():
-    _, uplift, treatment = make_predictions()
-    with pytest.raises(ValueError):
-        plot_treatment_balance_curve(uplift, treatment, winsize=5)
+@pytest.mark.parametrize("winsize", [
+    -0.1, 0, 1, 5, np.nan, np.inf, -np.inf, [0.5], np.array([0.5]), 0.5j, None,
+    np.timedelta64(1, "D"), Decimal("NaN"),
+])
+def test_plot_treatment_balance_errors(winsize):
+    with pytest.raises(ValueError, match="winsize"):
+        plot_treatment_balance_curve([4, 3, 2, 1], [1, 1, 0, 0], winsize=winsize)
 
 
 @pytest.mark.parametrize("n, winsize, width", [
@@ -431,6 +435,8 @@ def test_plot_treatment_balance_errors():
     (100, np.nextafter(np.float16(0.09), np.float16(0)), 8),
     (100, np.nextafter(np.float32(0.09), np.float32(0)), 8),
     (100, Fraction(29, 100), 29),
+    (100, np.array(0.29), 29),
+    (100, Decimal("0.29"), 29),
 ])
 def test_plot_treatment_balance_window(n, winsize, width):
     uplift = np.arange(n)
