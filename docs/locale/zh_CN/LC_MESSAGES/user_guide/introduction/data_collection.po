@@ -9,250 +9,239 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/introduction/data_collection.rst:5
 msgid "Data collection for uplift modeling"
 msgstr "增量建模的数据收集"
 
-#: user_guide/introduction/data_collection.rst:7
-msgid "Collect training data for uplift modeling by randomly assigning customers to treatment and control groups and recording outcomes for both groups."
-msgstr "将顾客随机分到干预组和对照组，并记录两组的结果，为增量建模收集训练数据。"
+msgid "To train an :ref:`uplift model <#uplift>`, record one row per customer. Save their features :math:`X` before the campaign, their assigned treatment :math:`W` and the outcome :math:`Y` over the same follow-up period for everyone. For an email campaign, we’ll count a visit to the website within 14 days of assignment."
+msgstr "训练 :ref:`增量模型 <#uplift>` 时，每位顾客对应一行数据。记录活动前的特征 :math:`X`、分配的干预 :math:`W` 和结果 :math:`Y`。所有顾客的观察期长度应一致。在邮件营销示例中，我们记录顾客在分组后 14 天内是否访问过网站。"
 
-#: user_guide/introduction/data_collection.rst:12
-msgid "Would a customer have visited the website without the email? We only see one outcome per customer. In the :ref:`Hillstrom experiment <#hillstrom>`, 64,000 customers were randomly assigned to one of two emails or no email. The outcome was at least one website visit in the following two weeks (``visit``)."
-msgstr "如果不发邮件，顾客还会访问网站吗？每位顾客只能观测到一种结果。在 :ref:`Hillstrom 实验 <#hillstrom>` 中，64,000 名顾客被随机分到两种邮件组之一或不发邮件的对照组。结果是顾客在随后两周内是否至少访问过一次网站（``visit``）。"
+msgid "Can we use historical campaign data?"
+msgstr "能用过去的营销活动数据吗？"
 
-#: user_guide/introduction/data_collection.rst:17
-msgid "For a binary comparison, keep ``Mens E-Mail`` and ``No E-Mail`` (21,307 + 21,306 = 42,613 rows). Random assignment lets us compare these groups. It does not tell us how the retailer chose the original 64,000 customers."
-msgstr "做二元比较时，只保留 ``Mens E-Mail`` 和 ``No E-Mail`` 两组（21,307 + 21,306 = 42,613 行）。随机分组让我们可以比较这两组，但无法说明零售商最初是如何选出这 64,000 名顾客的。"
+msgid "Suppose a retailer emailed only active customers. Within two weeks, 30% of them visited the website, compared with 5% of inactive customers. Did the email raise the visit rate by 25 percentage points?"
+msgstr "假设零售商只给活跃顾客发邮件。两周内，30% 的活跃顾客访问了网站，非活跃顾客中只有 5% 访问。邮件使访问率提高了 25 个百分点吗？"
 
-#: user_guide/introduction/data_collection.rst:21
-msgid "The five steps below use a **fictional retailer** planning two email campaigns. The sample sizes, visit rates and rules are illustrative."
-msgstr "下面五步以一家 **虚构的零售商** 筹划两次邮件活动为例。样本量、访问率和规则都仅用于演示。"
+msgid "Only active customers received email. We have no untreated active customers for comparison."
+msgstr "仅活跃顾客收到邮件，没有未发邮件的活跃顾客可供比较。"
 
-#: user_guide/introduction/data_collection.rst:28
-msgid "1. Draw a random sample"
-msgstr "1. 随机抽取样本"
+msgid "We can’t tell. Active customers might visit more often anyway. No active customer went without email, so we have no comparison within that group. This is a lack of :ref:`overlap <#assumption-4>`. Historical data can support causal estimates if the :ref:`causal assumptions <#when-can-we-compare-visit-rates>` hold, including control for common causes of assignment and visits. When feasible, start with a randomized experiment."
+msgstr "无法判断。活跃顾客本来就可能更常访问。所有活跃顾客都收到了邮件，组内无法比较，这就缺少\\ :ref:`重叠性 <#assumption-4>`。历史数据满足\\ :ref:`因果假设 <#when-can-we-compare-visit-rates>`\\ 时可以用于估计效应，包括控制同时影响分组和访问的因素。条件允许时，建议从随机实验开始。"
 
-#: user_guide/introduction/data_collection.rst:30
-msgid "The retailer draws 2,000 customers at random from 10,000 eligible customers. Everyone has a 20% chance of entering the experiment. This draw decides **who takes part**. Nobody has been assigned an email yet."
-msgstr "零售商从 10,000 名符合条件的顾客中随机抽取 2,000 人。每人入选的概率都是 20%。这次抽样决定 **谁参加实验** 。此时还没决定给谁发邮件。"
+msgid "Collecting data for your first uplift model"
+msgstr "为第一个增量模型收集数据"
 
-#: user_guide/introduction/data_collection.rst:36
-msgid "**Customers** **Random selection**"
-msgstr "**顾客** **随机抽样**"
+msgid "The two groups we used from :ref:`Hillstrom <#hillstrom>` contain 42,613 customers. Random assignment tells us how they received their group labels. It does not tell us how they entered the experiment. Let’s design a separate experiment with **2,000 participants and 1,000 emails**. The numbers below are illustrative."
+msgstr "我们从 :ref:`Hillstrom <#hillstrom>` 选取的两组共包含 42,613 名顾客。随机分组说明了如何分配干预，但没有说明顾客是如何入选实验的。下面另外设计一个示例实验，共有 2,000 名参与者，可发送 1,000 封邮件。"
 
-#: user_guide/introduction/data_collection.rst:40
-msgid "**10,000** eligible customers"
-msgstr "**10,000 人** 符合条件"
+msgid "**Random sampling** decides who participates. **Random assignment** decides which participants get the email."
+msgstr "**随机抽样**\\ 决定谁参加实验，**随机分配**\\ 决定参加者中哪些人被分到邮件组。"
 
-#: user_guide/introduction/data_collection.rst:42 user_guide/introduction/data_collection.rst:65 user_guide/introduction/data_collection.rst:96
-msgid "**Selected** 2,000 customers"
-msgstr "**抽中** 2,000 人"
+msgid "1. Define the eligible audience"
+msgstr "1. 确定候选人群"
 
-#: user_guide/introduction/data_collection.rst:44
-msgid "**In the experiment**"
-msgstr "**参加实验**"
+msgid "Who could receive this campaign? Start with 10,000 customers who have agreed to marketing emails, have a usable address and meet the offer criteria. Save this list and their current features."
+msgstr "哪些人符合本次活动条件？先筛出同意接收营销邮件、邮箱有效且符合优惠条件的 10,000 位顾客。保存名单和此时的特征。"
 
-#: user_guide/introduction/data_collection.rst:46
-msgid "**Remaining** 8,000 customers"
-msgstr "**未抽中** 8,000 人"
+msgid "10,000 eligible customers."
+msgstr "10,000 位符合条件的顾客。"
 
-#: user_guide/introduction/data_collection.rst:48
-msgid "**Outside the experiment**"
-msgstr "**不参加实验**"
+msgid "2. Draw a random sample"
+msgstr "2. 随机抽样"
 
-#: user_guide/introduction/data_collection.rst:53
-msgid "2. Decide who gets the message"
-msgstr "2. 决定给谁发消息"
+msgid "Select 2,000 customers at random. Each has a 2,000 / 10,000 = 20% chance of entering the experiment. This lets us study the wider audience on a limited budget. If resources allow, everyone can participate."
+msgstr "随机抽取 2,000 人，每人入选概率为 2,000 / 10,000 = 20%。这让我们能在有限预算下研究整个人群。如果资源允许，也可以让所有人参加。"
 
-#: user_guide/introduction/data_collection.rst:55
-msgid "Within the sample, randomly assign 1,000 customers to email and 1,000 to no email. Each participant has a 50% chance of being assigned the email. This second draw decides **who is sent an email**."
-msgstr "将样本随机分成两组，给其中 1,000 人发邮件，另外 1,000 人不发。每位参与者被分到邮件组的概率都是 50%。这次抽签决定 **给谁发邮件** 。"
+msgid "2,000 randomly selected, 8,000 outside the trial."
+msgstr "随机抽取 2,000 人，其余 8,000 人不参加实验。"
 
-#: user_guide/introduction/data_collection.rst:61
-msgid "**From step 1** **Random assignment**"
-msgstr "**来自第 1 步** **随机分组**"
+msgid "3. Randomly assign treatment"
+msgstr "3. 随机分配干预"
 
-#: user_guide/introduction/data_collection.rst:67
-msgid "**Treatment** 1,000 customers"
-msgstr "**干预组** 1,000 人"
+msgid "Randomly assign half the sample to email and half to control. Each participant has a 50% chance of email. Other splits, such as 30/70, are possible. Record the probability used in the design."
+msgstr "将样本随机平分到邮件组和对照组。每位参与者有 50% 的概率被分到邮件组。也可以采用 30/70 等比例。记录设计中的实际分配概率。"
 
-#: user_guide/introduction/data_collection.rst:69
-msgid "**Send email** Treatment = 1"
-msgstr "**发邮件** 干预 = 1"
+msgid "1,000 assigned to each group."
+msgstr "每组随机分配 1,000 人。"
 
-#: user_guide/introduction/data_collection.rst:71
-msgid "**Control** 1,000 customers"
-msgstr "**对照组** 1,000 人"
+msgid "4. Observe both groups for two weeks"
+msgstr "4. 观察两组顾客两周"
 
-#: user_guide/introduction/data_collection.rst:73
-msgid "**No email** Treatment = 0"
-msgstr "**不发邮件** 干预 = 0"
+msgid "Count each visitor once, whatever brought them to the site. Control customers cannot click this email, but they can still visit. Use site records linked to both groups. Email clicks alone would miss visits."
+msgstr "无论通过何种渠道访问，每人只计一次。对照组无法点击这封邮件，但仍可能访问网站。应关联两组顾客的网站记录，仅用邮件点击记录会漏掉访问。"
 
-#: user_guide/introduction/data_collection.rst:77
-msgid "Track visits in both groups over the same two weeks."
-msgstr "在同一个两周观察期内记录两组顾客的访问情况。"
+msgid "Within 14 days, 130 of 1,000 in the email group visited (13%) and 100 of 1,000 in control visited (10%). The estimated effect is +3 percentage points."
+msgstr "14 天内，邮件组 1,000 人中有 130 人访问网站（13%），对照组 1,000 人中有 100 人访问（10%）。估计效应为 +3 个百分点。"
 
-#: user_guide/introduction/data_collection.rst:79
-msgid "Budget for 1,000 emails before training the first model. Track website visits even when there is no email to click. Click logs alone would miss those visits."
-msgstr "训练第一个模型前，要为发送 1,000 封邮件留出预算。即使顾客没有邮件可点，也要记录他们的网站访问。仅靠邮件点击日志会漏掉这些访问。"
+msgid "5. Build the training dataset"
+msgstr "5. 构建训练数据集"
 
-#: user_guide/introduction/data_collection.rst:83
-msgid "3. Train the uplift model"
-msgstr "3. 训练增量模型"
+msgid "Keep one row per participant, even if the email bounced or the customer never visited. Join by ID. Use pre-campaign features for :math:`X`, assignment for :math:`W` and the observed visit indicator for :math:`Y`. Only record zero when tracking confirms no visit."
+msgstr "每位参与者保留一行，包括邮件退回或未访问者。用 ID 关联记录。:math:`X` 为活动前特征，:math:`W` 为分组，:math:`Y` 为实际访问标签。仅在跟踪完整且未访问时记为零。"
 
-#: user_guide/introduction/data_collection.rst:85
-msgid "Keep one row for **every participant**, even if they never opened an email or visited the site. Use features recorded **before assignment**, such as months since the last purchase. Save the assigned group and the two-week visit indicator (1 for a visit, 0 for none)."
-msgstr "为 **每位参与者** 保留一行记录，包括没有打开邮件或没有访问网站的人。使用 **分组前** 记录的特征，例如距上次购买的月数。保存随机分配的组别，以及两周内是否访问过网站（访问为 1，未访问为 0）。"
+msgid "Four sample rows show months since purchase, past spending and channel. The four assignment and visit pairs are (1,1), (0,1), (1,0) and (0,0)."
+msgstr "示例展示距上次购买的月数、历史消费和渠道。四行分组与访问组合为 (1,1)、(0,1)、(1,0)、(0,0)。"
 
-#: user_guide/introduction/data_collection.rst:92
-msgid "**From step 2** **Visits within two weeks**"
-msgstr "**来自第 2 步** **两周内的访问情况**"
+msgid "The blue columns are examples of the :math:`d` features in :math:`X`. Keep the customer ID for joining records. Before fitting, :doc:`split customers <../metrics/validation>` into training, validation and test sets with both groups in each. Fit on training rows, choose a model on validation data and reserve the test set for a final check."
+msgstr "蓝色列是 这 :math:`d` 个特征在 :math:`X` 中的示例。保留顾客 ID 用于关联数据。拟合前按顾客\\ :doc:`划分训练集、验证集和测试集 <../metrics/validation>`，各集合均包含两组。用训练集拟合，在验证集上选模型，最后用测试集评估。"
 
-#: user_guide/introduction/data_collection.rst:98
-msgid "**Treatment** Email"
-msgstr "**干预组** 发邮件"
+msgid "Avoiding data leakage"
+msgstr "避免数据泄漏"
 
-#: user_guide/introduction/data_collection.rst:100
-msgid "**130 visitors** 130/1,000 = 13%"
-msgstr "**130 人访问** 130/1,000 = 13%"
+msgid "Could we have known this value when deciding whom to email? Using information that arrived later is **data leakage**. For example, last year’s spending is available at the decision time. Spending calculated today might include a purchase caused by the email."
+msgstr "决定给谁发邮件时，我们能知道这个值吗？使用之后才出现的信息会造成\\ **数据泄漏**。例如，决策时可以知道过去一年的消费额，但今天重新计算的消费额可能已经包含邮件促成的购买。"
 
-#: user_guide/introduction/data_collection.rst:102
-msgid "**Control** No email"
-msgstr "**对照组** 不发邮件"
+msgid "Record past behavior before assignment. Measure visits afterward. Opens and clicks from this email cannot be input features."
+msgstr "分组前记录历史行为，之后观察访问。本次邮件打开与点击不能作为输入特征。"
 
-#: user_guide/introduction/data_collection.rst:104
-msgid "**100 visitors** 100/1,000 = 10%"
-msgstr "**100 人访问** 100/1,000 = 10%"
+msgid "Reconstruct each feature as it was available at the time, including any reporting delay. Keep later opens and clicks for analysis, outside the feature matrix."
+msgstr "根据当时实际可用的数据重建特征，并考虑上报延迟。后续的打开和点击记录可用于分析，但不能放进特征矩阵。"
 
-#: user_guide/introduction/data_collection.rst:108
-msgid "**2,000 rows** History, group, visit"
-msgstr "**2,000 行数据** 购物记录、组别、是否访问"
+msgid "Collecting data for model retraining"
+msgstr "为模型再训练收集数据"
 
-#: user_guide/introduction/data_collection.rst:110
-msgid "**Uplift model** Fit on training rows only"
-msgstr "**增量模型** 仅用训练集拟合"
+msgid "Once we deploy an uplift model, we face a new challenge. How do we collect data to retrain it?"
+msgstr "增量模型上线后，我们面临一个新问题。如何收集数据来重新训练模型？"
 
-#: user_guide/introduction/data_collection.rst:112
-msgid "The estimated change in visit rate is **13% − 10% = 3 percentage points**. Before fitting, :doc:`split the customers <../metrics/validation>`. Fit on training data, choose a model on a fixed validation set and save the test set for a final check. Keep both groups in each split."
-msgstr "这个样本中访问率的估计变化为 **13% − 10% = 3 个百分点** 。拟合前先 :doc:`按顾客划分数据 <../metrics/validation>` 。用训练集拟合，用固定的验证集选择模型，留出测试集做最终评估。每个集合中都要有干预组和对照组的顾客。"
+msgid "If we always email customers with high predicted uplift and never email those with low predicted uplift, we lose the comparison within each score range. How would high scorers behave without the email? Could low scorers benefit from it?"
+msgstr "如果只给预测增量高的顾客发邮件，从不给预测增量低的顾客发，就无法在各分数段内进行比较。高分顾客没收到邮件时会怎样？低分顾客收到邮件后是否也会受益？"
 
-#: user_guide/introduction/data_collection.rst:120
-msgid "4. Prepare the next campaign"
-msgstr "4. 为下一次营销活动做准备"
+msgid "High scorers always get email and low scorers never do. Neither group has both assignments."
+msgstr "高分组总是发邮件，低分组从不发。两组都没有另一种分配。"
 
-#: user_guide/introduction/data_collection.rst:122
-msgid "After two weeks, the retailer checks the original list. Its **cooldown** rule skips anyone assigned the previous email for one campaign."
-msgstr "两周后，零售商重新查看原来的名单。按这家店的 **冷却期** 规则，上次分到邮件组的顾客要跳过一次活动。"
+msgid "We need to balance two goals. We use what the model has learned to reach promising customers (**exploitation**) and sample across the audience to learn where else the email might help (**exploration**). In this example, we have a budget of 1,500 emails for the next campaign. Choose sample sizes to suit your budget and the precision you need."
+msgstr "我们需要兼顾两个目标。一方面，根据模型的预测优先联系可能受益的顾客（**利用**）；另一方面，从整个候选人群中随机抽样，了解还有哪些顾客可能受益（**探索**）。本例中，下一次活动可发送 1,500 封邮件。实际样本量取决于预算和所需的估计精度。"
 
-#: user_guide/introduction/data_collection.rst:127
-msgid "**From step 1** **Who can get the next email?**"
-msgstr "**来自第 1 步** **下次可以给谁发邮件？**"
+msgid "1. Refresh the audience"
+msgstr "1. 更新候选人群"
 
-#: user_guide/introduction/data_collection.rst:131
-msgid "**10,000** customers"
-msgstr "**10,000** 位顾客"
+msgid "After two weeks, the retailer skips the 1,000 customers assigned email for one campaign. Under this cooldown rule the 1,000 controls and 8,000 others remain eligible. Refresh their features before scoring."
+msgstr "两周后，零售商按冷却规则让上次邮件组的 1,000 人暂停参加一次活动。上次对照组的 1,000 人和未入选的 8,000 人仍符合条件。打分前更新特征。"
 
-#: user_guide/introduction/data_collection.rst:133
-msgid "**1,000** Treatment"
-msgstr "**1,000 人** 干预组"
+msgid "1,000 controls plus 8,000 others give 9,000 eligible customers."
+msgstr "1,000 名原对照组顾客加 8,000 名其他顾客，共 9,000 人符合条件。"
 
-#: user_guide/introduction/data_collection.rst:134
-msgid "**1,000** Control"
-msgstr "**1,000 人** 对照组"
+msgid "2. Reserve a random sample"
+msgstr "2. 留出随机样本"
 
-#: user_guide/introduction/data_collection.rst:135
-msgid "**8,000** Outside the experiment"
-msgstr "**8,000 人** 未参加实验"
+msgid "Draw 1,000 of the 9,000 at random before ranking anyone. Each customer has a 1 in 9 chance of selection, including those the model would rank last. This sample lets us estimate the effect across all 9,000."
+msgstr "排名前从 9,000 人中随机选出 1,000 人。每人入选概率都是九分之一，包括模型可能排在最后的人。该样本可用于估计全部 9,000 人的平均效应。"
 
-#: user_guide/introduction/data_collection.rst:139
-msgid "**1,000 on cooldown** Skip this campaign"
-msgstr "**1,000 人在冷却期内** 跳过本次活动"
+msgid "Set aside 1,000 at random and score the remaining 8,000."
+msgstr "随机留出 1,000 人，给其余 8,000 人打分。"
 
-#: user_guide/introduction/data_collection.rst:141
-msgid "**9,000 eligible** 1,000 + 8,000"
-msgstr "**9,000 人可参加** 1,000 + 8,000"
+msgid "3. Rank the remaining customers"
+msgstr "3. 为其余顾客排序"
 
-#: user_guide/introduction/data_collection.rst:143
-msgid "The 1,000 controls can join the 8,000 customers outside the first experiment. That leaves **9,000 eligible customers**. Update their features before the next campaign."
-msgstr "原对照组的 1,000 人和没参加首次实验的 8,000 人都可以参加下一次活动，共 **9,000 人符合条件** 。在活动开始前更新他们的特征。"
+msgid "Rank the other 8,000 by predicted uplift. Take the top 2,000 and record how ties are broken. The remaining 6,000 are outside the experiment. They are **not controls**."
+msgstr "按预测增量给其余 8,000 人排序，选出前 2,000 人并记录同分处理方式。剩余 6,000 人未参加实验，**不属于对照组**。"
 
-#: user_guide/introduction/data_collection.rst:148
-msgid "5. Apply the uplift model"
-msgstr "5. 应用增量模型"
+msgid "Select the 2,000 highest scores out of 8,000."
+msgstr "从 8,000 人中选取得分最高的 2,000 人。"
 
-#: user_guide/introduction/data_collection.rst:150
-msgid "Draw 1,000 people at random from all 9,000 to explore the whole audience. Score the remaining 8,000 and take the top 2,000 by predicted uplift. **Within each sample**, randomly assign half to email and half to no email."
-msgstr "从 9,000 人中随机抽取 1,000 人，了解整个目标人群的情况。给剩下的 8,000 人打分，选出预测增量最高的 2,000 人。**在每个样本内** 随机选出一半顾客，给他们发邮件，另一半作为对照组。"
+msgid "4. Randomize within each sample"
+msgstr "4. 在各样本内随机分组"
 
-#: user_guide/introduction/data_collection.rst:156
-msgid "**From step 4** **Random assignment within each sample**"
-msgstr "**来自第 4 步** **在每个样本内随机分组**"
+msgid "Randomly assign half of each sample to email. Some high scorers would visit anyway. Keeping controls in both samples lets us measure the additional visitors separately."
+msgstr "在两个样本内分别随机选一半人发邮件。有些高分顾客本来就会访问。两个样本各自保留对照组，才能分别估计新增访问。"
 
-#: user_guide/introduction/data_collection.rst:160
-msgid "**9,000 eligible** customers"
-msgstr "**9,000 人** 符合条件"
+msgid "Random sample: 500 email and 500 control. Top scores: 1,000 email and 1,000 control."
+msgstr "随机样本两组各 500 人，高分样本两组各 1,000 人。"
 
-#: user_guide/introduction/data_collection.rst:162
-msgid "**1,000** Chosen at random"
-msgstr "**1,000 人** 随机抽取"
+msgid "5. Measure visits in both samples"
+msgstr "5. 分别统计两个样本的访问"
 
-#: user_guide/introduction/data_collection.rst:164
-msgid "**Treatment** 500 get an email"
-msgstr "**发邮件** 500 人（干预组）"
+msgid "Wait until both groups have had 14 days of follow-up. In each sample subtract the control visit rate from the email visit rate. The two estimates answer different questions."
+msgstr "等待两组都完成 14 天观察。在每个样本内，用邮件组访问率减去对照组访问率。两项估计回答不同的问题。"
 
-#: user_guide/introduction/data_collection.rst:165
-msgid "**Control** 500 get no email"
-msgstr "**不发邮件** 500 人（对照组）"
+msgid "The random sample estimates the audience effect. The ranked sample estimates the effect among selected customers."
+msgstr "随机样本估计整体效应，高分样本估计入选人群的效应。"
 
-#: user_guide/introduction/data_collection.rst:167
-msgid "**Top 2,000** of 8,000 scored"
-msgstr "**得分最高的 2,000 人** 从 8,000 人中选出"
+msgid "Pooling these rows gives high scorers too much weight for the full audience. For an audience estimate, use the random sample or account for unequal selection probabilities. Before retraining, check :ref:`overlap <#assumption-4>` for the people you plan to score."
+msgstr "直接合并两个样本会让高分顾客在总体估计中占比过高。估计总体效应时，应使用随机样本或校正不同的入选概率。重新训练前，检查目标人群的\\ :ref:`重叠性 <#assumption-4>`。"
 
-#: user_guide/introduction/data_collection.rst:169
-msgid "**Treatment** 1,000 get an email"
-msgstr "**发邮件** 1,000 人（干预组）"
+msgid "Collecting data for retraining is only one part of running an uplift model in production. We also need to know whether our targeting strategy performs better than the alternatives. To answer that question, we can :doc:`run an A/B test <../policies/ab_test>` with the same email budget for each strategy."
+msgstr "为模型再训练收集数据只是上线后的一项工作。我们还需要了解当前的投放策略是否优于其他策略。为此，可以给每种策略分配相同的邮件预算，:doc:`开展 A/B 测试 <../policies/ab_test>`。"
 
-#: user_guide/introduction/data_collection.rst:170
-msgid "**Control** 1,000 get no email"
-msgstr "**不发邮件** 1,000 人（对照组）"
+msgid "What should we log?"
+msgstr "应该记录哪些数据？"
 
-#: user_guide/introduction/data_collection.rst:174
-msgid "**1,500** assigned email"
-msgstr "**1,500 人** 分到邮件组"
+msgid "Keep a record for every eligible customer in each campaign, including those outside the experiment. Missing assignment and outcome values must stay distinct from control and no visit."
+msgstr "每次活动都为所有符合条件的顾客保留记录，包括未参加实验的人。分组缺失不能记为对照，结果缺失也不能记为未访问。"
 
-#: user_guide/introduction/data_collection.rst:176
-msgid "**1,500** in the control groups"
-msgstr "**1,500 人** 分别在两个对照组中"
+msgid "Field"
+msgstr "字段"
 
-#: user_guide/introduction/data_collection.rst:178
-msgid "**6,000** scored but not selected"
-msgstr "**6,000 人** 已打分但未入选"
+msgid "What to record"
+msgstr "记录内容"
 
-#: user_guide/introduction/data_collection.rst:180
-msgid "**Why keep a random sample?** Even customers with low scores can take part. The random sample lets us estimate the effect for all 9,000 eligible customers. The top 2,000 tell us about the people the model selected."
-msgstr "**为什么要保留随机样本？** 得分低的顾客也有机会参加。随机样本可以用来估计全部 9,000 名符合条件的顾客的平均效应。得分最高的 2,000 人则反映模型所选人群的情况。"
+msgid "Customer and campaign IDs"
+msgstr "顾客和活动 ID"
 
-#: user_guide/introduction/data_collection.rst:184
-msgid "**Why randomize again?** Some people would visit anyway. In each sample, compare the two-week visit rates with and without email. The 6,000 left out of the experiment are not controls."
-msgstr "**为什么还要随机分组？** 有些人本来就会访问网站。在每个样本内，比较邮件组和对照组两周内的访问率。未入选实验的 6,000 人不属于对照组。"
+msgid "Link one customer to one campaign."
+msgstr "关联同一次活动中的顾客记录。"
 
-#: user_guide/introduction/data_collection.rst:188
-msgid "**What should we log?** Save the campaign date, eligible audience and selection rules. Record each customer's selection probability at each stage and the probability of email if selected. In step 5, everyone has a 1,000/9,000 chance in the first draw. For the rest, selection depends on rank. Record how you break ties. In either sample the chance of email is 1/2."
-msgstr "**要记录什么？** 保存活动日期、符合条件的顾客名单和筛选规则。记录每位顾客在各阶段入选的概率，以及入选后分到邮件组的概率。在第 5 步中，每个人在首次抽样中入选的概率都是 1,000/9,000。其余顾客按排名入选。要记录如何处理同分。在任一样本内，发邮件的概率都是 1/2。"
+msgid "Eligibility and time"
+msgstr "资格与时间"
 
-#: user_guide/introduction/data_collection.rst:194
-msgid "**Before retraining**, check who the new model will score. Simply pooling the samples gives high scores too much weight for the full audience. Use the random sample or account for different selection probabilities. Check that each group you want to reach had a :doc:`chance of both assignments <cate>`."
-msgstr "**重新训练前** ，先明确新模型要给谁打分。直接合并两份样本会使高分顾客在整个目标人群中的占比被高估。可以使用随机样本，或对入选概率的差异作出调整。确认目标人群中的每一类顾客都有 :doc:`机会被分到邮件组或对照组 <cate>` 。"
+msgid "Save the audience, rules and decision time."
+msgstr "保留候选名单、资格规则和决策时间。"
 
-#: user_guide/introduction/data_collection.rst:199
-msgid "Does the model bring in more visitors than random targeting? :doc:`Run an A/B test <../policies/ab_test>` with the same email budget for each rule."
-msgstr "按模型得分选人比随机选人能带来更多访客吗？为两种规则分配相同的邮件预算，:doc:`开展 A/B 测试 <../policies/ab_test>` 。"
+msgid "Feature snapshot"
+msgstr "特征快照"
 
-#: user_guide/introduction/data_collection.rst:203
+msgid "Store :math:`X` as known before the decision."
+msgstr "保存决策前可用的 :math:`X`。"
+
+msgid "Selection"
+msgstr "抽样"
+
+msgid "Log each draw, eligibility, inclusion probability, rank cutoff and tie rule."
+msgstr "记录各阶段的抽样、资格、入选概率、排名阈值和同分规则。"
+
+msgid "Assignment"
+msgstr "干预分配"
+
+msgid "Save :math:`W`, assignment time and the probability of email if selected. Track delivery separately."
+msgstr "记录 :math:`W`、分组时间及入选后的发邮件概率。另行记录送达情况。"
+
+msgid "Outcome window"
+msgstr "观察期与结果"
+
+msgid "Save start and end times, :math:`Y` and whether tracking was complete."
+msgstr "记录起止时间、:math:`Y` 和跟踪是否完整。"
+
+msgid "Model and score"
+msgstr "模型与分数"
+
+msgid "Keep the model version and predicted uplift for each scored customer."
+msgstr "为每位已打分顾客保留模型版本和预测增量。"
+
+msgid "In the second campaign, 1/9 describes the first draw. Selection among the remaining customers depends on rank. The 1/2 probability describes email assignment after selection. With :math:`X`, :math:`W` and :math:`Y` in place, how can we :doc:`evaluate an uplift model <evaluating-uplift-models>` on the test set?"
+msgstr "第二次活动中，1/9 是第一轮随机入选概率。剩余人群是否入选取决于排名。1/2 是入选后分到邮件组的概率。准备好 :math:`X`、:math:`W` 和 :math:`Y` 后，如何在测试集上\\ :doc:`评估增量模型 <evaluating-uplift-models>`？"
+
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/introduction/data_collection.rst:205
-msgid "1️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
-msgstr "1️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). Profit Driven Business Analytics: A Practitioner's Guide to Transforming Big Data into Added Value."
+msgid "1️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). `Profit Driven Business Analytics: A Practitioner’s Guide to Transforming Big Data into Added Value <https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119443179.ch4>`__\\ ."
+msgstr "1️⃣ Verbeke, Wouter & Baesens, Bart & Bravo, Cristián. (2018). `Profit Driven Business Analytics: A Practitioner’s Guide to Transforming Big Data into Added Value <https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119443179.ch4>`__\\ ."
+
+msgid "2️⃣ Hernán & Robins (2020). `Causal Inference: What If <https://miguelhernan.org/whatifbook>`__\\ ."
+msgstr "2️⃣ Hernán & Robins (2020). `Causal Inference: What If <https://miguelhernan.org/whatifbook>`__\\ ."
+
+msgid "3️⃣ Rosenbaum & Rubin (1983). `The central role of the propensity score in observational studies for causal effects <https://doi.org/10.1093/biomet/70.1.41>`__\\ ."
+msgstr "3️⃣ Rosenbaum & Rubin (1983). `The central role of the propensity score in observational studies for causal effects <https://doi.org/10.1093/biomet/70.1.41>`__\\ ."
+
+msgid "4️⃣ Hadad et al. (2021). `Confidence intervals for policy evaluation in adaptive experiments <https://pmc.ncbi.nlm.nih.gov/articles/PMC8054003/>`__\\ ."
+msgstr "4️⃣ Hadad et al. (2021). `Confidence intervals for policy evaluation in adaptive experiments <https://pmc.ncbi.nlm.nih.gov/articles/PMC8054003/>`__\\ ."
+
+msgid "Open the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>` and identify the assignment, the features available before the email and the outcomes recorded afterwards. Which columns would leak future information into a model?"
+msgstr "打开 :doc:`Hillstrom 数据分析教程 </tutorials/hillstrom-email-data-analysis>`，找出分组信息、发邮件前已知的特征和发邮件后记录的结果。哪些列会让模型提前看到未来的信息？"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Build one row per customer using only features recorded before assignment. Keep the assignment and visit outcome separate from the features. Check that both experimental groups appear in every sales channel."
+msgstr "每位顾客占一行，特征仅使用分配前记录的数据。将分组和访问结果与特征分开。检查每个销售渠道是否都包含实验的两个组。"
+
+msgid "**Full notebook** · :doc:`Hillstrom data analysis </tutorials/hillstrom-email-data-analysis>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 数据分析 </tutorials/hillstrom-email-data-analysis>`"

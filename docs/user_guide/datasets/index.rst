@@ -6,6 +6,8 @@ Uplift modeling datasets
 .. meta::
    :description: Compare public uplift modeling datasets by treatment, outcome, experiment design, size, and license. Load them in Python and explore worked examples.
 
+For a first uplift experiment, start with **Hillstrom**. :ref:`Load the data in Python <hillstrom-loading-example>` to compare the men’s email with no email, or :ref:`compare all ten datasets <reported-treatment-and-response-figures>` by treatment, outcome and size.
+
 To check predictions against a known effect without downloading data, try
 :doc:`make_uplift_classification </api/datasets/make_uplift_classification>`.
 It assumes a constant control response rate and a linear effect of one feature.
@@ -204,23 +206,35 @@ Rows refer to the unit used for evaluation.
        The worked example uses 212 MB across validation and test (`criteo-uvet-v1 <https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-uvet-v1>`__).
        `Criteo dataset card (CC BY-NC-SA 4.0) <https://huggingface.co/datasets/criteo/uvet-benchmark>`__.
 
+.. _hillstrom-loading-example:
+
 Load a dataset in Python
 ------------------------
 
-For a binary treatment example, compare Hillstrom's men's email with no email. Each arm's mean conversion is the fraction who purchased. Their
-difference estimates the incremental purchase rate for this email.
+Compare the same two randomized groups twice. First measure whether a customer purchased (``conversion``), then whether they visited the website (``visit``). Both outcomes cover the two weeks after assignment.
 
 .. code-block:: python
 
    from sklift.datasets import fetch_hillstrom
 
-   email = fetch_hillstrom(target_col="conversion")
-   rates = email.target.groupby(email.treatment).mean()
-   uplift_pp = 100 * (rates["Mens E-Mail"] - rates["No E-Mail"])
-   print(f"Purchase uplift: {uplift_pp:+.2f} percentage points")
+   for outcome in ["conversion", "visit"]:
+       email = fetch_hillstrom(target_col=outcome)
+       rates = email.target.groupby(email.treatment).mean()
+       treated, control = rates["Mens E-Mail"], rates["No E-Mail"]
+       print(f"{outcome}: {control:.2%} to {treated:.2%} "
+             f"({100 * (treated - control):+.2f} pp)")
 
-In this experiment, 1.25% of customers who received the men's email purchased,
-compared with 0.57% of controls, a difference of 0.68 percentage points.
-To evaluate which customers to target next, follow the
-:doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`.
-For cache options and return types, see the :doc:`dataset API </api/datasets/index>`.
+The purchase rate rises from 0.57% to 1.25% (**+0.68 percentage points**). The visit rate rises from 10.62% to 18.28% (**+7.66 percentage points**), as in the :doc:`introduction <../introduction/index>`. The customers and email are the same. Only the outcome changes.
+
+.. hint::
+
+   To evaluate which customers to target next, follow the
+   :doc:`Hillstrom email campaign analysis </tutorials/hillstrom-email-data-analysis>`.
+   For cache options and return types, see the :doc:`dataset API </api/datasets/index>`.
+
+References
+----------
+
+1️⃣ Radcliffe (2008). `The Hillstrom Challenge <https://stochasticsolutions.com/pdf/HillstromChallenge.pdf>`__.
+
+2️⃣ Diemert et al. (2018). `A Large Scale Benchmark for Uplift Modeling <https://www.adkdd.org/papers/a-large-scale-benchmark-for-uplift-modeling/2018>`__.

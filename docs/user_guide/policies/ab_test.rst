@@ -1,353 +1,337 @@
-.. _ab-test-targeting-models:
-.. _a-b-testing-response-and-uplift-models:
+.. _#how-to-run-a-b-tests-with-uplift-models:
 .. _response-vs-uplift-models-in-an-a-b-test:
+.. _a-b-testing-response-and-uplift-models:
+.. _ab-test-targeting-models:
 
-***************************************
 How to run A/B tests with uplift models
 ***************************************
 
-.. meta::
-    :description:
-        Learn how to A/B test an uplift model against a response model, random targeting
-        or another uplift model. See why counting only recipients can reverse the result.
+After :doc:`validating our uplift policy <../metrics/validation>` on historical data, we have one decision left. Should the store replace its response model for the next campaign?
 
-Does an uplift model bring in more buyers? Randomly split customers into
-groups before scoring. Offer the same discount to the same share of each
-group. Compare purchase rates for **everyone in each group**, including
-customers who received no offer.
+An **A/B test of targeting policies** randomly assigns each eligible customer to a rule. Each rule chooses whom to email. Compare visits per eligible customer by dividing the number of visitors by the full size of each randomized group, including customers who received no email.
+
+.. _#randomization:
+
+What do we randomize?
+=====================
+
+In the original Hillstrom experiment, chance determined which email a customer received, if any. Now imagine a new campaign with just the men’s email (M). Chance determines **which model makes the decision**.
+
+.. image:: ../../_static/images/user_guide/policies/policy-ab-design.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Hillstrom randomized emails. The new test randomizes which policy decides whether to send M.
+
+.. _#response-vs-uplift-models:
 
 Response vs. uplift models
 ==========================
 
+For this **fictional follow-up**, we use a small audience and 50% coverage to make the arithmetic visible. We’ll return to the 25% limit when planning sample size.
+
 .. carousel::
+   :local:
 
-    1. Start with two trained models
-    ================================
+   .. _#start-with-two-trained-models:
 
-    **How do you compare an uplift model with a response model in an A/B test?**
-    Imagine we've trained both models. The store has **400 eligible customers**
-    but can offer a coffee discount to only **200**. Each model selects
-    **100 customers** to receive a message with a personal discount code.
-    We count buyers whether they pay full price or use a code.
+   1. Start with a new campaign
+   ----------------------------
 
-    .. container:: campaign-flow ab-start
+   Freeze both models. We have 400 customers and 200 emails. Count each customer who visits at least once within two weeks, regardless of whether they click an email link.
 
-        **Model** **Ranking question**
+   .. image:: ../../_static/images/user_guide/policies/policy-ab-1.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Freeze both models. We have 400 customers and 200 emails. Count each customer who visits at least once within two weeks, regardless of whether they click an email link.
 
-        .. container:: campaign-row
+   .. _#split-the-audience-before-scoring:
 
-            Response model
+   2. Randomly assign customers to policies
+   ----------------------------------------
 
-            Who is most likely to buy coffee after receiving the offer?
+   Assign 200 customers to each policy. Here each group has 100 regular and 100 occasional visitors. Random assignment need not balance these types exactly.
 
-        .. container:: campaign-row
+   .. image:: ../../_static/images/user_guide/policies/policy-ab-2.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Assign 200 customers to each policy. Here each group has 100 regular and 100 occasional visitors. Random assignment need not balance these types exactly.
 
-            Uplift model
+   .. _#score-customers-and-select-the-top-100:
 
-            Whose chance of buying coffee increases most because of the offer?
+   3. Rank customers within each group
+   -----------------------------------
 
-        .. container:: campaign-total
+   The :doc:`response model <../introduction/comparison>` ranks by predicted visit probability after email. The uplift model ranks by the predicted increase due to email. In this example they put different people first.
 
-            **400** eligible customers
+   .. image:: ../../_static/images/user_guide/policies/policy-ab-3.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: The response model ranks by predicted visit probability after email. The uplift model ranks by the predicted increase due to email. In this example they put different people first.
 
-            **200 discount codes** 100 per model
+   .. _#email-the-selected-customers:
+   .. _#send-the-offer-to-the-selected-customers:
 
-    See :doc:`how uplift and response models rank customers <../introduction/comparison>`.
+   4. Send the same email
+   ----------------------
 
-    2. Split the audience before scoring
-    ====================================
+   Send M to the top 100 in each group. Keeping the email and coverage identical lets us isolate the effect of changing the ranking.
 
-    Of the **400 customers from step 1**, 200 buy coffee regularly and 200
-    buy it occasionally. Randomly split all 400 into two groups of 200.
-    In large samples, the groups tend to have a similar mix of customers.
-    Here, each group happens to have 100 buyers of each type.
+   .. image:: ../../_static/images/user_guide/policies/policy-ab-4.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Send M to the top 100 in each group. Keeping the email and coverage identical lets us isolate the effect of changing the ranking.
 
-    .. container:: campaign-flow ab-split
+   .. _#check-visit-rates-after-one-week:
+   .. _#check-purchase-rates-after-one-week:
+   .. _#what-if-we-count-only-recipients:
 
-        **From step 1** **After the random split**
+   5. Compare recipients only
+   --------------------------
 
-        .. container:: campaign-row
+   Among recipients, 80 regular visitors in A and 20 occasional visitors in B visited. Did the response model win?
 
-            .. container:: ab-audience
+   .. image:: ../../_static/images/user_guide/policies/policy-ab-5.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Among recipients, 80 regular visitors in A and 20 occasional visitors in B visited. Did the response model win?
 
-                **400 customers**
+   .. _#where-did-the-regular-buyers-go:
+   .. _#count-visits-without-email:
 
-                200 regular buyers
+   6. Count visitors without email
+   -------------------------------
 
-                200 occasional buyers
+   Look at the people each policy skipped. In B, 79 regular visitors came back without an email. In A, only 10 occasional visitors did.
 
-            * **Group A** 200 customers
+   .. image:: ../../_static/images/user_guide/policies/policy-ab-6.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Look at the people each policy skipped. In B, 79 regular visitors came back without an email. In A, only 10 occasional visitors did.
 
-              100 regular buyers
+   .. _#compare-the-full-groups:
+   .. _#ab-test-full-groups:
 
-              100 occasional buyers
+   7. Compare the full groups
+   --------------------------
 
-            * **Group B** 200 customers
+   Add the visitors from both rows and divide by the original group size. B recorded nine more visitors with the same number of emails.
 
-              100 regular buyers
+   .. image:: ../../_static/images/user_guide/policies/policy-ab-7.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Add the visitors from both rows and divide by the original group size. B recorded nine more visitors with the same number of emails.
 
-              100 occasional buyers
+.. _#what-does-this-a-b-test-measure:
 
-    **When do we apply the models?** Only after the groups are fixed.
-    No one has been selected for a discount yet. In step 3, the response
-    model ranks everyone in A and the uplift model ranks everyone in B.
-
-    3. Score customers and select the top 100
-    =========================================
-
-    The response model scores all 200 customers in A. The uplift model
-    scores all 200 in B. Sort each group from highest to lowest score.
-    We have 100 discount codes per group, so **set the cutoff after
-    rank 100** in each list.
-
-    .. container:: campaign-flow ab-groups ab-cutoff
-
-        **Group** **Scoring** **Rank cutoff**
-
-        .. container:: campaign-row
-
-            **Group A** 200 customers
-
-            **Response model** Ranks all 200
-
-            * **Ranks 1–100** Selected
-            * **Ranks 101–200** Not selected
-
-        .. container:: campaign-row
-
-            **Group B** 200 customers
-
-            **Uplift model** Ranks all 200
-
-            * **Ranks 1–100** Selected
-            * **Ranks 101–200** Not selected
-
-    **Why rank each group separately?** The response model predicts the
-    chance of buying coffee with the offer. The uplift model predicts
-    how much the offer changes that chance. The score at rank 100 can
-    be different in each group.
-
-    .. _where-did-the-regular-buyers-go:
-
-    4. Send the offer to the selected customers
-    ===========================================
-
-    Send the same discount offer to the **top 100 customers in each
-    group (50%)**. Everyone below the cutoff gets no message. In this
-    example, the top 100 in A are regular buyers. The top 100 in B are
-    occasional buyers.
-
-    .. container:: campaign-flow ab-groups ab-messages
-
-        **Group** **Scoring** **Who gets a message?**
-
-        .. container:: campaign-row
-
-            **Group A** 200 customers
-
-            **Response model** Ranks all 200
-
-            * **Send a message** 100 regular buyers
-            * **No message** 100 occasional buyers
-
-        .. container:: campaign-row
-
-            **Group B** 200 customers
-
-            **Uplift model** Ranks all 200
-
-            * **Send a message** 100 occasional buyers
-            * **No message** 100 regular buyers
-
-    **Why keep the contact rate the same in an A/B test?** Suppose we sent
-    messages to fewer customers in A (40%) than in B (60%). We'd change
-    both the model and the share of customers we contact. If B had more
-    buyers, we couldn't tell how much of the difference came from the
-    model and how much came from sending more messages.
-
-    .. _what-if-we-count-only-recipients:
-
-    5. Check purchase rates after one week
-    =======================================
-
-    Seven days after sending the messages, check which of the 400 customers
-    bought coffee that week. Count each buyer once. To find the **purchase
-    rate among recipients**, divide the number of recipients who bought
-    coffee in each group by 100.
-
-    .. container:: campaign-flow ab-groups ab-regulars
-
-        **Group** **Scoring** **Purchases in 7 days**
-
-        .. container:: campaign-row
-
-            **Group A** 200 customers
-
-            **Response model** Ranks all 200
-
-            * **Received a message** *Regular buyers* **80 of 100 bought**
-            * **No message** Occasional buyers **10 of 100 bought**
-
-        .. container:: campaign-row
-
-            **Group B** 200 customers
-
-            **Uplift model** Ranks all 200
-
-            * **Received a message** Occasional buyers **20 of 100 bought**
-            * **No message** *Regular buyers* **79 of 100 bought**
-
-        .. container:: campaign-total
-
-            **A · Recipients only** 80/100 = 80%
-
-            **B · Recipients only** 20/100 = 20%
-
-    **What if we count only recipients?** A looks better (80% vs. 20%).
-    But we're comparing regular buyers in A with occasional buyers in B.
-    Look at the regular buyers in B. **79 of them bought coffee without
-    a message.** We left them out, along with **10 buyers in A**.
-
-    .. _ab-test-full-groups:
-
-    6. Compare the full groups
-    ==========================
-
-    **Why compare all customers in an A/B test?** The random split gave
-    A and B a similar mix of customers. The models then chose different
-    types of recipients. Count everyone in each group who bought coffee
-    that same week. Divide each total by **200**, the original group size.
-
-    .. container:: campaign-flow ab-groups ab-everyone
-
-        **Group** **Scoring** **All 200 in each group**
-
-        .. container:: campaign-row
-
-            **Group A** 200 customers
-
-            **Response model** Ranks all 200
-
-            * **Received a message** 80 of 100 bought
-            * **No message** 10 of 100 bought
-
-        .. container:: campaign-row
-
-            **Group B** 200 customers
-
-            **Uplift model** Ranks all 200
-
-            * **Received a message** 20 of 100 bought
-            * **No message** 79 of 100 bought
-
-        .. container:: campaign-total
-
-            **A · 90 buyers** (80 + 10) / 200 = 45%
-
-            **B · 99 buyers** (20 + 79) / 200 = 49.5%
-
-    A had the higher purchase rate among recipients. With 100 discount
-    offers per group, **B had 9 more buyers overall** (99 − 90).
-    B's purchase rate was **4.5 percentage points higher** (49.5% − 45%).
-
-    This difference could be due to chance. In a real test, choose
-    the outcome, measurement period and number of offers in advance.
-    Report a confidence interval for the difference in purchase rates
-    between the two groups.
-
-What does this A/B test measure?
+Why do we compare all customers?
 ================================
 
-In this test, the store randomly assigns customers to a **targeting
-rule**. Each rule selects 100 people to receive a discount code. To estimate
-the effect of switching rules, compare purchase rates for **all 200
-customers in each group**, including those who received no message.
+A selected people who often visit anyway. B left those people out of the mailing, but their visits still count. Restricting the analysis to recipients breaks the randomized comparison.
 
-The models use scores to decide who gets an offer, so customers below
-the cutoff cannot serve as a randomized control group. To measure the
-effect of sending the offer, run a separate experiment. Among customers
-above the cutoff, randomly choose who gets a code and who gets no code.
+An **intention-to-treat (ITT)** analysis keeps everyone in the group to which they were randomized. Let Y equal 1 for a visit and 0 otherwise. Divide by the full group sizes.
 
-In the :doc:`data collection example <../introduction/data_collection>`,
-everyone gets the same discount. The store randomly chooses who gets
-a reminder, so that experiment measures the effect of the message alone.
+.. math::
 
-**How can you check the random split?** Try predicting A or B from past
-purchases. If a classifier can reliably tell the groups apart on held-out
-customers, check the assignment code. An ROC AUC near 0.5 is consistent
-with a random split but cannot prove it.
+   \widehat{\Delta}=\underbrace{\frac{\sum_{i\in B}Y_i}{N_B}}_{\text{Uplift}}-\underbrace{\frac{\sum_{i\in A}Y_i}{N_A}}_{\text{Response}}
 
-In the :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>`,
-the experiment randomly assigned customers to two groups. One group
-received a message and the other did not. There, :func:`.uplift_at_k`
-estimates the effect of the message among the customers the model
-ranked highest.
+.. warning::
+
+   Customers below the cutoff are not a randomized control group. To measure the email’s effect among top-ranked customers, :doc:`randomize email versus no email <../introduction/data_collection>` within that audience.
+
+The :doc:`RetailHero tutorial </tutorials/retailhero-uplift-models>` uses randomized messages to estimate this second effect with :doc:`uplift_at_k <../metrics/uplift-at-k>`.
+
+.. container:: guide-details
+
+   How can we check the random split?
+
+   For independent 50/50 assignment, compare actual group counts with the planned ratio using a binomial test. Investigate a sample ratio mismatch (SRM) before interpreting results. Check assignment logs, duplicate IDs and missing outcomes. If the design fixes counts exactly, verify them directly.
+
+   Check balance on pre-campaign features. A classifier that reliably predicts A or B on held-out customers warrants investigation. An ROC AUC near 0.5 alone cannot establish randomization.
+
+.. _#significance:
+
+Is the difference statistically significant?
+============================================
+
+At 50% coverage, the visit rate is 49.5% for B and 45% for A. The observed difference is +4.5 percentage points. A normal approximation for two independent proportions gives this 95% confidence interval.
+
+.. image:: ../../_static/images/user_guide/policies/policy-ab-interval.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: 95% interval from −5.28 to +14.28 percentage points, including zero.
+
+**We cannot declare a winner.** The data are compatible with both a loss and a gain from switching to B. They also do not establish that the policies are equivalent.
+
+.. warning::
+
+   This approximate Wald interval assumes independent customer outcomes. A shared email quota can link decisions across customers. Check the design with independent batches or simulations that rerun the ranking and cutoff.
+
+.. container:: guide-details
+
+   Calculate the interval
+
+   Each group contributes one term to the variance of the difference. Take the square root of their sum to get the standard error (SE).
+
+   .. math::
+
+      \begin{aligned}
+      v_A &= \frac{0.45(1-0.45)}{200} \\
+      v_B &= \frac{0.495(1-0.495)}{200} \\
+      \mathrm{SE} &= \sqrt{v_A+v_B}
+      \end{aligned}
+
+   .. math::
+
+      0.045 \pm 1.96\,\mathrm{SE}
+
+.. _#power:
+
+How many customers do we need?
+==============================
+
+Plan sample size **before launch**. Return to the 25% limit from validation. Suppose both policies fill every slot. Assume the average causal effect of email among B’s selected customers is 2 percentage points higher than among A’s. This is a planning assumption, not the difference between observed recipient visit rates.
+
+Let q be the share contacted by each policy. For each policy, average the email’s treatment effect over the customers it selects. Call these averages :math:`\bar{\tau}_A` and :math:`\bar{\tau}_B`. Both policies start from the same population without email, so that baseline cancels when we subtract their values.
+
+.. math::
+
+   V(\pi_B)-V(\pi_A)=q\,(\bar{\tau}_B-\bar{\tau}_A)
+
+.. image:: ../../_static/images/user_guide/policies/policy-ab-power.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: At 25% coverage, a 2 pp difference in mean email effects translates to 0.5 pp overall.
+
+Suppose A’s overall visit rate is 10%. To detect a rise to 10.5% with 80% power at a two-sided 5% significance level, plan for approximately **57,763 customers per group** (115,526 total). This assumes equal allocation, independent outcomes and one planned comparison.
+
+.. image:: ../../_static/images/user_guide/policies/policy-coverage.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: At 10% → 356,335, 20% → 89,865, 25% → 57,763, 30% → 40,286, 50% → 14,751
+
+Halving coverage from 20% to 10% roughly quadruples the sample size. This calculation holds the 2-point advantage fixed. In practice, changing the cutoff also changes who receives an email and how much they benefit.
+
+.. container:: guide-details
+
+   Calculate sample size in Python
+
+   The minimum detectable effect (MDE) is 0.005. Use the pooled rate for the null variance and the planned rates for the alternative.
+
+   .. code-block:: python
+
+      from math import ceil, sqrt
+      from statistics import NormalDist
+
+      z = NormalDist().inv_cdf
+      a, b = 0.10, 0.105
+      m = (a + b) / 2
+      null = z(0.975) * sqrt(2 * m * (1 - m))
+      alt = z(0.80) * sqrt(a * (1 - a) + b * (1 - b))
+      print(ceil(((null + alt) / (b - a)) ** 2))  # 57763
+
+.. hint::
+
+   In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, each policy gets 25,000 customers and 5,000 emails. Change the target improvement and see how many customers the test would need.
 
 .. _other-targeting-rules:
 
-Uplift vs. random targeting
-===========================
+What else can we compare?
+=========================
 
-**Does the uplift model beat random targeting?** In a separate A/B
-test, randomly split 400 customers into two groups of 200. This time,
-choose 100 recipients in A at random. In B, use the uplift model.
+.. _#uplift-vs-random-targeting:
+.. _#two-uplift-models:
 
-.. container:: campaign-flow ab-groups ab-messages ab-random
+.. list-table::
+   :header-rows: 1
+   :class: intro-table metric-table
 
-    **Group** **Selection rule** **Who gets a message?**
+   * - Policy A
+     - Policy B
+     - Question
+   * - Response
+     - Uplift
+     - Does ranking by incremental effect help?
+   * - Random targeting
+     - Uplift
+     - Does the model beat a lottery?
+   * - Uplift model 1
+     - Uplift model 2
+     - Which ranking brings more visitors?
+   * - Current policy
+     - New policy
+     - Should we switch?
+   * - No contact
+     - Uplift
+     - Does the campaign bring extra visitors?
 
-    .. container:: campaign-row
+Hold coverage fixed to compare rankings. If the rules also change spending, compare net value including costs. Beating another model alone cannot tell us whether the campaign improves on doing nothing.
 
-        **Group A** 200 customers
+Python examples
+===============
 
-        **Random draw** No scoring
+The :doc:`Hillstrom notebook </tutorials/hillstrom-campaign>` fixes the sample size and asks what difference we can detect. Each policy gets 25,000 eligible customers and 5,000 emails (**20% coverage**). Assume a **13% baseline visit rate** and solve for the minimum detectable effect at 80% power with a two-sided 5% test.
 
-        * **Send a message** 100 chosen at random
-        * **No message** Remaining 100
+.. code-block:: python
 
-    .. container:: campaign-row
+   from math import sqrt
+   from scipy.optimize import brentq
+   from scipy.stats import norm
 
-        **Group B** 200 customers
+   n = 25_000
+   emails = 5_000
+   baseline = 0.13
+   critical = norm.ppf(0.975)
 
-        **Uplift model** Ranks all 200
+   def power(delta):
+       a, b = baseline, baseline + delta
+       pooled = (a + b) / 2
+       threshold = critical * sqrt(2 * pooled * (1 - pooled) / n)
+       se = sqrt((a * (1 - a) + b * (1 - b)) / n)
+       return norm.sf((threshold - delta) / se) + norm.cdf((-threshold - delta) / se)
 
-        * **Send a message** Top 100 by uplift
-        * **No message** Ranks 101–200
+   mde = brentq(lambda d: power(d) - 0.80, 0, 0.10)
+   print(f"Per eligible customer: {100 * mde:.3f} pp")
+   print(f"Equivalent gap per contact: {100 * mde / (emails / n):.2f} pp")
 
-**Why use random targeting as a baseline?** It shows how many people
-buy when the store sends 100 discount codes without using a model. Compare
-the purchase rates for all 200 customers in each group over the same week.
+The test can detect a difference of about **0.854 percentage points per eligible customer**. At 20% coverage, that corresponds to a 4.27-point gap in average email effects among the customers each policy selects.
 
-Two uplift models
-=================
+.. _guide-deployment:
 
-**How do you A/B test two uplift models?** In another test, randomly
-split 400 customers into two groups of 200. Each model ranks only its
-own group. Offer the same discount to the top 100 customers in each group.
+.. _#from-experiment-to-deployment:
 
-.. container:: campaign-flow ab-groups ab-messages ab-two-models
+From experiment to deployment
+=============================
 
-    **Group** **Scoring** **Who gets a message?**
+We started with one customer and a simple question. Would sending an email change their decision to visit? We still cannot observe both outcomes for that customer. What we can test is whether using our estimates to decide whom to contact brings more people to the website.
 
-    .. container:: campaign-row
+After launch, record the action, its assignment probability and the outcome. For a sample of customers, keep assigning actions at random. Each customer in that sample should have a chance of receiving the men’s email, the women’s email or no email. This lets us estimate effects even for customers the current policy would skip.
 
-        **Group A** 200 customers
+.. image:: ../../_static/images/user_guide/policies/policy-ab-journey.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Randomize, align X, W and Y, estimate uplift, evaluate the ranking, choose a policy, A/B test and deploy. Keep randomizing actions for a sample of customers.
 
-        **Uplift model 1** Ranks all 200
+**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
 
-        * **Send a message** Model 1's top 100
-        * **No message** Ranks 101–200
+.. _ab-test-references:
 
-    .. container:: campaign-row
+References
+==========
 
-        **Group B** 200 customers
+1️⃣ Kohavi, Tang & Xu (2020). `Trustworthy Online Controlled Experiments <https://doi.org/10.1017/9781108653985>`__\ .
 
-        **Uplift model 2** Ranks all 200
+2️⃣ Hollis & Campbell (1999). `What is meant by intention to treat analysis? Survey of published randomised controlled trials <https://doi.org/10.1136/bmj.319.7211.670>`__\ .
 
-        * **Send a message** Model 2's top 100
-        * **No message** Ranks 101–200
-
-**Which model brings in more buyers?** Use the same calculation as
-in :ref:`step 6 <ab-test-full-groups>`. For each model, divide the number
-of customers who bought coffee that week by 200, even though only 100
-received a message.
+3️⃣ Kohavi et al. (2009). `Controlled experiments on the web: survey and practical guide <https://doi.org/10.1007/s10618-008-0114-1>`__\ .

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"
+     font-family="Arial, PingFang SC, sans-serif" text-anchor="middle" font-weight="700" fill="#fff">
+  <title>Same ranking, 197 more emails</title>
+  <defs><!-- shared envelopes --><linearGradient id="hill-gradient" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
+<g id="hill-paper" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#hill-gradient)"/>
+    <path d="M1 22L17 8 33 22" fill="none"/>
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#hill-gradient)"/>
+  </g>
+<g id="hill-none" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+</g>
+<g id="hill-mens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">M</text>
+</g>
+<g id="hill-womens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<circle cx="24" cy="16" r="10" fill="#a41053" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">W</text>
+</g><!-- end envelopes --></defs>
+  <rect width="800" height="450" fill="#10111b"/>
+  <rect width="800" height="68" fill="#84beff"/>
+  <text x="400" y="46" font-size="33" fill="#10111b">Same ranking, 197 more emails</text>
+  <text x="400" y="106" font-size="23">Customer #21569 · Email if predicted uplift &gt; 0</text>
+
+  <g stroke="#ff9a50" stroke-width="3.5" stroke-linecap="round" fill="none">
+    <path d="M165 169V148H345 M455 148H635V169 M625 159L635 169 645 159"/>
+  </g>
+  <text x="400" y="156" font-size="26" fill="#ff9a50">+2 pp</text>
+  <path d="M55 187H745" fill="none" stroke="#8292aa" stroke-width="3"/>
+  <path d="M480 170V204" stroke="#fff" stroke-width="3"/>
+  <circle cx="165" cy="187" r="10" fill="#ff7187"/>
+  <circle cx="635" cy="187" r="10" fill="#66e7b4"/>
+  <text x="480" y="231" font-size="23">0</text>
+  <use href="#hill-none" transform="translate(76 211) scale(1.3)"/>
+  <use href="#hill-mens" transform="translate(548 211) scale(1.3)"/>
+  <g font-size="27">
+    <text x="193" y="235" fill="#ff7187">−1.34 pp</text>
+    <text x="663" y="235" fill="#66e7b4">+0.66 pp</text>
+  </g>
+  <path d="M33 268H767" stroke="#425270" stroke-width="2" stroke-dasharray="9 7"/>
+  <g font-size="23" fill="#84beff">
+    <text x="386" y="310">Original scores</text>
+    <text x="649" y="310">After the shift</text>
+  </g>
+  <g font-size="25" text-anchor="start">
+    <text x="49" y="363">Emails sent</text>
+    <text x="49" y="418">Qini coefficient</text>
+  </g>
+  <g font-size="31">
+    <text x="386" y="364">12,587</text>
+    <text x="649" y="364" fill="#66e7b4">12,784</text>
+    <path d="M495 353H540 M529 342L540 353 529 364" fill="none" stroke="#66e7b4" stroke-linecap="round" stroke-width="4"/>
+    <text x="386" y="419">0.007278</text>
+    <text x="518" y="419">=</text>
+    <text x="649" y="419">0.007278</text>
+  </g>
+</svg>

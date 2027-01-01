@@ -1,0 +1,226 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Rank-weighted average treatment effects (RATE)"
+msgstr "秩加权平均干预效应（RATE）"
+
+msgid "Model A leads when we message the top 25% of customers. Model B leads when we reach 75%. **How can two metrics pick different winners from the same rankings?**"
+msgstr "向排名前 25% 的顾客发送消息时，模型 A 领先。覆盖率达到 75% 时，模型 B 领先。**为什么用两种指标评价同一对排序，会得出不同的赢家？**"
+
+msgid "**Rank-weighted average treatment effects (RATE)** measure how much a ranking improves on random selection. The **targeting operator characteristic (TOC)** measures that advantage at each coverage level. The **area under the TOC (AUTOC)** weights all levels equally. **RATE QINI** gives more weight to larger audiences."
+msgstr "**秩加权平均干预效应（RATE）** 衡量排序相对随机选择的优势。**目标选择特征（TOC）** 给出每个覆盖率下的优势。**TOC 曲线下面积（AUTOC）** 对各覆盖率等权，**RATE QINI** 则给较高覆盖率更大的权重。"
+
+msgid "A leads at 25% coverage, both rankings tie at 50%, and B leads at 75%."
+msgstr "覆盖率为 25% 时 A 领先，50% 时持平，75% 时 B 领先。"
+
+msgid "What is the targeting operator characteristic (TOC)?"
+msgstr "什么是目标选择特征（TOC）？"
+
+msgid "If we pick customers at random, their expected average treatment effect is the population **ATE**. The **TOC** asks how much larger the average effect is among the top fraction :math:`q` of the ranking. A negative value means random selection does better at that coverage."
+msgstr "随机选择顾客时，入选者的预期平均干预效应等于总体的 **ATE**。**TOC** 衡量排名前 :math:`q` 比例顾客的平均效应比总体平均效应高多少。负值表示在该覆盖率下随机选择更好。"
+
+msgid "\\mathrm{TOC}(q)=\\underbrace{\\mathrm{ATE}_{\\mathrm{top}\\ q}}_{\\text{Selected customers}}-\\underbrace{\\mathrm{ATE}}_{\\text{Everyone}}"
+msgstr "\\mathrm{TOC}(q)=\\underbrace{\\mathrm{ATE}_{\\mathrm{top}\\ q}}_{\\text{入选顾客}}-\\underbrace{\\mathrm{ATE}}_{\\text{全部顾客}}"
+
+msgid "Start with the original ranking from :ref:`Cumulative gain <cumulative-gain>`. We’ll calculate TOC at 25% coverage for the same eight customers, then repeat the calculation at every possible audience size."
+msgstr "先沿用\\ :ref:`累计增益 <cumulative-gain>`。先用同样的八位顾客计算覆盖率为 25% 时的 TOC，再逐一计算所有可能的覆盖率。"
+
+msgid "1. Rank by predicted uplift"
+msgstr "1. 按预测增量排序"
+
+msgid "Each customer had a 50% chance of receiving a message. The last column shows weighted revenue, twice the observed amount for recipients and its negative double for controls."
+msgstr "每人收到消息的概率为 50%。最后一列为加权贡献，消息组收入乘以 2，对照组乘以 −2。"
+
+msgid "2. Estimate the overall effect"
+msgstr "2. 估计总体效应"
+
+msgid "Sum all eight contributions and divide by eight. Messaging everyone would reduce estimated net revenue by £0.50 per customer."
+msgstr "将八人的贡献相加后除以八。全发时每人净收入预计减少 £0.50。"
+
+msgid "3. Select the top 25%"
+msgstr "3. 选择前 25%"
+
+msgid "At 25% coverage we select two of eight customers. Their contributions sum to £24 − £16 = £8, or £4 per selected customer."
+msgstr "覆盖率为 25% 时选出八人中的前两人。两人的贡献合计 £24 − £16 = £8，平均每人 £4。"
+
+msgid "4. Subtract the overall effect"
+msgstr "4. 减去总体效应"
+
+msgid "Messaging the top two customers instead of two chosen at random adds an estimated £4.50 in net revenue per selected customer."
+msgstr "与随机选择两人相比，向排名前两位的顾客发送消息，预计每位入选顾客的净收入增加 £4.50。"
+
+msgid "5. Repeat at each coverage level"
+msgstr "5. 计算每个覆盖率下的 TOC"
+
+msgid "The highlighted 25% is just one example. To draw the full curve, repeat the calculation for the top 1, 2, …, 8 customers. At 100% the selected group is everyone, so TOC is zero."
+msgstr "高亮的 25% 只是一个例子。要画出完整曲线，需依次选取前 1、2、…、8 人计算 TOC。覆盖率为 100% 时选中所有人，因此 TOC 为零。"
+
+msgid "At 25% coverage, the advantage is **£4.50 per selected customer**. Spread across all eight customers, that’s 0.25 × £4.50 = **£1.125 per eligible customer**. This is the gap above the random baseline on the gain curve. If a cutoff splits a tied pair, we average over both possible orders."
+msgstr "覆盖率为 25% 时，优势为\\ **每位入选顾客 £4.50**。分摊到全部八人，得到 0.25 × £4.50 = **每人 £1.125**。这正是累计增益曲线高出随机基线的距离。若截点落在一对同分顾客中间，就对两种可能顺序取平均。"
+
+msgid "From TOC to RATE"
+msgstr "从 TOC 到 RATE"
+
+msgid "TOC describes one audience size at a time. To summarize the whole ranking, choose a weight :math:`\\alpha(q)` for each coverage level and integrate the weighted advantage."
+msgstr "TOC 描述单一覆盖率下的表现。要汇总整个排序，可以为每个覆盖率指定权重 :math:`\\alpha(q)`，再对加权优势积分。"
+
+msgid "\\mathrm{RATE}_{\\alpha}=\\int_0^1\\underbrace{\\alpha(q)}_{\\text{Weight}}\\cdot\\underbrace{\\mathrm{TOC}(q)}_{\\text{Advantage}}\\,dq"
+msgstr "\\mathrm{RATE}_{\\alpha}=\\int_0^1\\underbrace{\\alpha(q)}_{\\text{权重}}\\cdot\\underbrace{\\mathrm{TOC}(q)}_{\\text{优势}}\\,dq"
+
+msgid "AUTOC assigns a weight of one at every coverage. QINI weights each coverage by its fraction q."
+msgstr "AUTOC 权重始终为 1，QINI 权重等于覆盖比例 q。"
+
+msgid "AUTOC vs. QINI"
+msgstr "AUTOC 与 QINI"
+
+msgid "**AUTOC** (area under the TOC) weights coverage levels equally. **QINI** multiplies each advantage by the fraction selected. At 25% coverage it keeps a quarter of the advantage, and at 75% it keeps three quarters. Small audiences therefore matter more to AUTOC relative to QINI."
+msgstr "**AUTOC** （TOC 曲线下面积）对每个覆盖率赋予相同权重。**QINI** 将优势乘以入选比例。覆盖率为 25% 时保留四分之一，为 75% 时保留四分之三。因此与 QINI 相比，AUTOC 更重视小规模受众。"
+
+msgid "\\begin{aligned}\\mathrm{AUTOC}&=\\int_0^1\\mathrm{TOC}(q)\\,dq\\\\ \\mathrm{QINI}&=\\int_0^1q\\cdot\\mathrm{TOC}(q)\\,dq\\end{aligned}"
+msgstr "\\begin{aligned}\\mathrm{AUTOC}&=\\int_0^1\\mathrm{TOC}(q)\\,dq\\\\ \\mathrm{QINI}&=\\int_0^1q\\cdot\\mathrm{TOC}(q)\\,dq\\end{aligned}"
+
+msgid "At 25% coverage, TOC is £4.50 and the weighted gap is £1.125."
+msgstr "覆盖率为 25% 时，TOC 为 £4.50，加权差距为 £1.125。"
+
+msgid "For a sample of :math:`n` customers, scikit-uplift averages the :math:`n` TOC values at :math:`q=1/n,\\ldots,1` for AUTOC. The eight bars on the left show those contributions. For QINI, it integrates the gain above random by trapezoids."
+msgstr "对于 :math:`n` 位顾客，scikit-uplift 对 :math:`n` 个覆盖率 :math:`q=1/n,\\ldots,1` 处的 TOC 值求平均得到 AUTOC。左图八个柱子对应这些取值。QINI 则用梯形法计算累计增益高出随机基线的面积。"
+
+msgid "Is RATE QINI the same as the Qini coefficient?"
+msgstr "RATE QINI 与 Qini 系数相同吗？"
+
+msgid "No. In scikit-uplift, **RATE QINI equals gain AUC** for one ranking evaluated with the same inputs. Recall that :math:`G(q)` measures gain per eligible customer. Dividing by :math:`q>0` gives the average effect per selected customer. Subtract the overall effect :math:`G(1)` to get TOC."
+msgstr "不同。在 scikit-uplift 中，对同一排序使用相同输入时，**RATE QINI 等于增益曲线下面积**。:math:`G(q)` 表示每位符合条件顾客的增益。除以 :math:`q>0` 得到入选顾客的平均效应，再减去总体效应 :math:`G(1)` 就得到 TOC。"
+
+msgid "\\begin{aligned}\\mathrm{TOC}(q)&=\\frac{G(q)}{q}-G(1)\\\\q\\cdot\\mathrm{TOC}(q)&=G(q)-q\\cdot G(1)\\end{aligned}"
+msgstr "\\begin{aligned}\\mathrm{TOC}(q)&=\\frac{G(q)}{q}-G(1)\\\\q\\cdot\\mathrm{TOC}(q)&=G(q)-q\\cdot G(1)\\end{aligned}"
+
+msgid "The right-hand side is the gap between the gain curve and its random baseline. Integrating it gives the same shaded area we saw in :ref:`Gain AUC <#gain-auc>`."
+msgstr "等式右侧是累计增益曲线与随机基线的差距。积分后就得到\\ :ref:`增益曲线下面积 <#gain-auc>`\\ 中相同的阴影面积。"
+
+msgid "The signed area above random is £1.0625 per eligible customer."
+msgstr "高出随机基线的有符号面积为每位顾客 £1.0625。"
+
+msgid "The :ref:`Qini coefficient <#what-does-the-coefficient-mean>` uses the Qini curve and normalizes its area above random by a perfect reference. Its value has no currency units."
+msgstr ":ref:`Qini 系数 <#what-does-the-coefficient-mean>`\\ 使用 Qini 曲线，并以理想曲线高出随机基线的面积进行归一化，结果没有货币单位。"
+
+msgid "scikit-uplift"
+msgstr "scikit-uplift"
+
+msgid "Qini coefficient"
+msgstr "Qini 系数"
+
+msgid "RATE QINI"
+msgstr "RATE QINI"
+
+msgid "Binary outcomes"
+msgstr "二元结果"
+
+msgid "✅"
+msgstr "✅"
+
+msgid "Continuous outcomes"
+msgstr "连续结果"
+
+msgid "❌"
+msgstr "❌"
+
+msgid "Propensity adjustment"
+msgstr "倾向评分校正"
+
+msgid "Perfect curve normalization"
+msgstr "理想曲线归一化"
+
+msgid "Standard error from the API"
+msgstr "接口返回标准误"
+
+msgid "Can AUTOC and QINI select different models?"
+msgstr "AUTOC 和 QINI 会选出不同的模型吗？"
+
+msgid "Return to the opening graph. We keep all eight outcomes and assignments fixed and change only the order of the four tied pairs. At 25% coverage, A leads by £2 per selected customer. At 75%, B leads by about £1.33. Both select the same customers at 50% and 100%."
+msgstr "回到开头的图。保持八位顾客的结果和分组不变，仅改变四对同分顾客的排序。覆盖率为 25% 时，A 每位入选顾客领先 £2。覆盖率为 75% 时，B 领先约 £1.33。覆盖率为 50% 和 100% 时，两者选中的顾客相同。"
+
+msgid "A ranks AB, CD, GH, EF and wins AUTOC (£2.3435 vs £2.0982). B ranks CD, AB, EF, GH and wins QINI (£0.9375 vs £0.8125). The original order AB, CD, EF, GH gives QINI £1.0625."
+msgstr "A 按 AB、CD、GH、EF 排序，AUTOC 更高（£2.3435 对 £2.0982）。B 按 CD、AB、EF、GH 排序，QINI 更高（£0.9375 对 £0.8125）。原始排序 AB、CD、EF、GH 的 QINI 为 £1.0625。"
+
+msgid "Each box contains two equally ranked customers. **A wins on AUTOC** because of its early lead. QINI weights each lead by coverage. At 25%, A’s lead becomes 0.25 × £2 = £0.50 per eligible customer. At 75%, B’s lead becomes 0.75 × £1.33 ≈ £1 per eligible customer. Across the full curve, **B wins on QINI**. These are illustrative rankings, not evidence that either model generalizes better."
+msgstr "每个方框代表一对同分顾客。**A 凭前段优势赢得 AUTOC**。QINI 按覆盖率加权。按全体顾客计算，A 在 25% 处的人均优势为 0.25 × £2 = £0.50，B 在 75% 处的人均优势为 0.75 × £1.33 ≈ £1。综合整条曲线，**B 赢得 QINI**。这个排序示例不能证明哪个模型泛化能力更好。"
+
+msgid "Choose the metric before looking at the test results. See :doc:`Choosing an uplift metric <choosing-an-uplift-metric>` for guidance on matching the metric to your campaign."
+msgstr "在查看测试结果前确定评估指标。如何根据营销目标选择指标，请参阅\\ :doc:`如何选择 uplift 指标 <choosing-an-uplift-metric>`。"
+
+msgid "Is one ranking really better than another?"
+msgstr "一种排序真的优于另一种吗？"
+
+msgid "Return to the **original ranking** from the carousel (AB, CD, EF, GH). Its QINI is £1.0625. Model A (£0.8125) and Model B (£0.9375) each changed that order."
+msgstr "回到轮播图中的 **原始排序** （AB、CD、EF、GH），其 QINI 为 £1.0625。模型 A（£0.8125）和模型 B（£0.9375）都改变了这一顺序。"
+
+msgid "\\Delta=1.0625-0.8750=0.1875"
+msgstr "\\Delta=1.0625-0.8750=0.1875"
+
+msgid "The estimate of £0.19 plus or minus one standard error of £0.77 spans zero."
+msgstr "估计值 £0.19 加减一个标准误 £0.77 的范围跨过零。"
+
+msgid "The estimated improvement of **£0.19** is small compared with its **standard error of £0.77**. Eight customers give us little reason to switch. The bar shows one standard error on either side of the estimate. It is not a 95% confidence interval."
+msgstr "估计提升为 **£0.19**，相对于 **£0.77 的标准误**\\ 很小。仅凭八位顾客的数据，很难决定是否切换。横线表示估计值上下各一个标准误，并非 95% 置信区间。"
+
+msgid "**How the paired standard error is estimated**"
+msgstr "**配对标准误的估计方法**"
+
+msgid "Draw half the customers without replacement, use the same half for both rankings, recompute ranks and average weights within ties. Repeat 1,000 times and take the sample standard deviation of the paired differences. We used random_state=7."
+msgstr "每次不放回抽取一半顾客，用同一子样本重新计算两种排序的名次，同分时取平均权重。重复 1,000 次后计算配对差值的样本标准差。本例使用 random_state=7。"
+
+msgid "Use independent customers and known positive assignment probabilities for both actions. Fix rankings and any outcome models before inspecting the evaluation outcomes. Small samples and rare assignments can make the estimate unreliable. This procedure excludes model training uncertainty, test-set selection and dependence such as shared household assignments."
+msgstr "顾客之间应相互独立，两个行动的分配概率均已知且为正。查看评估结果前应固定排序和结果模型。小样本和罕见分配可能导致估计不可靠。该方法未计入模型训练、测试集选择或同一家庭共同分组等相关性带来的不确定性。"
+
+msgid "In scikit-uplift, :doc:`rank_average_treatment_effect </api/metrics/rank_average_treatment_effect>` returns an estimate and its standard error. The default is ``target=\"qini\"``. Set ``target=\"autoc\"`` for AUTOC. Pass the current ranking as ``reference_uplift`` for a paired difference. See the :doc:`email tutorial </tutorials/compare-targeting-policies>`."
+msgstr "在 scikit-uplift 中，:doc:`rank_average_treatment_effect </api/metrics/rank_average_treatment_effect>` 返回估计值及标准误。默认使用 ``target=\"qini\"``。设置 ``target=\"autoc\"`` 可计算 AUTOC。通过 ``reference_uplift`` 传入原排序可计算配对差值。参阅\\ :doc:`邮件教程 </tutorials/compare-targeting-policies>`。"
+
+msgid "**What limits population RATE QINI?**"
+msgstr "**总体 RATE QINI 的上限是多少？**"
+
+msgid "The best ranking puts the largest true expected effects first, given the features available before treatment. Draw two customers independently. If their effects are :math:`\\tau` and :math:`\\tau'`, the maximum is one quarter of the average absolute difference, :math:`Q^* = E[|\\tau - \\tau'|]/4`. Equal effects give zero."
+msgstr "给定干预前可用的特征，按真实的条件平均干预效应从高到低排序，得分最高。从总体中独立随机抽取两名顾客，记他们的效应为 :math:`\\tau` 和 :math:`\\tau'`。两者之差的绝对值取平均，再除以 4，就得到最大值 :math:`Q^* = E[|\\tau - \\tau'|]/4`。如果所有人的效应相同，最大值就是零。"
+
+msgid "For a binary outcome, the upper limit is **0.25** when half have effect +1 and half −1. With only nonnegative effects, the limit is **0.125**, attained with half at 0 and half at +1. These limits apply to gain above random per eligible customer averaged over coverage fractions. Sampling noise can push estimates above them. See `Yadlowsky et al., Example 3 <https://arxiv.org/pdf/2111.07966#page=6>`__\\  for the definition of RATE QINI."
+msgstr "对于二元结果，当一半人的效应为 +1、另一半为 −1 时，达到上限 **0.25**。如果效应都非负，则上限为 **0.125**，在一半人的效应为 0、另一半为 +1 时达到。这些上限适用于各覆盖比例下相对随机选择的人均增益的平均值，分母为全体符合条件的顾客人数。抽样波动可能使估计值超过这些上限。RATE QINI 的定义参见 `Yadlowsky 等人的示例 3 <https://arxiv.org/pdf/2111.07966#page=6>`__\\ 。"
+
+msgid "Use :doc:`qini_auc_score </api/metrics/qini_auc_score>` for the normalized Qini coefficient. For RATE QINI, call :doc:`rank_average_treatment_effect </api/metrics/rank_average_treatment_effect>` with ``target=\"qini\"``."
+msgstr "使用 :doc:`qini_auc_score </api/metrics/qini_auc_score>` 计算归一化 Qini 系数。要计算 RATE QINI，请调用 :doc:`rank_average_treatment_effect </api/metrics/rank_average_treatment_effect>` 并设置 ``target=\"qini\"``。"
+
+msgid "References"
+msgstr "参考文献"
+
+msgid "1️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__\\ ."
+msgstr "1️⃣ Yadlowsky et al. (2025). `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__\\ ."
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "How sensitive is the ranking score to the weight we give the first few customers?"
+msgstr "如果更看重排名靠前的顾客，排序得分会怎样变化？"
+
+msgid "Compare AUTOC and RATE QINI with their standard errors in percentage points. Check how large each estimate is relative to its uncertainty."
+msgstr "比较 AUTOC 和 RATE QINI 及其标准误，单位为百分点。观察各估计值相对于其不确定性的大小。"
+
+msgid "**Full notebook** · :doc:`Compare targeting policies </tutorials/compare-targeting-policies>`"
+msgstr "**完整笔记本** · :doc:`比较目标人群选择策略 </tutorials/compare-targeting-policies>`"
+
+msgid "Both RATE measures use the units of the outcome, here pounds per customer. The :doc:`normalized Qini coefficient <qini-curve>` is unitless."
+msgstr "两种 RATE 指标都沿用结果的单位，本例为每位顾客的英镑金额。:doc:`归一化 Qini 系数 <qini-curve>` 没有单位。"
+
+msgid "Suppose the store uses only two priority tiers, A–D and E–H. Its QINI is £0.8750. How much would the store gain by switching to the original four scores? Compare the two rules on the same customers."
+msgstr "假设商店目前只按 A–D 和 E–H 划分两个优先级，QINI 为 £0.8750。改用原来的四档分数能增加多少收益？在同一批顾客上比较这两条规则。"
+
+msgid "A model can rank customers well and still overstate the gain. How close are its predicted effects to the effects we observe for groups of customers? Next, check :doc:`uplift calibration <uplift-calibration>`."
+msgstr "模型即使能正确排序，也可能高估增益。预测效应与各组顾客的实验估计值有多接近？接下来检查 :doc:`增量校准 <uplift-calibration>`。"
+
+msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
+msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"

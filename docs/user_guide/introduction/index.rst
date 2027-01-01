@@ -1,133 +1,243 @@
+.. _#what-is-uplift-modeling:
 .. _introduction:
 
-*************************
 What is uplift modeling?
-*************************
+************************
 
-.. meta::
-    :description:
-        Use the Hillstrom email experiment and a T-learner to estimate how much sending
-        an email changes the chance of a website visit.
+Uplift modeling is a machine learning approach to estimating the causal effect of a treatment on an outcome for different individuals or groups. It helps us decide whom to treat, rather than simply predict who is likely to respond.
 
-A retailer can send 100 emails. Should it contact the customers most likely to visit its
-website? Some of them may visit anyway.
+In the :ref:`Hillstrom experiment <guide-hillstrom>`, sending the men’s email led to an estimated **77 extra website visitors per 1,000 emails** over two weeks. How can we tell how many would have visited anyway?
 
-A **response model** estimates the chance of a visit after an email. **Uplift modeling**
-estimates how much sending the email changes that chance compared with sending nothing.
-The goal is to attract as many **additional visitors** as possible with those 100 emails.
+A **treatment**, also called an *intervention*, is an action we take, such as giving a patient a pill, sending a push notification or offering a discount. An **outcome** is what we measure afterward, such as whether the patient recovers or how much a customer spends. In machine learning, the outcome we want to predict is often called the *target variable*.
 
+Why does this matter? Some patients recover without medication, and some customers make a purchase without receiving an offer. We want to understand how much our intervention actually changes the outcome. This helps us use limited resources where they can make the greatest difference.
+
+To estimate a treatment effect in an experiment, we compare the same outcome across groups.
+
+* A **treatment group** includes the participants assigned to receive the intervention being tested. If we test several interventions, each can have its own treatment group.
+* The **control group** provides the baseline for comparison. Its members may receive no intervention, a placebo or the usual care.
+
+.. _#treatment-assignment:
+
+The process of deciding which group each participant belongs to is called **treatment assignment**. When chance determines which group each participant joins, we call it **random assignment**.
+
+This is where **scikit-uplift**, a Python library for uplift modeling, comes in. It helps you estimate treatment effects and identify customers who are most likely to benefit from a treatment.
+
+Let’s look at a real marketing experiment. The treatment is sending an email and the outcome is a visit to the retailer’s website.
+
+.. _guide-hillstrom:
+
+.. _#a-real-marketing-experiment-hillstrom:
 .. _what-does-a-three-point-increase-mean:
+.. _#how-much-did-the-email-change-the-visit-rate:
 
-How much did the email change the visit rate?
-==============================================
+A real marketing experiment: Hillstrom
+======================================
 
-In the :ref:`Hillstrom experiment <#hillstrom>`, 64,000 customers were randomly assigned
-to one of three groups. One received an email promoting men's merchandise, one received
-an email promoting women's merchandise and one received no email. A customer counts once
-if they visited the website at least once in the following two weeks (``visit = 1``). No
-purchase was required.
+In the :ref:`Hillstrom experiment <#hillstrom>`, 64,000 customers were randomly assigned to three groups. The two treatment groups were sent emails promoting men’s merchandise (``Mens E-Mail``) or women’s merchandise (``Womens E-Mail``). The control group received no campaign email (``No E-Mail``). See `Hillstrom’s original challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\ .
 
-Start with one decision. Should we send the men's merchandise email or send nothing? We
-leave out the 21,387 customers assigned the other email.
+We count each customer in their assigned group, even if they never opened the email. The outcome is whether they visited the website at least once in the following two weeks (``visit = 1``) or did not visit (``visit = 0``). No purchase was required.
+
+.. container:: intro-wide
+
+   .. image:: ../../_static/images/user_guide/introduction/ug_hillstrom_trial.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Of 64,000 customers, 2,262 of 21,306 in No E-Mail, 3,894 of 21,307 in Mens E-Mail and 3,238 of 21,387 in Womens E-Mail visited within two weeks. A check means visit = 1, no check means visit = 0.
+
+.. container:: intro-narrow
+
+   .. image:: ../../_static/images/user_guide/introduction/ug_hillstrom_trial_mobile.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Of 64,000 customers, 2,262 of 21,306 in No E-Mail, 3,894 of 21,307 in Mens E-Mail and 3,238 of 21,387 in Womens E-Mail visited within two weeks. A check means visit = 1, no check means visit = 0.
+
+Random assignment lets us compare groups that are similar on average before the campaign. For more on designing experiments, see :doc:`Data collection for uplift modeling <data_collection>`.
+
+.. _guide-training-data:
+
+.. _#notation:
+
+From customers to training data
+===============================
+
+For simplicity, let’s focus on two groups: ``Mens E-Mail`` and ``No E-Mail``.
+
+.. carousel::
+   :local:
+
+   .. _#ml-data-1:
+
+   1. Customer features
+   --------------------
+
+   We describe customer :math:`i` using :math:`d` features, also called covariates. Together, the values known before the campaign form a feature vector :math:`\mathbf{x}_i`.
+
+   .. image:: ../../_static/images/user_guide/introduction/pen_symbol_data1.svg
+      :align: center
+      :width: 100%
+      :class: intro-art intro-slide
+      :alt: One customer, one vector — d features per customer
+
+   .. _#ml-data-2:
+
+   2. Two customers, two observations
+   ----------------------------------
+
+   For each customer, we record the treatment assignment :math:`w` and the observed outcome :math:`y`. Customer :math:`i` was sent an email but did not visit the website. Customer :math:`j` visited without receiving an email.
+
+   .. image:: ../../_static/images/user_guide/introduction/assignment25.svg
+      :align: center
+      :width: 100%
+      :class: intro-art intro-slide
+      :alt: Customer i: email, no visit. Customer j: no email, visited.
+
+   .. _#ml-data-3:
+
+   3. From customers to a dataset
+   ------------------------------
+
+   Stack the feature vectors of :math:`n` customers to form the matrix :math:`\mathbf{X}`. Each column represents one of :math:`d` features. The vector :math:`W` records email assignments and the vector :math:`Y` records visits, in the same row order. Follow the highlighted rows across :math:`\mathbf{X}`, :math:`W` and :math:`Y` to find the same two customers.
+
+   .. image:: ../../_static/images/user_guide/introduction/pen_symbol_data3.svg
+      :align: center
+      :width: 100%
+      :class: intro-art intro-slide
+      :alt: Highlighted rows i and j in X align with W and Y values (1, 0) and (0, 1), respectively.
+
+.. _#how-do-we-measure-uplift:
+
+How do we measure uplift?
+=========================
+
+Each row now tells us which group the customer was assigned to and whether they visited within two weeks. We can compare visit rates across the two groups.
 
 * **Email** (``Mens E-Mail``). 3,894 of 21,307 customers visited (18.28%).
 * **Control** (``No E-Mail``). 2,262 of 21,306 customers visited (10.62%).
 
-The estimated uplift is **18.28% − 10.62% = 7.66 percentage points** (pp). Relative to
-the control rate, that is about a 72% increase. If this effect carries over to a similar
-audience, we expect about **77 additional visitors per 1,000 emails**. We cannot identify
-which people visited because of the email.
+.. image:: ../../_static/images/user_guide/introduction/ug_hillstrom_gap.svg
+   :align: center
+   :width: 100%
+   :class: intro-art
+   :alt: Two-week visits: 2,262 of 21,306 without email and 3,894 of 21,307 with email. The difference is 7.66 percentage points.
 
-Who gets the next 100 emails?
-===============================
+.. _#uplift-and-modeling:
 
-Use one fact known before the experiment. How many months had passed since the customer's
-last purchase (``recency``)? Split the previous year into two halves. Each cell shows
-visitors divided by customers in that group.
+The estimated uplift is **18.28% − 10.62% = 7.66 percentage points** (pp). Relative to the control group, this is an increase of approximately 72%. If we sent 1,000 emails to a similar audience, we would expect about **77 additional visitors**.
 
-.. list-table::
-   :header-rows: 1
+In business, the term *uplift* is often used to describe an increase in a metric, such as conversion rate, revenue or customer retention. In our example, because customers were randomly assigned to groups, we can interpret this difference as an estimate of the average causal effect of sending an email.
 
-   * - Months
-     - 1–6
-     - 7–12
-   * - No email
-     - | 12.53%
-       | 1,529/12,204
-     - | 8.05%
-       | 733/9,102
-   * - Email
-     - | 20.68%
-       | 2,511/12,142
-     - | 15.09%
-       | 1,383/9,165
-   * - Uplift
-     - +8.15 pp
-     - +7.04 pp
+Notice that we have calculated uplift without building a single machine learning model. **So why do we need uplift modeling?**
 
-Both rankings put recent buyers first. Their visit rate after an email is higher, and so
-is their estimated uplift. For 100 emails the estimates suggest about **eight extra
-visitors versus seven**. The difference could be sampling noise. See :doc:`how uncertain
-it is <cate>` before choosing a group.
+.. _#who-gets-the-next-100-emails:
+.. _#email-effect:
 
-.. note::
+Does the email have the same effect on everyone?
+================================================
 
-   **When can the rankings disagree?** Consider a separate, made-up example. An email
-   raises the visit rate from 16% to 17% in group A and from 4% to 9% in group B.
-   Response favors A (17% versus 9%). Uplift favors B (+5 versus +1 pp). With equal group
-   sizes the overall rate rises from 10% to 13%. That is +3 pp, a 30% relative increase,
-   or 30 expected extra visitors per 1,000 emails.
+Some customers may visit the website whether or not they receive an email. Others may visit only because of it, and some may even be discouraged by it. We explore these possibilities in :doc:`Four customer types <clients>`.
 
-Fit a T-learner
+Can we see any differences in the effect of the email across groups? The Hillstrom feature ``recency`` tells us how many months had passed since each customer’s last purchase when the experiment began. Let’s use it to divide customers into two groups:
+
+* Customers who made their last purchase 1–6 months ago.
+* Customers who made their last purchase 7–12 months ago.
+
+For each group, we can estimate uplift in exactly the same way as before.
+
+.. image:: ../../_static/images/user_guide/introduction/ug_visit_recency.svg
+   :align: center
+   :width: 100%
+   :class: intro-art intro-w520
+   :alt: Visit rates without and with email. 1–6 months: 12.53% to 20.68% (+8.15 pp). 7–12 months: 8.05% to 15.09% (+7.04 pp).
+
+The estimated uplift is higher among customers who purchased more recently (8.15 pp vs. 7.04 pp). However, the difference is small and could be due to chance. We cannot confidently conclude that the email works better for this group.
+
+.. _#from-experiments-to-uplift-modeling:
+.. _#uplift-modeling-vs-causal-inference:
+
+Uplift modeling vs. causal inference
+====================================
+
+**Is uplift modeling the same as causal inference?**
+
+**Causal inference** is a broad field that studies how interventions affect outcomes. Uplift modeling is one of its applications.
+
+In the Hillstrom experiment, we estimated that sending the men’s email increased the visit rate by **7.66 percentage points** on average. But which customers would benefit most from receiving it?
+
+The effect of a treatment can vary across customers. This is called **treatment effect heterogeneity**. We explored this possibility by grouping customers by time since their last purchase.
+
+Using machine learning to answer causal questions is known as **causal machine learning (causal ML)**. In our example, an uplift model uses past purchases, spending and shopping habits to estimate how much the email would change the probability of a visit for customers with a given profile.
+
+.. container:: intro-wide
+
+   .. image:: ../../_static/images/user_guide/introduction/profile.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Illustrative customer who bought menswear online, last purchased three months ago and spent $245 last year. Predicted visit probability rises from 10% without email to 22% with email, an uplift of 12 percentage points.
+
+.. container:: intro-narrow
+
+   .. image:: ../../_static/images/user_guide/introduction/profile_mobile.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Illustrative customer who bought menswear online, last purchased three months ago and spent $245 last year. Predicted visit probability rises from 10% without email to 22% with email, an uplift of 12 percentage points.
+
+What does a predicted uplift of **+12 percentage points** mean? For customers with similar characteristics, the model estimates that sending an email would increase the probability of visiting the website from 10% to 22%.
+
+We can give each customer a prediction, but we can never observe what the same customer would have done both with and without the email.
+
+.. hint::
+
+   In the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>`, compare visit rates for each email with the no-email group before pooling the two email groups.
+
+   .. _#fit-a-t-learner:
+
+   To estimate uplift for each customer, :ref:`fit a T-learner on Hillstrom <#two_models-examples>`. It predicts visit probabilities with and without the email.
+
+   .. _#would-the-ranking-work-again:
+
+   Would the ranking work on new customers? :ref:`Set aside a test group <#which-rule-should-we-use>` before choosing whom to email.
+
+Python examples
 ===============
 
-Load the experiment and keep the two groups in our comparison. Each row represents one
-customer. The only feature is 0 for a purchase 1–6 months ago and 1 for a purchase 7–12
-months ago.
+Reproduce the two-week visit rates for the men’s email and the control group. Subtract the rates before rounding to estimate additional visitors per 1,000 emails.
 
 .. code-block:: python
 
-    import numpy as np
-    from sklearn.tree import DecisionTreeClassifier
-    from sklift.datasets import fetch_hillstrom
-    from sklift.models import TLearner
+   from sklift.datasets import fetch_hillstrom
 
-    data = fetch_hillstrom(target_col="visit")
-    keep = data.treatment.isin(["Mens E-Mail", "No E-Mail"])
-    X = (data.data.loc[keep, ["recency"]] > 6).astype(int).to_numpy()
-    y = data.target[keep].to_numpy()
-    treatment = (data.treatment[keep] == "Mens E-Mail").astype(int).to_numpy()
+   X, y, arm = fetch_hillstrom(target_col="visit", return_X_y_t=True)
+   email, control = "Mens E-Mail", "No E-Mail"
 
-    model = TLearner(DecisionTreeClassifier(max_depth=1))
-    model.fit(X, y, treatment)
-    uplift = model.predict(np.array([[0], [1]]))[:, 0]
-    print((100 * uplift).round(2))  # [8.15 7.04]
+   rates = y.groupby(arm).mean()
+   gain = rates[email] - rates[control]
+   print(f"With email: {rates[email]:.2%}")
+   print(f"Without email: {rates[control]:.2%}")
+   print(f"Uplift: {100 * gain:.2f} pp")
+   print(f"Extra visitors per 1,000 emails: {1000 * gain:.0f}")
 
-``fit`` trains one tree per arm. Each tree can split once. For the same input,
-``predict`` subtracts the control probability from the email probability. Multiplying by
-100 gives the two estimates in percentage points, recent buyers first.
+**Full notebook** · :doc:`Hillstrom data analysis </tutorials/hillstrom-email-data-analysis>`
 
-Would the ranking work again?
-==============================
+How do the estimates for the whole audience and for a customer profile relate to the effect on one person? We’ll explore this in :doc:`ATE, CATE and ITE <cate>`.
 
-These trees reproduce the full table. We have yet to test a targeting rule. For a new
-experiment, reserve a test sample before training. Fix the rule and budget, rank the
-held-out customers using pre-treatment features and compare email and control visit rates
-among those selected. A small sample can give a noisy estimate.
+References
+==========
 
-The same reasoning applies to appointment reminders and offers of tutoring. Would more
-people attend their appointments or complete a course because of the offer?
+1️⃣ Hillstrom (2008). `MineThatData E-Mail Analytics and Data Mining Challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\ .
 
-Explore :doc:`how uplift models work <../models/index>` and :doc:`how to evaluate a
-ranking </quick_start>`. The :doc:`Hillstrom tutorial
-</tutorials/multi-treatment-uplift>` brings back the second email and compares all three
-actions.
+2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ .
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
    :caption: Contents
 
-   ./comparison
-   ./cate
-   ./clients
-   ./data_collection
+   cate
+   clients
+   comparison
+   data_collection
+   evaluating-uplift-models

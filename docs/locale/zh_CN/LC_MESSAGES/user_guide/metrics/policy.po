@@ -9,122 +9,269 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/metrics/policy.rst:5
-msgid "Choosing and evaluating a policy"
-msgstr "如何选择和评估干预策略"
+msgid "Evaluating a treatment policy"
+msgstr "评估干预策略"
 
-#: user_guide/metrics/policy.rst:7
-msgid "Choose an email or no contact using uplift. Estimate policy value and gain on a randomized holdout with inverse propensity scoring and doubly robust estimation."
-msgstr "根据增量决定给顾客发哪封邮件或是否发邮件。在随机实验的测试集上，用逆倾向评分法和双重稳健估计法评估策略价值和相对对照组的增益。"
+msgid "**Policy value** is the expected outcome across all eligible customers if we follow a given rule. In the Hillstrom experiment, we can estimate the share who would visit within two weeks if we :doc:`chose an email for each customer <../policies/choosing-a-treatment>`."
+msgstr "**策略价值** 是执行某条规则时所有符合条件顾客的平均预期结果。利用 Hillstrom 实验，我们可以估计如果 :doc:`为每位顾客选择一封邮件 <../policies/choosing-a-treatment>`，有多大比例的顾客会在两周内访问网站。"
 
-#: user_guide/metrics/policy.rst:12
-msgid "Which email should a customer receive? Would they visit the website anyway? A **policy** is a rule that chooses one action for each customer using information available before the campaign. Sending everyone the same email is a policy too."
-msgstr "应该给顾客发哪封邮件？即使不发，顾客也会访问网站吗？**策略** 是一条规则，只用活动开始前已知的信息，为每位顾客选择一种行动。给所有人发同一封邮件也是一种策略。"
+msgid "Would personalization bring more visitors? Our doubly robust estimates depend on the comparison. The gain is **+8.17 percentage points** over sending no email and **−0.16 percentage points** relative to sending everyone the men’s email (M). The second difference is too uncertain to declare a winner."
+msgstr "个性化推荐能带来更多访客吗？双重稳健估计的增益取决于比较基准。与不发邮件相比，增益为 **+8.17 个百分点**。与统一发送男装邮件 (M) 相比，增益为 **−0.16 个百分点**。第二个差值的不确定性较大，无法判定哪种策略更好。"
 
-#: user_guide/metrics/policy.rst:18
-msgid "From predictions to a decision"
-msgstr "从预测到决策"
+msgid "44,800 customers for training and 19,200 for evaluation."
+msgstr "44,800 位顾客用于训练，19,200 位用于评估。"
 
-#: user_guide/metrics/policy.rst:20
-msgid "Consider two customers in the :ref:`Hillstrom email experiment <#hillstrom>`. The :doc:`T-learner </user_guide/models/two_models>` predicts a visit probability under each email (A or B) and under no email (C). A is the men's email and B is the women's email. The distance from C to each prediction shows how much the email is expected to change that customer's chance of visiting."
-msgstr "以 :ref:`Hillstrom 邮件实验 <#hillstrom>` 中的两位顾客为例。:doc:`T-learner </user_guide/models/two_models>` 分别预测发邮件 A（男装）、发邮件 B（女装）和不发邮件（C）时的访问概率。每个预测值与 C 的差，表示这封邮件预计能让这位顾客的访问概率改变多少。"
+msgid "Which outcomes can we observe?"
+msgstr "我们能观察到哪些结果？"
 
-#: user_guide/metrics/policy.rst:32
-msgid "Customer 33042 has predicted visit rates of 4.7% without email, 11.0% with A and 7.3% with B. For customer 30038 the rates are 29.8%, 33.7% and 22.7%."
-msgstr "顾客 33042 不收邮件、收到 A、收到 B 时的预测访问概率依次为 4.7%、11.0% 和 7.3%。顾客 30038 的对应概率为 29.8%、33.7% 和 22.7%。"
+msgid "1. Recall the recommendations"
+msgstr "1. 回顾推荐结果"
 
-#: user_guide/metrics/policy.rst:32
-msgid "Predicted visit rates for two test rows. The dotted line marks the no-email prediction for each customer. Moving left means negative uplift."
-msgstr "测试集中两位顾客的预测访问概率。虚线表示不发邮件时的预测值。预测值落在虚线左边，表示增量为负。"
+msgid "Our policy recommends the men’s email (M) for #33042, #30038 and #17366 and the women’s email (W) for #21955."
+msgstr "策略建议给 #33042、#30038 和 #17366 发送男装邮件 (M)，给 #21955 发送女装邮件 (W)。"
 
-#: user_guide/metrics/policy.rst:35
-msgid "With email A, customer 30038 is more likely to visit. But customer 33042 stands to gain more from A, **6.3 percentage points** compared with **3.9**. For a single customer the two emails share the same baseline, so the email with the higher predicted response also has the higher uplift."
-msgstr "收到邮件 A 后，顾客 30038 更有可能访问网站。但邮件 A 对顾客 33042 的影响更大，预计能让访问概率提高 **6.3 个百分点**，而对顾客 30038 只能提高 **3.9 个百分点**。对同一位顾客，两封邮件都与同一个基准值比较，所以预测访问概率更高的邮件，增量也更大。"
+msgid "2. Reveal the experiment"
+msgstr "2. 查看随机分配结果"
 
-#: user_guide/metrics/policy.rst:40
-msgid "To maximize expected visits, choose the available email with the largest positive uplift. If A is unavailable, that leaves B for customer 33042 and **no email** for customer 30038. Keep control whenever no available email improves on it."
-msgstr "如果目标是让尽可能多的顾客访问网站，就从可发送的邮件中选择正增量最大的那一封。如果不能发 A，顾客 33042 应该收到 B，顾客 30038 则应该 **不收邮件**。只要可选邮件的增量都不大于零，就选择对照组的做法。"
+msgid "The experiment assigned an action at random. We know whether each customer visited after that assignment."
+msgstr "实验随机分配行动。我们知道每位顾客接受该行动后是否访问了网站。"
 
-#: user_guide/metrics/policy.rst:46
-msgid "What would happen if we followed the rule?"
-msgstr "如果按这条规则行动，结果会怎样？"
+msgid "3. Find the matches"
+msgstr "3. 找出匹配的顾客"
 
-#: user_guide/metrics/policy.rst:48
-msgid "**Policy value** is the mean outcome we expect if everyone follows the rule. For a visit indicator, it is the fraction of customers who would visit. **Policy gain** subtracts the value of the reference rule, which is often always choosing control. Multiply the difference by 100 to report it in percentage points."
-msgstr "如果每位顾客都遵循该规则，预期结果的平均值就是 **策略价值**。对于是否访问这一指标，它是会访问网站的顾客比例。**策略增益** 从该价值中减去参照规则的价值，参照规则通常是始终选择对照行动。差值乘以 100 就得到百分点。"
+msgid "A match means the experiment assigned the recommended action. Customers #33042, #21955 and #17366 all match. Only #17366 visited."
+msgstr "实验分配的行动与策略推荐相同就是匹配。#33042、#21955 和 #17366 都匹配，但只有 #17366 访问了网站。"
 
-#: user_guide/metrics/policy.rst:53
-msgid "Set aside a randomized test sample before training. Choose the rule and fit any outcome model without using test outcomes. Picking the best email on the test sample and then reporting its performance would favor whichever email happened to do well there."
-msgstr "训练前，先从随机实验数据中留出测试集。选择规则和训练结果模型时，都不要使用测试集中的实际结果。如果先在测试集上选出表现最好的邮件，再用同一批数据报告它的效果，就会偏向恰巧在这批顾客中表现好的邮件。"
+msgid "4. What about a mismatch?"
+msgstr "4. 不匹配时会怎样？"
 
-#: user_guide/metrics/policy.rst:58
-msgid "For each test customer, compare the chosen action with the one assigned in the experiment. A **match** means the actions agree, even if the customer never visited. The assignment probability, or **propensity**, comes from the experiment design. In `Hillstrom's experiment <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`_, each action had probability one third. The realized group sizes can differ."
-msgstr "对测试集中的每位顾客，比较策略选择的行动和实验实际分配的行动。两者相同就算一次 **匹配**，即使顾客没有访问网站也算。分配概率（倾向得分）由实验设计决定。 `Hillstrom 实验 <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`_ 中，每种行动的分配概率都是三分之一，实际分组人数可能略有不同。"
+msgid "Customer #30038 received W and did not visit. Would they have visited with M? That outcome is missing. This is the :ref:`fundamental problem of causal inference <#fundamental-problem>`."
+msgstr "顾客 #30038 收到 W 后没有访问。如果收到 M 呢？这个结果无法观察。这就是\\ :ref:`因果推断的根本问题 <#fundamental-problem>`。"
 
-#: user_guide/metrics/policy.rst:65
-msgid "Two ways to estimate value"
-msgstr "两种估计策略价值的方法"
+msgid "The policy recommends M for #30038. We observed no visit with W and cannot observe what would have happened with M."
+msgstr "策略建议给 #30038 发送 M。我们观察到这位顾客收到 W 后没有访问，无法观察收到 M 后会怎样。"
 
-#: user_guide/metrics/policy.rst:67
-msgid "**Inverse propensity scoring (IPS)** gives each match a weight of one divided by its assignment probability. A visit on a match counts three times in Hillstrom. A non-visit or a mismatch contributes zero. Divide by the size of the **whole test sample**, including mismatches."
-msgstr "**逆倾向评分法（IPS）** 给每次匹配赋予一个权重，等于分配概率的倒数。在 Hillstrom 实验中，每位匹配且访问了网站的顾客计为 3。没有访问或没有匹配的顾客计为 0。最后除以 **整个测试集的人数**，其中包括没有匹配的顾客。"
+msgid "5. Count matches across the test set"
+msgstr "5. 统计整个测试集的匹配情况"
 
-#: user_guide/metrics/policy.rst:72
-msgid "\\widehat V_{\\rm IPS} = \\frac{1}{n} \\sum_{i=1}^n \\frac{M_i Y_i}{p_i}."
-msgstr "\\widehat V_{\\rm IPS} = \\frac{1}{n} \\sum_{i=1}^n \\frac{M_i Y_i}{p_i}."
+msgid "Of the 6,381 customers whose assignments matched our policy, 1,174 visited. How can we use that count to estimate a rate for all 19,200 customers?"
+msgstr "在分配与推荐匹配的 6,381 位顾客中，1,174 位访问了网站。如何据此估计全部 19,200 位顾客的访问率？"
 
-#: user_guide/metrics/policy.rst:76
-msgid "Here :math:`M_i` is 1 for a match and 0 otherwise, :math:`Y_i` is the observed outcome and :math:`p_i` is the probability of the assigned action. Dividing by the sum of matching weights instead gives a different, self-normalized estimate."
-msgstr "其中，匹配时 :math:`M_i` 为 1，否则为 0。:math:`Y_i` 是实际观测到的结果，:math:`p_i` 是实验实际分配该行动的概率。若改用匹配样本的权重之和作分母，得到的是另一种估计，即自归一化估计。"
+msgid "Policy value and policy gain"
+msgstr "策略价值与策略增益"
 
-#: user_guide/metrics/policy.rst:81
-msgid "**Doubly robust estimation (DR)** starts with the predicted outcome :math:`q_i` under the chosen action for every customer. On matches we can also measure the prediction error. Weight that error just as in IPS and add it to the prediction."
-msgstr "**双重稳健估计法（DR）** 先对每位顾客取策略所选行动下的预测结果 :math:`q_i`。如果行动匹配，我们还能算出预测误差。按 IPS 的方式对误差加权，再加到预测值上。"
+msgid "To estimate the value of a policy, we need to account for all 19,200 test customers, including those whose assignments did not match its recommendations."
+msgstr "估计策略价值时，必须考虑全部 19,200 位测试顾客，包括实验分配与策略推荐不匹配的顾客。"
 
-#: user_guide/metrics/policy.rst:86
-msgid "\\widehat V_{\\rm DR} = \\frac{1}{n} \\sum_{i=1}^n\n    \\left(q_i + \\frac{M_i (Y_i - q_i)}{p_i}\\right)."
-msgstr "\\widehat V_{\\rm DR} = \\frac{1}{n} \\sum_{i=1}^n\n    \\left(q_i + \\frac{M_i (Y_i - q_i)}{p_i}\\right)."
+msgid "**Policy gain** measures how much that outcome changes compared with a reference policy. We’ll start with no email, then compare with sending M to everyone."
+msgstr "**策略增益**\\ 衡量相对于参照策略的平均结果变化。我们先与不发邮件比较，再与统一发送 M 比较。"
 
-#: user_guide/metrics/policy.rst:91
-msgid "A matched non-visitor now corrects an overly optimistic prediction downwards. For either estimator, repeat the calculation for no email on the same rows and subtract its value to get the gain."
-msgstr "例如，一位匹配的顾客没有访问网站，就会把偏高的预测值往下修正。不论采用哪种方法，都要在同一批顾客上再算一次全部不发邮件的策略价值，然后用两者之差得到策略增益。"
+msgid "\\text{Policy gain}=V(\\text{policy})-V(\\text{reference})"
+msgstr "\\text{策略增益}=V(\\text{候选策略})-V(\\text{参照策略})"
 
-#: user_guide/metrics/policy.rst:96
-msgid "Can we trust the comparison?"
-msgstr "怎样判断比较是否可靠？"
+msgid "Inverse propensity scoring (IPS)"
+msgstr "逆倾向得分加权 (IPS)"
 
-#: user_guide/metrics/policy.rst:98
-msgid "Both the chosen action and control must have a positive chance of assignment for every customer. If the experiment never allowed one of them for that customer, the comparison lacks **overlap**. An unavailable email that the policy never selects for that customer can have probability zero."
-msgstr "对每位顾客，实验都必须有可能分配策略选择的行动，也必须有可能将其分到对照组。如果其中一种行动的分配概率为零，就不满足 **重叠性** 条件。对某位顾客不可用且策略也不会为其选择的邮件，分配概率可以为零。"
+msgid "We observe the outcome under the recommended action only on matches. IPS gives those observations more weight to account for the chance of seeing them."
+msgstr "只有匹配时才能观察到推荐行动下的结果。IPS 根据观察到该结果的概率为其加权。"
 
-#: user_guide/metrics/policy.rst:103
-msgid "Even with overlap, a small test sample may have few matches. Check both match counts, especially where the rule differs from control. With no matches, IPS gives zero and DR uses predictions alone. Neither tells us that nobody would visit. Very small assignment probabilities can give a few observations enough weight to push an estimate outside the usual range of a visit rate."
-msgstr "即使满足重叠性，测试集较小时也可能很少匹配。要查看两种策略各自的匹配人数，尤其要关注两者选择不同的顾客。如果没有匹配，IPS 的估计值为零，DR 则完全依赖预测。这两种情况都不能说明没有人会访问网站。分配概率很小时，少数样本的权重可能很大，甚至会使估计的访问率超出 0 到 1 的范围。"
+msgid "1. Find the probability of a match"
+msgstr "1. 计算匹配概率"
 
-msgid "Comparing two targeting rules"
-msgstr "比较两种触达规则"
+msgid "Hillstrom assigned M, W or no email with equal probability. For a customer whose recommendation is M, only the first assignment matches. The same one-in-three chance applies to any fixed recommendation."
+msgstr "Hillstrom 等概率分配 M、W 或不发邮件。如果推荐 M，只有第一种分配匹配。任何固定推荐的匹配概率都是三分之一。"
 
-msgid "When the current campaign already personalizes who gets contacted, use ``reference_policy`` in :func:`~sklift.metrics.evaluate_policy` to compare a candidate with that rule. Supply the two action lists on the same randomized holdout rows. Freeze both rules before examining the outcomes. The reported gain is the candidate's mean outcome minus the reference's mean outcome over the whole holdout. Customers who receive the same recommendation from both rules contribute zero to that difference."
-msgstr "如果当前活动已经按顾客情况决定是否触达，可通过 :func:`~sklift.metrics.evaluate_policy` 的 ``reference_policy`` 参数将新规则与现有规则比较。请为同一随机测试集的每行提供两种规则的行动，并在查看结果之前固定两种规则。报告中的增益等于新规则在整个测试集上的平均结果减去参照规则的平均结果。两种规则建议相同行动的顾客对差值的贡献为零。"
+msgid "2. Weight each match"
+msgstr "2. 为匹配的顾客加权"
 
-msgid "With bootstrapping, both rules use the same resampled customers. Check ``n_disagreements`` alongside the assignment match counts. The gain interval is undefined if either rule has no assignment matches where they disagree. Use ``control`` for a single reference action such as no email."
-msgstr "使用自助法时，两种规则使用相同的重抽样顾客。查看与实验分组一致的样本数，同时检查 ``n_disagreements``。在两种规则意见不一致的顾客中，如果某种规则的建议与实验分组无一吻合，就无法估计增益区间。如果参照规则始终选择同一种行动（例如不发邮件），请使用 ``control``。"
+msgid "The assignment probability is called the propensity. Its reciprocal gives the weight. Here each match represents three customers on average."
+msgstr "分配概率也称为倾向得分。其倒数就是权重。这里每位匹配的顾客平均代表三位顾客。"
 
-msgid "See the :doc:`worked comparison </tutorials/compare-targeting-policies>` for a small example with independently calculated outcomes."
-msgstr "参见 :doc:`两种策略的比较示例 </tutorials/compare-targeting-policies>`，其中用独立计算的结果验证了这个小例子。"
+msgid "3. Count weighted visitors"
+msgstr "3. 计算加权访问人数"
 
-#: user_guide/metrics/policy.rst:111
-msgid "The Hillstrom experiment"
-msgstr "Hillstrom 邮件实验"
+msgid "Multiply the observed visit indicator by three on matches. A mismatch contributes zero to the IPS sum, even if the customer visited."
+msgstr "匹配时将访问指标乘以三。不匹配时，即使顾客访问了网站，对 IPS 求和的贡献也是零。"
 
-#: user_guide/metrics/policy.rst:113
-msgid ":doc:`Would choosing a different email for each customer bring in more visitors? </tutorials/multi-treatment-uplift>` Compare the rule with no email and with the best fixed email chosen on the training sample. See :func:`.recommend_treatment` and :func:`.evaluate_policy` for the inputs and results."
-msgstr ":doc:`为每位顾客单独挑选邮件，能吸引更多访客吗？ </tutorials/multi-treatment-uplift>` 将个性化策略与两种做法比较，一种是所有人都不发邮件，另一种是统一发送训练集中表现最好的邮件。输入和返回结果见 :func:`.recommend_treatment` 和 :func:`.evaluate_policy`。"
+msgid "4. Divide by the full test size"
+msgstr "4. 除以测试集总人数"
 
-#: user_guide/metrics/policy.rst:119
+msgid "The 1,174 visitors among the matches each carry a weight of 3, giving a weighted count of 3,522. Divide by all 19,200 test customers, including those whose actions did not match."
+msgstr "匹配的 1,174 位访客加权后为 3,522。除以全部 19,200 位测试顾客，包括不匹配的顾客。"
+
+msgid "5. Compare with no email"
+msgstr "5. 与不发邮件比较"
+
+msgid "Now recommend no email to everyone. Of 6,429 customers assigned no email, 659 visited. Apply the same weight and denominator to compare the two rules."
+msgstr "现在对所有人推荐不发邮件。实验中未收到邮件的 6,429 位顾客中有 659 位访问。使用相同的权重和分母比较两条策略。"
+
+msgid "For customer i, let Iᵢ be 1 for a match and 0 otherwise, Yᵢ the observed visit indicator and pᵢ the probability that the experiment assigns the recommended action. Average over all n test customers."
+msgstr "对顾客 i，匹配时 Iᵢ 为 1，否则为 0。Yᵢ 表示是否访问，pᵢ 是实验分配到推荐行动的概率。对全部 n 位测试顾客取平均。"
+
+msgid "\\widehat V_{\\mathrm{IPS}}=\\frac{1}{n}\\sum_{i=1}^n\\frac{I_iY_i}{p_i}"
+msgstr "\\widehat V_{\\mathrm{IPS}}=\\frac{1}{n}\\sum_{i=1}^n\\frac{I_iY_i}{p_i}"
+
+msgid "Why not divide by the number of matches?"
+msgstr "为什么不直接除以匹配人数？"
+
+msgid "Here 1,174 / 6,381 ≈ 18.40%. This is self-normalized IPS because every match has the same weight. In general, divide the weighted count of visitors by the sum of match weights. A simple average can overrepresent customers whose recommended action was more likely to be assigned."
+msgstr "这里 1,174 / 6,381 ≈ 18.40%。因为匹配权重相同，这相当于自归一化 IPS。一般情况下，应将加权访问人数除以匹配权重之和。直接平均可能让更容易匹配的顾客占比过高。"
+
+msgid "Can we use the other 12,819 customers?"
+msgstr "其余 12,819 位顾客也能用上吗？"
+
+msgid "The **doubly robust (DR)** estimator starts with a prediction for everyone. For each customer, predict the probability of a visit under the recommended email. Call it mᵢ. On matches we can check that prediction against the observed visit and correct the average."
+msgstr "**双重稳健 (DR)** 估计先预测每位顾客收到推荐邮件时的访问概率 mᵢ。匹配时，我们可以用实际结果检查预测，修正整体平均值。"
+
+msgid "Customer #33042 received M and did not visit. The second row shows what we would put into each estimate if the experiment had assigned W instead."
+msgstr "顾客 #33042 收到了 M，随后没有访问。第二行假设实验分配的是 W，展示此时两种估计各自会计入什么。"
+
+msgid "For a matched nonvisitor IPS contributes 0 and DR −0.22. For a mismatch IPS contributes 0 and DR 0.11."
+msgstr "匹配但未访问时 IPS 贡献 0，DR 贡献 −0.22。未匹配时 IPS 贡献 0，DR 贡献 0.11。"
+
+msgid "Suppose we predicted 11% for #33042. The customer received M and didn’t visit, so we subtract 3 × 0.11. The result, −0.22, is a contribution to an average. It can be negative even though a probability cannot."
+msgstr "假设对 #33042 的预测为 11%。这位顾客收到 M 后没有访问，因此减去 3 × 0.11。结果 −0.22 是求平均时的一项，可以为负值，不能解读为概率。"
+
+msgid "\\widehat V_{\\mathrm{DR}}=\\frac{1}{n}\\sum_{i=1}^n\\left[m_i+\\frac{I_i}{p_i}(Y_i-m_i)\\right]"
+msgstr "\\widehat V_{\\mathrm{DR}}=\\frac{1}{n}\\sum_{i=1}^n\\left[m_i+\\frac{I_i}{p_i}(Y_i-m_i)\\right]"
+
+msgid "Hillstrom gives us the assignment probabilities by design. This is the same protection we saw in the :doc:`DR-learner <../models/dr_learner>`."
+msgstr "Hillstrom 实验设计给出了分配概率。这里用到了与 :doc:`DR-learner <../models/dr_learner>` 相同的原理。"
+
+msgid "Why “doubly robust”?"
+msgstr "为什么称为“双重稳健”？"
+
+msgid "With overlap and randomized assignment, either component can be enough for the estimate to converge to the policy value. A correct component does not guarantee a precise estimate in a small sample."
+msgstr "在随机分配且满足重叠条件时，两部分只要有一部分正确，估计就可以收敛到策略价值。小样本中即使有一部分正确，结果也可能不够精确。"
+
+msgid "Outcome model"
+msgstr "结果模型"
+
+msgid "Assignment probabilities"
+msgstr "分配概率"
+
+msgid "Consistent DR estimate?"
+msgstr "DR 估计是否一致？"
+
+msgid "Correct"
+msgstr "正确"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "Incorrect"
+msgstr "错误"
+
+msgid "No guarantee"
+msgstr "无法保证"
+
+msgid "In scikit-uplift, use :doc:`evaluate_policy </api/metrics/evaluate_policy>` to estimate policy value. Follow the :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` to reproduce the comparison."
+msgstr "在 scikit-uplift 中，用 :doc:`evaluate_policy </api/metrics/evaluate_policy>` 估计策略价值。参见 :doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>`。"
+
+msgid "Three policies on the same test set"
+msgstr "在同一测试集上比较三种策略"
+
+msgid "Policy"
+msgstr "策略"
+
+msgid "Matches"
+msgstr "匹配人数"
+
+msgid "IPS"
+msgstr "IPS"
+
+msgid "DR"
+msgstr "DR"
+
+msgid "No email"
+msgstr "不发邮件"
+
+msgid "6,429"
+msgstr "6,429"
+
+msgid "10.30%"
+msgstr "10.30%"
+
+msgid "10.20%"
+msgstr "10.20%"
+
+msgid "Always M"
+msgstr "统一发送 M"
+
+msgid "6,400"
+msgstr "6,400"
+
+msgid "18.50%"
+msgstr "18.50%"
+
+msgid "18.52%"
+msgstr "18.52%"
+
+msgid "Personalized"
+msgstr "个性化"
+
+msgid "6,381"
+msgstr "6,381"
+
+msgid "18.34%"
+msgstr "18.34%"
+
+msgid "18.36%"
+msgstr "18.36%"
+
+msgid "**Does sending email help?** Compared with no email, the personalized policy raises the estimated visit rate by 8.05 percentage points with IPS and 8.17 with DR. We calculate differences before rounding."
+msgstr "**发送邮件有帮助吗？**\\ 与不发邮件相比，个性化策略的访问率估计提高了 8.05 个百分点（IPS）或 8.17 个百分点（DR）。差值在四舍五入之前计算。"
+
+msgid "Does personalization help?"
+msgstr "个性化有帮助吗？"
+
+msgid "M was the best single email on the training set. Both policies recommend M to 10,669 test customers, so their contributions cancel in the difference. Only the 8,531 customers for whom the personalized policy chooses W can change the result."
+msgstr "在训练集上，M 是效果最好的固定邮件。两种策略都对 10,669 位测试顾客推荐 M，他们的贡献在相减时抵消。只有个性化策略推荐 W 的 8,531 位顾客会影响差值。"
+
+msgid "The personalized rule recommends M for 10,669 customers and W for 8,531, with an estimated visit rate of 18.36%. Sending M to all 19,200 customers gives an estimated 18.52%."
+msgstr "个性化策略建议给 10,669 位顾客发邮件 M，给 8,531 位顾客发邮件 W，估计访问率为 18.36%。给全部 19,200 位顾客发邮件 M 时，估计访问率为 18.52%。"
+
+msgid "Bar widths show how many customers each policy assigns to each email. The visit rates are doubly robust estimates."
+msgstr "色块宽度表示各策略为每封邮件分配的顾客人数。访问率采用双重稳健估计。"
+
+msgid "Using DR, personalization comes out **0.16 percentage points behind** sending M to everyone. How precise is that estimate?"
+msgstr "DR 估计显示，个性化策略比统一发送 M **低 0.16 个百分点**。这个估计有多精确？"
+
+msgid "How certain is the difference?"
+msgstr "差异有多确定？"
+
+msgid "Resample test customers with replacement, keeping both policies’ contributions together for each customer. Recalculate the difference on each sample. This paired bootstrap gives a 95% interval from −1.03 to +0.68 percentage points."
+msgstr "对测试顾客进行有放回抽样，保留每位顾客在两种策略下的贡献，每次重新计算差值。配对自助法得到的 95% 区间为 −1.03 到 +0.68 个百分点。"
+
+msgid "Does personalization bring more visitors? −0.16 pp (95% CI −1.03, +0.68)"
+msgstr "个性化能带来更多访客吗？ −0.16 pp (95% CI −1.03, +0.68)"
+
+msgid "**The interval includes zero.** This test leaves room for both a loss and a gain from personalization. We have no clear evidence that it beats sending M to everyone."
+msgstr "**区间包含零。**\\ 个性化可能带来损失，也可能带来收益。没有明确证据表明个性化优于统一发送 M。"
+
+msgid "Keep the rules fixed during :doc:`validation <validation>`. Rare matches carry large weights and can make estimates unstable. If the experiment never assigned a recommended action to some customers, we cannot evaluate it for them from these data alone."
+msgstr ":doc:`验证 <validation>`\\ 时要固定策略。匹配概率很低时，权重很大，估计可能不稳定。若某些顾客在实验中不可能获得推荐行动，仅凭这些数据无法评估该行动对他们的效果。"
+
+msgid "Both email policies contact everyone. :doc:`What if the budget only covers part of the audience? <budget>`"
+msgstr "两种邮件策略都联系所有顾客。:doc:`如果预算只够联系部分顾客呢？ <budget>`"
+
 msgid "References"
 msgstr "参考文献"
 
-#: user_guide/metrics/policy.rst:121
-msgid "Miroslav Dudík, John Langford and Lihong Li (2011). `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`_."
-msgstr "Miroslav Dudík, John Langford and Lihong Li (2011). `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`_."
+msgid "1️⃣ Dudík, Langford & Li (2011). `Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`__\\ ."
+msgstr "1️⃣ Dudík, Langford & Li (2011)。`Doubly Robust Policy Evaluation and Learning <https://arxiv.org/abs/1103.4601>`__\\ 。"
+
+msgid "2️⃣ Athey & Wager (2021). `Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ ."
+msgstr "2️⃣ Athey & Wager (2021)。`Policy Learning with Observational Data <https://doi.org/10.3982/ECTA15732>`__\\ 。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Use the same personalized recommendations and outcome predictions for both comparisons. Change the reference action from no email to the men’s email. Requires scikit-uplift 0.9.0 or later."
+msgstr "两次比较使用相同的个性化推荐和结果预测，只将基准行动从不发邮件改为统一发送男装邮件。需要 scikit-uplift 0.9.0 或更高版本。"
+
+msgid "**Full notebook** · :doc:`Multiple treatments on Hillstrom </tutorials/multi-treatment-uplift>`"
+msgstr "**完整笔记本** · :doc:`Hillstrom 多干预案例 </tutorials/multi-treatment-uplift>`"
+
+msgid "How can we estimate both differences before sending another email? We used 70% of Hillstrom customers to train the T-learner and choose the best single email. We kept the other 30% for evaluation."
+msgstr "怎样在发出新邮件前估计这两个差值？我们用 Hillstrom 实验中 70% 的顾客来训练 T-learner 并选出效果最好的固定邮件，留下其余 30% 进行评估。"

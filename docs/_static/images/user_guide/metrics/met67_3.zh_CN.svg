@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"
+     font-family="Arial,PingFang SC,sans-serif" font-weight="700" text-anchor="middle">
+  <title>选出前 20%</title>
+  <defs>
+  <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
+  </g>
+    <g id="row">
+      <use href="#buyer" x="0"/>
+      <use href="#buyer" x="49"/>
+      <use href="#buyer" x="98"/>
+      <use href="#buyer" x="147"/>
+      <use href="#buyer" x="196"/>
+      <use href="#buyer" x="245"/>
+      <use href="#buyer" x="294"/>
+      <use href="#buyer" x="343"/>
+      <use href="#buyer" x="392"/>
+      <use href="#buyer" x="441"/>
+    </g>
+  </defs>
+  <rect width="640" height="360" fill="#10111b"/>
+  <path fill="#49ed81" d="M0 0H640V58H0Z"/>
+  <text x="320" y="39" font-size="25" fill="#10111b">选出前 20%</text>
+  <text x="72" y="88" font-size="22" fill="white">排名</text>
+  <text x="370" y="88" font-size="23" fill="white">每个图标代表 2 位顾客</text>
+  <rect x="17" y="99" width="606" height="42" rx="10" fill="#153926" stroke="#49ed81" stroke-width="2"/>
+  <g transform="translate(0 103)" color="#49ed81">
+    <text x="72" y="25" font-size="23" fill="currentColor">1–20</text>
+    <use href="#row" x="149"/>
+  </g>
+  <g transform="translate(0 144)" color="#9aa6bc">
+    <text x="72" y="25" font-size="23" fill="currentColor">21–40</text>
+    <use href="#row" x="149"/>
+  </g>
+  <g transform="translate(0 185)" color="#9aa6bc">
+    <text x="72" y="25" font-size="23" fill="currentColor">41–60</text>
+    <use href="#row" x="149"/>
+  </g>
+  <g transform="translate(0 226)" color="#9aa6bc">
+    <text x="72" y="25" font-size="23" fill="currentColor">61–80</text>
+    <use href="#row" x="149"/>
+  </g>
+  <g transform="translate(0 267)" color="#9aa6bc">
+    <text x="72" y="25" font-size="23" fill="currentColor">81–100</text>
+    <use href="#row" x="149"/>
+  </g>
+  <path d="M34 309H606" stroke="#394861" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="320" y="343" font-size="26" fill="#49ed81">20 / 100 = 20%</text>
+</svg>

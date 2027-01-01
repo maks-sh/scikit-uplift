@@ -4,8 +4,43 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from bs4 import BeautifulSoup
+
 import check_internal_links as links
 from check_archived_releases import archive_targets, build_native_targets, check_archive_targets
+from check_guide_anchors import ArchiveGuideAnchors, check_citation_urls
+
+
+class ArchiveGuideTest(unittest.TestCase):
+    def test_examples_permalink_stays_in_its_chapter(self):
+        def chapter(name, key, target):
+            return (f'<span id="document-user_guide/{name}"></span>'
+                    f'<section id="{key}"><h6>Python examples'
+                    f'<a class="headerlink" href="#{target}">¶</a></h6></section>')
+
+        intro = chapter("introduction/index", "python-examples", "python-examples")
+        for key, target, problem in (
+            ("python-examples", "python-examples", "Duplicate"),
+            ("qini-examples", "python-examples", "Misplaced"),
+        ):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, problem):
+                ArchiveGuideAnchors().feed(intro + chapter("metrics/qini-curve", key, target))
+        ArchiveGuideAnchors().feed(intro + chapter("metrics/qini-curve", "qini-examples", "qini-examples"))
+
+
+class GuideCitationsTest(unittest.TestCase):
+    def test_registry_covers_sections_and_rubrics_but_stops_before_credits(self):
+        citation = '<p><a class="external" href="https://example.org/study#page=3">Paper</a></p>'
+        credits = '<section id="credits"><a class="external" href="https://example.org/author">Author</a></section>'
+        for block in (
+            f'<section id="references">{citation}</section>',
+            f'<p class="rubric" id="references">参考文献</p>{citation}',
+        ):
+            with self.subTest(block=block):
+                main = BeautifulSoup(block + credits, "html.parser")
+                check_citation_urls(main, "index.html", {"https://example.org/study"})
+                with self.assertRaisesRegex(AssertionError, "example.org/study"):
+                    check_citation_urls(main, "index.html", set())
 
 
 class InternalLinksTest(unittest.TestCase):

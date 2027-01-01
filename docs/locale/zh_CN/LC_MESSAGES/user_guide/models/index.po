@@ -9,230 +9,173 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/models/index.rst
 msgid "Contents"
 msgstr "目录"
 
-#: user_guide/models/index.rst
-msgid "Compare S-learner, T-learner, X-learner, R-learner and DR-learner for uplift modeling in Python. Learn how each method estimates treatment effects."
-msgstr "比较 Python 增量建模中的 S-learner、T-learner、X-learner、R-learner 和 DR-learner，了解每种方法如何估计干预效应。"
+msgid "Uplift models"
+msgstr "增量模型"
 
-#: user_guide/models/index.rst
-msgid "Uplift modeling approaches"
-msgstr "增量建模方法"
+msgid "An **uplift model** estimates how a treatment changes an outcome for customers with similar features. How can we learn that effect when each customer receives only one option? In the Hillstrom experiment we observe whether a customer visited the website after their assigned email or no email. We never see how that same customer would have responded to the other options."
+msgstr "增量模型估计干预会如何改变特征相似的顾客的结果。每位顾客只会被分配到一种方案，如何学习干预效应？在 Hillstrom 实验中，我们能观察到顾客在收到指定邮件或未收到邮件后是否访问了网站，却无法观察同一位顾客在其他方案下的表现。"
 
-#: user_guide/models/index.rst
-msgid "A shop randomly assigns customers to receive a coupon or no coupon. To estimate how the coupon affects purchases, keep one row per customer and align these three inputs to ``fit``."
-msgstr "一家商店随机给部分顾客发放优惠券，其余顾客不发券。要估计发券对购买行为的影响，每位顾客占一行，传给 ``fit`` 的三项输入要逐行对应。"
+msgid "**Model-agnostic methods** use familiar tools such as logistic regression or decision trees. The key is how we choose the training rows, construct the target and combine predictions. **Uplift-specific algorithms** change how the model learns. For example, an uplift tree looks for splits that separate customers with different treatment effects."
+msgstr "**模型无关方法**\\ 可以使用逻辑回归、决策树等常见模型。关键在于如何选择训练样本、构造目标变量并组合预测结果。**增量专用算法**\\ 则改变模型的学习方式。例如，增量树会寻找能将干预效应不同的顾客分开的切分点。"
 
-#: user_guide/models/index.rst
-msgid "``X`` contains features measured **before assignment**, such as visits last month."
-msgstr "``X`` 包含 **分组前** 测得的特征，例如上个月的到店次数。"
+msgid "S and T model outcomes. X, R and DR use several stages. Class Transformation and Transformed Outcome change the target. Uplift trees change how splits are chosen."
+msgstr "S 和 T 预测结果，X、R 和 DR 分阶段学习。两种变换法改变目标，增量树改变切分规则。"
 
-#: user_guide/models/index.rst
-msgid "``treatment`` records assignment, with 1 for a coupon and 0 for control. Pass it separately from ``X``, even if a customer never redeems the coupon."
-msgstr "``treatment`` 记录分组，1 表示发券，0 表示对照组。即使顾客没有用券，分组也不变。请将它和 ``X`` 分开传入。"
+msgid "Training and predicting uplift"
+msgstr "训练模型与预测增量"
 
-#: user_guide/models/index.rst
-msgid "``y`` records the outcome over the same period in both groups, here 1 for a purchase within a week and 0 otherwise."
-msgstr "``y`` 记录两组在相同观察期内的结果。本例中，一周内购买记为 1，未购买记为 0。"
+msgid "To estimate the effect of an email on website visits within 14 days, use one row per customer. Pass features measured before assignment as ``X``, the visit indicator as ``y`` and the assigned email option as ``treatment``."
+msgstr "要估计邮件对 14 天内网站访问的影响，每位顾客占一行。用 ``X`` 表示分组前的特征，``y`` 表示是否访问网站，``treatment`` 表示分配的邮件方案。"
 
-#: user_guide/models/index.rst
+msgid "For new customers, the five meta-learners predict the effect of each email compared with no email. Each row of the result represents one customer. Columns follow the order in ``model.treatment_labels_``. A value of 0.06 means an estimated increase of 6 percentage points in visit probability."
+msgstr "对于新顾客，五种元学习器分别预测每种邮件相对于不发邮件的效应。结果中每行对应一位顾客，列的顺序见 ``model.treatment_labels_``。预测值 0.06 表示预计访问概率提高 6 个百分点。"
+
 msgid "How do the five meta-learners estimate uplift?"
 msgstr "五种元学习器如何估计增量？"
 
-#: user_guide/models/index.rst
-msgid "Learner"
-msgstr "元学习器"
-
-#: user_guide/models/index.rst
-msgid "What it fits"
-msgstr "训练内容"
-
-#: user_guide/models/index.rst
-msgid "How it estimates uplift"
-msgstr "增量估计方法"
-
-#: user_guide/models/index.rst
-msgid "One outcome model with a flag for each active treatment."
-msgstr "用一个模型预测结果，每种干预对应一个标记。"
-
-#: user_guide/models/index.rst
-msgid "Change the flags for the same customer and subtract the control prediction."
-msgstr "对同一位顾客切换干预标记，用干预时的预测值减去对照组预测值。"
-
-#: user_guide/models/index.rst
-msgid "One outcome model per group, independent by default."
-msgstr "每组训练一个结果模型，默认相互独立。"
-
-#: user_guide/models/index.rst
-msgid "Subtract the control model’s prediction from each treatment model’s prediction."
-msgstr "用各干预组模型的预测值减去对照组模型的预测值。"
-
-#: user_guide/models/index.rst
-msgid "Outcome models fill in missing outcomes. Two regressors learn effects for each treatment–control pair."
-msgstr "用结果模型补全未观测到的结果，再为每个干预组与对照组的组合训练两个效应回归模型。"
-
-#: user_guide/models/index.rst
-msgid "Combine the two effect predictions using assignment probabilities within the pair."
-msgstr "根据这两个组内的分配概率，对两个效应预测值加权求和。"
-
-#: user_guide/models/index.rst
-msgid "Within each pair, a weighted regressor relates outcome residuals to assignment residuals using out-of-fold predictions."
-msgstr "对每个干预组和对照组的组合，用折外预测计算结果残差和分组残差，再用加权回归估计两者的关系。"
-
-#: user_guide/models/index.rst
-msgid "The regressor predicts the effect for that pair directly."
-msgstr "回归模型直接预测该干预相对于对照组的效应。"
-
-#: user_guide/models/index.rst
-msgid "One regressor per treatment learns from out-of-fold outcome differences corrected for prediction errors using assignment probabilities."
-msgstr "为每种干预训练一个回归模型。目标是折外预测的结果之差，并根据分配概率对预测误差进行校正。"
-
-#: user_guide/models/index.rst
-msgid "Each regressor predicts the effect of its treatment relative to control."
-msgstr "每个回归模型直接预测相应干预相对于对照组的效应。"
-
-#: user_guide/models/index.rst:103
-msgid "All five learners support binary outcomes and regression. The dependent variants of the :doc:`T-learner <two_models>` require a single active treatment. X-, R- and DR-learners also need known or estimated assignment probabilities."
-msgstr "这五种元学习器都支持二元结果和回归。:doc:`T-learner <two_models>` 的依赖式变体只支持一种干预。X、R 和 DR 三种元学习器还需要已知或估计的分配概率。"
-
-#: user_guide/models/index.rst:117
-msgid "How much does each email change spending?"
-msgstr "每封邮件能让顾客的消费金额改变多少？"
-
-#: user_guide/models/index.rst:119
-msgid "In the :doc:`Hillstrom experiment </api/datasets/fetch_hillstrom>`, each customer had a one-third chance of receiving each email or no email. To estimate the change in dollars spent over the next two weeks, keep customers who spent nothing. Use only features measured before assignment."
-msgstr "在 :doc:`Hillstrom 实验 </api/datasets/fetch_hillstrom>` 中，每位顾客收到男装邮件、收到女装邮件或不收到邮件的概率各为三分之一。要估计接下来两周内消费金额的变化（以美元计），请保留消费金额为零的顾客，并且只使用分组前测得的特征。"
-
-#: user_guide/models/index.rst:124
-msgid "For X-, R- and DR-learners, choose the outcome model through ``outcome_estimator``. A classifier uses ``predict_proba`` for a binary outcome (0 or 1). A scikit-learn regressor uses ``predict`` even if it also offers ``predict_proba``. Give it a one-dimensional array of finite numbers. To estimate assignment probabilities from data, use a classifier in either case."
-msgstr "使用 X、R 和 DR 三种元学习器时，通过 ``outcome_estimator`` 选择结果模型。对于二元结果（0 或 1），分类器使用 ``predict_proba``。即使 scikit-learn 回归模型也提供 ``predict_proba``，元学习器仍会调用它的 ``predict`` 方法。回归的结果变量应为仅含有限数值的一维数组。如果需要从数据中估计分配概率，两种情况下都应使用分类器。"
-
-#: user_guide/models/index.rst:147
-msgid "Averaged over 16,000 held-out customers, the model predicts **$0.90** more spending per customer for the men's email and **$0.42** more for the women's email, each compared with no email. These are predictions. To check them, compare the :ref:`mean outcomes <continuous-outcome-metrics>` in each randomized email group with those in the control group on the held-out data."
-msgstr "模型对留出的 16,000 位顾客的预测表明，与不发邮件相比，发送男装邮件平均每人多消费 **0.90 美元**，发送女装邮件则多消费 **0.42 美元**。要检验这些预测，请在留出的数据中，将随机分配的两个邮件干预组的 :ref:`平均消费金额 <continuous-outcome-metrics>` 分别与对照组进行比较。"
-
-#: user_guide/models/index.rst:154
-msgid "Regression uses floating-point outcomes. Above ``2**53``, consecutive integers can round to the same ``float64`` value. If small differences matter, subtract a common baseline before converting to floating point."
-msgstr "回归使用浮点数表示结果。当数值超过 ``2**53`` 时，相邻的整数可能会舍入为同一个 ``float64`` 值。如果需要保留细微差异，请先减去一个共同的基准值，再转换为浮点数。"
-
-#: user_guide/models/index.rst
-msgid "References"
-msgstr "参考文献"
-
-#: user_guide/models/index.rst
-msgid "1️⃣ Devriendt, Floris, Tias Guns and Wouter Verbeke. “Learning to rank for uplift modeling.” ArXiv abs/2002.05897 (2020): n. pag."
-msgstr "1️⃣ Devriendt, Floris, Tias Guns and Wouter Verbeke. “Learning to rank for uplift modeling.” ArXiv abs/2002.05897 (2020): n. pag."
-
-#: user_guide/models/index.rst
-msgid ":doc:`SLearner <solo_model>`"
-msgstr ":doc:`SLearner <solo_model>`"
-
-#: user_guide/models/index.rst
-msgid ":doc:`TLearner <two_models>`"
-msgstr ":doc:`TLearner <two_models>`"
-
-#: user_guide/models/index.rst
-msgid ":doc:`XLearner <x_learner>`"
-msgstr ":doc:`XLearner <x_learner>`"
-
-#: user_guide/models/index.rst
-msgid ":doc:`RLearner <r_learner>`"
-msgstr ":doc:`RLearner <r_learner>`"
-
-#: user_guide/models/index.rst
-msgid ":doc:`DRLearner <dr_learner>`"
-msgstr ":doc:`DRLearner <dr_learner>`"
-
-#: user_guide/models/index.rst
-msgid "Model inputs"
-msgstr "模型输入"
-
-#: user_guide/models/index.rst
-msgid "Uplift models estimate how the expected outcome changes under a treatment compared with control. For a purchase, the difference is in probabilities. For spending, it is in units of money."
-msgstr "增量模型估计与对照组相比，干预会使预期结果发生多大变化。对于是否购买，增量是概率之差。对于消费金额，增量以货币为单位。"
-
-#: user_guide/models/index.rst
-msgid "An S-learner can share information across groups, which helps when one group is small. A T-learner can learn different patterns in each group, but it needs enough data in both groups to fit two models."
-msgstr "S-learner 可以在两组之间共享信息，这在其中一组样本较少时很有帮助。T-learner 可以分别学习两组的不同规律，但每组都需要足够的数据来训练各自的模型。"
-
-#: user_guide/models/index.rst
-msgid "Other uplift modeling approaches"
-msgstr "其他增量建模方法"
-
-#: user_guide/models/index.rst:231
-msgid "You can now choose a learner for your experiment and interpret its predictions. Try :doc:`fitting a model in a scikit-learn pipeline </tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics <../metrics/index>` to check how well it ranks customers."
-msgstr "现在你可以根据实验设计选择合适的学习器，并解读预测结果。试着 :doc:`用 scikit-learn 流水线训练模型 </tutorials/scikit-learn-uplift-pipeline>`，再用 :doc:`增量评估指标 <../metrics/index>` 检验模型对顾客的排序效果。"
-
-#: user_guide/models/index.rst
-msgid "For a customer with two previous visits, ``predict`` estimates the purchase probability with a coupon minus the probability without one. With several treatments, each active treatment has one uplift column relative to the same control. These eight rows illustrate the input format. Use a larger experiment and a held-out sample to :doc:`evaluate the model <../metrics/index>`."
-msgstr "对于上个月到店两次的顾客，``predict`` 估计发券与不发券时购买概率之差。有多种干预时，每种干预对应一列相对于同一对照组的增量。这八行数据仅用于说明输入格式。请使用更大规模的实验数据，并在留出样本上 :doc:`评估模型 <../metrics/index>`。"
-
-#: user_guide/models/index.rst
-msgid "**Outcome transformations**"
-msgstr "**结果变换**"
-
-#: user_guide/models/index.rst:167
-msgid "Why does the chance of receiving an email matter? In two randomized experiments, the weekly visit rate is 26% with an email and 20% without one. The difference is **6 percentage points**. Each experiment has 200 customers with identical features."
-msgstr "收到邮件的概率为什么会影响增量估计？在两次随机实验中，收到邮件的顾客一周内的到店率都是 26%，未收到邮件的顾客都是 20%，相差 **6 个百分点**。每次实验都有 200 名顾客，他们的特征完全相同。"
-
-#: user_guide/models/index.rst:172
-msgid ":doc:`Class transformation <revert_label>` flips the binary labels for controls. The classifier estimates the probability *q* of a positive label. A visit counts as positive with an email, but **no visit** counts as positive for controls."
-msgstr ":doc:`标签变换法 <revert_label>` 将对照组的二元标签翻转。分类器估计标签为正的概率 *q*。在干预组，到店算正例。在对照组，**未到店** 才算正例。"
-
-#: user_guide/models/index.rst:177
-msgid "**50% chance of email.** With 26 visits among 100 email recipients and 80 non-visitors among 100 controls, *q* = (26 + 80) / 200 = 0.53. ``ClassTransformation`` gives 2 × 0.53 − 1 = 0.06."
-msgstr "**收到邮件的概率为 50%。** 收到邮件的 100 人中有 26 人到店，对照组的 100 人中有 80 人未到店，因此 *q* = (26 + 80) / 200 = 0.53。``ClassTransformation`` 给出的增量为 2 × 0.53 − 1 = 0.06。"
-
-#: user_guide/models/index.rst:180
-msgid "**25% chance of email.** With 13 visits among 50 email recipients and 120 non-visitors among 150 controls, *q* = (13 + 120) / 200 = 0.665. The larger control group raises *q* because 80% of its labels are positive. Applying the 50/50 formula gives 2 × 0.665 − 1 = 0.33. **This overstates uplift.** The formula requires a 50% chance of email for every customer."
-msgstr "**收到邮件的概率为 25%。** 收到邮件的 50 人中有 13 人到店，对照组的 150 人中有 120 人未到店，因此 *q* = (13 + 120) / 200 = 0.665。对照组中有 80% 的标签为正，因此对照组占比上升会使 *q* 增大。套用 50/50 的公式得到 2 × 0.665 − 1 = 0.33。**这会高估增量。** 该公式要求每位顾客收到邮件的概率均为 50%。"
-
-#: user_guide/models/index.rst:187
-msgid "The :doc:`transformed outcome method <transformed_outcome>` divides each visit by its group's assignment probability and gives control visits a minus sign. Here the group shares match the assignment probabilities, so the weights cancel the group shares. ``ClassTransformationReg`` estimates the same mean in both examples."
-msgstr ":doc:`结果变换法 <transformed_outcome>` 将每次到店记为 1，再除以顾客被分配到所在组的概率。对照组的到店记录还要加上负号。这里两组的实际占比恰好等于各自的分配概率，因此权重抵消了组别占比的影响。``ClassTransformationReg`` 在两个例子中估计出的均值相同。"
-
-#: user_guide/models/index.rst:193
-msgid "**50%** — (26 / 0.50 − 20 / 0.50) / 200 = 0.06."
-msgstr "**50%** — (26 / 0.50 − 20 / 0.50) / 200 = 0.06。"
-
-#: user_guide/models/index.rst:194
-msgid "**25%** — (13 / 0.25 − 30 / 0.75) / 200 = 0.06."
-msgstr "**25%** — (13 / 0.25 − 30 / 0.75) / 200 = 0.06。"
-
-#: user_guide/models/index.rst:196
-msgid "Use the known assignment probability. Even a 50/50 draw can produce unequal group sizes. For a fixed 25% chance, use ``ClassTransformationReg`` with ``propensity_val=0.25``. Each customer needs a chance of either assignment. Small probabilities give visits large weights and can increase variance."
-msgstr "已知分配概率时，请直接使用该概率。即使按 50/50 随机分组，两组人数也可能不同。如果每位顾客收到邮件的概率固定为 25%，请使用 ``ClassTransformationReg`` 并设置 ``propensity_val=0.25``。每位顾客都必须有机会进入任一组。分配概率越小，该组每次到店的权重就越大，方差也可能随之增大。"
-
-#: user_guide/models/index.rst
-msgid "One way to organize uplift methods is by the kind of training they require. **Model-agnostic** approaches use existing supervised learning models. They can model outcomes, transform outcomes, or estimate effects in several stages. **Uplift-specific** algorithms instead change the learning objective or training procedure itself, such as the split criterion of an uplift tree. This is a practical grouping, not a strict mathematical taxonomy."
-msgstr "增量建模方法可以按训练方式进行划分。**模型无关** 的方法使用已有的监督学习模型，可以对结果建模、变换结果或分多个阶段估计效应。**增量专用** 算法则会修改学习目标或训练过程本身，例如增量树的节点划分准则。这是一种便于理解的方法组织方式，并非严格的数学分类体系。"
-
-#: user_guide/models/index.rst
-msgid "Model-agnostic approaches: outcome modeling (S and T), outcome transformation (class transformation and transformed outcome), and multi-stage effects (X, R and DR). Uplift-specific algorithms include uplift trees, forests and specialized boosting, which are not yet implemented in scikit-uplift."
-msgstr "模型无关方法：结果建模（S 和 T）、结果变换（标签变换法和结果变换法）以及多阶段效应估计（X、R 和 DR）。增量专用算法包括增量树、增量森林和专用提升方法，scikit-uplift 尚未实现这些算法。"
-
-#: user_guide/models/index.rst
 msgid "A **meta-learner** is a recipe for estimating treatment effects using ordinary supervised learning models, such as logistic regression or decision trees. It is called a meta-learner because it specifies how to train and combine base learners, rather than introducing a new base learning algorithm. Outcome transformation methods also fit this broad definition."
 msgstr "**元学习器** 是一种利用常见监督学习模型（例如逻辑回归或决策树）估计干预效应的方法。它之所以称为元学习器，是因为它规定如何训练和组合基础学习器，而不是提出一种新的基础学习算法。广义上，结果变换方法也符合这一定义。"
 
-#: user_guide/models/index.rst
-msgid "Here we compare five named meta-learners, S, T, X, R and DR. Some have specific requirements: for example, the R-learner needs an effect regressor that supports weighted fitting."
-msgstr "这里比较五种有专门名称的元学习器：S、T、X、R 和 DR。其中一些方法对基础模型有特定要求，例如 R-learner 需要支持加权训练的效应回归模型。"
+msgid "Learner"
+msgstr "元学习器"
 
-#: user_guide/models/index.rst
+msgid "Main idea"
+msgstr "核心思路"
+
+msgid ":doc:`S-learner <solo_model>`"
+msgstr ":doc:`S-learner <solo_model>`"
+
+msgid "One model uses the treatment as a feature. Compare its predictions for the same customer under each option."
+msgstr "用一个模型把干预作为特征，比较同一顾客在不同方案下的预测结果。"
+
+msgid ":doc:`T-learner <two_models>`"
+msgstr ":doc:`T-learner <two_models>`"
+
+msgid "Fit one model per group. Subtract the control prediction from each treatment prediction."
+msgstr "每组训练一个模型，用各干预组的预测值减去对照组的预测值。"
+
+msgid ":doc:`X-learner <x_learner>`"
+msgstr ":doc:`X-learner <x_learner>`"
+
+msgid "Estimate missing outcomes, learn effects separately in each group and combine the estimates."
+msgstr "估计缺失的潜在结果，在各组分别学习效应，再合并估计值。"
+
+msgid ":doc:`R-learner <r_learner>`"
+msgstr ":doc:`R-learner <r_learner>`"
+
+msgid "Remove the predictable part of both the outcome and the assignment. Learn how the two residuals vary together."
+msgstr "去掉结果和干预分配中可预测的部分，再学习两种残差之间的关系。"
+
+msgid ":doc:`DR-learner <dr_learner>`"
+msgstr ":doc:`DR-learner <dr_learner>`"
+
+msgid "Use assignment probabilities to correct outcome predictions for errors, then learn effects from the corrected differences."
+msgstr "利用分配概率校正结果预测中的误差，再根据校正后的差值学习干预效应。"
+
+msgid "All five learners support binary outcomes and regression. The dependent variants of the :doc:`T-learner <two_models>` require a single active treatment. X-, R- and DR-learners also need known or estimated assignment probabilities."
+msgstr "这五种元学习器都支持二元结果和回归。:doc:`T-learner <two_models>` 的依赖式变体只支持一种干预。X、R 和 DR 三种元学习器还需要已知或估计的分配概率。"
+
+msgid "S-learner vs. T-learner"
+msgstr "S-learner 与 T-learner 的区别"
+
+msgid "An S-learner can share information across groups, which helps when one group is small. A T-learner can learn different patterns in each group, but it needs enough data in both groups to fit two models."
+msgstr "S-learner 可以在两组之间共享信息，这在其中一组样本较少时很有帮助。T-learner 可以分别学习两组的不同规律，但每组都需要足够的数据来训练各自的模型。"
+
+msgid "How much does each email change spending?"
+msgstr "每封邮件能让顾客的消费金额改变多少？"
+
+msgid "Hillstrom customers received the men’s email (M), the women’s email (W) or no email. Suppose we want to predict **spending per customer over two weeks**. Include customers who spent nothing because the email itself can affect who buys. We assume that each option had a one-third chance of assignment."
+msgstr "在 Hillstrom 实验中，顾客可能收到男装邮件（M）、女装邮件（W），也可能不收到邮件。假设要预测 **两周内每位顾客的消费金额**。即使消费为零也要保留该顾客，因为邮件本身可能影响谁会购买。我们假设三种方案的分配概率均为三分之一。"
+
+msgid "We train an X-learner with linear regression on 48,000 customers. For each of the remaining 16,000 customers, we estimate how much more or less they would spend with each email than with no email. The :ref:`Python example <models-spend-example>` reproduces this comparison."
+msgstr "我们用 48,000 位顾客的数据训练以线性回归为基础的 X-learner。对于剩下的 16,000 位顾客，我们分别估计发送两种邮件与不发邮件相比会使每人的消费金额增加或减少多少。可用 :ref:`Python 示例 <models-spend-example>` 复现这一比较。"
+
+msgid "Averaged over 16,000 held-out customers, the model predicts **$0.90** more spending per customer for the men’s email and **$0.42** more for the women’s email, each compared with no email. These are predictions. To check them, compare the :ref:`mean outcomes <continuous-outcome-metrics>` in each randomized email group with those in the control group on the held-out data."
+msgstr "模型对留出的 16,000 位顾客的预测表明，与不发邮件相比，发送男装邮件平均每人多消费 **0.90 美元**，发送女装邮件则多消费 **0.42 美元**。要检验这些预测，请在留出的数据中，将随机分配的两个邮件干预组的 :ref:`平均消费金额 <continuous-outcome-metrics>` 分别与对照组进行比较。"
+
+msgid "See the :doc:`XLearner </api/models/XLearner>` API reference for parameters and examples. The :doc:`Hillstrom tutorial </tutorials/multi-treatment-uplift>` shows how to compare the same two emails using website visits as the outcome."
+msgstr "请参阅 :doc:`XLearner API 文档（英文） </api/models/XLearner>`，了解参数和用法示例。:doc:`Hillstrom 教程 </tutorials/multi-treatment-uplift>`\\ 演示了如何以网站访问为结果，比较这两种邮件的效果。"
+
+msgid "Where do neural networks fit in?"
+msgstr "神经网络如何估计增量？"
+
+msgid "A neural network can serve as the base model in an S- or T-learner. Another option is to share part of the network across groups. In `TARNet <https://proceedings.mlr.press/v70/shalit17a.html>`__\\ , shared layers learn a representation of the customer’s features. Two separate branches, called **heads**, predict the outcome with and without the email."
+msgstr "神经网络可以作为 S-learner 或 T-learner 的基础模型，也可以让两组共享部分网络。例如，`TARNet <https://proceedings.mlr.press/v70/shalit17a.html>`__\\  的共享层学习顾客特征的表示，两个独立的分支（**预测头**）分别预测发邮件和不发邮件时的结果。"
+
+msgid "Shared customer features feed two heads. Predicted visit rates are 22% with email and 10% without."
+msgstr "两个预测头共享顾客特征表示。发邮件和不发邮件的预测访问概率分别为 22% 和 10%。"
+
+msgid "During training, each customer’s observed visit updates the shared layers and the head for their assigned group. At prediction time, we use both heads for the same customer. Suppose they predict a 22% chance of visiting with email and 10% without. The estimated uplift is **12 percentage points**. scikit-uplift does not include a built-in TARNet estimator."
+msgstr "训练时，每位顾客的访问记录用于更新共享层和实际分配组对应的预测头。预测时，同一位顾客会用到两个预测头。假设发邮件时的预测访问概率为 22%，不发邮件时为 10%，则估计增量为 **12 个百分点**。scikit-uplift 未内置 TARNet 估计器。"
+
+msgid "Other uplift modeling approaches"
+msgstr "其他增量建模方法"
+
+msgid "**Outcome transformations**"
+msgstr "**结果变换**"
+
+msgid "Why does the chance of receiving an email matter? Imagine two randomized experiments with customers who share the same features. In both experiments, 18% visit the website within 14 days with an email and 10% without. The difference is **8 percentage points**."
+msgstr "收到邮件的概率为什么会影响增量估计？假设我们在特征相同的顾客中做了两次随机实验。两次实验中，邮件组 14 天内的网站访问率均为 18%，对照组均为 10%，相差 **8 个百分点**。"
+
+msgid ":doc:`Class Transformation <revert_label>` flips the binary labels for controls. The classifier estimates the probability *q* of a positive label. A visit counts as positive with an email, but **no visit** counts as positive for controls."
+msgstr ":doc:`标签变换法 <revert_label>` 将对照组的二元标签翻转。分类器估计标签为正的概率 *q*。在邮件组，访问网站算正例。在对照组，**未访问网站** 才算正例。"
+
+msgid "**50% chance of email.** With 18 visitors among 100 email recipients and 90 non-visitors among 100 controls, *q* = (18 + 90) / 200 = 0.54. ``ClassTransformation`` gives 2 × 0.54 − 1 = 0.08."
+msgstr "**收到邮件的概率为 50%。** 邮件组的 100 人中有 18 人访问网站，对照组的 100 人中有 90 人未访问，因此 *q* = (18 + 90) / 200 = 0.54。``ClassTransformation`` 给出的增量为 2 × 0.54 − 1 = 0.08。"
+
+msgid "**20% chance of email.** With 18 visitors among 100 email recipients and 360 non-visitors among 400 controls, *q* = (18 + 360) / 500 = 0.756. The same formula gives 2 × 0.756 − 1 = 0.512. **This overstates uplift.** The formula requires a 50% chance of email for every customer."
+msgstr "**收到邮件的概率为 20%。** 邮件组的 100 人中有 18 人访问网站，对照组的 400 人中有 360 人未访问，因此 *q* = (18 + 360) / 500 = 0.756。套用同一公式得到 2 × 0.756 − 1 = 0.512。**这会高估增量。** 该公式要求每位顾客收到邮件的概率均为 50%。"
+
+msgid ":doc:`Transformed Outcome <transformed_outcome>` divides each visit by its group’s assignment probability and gives control visits a minus sign. Here the group shares match the assignment probabilities, so the weights cancel the group shares. The mean transformed outcome is the same in both experiments."
+msgstr ":doc:`结果变换法 <transformed_outcome>` 将每位顾客的访问指标除以其所在组的分配概率，对照组的结果还要取负值。这里两组的实际占比恰好等于各自的分配概率，因此权重抵消了组别占比的影响。两次实验中，变换后的结果均值相同。"
+
+msgid "**50%** — (18 / 0.50 − 10 / 0.50) / 200 = 0.08."
+msgstr "**50%** — (18 / 0.50 − 10 / 0.50) / 200 = 0.08。"
+
+msgid "**20%** — (18 / 0.20 − 40 / 0.80) / 500 = 0.08."
+msgstr "**20%** — (18 / 0.20 − 40 / 0.80) / 500 = 0.08。"
+
+msgid "Use the known assignment probability. Even a 50/50 draw can produce unequal group sizes. For a fixed 20% chance of email, use ``ClassTransformationReg`` with ``propensity_val=0.2``. Each customer needs a chance of either assignment. Small probabilities give visits large weights and can increase variance."
+msgstr "已知分配概率时，请直接使用该概率。即使按 50/50 随机分组，两组人数也可能不同。如果每位顾客收到邮件的概率均为 20%，请使用 ``ClassTransformationReg`` 并设置 ``propensity_val=0.2``。每位顾客都必须有机会进入任一组。分配概率越小，该组每次网站访问的权重就越大，方差也可能随之增大。"
+
 msgid "**Uplift-specific algorithms**"
 msgstr "**增量专用算法**"
 
-#: user_guide/models/index.rst
 msgid "An uplift tree, for example, can split a node to separate groups with different treatment effects rather than to improve outcome prediction alone. Uplift trees, uplift forests and specialized boosting are not yet implemented in scikit-uplift. A model-agnostic method can still estimate an effect directly in its final step, as the R-learner does; it need not modify the base algorithm."
 msgstr "例如，增量树划分节点的目的是区分干预效应不同的人群，而不仅是提高结果预测的准确性。scikit-uplift 尚未实现增量树、增量森林和专用提升方法。模型无关方法也可以在最后一步直接估计效应（例如 R-learner），而无需修改基础学习算法。"
 
-#: user_guide/models/index.rst
-msgid "2️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`__."
-msgstr "2️⃣ Künzel 等（2019）。`Metalearners for estimating heterogeneous treatment effects using machine learning <https://arxiv.org/abs/1706.03461>`__。"
+msgid "References"
+msgstr "参考文献"
 
-#: user_guide/models/index.rst
-msgid "3️⃣ Curth and van der Schaar (2021). `Nonparametric estimation of heterogeneous treatment effects: From theory to learning algorithms <https://proceedings.mlr.press/v130/curth21a.html>`__."
-msgstr "3️⃣ Curth 和 van der Schaar（2021）。`Nonparametric estimation of heterogeneous treatment effects: From theory to learning algorithms <https://proceedings.mlr.press/v130/curth21a.html>`__。"
+msgid "1️⃣ Devriendt et al. (2022). `Learning to Rank for Uplift Modeling <https://doi.org/10.1109/TKDE.2020.3048510>`__\\ ."
+msgstr "1️⃣ Devriendt et al. (2022). `Learning to Rank for Uplift Modeling <https://doi.org/10.1109/TKDE.2020.3048510>`__\\ ."
+
+msgid "2️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ ."
+msgstr "2️⃣ Künzel 等（2019）。`Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ 。"
+
+msgid "3️⃣ Curth and van der Schaar (2021). `Nonparametric estimation of heterogeneous treatment effects: From theory to learning algorithms <https://proceedings.mlr.press/v130/curth21a.html>`__\\ ."
+msgstr "3️⃣ Curth 和 van der Schaar（2021）。`Nonparametric estimation of heterogeneous treatment effects: From theory to learning algorithms <https://proceedings.mlr.press/v130/curth21a.html>`__\\ 。"
+
+msgid "4️⃣ Shalit, Johansson & Sontag (2017). `Estimating individual treatment effect: generalization bounds and algorithms <https://proceedings.mlr.press/v70/shalit17a.html>`__\\ ."
+msgstr "4️⃣ Shalit, Johansson & Sontag (2017). `Estimating individual treatment effect: generalization bounds and algorithms <https://proceedings.mlr.press/v70/shalit17a.html>`__\\ ."
+
+msgid "You can now choose a learner for your experiment and interpret its predictions. Try :doc:`fitting a model in a scikit-learn pipeline </tutorials/scikit-learn-uplift-pipeline>`, then use :doc:`uplift metrics <../metrics/index>` to check how well it ranks customers."
+msgstr "现在你可以根据实验设计选择合适的学习器，并解读预测结果。试着 :doc:`用 scikit-learn 流水线训练模型 </tutorials/scikit-learn-uplift-pipeline>`，再用 :doc:`增量评估指标 <../metrics/index>` 检验模型对顾客的排序效果。"
+
+msgid "In the :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`, fit seven learners on the same training rows and compare their customer lists at the same budget."
+msgstr "在 :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>` 中，用相同的训练样本拟合七种学习器，并在相同预算下比较它们选出的顾客名单。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "In most cases, call ``predict(X)``. The :doc:`X-learner <x_learner>` also needs assignment probabilities to combine its two estimates. If you supplied neither fixed probabilities nor a propensity model during training, pass the probabilities for the new customers to ``predict(X, propensity=...)``."
+msgstr "通常调用 ``predict(X)`` 即可。:doc:`X-learner <x_learner>` 还需要分配概率来合并两个估计值。如果训练时既未提供固定的分配概率，也未指定倾向得分模型，请用 ``predict(X, propensity=...)`` 传入新顾客的分配概率。"
+
+msgid "Reproduce the Hillstrom spending estimates with scikit-uplift 0.9.0 or later. Use time since the last purchase and past spending as features. Stratify the 75/25 split by assignment to keep the group proportions similar in both samples."
+msgstr "使用 scikit-uplift 0.9.0 或更高版本复现 Hillstrom 的消费金额估计。以距上次购买的时间和过去的消费金额为特征。按分组做 75/25 的分层划分，使训练集和测试集中的组别占比相近。"
+
+msgid "The model predicts an average increase of $0.90 for the men’s email and $0.42 for the women’s email. The observed differences on the test set are $0.37 and $0.41. We average the predicted effects over all test customers. Each observed group mean uses only the customers assigned to that group. Sampling variation and model error can both contribute to the gap."
+msgstr "模型预测男装邮件和女装邮件带来的人均消费增量分别为 0.90 和 0.42 美元。测试集中实际观测到的组间均值差分别为 0.37 和 0.41 美元。预测增量在全部测试顾客中取平均，而每组的观测均值只来自分配到该组的顾客。抽样波动和模型误差都可能导致两种估计存在差距。"

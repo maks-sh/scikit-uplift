@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" text-anchor="middle" font-family="Arial,PingFang SC,sans-serif" font-weight="700"><title>What do you need to know?</title><rect width="800" height="450" fill="#10111b"/><rect width="800" height="58" fill="#49ed81"/>
+<text x="400.0" y="38" font-size="24" fill="#10111b">What do you need to know?</text>
+<text x="140" y="104" font-size="18" fill="white">Who gets the email?</text>
+<path d="M140 119L140 144" stroke="#5d697e" stroke-width="2" stroke-dasharray="none"/>
+<text x="140" y="172" font-size="21" fill="#49ed81">Rank customers</text>
+<text x="400" y="104" font-size="18" fill="white">Which segments benefit?</text>
+<path d="M400 119L400 144" stroke="#5d697e" stroke-width="2" stroke-dasharray="none"/>
+<text x="400" y="172" font-size="21" fill="#be9aff">Uplift by percentile</text>
+<text x="660" y="104" font-size="18" fill="white">Can I trust the forecast?</text>
+<path d="M660 119L660 144" stroke="#5d697e" stroke-width="2" stroke-dasharray="none"/>
+<text x="660" y="172" font-size="21" fill="#86cbff">Uplift calibration</text>
+<path d="M140 188L140 216" stroke="#49ed81" stroke-width="2" stroke-dasharray="none"/>
+<path d="M140 216L400 216" stroke="#49ed81" stroke-width="2" stroke-dasharray="none"/>
+<path d="M400 216L400 233" stroke="#49ed81" stroke-width="2" stroke-dasharray="none"/>
+<text x="400" y="260" font-size="24" fill="#49ed81">How many customers will you contact?</text>
+<path d="M140 289L660 289" stroke="#49ed81" stroke-width="2" stroke-dasharray="none"/>
+<path d="M400 270L400 289" stroke="#49ed81" stroke-width="2" stroke-dasharray="none"/>
+<path d="M140 289L140 312" stroke="#49ed81" stroke-width="2" stroke-dasharray="none"/>
+<text x="140" y="340" font-size="20" fill="#ffcf67">One fixed share</text>
+<text x="140" y="380" font-size="18" fill="white">Uplift@k or gain</text>
+<text x="140" y="408" font-size="17" fill="white">at that share</text>
+<path d="M400 289L400 312" stroke="#49ed81" stroke-width="2" stroke-dasharray="none"/>
+<text x="400" y="340" font-size="20" fill="#ffcf67">Several known shares</text>
+<text x="400" y="380" font-size="18" fill="white">Frequency-weighted</text>
+<text x="400" y="408" font-size="17" fill="white">gain at those shares</text>
+<path d="M660 289L660 312" stroke="#49ed81" stroke-width="2" stroke-dasharray="none"/>
+<text x="660" y="340" font-size="20" fill="#ffcf67">Full ranking</text>
+<text x="660" y="380" font-size="18" fill="white">Gain AUC or AUTOC</text>
+<text x="660" y="408" font-size="17" fill="white">AUUC or Qini for binary Y</text>
+</svg>

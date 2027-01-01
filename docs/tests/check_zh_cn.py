@@ -209,6 +209,20 @@ def check_templates(sites):
                 assert not cards, filename
 
 
+def translated_math(formula):
+    # Only the explanatory labels in the equations are localized.
+    labels = {
+        "Policy gain": "策略增益", "policy": "候选策略", "reference": "参照策略",
+        "Uplift": "增量", "Response": "响应",
+        "Selected customers": "入选顾客", "Everyone": "全部顾客",
+        "Weight": "权重", "Advantage": "优势", "Qini curve": "Qini 曲线",
+        "Treatment share": "干预组占比", "Uplift curve": "增量曲线",
+    }
+    for source, translation in labels.items():
+        formula = formula.replace(r"\text{" + source + "}", r"\text{" + translation + "}")
+    return formula
+
+
 def check_pages(en, zh, templates, complete=False):
     lessons = read_registry(complete)
     tutorials = set(lessons) | {"tutorials"}
@@ -315,13 +329,21 @@ def check_pages(en, zh, templates, complete=False):
             assert CHINESE.search(html.select_one('meta[name="description"]')["content"]), filename
         for image in html.select('[role="main"] img'):
             assert CHINESE.search(image.get("alt", "")), (filename, image)
+            if filename == "user_guide/metrics/uplift-calibration.html" and image["src"].endswith(".svg"):
+                assert image["src"].endswith(".zh_CN.svg"), (filename, image)
         for ref in html.select('[role="main"] .xref'):
             assert ref.find_parent("a", href=True), (filename, ref)
         if filename.removesuffix(".html") in tutorials:
             # The catalog is shorter and the notebook has its own headings and examples.
             continue
         for selector in ('[role="main"] pre', '[role="main"] .math'):
-            assert [s.text for s in original.select(selector)] == [s.text for s in html.select(selector)], filename
+            expected = [s.text for s in original.select(selector)]
+            if selector.endswith(".math") and filename in {
+                "user_guide/metrics/rate.html", "user_guide/metrics/qini-curve.html",
+                "user_guide/metrics/policy.html", "user_guide/policies/ab_test.html",
+            }:
+                expected = [translated_math(formula) for formula in expected]
+            assert expected == [s.text for s in html.select(selector)], filename
         for node in original.select('[role="main"] [id]'):
             assert html.find(id=node["id"]), (filename, node["id"])
     print(f"Checked {len(pages)} translated documents, search, navigation, assets and English targets.")

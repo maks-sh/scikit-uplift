@@ -1,0 +1,43 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "References"
+msgstr "参考文献"
+
+msgid "Select a linked title to open the source. Links below an entry take you to the guide pages that cite it."
+msgstr "点击带链接的标题即可打开原文。文献下方的链接可带你前往引用它的指南页面。"
+
+msgid "Where should I start?"
+msgstr "从哪里开始？"
+
+msgid "🟣 Foundations of uplift modeling"
+msgstr "🟣 增量建模基础"
+
+msgid "🔵 Uplift models and meta-learners"
+msgstr "🔵 增量模型与元学习器"
+
+msgid "🟢 Uplift metrics and evaluation"
+msgstr "🟢 增量指标与评估"
+
+msgid "🟠 Treatment policies and experiments"
+msgstr "🟠 干预策略与实验"
+
+msgid "📊 Datasets and benchmarks"
+msgstr "📊 数据集与基准"
+
+msgid "Further reading"
+msgstr "延伸阅读"
+
+msgid "This reading list covers uplift modeling from experiment design to policy evaluation. Start with any topic."
+msgstr "这里收录了从实验设计到策略评估的增量建模文献。可以从任一主题开始阅读。"
+
+msgid ":ref:`Foundations <topic-intro>` · :ref:`Models <topic-models>` · :ref:`Metrics <topic-metrics>` · :ref:`Policies <topic-policy>` · :ref:`Datasets <topic-data>` · :ref:`Further reading <topic-extra>`"
+msgstr ":ref:`基础 <topic-intro>` · :ref:`模型 <topic-models>` · :ref:`指标 <topic-metrics>` · :ref:`策略 <topic-policy>` · :ref:`数据集 <topic-data>` · :ref:`延伸阅读 <topic-extra>`"

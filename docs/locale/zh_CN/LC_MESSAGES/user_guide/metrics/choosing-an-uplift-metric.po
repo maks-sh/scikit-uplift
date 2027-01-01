@@ -1,0 +1,364 @@
+# Simplified Chinese translation of the scikit-uplift documentation.
+# Distributed under the same license as scikit-uplift.
+msgid ""
+msgstr ""
+"Project-Id-Version: scikit-uplift\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Choosing an uplift metric"
+msgstr "如何选择增量评估指标"
+
+msgid "You can email 25% of your customers. Model A has higher estimated gain at that cutoff, but model B has a higher gain AUC. **Which model should you use?** Compare gains at 25% if that is the only campaign you plan to run. The rest of the curve matters when other audience sizes are possible."
+msgstr "如果只能给 25% 的顾客发邮件，模型 A 在这个覆盖率下带来更多额外收入，模型 B 的增益曲线下面积却更大。**该选哪个模型？**\\ 如果只按这个比例发送，就比较 25% 处的增益。若覆盖率可能变化，再考虑曲线的其他部分。"
+
+msgid "Start with the decision"
+msgstr "从实际决策出发"
+
+msgid "Check calibration for effect size, percentiles for segments and campaign coverage for ranking."
+msgstr "检验预测值用校准，分析群体用分位数，比较排序时考虑覆盖率。"
+
+msgid "Jump to the :ref:`metric cheat sheet <#cheat-sheet>` for links to each method. If you already have a rule that assigns actions to customers, :doc:`evaluate the policy <policy>` directly."
+msgstr ":ref:`指标速查表 <#cheat-sheet>`\\ 链接到各方法。若已确定如何为顾客分配干预，可以直接\\ :doc:`评估这条策略 <policy>`。"
+
+msgid "Does campaign size matter?"
+msgstr "覆盖率会影响选择吗？"
+
+msgid "Take the two rankings of eight customers from :ref:`RATE <#model-choice>`. Each curve shows estimated extra net revenue per eligible customer compared with sending no email. The dashed gray line shows random selection. Only the way we summarize the curves changes."
+msgstr "沿用 :ref:`RATE <#model-choice>` 中八位顾客的两种排序。曲线表示相对于不发邮件，平均每位候选顾客的额外净收入估计值。灰色虚线表示随机选择。三图使用同一对曲线，汇总方式不同。"
+
+msgid "A leads at 25%."
+msgstr "25% 时 A 领先。"
+
+msgid "B leads for two equally likely budgets."
+msgstr "两种预算等可能时 B 领先。"
+
+msgid "B has higher gain AUC."
+msgstr "B 的面积更大。"
+
+msgid "**One fixed share.** At 25%, A adds £1.00 per eligible customer and B adds £0.50. At 75%, A adds £0.00 and B adds £1.00. The better ranking depends on the mailing limit."
+msgstr "**固定覆盖率。**\\ 覆盖 25% 时，A 和 B 的人均增益为 £1.00 和 £0.50。覆盖 75% 时则为 £0.00 和 £1.00。优先选择哪个排序取决于发送上限。"
+
+msgid "**Several possible shares.** Suppose both campaigns have the same eligible audience size and each limit occurs half the time. A averages (£1.00 + £0.00) / 2 = £0.50 per customer. B averages (£0.50 + £1.00) / 2 = **£0.75**. In general, weight the gain at each coverage by how often you expect to use it."
+msgstr "**几种可能的覆盖率。**\\ 假设候选人数相同，两种上限各出现一半时间。A 的人均增益为 (£1.00 + £0.00) / 2 = £0.50，B 为 (£0.50 + £1.00) / 2 = **£0.75**。一般情况下，按各覆盖率预计出现的频率对增益加权。"
+
+msgid "\\mathbb{E}[G(Q)]=\\sum_{j=1}^{m}p_j\\,G(q_j)"
+msgstr "\\mathbb{E}[G(Q)]=\\sum_{j=1}^{m}p_j\\,G(q_j)"
+
+msgid "Here *q* is the fraction contacted and *p* is the probability of that campaign size. These weights describe campaign plans, independently of the treatment assignment probabilities in the experiment."
+msgstr "这里的 *q* 为覆盖率，*p* 为该覆盖率出现的概率。权重由营销计划决定，与实验中的干预分配概率含义不同。"
+
+msgid "**Full ranking.** If you want to compare performance evenly across all coverage levels, :ref:`gain AUC <#gain-auc>` measures the area above random. B leads overall even though A leads at 25%. These eight customers illustrate the calculation. Check uncertainty before switching models."
+msgstr "**整个排序。**\\ 若要均等考虑各覆盖率下的增益，可用\\ :ref:`增益曲线下面积 <#gain-auc>`\\ 衡量高于随机基线的面积。尽管 A 在 25% 领先，B 的总体面积更大。八位顾客仅用于演示，更换模型前应评估不确定性。"
+
+msgid "Can uplift be positive when Qini is negative?"
+msgstr "Qini 为负时，增量能为正吗？"
+
+msgid "In the :doc:`Hillstrom tutorial </tutorials/evaluate-causalml-econml>`, an EconML causal forest ranks 12,784 test customers. Among the top 1,278, 137 of 642 customers assigned the men’s email visited within two weeks, compared with 95 of 636 controls."
+msgstr "在\\ :doc:`Hillstrom 教程 </tutorials/evaluate-causalml-econml>`\\ 中，EconML 因果森林对 12,784 位测试顾客排序。在前 1,278 人中，分配到男装邮件组的 642 人中有 137 人在两周内访问网站，对照组 636 人中有 95 人访问。"
+
+msgid "**Uplift@10% = 21.34% − 14.94% = +6.40 percentage points.**"
+msgstr "**Uplift@10% = 21.34% − 14.94% = +6.40 个百分点。**"
+
+msgid "That compares email with no email among the selected customers. Would the ranking beat choosing 10% at random? The full test set gives an estimated average effect of **+7.35 percentage points**, our benchmark for random selection. The top 10% estimate is 0.95 points lower on this split."
+msgstr "这里比较的是入选顾客收到邮件和未收到邮件时的访问率。排序选出的前 10% 是否优于随机选取的 10%？整个测试集的估计平均效应为 **+7.35 个百分点**，可作为随机选取的基准。在这次划分中，前 10% 的估计值低了 0.95 个百分点。"
+
+msgid "Across audience sizes, **Qini = −0.0035** and **normalized AUUC = −0.0031**. Both areas fall slightly below their random baselines. Neither area tells us the effect at a particular budget. These estimates alone cannot establish whether the differences persist beyond this sample."
+msgstr "综合各覆盖率，**Qini = −0.0035**，**归一化 AUUC = −0.0031**。两条曲线的面积都略低于随机基线。仅凭面积无法判断特定预算下的效应，也无法确定样本之外是否仍有这些差异。"
+
+msgid "How do uplift curves differ?"
+msgstr "各类增量曲线有何区别？"
+
+msgid "Selecting :math:`k` out of :math:`N` customers gives coverage :math:`q=k/N`. Here the uplift and Qini curves use customer counts, so full coverage is :math:`k=N`. Cumulative gain uses fractions, so full coverage is :math:`q=1`. Each random baseline is :math:`q` times the corresponding endpoint. The :ref:`targeting operator characteristic (TOC) <#toc>` already subtracts the average effect for everyone, so its random baseline is zero."
+msgstr "选中的顾客有 :math:`k` 位，顾客总数为 :math:`N`，覆盖率为 :math:`q=k/N`。增量曲线和 Qini 曲线以顾客人数为横轴，全覆盖时 :math:`k=N`。累计增益曲线以比例为横轴，全覆盖时 :math:`q=1`。这三条曲线的随机基线均为各自终点值乘以 :math:`q`。:ref:`TOC 曲线 <#toc>` 已减去总体平均效应，因此随机基线为零。"
+
+msgid "Comparison"
+msgstr "比较项"
+
+msgid ":doc:`Uplift curve <uplift-curve>`"
+msgstr ":doc:`增量曲线 <uplift-curve>`"
+
+msgid ":doc:`Qini curve <qini-curve>`"
+msgstr ":doc:`Qini 曲线 <qini-curve>`"
+
+msgid ":ref:`Cumulative gain <cumulative-gain>`"
+msgstr ":ref:`累计增益 <cumulative-gain>`"
+
+msgid ":ref:`TOC <#toc>` (:ref:`RATE <#from-toc-to-rate>`)"
+msgstr ":ref:`TOC <#toc>` (:ref:`RATE <#from-toc-to-rate>`)"
+
+msgid "Estimated effect"
+msgstr "估计效应"
+
+msgid "Total for all selected customers"
+msgstr "全部入选者的总效应"
+
+msgid "Total for selected customers who received treatment"
+msgstr "入选者中接受干预者的总效应"
+
+msgid "Average per eligible customer"
+msgstr "每位符合条件顾客的平均效应"
+
+msgid "Advantage over random per selected customer"
+msgstr "每位入选顾客相对随机选择的额外效应"
+
+msgid "Binary outcomes"
+msgstr "二元结果"
+
+msgid "✅"
+msgstr "✅"
+
+msgid "Continuous outcomes"
+msgstr "连续结果"
+
+msgid "❌"
+msgstr "❌"
+
+msgid "Variable treatment probabilities¹"
+msgstr "可变干预概率¹"
+
+msgid "Doubly robust estimation"
+msgstr "双重稳健估计"
+
+msgid "Random baseline"
+msgstr "随机基线"
+
+msgid ":math:`q\\cdot U(N)`"
+msgstr ":math:`q\\cdot U(N)`"
+
+msgid ":math:`q\\cdot Q(N)`"
+msgstr ":math:`q\\cdot Q(N)`"
+
+msgid ":math:`q\\cdot G(1)`"
+msgstr ":math:`q\\cdot G(1)`"
+
+msgid ":math:`0`"
+msgstr ":math:`0`"
+
+msgid "Perfect curve normalization²"
+msgstr "理想曲线归一化²"
+
+msgid "Area metric"
+msgstr "面积指标"
+
+msgid ":doc:`AUUC </api/metrics/uplift_auc_score>`"
+msgstr ":doc:`AUUC </api/metrics/uplift_auc_score>`"
+
+msgid ":doc:`Qini coefficient </api/metrics/qini_auc_score>`"
+msgstr ":doc:`Qini 系数 </api/metrics/qini_auc_score>`"
+
+msgid ":doc:`Gain AUC </api/metrics/gain_auc_score>`"
+msgstr ":doc:`增益曲线下面积 </api/metrics/gain_auc_score>`"
+
+msgid ":ref:`AUTOC <#autoc-vs-qini>` / :ref:`RATE QINI <#rate-qini>`"
+msgstr ":ref:`AUTOC <#autoc-vs-qini>` / :ref:`RATE QINI <#rate-qini>`"
+
+msgid "Paired SE for area differences³"
+msgstr "面积差的配对标准误³"
+
+msgid "¹ Explicit adjustment for each customer’s treatment assignment probability. / ² Normalization applies to the area metric. / ³ For two rankings, use :ref:`rank_average_treatment_effect <#comparing-two-rankings>` with ``reference_uplift``. For gain AUC use ``target=\"qini\"`` with the same inputs. The standard error applies to the area difference across the ranking, not to a single cutoff."
+msgstr "¹ 显式校正每位顾客的干预分配概率。 / ² 归一化适用于面积指标。 / ³ 比较两种排序时，向 :ref:`rank_average_treatment_effect <#comparing-two-rankings>` 传入 ``reference_uplift``。比较增益曲线下面积时，使用相同输入并设置 ``target=\"qini\"``。标准误针对整个排序的面积差，不适用于单个截点。"
+
+msgid "In scikit-uplift, all four support binary outcomes with constant assignment probability. For continuous outcomes or varying assignment probabilities, use cumulative gain or RATE. AUTOC integrates TOC directly. RATE QINI weights TOC by coverage before integrating."
+msgstr "在 scikit-uplift 中，分配概率固定且结果为二元时，四种方法都适用。对于连续结果或不同的分配概率，可使用累计增益或 RATE。AUTOC 直接对 TOC 积分，RATE QINI 则先按覆盖率加权再积分。"
+
+msgid "Should I use AUTOC or QINI?"
+msgstr "该用 AUTOC 还是 QINI？"
+
+msgid "Choose **AUTOC** when finding a small group with a large effect is your main priority. It averages the advantage per selected customer over random selection across coverage levels. Choose **RATE QINI** when you care about that advantage per eligible customer. It equals gain AUC for the same inputs in scikit-uplift."
+msgstr "若尤其重视识别效应较大的小群体，可选 **AUTOC**。它对不同覆盖率下每位入选顾客相对随机选择的优势取平均。若关注平均每位候选顾客的优势，可选 **RATE QINI**。在 scikit-uplift 中，输入相同时它等于增益曲线下面积。"
+
+msgid "In the :ref:`eight-customer example <#model-choice>`, AUTOC favors A and RATE QINI favors B. The :ref:`classic Qini coefficient <qini-curve-normalization>` uses a different curve and a perfect reference."
+msgstr "在\\ :ref:`八位顾客的例子 <#model-choice>`\\ 中，AUTOC 更看好 A，RATE QINI 更看好 B。:ref:`经典 Qini 系数 <qini-curve-normalization>`\\ 使用不同的曲线和理想排序基准。"
+
+msgid "Do you trust the order or the forecast?"
+msgstr "要检验排序还是预测值？"
+
+msgid "In the :ref:`Hillstrom X-learner example <same-ranking-different-decisions>`, adding two percentage points to every prediction leaves the ranking and Qini unchanged. A fixed budget reaches the same people. A rule that emails everyone with positive predicted uplift reaches 197 more. :doc:`Evaluate that rule <policy>` on held-out customers."
+msgstr "在 :ref:`Hillstrom 的 X-learner 示例 <same-ranking-different-decisions>` 中，给每个预测值加上两个百分点，排序和 Qini 都不变。预算固定时，收到邮件的顾客也不变。但如果给所有预测增量为正的顾客发邮件，就会多发 197 封。请在独立测试集上\\ :doc:`评估这条策略 <policy>`。"
+
+msgid "Check :doc:`uplift calibration <uplift-calibration>` to see whether predicted changes match estimated group effects. A model that predicts the population average effect for everyone can be perfectly calibrated while giving every customer the same priority."
+msgstr "检查\\ :doc:`增量校准情况 <uplift-calibration>`，了解预测增量与各组的效应估计值是否一致。对所有人都预测总体平均效应的模型可以校准得很好，却无法区分顾客的优先级。"
+
+msgid "Uplift metrics cheat sheet"
+msgstr "增量指标速查表"
+
+msgid "I want to…"
+msgstr "目标"
+
+msgid "Use"
+msgstr "指标或方法"
+
+msgid "Estimate average uplift in the top 10%"
+msgstr "估计前 10% 的平均增量"
+
+msgid ":doc:`Uplift@k <uplift-at-k>`"
+msgstr ":doc:`Uplift@k <uplift-at-k>`"
+
+msgid "Compare separate score bands"
+msgstr "比较不同分数组"
+
+msgid ":doc:`Uplift by percentile <uplift-by-percentile>`"
+msgstr ":doc:`分位数增量 <uplift-by-percentile>`"
+
+msgid "Estimate additional visitors if everyone selected gets an email"
+msgstr "估计给入选顾客全发邮件的新增访问人数"
+
+msgid "Estimate additional visitors among treated customers"
+msgstr "估计入选干预组的新增访问人数"
+
+msgid "Compare rankings for binary outcomes"
+msgstr "比较二元结果排序"
+
+msgid ":doc:`AUUC <uplift-curve>` or :doc:`Qini coefficient <qini-curve>`"
+msgstr ":doc:`AUUC <uplift-curve>` 或 :doc:`Qini 系数 <qini-curve>`"
+
+msgid "Estimate extra revenue at a given coverage"
+msgstr "估计特定覆盖率下的额外收入"
+
+msgid ":doc:`Cumulative gain <cumulative-gain-curve>`"
+msgstr ":doc:`累计增益 <cumulative-gain-curve>`"
+
+msgid "Compare the top group with random selection at the same coverage"
+msgstr "在相同覆盖率下比较排名靠前的群体与随机选择群体的平均干预效应"
+
+msgid ":ref:`TOC <#toc>`"
+msgstr ":ref:`TOC <#toc>`"
+
+msgid "Compare gains across all coverage levels"
+msgstr "比较所有覆盖率下的增益"
+
+msgid ":ref:`Gain AUC / RATE QINI <#rate-qini>`"
+msgstr ":ref:`增益曲线下面积 / RATE QINI <#rate-qini>`"
+
+msgid "Give small audiences more weight relative to QINI"
+msgstr "相较 QINI 更重视小群体"
+
+msgid ":ref:`AUTOC <#autoc-vs-qini>`"
+msgstr ":ref:`AUTOC <#autoc-vs-qini>`"
+
+msgid "Estimate a paired standard error for a ranking difference"
+msgstr "估计排序差异的配对标准误"
+
+msgid ":ref:`RATE <#comparing-two-rankings>`"
+msgstr ":ref:`RATE <#comparing-two-rankings>`"
+
+msgid "Check predicted effect sizes"
+msgstr "检验预测效应大小"
+
+msgid ":doc:`Uplift calibration <uplift-calibration>`"
+msgstr ":doc:`增量校准 <uplift-calibration>`"
+
+msgid "Estimate the value of a decision rule"
+msgstr "估计决策规则的价值"
+
+msgid ":doc:`Policy evaluation <policy>`"
+msgstr ":doc:`策略评估 <policy>`"
+
+msgid "Before comparing models"
+msgstr "比较模型前的检查清单"
+
+msgid "Choose the metric and coverage before inspecting test outcomes."
+msgstr "查看测试结果前确定指标与覆盖率。"
+
+msgid "Use the same customers from a :doc:`held-out randomized experiment <../introduction/data_collection>`."
+msgstr "使用同一批\\ :doc:`独立随机实验 <../introduction/data_collection>`\\ 测试顾客。"
+
+msgid "Keep the treatment, outcome and observation window fixed."
+msgstr "保持干预、结果定义和观测窗口一致。"
+
+msgid "Check whether assignment probabilities vary across customers."
+msgstr "检查分配概率是否因人而异。"
+
+msgid "Count treated and control customers at small cutoffs."
+msgstr "检查低覆盖率时干预组与对照组的人数。"
+
+msgid "Estimate uncertainty in the difference before declaring a winner."
+msgstr "判断优劣前估计差异的不确定性。"
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid "Your goal"
+msgstr "目标"
+
+msgid "Tutorial"
+msgstr "教程"
+
+msgid "Calculate metrics and read plots"
+msgstr "计算指标并解读图表"
+
+msgid ":doc:`Lenta campaign </tutorials/uplift-metrics>`"
+msgstr ":doc:`Lenta 营销活动 </tutorials/uplift-metrics>`"
+
+msgid "Compare rankings at one budget and across budgets"
+msgstr "比较固定预算和不同预算下的排序"
+
+msgid ":doc:`Compare models with Qini </tutorials/compare-uplift-models-with-qini>`"
+msgstr ":doc:`用 Qini 比较模型 </tutorials/compare-uplift-models-with-qini>`"
+
+msgid "Evaluate predictions from other libraries"
+msgstr "评估其他库的预测结果"
+
+msgid ":doc:`CausalML and EconML on Hillstrom </tutorials/evaluate-causalml-econml>`"
+msgstr ":doc:`Hillstrom 上的 CausalML 与 EconML </tutorials/evaluate-causalml-econml>`"
+
+msgid "Plan a campaign and an A/B test"
+msgstr "规划营销活动与 A/B 测试"
+
+msgid ":doc:`Hillstrom case study </tutorials/hillstrom-campaign>`"
+msgstr ":doc:`Hillstrom 案例 </tutorials/hillstrom-campaign>`"
+
+msgid "For parameters, see the :doc:`metrics API </api/metrics/index>` and :doc:`visualization API </api/viz/index>`. Next, use a :doc:`treatment policy <../policies/index>` to decide which action to take for each customer."
+msgstr "参数详见 :doc:`指标 API </api/metrics/index>` 和 :doc:`可视化 API </api/viz/index>`。接下来使用\\ :doc:`干预策略 <../policies/index>`\\ 决定对每位顾客采取什么行动。"
+
+msgid "References"
+msgstr "参考文献"
+
+msgid "1️⃣ Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager. `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__\\ , Example 3. Journal of the American Statistical Association, 2025."
+msgstr "1️⃣ Steve Yadlowsky, Scott Fleming, Nigam Shah, Emma Brunskill and Stefan Wager. `Evaluating Treatment Prioritization Rules via Rank-Weighted Average Treatment Effects <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__\\ , 例 3。 Journal of the American Statistical Association, 2025."
+
+msgid "2️⃣ `Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`__\\ . Irina Elisova and Maksim Shevchenko, 2021."
+msgstr "2️⃣ `Uplift modeling tutorial: metrics, Part 3 (Russian) <https://habr.com/ru/companies/ru_mts/articles/538934/>`__\\ . Irina Elisova and Maksim Shevchenko, 2021."
+
+msgid "3️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Significance-Based Uplift Trees <https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10>`__\\ , §§4.1–4.3."
+msgstr "3️⃣ Radcliffe & Surry (2011). `Real-World Uplift Modelling with Significance-Based Uplift Trees <https://stochasticsolutions.com/pdf/sig-based-up-trees.pdf#page=10>`__\\ , §§4.1–4.3."
+
+msgid "4️⃣ Xu & Yadlowsky (2022). `Calibration Error for Heterogeneous Treatment Effects <https://proceedings.mlr.press/v151/xu22c.html>`__\\ ."
+msgstr "4️⃣ Xu & Yadlowsky (2022). `Calibration Error for Heterogeneous Treatment Effects <https://proceedings.mlr.press/v151/xu22c.html>`__\\ ."
+
+msgid "Can the T-learner beat a simple rule that puts recent buyers first?"
+msgstr "T-learner 能胜过优先联系近期买家的简单规则吗？"
+
+msgid "Uplift@20% compares the two mailing lists at a fixed budget. Qini compares the full rankings."
+msgstr "用 Uplift@20% 比较固定预算下的两份名单，再用 Qini 比较完整排序。"
+
+msgid "Who gets the email? :ref:`Compare gains at 25% <#campaign-size>` or :ref:`compare full rankings with AUUC, Qini or RATE <choosing-an-uplift-metric-compare-curves>`."
+msgstr "给谁发邮件？ :ref:`比较覆盖率为 25% 时的增益 <#campaign-size>`，或 :ref:`用 AUUC、Qini 或 RATE 比较完整排序 <choosing-an-uplift-metric-compare-curves>`。"
+
+msgid "Which segments benefit? :doc:`Compare uplift by percentile <uplift-by-percentile>`."
+msgstr "哪些群体会受益？ :doc:`按百分位区间比较增量 <uplift-by-percentile>`。"
+
+msgid "Can you trust the forecast? :doc:`Check uplift calibration <uplift-calibration>`."
+msgstr "预测值可靠吗？ :doc:`检查增量校准情况 <uplift-calibration>`。"
+
+msgid "The split fixes a random test order with ``random_state=42``. Keep this order for both rankings. If scores tie at the cutoff, :doc:`uplift_at_k </api/metrics/uplift_at_k>` takes the last rows in the tie first. The Qini curve includes the entire tie at once."
+msgstr "划分数据时，``random_state=42`` 固定了测试集的随机行序。两种排序都沿用这一行序。如果分界处有同分顾客，:doc:`uplift_at_k </api/metrics/uplift_at_k>` 优先选取同分组中靠后的行。Qini 曲线则一次纳入整组同分顾客。"
+
+msgid "On this split, **Recency leads at 20%** (8.90 pp vs. 8.22 pp) and on Qini (0.0269 vs. 0.0050). The cutoff selects 2,556 customers. For Recency, 1,783 customers rank above the cutoff, leaving 773 places for 1,543 tied customers. A different tie order can change the winner at 20% while leaving Qini unchanged."
+msgstr "在这次划分中，**按最近购买时间排序在覆盖率为 20% 时领先** （8.90 对 8.22 个百分点），Qini 系数也更高（0.0269 对 0.0050）。共选出 2,556 人。按最近购买时间排序时，1,783 人的分数高于阈值，剩余 773 个名额需从 1,543 位同分顾客中选出。改变同分顾客的顺序可能使另一种排序在 20% 时胜出，而 Qini 系数保持不变。"
+
+msgid "How sensitive is the result to ties?"
+msgstr "同分顾客的顺序对结果有多大影响？"
+
+msgid "We tried 1,000 row orders using NumPy’s ``default_rng(seed).permutation(len(score))`` for seeds 0 through 999. We applied each permutation to the outcomes, assignments and both sets of scores together."
+msgstr "我们用 NumPy 的 ``default_rng(seed).permutation(len(score))`` 生成了 1,000 种行序，随机种子从 0 到 999。每次都对结果、分组和两组分数应用同一个排列。"
+
+msgid "Only seed 880 put the T-learner ahead at 20% (8.42 pp vs. 8.24 pp). Both Qini coefficients stayed the same. This checks sensitivity to ties on one test set. Choose a tie rule before looking at outcomes."
+msgstr "只有种子 880 使 T-learner 在覆盖率为 20% 时领先（8.42 对 8.24 个百分点）。两个 Qini 系数都没有变化。这个检查只反映当前测试集对同分顺序的敏感性。请在查看结果之前确定如何处理同分。"
+
+msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
+msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"

@@ -9,106 +9,272 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: user_guide/models/solo_model.rst
-msgid "An S-learner predicts a customer's outcome with and without treatment. See how SLearner estimates uplift from the difference between those predictions."
-msgstr "S-learner 分别预测顾客在接受干预和未接受干预时的结果。了解 SLearner 如何利用两次预测之差估计增量。"
-
-#: user_guide/models/solo_model.rst
-msgid "Single model with treatment as feature"
-msgstr "将干预标记作为特征"
-
-#: user_guide/models/solo_model.rst
-msgid "Single model with treatment interactions"
-msgstr "单模型法中的干预交互项"
-
-#: user_guide/models/solo_model.rst
-msgid "Single model with multiple treatments"
-msgstr "用单个模型比较多种干预"
-
-#: user_guide/models/solo_model.rst
-msgid "One model uses flags (0, 0) for control, (1, 0) for A and (0, 1) for B. Both uplift estimates use the same control prediction."
-msgstr "同一个模型用 (0, 0) 表示对照组，用 (1, 0) 表示干预 A 组，用 (0, 1) 表示干预 B 组。两种干预的增量估计都使用同一个对照组预测值。"
-
-#: user_guide/models/solo_model.rst
-msgid "References"
-msgstr "参考文献"
-
-#: user_guide/models/solo_model.rst
-msgid "1️⃣ Lo, Victor. (2002). The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
-msgstr "1️⃣ Lo, Victor. (2002). The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
-
-#: user_guide/models/solo_model.rst
-msgid "Examples"
-msgstr "示例"
-
-#: user_guide/models/solo_model.rst
-msgid ":doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`"
-msgstr ":doc:`应该给哪些顾客发送短信？ </tutorials/retailhero-uplift-models>` · :doc:`俄文版 </tutorials/retailhero-uplift-models-ru>`"
-
-#: user_guide/models/solo_model.rst
-msgid "Compare how SLearner and four other models rank customers by predicted uplift in the X5 RetailHero campaign."
-msgstr "在 X5 RetailHero 短信营销活动中，比较 SLearner 和其他四个模型如何根据预测增量对顾客进行排序。"
-
-#: user_guide/models/solo_model.rst
-msgid ":doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`"
-msgstr ":doc:`两种邮件分别对网站访问有什么影响？ </tutorials/multi-treatment-uplift>`"
-
-#: user_guide/models/solo_model.rst
-msgid "Fit one model to all three groups in the Hillstrom experiment and compare each email with no email."
-msgstr "用 Hillstrom 实验中三个组的数据训练一个模型，分别将两种邮件与不发邮件的情况进行比较。"
-
-#: user_guide/models/solo_model.rst
-msgid ":doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`"
-msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplift-model-shap-values>`"
-
-#: user_guide/models/solo_model.rst
-msgid "Use SHAP to see how much past spending and other features contribute to the uplift predicted by SLearner."
-msgstr "用 SHAP 查看历史消费金额等特征对 SLearner 预测的增量各有多大贡献。"
-
-#: user_guide/models/solo_model.rst
 msgid "S-learner (single model)"
 msgstr "S-learner（单模型法）"
 
-#: user_guide/models/solo_model.rst
-msgid "Would a coupon change a customer's decision to buy? An **S-learner** estimates the chance of a purchase with and without the coupon using a single model. Sharing data across groups helps when one group is small, but the model may ignore a weak treatment signal."
-msgstr "优惠券会改变顾客的购买决定吗？**S-learner** 用同一个模型估计发券和不发券时的购买概率。当某组样本较少时，共享数据有助于学习，但模型也可能忽略微弱的干预信号。"
+msgid "An **S-learner** trains a single model on both groups and uses the treatment assignment as an extra feature. The S stands for **single**."
+msgstr "**S-learner** 将干预分配作为额外特征，用两组数据训练同一个模型。S 代表单个模型（single）。"
 
-#: user_guide/models/solo_model.rst
-msgid "**Fit.** Pool both groups. Use the customer's pre-treatment features :math:`X` and a flag :math:`W` (1 for a coupon, 0 for control) to predict the outcome :math:`Y`. In a randomized experiment, customers with similar features should have a chance of receiving either assignment."
-msgstr "**训练。** 合并两组数据，用顾客在干预前的特征 :math:`X` 和分组标记 :math:`W` （发券为 1，对照为 0）预测结果 :math:`Y`。在随机实验中，特征相近的顾客应当都有机会被分到任一组。"
+msgid "For the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, suppose we want to predict whether a customer will visit the website within 14 days. We’ll use a decision tree as the base classifier."
+msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>` 中，我们想预测顾客是否会在 14 天内访问网站。这里用决策树作为基础分类器。"
 
-#: user_guide/models/solo_model.rst
-msgid "**Predict.** Keep the features fixed and change only the flag. Subtract the control prediction from the treatment prediction. If the predicted probabilities are 20% with a coupon and 15% without, the estimated uplift is 5 percentage points."
-msgstr "**预测。** 保持特征不变，只切换分组标记。用干预时的预测值减去对照时的预测值。如果发券时的购买概率为 20%，不发券时为 15%，则估计的增量为 5 个百分点。"
+msgid "Once the model is trained, we can ask it two questions about the same customer."
+msgstr "模型训练好后，我们可以针对同一位顾客提出两个问题。"
 
-#: user_guide/models/solo_model.rst
-msgid ":doc:`SLearner </api/models/SLearner>` adds the flag for you. Pass the assignments separately from the features as in the :ref:`model inputs example <model-inputs>`."
-msgstr ":doc:`SLearner </api/models/SLearner>` 会自动添加分组标记。请像 :ref:`模型输入示例 <model-inputs>` 中那样，将分组信息与特征分开传入。"
+msgid "How likely is the customer to visit the website if we send an email?"
+msgstr "如果发邮件，这位顾客访问网站的概率是多少？"
 
-#: user_guide/models/solo_model.rst
-msgid "For two offers A and B, train on two flags. Control customers have (0, 0), A has (1, 0) and B has (0, 1). Predict all three outcomes for each customer and compare each offer with the same control prediction. A regressor can estimate changes in spending in the same way."
-msgstr "比较优惠方案 A 和 B 时，用两个标记训练模型。对照组为 (0, 0)，A 组为 (1, 0)，B 组为 (0, 1)。为每位顾客预测三种结果，再分别减去同一个对照预测值。同样的方法也可用回归模型估计消费金额的变化。"
+msgid "How likely is the same customer to visit the website if we don't?"
+msgstr "如果不发邮件，同一位顾客访问网站的概率是多少？"
 
-#: user_guide/models/solo_model.rst
-msgid "In older scikit-uplift examples, you may see our original S-learner, ``SoloModel``. In 0.8.0, we introduced ``SLearner`` to match the name used in the causal inference literature. It still fits a single model, even when you compare several offers."
-msgstr "在早期的 scikit-uplift 示例中，你可能会看到我们最初实现的 S-learner，名为 ``SoloModel``。为了与因果推断文献中的术语保持一致，我们在 0.8.0 版中引入了 ``SLearner``。即使要比较多种优惠方案，它也只拟合一个模型。"
+msgid "The difference between these two predictions gives us the **estimated uplift**."
+msgstr "这两个预测概率之差就是\\ **估计增量**。"
 
-#: user_guide/models/solo_model.rst
-msgid ":ref:`Migrating from SoloModel to SLearner <migrate-to-slearner>`"
-msgstr ":ref:`从 SoloModel 迁移到 SLearner <migrate-to-slearner>`"
+msgid "Single model with treatment as feature"
+msgstr "将干预标记作为特征"
 
-#: user_guide/models/solo_model.rst
+msgid "How does one model learn from both groups? We train it on :math:`n` customers with :math:`d` features each, then estimate uplift for :math:`m` new customers."
+msgstr "一个模型如何从两组数据中学习？我们用 :math:`n` 位顾客的数据训练模型，每位顾客有 :math:`d` 个特征，再为 :math:`m` 位新顾客估计增量。"
+
+msgid "1. Read the training data"
+msgstr "1. 读取训练数据"
+
+msgid ":math:`X` contains features measured before assignment. :math:`W=1` means assigned to Mens E-Mail and :math:`W=0` means assigned to No E-Mail. :math:`Y=1` records a visit within two weeks. A customer can visit without an email."
+msgstr ":math:`X` 是分组前的特征。:math:`W=1` 表示分到邮件组（Mens E-Mail），:math:`W=0` 表示对照组（No E-Mail）。:math:`Y=1` 表示两周内访问了网站。没收到邮件的顾客也可能访问。"
+
+msgid "Rows 1 through n align across X, W and Y."
+msgstr "X、W 和 Y 的第 1 行至第 n 行逐行对应。"
+
+msgid "2. Add treatment as a feature"
+msgstr "2. 把干预作为特征"
+
+msgid "Append the observed assignment to each row. The number of customers :math:`n` stays the same. Each row now has :math:`d+1` features."
+msgstr "在每行末尾加入实际分配标记。顾客数 :math:`n` 不变，每行有 :math:`d+1` 个特征。"
+
+msgid "Append W to X."
+msgstr "将 W 拼接到 X。"
+
+msgid "3. Train on both groups"
+msgstr "3. 合并两组训练"
+
+msgid "The base classifier learns to predict visits. In scikit-uplift, pass the assignments separately to ``SLearner``. It adds the column before calling the classifier’s ``fit`` method."
+msgstr "基础分类器学习预测访问。调用 ``SLearner`` 时单独传入分组信息，它会先添加这一列，再调用基础分类器的 ``fit`` 方法。"
+
+msgid "Fit the classifier on X and W with Y as the target."
+msgstr "用 X 和 W 预测 Y。"
+
+msgid "4. Predict with email"
+msgstr "4. 预测发邮件时的结果"
+
+msgid "Set the flag to one for all :math:`m` new customers. The classifier returns one predicted visit probability per customer."
+msgstr "将所有 :math:`m` 位新顾客的标记设为 1。分类器为每位顾客预测一个访问概率。"
+
+msgid "The m rows yield m visit probabilities with the flag set to 1"
+msgstr "对 m 行数据预测 m 个访问概率，分组标记为 1"
+
+msgid "5. Predict without email"
+msgstr "5. 预测不发邮件时的结果"
+
+msgid "Keep the same :math:`m` rows in the same order. Set the flag to zero and predict again with the same classifier."
+msgstr "保持这 :math:`m` 行的特征和顺序不变，将标记设为 0，再用同一分类器预测。"
+
+msgid "The m rows yield m visit probabilities with the flag set to 0"
+msgstr "对 m 行数据预测 m 个访问概率，分组标记为 0"
+
+msgid "6. Estimate uplift"
+msgstr "6. 估计增量"
+
+msgid "Suppose the decision tree gives the predictions below. The second customer is most likely to visit after an email. The first has the largest predicted increase. For the third, the tree predicts a decrease of 15 percentage points."
+msgstr "假设决策树给出以下预测。第二位顾客收到邮件后的访问概率最高，第一位的预计增幅最大，第三位的预计访问概率则下降 15 个百分点。"
+
+msgid "Estimated effects in percentage points: +20, +5, −15."
+msgstr "估计增量分别为 +20、+5、−15 个百分点。"
+
+msgid "Putting it all together"
+msgstr "回顾整个过程"
+
+msgid "For each customer, change only the email flag and subtract the two predictions. In this diagram, :math:`k` counts the original customer features, just like :math:`d` in the steps above."
+msgstr "对每位顾客，只改变邮件标记，再将两次预测值相减。下图中 :math:`k` 表示原始顾客特征的数量，与前面步骤中的 :math:`d` 含义相同。"
+
 msgid "The S-learner changes the treatment flag and subtracts the two predictions."
 msgstr "S-learner 切换干预标记，再用两次预测值相减。"
 
-#: user_guide/models/solo_model.rst
-msgid "The S-learner adds products of the features and the treatment flag."
-msgstr "S-learner 将特征与干预标记的乘积作为额外特征。"
+msgid "\\text{Uplift}(x)=\\hat y_{\\text{treatment}}(x)-\\hat y_{\\text{control}}(x)"
+msgstr "\\text{Uplift}(x)=\\hat y_{\\text{treatment}}(x)-\\hat y_{\\text{control}}(x)"
 
-#: user_guide/models/solo_model.rst
-msgid "\\hat{\\tau}(x) = \\hat{m}(x, 1) - \\hat{m}(x, 0)\n\n"
-msgstr "\\hat{\\tau}(x) = \\hat{m}(x, 1) - \\hat{m}(x, 0)\n\n"
+msgid "For the first customer on slide 6, the model predicts a 30% chance of visiting with email and a 10% chance without it. These are illustrative predictions for one profile. The observed Hillstrom group averages were 18.28% and 10.62%."
+msgstr "第 6 步中，模型预测第一位顾客收到邮件后的访问概率为 30%，不发邮件时为 10%。这是针对一种顾客特征组合的假设预测值。Hillstrom 两组实际观测到的平均访问率分别为 18.28% 和 10.62%。"
 
-#: user_guide/models/solo_model.rst
-msgid "With a flag alone, a linear regression gives everyone the same treatment effect. In logistic regression, the change is constant on the log-odds scale. To let each feature have a different coefficient in each group, use ``method=\"treatment_interaction\"`` with numeric features. ``SLearner`` multiplies each feature by the flag and adds the products automatically. They are zero for controls and equal the original features for treated customers."
-msgstr "只添加分组标记时，线性回归给所有人估计的干预效应相同。逻辑回归中保持不变的是对数几率的变化。要让同一数值特征在两组中有不同的系数，可使用 ``method=\"treatment_interaction\"``。``SLearner`` 会自动将特征与分组标记相乘并加入模型。这些乘积在对照组为零，在干预组等于原特征。"
+msgid "\\text{Uplift}=30\\%-10\\%=20\\text{ pp}"
+msgstr "\\text{Uplift}=30\\%-10\\%=20\\text{ pp}"
+
+msgid "For classification, we subtract predicted probabilities. Here the estimated increase is **20 percentage points**. For spending, we subtract predicted amounts. With linear regression and no treatment interactions, that difference is constant across customers."
+msgstr "分类时将预测概率相减，这里的预计增幅为 **20 个百分点**。预测消费金额时则将预测金额相减。如果使用线性回归且没有干预交互项，所有顾客的预测差值都相同。"
+
+msgid "By default, :doc:`SLearner </api/models/SLearner>` uses ``method=\"dummy\"``. Pass the treatment assignments separately to ``fit``. The model adds them as a feature automatically."
+msgstr "默认情况下，:doc:`SLearner </api/models/SLearner>` 使用 ``method=\"dummy\"``。将分组标记单独传给 ``fit``，模型会自动将其添加为特征。"
+
+msgid "Can the effect vary by customer?"
+msgstr "干预效应会因人而异吗？"
+
+msgid "In a linear regression for spending, the coefficient :math:`\\beta_w` tells us how much predicted spending changes when the email flag :math:`w` switches from 0 to 1, holding the other features fixed."
+msgstr "在线性回归中，其他特征保持不变时，系数 :math:`\\beta_w` 表示邮件标记 :math:`w` 从 0 变为 1 时预测消费金额的变化。"
+
+msgid "\\hat y(x,w)=\\beta_0+\\beta_1x_1+\\dots+\\beta_dx_d+\\beta_w\\cdot w"
+msgstr "\\hat y(x,w)=\\beta_0+\\beta_1x_1+\\dots+\\beta_dx_d+\\beta_w\\cdot w"
+
+msgid "Keep the customer’s features fixed. Substitute :math:`w=1` for email and :math:`w=0` for no email. Then subtract the entire second prediction from the first."
+msgstr "保持顾客特征不变。发邮件时代入 :math:`w=1`，不发邮件时代入 :math:`w=0`。用第一个预测值减去整个第二个预测值。"
+
+msgid "Subtract the entire no-email prediction from the email prediction. Identical terms cancel, leaving β_w times 1 minus β_w times 0, or β_w."
+msgstr "发邮件的预测值减去不发邮件的整个预测值。相同项抵消，剩下 β_w 乘 1 减去 β_w 乘 0，结果为 β_w。"
+
+msgid "The intercept and all customer features cancel out. Only :math:`\\beta_w` remains. This model estimates the same change in spending for every customer."
+msgstr "截距项和所有顾客特征项都抵消了，只剩下 :math:`\\beta_w`。因此，模型对每位顾客预测的消费金额变化都相同。"
+
+msgid "**How can we make uplift depend on customer features?**"
+msgstr "**如何让增量随顾客特征变化？**"
+
+msgid "For simplicity, keep just one feature :math:`x_1`, the number of visits last month. Add the product :math:`w\\cdot x_1` as a new feature. Its coefficient, :math:`\\beta_{w1}`, tells us how much the estimated effect of the email changes with each additional past visit."
+msgstr "为便于说明，只保留一个特征 :math:`x_1`，即上个月的访问次数。把乘积 :math:`w\\cdot x_1` 作为新特征。它的系数 :math:`\\beta_{w1}` 表示上个月每多一次访问，邮件的估计效应会改变多少。"
+
+msgid "The shared terms cancel. The interaction contributes β_w1 times x₁ with email and zero without, so estimated uplift is β_w plus β_w1 times x₁."
+msgstr "相同项抵消。发邮件时交互项为 β_w1 乘以 x₁，不发时为零。估计增量为 β_w 加上 β_w1 乘以 x₁。"
+
+msgid "The original :math:`x_1` term cancels. The interaction survives because :math:`1\\cdot x_1=x_1` and :math:`0\\cdot x_1=0`. Suppose the email adds 2 dollars in expected spending for someone with no previous visits and 1 dollar more for each past visit. The estimated uplift is **2 dollars for zero visits** and **5 dollars for three visits**."
+msgstr "原来的 :math:`x_1` 项抵消了。交互项保留下来，因为 :math:`1\\cdot x_1=x_1`，而 :math:`0\\cdot x_1=0`。假设上个月没有访问的顾客收到邮件后预计多消费 2 美元，上个月每多一次访问，预计增量再增加 1 美元。那么，**零次访问对应 2 美元**，**三次访问对应 5 美元**。"
+
+msgid "For numeric features, ``SLearner`` can add these products automatically with ``method=\"treatment_interaction\"``."
+msgstr "对于数值特征，``SLearner`` 可通过 ``method=\"treatment_interaction\"`` 自动添加这些乘积项。"
+
+msgid "The S-learner inserts X · W between X and W. The first row becomes (1, 42, 1, 42, 1) and the second becomes (0, 19, 0, 0, 0)."
+msgstr "S-learner 在 X 和 W 之间插入交互项 X · W。第一行变为 (1, 42, 1, 42, 1)，第二行变为 (0, 19, 0, 0, 0)。"
+
+msgid "In logistic regression without interactions, the email shifts every customer’s log-odds of a visit by the same amount. The change in visit probability can vary in size, but its sign is the same for everyone."
+msgstr "在不含交互项的逻辑回归中，发邮件与不发邮件时的访问对数几率之差对所有顾客都相同。访问概率的变化幅度可以因人而异，但变化方向一致。"
+
+msgid "Trees and neural networks can learn interactions without explicit product terms. With ``method=\"dummy\"``, a tree that never splits on :math:`W` predicts zero uplift for every customer. With ``method=\"treatment_interaction\"``, the tree can still split on a product such as :math:`x_1 \\cdot w`."
+msgstr "决策树和神经网络可以自行学习交互关系。使用 ``method=\"dummy\"`` 时，如果决策树从未按 :math:`W` 切分，它为每位顾客预测的增量都为零。使用 ``method=\"treatment_interaction\"`` 时，即使不按邮件标记切分，决策树仍可按 :math:`x_1 \\cdot w` 等交互项切分。"
+
+msgid "Single model with multiple treatments"
+msgstr "用单个模型比较多种干预"
+
+msgid "So far, we’ve kept things simple by comparing just two groups in the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>` — ``Mens E-Mail`` and ``No E-Mail``. The original experiment also included a third group, ``Womens E-Mail``. How can we use one S-learner to estimate the uplift of each email?"
+msgstr "为了简化问题，我们在介绍 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 时只比较了两组，``Mens E-Mail`` 和 ``No E-Mail``。原实验还有第三组 ``Womens E-Mail``。怎样用一个 S-learner 分别估计两种邮件的增量？"
+
+msgid "1. Bring back the third group"
+msgstr "1. 重新加入第三组"
+
+msgid "Use all 64,000 customers. The men’s email (M) and the women’s email (W) share the No E-Mail control group."
+msgstr "使用全部 64,000 位顾客的数据。男装邮件（M）和女装邮件（W）共用不发邮件的对照组。"
+
+msgid "Control 21,306, M 21,307, W 21,387."
+msgstr "对照组 21,306 人，男装邮件组（M）21,307 人，女装邮件组（W）21,387 人。"
+
+msgid "2. Encode the assignment"
+msgstr "2. 编码分组信息"
+
+msgid "The two columns of the assignment matrix are the flags for M and W. A customer can receive only one email. Both flags are zero for controls."
+msgstr "分组矩阵的两列分别是男装邮件（M）和女装邮件（W）的标记。每位顾客最多收到一封邮件，对照组的两个标记均为零。"
+
+msgid "Control (0,0), M (1,0), W (0,1)."
+msgstr "对照组 (0,0)，M 组 (1,0)，W 组 (0,1)。"
+
+msgid "3. Train a single model"
+msgstr "3. 训练一个模型"
+
+msgid "The classifier uses customer features and both flags to predict whether the customer visited within 14 days. Each row has one observed outcome."
+msgstr "分类器使用顾客特征和两个标记预测顾客是否在 14 天内访问网站。每行只有一个观测结果。"
+
+msgid "Fit on X and the two email flags with target Y."
+msgstr "以 X 和两种邮件的标记为特征、Y 为目标训练模型。"
+
+msgid "4. Predict three scenarios"
+msgstr "4. 预测三种情形"
+
+msgid "Keep the customer’s features fixed and change only the flags. The probabilities in this and the next two slides are illustrative."
+msgstr "保持顾客特征不变，只改变两个标记。本页及后两页的预测值仅供演示。"
+
+msgid "Control 10%, M 18%, W 13%."
+msgstr "对照组 10%，M 组 18%，W 组 13%。"
+
+msgid "5. Estimate both effects"
+msgstr "5. 估计两种邮件的增量"
+
+msgid "Subtract the same 10% no-email prediction from each email prediction. For this customer, the men’s email has the larger estimated uplift."
+msgstr "把两种邮件的预测概率分别减去不发邮件时的预测概率 10%。对这位顾客而言，男装邮件的预计增量更高。"
+
+msgid "M +8 pp, W +3 pp."
+msgstr "M 增加 8 个百分点，W 增加 3 个百分点。"
+
+msgid "6. Choose the best option"
+msgstr "6. 选择最佳方案"
+
+msgid "To maximize visits at equal cost, choose the largest positive uplift. If neither email improves on no email, send nothing."
+msgstr "若成本相同且目标是增加访问人数，就选择正增量最大的邮件。若两者均无改善，则不发邮件。"
+
+msgid "Customers 1, 2 and 3 get M, W and no email respectively."
+msgstr "顾客 1 收到男装邮件（M），顾客 2 收到女装邮件（W），顾客 3 不收到邮件。"
+
+msgid "Fit once and subtract the no-email prediction from each email prediction."
+msgstr "训练一次，分别减去不发邮件时的预测值。"
+
+msgid "Pass one treatment label per customer to :doc:`SLearner </api/models/SLearner>` and set ``control=\"No E-Mail\"`` when using the Hillstrom labels. The model creates the flags. ``predict(X)`` returns one uplift column per email in ``treatment_labels_`` order."
+msgstr "使用 Hillstrom 原始标签时，向 :doc:`SLearner </api/models/SLearner>` 传入每位顾客的分组标签，并设置 ``control=\"No E-Mail\"``。模型自动生成标记。``predict(X)`` 按 ``treatment_labels_`` 的顺序为每种邮件返回一列增量。"
+
+msgid "When should you use an S-learner?"
+msgstr "何时使用 S-learner？"
+
+msgid "Try an S-learner when groups share patterns or one group is small. One model can use all the rows, but regularization can shrink a weak treatment signal toward zero. If the model ignores assignment, every estimated effect is zero."
+msgstr "当各组有共同规律或某组样本较少时，可以尝试 S-learner。一个模型能利用全部样本，但正则化可能使微弱的干预信号趋近于零。若模型忽略分组信息，估计效应就全为零。"
+
+msgid "What if each group had its own model? That’s the idea behind the :doc:`T-learner <two_models>`."
+msgstr "如果为每组单独训练一个模型呢？这就是 :doc:`T-learner <two_models>` 的思路。"
+
+msgid "In older scikit-uplift examples, you may see our original S-learner, ``SoloModel``. In 0.8.0, we introduced ``SLearner`` to match the name used in the causal inference literature. It still fits a single model, even when you compare several offers."
+msgstr "在早期的 scikit-uplift 示例中，你可能会看到我们最初实现的 S-learner，名为 ``SoloModel``。为了与因果推断文献中的术语保持一致，我们在 0.8.0 版中引入了 ``SLearner``。即使要比较多种优惠方案，它也只拟合一个模型。"
+
+msgid ":ref:`Migrating from SoloModel to SLearner <migrate-to-slearner>`"
+msgstr ":ref:`从 SoloModel 迁移到 SLearner <migrate-to-slearner>`"
+
+msgid "References"
+msgstr "参考文献"
+
+msgid "1️⃣ Lo, Victor. (2002). `The True Lift Model <https://doi.org/10.1145/772862.772872>`__\\  - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
+msgstr "1️⃣ Lo, Victor. (2002). `The True Lift Model <https://doi.org/10.1145/772862.772872>`__\\  - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
+
+msgid "2️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ ."
+msgstr "2️⃣ Künzel et al. (2019). `Metalearners for estimating heterogeneous treatment effects using machine learning <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__\\ ."
+
+msgid "Python examples"
+msgstr "Python 示例"
+
+msgid ":doc:`Which customers should receive an SMS? </tutorials/retailhero-uplift-models>` · :doc:`Russian version </tutorials/retailhero-uplift-models-ru>`"
+msgstr ":doc:`应该给哪些顾客发送短信？ </tutorials/retailhero-uplift-models>` · :doc:`俄文版 </tutorials/retailhero-uplift-models-ru>`"
+
+msgid "Compare how SLearner and four other models rank customers by predicted uplift in the X5 RetailHero campaign."
+msgstr "在 X5 RetailHero 短信营销活动中，比较 SLearner 和其他四个模型如何根据预测增量对顾客进行排序。"
+
+msgid ":doc:`How does each email affect website visits? </tutorials/multi-treatment-uplift>`"
+msgstr ":doc:`两种邮件分别对网站访问有什么影响？ </tutorials/multi-treatment-uplift>`"
+
+msgid "Fit one model to all three groups in the Hillstrom experiment and compare each email with no email."
+msgstr "用 Hillstrom 实验中三个组的数据训练一个模型，分别将两种邮件与不发邮件的情况进行比较。"
+
+msgid ":doc:`What explains one customer’s uplift prediction? </tutorials/uplift-model-shap-values>`"
+msgstr ":doc:`如何解释某位顾客的增量预测结果？ </tutorials/uplift-model-shap-values>`"
+
+msgid "Use SHAP to see how much past spending and other features contribute to the uplift predicted by SLearner."
+msgstr "用 SHAP 查看历史消费金额等特征对 SLearner 预测的增量各有多大贡献。"
+
+msgid "Fit SLearner on two equally likely Hillstrom arms, men’s email and no email. The five numbers are estimated changes in visit probability in percentage points for the first five held-out customers. All seven model examples use the same split (scikit-uplift 0.9.0 or later)."
+msgstr "用 Hillstrom 实验中等概率分配的男士商品邮件组和对照组训练 SLearner。输出的五个数字表示测试集中前五位顾客的访问概率变化估计值，单位为百分点。七个模型示例使用相同的数据划分（scikit-uplift 0.9.0 或更高版本）。"
+
+msgid "**Run the full notebooks**"
+msgstr "**运行完整的笔记本**"
+
+msgid "Training uses the observed assignments. At prediction time, the same model scores each row twice, with the email flag set to 1 and then to 0."
+msgstr "上图是训练过程，使用实验中的实际分组。下图是预测过程，同一模型对每行预测两次，先将邮件标记设为 1，再设为 0。"
+
+msgid "Multiply each row of :math:`X` by its email flag :math:`W`. The new columns copy the original features for the email group and contain zeros for controls. The flag stays in the last column."
+msgstr "将 :math:`X` 的每一行乘以该行的邮件标记 :math:`W`。邮件组的交互项等于原始特征，对照组的交互项都为零。邮件标记仍在最后一列。"

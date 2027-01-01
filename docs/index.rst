@@ -27,8 +27,10 @@ uplift models with a scikit-learn-style API.
 Why sklift
 ##########
 
-* :doc:`A practical User Guide <user_guide/index>` — learn uplift modeling through
-  clear explanations, diagrams, and worked examples.
+* Follow the Hillstrom email experiment in the :doc:`User Guide <user_guide/index>`.
+  The men’s email raised the visit rate by an estimated 7.66 percentage points
+  on average. With a budget of 10,000 emails, :doc:`whom would you contact
+  <tutorials/hillstrom-campaign>`?
 * :doc:`Choose an uplift model <user_guide/models/index>`.
   One approach trains a single model with a feature that records who received
   the message. Another trains two models, one for customers who received it
@@ -64,9 +66,14 @@ Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner
 **Ranking metrics**
 
 1. :ref:`Uplift@k <uplift-at-k>`
-2. :ref:`Area Under Uplift Curve <uplift-auc>`
-3. :ref:`Area Under Qini Curve <qini-auc>`
+2. :ref:`Area under the uplift curve (AUUC) <uplift-auc>`
+3. :ref:`Qini coefficient <qini-auc>`
 4. :ref:`Cumulative gain <cumulative-gain>`
+5. :doc:`Rank-weighted average treatment effects (RATE) <user_guide/metrics/rate>`
+
+:doc:`Choose a metric <user_guide/metrics/choosing-an-uplift-metric>` to compare
+rankings. To check the size of predicted effects, see
+:doc:`uplift calibration <user_guide/metrics/uplift-calibration>`.
 
 **Treatment policies**
 
@@ -164,48 +171,7 @@ If you have any questions, please contact us at team@uplift-modeling.com
 Papers and materials
 #####################
 
-1. Gutierrez, P., & Gérardy, J. Y.
-	Causal Inference and Uplift Modelling: A Review of the Literature.
-	In International Conference on Predictive Applications and APIs (pp. 1-13).
-
-2. Artem Betlei, Criteo Research; Eustache Diemert, Criteo Research; Massih-Reza Amini, Univ. Grenoble Alpes
-	Dependent and Shared Data Representations improve Uplift Prediction in Imbalanced Treatment Conditions
-	FAIM'18 Workshop on CausalML.
-
-3. Eustache Diemert, Artem Betlei, Christophe Renaudin, and Massih-Reza Amini. 2018.
-    A Large Scale Benchmark for Uplift Modeling.
-    In Proceedings of AdKDD & TargetAd (ADKDD’18). ACM, New York, NY, USA, 6 pages.
-
-4. Athey, Susan, and Imbens, Guido. 2015.
-    Machine learning methods for estimating heterogeneous causal effects.
-    Preprint, arXiv:1504.01132. Google Scholar.
-
-5. Oscar Mesalles Naranjo. 2012.
-    Testing a New Metric for Uplift Models.
-    Dissertation Presented for the Degree of MSc in Statistics and Operational Research.
-
-6. Kane, K., V. S. Y. Lo, and J. Zheng. 2014.
-    Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling:
-    Comparison of New and Existing Methods.
-    Journal of Marketing Analytics 2 (4): 218–238.
-
-7. Maciej Jaskowski and Szymon Jaroszewicz.
-    Uplift modeling for clinical trial data.
-    ICML Workshop on Clinical Data Analysis, 2012.
-
-8. Lo, Victor. 2002.
-    The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing.
-    SIGKDD Explorations. 4. 78-86.
-
-9. Zhao, Yan & Fang, Xiao & Simchi-Levi, David. 2017.
-    Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66.
-
-10. Nicholas J Radcliffe. 2007.
-	Using control groups to target on predicted lift: Building and assessing uplift model.
-	Direct Marketing Analytics Journal, (3):14–21, 2007.
-
-11. Devriendt, F., Guns, T., & Verbeke, W. 2020.
-	Learning to rank for uplift modeling. ArXiv, abs/2002.05897.
+Browse the :doc:`User Guide references <user_guide/references>` to find research on uplift modeling and the chapters that use it.
 
 ===============
 

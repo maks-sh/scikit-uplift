@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="394" viewBox="0 0 680 394" font-family="Arial, PingFang SC, sans-serif" font-weight="700" text-anchor="middle">
+  <title>每组 100 位顾客</title>
+  <defs>
+  <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z"/>
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23
+             C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33
+             C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13"/>
+  </g>
+  </defs>
+  <rect x="0" y="0" width="680" height="394" fill="#f7cf24" rx="0"/>
+  <rect x="0" y="0" width="680" height="58" fill="#121018" rx="0"/>
+  <text x="340" y="39" font-size="28" fill="#fff" text-anchor="middle">每组 100 位顾客</text>
+  <text x="342" y="97" font-size="24" fill="#121018" text-anchor="middle">A 组</text>
+  <text x="555" y="97" font-size="24" fill="#121018" text-anchor="middle">B 组</text>
+  <rect x="15" y="112" width="650" height="170" fill="#fff9e7" rx="9"/>
+  <use href="#buyer" transform="translate(40 120) scale(.83)" color="#015c50"/>
+  <text x="65" y="142" font-size="20" fill="#015c50" text-anchor="start">可说服型</text>
+  <rect x="245" y="128" width="146" height="14" fill="#e6dfcd" rx="2"/>
+  <rect x="245" y="128" width="11.68" height="14" fill="#015c50" rx="1"/>
+  <text x="423" y="143" font-size="23" fill="#015c50" text-anchor="middle">8</text>
+  <rect x="458" y="128" width="146" height="14" fill="#e6dfcd" rx="2"/>
+  <rect x="458" y="128" width="8.76" height="14" fill="#015c50" rx="1"/>
+  <text x="636" y="143" font-size="23" fill="#015c50" text-anchor="middle">6</text>
+  <use href="#buyer" transform="translate(40 161) scale(.83)" color="#ab102f"/>
+  <text x="65" y="183" font-size="20" fill="#ab102f" text-anchor="start">反感型</text>
+  <rect x="245" y="169" width="146" height="14" fill="#e6dfcd" rx="2"/>
+  <rect x="245" y="169" width="2.92" height="14" fill="#ab102f" rx="1"/>
+  <text x="423" y="184" font-size="23" fill="#ab102f" text-anchor="middle">2</text>
+  <rect x="458" y="169" width="146" height="14" fill="#e6dfcd" rx="2"/>
+  <text x="636" y="184" font-size="23" fill="#ab102f" text-anchor="middle">0</text>
+  <use href="#buyer" transform="translate(40 202) scale(.83)" color="#4b2494"/>
+  <text x="65" y="224" font-size="20" fill="#4b2494" text-anchor="start">必然响应型</text>
+  <rect x="245" y="210" width="146" height="14" fill="#e6dfcd" rx="2"/>
+  <rect x="245" y="210" width="26.28" height="14" fill="#4b2494" rx="1"/>
+  <text x="423" y="225" font-size="23" fill="#4b2494" text-anchor="middle">18</text>
+  <rect x="458" y="210" width="146" height="14" fill="#e6dfcd" rx="2"/>
+  <rect x="458" y="210" width="29.2" height="14" fill="#4b2494" rx="1"/>
+  <text x="636" y="225" font-size="23" fill="#4b2494" text-anchor="middle">20</text>
+  <use href="#buyer" transform="translate(40 243) scale(.83)" color="#605963"/>
+  <text x="65" y="265" font-size="20" fill="#605963" text-anchor="start">无响应型</text>
+  <rect x="245" y="251" width="146" height="14" fill="#e6dfcd" rx="2"/>
+  <rect x="245" y="251" width="105.12" height="14" fill="#605963" rx="1"/>
+  <text x="423" y="266" font-size="23" fill="#605963" text-anchor="middle">72</text>
+  <rect x="458" y="251" width="146" height="14" fill="#e6dfcd" rx="2"/>
+  <rect x="458" y="251" width="108.04" height="14" fill="#605963" rx="1"/>
+  <text x="636" y="266" font-size="23" fill="#605963" text-anchor="middle">74</text>
+  <text x="35" y="322" font-size="23" fill="#121018" text-anchor="start">新增访客</text>
+  <text x="342" y="322" font-size="25" fill="#121018" text-anchor="middle">8 − 2 = +6</text>
+  <text x="555" y="322" font-size="25" fill="#121018" text-anchor="middle">6 − 0 = +6</text>
+  <rect x="0" y="342" width="680" height="52" fill="#121018" rx="0"/>
+  <text x="340" y="377" font-size="24" fill="#f7cf24" text-anchor="middle">两组增量均为 26% − 20% = +6 个百分点</text>
+</svg>

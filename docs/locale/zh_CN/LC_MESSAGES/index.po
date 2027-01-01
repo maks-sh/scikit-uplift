@@ -42,8 +42,8 @@ msgid "Why sklift"
 msgstr "为什么用 sklift"
 
 #: index.rst
-msgid ":doc:`A practical User Guide <user_guide/index>` — learn uplift modeling through clear explanations, diagrams, and worked examples."
-msgstr ":doc:`实用用户指南 <user_guide/index>` 通过清晰的讲解、图示和分步示例，帮助你学习增量建模。"
+msgid "Follow the Hillstrom email experiment in the :doc:`User Guide <user_guide/index>`. The men’s email raised the visit rate by an estimated 7.66 percentage points on average. With a budget of 10,000 emails, :doc:`whom would you contact <tutorials/hillstrom-campaign>`?"
+msgstr "跟着 :doc:`用户指南 <user_guide/index>` 分析 Hillstrom 邮件实验。我们估计，发送男装邮件使网站访问率平均提高了 7.66 个百分点。如果只能发送 10,000 封邮件，\\ :doc:`你会发给谁 <tutorials/hillstrom-campaign>`？"
 
 #: index.rst:32
 msgid ":doc:`Choose an uplift model <user_guide/models/index>`. One approach trains a single model with a feature that records who received the message. Another trains two models, one for customers who received it and one for those who did not. Both work with scikit-learn estimators."
@@ -106,16 +106,24 @@ msgid ":ref:`Uplift@k <uplift-at-k>`"
 msgstr ":ref:`Uplift@k <uplift-at-k>`"
 
 #: index.rst:55
-msgid ":ref:`Area Under Uplift Curve <uplift-auc>`"
-msgstr ":ref:`增量曲线下面积 <uplift-auc>`"
+msgid ":ref:`Area under the uplift curve (AUUC) <uplift-auc>`"
+msgstr ":ref:`增量曲线下面积（AUUC） <uplift-auc>`"
 
 #: index.rst:56
-msgid ":ref:`Area Under Qini Curve <qini-auc>`"
-msgstr ":ref:`Qini 曲线下面积 <qini-auc>`"
+msgid ":ref:`Qini coefficient <qini-auc>`"
+msgstr ":ref:`Qini 系数 <qini-auc>`"
 
 #: index.rst:69
 msgid ":ref:`Cumulative gain <cumulative-gain>`"
 msgstr ":ref:`累计增益 <cumulative-gain>`"
+
+#: index.rst
+msgid ":doc:`Rank-weighted average treatment effects (RATE) <user_guide/metrics/rate>`"
+msgstr ":doc:`秩加权平均干预效应（RATE） <user_guide/metrics/rate>`"
+
+#: index.rst
+msgid ":doc:`Choose a metric <user_guide/metrics/choosing-an-uplift-metric>` to compare rankings. To check the size of predicted effects, see :doc:`uplift calibration <user_guide/metrics/uplift-calibration>`."
+msgstr ":doc:`选择合适的指标 <user_guide/metrics/choosing-an-uplift-metric>` 来比较模型的排序。要检验预测的效应大小是否准确，请参阅 :doc:`增量校准 <user_guide/metrics/uplift-calibration>`。"
 
 #: index.rst:70
 msgid "**Treatment policies**"
@@ -229,93 +237,8 @@ msgstr "如有疑问，请发邮件至 team@uplift-modeling.com"
 msgid "Papers and materials"
 msgstr "论文与参考资料"
 
-#: index.rst:151
-msgid "Gutierrez, P., & Gérardy, J. Y."
-msgstr "Gutierrez, P., & Gérardy, J. Y."
-
-#: index.rst:150
-msgid "Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
-msgstr "Causal Inference and Uplift Modelling: A Review of the Literature. In International Conference on Predictive Applications and APIs (pp. 1-13)."
-
-#: index.rst:155
-msgid "Artem Betlei, Criteo Research; Eustache Diemert, Criteo Research; Massih-Reza Amini, Univ. Grenoble Alpes"
-msgstr "Artem Betlei, Criteo Research; Eustache Diemert, Criteo Research; Massih-Reza Amini, Univ. Grenoble Alpes"
-
-#: index.rst:154
-msgid "Dependent and Shared Data Representations improve Uplift Prediction in Imbalanced Treatment Conditions FAIM'18 Workshop on CausalML."
-msgstr "Dependent and Shared Data Representations improve Uplift Prediction in Imbalanced Treatment Conditions FAIM'18 Workshop on CausalML."
-
-#: index.rst:159
-msgid "Eustache Diemert, Artem Betlei, Christophe Renaudin, and Massih-Reza Amini. 2018."
-msgstr "Eustache Diemert, Artem Betlei, Christophe Renaudin, and Massih-Reza Amini. 2018."
-
-#: index.rst:158
-msgid "A Large Scale Benchmark for Uplift Modeling. In Proceedings of AdKDD & TargetAd (ADKDD’18). ACM, New York, NY, USA, 6 pages."
-msgstr "A Large Scale Benchmark for Uplift Modeling. In Proceedings of AdKDD & TargetAd (ADKDD’18). ACM, New York, NY, USA, 6 pages."
-
-#: index.rst:163
-msgid "Athey, Susan, and Imbens, Guido. 2015."
-msgstr "Athey, Susan, and Imbens, Guido. 2015."
-
-#: index.rst:162
-msgid "Machine learning methods for estimating heterogeneous causal effects. Preprint, arXiv:1504.01132. Google Scholar."
-msgstr "Machine learning methods for estimating heterogeneous causal effects. Preprint, arXiv:1504.01132. Google Scholar."
-
-#: index.rst:167
-msgid "Oscar Mesalles Naranjo. 2012."
-msgstr "Oscar Mesalles Naranjo. 2012."
-
-#: index.rst:166
-msgid "Testing a New Metric for Uplift Models. Dissertation Presented for the Degree of MSc in Statistics and Operational Research."
-msgstr "Testing a New Metric for Uplift Models. Dissertation Presented for the Degree of MSc in Statistics and Operational Research."
-
-#: index.rst:172
-msgid "Kane, K., V. S. Y. Lo, and J. Zheng. 2014."
-msgstr "Kane, K., V. S. Y. Lo, and J. Zheng. 2014."
-
-#: index.rst:170
-msgid "Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238."
-msgstr "Mining for the Truly Responsive Customers and Prospects Using True-Lift Modeling: Comparison of New and Existing Methods. Journal of Marketing Analytics 2 (4): 218–238."
-
-#: index.rst:176
-msgid "Maciej Jaskowski and Szymon Jaroszewicz."
-msgstr "Maciej Jaskowski and Szymon Jaroszewicz."
-
-#: index.rst:175
-msgid "Uplift modeling for clinical trial data. ICML Workshop on Clinical Data Analysis, 2012."
-msgstr "Uplift modeling for clinical trial data. ICML Workshop on Clinical Data Analysis, 2012."
-
-#: index.rst:180
-msgid "Lo, Victor. 2002."
-msgstr "Lo, Victor. 2002."
-
-#: index.rst:179
-msgid "The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
-msgstr "The True Lift Model - A Novel Data Mining Approach to Response Modeling in Database Marketing. SIGKDD Explorations. 4. 78-86."
-
-#: index.rst:183
-msgid "Zhao, Yan & Fang, Xiao & Simchi-Levi, David. 2017."
-msgstr "Zhao, Yan & Fang, Xiao & Simchi-Levi, David. 2017."
-
-#: index.rst:183
-msgid "Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66."
-msgstr "Uplift Modeling with Multiple Treatments and General Response Types. 10.1137/1.9781611974973.66."
-
-#: index.rst:187
-msgid "Nicholas J Radcliffe. 2007."
-msgstr "Nicholas J Radcliffe. 2007."
-
-#: index.rst:186
-msgid "Using control groups to target on predicted lift: Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007."
-msgstr "Using control groups to target on predicted lift: Building and assessing uplift model. Direct Marketing Analytics Journal, (3):14–21, 2007."
-
-#: index.rst:190
-msgid "Devriendt, F., Guns, T., & Verbeke, W. 2020."
-msgstr "Devriendt, F., Guns, T., & Verbeke, W. 2020."
-
-#: index.rst:190
-msgid "Learning to rank for uplift modeling. ArXiv, abs/2002.05897."
-msgstr "Learning to rank for uplift modeling. ArXiv, abs/2002.05897."
+msgid "Browse the :doc:`User Guide references <user_guide/references>` to find research on uplift modeling and the chapters that use it."
+msgstr "浏览 :doc:`用户指南参考文献 <user_guide/references>`，查阅增量建模研究和引用这些研究的章节。"
 
 #: index.rst:195
 msgid "Tags"

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 226"
+     font-family="Times New Roman, Times, serif" font-size="31" text-anchor="middle">
+  <title>[X, W] → [X, X · W, W]</title>
+  <rect width="100%" height="100%" fill="white"/>
+  <defs>
+    <path id="paren" d="M0 51q-34 82 0 164q-23-82 0-164" fill="#111"/>
+    <g id="features" fill="#3768bc">
+      <text x="24" y="35" font-style="italic">X</text>
+      <text y="84">1</text><text x="48" y="84">42</text>
+      <text y="124">0</text><text x="48" y="124">19</text>
+      <text y="164">0</text><text x="48" y="164">23</text>
+      <text y="204">1</text><text x="48" y="204">60</text>
+    </g>
+    <g id="flag" fill="#c3580b">
+      <text y="35" font-style="italic">W</text>
+      <text y="84">1</text>
+      <text y="124">0</text>
+      <text y="164">1</text>
+      <text y="204">0</text>
+    </g>
+  </defs>
+  <use href="#paren" x="28"/>
+  <use href="#features" x="48"/>
+  <use href="#flag" x="156"/>
+  <use href="#paren" transform="translate(178 0) scale(-1 1)"/>
+  <path d="M213 133h42m-12-11 12 11-12 11" fill="none" stroke="#111" stroke-width="2.5"/>
+  <use href="#paren" x="290"/>
+  <use href="#features" x="310"/>
+  <g fill="#8344b7">
+    <text x="441" y="35" font-style="italic">X · W</text>
+    <text x="417" y="84">1</text><text x="465" y="84">42</text>
+    <text x="417" y="124">0</text><text x="465" y="124">0</text>
+    <text x="417" y="164">0</text><text x="465" y="164">23</text>
+    <text x="417" y="204">0</text><text x="465" y="204">0</text>
+  </g>
+  <use href="#flag" x="512"/>
+  <use href="#paren" transform="translate(534 0) scale(-1 1)"/>
+</svg>

@@ -1,0 +1,444 @@
+{
+  "en": {
+    "datasets/index.html": [
+      "compare-the-datasets",
+      "criteo-uplift",
+      "criteo-uvet",
+      "gym",
+      "hillstrom",
+      "lazada",
+      "lenta",
+      "load-a-dataset-in-python",
+      "megafon",
+      "orange-belgium",
+      "reported-treatment-and-response-figures",
+      "uplift-modeling-datasets",
+      "x5-retailhero"
+    ],
+    "index.html": [
+      "citations",
+      "credits",
+      "id1",
+      "user-guide"
+    ],
+    "introduction/cate.html": [
+      "causal-inference-basics",
+      "references"
+    ],
+    "introduction/clients.html": [
+      "references",
+      "types-of-customers"
+    ],
+    "introduction/comparison.html": [
+      "choosing-a-targeting-model",
+      "id1",
+      "id2",
+      "references",
+      "uplift-modeling-vs-response-and-look-alike-modeling",
+      "uplift-vs-other-models",
+      "when-should-we-use-uplift-modeling",
+      "who-should-get-the-next-100-messages"
+    ],
+    "introduction/data_collection.html": [
+      "apply-the-uplift-model",
+      "data-collection",
+      "data-collection-for-uplift-modeling",
+      "decide-who-gets-the-message",
+      "decide-who-gets-the-text",
+      "draw-a-random-sample",
+      "prepare-the-next-campaign",
+      "references",
+      "run-the-next-campaign",
+      "train-the-uplift-model"
+    ],
+    "introduction/index.html": [
+      "introduction"
+    ],
+    "metrics/budget.html": [
+      "id1",
+      "multi-treatment-budget",
+      "reading-the-multi-treatment-qini-curve",
+      "references",
+      "sharing-a-campaign-budget",
+      "what-does-the-next-pound-buy",
+      "what-if-we-only-have-2"
+    ],
+    "metrics/index.html": [
+      "area-under-qini-curve",
+      "area-under-uplift-curve",
+      "id1",
+      "id2",
+      "id3",
+      "id4",
+      "id5",
+      "plotting-uplift-calibration",
+      "qini-auc",
+      "references",
+      "uplift-at-k",
+      "uplift-auc",
+      "uplift-by-percentile",
+      "uplift-calibration-bands",
+      "uplift-calibration-plot",
+      "uplift-k",
+      "uplift-metrics",
+      "uplift-metrics-guide",
+      "weighted-average-uplift",
+      "worked-example"
+    ],
+    "metrics/policy.html": [
+      "can-we-trust-the-comparison",
+      "choosing-and-evaluating-a-policy",
+      "comparing-two-targeting-rules",
+      "from-predictions-to-a-decision",
+      "id1",
+      "references",
+      "the-hillstrom-experiment",
+      "treatment-policy",
+      "two-ways-to-estimate-value",
+      "what-would-happen-if-we-followed-the-rule"
+    ],
+    "metrics/validation.html": [
+      "do-the-predicted-effects-match-the-experiment",
+      "how-precise-is-the-gain",
+      "treatment-policy-validation",
+      "validating-a-treatment-policy",
+      "which-rule-should-we-use"
+    ],
+    "models/dr_learner.html": [
+      "dr-cross-fitting",
+      "dr-learner-for-multiple-treatments",
+      "dr-prediction",
+      "how-does-cross-fitting-work",
+      "one-visit-two-training-targets",
+      "predicting-uplift-for-new-customers",
+      "references",
+      "which-data-do-we-need",
+      "why-doubly-robust"
+    ],
+    "models/index.html": [
+      "approach-classification",
+      "data-preprocessing",
+      "data-processing",
+      "how-do-the-five-meta-learners-estimate-uplift",
+      "how-does-an-s-learner-differ-from-a-t-learner",
+      "id1",
+      "id2",
+      "model-inputs",
+      "models",
+      "other-uplift-modeling-approaches",
+      "references",
+      "s-learner-vs-t-learner",
+      "uplift-approaches-map",
+      "uplift-modeling-approaches"
+    ],
+    "models/r_learner.html": [
+      "how-do-i-fit-the-model",
+      "how-do-i-use-a-pipeline-for-the-effect-model",
+      "how-do-two-residuals-give-us-uplift",
+      "r-learner-for-one-or-more-treatments",
+      "r-learner-residuals",
+      "r-learner-workflow",
+      "references",
+      "which-customers-enter-each-comparison",
+      "why-does-the-regressor-need-weights"
+    ],
+    "models/revert_label.html": [
+      "class-transformation",
+      "classtransformation",
+      "examples",
+      "examples-using-sklift-models-classtransformation",
+      "predicting-uplift",
+      "references",
+      "training-on-flipped-labels"
+    ],
+    "models/solo_model.html": [
+      "examples",
+      "examples-using-sklift-models-solomodel",
+      "migrating-from-solomodel",
+      "multiple-treatments",
+      "references",
+      "s-learner-single-model",
+      "single-model-approaches",
+      "single-model-with-multiple-treatments",
+      "single-model-with-treatment-as-feature",
+      "single-model-with-treatment-interactions",
+      "solo-model-migration",
+      "solomodel",
+      "treatment-interaction"
+    ],
+    "models/transformed_outcome.html": [
+      "classtransformationreg",
+      "id1",
+      "predicting-uplift",
+      "references",
+      "training-on-transformed-outcomes",
+      "transformed-outcome"
+    ],
+    "models/two_models.html": [
+      "examples",
+      "examples-using-sklift-models-twomodels",
+      "migrating-from-twomodels",
+      "multiple-treatments-independent",
+      "references",
+      "t-learner-separate-models",
+      "two-dependent-models",
+      "two-independent-models",
+      "two-models-approaches",
+      "two-models-migration",
+      "twomodels"
+    ],
+    "models/x_learner.html": [
+      "how-much-weight-does-each-estimate-get",
+      "references",
+      "where-do-the-two-estimates-come-from",
+      "which-probabilities-should-i-supply",
+      "x-learner-for-multiple-treatments",
+      "x-learner-imputation"
+    ],
+    "policies/ab_test.html": [
+      "a-b-testing-response-and-uplift-models",
+      "ab-test-full-groups",
+      "ab-test-targeting-models",
+      "check-purchase-rates-after-one-week",
+      "compare-the-full-groups",
+      "how-to-run-a-b-tests-with-uplift-models",
+      "other-targeting-rules",
+      "response-vs-uplift-models",
+      "response-vs-uplift-models-in-an-a-b-test",
+      "score-customers-and-select-the-top-100",
+      "send-the-offer-to-the-selected-customers",
+      "split-the-audience-before-scoring",
+      "start-with-two-trained-models",
+      "two-uplift-models",
+      "uplift-vs-random-targeting",
+      "what-does-this-a-b-test-measure",
+      "what-if-we-count-only-recipients",
+      "where-did-the-regular-buyers-go"
+    ],
+    "policies/index.html": [
+      "id1",
+      "treatment-policies"
+    ]
+  },
+  "zh-cn": {
+    "datasets/index.html": [
+      "compare-the-datasets",
+      "criteo-uplift",
+      "criteo-uvet",
+      "gym",
+      "hillstrom",
+      "lazada",
+      "lenta",
+      "load-a-dataset-in-python",
+      "megafon",
+      "orange-belgium",
+      "reported-treatment-and-response-figures",
+      "uplift-modeling-datasets",
+      "x5-retailhero"
+    ],
+    "index.html": [
+      "citations",
+      "credits",
+      "id1",
+      "user-guide"
+    ],
+    "introduction/cate.html": [
+      "causal-inference-basics",
+      "references"
+    ],
+    "introduction/clients.html": [
+      "references",
+      "types-of-customers"
+    ],
+    "introduction/comparison.html": [
+      "choosing-a-targeting-model",
+      "id1",
+      "id2",
+      "references",
+      "uplift-modeling-vs-response-and-look-alike-modeling",
+      "uplift-vs-other-models",
+      "when-should-we-use-uplift-modeling",
+      "who-should-get-the-next-100-messages"
+    ],
+    "introduction/data_collection.html": [
+      "apply-the-uplift-model",
+      "data-collection",
+      "data-collection-for-uplift-modeling",
+      "decide-who-gets-the-message",
+      "decide-who-gets-the-text",
+      "draw-a-random-sample",
+      "prepare-the-next-campaign",
+      "references",
+      "run-the-next-campaign",
+      "train-the-uplift-model"
+    ],
+    "introduction/index.html": [
+      "introduction"
+    ],
+    "metrics/budget.html": [
+      "id1",
+      "multi-treatment-budget",
+      "reading-the-multi-treatment-qini-curve",
+      "references",
+      "sharing-a-campaign-budget",
+      "what-does-the-next-pound-buy",
+      "what-if-we-only-have-2"
+    ],
+    "metrics/index.html": [
+      "area-under-qini-curve",
+      "area-under-uplift-curve",
+      "id1",
+      "id2",
+      "id3",
+      "id4",
+      "id5",
+      "plotting-uplift-calibration",
+      "qini-auc",
+      "references",
+      "uplift-at-k",
+      "uplift-auc",
+      "uplift-by-percentile",
+      "uplift-calibration-bands",
+      "uplift-calibration-plot",
+      "uplift-k",
+      "uplift-metrics",
+      "uplift-metrics-guide",
+      "weighted-average-uplift",
+      "worked-example"
+    ],
+    "metrics/policy.html": [
+      "can-we-trust-the-comparison",
+      "choosing-and-evaluating-a-policy",
+      "comparing-two-targeting-rules",
+      "from-predictions-to-a-decision",
+      "id1",
+      "references",
+      "the-hillstrom-experiment",
+      "treatment-policy",
+      "two-ways-to-estimate-value",
+      "what-would-happen-if-we-followed-the-rule"
+    ],
+    "metrics/validation.html": [
+      "do-the-predicted-effects-match-the-experiment",
+      "how-precise-is-the-gain",
+      "treatment-policy-validation",
+      "validating-a-treatment-policy",
+      "which-rule-should-we-use"
+    ],
+    "models/dr_learner.html": [
+      "dr-cross-fitting",
+      "dr-learner-for-multiple-treatments",
+      "dr-prediction",
+      "how-does-cross-fitting-work",
+      "one-visit-two-training-targets",
+      "predicting-uplift-for-new-customers",
+      "references",
+      "which-data-do-we-need",
+      "why-doubly-robust"
+    ],
+    "models/index.html": [
+      "approach-classification",
+      "data-preprocessing",
+      "data-processing",
+      "how-do-the-five-meta-learners-estimate-uplift",
+      "how-does-an-s-learner-differ-from-a-t-learner",
+      "id1",
+      "id2",
+      "model-inputs",
+      "models",
+      "other-uplift-modeling-approaches",
+      "references",
+      "s-learner-vs-t-learner",
+      "uplift-approaches-map",
+      "uplift-modeling-approaches"
+    ],
+    "models/r_learner.html": [
+      "how-do-i-fit-the-model",
+      "how-do-i-use-a-pipeline-for-the-effect-model",
+      "how-do-two-residuals-give-us-uplift",
+      "r-learner-for-one-or-more-treatments",
+      "r-learner-residuals",
+      "r-learner-workflow",
+      "references",
+      "which-customers-enter-each-comparison",
+      "why-does-the-regressor-need-weights"
+    ],
+    "models/revert_label.html": [
+      "class-transformation",
+      "classtransformation",
+      "examples",
+      "examples-using-sklift-models-classtransformation",
+      "predicting-uplift",
+      "references",
+      "training-on-flipped-labels"
+    ],
+    "models/solo_model.html": [
+      "examples",
+      "examples-using-sklift-models-solomodel",
+      "migrating-from-solomodel",
+      "multiple-treatments",
+      "references",
+      "s-learner-single-model",
+      "single-model-approaches",
+      "single-model-with-multiple-treatments",
+      "single-model-with-treatment-as-feature",
+      "single-model-with-treatment-interactions",
+      "solo-model-migration",
+      "solomodel",
+      "treatment-interaction"
+    ],
+    "models/transformed_outcome.html": [
+      "classtransformationreg",
+      "id1",
+      "predicting-uplift",
+      "references",
+      "training-on-transformed-outcomes",
+      "transformed-outcome"
+    ],
+    "models/two_models.html": [
+      "examples",
+      "examples-using-sklift-models-twomodels",
+      "migrating-from-twomodels",
+      "multiple-treatments-independent",
+      "references",
+      "t-learner-separate-models",
+      "two-dependent-models",
+      "two-independent-models",
+      "two-models-approaches",
+      "two-models-migration",
+      "twomodels"
+    ],
+    "models/x_learner.html": [
+      "how-much-weight-does-each-estimate-get",
+      "references",
+      "where-do-the-two-estimates-come-from",
+      "which-probabilities-should-i-supply",
+      "x-learner-for-multiple-treatments",
+      "x-learner-imputation"
+    ],
+    "policies/ab_test.html": [
+      "a-b-testing-response-and-uplift-models",
+      "ab-test-full-groups",
+      "ab-test-targeting-models",
+      "check-purchase-rates-after-one-week",
+      "compare-the-full-groups",
+      "how-to-run-a-b-tests-with-uplift-models",
+      "other-targeting-rules",
+      "response-vs-uplift-models",
+      "response-vs-uplift-models-in-an-a-b-test",
+      "score-customers-and-select-the-top-100",
+      "send-the-offer-to-the-selected-customers",
+      "split-the-audience-before-scoring",
+      "start-with-two-trained-models",
+      "two-uplift-models",
+      "uplift-vs-random-targeting",
+      "what-does-this-a-b-test-measure",
+      "what-if-we-count-only-recipients",
+      "where-did-the-regular-buyers-go"
+    ],
+    "policies/index.html": [
+      "id1",
+      "treatment-policies"
+    ]
+  }
+}

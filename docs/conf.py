@@ -67,6 +67,8 @@ if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn':
 # ones.
 extensions = [
     "carousel",
+    "guide_components",
+    "guide_references",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinx.ext.mathjax",
@@ -411,11 +413,13 @@ CHINESE_PAGES = [
     'contributing',
     'hall_of_fame',
     'user_guide/index',
+    'user_guide/references',
     'user_guide/introduction/index',
     'user_guide/introduction/comparison',
     'user_guide/introduction/cate',
     'user_guide/introduction/data_collection',
     'user_guide/introduction/clients',
+    'user_guide/introduction/evaluating-uplift-models',
     'user_guide/datasets/index',
     'user_guide/models/index',
     'user_guide/models/solo_model',
@@ -425,11 +429,18 @@ CHINESE_PAGES = [
     'user_guide/models/r_learner',
     'user_guide/models/dr_learner',
     'user_guide/models/x_learner',
-    'user_guide/metrics/qini',
+    'user_guide/metrics/qini-curve',
     'user_guide/metrics/index',
+    'user_guide/metrics/uplift-at-k',
+    'user_guide/metrics/uplift-by-percentile',
+    'user_guide/metrics/cumulative-gain-curve',
+    'user_guide/metrics/rate',
+    'user_guide/metrics/uplift-calibration',
+    'user_guide/metrics/choosing-an-uplift-metric',
     'user_guide/policies/index',
+    'user_guide/policies/choosing-a-treatment',
     'user_guide/metrics/policy',
-    'user_guide/metrics/auuc',
+    'user_guide/metrics/uplift-curve',
     'user_guide/metrics/budget',
     'user_guide/metrics/validation',
     'user_guide/policies/ab_test',
@@ -658,8 +669,8 @@ def configure_chinese_docs(app, config):
         app.connect('html-page-context', chinese_archive_context)
 
 
-def keep_model_chapters_in_menu(app, doctree):
-    if app.env.docname != 'user_guide/models/index':
+def keep_chapters_in_menu(app, doctree):
+    if app.env.docname not in ('user_guide/models/index', 'user_guide/metrics/index', 'user_guide/policies/index'):
         return
     # Sphinx nests the chapter list under the last H2 (References). Keep only
     # the chapter links in the navigation, leaving the page headings intact.
@@ -667,6 +678,23 @@ def keep_model_chapters_in_menu(app, doctree):
     sections = next(toc.findall(nodes.bullet_list, include_self=False), None)
     if sections is not None:
         sections[:] = list(sections.findall(addnodes.toctree))
+
+
+guide_metadata = json.loads(
+    (Path(__file__).parent / "_ext" / "guide_metadata.json").read_text(encoding="utf-8")
+)
+
+
+def set_guide_metadata(app, pagename, templatename, context, doctree):
+    if not pagename.startswith("user_guide/") or app.builder.name != "html":
+        return
+    language = (app.config.language or "en").lower().replace("_", "-")
+    entry = guide_metadata.get(language, {}).get(pagename[len("user_guide/"):])
+    if entry:
+        context["guide_title"], context["guide_description"] = entry
+        context["metatags"] = re.sub(
+            r'<meta\b[^>]*name="description"[^>]*>', '', context.get("metatags", ""), flags=re.I
+        )
 
 
 def configure_root_files(app):
@@ -679,11 +707,12 @@ def configure_root_files(app):
 
 def setup(app):
     app.connect("builder-inited", configure_root_files)
+    app.connect("html-page-context", set_guide_metadata)
     app.add_config_value("notebook_revision", "", "env")
     app.add_config_value("chinese_tutorials", {}, "env")
     app.connect("config-inited", configure_chinese_docs)
     app.connect("config-inited", configure_linked_notebook_reader, priority=800)
-    app.connect("doctree-read", keep_model_chapters_in_menu, priority=900)
+    app.connect("doctree-read", keep_chapters_in_menu, priority=900)
     app.connect("doctree-read", record_notebook_dependencies, priority=900)
     app.connect("doctree-read", set_notebook_image_alt, priority=900)
     app.connect("doctree-resolved", resolve_notebook_links)

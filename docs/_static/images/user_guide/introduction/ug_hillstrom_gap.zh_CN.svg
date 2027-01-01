@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle"><title>两周内的网站访问率</title><defs>
+  <!-- shared envelopes --><linearGradient id="hill-gradient" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8c8cc"/></linearGradient>
+<g id="hill-paper" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#hill-gradient)"/>
+    <path d="M1 22L17 8 33 22" fill="none"/>
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#hill-gradient)"/>
+  </g>
+<g id="hill-none" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<path d="M9 3l16 17M9 20 25 3" stroke="#ec110f" stroke-width="4"/>
+</g>
+<g id="hill-mens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<circle cx="24" cy="16" r="10" fill="#4b2494" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">M</text>
+</g>
+<g id="hill-womens" transform="rotate(-6 17 12)" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" stroke="none" stroke-width="1"><use href="#hill-paper"/>
+<circle cx="24" cy="16" r="10" fill="#a41053" stroke="white"/>
+<text x="24" y="21" font-size="14" fill="white" font-weight="700">W</text>
+</g><!-- end envelopes --></defs><rect width="520" height="300" fill="#f4ce24"/><rect width="520" height="50" fill="#111018"/><text x="260" y="34" font-size="25" fill="white" text-anchor="middle" font-weight="700">两周内的网站访问率</text><use href="#hill-none" transform="translate(21 74) scale(1.6)"/><text x="92" y="92" font-size="23" fill="#164b49" text-anchor="start" font-weight="700">No E-Mail</text><text x="498" y="92" font-size="21" fill="#151220" text-anchor="end" font-weight="400">2,262 / 21,306</text><rect x="92" y="104" width="169.92" height="25" fill="#164b49"/><text x="271.91999999999996" y="125" font-size="24" fill="#151220" text-anchor="start" font-weight="700">10.62%</text><use href="#hill-mens" transform="translate(21 164) scale(1.6)"/><text x="92" y="182" font-size="23" fill="#4b2494" text-anchor="start" font-weight="700">Mens E-Mail</text><text x="498" y="182" font-size="21" fill="#151220" text-anchor="end" font-weight="400">3,894 / 21,307</text><rect x="92" y="194" width="292.48" height="25" fill="#4b2494"/><text x="394.48" y="215" font-size="24" fill="#151220" text-anchor="start" font-weight="700">18.28%</text><path d="M20 144Q180 142 500 144" stroke="#342817" stroke-width="1.6" stroke-dasharray="8 8" fill="none"/><rect y="241" width="520" height="59" fill="#111018"/><text x="260" y="279" font-size="24" fill="#f4ce24" text-anchor="middle" font-weight="700">访问率提升了 7.66 个百分点</text></svg>

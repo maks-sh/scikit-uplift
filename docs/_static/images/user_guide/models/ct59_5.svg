@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle"><title>Convert the probability to uplift</title><defs>
+  <g id="buyer" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-2 2 C-7 3 -6 11 0 11 C7 11 6 0 -1 1.7 Z" />
+    <path d="M-4 13 C-9 14 -14 20 -12 23 Q-10 26 -7 21 Q-4 17 -5 23              C-6 28 -6 34 -3 33 C0 33 -2 23 0 23 C2 23 0 34 4 33              C7 32 5 24 5 21 Q5 18 8 22 C12 28 15 21 10 16 Q7 13 4 13" />
+  </g>
+  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#c8c8cc" /></linearGradient>
+  <g id="mail" stroke="#999" stroke-width=".7">
+    <rect width="34" height="23" rx="2" fill="url(#paper)" />
+    <path d="M1 22L17 8 33 22" fill="none" />
+    <path d="M1 1L15 14Q17 16 19 14L33 1" fill="url(#paper)" />
+  </g>
+  <path id="tick" d="M-4 0l3 4 8-10" fill="none" stroke="#171220" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path id="arrow" d="M0 0q13 -3 28 1m-7 -6 8 6-9 5" stroke="black" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</defs><rect width="640" height="360" fill="#10111b"/><path fill="#84beff" d="M0 0H640V58H0Z"/><text x="320" y="39" font-size="27" font-family="Arial,PingFang SC,sans-serif" fill="#10111b">Convert the probability to uplift</text><use href="#buyer" color="#84beff" transform="translate(70 112) scale(2.1)"/><path d="M127 148L181 148m-10 -6l10 6 -10 6" fill="none" stroke="#84beff" stroke-width="3" stroke-linecap="round"/><text x="304" y="140" font-size="28" font-family="Chalkboard SE, Comic Sans MS, cursive" fill="white">predict</text><text x="304" y="172" font-size="28" font-family="Chalkboard SE, Comic Sans MS, cursive" fill="white">proba</text><path d="M414 148L461 148m-10 -6l10 6 -10 6" fill="none" stroke="#84beff" stroke-width="3" stroke-linecap="round"/><text x="543" y="161" font-size="36" font-family="Chalkboard SE, Comic Sans MS, cursive" fill="#d4a4ff">0.54</text><path d="M34 226H606" stroke="#394861" stroke-width="1.5" stroke-dasharray="7 6"/><text x="320" y="297" font-size="34" font-family="Arial,PingFang SC,sans-serif" fill="#68e6ad">2 × 0.54 − 1 = +0.08</text></svg>

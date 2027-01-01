@@ -122,6 +122,7 @@ jobs:
         run: |
           python -m unittest discover -s docs/tests -p test_internal_links.py
           python docs/tests/check_internal_links.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh"
+          python docs/tests/check_guide_anchors.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh"
       - name: Check that unchanged documentation reuses the build cache
         shell: bash
         run: |

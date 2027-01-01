@@ -15,6 +15,7 @@ from packaging.version import Version
 
 import sklift
 from check_archived_releases import ORIGIN, PROJECT
+from check_guide_anchors import ArchiveGuideAnchors
 from check_internal_links import HOSTS
 from check_rtd_robots import check_images
 
@@ -24,7 +25,8 @@ def download_sources(language):
     docs = PROJECT / "docs"
     sources = {
         "index.html": PROJECT / "CITATION.bib",
-        "user_guide/metrics/index.html": docs / "_examples/uplift_calibration.py",
+        "user_guide/metrics/uplift-calibration.html": docs / "_examples/uplift_calibration.py",
+        "user_guide/models/two_models.html": docs / "_static/images/TwoModels_multiple_treatments.png",
     }
     if language == "zh-cn":
         lessons = json.loads((docs / "locale/zh_CN/tutorials.json").read_text(encoding="utf-8"))
@@ -38,6 +40,10 @@ def download_sources(language):
 
 
 def check_page(name, text, language, revision, version, archive, source=None, offline=None):
+    if archive:
+        anchors = ArchiveGuideAnchors()
+        anchors.feed(text)
+        anchors.close()
     # Avoid building a DOM for the large notebook outputs in singlehtml.
     tags = SoupStrainer(["head", "meta", "link", "aside", "a"])
     page = BeautifulSoup(text, "html.parser", parse_only=tags)
