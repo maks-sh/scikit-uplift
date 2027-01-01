@@ -1102,15 +1102,15 @@ def _as_fraction(value):
 
 def _mean_outcome(values, binary):
     if not len(values):
-        # A float64 NaN would upcast all the other binary bands too.
-        return values.dtype.type(np.nan) if binary and values.dtype.kind == 'f' else np.nan
+        return np.nan
     if binary:
-        # On object arrays NumPy can reduce booleans with logical OR or
-        # accumulate and divide in a boxed integer's narrow dtype.
-        if values.dtype.kind == 'O' and all(
-                isinstance(v, (int, np.integer, np.bool_)) for v in values):
-            return values.mean(dtype=np.float64)
-        return values.mean()
+        # A narrow mean can round a nearly perfect rate to one.
+        # Use a numeric accumulator for boxed booleans and integers too.
+        if values.dtype.kind == 'O':
+            dtype = np.longdouble if any(isinstance(v, np.longdouble) for v in values) else float
+        else:
+            dtype = np.result_type(values.dtype, np.float64)
+        return values.mean(dtype=dtype)
     # Delay rounding until after subtracting means.
     # A large common offset can otherwise hide a small effect,
     # even with float64 accumulation.
@@ -1126,23 +1126,16 @@ def _mean_outcome(values, binary):
         return sum(Fraction(float(v)) for v in values) / len(values)
 
 
-def _difference(treated, control, binary):
+def _difference(treated, control, binary, *, exact=False):
     if binary:
         return treated - control
     try:
-        return np.asarray(treated - control, dtype=float)[()]
+        effects = treated - control
+        # Check the range of each band even when aggregating exact effects.
+        rounded = np.asarray(effects, dtype=float)[()]
+        return effects if exact else rounded
     except OverflowError as exc:
         raise ValueError("Uplift exceeds the floating-point range. Rescale y_true.") from exc
-
-
-def _weighted_uplift(n_treatment, uplift_scores, binary):
-    if binary:
-        return np.dot(n_treatment, uplift_scores) / np.sum(n_treatment)
-    if np.isnan(uplift_scores).any():
-        return np.nan
-    # Accumulate the few band totals without overflow or cancellation.
-    total = sum(int(n) * Fraction(float(effect)) for n, effect in zip(n_treatment, uplift_scores))
-    return float(total / int(np.sum(n_treatment)))
 
 
 def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
@@ -1360,17 +1353,26 @@ def weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=
     return _weighted_average_uplift(y_true, uplift, treatment, strategy, bins)
 
 
+def _band_effects(y, groups, strategy, bins, binary):
+    """Keep numeric effects exact for aggregation across bands or samples."""
+    treated, nt, _ = _group_stats(y, groups, strategy, bins, 1, binary)
+    control, nc, _ = _group_stats(y, groups, strategy, bins, 0, binary)
+    return _difference(treated, control, binary, exact=True), nt, nc
+
+
 def _weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins=10):
     """Compute the legacy metric without warning again in each validation fold."""
     y, groups, binary = _ranked_outcomes(y_true, uplift, treatment)
-    treated, n_treated, _ = _group_stats(y, groups, strategy, bins, 1, binary)
-    control, n_control, _ = _group_stats(y, groups, strategy, bins, 0, binary)
+    effects, n_treated, n_control = _band_effects(y, groups, strategy, bins, binary)
     for i, (nc, nt) in enumerate(zip(n_control, n_treated), start=1):
         if not nc or not nt:
             arm = 'control' if not nc else 'treatment'
             raise ValueError(f'Bin {i} of {bins} has no {arm} observations. Try fewer bins.')
 
-    return _weighted_uplift(n_treated, _difference(treated, control, binary), binary)
+    if binary:
+        return np.dot(n_treated, effects) / np.sum(n_treated)
+    total = sum(int(n) * effect for n, effect in zip(n_treated, effects))
+    return float(total / int(np.sum(n_treated)))
 
 
 def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
@@ -1515,12 +1517,15 @@ def average_squared_deviation(y_true_train, uplift_train, treatment_train, y_tru
         René Michel, Igor Schnakenburg, Tobias von Martens.
         Targeting Uplift. An Introduction to Net Scores.
     """
-    train = uplift_by_percentile(y_true_train, uplift_train, treatment_train, strategy, bins)
-    valid = uplift_by_percentile(y_true_val, uplift_val, treatment_val, strategy, bins)
-    delta = train['uplift'] - valid['uplift']
-    if 'response_rate_treatment' in train and 'response_rate_treatment' in valid:
-        return np.mean(np.square(delta))
-    values = delta.to_numpy()
+    train, train_groups, train_binary = _ranked_outcomes(y_true_train, uplift_train, treatment_train)
+    valid, valid_groups, valid_binary = _ranked_outcomes(y_true_val, uplift_val, treatment_val)
+    binary = train_binary and valid_binary
+    train_effects, _, _ = _band_effects(train, train_groups, strategy, bins, binary)
+    valid_effects, _, _ = _band_effects(valid, valid_groups, strategy, bins, binary)
+    values = _difference(train_effects, valid_effects, binary)
+    if binary:
+        available = values[~np.isnan(values)]
+        return np.mean(np.square(available)) if available.size else np.nan
     scale = np.max(np.abs(values))
     if not scale or np.isnan(scale):
         return scale
