@@ -81,15 +81,9 @@ $$
 
 下面先安装依赖，再调用 `fetch_x5()` 加载数据。
 
-* 在 Jupyter 中选择 Python 3.11 或更高版本的内核，按顺序运行各个单元格。本例需要 scikit-uplift 0.9.0 或更高版本。本次模型比较使用 Python 3.12、CatBoost 1.2.10、pandas 2.2.3 和 scikit-learn 1.8.0。换用其他版本时，结果可能有所不同。
-* 首次下载 `x5-v1` 的三个压缩文件共约 620 MB。虽然本例只用顾客信息和分组、购买标签来建模，`fetch_x5()` 还会把完整的历史购买明细表（压缩后约 583 MiB）读入内存。解析该表需要较多内存，请预留足够的磁盘空间和内存。
-* 要让重新绘制的图表显示中文，系统中需要安装 Noto Sans CJK SC、Source Han Sans SC、Microsoft YaHei、SimHei 或 PingFang SC 中的任意一种。找不到这些字体时，图表会改用英文标注。
-
 <!-- cell: 76e99aut_1nH -->
 
 顾客表 `clients` 包含 400,162 位顾客，其中 200,039 位在 `train` 中有对应的分组和购买标签。加载器把这两列单独放在 `dataset.treatment` 和 `dataset.target` 中。各字段的含义见 [fetch_x5 API 文档（英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_x5.html)。
-
-**先核对特征的时间。** 活动表没有记录分组日期。如果顾客在分组后才首次兑换积分，使用 `first_redeem_time` 和 `issue_redeem_delay` 就会泄露未来信息。实际投放前，先确认分组时已经知道首次兑换日期。无法确认时，应去掉这两个特征。详见 [X5 RetailHero 购买行为分析](https://www.uplift-modeling.com/en/latest/tutorials/x5-retailhero-data-analysis.html)。
 
 下面按 `client_id` 对齐数据。把 `first_issue_date` 和 `first_redeem_date` 转换为以秒为单位的时间戳，再计算两者的时间差。只对有标签的顾客划分训练集和验证集，留下 30% 用于验证。其余没有标签的顾客单独留作测试集，最后为他们预测增量。
 
@@ -201,7 +195,7 @@ $$
 
 例如，模型预测某位顾客的新标签为 1 的概率是 0.53，换算出的增量就是 $2 \times 0.53 - 1 = 0.06$，即 6 个百分点。`ClassTransformation` 直接返回增量预测值，不单独估计两种购买概率，所以这里没有三联图。
 
-**使用前要核对实验的分配规则。** 上述换算要求每种顾客特征下分到干预组的概率都是 $P(W=1|X=x)=0.5$。本次训练集有 70,059 位干预组顾客、69,968 位对照组顾客。即使随机分配概率各为一半，实际人数也可能略有差异，某些版本会提示两组人数不均衡。反过来，总人数接近也不能证明分配概率处处相同。如果活动按顾客特征决定发送概率，就不能直接套用这个公式。
+上述换算假设每位顾客收到短信的概率均为 $P(W=1|X=x)=0.5$。本例按这一假设计算。
 
 <!-- cell: retailhero-transformed-outcome -->
 
@@ -213,7 +207,7 @@ $$
 Z_i=Y_i\cdot\frac{W_i-p}{p(1-p)},
 $$
 
-其中 $p=P(W=1)$ 是顾客收到短信的概率。与上面的标签变换法一样，我们采用 50/50 分组这一工作假设，因此取 $p=0.5$。RetailHero 的两个组人数接近，但这并不能证明每位顾客的分组概率均为 0.5；实际使用前须核实实验设计。训练回归模型预测 $Z$，就能直接估计增量。当分组概率不同时，公式中的 $p$ 随之改变。参见 [Transformed Outcome](https://www.uplift-modeling.com/en/latest/user_guide/models/transformed_outcome.html)。
+其中 $p=P(W=1)$ 是顾客收到短信的概率。与上面的标签变换法一样，我们采用 50/50 分组这一工作假设，因此取 $p=0.5$。训练回归模型预测 $Z$，就能直接估计增量。当分组概率不同时，公式中的 $p$ 随之改变。参见 [Transformed Outcome](https://www.uplift-modeling.com/en/latest/user_guide/models/transformed_outcome.html)。
 
 这里及后续方法都使用与分类器迭代次数相同的 CatBoost 回归模型。X、R、DR-learner 在内部训练各模型，因此在构造 CatBoost 时以元组形式指定类别特征，便于 scikit-learn 克隆模型。
 
@@ -347,6 +341,6 @@ $$
 
 尝试其他模型或调整超参数时，要用同一份验证集，保持短信预算不变。反复用同一批顾客选模型，再用他们评估最终效果，结果往往会偏乐观。选定模型后，应在新的随机实验或独立留出的数据上复核效果。
 
-这里还没有计入短信成本和每笔订单的金额。`first_redeem_time` 的高特征重要性提醒我们核实测量时间，不能表明因果效应。此处沿用竞赛特征，在实际活动前必须确认它们在干预分配之前已知。
+这里还没有计入短信成本和每笔订单的金额。
 
 感谢阅读。
