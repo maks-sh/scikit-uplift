@@ -117,9 +117,6 @@ msgstr "注意，我们还没有构建任何机器学习模型，就已经算出
 msgid "Does the email have the same effect on everyone?"
 msgstr "邮件对每位顾客的影响都一样吗？"
 
-msgid "The average uplift of 7.66 percentage points tells us how effective the campaign was overall. It tells us little about which customers were most influenced by the email."
-msgstr "平均增量为 7.66 个百分点，反映了这次邮件推广的整体效果。但仅凭这个平均值，很难判断哪些顾客受邮件的影响最大。"
-
 msgid "Some customers may visit the website whether or not they receive an email. Others may visit only because of it, and some may even be discouraged by it. We explore these possibilities in :doc:`Four customer types <clients>`."
 msgstr "有些顾客无论是否收到邮件都会访问网站，有些顾客只有收到邮件才会访问，还有些顾客反而会因为收到邮件而放弃访问。我们在《:doc:`四种顾客类型 <clients>`》中详细介绍了这些情况。"
 
@@ -141,17 +138,17 @@ msgstr "未发邮件与发送邮件的访问率。1–6 个月组为 12.53% 和 
 msgid "The estimated uplift is higher among customers who purchased more recently (8.15 pp vs. 7.04 pp). However, the difference is small and could be due to chance. We cannot confidently conclude that the email works better for this group."
 msgstr "最近购买过商品的顾客所在组的估计增量较高（8.15 个百分点，另一组为 7.04 个百分点）。但两组差距很小，可能只是随机波动。我们还不能确定邮件对这组顾客更有效。"
 
-msgid "From experiments to uplift modeling"
-msgstr "从实验到增量建模"
+msgid "Uplift modeling vs. causal inference"
+msgstr "增量建模与因果推断有什么区别？"
 
-msgid "We started by estimating the average effect of the email across **the entire population** in our comparison. We then divided customers into **segments** based on a single feature and estimated the effect for each segment."
-msgstr "我们先估计了邮件对\\ **参与比较的全体顾客**\\ 的平均影响，再根据一个特征把顾客分成不同的\\ **细分群体**，分别估计每个群体的平均效果。"
+msgid "**Uplift modeling** is one application of **causal inference**, the study of how interventions affect outcomes. In the Hillstrom experiment, we estimated that sending the men’s email increased the two-week visit rate by **7.66 percentage points** on average. For which customers would the email increase the probability of a visit the most?"
+msgstr "**因果推断** 研究干预如何影响结果，**增量建模** 是它的一种应用。在 Hillstrom 实验中，我们估计，发送男装邮件使两周内的网站访问率平均提高了 **7.66 个百分点**。哪些顾客收到邮件后，访问网站的概率会提高得最多？"
 
-msgid "What if we also consider how much customers spent, what they bought and where they shopped? As we combine more features, the number of groups grows. Some may have too few customers to estimate the effect reliably."
-msgstr "如果还要考虑顾客过去花了多少钱、买过哪些商品、通常在哪里购物呢？组合的特征越多，分出的群体就越多。有些群体的人数可能太少，难以可靠地估计干预效果。"
+msgid "When the effect varies across groups, we say there are **heterogeneous treatment effects**. We looked for these differences by grouping customers by time since their last purchase. What if we also considered how much they spent, what they bought and where they shopped? Some groups might have too few customers for a reliable estimate."
+msgstr "如果邮件对不同顾客群体的影响大小不同，我们就称这种现象为 **干预效应的异质性**。刚才，我们按距上次购买的时间分组，看看邮件的效果是否因组而异。如果再考虑消费金额、购买的商品和购物渠道呢？有些组的顾客可能太少，难以可靠地估计干预效应。"
 
-msgid "An uplift model learns from experimental data how the effect varies with customer characteristics. For **each customer**, it uses information available before the campaign to predict how much sending an email would change their probability of visiting the website."
-msgstr "增量模型从实验数据中学习干预效果如何随顾客特征而变化。对于\\ **每位顾客**，模型利用活动开始前已知的信息，预测发送邮件会让其访问网站的概率改变多少。"
+msgid "In **causal machine learning (causal ML)**, we use methods such as decision trees to answer causal questions. Here, an uplift model learns from the experiment how the email’s effect varies with customer characteristics recorded before the campaign."
+msgstr "在 **因果机器学习（causal ML）** 中，我们用决策树等机器学习方法来回答因果问题。在这个例子中，增量模型根据实验数据，学习邮件的效果如何随顾客特征而变化。这些特征在活动开始前就已记录。"
 
 msgid "Illustrative customer who bought menswear online, last purchased three months ago and spent $245 last year. Predicted visit probability rises from 10% without email to 22% with email, an uplift of 12 percentage points."
 msgstr "示例顾客在网上购买过男装，上次购买在三个月前，过去一年消费了 245 美元。预测访问概率从不发邮件时的 10% 提高到发邮件时的 22%，增量为 12 个百分点。"
@@ -162,8 +159,8 @@ msgstr "预测增量为 **+12 个百分点**\\ 意味着什么？模型估计，
 msgid "We can give each customer a prediction, but we can never observe what the same customer would have done both with and without the email."
 msgstr "我们可以为每位顾客给出预测，但无法同时观察同一位顾客在发邮件和不发邮件两种情况下的行为。"
 
-msgid "What do the 7.66 percentage points for the whole audience and the 12 percentage points for one profile actually measure? The next chapter explains :doc:`ATE, CATE and ITE <cate>`."
-msgstr "整个人群的 7.66 个百分点和某一画像的 12 个百分点分别衡量什么？下一章将介绍 :doc:`ATE、CATE 与 ITE <cate>`。"
+msgid "How do the estimates for the whole audience and for a customer profile relate to the effect on one person? We’ll explore this in :doc:`ATE, CATE and ITE <cate>`."
+msgstr "全体顾客的平均效应、具有相同特征的顾客的平均效应与某一位顾客的个体效应有什么关系？我们将在 :doc:`ATE、CATE 与 ITE <cate>` 中讨论这个问题。"
 
 msgid "In the :doc:`Hillstrom data tutorial </tutorials/hillstrom-email-data-analysis>`, compare visit rates for each email with the no-email group before pooling the two email groups."
 msgstr "在 :doc:`Hillstrom 数据分析教程 </tutorials/hillstrom-email-data-analysis>` 中，先分别比较两种邮件与不发邮件时的访问率，再合并两个邮件组。"
@@ -188,6 +185,9 @@ msgstr "参考文献"
 
 msgid "1️⃣ Hillstrom (2008). `MineThatData E-Mail Analytics and Data Mining Challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\\ ."
 msgstr "1️⃣ Hillstrom (2008). `MineThatData E-Mail Analytics and Data Mining Challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\\ ."
+
+msgid "2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ ."
+msgstr "2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ ."
 
 msgid "In the :ref:`Hillstrom experiment <guide-hillstrom>`, sending the men’s email led to an estimated **77 extra website visitors per 1,000 emails** over two weeks. How can we tell how many would have visited anyway?"
 msgstr "在 :ref:`Hillstrom 实验 <guide-hillstrom>` 中，估计每发送 1,000 封男装邮件，两周内就会 **新增约 77 位网站访客**。怎样估计即使不发邮件也会访问的人数？"

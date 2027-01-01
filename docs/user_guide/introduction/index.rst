@@ -137,8 +137,6 @@ Notice that we have calculated uplift without building a single machine learning
 Does the email have the same effect on everyone?
 ================================================
 
-The average uplift of 7.66 percentage points tells us how effective the campaign was overall. It tells us little about which customers were most influenced by the email.
-
 Some customers may visit the website whether or not they receive an email. Others may visit only because of it, and some may even be discouraged by it. We explore these possibilities in :doc:`Four customer types <clients>`.
 
 Can we see any differences in the effect of the email across groups? The Hillstrom feature ``recency`` tells us how many months had passed since each customer’s last purchase when the experiment began. Let’s use it to divide customers into two groups:
@@ -157,15 +155,16 @@ For each group, we can estimate uplift in exactly the same way as before.
 The estimated uplift is higher among customers who purchased more recently (8.15 pp vs. 7.04 pp). However, the difference is small and could be due to chance. We cannot confidently conclude that the email works better for this group.
 
 .. _#from-experiments-to-uplift-modeling:
+.. _#uplift-modeling-vs-causal-inference:
 
-From experiments to uplift modeling
-===================================
+Uplift modeling vs. causal inference
+====================================
 
-We started by estimating the average effect of the email across **the entire population** in our comparison. We then divided customers into **segments** based on a single feature and estimated the effect for each segment.
+**Uplift modeling** is one application of **causal inference**, the study of how interventions affect outcomes. In the Hillstrom experiment, we estimated that sending the men’s email increased the two-week visit rate by **7.66 percentage points** on average. For which customers would the email increase the probability of a visit the most?
 
-What if we also consider how much customers spent, what they bought and where they shopped? As we combine more features, the number of groups grows. Some may have too few customers to estimate the effect reliably.
+When the effect varies across groups, we say there are **heterogeneous treatment effects**. We looked for these differences by grouping customers by time since their last purchase. What if we also considered how much they spent, what they bought and where they shopped? Some groups might have too few customers for a reliable estimate.
 
-An uplift model learns from experimental data how the effect varies with customer characteristics. For **each customer**, it uses information available before the campaign to predict how much sending an email would change their probability of visiting the website.
+In **causal machine learning (causal ML)**, we use methods such as decision trees to answer causal questions. Here, an uplift model learns from the experiment how the email’s effect varies with customer characteristics recorded before the campaign.
 
 .. container:: intro-wide
 
@@ -220,12 +219,14 @@ Reproduce the two-week visit rates for the men’s email and the control group. 
 
 **Full notebook** · :doc:`Hillstrom data analysis </tutorials/hillstrom-email-data-analysis>`
 
-What do the 7.66 percentage points for the whole audience and the 12 percentage points for one profile actually measure? The next chapter explains :doc:`ATE, CATE and ITE <cate>`.
+How do the estimates for the whole audience and for a customer profile relate to the effect on one person? We’ll explore this in :doc:`ATE, CATE and ITE <cate>`.
 
 References
 ==========
 
 1️⃣ Hillstrom (2008). `MineThatData E-Mail Analytics and Data Mining Challenge <https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html>`__\ .
+
+2️⃣ Gutierrez & Gérardy (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ .
 
 .. toctree::
    :maxdepth: 1
