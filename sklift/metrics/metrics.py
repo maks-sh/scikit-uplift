@@ -1,4 +1,5 @@
 import warnings
+from decimal import Decimal
 from fractions import Fraction
 from functools import partial
 from inspect import signature
@@ -443,16 +444,20 @@ def _curve_inputs(y_true, uplift, treatment, strategy):
     return y_true, uplift, treatment
 
 
+def _finite_score(value):
+    # Check the original precision, even outside the float64 range.
+    if isinstance(value, Decimal):
+        return value.is_finite()
+    if isinstance(value, np.generic):
+        # np.timedelta64 is also an np.integer.
+        return value.dtype.kind in 'biuf' and np.isfinite(value)
+    return isinstance(value, (int, Fraction)) or (isinstance(value, float) and np.isfinite(value))
+
+
 def _curve_order(scores):
-    # Ranking does not require scores to fit in float64.
     if scores.dtype.kind == 'O':
-        for value in scores:
-            # np.timedelta64 is also an np.integer.
-            if isinstance(value, int) or (isinstance(value, np.generic)
-                                          and value.dtype.kind in 'biu'):
-                continue
-            if not isinstance(value, (float, np.floating)) or not np.isfinite(value):
-                raise ValueError("uplift must contain finite real scores.")
+        if not all(map(_finite_score, scores)):
+            raise ValueError("uplift must contain finite real scores.")
         scores = np.array([_priority_scalar(value) for value in scores], dtype=object)
     elif scores.dtype.kind not in 'biuf' or not np.isfinite(scores).all():
         raise ValueError("uplift must contain finite real scores.")

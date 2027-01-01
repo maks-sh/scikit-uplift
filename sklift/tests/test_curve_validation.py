@@ -1,5 +1,8 @@
 """Exercise invalid binary outcomes without fitting a model inside pytest.raises."""
 
+from decimal import Decimal
+from fractions import Fraction
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -61,6 +64,7 @@ def test_perfect_curve_row_alignment(metric):
     pd.Series([np.nan, 2, np.nan, 0]),
     np.ma.array([3, 2, 1, 0], mask=[True, False, False, False]),
     np.ma.array([[3], [2], [1], [0]], mask=[[0], [1], [0], [0]]),
+    [3, Decimal("NaN"), 1, 0],
     [3, None, 1, 0],
     np.array([3, pd.NA, 1, 0], dtype=object),
     [3, np.inf, 1, 0],
@@ -85,6 +89,9 @@ def test_invalid_curve_scores(metric, strategy, scores):
     [3, 2, 1, 0],
     [2**53 + 1, float(2**53), 1, 0],
     [[2**53 + 1], [np.float64(2**53)], [1], [0]],
+    [Fraction(3, 2), Fraction(1, 2), Fraction(1, 3), Fraction(0)],
+    [Fraction(2**60 + 1, 2**60), 1., Fraction(1, 3), 0],
+    [Decimal("1.00000000000000001"), Decimal("1"), Decimal("0.5"), 0],
     [10**400, 2.5, 1, -10**400],
     (0, -1, float(-2**63), -2**63 - 1),
     np.array([np.uint64(2**64 - 1), 2**64 - 2, np.int64(-1), -2], dtype=object),
