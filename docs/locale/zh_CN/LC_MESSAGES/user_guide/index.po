@@ -10,10 +10,6 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: user_guide/index.rst:33
-msgid "Models"
-msgstr "模型"
-
-#: user_guide/index.rst:33
 msgid "Datasets"
 msgstr "数据集"
 
