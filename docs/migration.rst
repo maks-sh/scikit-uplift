@@ -60,7 +60,7 @@ inspect. In 0.9, ``model.propensity_estimator_`` is ``None``.
 Choosing an outcome estimator
 -----------------------------
 
-In 0.9, :class:`.XLearner`, :class:`.RLearner` and :class:`.DRLearner` accept numeric outcomes
+In 0.9, :doc:`XLearner </api/models/XLearner>`, :doc:`RLearner </api/models/RLearner>` and :doc:`DRLearner </api/models/DRLearner>` accept numeric outcomes
 such as spending. They call ``predict`` for a regressor, even if it also exposes
 ``predict_proba`` or the sample contains only zeros and ones. Refitting an X- or R-learner with
 such a dual-interface regressor can change your results.

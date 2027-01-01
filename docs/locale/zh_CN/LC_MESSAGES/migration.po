@@ -208,8 +208,8 @@ msgid "Choosing an outcome estimator"
 msgstr "选择结果估计器"
 
 #: migration.rst
-msgid "In 0.9, :class:`.XLearner`, :class:`.RLearner` and :class:`.DRLearner` accept numeric outcomes such as spending. They call ``predict`` for a regressor, even if it also exposes ``predict_proba`` or the sample contains only zeros and ones. Refitting an X- or R-learner with such a dual-interface regressor can change your results."
-msgstr "从 0.9 起，:class:`.XLearner`、:class:`.RLearner` 和 :class:`.DRLearner` 支持消费金额等数值型结果。对于回归器，即使它还提供 ``predict_proba`` 方法，或样本中只有 0 和 1，也会调用 ``predict``。如果原来的 X-learner 或 R-learner 使用了同时提供这两种方法的回归器，重新拟合后结果可能改变。"
+msgid "In 0.9, :doc:`XLearner </api/models/XLearner>`, :doc:`RLearner </api/models/RLearner>` and :doc:`DRLearner </api/models/DRLearner>` accept numeric outcomes such as spending. They call ``predict`` for a regressor, even if it also exposes ``predict_proba`` or the sample contains only zeros and ones. Refitting an X- or R-learner with such a dual-interface regressor can change your results."
+msgstr "从 0.9 起，:doc:`XLearner </api/models/XLearner>`、:doc:`RLearner </api/models/RLearner>` 和 :doc:`DRLearner </api/models/DRLearner>` 支持消费金额等数值型结果。对于回归器，即使它还提供 ``predict_proba`` 方法，或样本中只有 0 和 1，也会调用 ``predict``。如果原来的 X-learner 或 R-learner 使用了同时提供这两种方法的回归器，重新拟合后结果可能改变。"
 
 #: migration.rst
 msgid "Keep a classifier for purchase probabilities. To estimate the effect on spending, change both the outcome estimator and the training target. Reuse ``X``, ``y`` and ``treatment`` above."
