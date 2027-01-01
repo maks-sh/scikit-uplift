@@ -272,11 +272,16 @@ class TLearner(_UpliftEstimator):
     Example::
 
         from sklearn.linear_model import LogisticRegression
+        from sklift.datasets import make_uplift_classification
         from sklift.models import TLearner
 
-        model = TLearner(LogisticRegression(), control="No E-Mail")
+        X_train, y_train, treatment_train = make_uplift_classification(random_state=42)
+        X_test, _, _ = make_uplift_classification(n_samples=200, random_state=43)
+
+        model = TLearner(LogisticRegression())
         model.fit(X_train, y_train, treatment_train)
-        effects = model.predict(X_test)
+        uplift = model.predict(X_test)
+        print(uplift.shape)  # (200, 1)
     """
 
     def __init__(self, estimator, *, control=0, method='vanilla'):
@@ -486,11 +491,16 @@ class SLearner(_UpliftEstimator):
     Example::
 
         from sklearn.linear_model import LogisticRegression
+        from sklift.datasets import make_uplift_classification
         from sklift.models import SLearner
 
-        model = SLearner(LogisticRegression(), control="No E-Mail")
+        X_train, y_train, treatment_train = make_uplift_classification(random_state=42)
+        X_test, _, _ = make_uplift_classification(n_samples=200, random_state=43)
+
+        model = SLearner(LogisticRegression(), method="treatment_interaction")
         model.fit(X_train, y_train, treatment_train)
-        effects = model.predict(X_test)
+        uplift = model.predict(X_test)
+        print(uplift.shape)  # (200, 1)
     """
 
     def __init__(self, estimator, *, control=0, method='dummy'):
