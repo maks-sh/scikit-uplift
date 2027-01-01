@@ -83,7 +83,7 @@ $$
 
 <!-- cell: 76e99aut_1nH -->
 
-顾客表 `clients` 包含 400,162 位顾客，其中 200,039 位在 `train` 中有对应的分组和购买标签。加载器把这两列单独放在 `dataset.treatment` 和 `dataset.target` 中。各字段的含义见 [fetch_x5 API 文档（英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_x5.html)。
+顾客表 `clients` 包含 400,162 位顾客，其中 200,039 位在 `train` 中有对应的分组和购买标签。加载器把这两列单独放在 `dataset.treatment` 和 `dataset.target` 中。各字段的含义见 [fetch_x5 API 文档（英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_x5.html)。 实际投放时，只有在分配短信干预之前已知的积分兑换时间特征才能使用。数据中没有记录分组日期，详见 [X5 数据分析](https://www.uplift-modeling.com/en/latest/tutorials/x5-retailhero-data-analysis.html)。
 
 下面按 `client_id` 对齐数据。把 `first_issue_date` 和 `first_redeem_date` 转换为以秒为单位的时间戳，再计算两者的时间差。只对有标签的顾客划分训练集和验证集，留下 30% 用于验证。其余没有标签的顾客单独留作测试集，最后为他们预测增量。
 
