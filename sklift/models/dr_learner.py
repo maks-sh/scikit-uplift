@@ -1,5 +1,9 @@
 """Cross-fitted doubly robust learning for multiple treatments."""
 
+from fractions import Fraction
+from functools import lru_cache
+from math import ulp
+
 import numpy as np
 import pandas as pd
 from sklearn.base import clone, is_regressor
@@ -30,6 +34,55 @@ def _observed_propensity(propensity, assignments, groups):
         raise ValueError("Each group needs positive propensity on every row.")
     observed = [columns[label] for label in assignments]
     return probabilities[np.arange(len(assignments)), observed]
+
+
+def _exact_contrast(observed, other, outcome, probability):
+    """Recompute a cancellation or possible overflow from the original floats."""
+    observed, other, outcome, probability = map(
+        Fraction, (observed, other, outcome, probability))
+    try:
+        return float(observed - other + (outcome - observed) / probability)
+    except OverflowError:
+        return np.inf  # The final target itself is out of range.
+
+
+def _dr_targets(scores, y, codes, p):
+    """Form contrasts first so a large common baseline cannot absorb a correction."""
+    observed = scores[np.arange(len(y)), codes]
+    with np.errstate(over='ignore', invalid='ignore', under='ignore'):
+        targets = scores[:, 1:] - scores[:, :1]
+        correction = (y - observed) / p
+        # A control correction affects all contrasts on its row.
+        if targets.shape[1] == 1:
+            targets[:, 0] += np.where(codes == 0, -correction, correction)
+        else:
+            targets -= np.where(codes == 0, correction, 0.)[:, None]
+            rows = np.flatnonzero(codes)
+            targets[rows, codes[rows] - 1] += correction[rows]
+
+        # Revisit cancellations that can cost half the significand.
+        limit = np.sqrt(np.finfo(float).eps) * np.abs(correction)
+        # Rounding the contrast, residual, division and sum can hide overflow.
+        # Allow one top-binade ULP per operation. Negating < also catches NaN.
+        maximum = np.finfo(float).max
+        magnitude = np.abs(targets)
+        retry = ~(magnitude < maximum - 4 * ulp(maximum))
+        retry |= magnitude < limit[:, None]
+
+    if not retry.any():
+        return targets
+    if targets.shape[1] > 1:
+        arms = np.arange(1, scores.shape[1])
+        retry &= (codes[:, None] == 0) | (codes[:, None] == arms)
+
+    # Discrete outcomes and predictions can repeat across a fold.
+    exact = lru_cache()(_exact_contrast)
+    for i, j in zip(*np.nonzero(retry)):
+        if codes[i] == 0:
+            targets[i, j] = -exact(observed[i], scores[i, j + 1], float(y[i]), p[i])
+        else:
+            targets[i, j] = exact(observed[i], scores[i, 0], float(y[i]), p[i])
+    return targets
 
 
 class DRLearner(_UpliftEstimator):
@@ -138,11 +191,7 @@ class DRLearner(_UpliftEstimator):
             else:
                 p = known[valid]
 
-            # A correction to the shared control changes every contrast on that row.
-            observed = np.arange(len(valid)), codes[valid]
-            with np.errstate(over='ignore', invalid='ignore'):
-                scores[observed] += (y[valid] - scores[observed]) / p
-                targets[valid] = scores[:, 1:] - scores[:, :1]
+            targets[valid] = _dr_targets(scores, y[valid], codes[valid], p)
 
         if not np.isfinite(targets).all():
             raise ValueError("Non-finite DR targets. Check propensity and outcome predictions.")
