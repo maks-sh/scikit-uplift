@@ -262,3 +262,55 @@ msgstr "计算指标前，请先检查预测值。对于上面的数值数组，
 #: migration.rst
 msgid "Mixed integer and floating-point scores keep their original order. For example, ``2**53 + 1`` ranks above ``float(2**53)`` in a Python list. If you already stored both values in a ``float64`` array, they compare equal. The metrics cannot recover the lost precision."
 msgstr "整数和浮点数混用时，分数会保留原有的大小关系。例如，在 Python 列表中，``2**53 + 1`` 排在 ``float(2**53)`` 前面。如果事先将这两个值存入 ``float64`` 数组，它们就会变得相等。计算指标时无法恢复已经丢失的精度。"
+
+#: migration.rst
+msgid "Choosing a profitable cutoff"
+msgstr "选择有利可图的投放规模"
+
+#: migration.rst
+msgid "The first customer in this ranking received treatment. Until the ranking includes a control customer too, :func:`.max_prof_uplift` cannot estimate the difference in response rates. In 0.9 those cutoffs have ``NaN`` profit. ``np.argmax`` can silently select one of them."
+msgstr "排名第一的客户接受了干预。在排名靠前的客户中出现对照组客户之前，:func:`.max_prof_uplift` 无法估计两组的响应率之差。在 0.9 中，这些投放规模的利润为 ``NaN``。使用 ``np.argmax`` 可能会选中这样的规模，且不会报错。"
+
+#: migration.rst
+msgid "The old code selects 25% in 0.9. Skipping undefined estimates selects 50%, or two customers. Profit is expressed per customer in the full sample. The guard also works if you first restrict the search to a smaller budget."
+msgstr "旧代码在 0.9 中会选择 25%。跳过无法估计的利润后，选择的是 50%，即两位客户。利润按全体样本中的每位客户计算。如果先按预算缩小搜索范围，上面的检查也能处理所有候选值均为缺失值的情况。"
+
+#: migration.rst
+msgid "Checking the audience size at k"
+msgstr "核对 k 对应的客户数"
+
+#: migration.rst
+msgid "With 100 customers, ``0.29 * 100`` evaluates to ``28.999999999999996``. In 0.8, truncation dropped customer 29, the only buyer in this ranking. In 0.9, :func:`.uplift_at_k` recognizes the 29% boundary. Pass an integer to specify a fixed count."
+msgstr "对于 100 位客户，``0.29 * 100`` 的计算结果是 ``28.999999999999996``。0.8 截断小数后漏掉了第 29 位客户，恰好是唯一的买家。0.9 中的 :func:`.uplift_at_k` 能识别 29% 对应的边界。要指定固定人数，请传入整数。"
+
+#: migration.rst
+msgid "With ``strategy=\"by_group\"``, check each group's cutoff separately. An integer budget applies to each group."
+msgstr "使用 ``strategy=\"by_group\"`` 时，请分别核对两组的截点。整数预算表示每组各选取的人数。"
+
+#: migration.rst
+msgid "Scoring a bootstrap sample"
+msgstr "为自助抽样样本评分"
+
+#: migration.rst
+msgid "A customer can appear twice in a bootstrap sample. In 0.9, :func:`.make_uplift_scorer` needs unique row IDs to look up treatment. Sample the held-out features, outcomes and assignments together, then give each draw its own ID. Keep the original customer ID for tracing."
+msgstr "自助抽样可能多次抽到同一位客户。0.9 中的 :func:`.make_uplift_scorer` 需要唯一的行标识来查找干预分配。对留出集中的特征、结果和干预分配一起抽样，再为每次抽取分配唯一标识。保留原客户编号以便追溯。"
+
+#: migration.rst
+msgid "Preparing inputs for class transformation"
+msgstr "准备类别转换的输入"
+
+#: migration.rst
+msgid "Pass one-dimensional outcome and treatment vectors to :class:`.ClassTransformation` and :class:`.ClassTransformationReg`. Selecting one pandas column by name preserves its index."
+msgstr "向 :class:`.ClassTransformation` 和 :class:`.ClassTransformationReg` 传入一维结果和干预向量。按列名选取单列可以保留 pandas 索引。"
+
+#: migration.rst
+msgid "If you use a custom classifier with ``ClassTransformation``, expose the transformed labels in ``classes_`` in the same order as the columns of ``predict_proba``. A single class is valid. Test ``predict`` after loading a saved model. If the classifier lacks these labels, update the classifier and refit."
+msgstr "如果在 ``ClassTransformation`` 中使用自定义分类器，请在 ``classes_`` 中按 ``predict_proba`` 的列顺序提供转换后的标签。只有一个类别也可以。加载已保存的模型后，请测试 ``predict``。如果分类器缺少这些标签，请更新分类器并重新拟合。"
+
+#: migration.rst
+msgid "Updating plot labels"
+msgstr "更新图表标签"
+
+#: migration.rst
+msgid "In 0.9, :func:`.plot_uplift_by_percentile` shows overall uplift in the title. The old title showed weighted average uplift. When distinct perfect curves share a Qini plot, their legend labels can include the strategy and ``negative_effect`` setting. If you generate reports, compute metrics directly and update any snapshots that depend on these labels."
+msgstr "在 0.9 中，:func:`.plot_uplift_by_percentile` 的标题显示整体增量。旧版标题显示加权平均增量。当同一张 Qini 图包含多条不同的理想曲线时，图例可能包含策略和 ``negative_effect`` 设置。生成报告时，请直接计算指标，并更新依赖这些标签的快照。"

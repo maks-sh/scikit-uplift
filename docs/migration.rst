@@ -159,6 +159,134 @@ Mixed integer and floating-point scores keep their original order. For example, 
 ranks above ``float(2**53)`` in a Python list. If you already stored both values in a
 ``float64`` array, they compare equal. The metrics cannot recover the lost precision.
 
+Choosing a profitable cutoff
+----------------------------
+
+The first customer in this ranking received treatment. Until the ranking includes a control customer too, :func:`.max_prof_uplift` cannot estimate the difference in response rates. In 0.9 those cutoffs have ``NaN`` profit. ``np.argmax`` can silently select one of them.
+
+.. code-block:: python
+
+    import numpy as np
+    import pandas as pd
+    from sklift.metrics import max_prof_uplift
+
+    ranked = pd.DataFrame({"sent": [1, 0, 1, 0], "bought": [1, 0, 0, 1]})
+    coverage, profit = max_prof_uplift(ranked, "sent", "bought", 1, 10, 2, 1, 4)
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    i = np.argmax(profit.to_numpy())
+    print(coverage.iloc[i])  # 0.5
+
+**After (0.9)**
+
+.. code-block:: python
+
+    values = profit.to_numpy()
+    if np.isnan(values).all():
+        raise ValueError("No cutoff has an estimated profit.")
+    i = np.nanargmax(values)
+    print(coverage.iloc[i], values[i])  # 0.5 2.5
+
+The old code selects 25% in 0.9. Skipping undefined estimates selects 50%, or two customers. Profit is expressed per customer in the full sample. The guard also works if you first restrict the search to a smaller budget.
+
+Checking the audience size at k
+-------------------------------
+
+With 100 customers, ``0.29 * 100`` evaluates to ``28.999999999999996``. In 0.8, truncation dropped customer 29, the only buyer in this ranking. In 0.9, :func:`.uplift_at_k` recognizes the 29% boundary. Pass an integer to specify a fixed count.
+
+.. code-block:: python
+
+    import numpy as np
+    from sklift.metrics import uplift_at_k
+
+    y = np.zeros(100)
+    y[28] = 1
+    scores = -np.arange(100)
+    sent = [0, 1] * 14 + [1, 0] * 36
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    print(uplift_at_k(y, scores, sent, strategy="overall", k=0.29))  # 0.0
+
+**After (0.9)**
+
+.. code-block:: python
+
+    for k in (0.29, 29, 28):
+        print(round(uplift_at_k(y, scores, sent, strategy="overall", k=k), 4))
+    # 0.0667, 0.0667, 0.0
+
+With ``strategy="by_group"``, check each group's cutoff separately. An integer budget applies to each group.
+
+Scoring a bootstrap sample
+--------------------------
+
+A customer can appear twice in a bootstrap sample. In 0.9, :func:`.make_uplift_scorer` needs unique row IDs to look up treatment. Sample the held-out features, outcomes and assignments together, then give each draw its own ID. Keep the original customer ID for tracing.
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklearn.linear_model import LinearRegression
+    from sklift.metrics import make_uplift_scorer
+
+    model = LinearRegression().fit(pd.DataFrame({"x": [0, 5]}), [0, 1])
+    test = pd.DataFrame({"x": [1, 2, 3, 4], "y": [0, 1, 1, 0], "w": [0, 1, 0, 1]})
+    sample = test.iloc[[0, 1, 2, 3, 2, 3]]
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    scorer = make_uplift_scorer("uplift_at_k", test.w, strategy="by_group", k=0.8)
+    print(scorer(model, sample[["x"]], sample.y))
+
+**After (0.9)**
+
+.. code-block:: python
+
+    draws = sample.rename_axis("customer_id").reset_index()
+    scorer = make_uplift_scorer("uplift_at_k", draws.w, strategy="by_group", k=0.8)
+    print(scorer(model, draws[["x"]], draws.y))  # -1.0
+
+Preparing inputs for class transformation
+-----------------------------------------
+
+Pass one-dimensional outcome and treatment vectors to :class:`.ClassTransformation` and :class:`.ClassTransformationReg`. Selecting one pandas column by name preserves its index.
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import ClassTransformation
+
+    data = pd.DataFrame({"x": [1, 2, 3, 4], "y": [0, 1, 1, 0], "w": [0, 1, 0, 1]})
+    model = ClassTransformation(LogisticRegression())
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    model.fit(data[["x"]], data[["y"]], data[["w"]])
+
+**After (0.9)**
+
+.. code-block:: python
+
+    model.fit(data[["x"]], data["y"], data["w"])
+    print(model.estimator_.classes_)  # [0 1]
+
+If you use a custom classifier with ``ClassTransformation``, expose the transformed labels in ``classes_`` in the same order as the columns of ``predict_proba``. A single class is valid. Test ``predict`` after loading a saved model. If the classifier lacks these labels, update the classifier and refit.
+
+Updating plot labels
+--------------------
+
+In 0.9, :func:`.plot_uplift_by_percentile` shows overall uplift in the title. The old title showed weighted average uplift. When distinct perfect curves share a Qini plot, their legend labels can include the strategy and ``negative_effect`` setting. If you generate reports, compute metrics directly and update any snapshots that depend on these labels.
+
 .. _migrate-from-weighted-average-uplift:
 
 Migrating from weighted average uplift
