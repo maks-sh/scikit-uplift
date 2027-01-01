@@ -2,6 +2,7 @@ from fractions import Fraction
 
 import pytest
 import numpy as np
+import pandas as pd
 
 from numpy.testing import assert_allclose
 
@@ -398,6 +399,20 @@ def test_plot_treatment_balance_curve(random):
     )
     if random:
         assert_allclose(viz.lines[1].get_ydata(), treatment.mean())
+
+
+def test_plot_treatment_balance_curve_alignment():
+    index = [3, 1, 4, 2]
+    uplift = pd.DataFrame({"score": [2, 4, 1, 3]}, index=index)
+    treatment = pd.Series([0, 1, 0, 1], index=index)
+    with pytest.raises(ValueError, match="Pandas indices"):
+        plot_treatment_balance_curve(uplift, treatment.iloc[::-1], winsize=0.5)
+
+    for scores in (uplift, uplift.to_numpy()):
+        ax = plot_treatment_balance_curve(scores, treatment, winsize=0.5)
+        assert_allclose(ax.lines[0].get_xdata(), [1, 50.5, 100])
+        assert_allclose(ax.lines[0].get_ydata(), [1, 0.5, 0])
+        plt.close(ax.figure)
 
 
 def test_plot_treatment_balance_errors():

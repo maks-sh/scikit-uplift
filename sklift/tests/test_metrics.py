@@ -159,6 +159,19 @@ def test_binary_ranking_metrics_accept_one_column_only(metric, kwargs):
             metric(y, multiple_scores, labels, **kwargs)
 
 
+def test_treatment_balance_curve_alignment():
+    index = [3, 1, 4, 2]
+    uplift = pd.DataFrame({"score": [2, 4, 1, 3]}, index=index)
+    treatment = pd.Series([0, 1, 0, 1], index=index)
+    with pytest.raises(ValueError, match="Pandas indices"):
+        treatment_balance_curve(uplift, treatment.iloc[::-1], winsize=2)
+
+    for scores in (uplift, uplift.to_numpy()):
+        x, balance = treatment_balance_curve(scores, treatment, winsize=2)
+        np.testing.assert_allclose(x, [1, 50.5, 100])
+        np.testing.assert_allclose(balance, [1, 0.5, 0])
+
+
 def test_treatment_balance_curve_accepts_one_column_only():
     treatment = [0, 1, 0, 1, 1, 0]
     scores = np.array([.1, .7, .2, .5, .6, .3])

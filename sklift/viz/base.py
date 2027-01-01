@@ -154,11 +154,12 @@ class UpliftCurveDisplay:
     """Qini and Uplift curve visualization.
 
     Args:
-        x_actual, y_actual (array (shape = [>2]), array (shape = [>2])): Points on a curve
-        x_baseline, y_baseline (array (shape = [>2]), array (shape = [>2])):
-            Points on a random curve
-        x_perfect, y_perfect (array (shape = [>2]), array (shape = [>2])):
-            Points on a perfect curve
+        x_actual (1D array-like): Horizontal coordinates of the model curve.
+        y_actual (1D array-like): Model values matching x_actual.
+        x_baseline (1D array-like, optional): Random curve coordinates.
+        y_baseline (1D array-like, optional): Random values matching x_baseline.
+        x_perfect (1D array-like, optional): Perfect curve coordinates.
+        y_perfect (1D array-like, optional): Perfect values matching x_perfect.
         random (bool): Plotting a random curve
         perfect (bool): Plotting a perfect curve
         estimator_name (str): Name of estimator. If None, the estimator name is not shown.
@@ -558,12 +559,16 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
 
 
 def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
-    """Plot Treatment Balance curve.
+    """Plot the treated fraction in windows of decreasing uplift.
+
+    If both inputs are pandas objects, their indices must match
+    in the same order. Otherwise, rows are paired by position.
 
     Args:
-        uplift (1d array-like): Predicted uplift, as returned by a model.
-        treatment (1d array-like): Treatment labels.
-        random (bool): Draw a random curve. Default is True.
+        uplift (array-like): One predicted score per sample, with shape
+            (n_samples,) or (n_samples, 1).
+        treatment (1D array-like): Treatment (1) or control (0).
+        random (bool): Show the overall treated fraction. Default is True.
         winsize (float): Fraction of samples in each sliding window.
             Must be strictly between 0 and 1 and select at least one
             sample. If exactly one integer window size gives this
@@ -571,7 +576,13 @@ def plot_treatment_balance_curve(uplift, treatment, random=True, winsize=0.1):
             round the fractional sample count down. Default is 0.1.
 
     Returns:
-        Object that stores computed values.
+        matplotlib.axes.Axes: Axes containing the balance curve with
+        ``n_samples - width + 1`` points, where width is the number
+        of samples per window.
+
+    Raises:
+        ValueError: If pandas indices differ in labels or order, or
+            the window fraction is invalid or selects no samples.
     """
 
     check_consistent_length(uplift, treatment)
