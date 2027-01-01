@@ -54,8 +54,8 @@ msgid ":doc:`Evaluate an uplift model with uplift@k and Qini curves <tutorials/u
 msgstr ":doc:`用 uplift@k 和 Qini 曲线评估增量模型 <tutorials/uplift-metrics>`。如果只能给 10% 的顾客发消息，可以用 uplift@10% 估计发消息对排名前 10% 的顾客的平均影响。Qini 曲线展示了发送范围逐步扩大时，模型的排序效果如何变化。"
 
 #: index.rst:38
-msgid "**Work through a real campaign.** In the X5 RetailHero SMS experiment, compare five ways to choose whom to contact. Read the :doc:`RetailHero tutorial in English <tutorials/retailhero-uplift-models>` or :doc:`in Russian <tutorials/retailhero-uplift-models-ru>`."
-msgstr "**分析真实的营销活动。** :doc:`用 X5 RetailHero 数据比较五种增量模型 <tutorials/retailhero-uplift-models>`，看给哪些顾客发短信能带来更多购买。（另有 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`）"
+msgid ":doc:`Compare uplift models on real retail data <tutorials/retailhero-uplift-models>`. Use the X5 RetailHero SMS experiment to compare nine model variants on the same dataset. Also available in :doc:`Russian <tutorials/retailhero-uplift-models-ru>`."
+msgstr ":doc:`用真实零售数据比较增量模型 <tutorials/retailhero-uplift-models>`。在 X5 RetailHero 短信实验的同一份数据上比较九种模型配置。另有 :doc:`俄文版 <tutorials/retailhero-uplift-models-ru>`。"
 
 #: index.rst:43
 msgid "You can also :doc:`build a scikit-learn pipeline <tutorials/scikit-learn-uplift-pipeline>` or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cross-validation>`."
@@ -94,8 +94,8 @@ msgid ":ref:`Transformed outcome <ClassTransformationReg>` fits a regressor to o
 msgstr ":ref:`结果变换法 <ClassTransformationReg>` 将每个观测结果除以分到所在组的概率，对照组再取相反数，然后训练回归模型。"
 
 #: index.rst:57
-msgid "Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner <migrate-to-slearner>` or :ref:`from TwoModels to TLearner <migrate-to-tlearner>`."
-msgstr "升级到 0.8 或更高版本时，请参阅 :ref:`从 SoloModel 迁移到 SLearner <migrate-to-slearner>` 或 :ref:`从 TwoModels 迁移到 TLearner <migrate-to-tlearner>`。"
+msgid "**Upgrading scikit-uplift?** Check the :doc:`migration guide <migration>` for API changes, deprecated features and code examples."
+msgstr "**正在升级 scikit-uplift？** 请查阅 :doc:`迁移指南 <migration>`，了解 API 变更、已弃用的功能和代码示例。"
 
 #: index.rst:61
 msgid "**Ranking metrics**"
@@ -258,3 +258,6 @@ msgstr "**ZH**: uplift增量建模, 因果推断, 因果效应, 因果关系, �
 
 msgid "User Guide"
 msgstr "用户指南"
+
+msgid ":doc:`See how others use scikit-uplift <hall_of_fame>`. Explore research papers, courses, books and competition solutions. The second-place solution in the X5 RetailHero competition used scikit-uplift’s ``ClassTransformation`` with XGBoost."
+msgstr ":doc:`看看其他人如何使用 scikit-uplift <hall_of_fame>`。浏览研究论文、课程、书籍和竞赛方案。X5 RetailHero 竞赛的亚军方案将 scikit-uplift 的 ``ClassTransformation`` 与 XGBoost 结合使用。"

@@ -6,8 +6,213 @@ Migration guide
 
 .. meta::
     :description:
-        Migrate from SoloModel and TwoModels to SLearner and TLearner.
-        Choose an alternative to weighted average uplift before scikit-uplift 1.0.0.
+        Upgrade scikit-uplift from 0.8 to 0.9 or from 0.7 to 0.8 with examples of fitted estimators, uplift metrics and model predictions.
+
+Start with the version you use today. If you are upgrading from 0.7 to 0.9, follow :ref:`the 0.8
+steps <upgrade-08>` first, then :ref:`the 0.9 steps <upgrade-09>`.
+
+.. _upgrade-09:
+
+Migrating from 0.8 to 0.9
+=========================
+
+Fitted estimators in class transformation
+-----------------------------------------
+
+If you inspect feature importance or coefficients after fitting :class:`.ClassTransformation` or
+:class:`.ClassTransformationReg`, use the attributes ending in an underscore. In 0.9, each model
+fits a copy and leaves the estimator you supplied unchanged. Calls to ``model.predict(X)`` stay
+the same.
+
+Run this setup once, then choose the block for your version.
+
+.. code-block:: python
+
+    import numpy as np
+    from sklearn.linear_model import LinearRegression, LogisticRegression
+    from sklift.models import ClassTransformationReg
+
+    X = np.array([[0], [0], [1], [1], [2], [2], [3], [3]])
+    y = np.array([0, 0, 0, 1, 1, 0, 1, 1])
+    treatment = np.array([0, 1] * 4)
+    model = ClassTransformationReg(
+        LinearRegression(), propensity_estimator=LogisticRegression()
+    )
+    model.fit(X, y, treatment)
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    effects = model.estimator.coef_
+    assignment = model.propensity_estimator.coef_
+
+**After (0.9)**
+
+.. code-block:: python
+
+    effects = model.estimator_.coef_
+    assignment = model.propensity_estimator_.coef_
+
+With a known assignment probability such as ``propensity_val=0.5``, there is no classifier to
+inspect. In 0.9, ``model.propensity_estimator_`` is ``None``.
+
+Choosing an outcome estimator
+-----------------------------
+
+In 0.9, :doc:`XLearner </api/models/XLearner>`, :doc:`RLearner </api/models/RLearner>` and :doc:`DRLearner </api/models/DRLearner>` accept numeric outcomes
+such as spending. They call ``predict`` for a regressor, even if it also exposes
+``predict_proba`` or the sample contains only zeros and ones. Refitting an X- or R-learner with
+such a dual-interface regressor can change your results.
+
+Keep a classifier for purchase probabilities. To estimate the effect on spending, change both
+the outcome estimator and the training target. Reuse ``X``, ``y`` and ``treatment`` above.
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    from sklift.models import XLearner
+
+    purchase = XLearner(LogisticRegression(), LinearRegression())
+    purchase.fit(X, y, treatment, propensity={0: 0.5, 1: 0.5})
+
+**After (0.9)**
+
+.. code-block:: python
+
+    from sklift.models import XLearner
+
+    spend = np.array([0., 0., 0., 15., 12., 0., 25., 40.])
+    revenue = XLearner(LinearRegression(), LinearRegression())
+    revenue.fit(X, spend, treatment, propensity={0: 0.5, 1: 0.5})
+    extra_spend = revenue.predict(X)[:, 0]
+
+Aligning pandas rows by customer ID
+-----------------------------------
+
+In 0.9, uplift metrics check the order of pandas indexes. A score Series sorted separately from
+the outcomes can raise ``ValueError``. Keep unique customer IDs and align the scores to the
+outcome index. Resetting both indexes can hide a mismatch.
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklift.metrics import uplift_at_k
+
+    y = pd.Series([1, 0, 0, 1], index=[101, 102, 103, 104])
+    treatment = pd.Series([1, 0, 1, 0], index=y.index)
+    scores = pd.Series([0.1, 0.2, 0.8, 0.9], index=[104, 103, 102, 101])
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    uplift_at_k(y, scores, treatment, strategy="overall", k=0.5)
+
+**After (0.9)**
+
+.. code-block:: python
+
+    aligned = scores.loc[y.index]
+    uplift_at_k(y, aligned, treatment, strategy="overall", k=0.5)
+
+The old positional comparison gives −1. With aligned IDs, customers 101 and 102 rank first and
+the estimate is +1. For cross-validation, keep the same IDs on the treatment Series passed to
+:func:`.make_uplift_scorer`.
+
+.. _migrate-from-weighted-average-uplift:
+
+Migrating from weighted average uplift
+--------------------------------------
+
+.. deprecated:: 0.9.0
+    :func:`.weighted_average_uplift` and the ``"weighted_average_uplift"``
+    option of :func:`.make_uplift_scorer` will be removed in 1.0.0.
+
+Calling the function or creating the scorer emits a ``FutureWarning``.
+The scorer uses the same calculation on each fold without repeating the
+warning. To reproduce earlier results, keep the same ``strategy`` and ``bins``.
+Both interfaces still accept binary and continuous outcomes in 0.9.0.
+
+Why change the metric?
+~~~~~~~~~~~~~~~~~~~~~~
+
+Weighted average uplift (WAU) weights each band's uplift by the number
+of treated customers in that band. Moving whole bands together with
+their weights leaves the sum unchanged. For example, suppose five equal
+bands each have ten treated and ten control customers. Their uplifts
+from highest to lowest score are +20, +10, 0, −10 and 0 percentage points.
+Reversing the order changes uplift in the top 20% from +20 to 0 percentage
+points. WAU is +4 percentage points in both rankings.
+
+When each band contains the same fraction of all treated customers as
+of all controls, WAU equals the difference between the full-group means.
+With other group proportions, changing the band boundaries can change WAU.
+
+Choose a replacement
+~~~~~~~~~~~~~~~~~~~~
+
+* **Fixed coverage.** Use :func:`.uplift_at_k` with the fraction you can
+  contact. With ``strategy="overall"`` the cutoff applies to the pooled ranking.
+* **Binary outcomes.** Use :func:`.uplift_auc_score` or :func:`.qini_auc_score`
+  to compare rankings across audience sizes.
+* **Numeric outcomes.** Use :func:`.gain_auc_score` to compare cumulative
+  gain against random targeting across coverage levels. Supply the known
+  assignment probabilities for both groups as ``propensity``.
+* **Average effect.** In a randomized experiment with a common assignment
+  probability, subtract the control mean from the treatment mean across
+  the full sample. This estimates the average treatment effect (ATE).
+  It cannot tell you which model ranks customers better.
+
+For example, suppose you can contact half the customers. Keep the same
+unique row IDs on the outcome and treatment Series for cross-validation.
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklift.metrics import make_uplift_scorer, weighted_average_uplift
+
+    y = pd.Series([1, 0, 1, 0, 0, 1, 0, 1])
+    treatment = pd.Series([1, 0] * 4)
+    scores = pd.Series([8, 7, 6, 5, 4, 3, 2, 1])
+    wau = weighted_average_uplift(y, scores, treatment, bins=2)
+    scorer = make_uplift_scorer("weighted_average_uplift", treatment, bins=2)
+
+**After (0.9)**
+
+.. code-block:: python
+
+    import pandas as pd
+    from sklift.metrics import make_uplift_scorer, uplift_at_k, uplift_by_percentile
+
+    y = pd.Series([1, 0, 1, 0, 0, 1, 0, 1])
+    treatment = pd.Series([1, 0] * 4)
+    scores = pd.Series([8, 7, 6, 5, 4, 3, 2, 1])
+    top_half = uplift_at_k(y, scores, treatment, strategy="overall", k=0.5)
+    scorer = make_uplift_scorer("uplift_at_k", treatment, strategy="overall", k=0.5)
+    table = uplift_by_percentile(y, scores, treatment, bins=2, total=True)
+    overall = table.loc["total", "uplift"]
+
+The top half has uplift +1. Reversing the ranking gives −1. The overall
+difference is 0 in both cases. From 0.9.0, :func:`.plot_uplift_by_percentile`
+shows this ``total`` value in the title. A band missing either group has
+no uplift estimate, but both groups still contribute to the full-sample
+difference.
+
+Dependency requirements
+-----------------------
+
+Version 0.9 requires Python 3.11 or later and scikit-learn 1.1.3 or later. If you pin an older
+scikit-learn version, update that pin before installing scikit-uplift. Check the environment
+with ``python -m pip check``.
+
+.. _upgrade-08:
+
+Migrating from 0.7 to 0.8
+=========================
 
 For one treatment and a control group, use ``model.predict(X)[:, 0]`` to get the
 one-dimensional scores expected by binary uplift metrics. With several treatments,
@@ -16,7 +221,25 @@ each column corresponds to one label in ``model.treatment_labels_``.
 .. _migrate-to-slearner:
 
 Migrating from SoloModel
-========================
+------------------------
+
+**Before (0.7)**
+
+.. code-block:: python
+
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import SoloModel
+
+    model = SoloModel(LogisticRegression())
+
+**After (0.8)**
+
+.. code-block:: python
+
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import SLearner
+
+    model = SLearner(LogisticRegression())
 
 .. deprecated:: 0.8.0
     SoloModel will be removed in 1.0.0. Use SLearner for new models.
@@ -82,7 +305,25 @@ between the original features and the flags. Reserve these names for the model.
 .. _migrate-to-tlearner:
 
 Migrating from TwoModels
-========================
+------------------------
+
+**Before (0.7)**
+
+.. code-block:: python
+
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import TwoModels
+
+    model = TwoModels(LogisticRegression(), LogisticRegression())
+
+**After (0.8)**
+
+.. code-block:: python
+
+    from sklearn.linear_model import LogisticRegression
+    from sklift.models import TLearner
+
+    model = TLearner(LogisticRegression())
 
 .. deprecated:: 0.8.0
     TwoModels will be removed in 1.0.0. Use TLearner for new models.
@@ -157,7 +398,7 @@ tune parameters such as ``estimator__max_depth``. With a dictionary, search over
 dictionaries via ``estimator``. Scikit-learn does not expose individual keys as parameters.
 
 Weights and cross-validation
-============================
+----------------------------
 
 With one active treatment, binary uplift metrics expect 0 for control and 1 for treatment.
 Store the assignments in a pandas Series with the same index as the outcomes and use
@@ -185,69 +426,3 @@ assignments and the weights to the learner.
 
 For weighted fits with metadata routing, put parameter search around the learner.
 A nested search may send weights only to a transformer, so the learner rejects it.
-
-.. _migrate-from-weighted-average-uplift:
-
-Migrating from weighted average uplift
-======================================
-
-.. deprecated:: 0.9.0
-    :func:`.weighted_average_uplift` and the ``"weighted_average_uplift"``
-    option of :func:`.make_uplift_scorer` will be removed in 1.0.0.
-
-Calling the function or creating the scorer emits a ``FutureWarning``.
-The scorer uses the same calculation on each fold without repeating the
-warning. To reproduce earlier results, keep the same ``strategy`` and ``bins``.
-Both interfaces still accept binary and continuous outcomes in 0.9.0.
-
-Why change the metric?
-----------------------
-
-Weighted average uplift (WAU) weights each band's uplift by the number
-of treated customers in that band. Moving whole bands together with
-their weights leaves the sum unchanged. For example, suppose five equal
-bands each have ten treated and ten control customers. Their uplifts
-from highest to lowest score are +20, +10, 0, −10 and 0 percentage points.
-Reversing the order changes uplift in the top 20% from +20 to 0 percentage
-points. WAU is +4 percentage points in both rankings.
-
-When each band contains the same fraction of all treated customers as
-of all controls, WAU equals the difference between the full-group means.
-With other group proportions, changing the band boundaries can change WAU.
-
-Choose a replacement
---------------------
-
-* **Fixed coverage.** Use :func:`.uplift_at_k` with the fraction you can
-  contact. With ``strategy="overall"`` the cutoff applies to the pooled ranking.
-* **Binary outcomes.** Use :func:`.uplift_auc_score` or :func:`.qini_auc_score`
-  to compare rankings across audience sizes.
-* **Numeric outcomes.** Use :func:`.gain_auc_score` to compare cumulative
-  gain against random targeting across coverage levels. Supply the known
-  assignment probabilities for both groups as ``propensity``.
-* **Average effect.** In a randomized experiment with a common assignment
-  probability, subtract the control mean from the treatment mean across
-  the full sample. This estimates the average treatment effect (ATE).
-  It cannot tell you which model ranks customers better.
-
-For example, suppose you can contact half the customers. Keep the same
-unique row IDs on the outcome and treatment Series for cross-validation.
-
-.. code-block:: python
-
-    import pandas as pd
-    from sklift.metrics import make_uplift_scorer, uplift_at_k, uplift_by_percentile
-
-    y = pd.Series([1, 0, 1, 0, 0, 1, 0, 1])
-    treatment = pd.Series([1, 0] * 4)
-    scores = pd.Series([8, 7, 6, 5, 4, 3, 2, 1])
-    top_half = uplift_at_k(y, scores, treatment, strategy="overall", k=0.5)
-    scorer = make_uplift_scorer("uplift_at_k", treatment, strategy="overall", k=0.5)
-    table = uplift_by_percentile(y, scores, treatment, bins=2, total=True)
-    overall = table.loc["total", "uplift"]
-
-The top half has uplift +1. Reversing the ranking gives −1. The overall
-difference is 0 in both cases. From 0.9.0, :func:`.plot_uplift_by_percentile`
-shows this ``total`` value in the title. A band missing either group has
-no uplift estimate, but both groups still contribute to the full-sample
-difference.

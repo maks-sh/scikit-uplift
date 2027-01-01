@@ -350,53 +350,69 @@ msgid "`Models Demystified <https://m-clark.github.io/book-of-models/>`__. Micha
 msgstr "`Models Demystified <https://m-clark.github.io/book-of-models/>`__。Michael Clark 和 Seth Berry（在线图书，2025 年）。`增量建模一节 <https://m-clark.github.io/book-of-models/causal.html#sec-causal-uplift>`__ 向读者推荐了 scikit-uplift 教程和文档。"
 
 #: hall_of_fame.rst:353
+msgid "`scikit-upliftで始めるアップリフトモデリング入門 <https://www.codemajin.net/scikit-uplift-modeling-intro/>`__. Tomonobu Inayama (Japanese-language tutorial, 2025). Trains a ``SoloModel`` with LightGBM on synthetic data, computes uplift at a fixed targeting fraction and the Qini coefficient, and plots the Qini curve."
+msgstr "`scikit-upliftで始めるアップリフトモデリング入門 <https://www.codemajin.net/scikit-uplift-modeling-intro/>`__。Tomonobu Inayama（日语教程，2025 年）。在合成数据上使用 LightGBM 训练 ``SoloModel``，并用 scikit-uplift 评估固定触达比例下的增量、计算 Qini 系数和绘制 Qini 曲线。"
+
+#: hall_of_fame.rst:357
+msgid "`Beyond Predictions: Uplift Modeling & the Science of Influence (Part I) <https://medium.com/data-science/beyond-predictions-uplift-modeling-the-science-of-influence-part-i-cb28c47d1b04>`__. Lina Faik (technical article, 2024). Uses scikit-uplift and CausalML to compare tree-based uplift models on Criteo, including uplift by percentile, AUUC and uplift at 30%."
+msgstr "`Beyond Predictions: Uplift Modeling & the Science of Influence (Part I) <https://medium.com/data-science/beyond-predictions-uplift-modeling-the-science-of-influence-part-i-cb28c47d1b04>`__。Lina Faik（技术文章，2024 年）。使用 scikit-uplift 和 CausalML 在 Criteo 数据集上比较基于树的增量模型，包括按百分位区间计算增量、AUUC 和触达前 30% 顾客的增量。"
+
+#: hall_of_fame.rst:361
 msgid "`Introduction to Causal Inference with Machine Learning <https://doi.org/10.25080/tufy8474>`__. Hajime Takeda (SciPy talk, 2024). Shows how to fetch the Criteo dataset with ``sklift``. `Slide 51 <https://zenodo.org/records/13942325/files/Hajime%20Takeda%20-%20Introduction%20to%20Causal%20Inference%20with%20Machine%20Learning.pdf#page=51>`__."
 msgstr "`Introduction to Causal Inference with Machine Learning <https://doi.org/10.25080/tufy8474>`__。Hajime Takeda（SciPy 演讲，2024 年）。演示了如何用 ``sklift`` 加载 Criteo 数据集。`第 51 页幻灯片 <https://zenodo.org/records/13942325/files/Hajime%20Takeda%20-%20Introduction%20to%20Causal%20Inference%20with%20Machine%20Learning.pdf#page=51>`__"
 
-#: hall_of_fame.rst:357
+#: hall_of_fame.rst:365
 msgid "`Pythonで学ぶ効果検証入門 <https://www.ohmsha.co.jp/book/9784274231162.html>`__. 伊藤 寛武 and 金子 雄祐, supervised by 安井 翔太 (Ohmsha, 2024). The `companion repository <https://github.com/HirotakeIto/intro_to_impact_evaluation_with_python/blob/bf89985465b0bda95d8596b4496f33ffb93b464d/README.md?plain=1#L63-L66>`__ credits scikit-uplift as the source of the Lenta dataset used in the book."
 msgstr "`Pythonで学ぶ効果検証入門 <https://www.ohmsha.co.jp/book/9784274231162.html>`__。伊藤 寛武、金子 雄祐 著，安井 翔太 监修（Ohmsha，2024 年）。`配套代码仓库 <https://github.com/HirotakeIto/intro_to_impact_evaluation_with_python/blob/bf89985465b0bda95d8596b4496f33ffb93b464d/README.md?plain=1#L63-L66>`__ 注明书中使用的 Lenta 数据集由 scikit-uplift 提供。"
 
-#: hall_of_fame.rst:362
+#: hall_of_fame.rst:370
 msgid "`Causal Inference and Discovery in Python <https://www.packtpub.com/en-us/product/causal-inference-and-discovery-in-python-9781804611739>`__. Aleksander Molak (Packt, 2023). Lists scikit-uplift in its overview of Python causal inference libraries and links to the User Guide. `Chapter 7, p. 127 <https://subscription.packtpub.com/book/data/9781804612989/9/ch09lvl1sec50/introduction-to-dowhy-and-econml>`__."
 msgstr "`Causal Inference and Discovery in Python <https://www.packtpub.com/en-us/product/causal-inference-and-discovery-in-python-9781804611739>`__。Aleksander Molak（Packt，2023 年）。在介绍 Python 因果推断库时列出了 scikit-uplift，并给出了用户指南的链接。`第 7 章，第 127 页 <https://subscription.packtpub.com/book/data/9781804612989/9/ch09lvl1sec50/introduction-to-dowhy-and-econml>`__"
 
-#: hall_of_fame.rst:366
+#: hall_of_fame.rst:374
+msgid "`Uplift Modeling: From Causal Inference to Personalization <https://sites.google.com/view/uplift-modeling-cikm23>`__. Felipe Moraes et al. (CIKM tutorial, 2023). The `recorded tutorial <https://www.youtube.com/watch?v=OkWTEF3icFA>`__ includes scikit-uplift in its overview of open-source causal inference and uplift libraries."
+msgstr "`Uplift Modeling: From Causal Inference to Personalization <https://sites.google.com/view/uplift-modeling-cikm23>`__。Felipe Moraes 等（CIKM 教程，2023 年）。`教程录像 <https://www.youtube.com/watch?v=OkWTEF3icFA>`__ 在介绍开源因果推断和增量建模工具时列出了 scikit-uplift。"
+
+#: hall_of_fame.rst:378
 msgid "`Introduction to Uplift Modeling <https://pycon.de/archive/2022/talks/introduction-to-uplift-modeling/>`__. Juan Camilo Orduz (PyCon DE & PyData Berlin, 2022). The `companion notebook <https://juanitorduz.github.io/uplift/>`__ builds on the scikit-uplift RetailHero tutorial and uses the package to compare models with Qini curves and uplift by percentile."
 msgstr "`Introduction to Uplift Modeling <https://pycon.de/archive/2022/talks/introduction-to-uplift-modeling/>`__。Juan Camilo Orduz（PyCon DE & PyData Berlin，2022 年）。`配套笔记本 <https://juanitorduz.github.io/uplift/>`__ 以 scikit-uplift 的 RetailHero 教程为基础，使用本库绘制 Qini 曲线、计算各百分位区间的增量，并据此比较模型。"
 
-#: hall_of_fame.rst:371
+#: hall_of_fame.rst:383
+msgid "`Uplift Modelling - throw away your churn model <https://www.youtube.com/watch?v=A6a1MbH4fFk>`__. Ivan Klimuk (Danske Tech Night talk, 2022). Uses the four customer types illustration and the single-model approach diagram from the scikit-uplift User Guide and lists the package among uplift modeling libraries."
+msgstr "`Uplift Modelling - throw away your churn model <https://www.youtube.com/watch?v=A6a1MbH4fFk>`__。Ivan Klimuk（Danske Tech Night 演讲，2022 年）。使用了 scikit-uplift 用户指南中的四类顾客插图和单模型法示意图，并将本库列为增量建模工具之一。"
+
+#: hall_of_fame.rst:387
 msgid "`Uplift Modeling Methods 1 <https://upliftworkshop.ipipan.waw.pl/pdf/01_methods1.pdf>`__. Szymon Jaroszewicz and Wouter Verbeke (ECML PKDD tutorial, 2022). Includes scikit-uplift in the tutorial’s overview of software packages. `Slide 46 <https://upliftworkshop.ipipan.waw.pl/pdf/01_methods1.pdf#page=46>`__."
 msgstr "`Uplift Modeling Methods 1 <https://upliftworkshop.ipipan.waw.pl/pdf/01_methods1.pdf>`__。Szymon Jaroszewicz 和 Wouter Verbeke（ECML PKDD 教程，2022 年）。在介绍相关软件包时列出了 scikit-uplift。`第 46 页幻灯片 <https://upliftworkshop.ipipan.waw.pl/pdf/01_methods1.pdf#page=46>`__"
 
-#: hall_of_fame.rst:375
+#: hall_of_fame.rst:391
 msgid "`Automatic Uplift Framework (AUF) <https://github.com/Alfa-Advanced-Analytics/auf>`__ uses scikit-uplift’s ``qini_auc_score``."
 msgstr "`Automatic Uplift Framework (AUF) <https://github.com/Alfa-Advanced-Analytics/auf>`__ 调用了 scikit-uplift 的 ``qini_auc_score``。"
 
-#: hall_of_fame.rst:377
+#: hall_of_fame.rst:393
 msgid "`CausalML <https://github.com/uber/causalml>`__ from Uber lists scikit-uplift’s ``fetch_criteo`` and ``fetch_hillstrom`` in its `guide to benchmark datasets <https://github.com/uber/causalml/blob/79de11398a8c39f472ae8d7693c3227ddfeb59c2/docs/datasets.rst#L132-L142>`__."
 msgstr "`CausalML <https://github.com/uber/causalml>`__ 由 Uber 开发。其 `基准数据集指南 <https://github.com/uber/causalml/blob/79de11398a8c39f472ae8d7693c3227ddfeb59c2/docs/datasets.rst#L132-L142>`__ 列出了 scikit-uplift 的 ``fetch_criteo`` 和 ``fetch_hillstrom``。"
 
-#: hall_of_fame.rst:380
+#: hall_of_fame.rst:396
 msgid "`libuplift <https://github.com/jszymon/libuplift>`__ by Szymon Jaroszewicz and Krzysztof Rudaś credits scikit-uplift for its versions of the `MegaFon <https://github.com/jszymon/libuplift/blob/b757834ee67e04d1f1dbec67efc836c33d77087f/libuplift/datasets/Megafon.py#L1-L4>`__ and `Lenta <https://github.com/jszymon/libuplift/blob/b757834ee67e04d1f1dbec67efc836c33d77087f/libuplift/datasets/Lenta.py#L1-L4>`__ datasets."
 msgstr "`libuplift <https://github.com/jszymon/libuplift>`__ 的作者 Szymon Jaroszewicz 和 Krzysztof Rudaś 注明，该库使用的 `MegaFon <https://github.com/jszymon/libuplift/blob/b757834ee67e04d1f1dbec67efc836c33d77087f/libuplift/datasets/Megafon.py#L1-L4>`__ 和 `Lenta <https://github.com/jszymon/libuplift/blob/b757834ee67e04d1f1dbec67efc836c33d77087f/libuplift/datasets/Lenta.py#L1-L4>`__ 数据集版本来自 scikit-uplift。"
 
-#: hall_of_fame.rst:384
+#: hall_of_fame.rst:400
 msgid "`ModelEvo <https://github.com/QFIN-tech/model-evo>`__ from QFIN-tech uses ``uplift_curve`` and ``uplift_auc_score`` in its `uplift model tuning script <https://github.com/QFIN-tech/model-evo/blob/27b1693607af033ab4806a1cc8b55a9cf60bf41d/model-skills/uplift-model-tuning/scripts/run.py#L1146-L1155>`__."
 msgstr "`ModelEvo <https://github.com/QFIN-tech/model-evo>`__ 由 QFIN-tech 开发。其 `增量模型调参脚本 <https://github.com/QFIN-tech/model-evo/blob/27b1693607af033ab4806a1cc8b55a9cf60bf41d/model-skills/uplift-model-tuning/scripts/run.py#L1146-L1155>`__ 调用了 ``uplift_curve`` 和 ``uplift_auc_score``。"
 
-#: hall_of_fame.rst:388
+#: hall_of_fame.rst:404
 msgid "Library directories"
 msgstr "软件库目录"
 
-#: hall_of_fame.rst:390
+#: hall_of_fame.rst:406
 msgid "`Awesome Causal Inference <https://github.com/matteocourthoud/awesome-causal-inference/blob/ded3e4a6ff4daafb5205c5ef6bc712a926fb50e7/src/libraries.md?plain=1#L100>`__ by Matteo Courthoud lists scikit-uplift among Python libraries for causal inference."
 msgstr "`Awesome Causal Inference <https://github.com/matteocourthoud/awesome-causal-inference/blob/ded3e4a6ff4daafb5205c5ef6bc712a926fb50e7/src/libraries.md?plain=1#L100>`__ 是 Matteo Courthoud 整理的资源目录，将 scikit-uplift 列为 Python 因果推断库。"
 
-#: hall_of_fame.rst:393
+#: hall_of_fame.rst:409
 msgid "`awesome-causality-algorithms <https://github.com/rguo12/awesome-causality-algorithms/blob/20acc98e658e430c833682659f125814e6ac5382/README.md?plain=1#L42-L50>`__ by Ruocheng Guo and contributors links to the documentation and User Guide under “Treatment Effect Estimation / Uplift Modeling”."
 msgstr "`awesome-causality-algorithms <https://github.com/rguo12/awesome-causality-algorithms/blob/20acc98e658e430c833682659f125814e6ac5382/README.md?plain=1#L42-L50>`__ 由 Ruocheng Guo 和其他贡献者维护，在“处理效应估计与增量建模”一节列出了文档和用户指南的链接。"
 
-#: hall_of_fame.rst:396
+#: hall_of_fame.rst:412
 msgid "`Awesome Python Data Science <https://github.com/krzjoa/awesome-python-data-science/blob/e40543c759d59e9d0b7684fb8c6536bdfa75e912/README.md?plain=1#L101>`__ by Krzysztof Joachimiak lists scikit-uplift under “General Purpose Machine Learning”."
 msgstr "`Awesome Python Data Science <https://github.com/krzjoa/awesome-python-data-science/blob/e40543c759d59e9d0b7684fb8c6536bdfa75e912/README.md?plain=1#L101>`__ 是 Krzysztof Joachimiak 整理的资源目录，将 scikit-uplift 列入“通用机器学习”类别。"
