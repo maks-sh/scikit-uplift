@@ -18,6 +18,13 @@ from ..metrics.metrics import (
 )
 
 
+def _prediction_vector(values, name):
+    shape = np.shape(values)
+    if len(shape) == 2 and shape[1] == 1:
+        return _numeric(values, name, ndim=2)[:, 0]
+    return _numeric(values, name, ndim=1)
+
+
 def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
     """Plot histograms of treatment, control and uplift predictions.
 
@@ -27,10 +34,13 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
     with magnitude above ``2**53`` may lose precision.
 
     Args:
-        trmnt_preds (1d array-like): Finite real predictions under treatment.
-        ctrl_preds (1d array-like): Finite real predictions under control
-            for the same observations in the same order. If both inputs
-            are pandas Series, their indices must match.
+        trmnt_preds (array-like): Finite real treatment predictions of
+            shape (n_samples,) or (n_samples, 1).
+        ctrl_preds (array-like): Finite real control predictions of
+            shape (n_samples,) or (n_samples, 1) for the same observations
+            in the same order. A single column is paired row by row
+            with either shape. If both inputs are pandas Series or
+            DataFrames, their indices must match.
         log (bool): Apply ``log1p`` to both predictions before subtraction.
             The third panel then shows ``log1p(treatment) - log1p(control)``.
             Both inputs must be greater than -1. Default is False.
@@ -48,8 +58,8 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
             is at most -1 in log mode, or the bins are invalid.
     """
     _check_indices(trmnt_preds, ctrl_preds)
-    trmnt_preds = _numeric(trmnt_preds, 'trmnt_preds', ndim=1)
-    ctrl_preds = _numeric(ctrl_preds, 'ctrl_preds', ndim=1)
+    trmnt_preds = _prediction_vector(trmnt_preds, 'trmnt_preds')
+    ctrl_preds = _prediction_vector(ctrl_preds, 'ctrl_preds')
     check_consistent_length(trmnt_preds, ctrl_preds)
 
     if isinstance(bins, (int, np.integer)):

@@ -361,7 +361,8 @@ def test_invalid_prediction_bins(bins):
 
 
 @pytest.mark.parametrize('treatment, control', [
-    ([], []), ([1], [1, 2]), ([[1]], [2]), ([np.nan], [2]), ([1], [np.inf]),
+    ([], []), ([1], [1, 2]), ([[1, 2]], [2]), ([1], [[[2]]]),
+    (np.ma.array([[1]], mask=True), [2]), ([np.nan], [2]), ([1], [np.inf]),
     ([1j], [1]), ([1], ['2']), ([1e308], [-1e308]),
 ])
 def test_invalid_prediction_inputs(treatment, control):
@@ -369,11 +370,33 @@ def test_invalid_prediction_inputs(treatment, control):
         plot_uplift_preds(treatment, control)
 
 
+@pytest.mark.parametrize('treatment_column, control_column', [
+    (True, True), (True, False), (False, True)
+])
+@pytest.mark.parametrize('log', [False, True])
+def test_prediction_columns_pair_rows(treatment_column, control_column, log):
+    treatment = np.array([1, 7])
+    control = np.array([3, 7])
+    axes = plot_uplift_preds(
+        treatment[:, None] if treatment_column else treatment,
+        control[:, None] if control_column else control,
+        log=log
+    )
+    assert len(axes[2].patches) == 1
+    expected = [-np.log(2), 0] if log else [-2, 0]
+    assert_allclose(axes[2].dataLim.intervalx, expected)
+
+
+def test_single_row_prediction_column():
+    axes = plot_uplift_preds([[1]], [3], bins=[-3, -1, 0, 4])
+    assert axes[2].patches[0].get_xy()[1, 1] == 1
+
+
 def test_misaligned_prediction_inputs():
     import pandas as pd
 
     with pytest.raises(ValueError, match='indices'):
-        plot_uplift_preds(pd.Series([1, 2]), pd.Series([2, 1], index=[1, 0]))
+        plot_uplift_preds(pd.DataFrame({'pred': [1, 2]}), pd.Series([2, 1], index=[1, 0]))
 
 
 @pytest.mark.parametrize('treatment, control', [([-1], [1]), ([1], [-2])])
