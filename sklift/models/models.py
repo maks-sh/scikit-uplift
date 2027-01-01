@@ -651,9 +651,14 @@ class ClassTransformationReg(_Transformation):
             propensity.fit(deepcopy(X), deepcopy(treatment))
         p = self._propensity(X, propensity, y, treatment)
 
-        # NumPy 1.x can otherwise round a scalar p to the assignment array's dtype.
-        assigned = np.asarray(treatment, dtype=np.asarray(p).dtype)
-        y_mod = np.asarray(y) * ((assigned - p) / (p * (1 - p)))
+        # A reciprocal can overflow even when the final quotient is finite.
+        denominator = np.where(treatment, p, p - 1)
+        with np.errstate(over="ignore", invalid="ignore"):
+            y_mod = np.asarray(y) / denominator
+        # Object arrays support division but not NumPy's isfinite.
+        values = y_mod.astype(np.longdouble) if y_mod.dtype.kind == "O" else y_mod
+        if not np.isfinite(values).all():
+            raise ValueError("The transformed outcome must contain only finite values.")
 
         if estimator_fit_params is None:
             estimator_fit_params = {}

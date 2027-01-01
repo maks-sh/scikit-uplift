@@ -620,6 +620,50 @@ def test_class_transformation_invalid_predictions(classes, probabilities):
         model.predict(X)
 
 
+class TargetRecorder:
+    def fit(self, X, y, sample_weight=None):
+        self.target_ = y
+        self.weights_ = sample_weight
+        return self
+
+
+@pytest.mark.parametrize("p,y,expected", [
+    (1e-310, [0, 1e-310], [0, 1]),
+    (1e-310, [1, 0], [-1, 0]),
+    (1e-310, np.array([0, 1e-310], dtype=object), [0, 1]),
+    (1e-310, [0, -1e-310], [0, -1]),
+    (np.nextafter(1., 0.), [2.**-53, 0], [-1, 0]),
+    (.5, np.array([255, 1], dtype=np.uint8), [-510, 2]),
+    (.5, np.array([-128, 1], dtype=np.int8), [256, 2]),
+])
+def test_transformed_outcome_uses_assigned_probability(p, y, expected):
+    model = ClassTransformationReg(TargetRecorder(), propensity_val=p)
+    with np.errstate(over="raise", invalid="raise"):
+        model.fit([[0], [1]], y, [0, 1])
+    np.testing.assert_array_equal(model.estimator_.target_, expected)
+
+
+def test_transformed_outcome_overflow_before_regression():
+    model = ClassTransformationReg(TargetRecorder(), propensity_val=1e-310)
+    with pytest.raises(ValueError, match="transformed outcome"):
+        model.fit([[0], [1]], [0, 1], [0, 1])
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64, np.longdouble])
+def test_transformed_outcome_row_probabilities(dtype):
+    index = [7, 3]
+    X = pd.DataFrame({"x": [0, 1]}, index=index)
+    gap = np.finfo(dtype).eps
+    probabilities = np.array([[1 - gap, gap], [.25, .75]], dtype=dtype)
+    propensity = FixedPropensity(probabilities, classes=[1, 0])
+    weights = pd.Series([2, 5], index=index)
+    y = pd.Series(np.array([gap, 1 + gap], dtype=dtype), index=index)
+    model = ClassTransformationReg(TargetRecorder(), propensity_estimator=propensity)
+    model.fit(X, y, [0, 1], estimator_fit_params={"sample_weight": weights})
+    np.testing.assert_array_equal(model.estimator_.target_, np.array([-1, 4 * (1 + gap)]))
+    np.testing.assert_array_equal(model.estimator_.weights_, weights)
+
+
 @pytest.mark.parametrize("dtype,p", [(np.float16, .9999), (np.float32, .99999999)])
 def test_transformed_outcome_preserves_constant_precision(dtype, p):
     model = ClassTransformationReg(DummyRegressor(), propensity_val=np.float64(p))
