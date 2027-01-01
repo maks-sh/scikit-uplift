@@ -68,7 +68,7 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
 
 def _reference_points(label, x, y):
     points = np.column_stack((x, y))
-    if label in ("Perfect Qini", "Perfect Uplift") and len(points) > 2:
+    if label in ("Perfect Qini", "Perfect") and len(points) > 2:
         # Compare only the bends. A ranking may add a point on a straight segment.
         dx, dy = np.diff(points, axis=0).T
         bends = dy[:-1] * dx[1:] != dy[1:] * dx[:-1]
@@ -92,7 +92,8 @@ def _label_references(ax, line, setting):
     line._sklift_curve_settings.setdefault(strategy, set()).add(negative_effect)
 
     references = [ref for ref in ax.lines
-                  if getattr(ref, "_sklift_reference", None) == line._sklift_reference]
+                  if getattr(ref, "_sklift_reference", None) == line._sklift_reference
+                  and hasattr(ref, "_sklift_curve_settings")]
     modes = set()
     for ref in references:
         modes.update(*ref._sklift_curve_settings.values())
@@ -118,9 +119,8 @@ def _label_references(ax, line, setting):
 
 
 def _plot_reference(ax, x, y, label, *, setting=None):
-    reference = label
-    if setting is not None:
-        reference = "Perfect Uplift" if setting[1] is None else "Perfect Qini"
+    # Direct displays also use "Perfect" for uplift references.
+    reference = "Perfect Qini" if setting is not None and setting[1] is not None else label
     for line in ax.lines:
         if getattr(line, "_sklift_reference", None) != reference:
             continue
@@ -128,7 +128,7 @@ def _plot_reference(ax, x, y, label, *, setting=None):
         current = _reference_points(reference, x, y)
         if np.array_equal(previous, current):
             break
-        if (reference == "Perfect Uplift" and previous.shape == current.shape
+        if (reference == "Perfect" and previous.shape == current.shape
                 and np.allclose(previous, current, rtol=0,
                                 atol=4 * np.spacing(float(current[-1, 0])))):
             break

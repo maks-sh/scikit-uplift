@@ -12,7 +12,7 @@ from sklearn.metrics import auc, roc_auc_score
 from sklift.metrics import (
     perfect_uplift_curve, qini_auc_score, qini_curve, uplift_auc_score, uplift_curve,
 )
-from sklift.viz import plot_uplift_curve
+from sklift.viz import UpliftCurveDisplay, plot_uplift_curve
 
 
 def _rate(y, scores, q):
@@ -143,3 +143,23 @@ def test_same_uplift_curve_different_reference(strategy, reference):
     np.testing.assert_array_equal(curve, [[0, 2, 4], [0, 2, 0]])
     assert auc(*perfect_uplift_curve(y, w, strategy=strategy)) == reference
     assert uplift_auc_score(y, s, w, strategy=strategy) == pytest.approx(4 / reference)
+
+
+@pytest.mark.parametrize("direct_first", [True, False])
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+def test_direct_display_shares_perfect_reference(direct_first, strategy):
+    y, s, w = [1, 0, 1, 0], [1, 0, 0, 1], [1, 1, 0, 0]
+    x, gain = perfect_uplift_curve(y, w, strategy=strategy)
+    display = UpliftCurveDisplay(*uplift_curve(y, s, w, strategy=strategy),
+                                 x_perfect=x, y_perfect=gain, perfect=True)
+    fig, ax = plt.subplots()
+    try:
+        if direct_first:
+            display.plot(None, ax=ax, name="Direct")
+        plot_uplift_curve(y, s, w, strategy=strategy, random=False, ax=ax)
+        if not direct_first:
+            display.plot(None, ax=ax, name="Direct")
+        assert len(ax.lines) == 3
+        assert ax.get_legend_handles_labels()[1].count("Perfect") == 1
+    finally:
+        plt.close(fig)
