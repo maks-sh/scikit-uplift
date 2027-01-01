@@ -160,11 +160,15 @@ The estimated uplift is higher among customers who purchased more recently (8.15
 Uplift modeling vs. causal inference
 ====================================
 
-**Uplift modeling** is one application of **causal inference**, the study of how interventions affect outcomes. In the Hillstrom experiment, we estimated that sending the men’s email increased the two-week visit rate by **7.66 percentage points** on average. For which customers would the email increase the probability of a visit the most?
+**Is uplift modeling the same as causal inference?**
 
-When the effect varies across groups, we say there are **heterogeneous treatment effects**. We looked for these differences by grouping customers by time since their last purchase. What if we also considered how much they spent, what they bought and where they shopped? Some groups might have too few customers for a reliable estimate.
+**Causal inference** is a broad field that studies how interventions affect outcomes. Uplift modeling is one of its applications.
 
-In **causal machine learning (causal ML)**, we use methods such as decision trees to answer causal questions. Here, an uplift model learns from the experiment how the email’s effect varies with customer characteristics recorded before the campaign.
+In the Hillstrom experiment, we estimated that sending the men’s email increased the visit rate by **7.66 percentage points** on average. But which customers would benefit most from receiving it?
+
+The effect of a treatment can vary across customers. This is called **treatment effect heterogeneity**. We explored this possibility by grouping customers by time since their last purchase.
+
+Using machine learning to answer causal questions is known as **causal machine learning (causal ML)**. In our example, an uplift model uses past purchases, spending and shopping habits to estimate how much the email would change the probability of a visit for customers with a given profile.
 
 .. container:: intro-wide
 

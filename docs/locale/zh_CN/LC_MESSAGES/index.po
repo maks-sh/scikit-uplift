@@ -30,8 +30,8 @@ msgid "scikit-uplift — Uplift modeling in Python"
 msgstr "scikit-uplift — 用 Python 做增量建模"
 
 #: index.rst:14
-msgid "How much does a message change a customer’s chance of buying? Uplift modeling uses :ref:`causal machine learning <#uplift-modeling-vs-causal-inference>` to estimate how that effect varies across customers. Use **scikit-uplift** (``sklift``) to train and evaluate uplift models with a scikit-learn-style API."
-msgstr "给顾客发一条消息，能让购买概率改变多少？增量建模（uplift modeling）通过 :ref:`因果机器学习 <#uplift-modeling-vs-causal-inference>` 估计这种影响在不同顾客之间有何差异。 **scikit-uplift** （``sklift``）提供与 scikit-learn 风格一致的 API，用于训练和评估增量模型。"
+msgid "Does sending a message make a customer more likely to buy? Uplift modeling estimates that change. Use **scikit-uplift** (``sklift``) to train and evaluate uplift models with a scikit-learn-style API."
+msgstr "给顾客发一条消息，能提高购买概率吗？增量建模（uplift modeling）可以估计这条消息让购买概率改变了多少。 **scikit-uplift** （``sklift``）提供与 scikit-learn 风格一致的 API，用于训练和评估增量模型。"
 
 #: index.rst:23
 msgid ":doc:`Train your first uplift model <quick_start>` · :doc:`Understand uplift vs. response <user_guide/introduction/comparison>` · :doc:`Browse the API <api/index>`"

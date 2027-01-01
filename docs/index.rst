@@ -11,10 +11,9 @@
 scikit-uplift — Uplift modeling in Python
 *****************************************
 
-How much does a message change a customer’s chance of buying? Uplift modeling uses
-:ref:`causal machine learning <#uplift-modeling-vs-causal-inference>` to estimate
-how that effect varies across customers. Use **scikit-uplift** (``sklift``) to
-train and evaluate uplift models with a scikit-learn-style API.
+Does sending a message make a customer more likely to buy? Uplift modeling
+estimates that change. Use **scikit-uplift** (``sklift``) to train and evaluate
+uplift models with a scikit-learn-style API.
 
 .. code-block:: bash
     :class: pip-install

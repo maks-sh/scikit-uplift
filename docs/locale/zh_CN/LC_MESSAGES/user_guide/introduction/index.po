@@ -141,14 +141,20 @@ msgstr "最近购买过商品的顾客所在组的估计增量较高（8.15 个�
 msgid "Uplift modeling vs. causal inference"
 msgstr "增量建模与因果推断有什么区别？"
 
-msgid "**Uplift modeling** is one application of **causal inference**, the study of how interventions affect outcomes. In the Hillstrom experiment, we estimated that sending the men’s email increased the two-week visit rate by **7.66 percentage points** on average. For which customers would the email increase the probability of a visit the most?"
-msgstr "**因果推断** 研究干预如何影响结果，**增量建模** 是它的一种应用。在 Hillstrom 实验中，我们估计，发送男装邮件使两周内的网站访问率平均提高了 **7.66 个百分点**。哪些顾客收到邮件后，访问网站的概率会提高得最多？"
+msgid "**Is uplift modeling the same as causal inference?**"
+msgstr "**增量建模和因果推断是一回事吗？**"
 
-msgid "When the effect varies across groups, we say there are **heterogeneous treatment effects**. We looked for these differences by grouping customers by time since their last purchase. What if we also considered how much they spent, what they bought and where they shopped? Some groups might have too few customers for a reliable estimate."
-msgstr "如果邮件对不同顾客群体的影响大小不同，我们就称这种现象为 **干预效应的异质性**。刚才，我们按距上次购买的时间分组，看看邮件的效果是否因组而异。如果再考虑消费金额、购买的商品和购物渠道呢？有些组的顾客可能太少，难以可靠地估计干预效应。"
+msgid "**Causal inference** is a broad field that studies how interventions affect outcomes. Uplift modeling is one of its applications."
+msgstr "**因果推断** 研究干预如何影响结果，增量建模是这一领域的应用之一。"
 
-msgid "In **causal machine learning (causal ML)**, we use methods such as decision trees to answer causal questions. Here, an uplift model learns from the experiment how the email’s effect varies with customer characteristics recorded before the campaign."
-msgstr "在 **因果机器学习（causal ML）** 中，我们用决策树等机器学习方法来回答因果问题。在这个例子中，增量模型根据实验数据，学习邮件的效果如何随顾客特征而变化。这些特征在活动开始前就已记录。"
+msgid "In the Hillstrom experiment, we estimated that sending the men’s email increased the visit rate by **7.66 percentage points** on average. But which customers would benefit most from receiving it?"
+msgstr "在 Hillstrom 实验中，我们估计，发送男装邮件使网站访问率平均提高了 **7.66 个百分点**。那么，哪些顾客收到邮件后，访问网站的概率会提高得最多？"
+
+msgid "The effect of a treatment can vary across customers. This is called **treatment effect heterogeneity**. We explored this possibility by grouping customers by time since their last purchase."
+msgstr "同一项干预对不同顾客的影响可能不同，这就是 **干预效应的异质性**。刚才，我们按距上次购买的时间分组，看看邮件的效果是否因组而异。"
+
+msgid "Using machine learning to answer causal questions is known as **causal machine learning (causal ML)**. In our example, an uplift model uses past purchases, spending and shopping habits to estimate how much the email would change the probability of a visit for customers with a given profile."
+msgstr "用机器学习方法回答因果问题，称为 **因果机器学习（causal ML）**。在这个例子中，增量模型根据顾客以往购买的商品、消费金额和购物习惯，估计发送邮件会让具有这些特征的顾客的访问概率改变多少。"
 
 msgid "Illustrative customer who bought menswear online, last purchased three months ago and spent $245 last year. Predicted visit probability rises from 10% without email to 22% with email, an uplift of 12 percentage points."
 msgstr "示例顾客在网上购买过男装，上次购买在三个月前，过去一年消费了 245 美元。预测访问概率从不发邮件时的 10% 提高到发邮件时的 22%，增量为 12 个百分点。"
