@@ -477,6 +477,8 @@ def read_chinese_tutorial(app, docname, source):
     lessons = app.config.chinese_tutorials
     if docname == 'tutorials':
         lines = ['实战教程', '========', '',
+                 '.. meta::',
+                 '   :description: 通过 Python 笔记本学习如何用真实实验数据比较增量模型、选择触达对象并评估干预策略。', '',
                  '每篇教程都附有完整的代码和运行结果。下载中文笔记本后，可以在 Jupyter 中运行。', '']
         sections = {}
         for name, item in lessons.items():

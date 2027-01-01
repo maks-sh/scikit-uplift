@@ -9,6 +9,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: install.rst:6
+msgid "Check Python and scikit-learn requirements, install scikit-uplift with pip or build it from source."
+msgstr "查看 Python 和 scikit-learn 的版本要求，了解如何用 pip 或从源码安装 scikit-uplift。"
+
 #: install.rst:3
 msgid "Installation"
 msgstr "安装"

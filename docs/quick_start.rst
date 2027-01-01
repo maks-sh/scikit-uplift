@@ -2,6 +2,9 @@
 Quick Start
 ***********
 
+.. meta::
+   :description: Train an S-learner with scikit-uplift, predict treatment effects on a validation set and compare uplift models with Qini curves.
+
 This example requires scikit-uplift 0.8.0 or later. The optional Qini
 strategy below requires 0.9.0 or later.
 

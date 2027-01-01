@@ -2,6 +2,9 @@
 Installation
 *************
 
+.. meta::
+   :description: Check Python and scikit-learn requirements, install scikit-uplift with pip or build it from source.
+
 .. _PyPI: https://pypi.org/project/scikit-uplift/
 .. _source: https://github.com/maks-sh/scikit-uplift
 
