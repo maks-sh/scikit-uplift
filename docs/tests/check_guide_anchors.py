@@ -37,7 +37,7 @@ class ArchiveGuideAnchors(HTMLParser):
 
 def check_citation_urls(main, page, lookup):
     blocks = main.select("section#references")
-    # The guide index uses a rubric so its one citation stays out of the sidebar.
+    # A references rubric ends at the next rubric or section.
     rubric = main.select_one(".rubric#references")
     if rubric:
         for sibling in rubric.find_next_siblings():
@@ -79,6 +79,12 @@ def check_references(root):
                 compile(block.get_text(), str(page), "exec")
         if page.name == "references.html":
             continue
+        if page == root / "index.html":
+            assert len(main.select(".guide-roadmap li a")) == 7, page
+            assert main.select_one('.guide-resources a[href="datasets/index.html"]'), page
+            assert main.select_one('.guide-resources p#references a[href="references.html"]'), page
+        if page == root / "introduction/index.html":
+            assert not main.select_one('section#references a[href="../references.html"]'), page
         check_citation_urls(main, page, lookup)
         for link in main.select("a.external[href]"):
             url = link["href"].split("#")[0]

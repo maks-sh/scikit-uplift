@@ -1,8 +1,10 @@
 .. _user_guide:
 
-**********
-User Guide
-**********
+.. _user-guide:
+
+************************************
+A Practical Guide to Uplift Modeling
+************************************
 
 .. meta::
     :description:
@@ -27,36 +29,32 @@ public health programs.
 
 :doc:`Start with a randomized experiment <introduction/index>` · :doc:`Evaluate predictions you already have <metrics/index>`
 
-.. container:: guide-roadmap
-
-   How uplift modeling works
-
-   * :ref:`Randomized experiment <guide-hillstrom>` Assign customers to groups at random.
-   * :ref:`Training data <guide-training-data>` Record features, actions and outcomes.
-   * :doc:`Uplift model <models/index>` Estimate how an email changes the chance of a visit.
-   * :doc:`Offline evaluation <metrics/index>` Test the ranking on customers outside the training set.
-   * :doc:`Treatment policy <policies/choosing-a-treatment>` Choose which email to send, if any.
-   * :doc:`A/B test <policies/ab_test>` Compare the new policy with the current one.
-   * :ref:`Deployment <guide-deployment>` Roll out the policy if the results support it.
-
-   Keep randomizing actions for a sample of customers.
-
 .. rubric:: What you need to know
 
 You need a basic understanding of Python, scikit-learn, supervised learning,
 probability and statistics. The guide introduces causal inference as you go.
 
-.. rubric:: How to use this guide
+.. container:: guide-roadmap
 
-* :doc:`Introduction <introduction/index>` — Define the outcome and set up treatment
-  and control groups.
-* :doc:`Models <models/index>` — Estimate how each treatment changes a customer's
-  expected outcome.
-* :doc:`Metrics <metrics/index>` — Test a ranking on customers held out of training.
-* :doc:`Policies <policies/index>` — Choose a treatment or no treatment for each
-  customer within a budget.
-* :doc:`Datasets <datasets/index>` — Find an experiment with the treatments and
-  outcomes you want to study.
+   How uplift modeling works
+
+   * :ref:`Randomized experiment <guide-hillstrom>` Assign customers to groups at random
+   * :ref:`Training data <guide-training-data>` Record features, actions and outcomes
+   * :doc:`Uplift model <models/index>` Estimate how an email changes the chance of a visit
+   * :doc:`Offline evaluation <metrics/index>` Test the ranking on customers outside the training set
+   * :doc:`Treatment policy <policies/choosing-a-treatment>` Choose which email to send, if any
+   * :doc:`A/B test <policies/ab_test>` Compare the new policy with the current one
+   * :ref:`Deployment <guide-deployment>` Roll out the policy if the results support it
+
+   Keep randomizing actions for a sample of customers
+
+   .. container:: guide-resources
+
+      :doc:`Datasets <datasets/index>` Explore real-world experiments
+
+      .. _references:
+
+      :doc:`References <references>` Find the research behind the guide
 
 .. hint::
 
@@ -72,12 +70,6 @@ probability and statistics. The guide introduces causal inference as you go.
    ./policies/index
    Datasets <./datasets/index>
    ./references
-
-.. _references:
-
-.. rubric:: A review of uplift modeling research
-
-1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ . In International Conference on Predictive Applications and APIs (pp. 1-13).
 
 Credits
 --------

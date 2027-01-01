@@ -182,7 +182,7 @@
     padding: .65em;
     margin: 0;
 }
-.guide-roadmap > p:last-child {
+.guide-roadmap > p:last-of-type {
     color: #60e8b5;
     font-weight: bold;
     padding: 1em;
@@ -219,7 +219,8 @@
     color: #10111c;
     font-weight: bold;
 }
-.guide-roadmap li a.reference {
+.guide-roadmap li a.reference,
+.guide-resources a.reference {
     display: block;
     color: var(--tone);
     font-size: clamp(18px, 3.3cqi, 26px);
@@ -230,13 +231,46 @@
     text-underline-offset: .18em;
     text-decoration-thickness: 1px;
 }
-.guide-roadmap li a::after {
+.guide-roadmap a::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 1;
 }
-.guide-roadmap li a:focus-visible::after { outline: 2px solid white; }
+.guide-roadmap a:focus-visible::after { outline: 2px solid white; }
+
+.guide-roadmap .guide-resources {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 3%;
+    padding: 1rem 0;
+    border-top: 1px solid #465470;
+}
+.guide-resources > p {
+    --tone: #84bfff;
+    position: relative;
+    margin: 0;
+    padding: 0 .75rem;
+    line-height: 1.35;
+}
+.guide-resources > p + p {
+    --tone: #dba5ff;
+    border-left: 1px solid #465470;
+}
+.guide-resources > p::before {
+    content: "";
+    display: block;
+    height: 48px;
+    margin-bottom: .4rem;
+    background: url("../images/user_guide/guide-datasets.svg") center / contain no-repeat;
+}
+.guide-resources > p + p::before {
+    background-image: url("../images/user_guide/guide-references.svg");
+}
+.guide-roadmap a.reference:hover { text-decoration-thickness: 2px; }
+@container (max-width: 420px) {
+    .guide-resources > p { padding: 0 .25rem; font-size: 14px; }
+}
 
 /* Crop the seven 111-unit rows of the original 800 by 940 SVG. */
 .guide-roadmap li::after {

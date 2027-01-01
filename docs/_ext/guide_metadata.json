@@ -5,7 +5,7 @@
       "Find randomized marketing datasets, compare treatments and outcomes and load data for uplift modeling in Python."
     ],
     "index": [
-      "Uplift modeling in Python: a practical guide",
+      "Uplift Modeling Guide with Python Examples",
       "Learn how to design an experiment, estimate treatment effects, evaluate uplift models and choose which customers to contact."
     ],
     "introduction/cate": [
@@ -135,7 +135,7 @@
       "查找随机营销实验数据集，比较干预方式和结果变量，并用 Python 加载数据。"
     ],
     "index": [
-      "Python 增量建模实战指南",
+      "增量建模指南与 Python 示例",
       "从随机实验出发，学习如何估计干预效应、评估增量模型并选择营销对象。"
     ],
     "introduction/cate": [

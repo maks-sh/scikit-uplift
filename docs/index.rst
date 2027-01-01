@@ -158,7 +158,7 @@ If you have any questions, please contact us at team@uplift-modeling.com
 
    install
    quick_start
-   user_guide/index
+   User Guide <user_guide/index>
    api/index
    tutorials
    contributing
