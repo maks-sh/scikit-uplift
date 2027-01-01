@@ -59,9 +59,7 @@ or :doc:`compare uplift models with cross-validation <tutorials/uplift-model-cro
 * :ref:`Transformed outcome <ClassTransformationReg>` fits a regressor to outcomes scaled
   by inverse assignment probabilities and negated for controls.
 
-Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner
-<migrate-to-slearner>` or :ref:`from TwoModels to TLearner
-<migrate-to-tlearner>`.
+**Upgrading scikit-uplift?** Check the :doc:`migration guide <migration>` for API changes, deprecated features and code examples.
 
 **Ranking metrics**
 

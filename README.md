@@ -58,7 +58,7 @@ You can also [build a scikit-learn pipeline](https://www.uplift-modeling.com/en/
 - [Transformed outcome](https://www.uplift-modeling.com/en/latest/user_guide/models/transformed_outcome.html#classtransformationreg)
   fits a regressor to outcomes scaled by inverse assignment probabilities and negated for controls.
 
-Upgrading to 0.8 or later? See how to [migrate from SoloModel to SLearner](https://www.uplift-modeling.com/en/latest/migration.html#migrate-to-slearner) or [from TwoModels to TLearner](https://www.uplift-modeling.com/en/latest/migration.html#migrate-to-tlearner).
+**Upgrading scikit-uplift?** Check the [migration guide](https://www.uplift-modeling.com/en/latest/migration.html) for API changes, deprecated features and code examples.
 
 **Ranking metrics**
 

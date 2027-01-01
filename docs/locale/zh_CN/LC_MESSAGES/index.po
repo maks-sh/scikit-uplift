@@ -94,8 +94,8 @@ msgid ":ref:`Transformed outcome <ClassTransformationReg>` fits a regressor to o
 msgstr ":ref:`结果变换法 <ClassTransformationReg>` 将每个观测结果除以分到所在组的概率，对照组再取相反数，然后训练回归模型。"
 
 #: index.rst:57
-msgid "Upgrading to 0.8 or later? See how to :ref:`migrate from SoloModel to SLearner <migrate-to-slearner>` or :ref:`from TwoModels to TLearner <migrate-to-tlearner>`."
-msgstr "升级到 0.8 或更高版本时，请参阅 :ref:`从 SoloModel 迁移到 SLearner <migrate-to-slearner>` 或 :ref:`从 TwoModels 迁移到 TLearner <migrate-to-tlearner>`。"
+msgid "**Upgrading scikit-uplift?** Check the :doc:`migration guide <migration>` for API changes, deprecated features and code examples."
+msgstr "**正在升级 scikit-uplift？** 请查阅 :doc:`迁移指南 <migration>`，了解 API 变更、已弃用的功能和代码示例。"
 
 #: index.rst:61
 msgid "**Ranking metrics**"
