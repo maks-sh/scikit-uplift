@@ -68,6 +68,10 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
 
 def _reference_points(label, x, y):
     points = np.column_stack((x, y))
+    if label == "Perfect" and len(points) > 2:
+        # A repeated vertex creates a zero-length segment that can
+        # hide the bend on both sides of it in a direct display.
+        points = points[np.r_[True, np.any(points[1:] != points[:-1], axis=1)]]
     if label in ("Perfect Qini", "Perfect") and len(points) > 2:
         # Compare only the bends. A ranking may add a point on a straight segment.
         dx, dy = np.diff(points, axis=0).T

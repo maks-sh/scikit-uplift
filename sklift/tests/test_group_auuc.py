@@ -163,3 +163,16 @@ def test_direct_display_shares_perfect_reference(direct_first, strategy):
         assert ax.get_legend_handles_labels()[1].count("Perfect") == 1
     finally:
         plt.close(fig)
+
+
+def test_repeated_perfect_vertex_keeps_the_bend():
+    fig, ax = plt.subplots()
+    try:
+        for x, y in [([0, 1, 1, 2], [0, 1, 1, 0]),
+                     ([0, 1, 2], [0, 1, 0]),
+                     ([0, 2], [0, 0])]:
+            display = UpliftCurveDisplay([0, 2], [0, 0], x_perfect=x, y_perfect=y, perfect=True)
+            display.plot(None, ax=ax)
+        assert ax.get_legend_handles_labels()[1] == ["Perfect", "Perfect"]
+    finally:
+        plt.close(fig)
