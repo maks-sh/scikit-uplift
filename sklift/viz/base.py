@@ -7,6 +7,7 @@ import numpy as np
 from sklearn.utils.validation import check_consistent_length
 
 from ..utils import check_is_binary
+from ..utils._validation import _check_indices, _numeric
 from ..metrics import (
     uplift_curve, perfect_uplift_curve, uplift_auc_score,
     qini_curve, perfect_qini_curve, qini_auc_score,
@@ -19,51 +20,92 @@ from ..metrics.metrics import (
 )
 
 
+def _prediction_vector(values, name):
+    shape = np.shape(values)
+    if len(shape) == 2 and shape[1] == 1:
+        return _numeric(values, name, ndim=2)[:, 0]
+    return _numeric(values, name, ndim=1)
+
+
 def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
     """Plot histograms of treatment, control and uplift predictions.
 
+    The third panel shows the treatment prediction minus the control
+    prediction for each observation. All panels show observation counts.
+    Predictions are converted to float64 before subtraction, so integers
+    with magnitude above ``2**53`` may lose precision.
+
     Args:
-        trmnt_preds (1d array-like): Predictions for all observations if they are treatment.
-        ctrl_preds (1d array-like): Predictions for all observations if they are control.
-        log (bool): Logarithm of source samples. Default is False.
-        bins (integer or sequence): Number of histogram bins to be used. Default is 100.
-            If an integer is given, bins + 1 bin edges are calculated and returned.
-            If bins is a sequence, gives bin edges,
-            including left edge of first bin and right edge of last bin.
-            In this case, bins is returned unmodified. Default is 100.
+        trmnt_preds (array-like): Finite real treatment predictions of
+            shape (n_samples,) or (n_samples, 1).
+        ctrl_preds (array-like): Finite real control predictions of
+            shape (n_samples,) or (n_samples, 1) for the same observations
+            in the same order. A single column is paired row by row
+            with either shape. If both inputs are pandas Series or
+            DataFrames, their indices must match.
+        log (bool): Apply ``log1p`` to both predictions before subtraction.
+            The third panel then shows ``log1p(treatment) - log1p(control)``.
+            Both inputs must be greater than -1. Default is False.
+        bins (int or sequence): Positive bin count for each panel
+            (default 100), or at least two strictly increasing finite
+            bin edges shared by all panels. Values outside the edges
+            are excluded from the counts.
 
     Returns:
-        Object that stores computed values.
-    """
+        numpy.ndarray: Array of three Matplotlib Axes in treatment,
+        control and difference order.
 
-    # TODO: Add k as parameter: vertical line on plots
+    Raises:
+        ValueError: If predictions are invalid or misaligned, a prediction
+            is at most -1 in log mode, or the bins are invalid.
+    """
+    _check_indices(trmnt_preds, ctrl_preds)
+    trmnt_preds = _prediction_vector(trmnt_preds, 'trmnt_preds')
+    ctrl_preds = _prediction_vector(ctrl_preds, 'ctrl_preds')
     check_consistent_length(trmnt_preds, ctrl_preds)
 
-    if not isinstance(bins, int) or bins <= 0:
-        raise ValueError(
-            f'Bins should be positive integer. Invalid value for bins: {bins}')
+    if isinstance(bins, (int, np.integer)):
+        if isinstance(bins, bool) or bins <= 0:
+            raise ValueError('bins must be a positive integer or a sequence of edges.')
+        bins = int(bins)
+    else:
+        bins = _numeric(bins, 'bins', ndim=1)
+        if bins.size < 2 or np.any(bins[1:] <= bins[:-1]):
+            raise ValueError('bins must contain at least two strictly increasing edges.')
 
+    treatment_label, control_label = 'Treatment prediction', 'Control prediction'
     if log:
-        trmnt_preds = np.log(trmnt_preds + 1)
-        ctrl_preds = np.log(ctrl_preds + 1)
+        if np.any(trmnt_preds <= -1) or np.any(ctrl_preds <= -1):
+            raise ValueError('Both predictions must be greater than -1 when log=True.')
+        trmnt_preds = np.log1p(trmnt_preds)
+        ctrl_preds = np.log1p(ctrl_preds)
+        treatment_label, control_label = 'log1p(treatment)', 'log1p(control)'
 
-    fig, axes = plt.subplots(ncols=3, nrows=1, figsize=(20, 7))
+    with np.errstate(over='ignore'):
+        difference = trmnt_preds - ctrl_preds
+    if not np.isfinite(difference).all():
+        raise ValueError('Prediction differences must be finite.')
+
+    _, axes = plt.subplots(ncols=3, nrows=1, figsize=(20, 7))
     axes[0].hist(
         trmnt_preds, bins=bins, alpha=0.3, color='b', label='Treated', histtype='stepfilled')
-    axes[0].set_ylabel('Probability hist')
-    axes[0].legend()
     axes[0].set_title('Treatment predictions')
+    axes[0].set_xlabel(treatment_label)
 
     axes[1].hist(
         ctrl_preds, bins=bins, alpha=0.5, color='y', label='Not treated', histtype='stepfilled')
-    axes[1].legend()
     axes[1].set_title('Control predictions')
+    axes[1].set_xlabel(control_label)
 
     axes[2].hist(
-        trmnt_preds - ctrl_preds, bins=bins, alpha=0.5, color='green', label='Uplift',
+        difference, bins=bins, alpha=0.5, color='green', label='Difference' if log else 'Uplift',
         histtype='stepfilled')
-    axes[2].legend()
-    axes[2].set_title('Uplift predictions')
+    axes[2].set_title('Difference of log predictions' if log else 'Uplift predictions')
+    axes[2].set_xlabel(f'{treatment_label} - {control_label}')
+
+    for ax in axes:
+        ax.set_ylabel('Count')
+        ax.legend()
 
     return axes
 
