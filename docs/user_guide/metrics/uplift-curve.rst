@@ -124,7 +124,7 @@ At coverage q, let the selected visitor counts be :math:`R_T(q)` and :math:`R_C(
 
    U_{\rm by\_group}(q)=Nq\left(\frac{R_T(q)}{qT}-\frac{R_C(q)}{qC}\right),\quad 0<q\le1.
 
-Start at zero. The height estimates additional visits across the whole selected audience. This is an offline comparison of two fractions. A campaign with one score cutoff follows ``overall``. We return to that rule below.
+Start at zero. The height estimates additional visitors across the whole selected audience. This is an offline comparison of two fractions. A campaign with one score cutoff follows ``overall``. We return to that rule below.
 
 .. _#why-can-the-curve-rise-as-uplift-falls:
 

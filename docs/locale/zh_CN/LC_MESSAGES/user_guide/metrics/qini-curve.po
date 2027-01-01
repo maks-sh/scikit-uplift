@@ -354,8 +354,8 @@ msgstr "使用上表的累计人数，每组 20 人同分。按原组序，A 的
 msgid "Can the two strategies pick different models?"
 msgstr "两种策略会选出不同的模型吗？"
 
-msgid "Back to our 100 customers. Model C swaps only the last two score bands of A. At 80% coverage, ``overall`` now counts 35 email recipients and 45 controls. Its gain rises from 2 to 10 − 10 × 35/45 ≈ 2.22. Within control, C moves a visitor ahead of a band with no visitors. This hurts its separate ranking."
-msgstr "回到 100 位顾客。模型 C 只交换 A 的最后两档。覆盖率为 80% 时，``overall`` 选中邮件组 35 人、对照组 45 人，增量从 2 上升到 10 − 10 × 35/45 ≈ 2.22。对照组内，C 把一位访客移到了没有访客的一档之前，分组排序因此变差。"
+msgid "Model C swaps only the last two score bands of A. At 80% coverage, ``overall`` now counts 35 email recipients and 45 controls. Its gain rises from 2 to 10 − 10 × 35/45 ≈ 2.22. Within control, C moves a visitor ahead of a band with no visitors. This hurts its separate ranking."
+msgstr "模型 C 只交换 A 的最后两档。覆盖率为 80% 时，``overall`` 选中邮件组 35 人、对照组 45 人，增量从 2 上升到 10 − 10 × 35/45 ≈ 2.22。对照组内，C 把一位访客移到了没有访客的一档之前，分组排序因此变差。"
 
 msgid "Qini"
 msgstr "Qini"
@@ -666,8 +666,14 @@ msgstr "为什么倍数会消失？随机基线连接按比例缩放的端点。
 msgid "The same scale factor cancels above and below the fraction bar."
 msgstr "分子和分母中的相同倍数相互抵消。"
 
-msgid "With equal coverage both scores favor B (0.1647) over A (0.1016). Use either score to compare models. Choose the curve according to whose additional visits you want to count."
-msgstr "在相同覆盖率下，两项指标都认为 B（0.1647）优于 A（0.1016）。比较模型时任选一个得分即可。选择曲线时则要看希望统计哪些顾客的新增访问。"
+msgid "Returning to our 100 customers, both normalized scores now favor Model B (0.1647) over Model A (0.1016)."
+msgstr "回到前面 100 位顾客的例子，两项归一化指标现在都更看好模型 B（0.1647），其得分高于模型 A（0.1016）。"
+
+msgid "**Which metric should I use?**"
+msgstr "**该选哪个指标？**"
+
+msgid "With ``strategy=\"by_group\"`` and the default Qini normalization, reporting both scores gives you the same information whenever the scores are defined. Choose the uplift curve to estimate additional visitors across the whole selected audience or the Qini curve to estimate additional visitors among selected email recipients."
+msgstr "使用 ``strategy=\"by_group\"`` 和 Qini 默认的归一化方式时，只要得分有定义，报告其中一项就足够了。要估计全部入选顾客中的新增访问人数，请看增量曲线。要估计入选且收到邮件的顾客中的新增访问人数，请看 Qini 曲线。"
 
 msgid "The :ref:`same identity <auuc-qini-equality>` extends the following ROC AUC formula to normalized AUUC with ``by_group``."
 msgstr "根据 :ref:`上述恒等式 <auuc-qini-equality>`，下面的 ROC AUC 公式也适用于 ``by_group`` 的归一化 AUUC。"

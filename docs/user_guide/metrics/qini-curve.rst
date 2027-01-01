@@ -420,14 +420,20 @@ Why does the multiplier disappear? The random lines join scaled endpoints. The p
    :class: intro-art
    :alt: The same scale factor cancels above and below the fraction bar.
 
-With equal coverage both scores favor B (0.1647) over A (0.1016). Use either score to compare models. Choose the curve according to whose additional visits you want to count.
+Returning to our 100 customers, both normalized scores now favor Model B (0.1647) over Model A (0.1016).
+
+.. note::
+
+   **Which metric should I use?**
+
+   With ``strategy="by_group"`` and the default Qini normalization, reporting both scores gives you the same information whenever the scores are defined. Choose the uplift curve to estimate additional visitors across the whole selected audience or the Qini curve to estimate additional visitors among selected email recipients.
 
 .. _#strategy-winners:
 
 Can the two strategies pick different models?
 =============================================
 
-Back to our 100 customers. Model C swaps only the last two score bands of A. At 80% coverage, ``overall`` now counts 35 email recipients and 45 controls. Its gain rises from 2 to 10 − 10 × 35/45 ≈ 2.22. Within control, C moves a visitor ahead of a band with no visitors. This hurts its separate ranking.
+Model C swaps only the last two score bands of A. At 80% coverage, ``overall`` now counts 35 email recipients and 45 controls. Its gain rises from 2 to 10 − 10 × 35/45 ≈ 2.22. Within control, C moves a visitor ahead of a band with no visitors. This hurts its separate ranking.
 
 .. list-table::
    :header-rows: 1

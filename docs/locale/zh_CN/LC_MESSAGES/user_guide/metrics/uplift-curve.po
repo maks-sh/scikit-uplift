@@ -270,7 +270,7 @@ msgstr "与 :doc:`Uplift@k <uplift-at-k>` 一样，``overall`` 使用统一的�
 msgid "At coverage q, let the selected visitor counts be :math:`R_T(q)` and :math:`R_C(q)`. If we need three places from a tie of five, count each visitor in that tie with weight 3/5. This linearly interpolates cumulative counts between score thresholds. Use the coverage points from both groups. Even the audience size :math:`x=Nq` can be fractional, where :math:`N=T+C`."
 msgstr "在覆盖率 q 下，记入选访客数为 :math:`R_T(q)` 和 :math:`R_C(q)`。若同分的 5 人中需选 3 人，每位同分访客按 3/5 计入。这相当于在分数阈值之间对累计人数做线性插值。取两组覆盖率节点的并集，因此受众人数 :math:`x=Nq` 也可能是小数，其中 :math:`N=T+C`。"
 
-msgid "Start at zero. The height estimates additional visits across the whole selected audience. This is an offline comparison of two fractions. A campaign with one score cutoff follows ``overall``. We return to that rule below."
+msgid "Start at zero. The height estimates additional visitors across the whole selected audience. This is an offline comparison of two fractions. A campaign with one score cutoff follows ``overall``. We return to that rule below."
 msgstr "曲线从原点出发。高度估计对全部入选顾客发邮件带来的新增访问人数。这是按相同覆盖率进行的离线比较。使用统一分数阈值的营销活动遵循 ``overall``。下文回到这一规则。"
 
 msgid "For ``by_group``, put visitors first among email recipients and last among controls. If the full visit rates are :math:`p_T` and :math:`p_C`, this selects as many treated visitors and as few control visitors as possible at every coverage. One ranking reaches both bounds at once, so it also maximizes area."
