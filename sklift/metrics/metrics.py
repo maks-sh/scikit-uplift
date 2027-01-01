@@ -1,4 +1,5 @@
 import warnings
+from decimal import Decimal
 from fractions import Fraction
 from functools import partial
 from inspect import signature
@@ -181,7 +182,7 @@ def uplift_curve(y_true, uplift, treatment, *, strategy='overall'):
 
     Args:
         y_true (1d array-like): Correct (true) binary target values.
-        uplift (array-like): One predicted score per sample, with shape
+        uplift (array-like): One finite real score per sample, with shape
             (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment labels.
         strategy (str): Use one threshold (``'overall'``, default) or
@@ -193,7 +194,8 @@ def uplift_curve(y_true, uplift, treatment, *, strategy='overall'):
         incremental outcomes, starting at the origin.
 
     Raises:
-        ValueError: For invalid strategies or missing experimental groups.
+        ValueError: For invalid, missing or masked scores, invalid
+            strategies or missing experimental groups.
 
     See also:
         :func:`.uplift_auc_score`: Compute normalized
@@ -216,18 +218,14 @@ def uplift_curve(y_true, uplift, treatment, *, strategy='overall'):
     if strategy == 'by_group':
         return _group_uplift_curve(*_ranked_groups(y_true, uplift, treatment))
 
-    desc_score_indices = np.argsort(uplift, kind="mergesort")[::-1]
-    y_true, uplift, treatment = (
-        y_true[desc_score_indices], uplift[desc_score_indices], treatment[desc_score_indices]
-    )
+    order, ends = _curve_order(uplift)
+    threshold_indices = np.flatnonzero(ends)
+    y_true, treatment = y_true[order], treatment[order]
 
     y_true_ctrl, y_true_trmnt = y_true.copy(), y_true.copy()
 
     y_true_ctrl[treatment == 1] = 0
     y_true_trmnt[treatment == 0] = 0
-
-    distinct_value_indices = np.where(np.diff(uplift))[0]
-    threshold_indices = np.r_[distinct_value_indices, uplift.size - 1]
 
     num_trmnt = np.cumsum(treatment, dtype=np.float64)[threshold_indices]
     y_trmnt = np.cumsum(y_true_trmnt, dtype=np.float64)[threshold_indices]
@@ -344,7 +342,7 @@ def uplift_auc_score(y_true, uplift, treatment, *, strategy='overall'):
 
     Args:
         y_true (1d array-like): Observed binary outcomes (0 or 1).
-        uplift (array-like): One predicted score per sample, with shape
+        uplift (array-like): One finite real score per sample, with shape
             (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment (1) and control (0) labels.
         strategy (str): Use one threshold (``'overall'``, default) or
@@ -358,8 +356,8 @@ def uplift_auc_score(y_true, uplift, treatment, *, strategy='overall'):
         targeting.
 
     Raises:
-        ValueError: For an unknown strategy or zero reference area
-            with ``'by_group'``.
+        ValueError: For invalid, missing or masked scores, an unknown
+            strategy or zero reference area with ``'by_group'``.
         ZeroDivisionError: For ``'overall'`` with scikit-learn 1.7 or later, if the perfect
             and random reference curves have the same area. The normalized
             score is undefined in this case. Earlier versions can return
@@ -427,19 +425,51 @@ def _curve_labels(y_true, treatment, strategy):
     return np.asarray(y_true), np.asarray(treatment)
 
 
+def _ranking_scores(uplift):
+    # Array conversion can discard the mask of a one-column row.
+    sequence = isinstance(uplift, (list, tuple))
+    if np.ma.is_masked(uplift) or (sequence and any(map(np.ma.is_masked, uplift))):
+        raise ValueError("uplift cannot contain masked scores.")
+    # Keep large integer ranks distinct in mixed numeric sequences.
+    if sequence:
+        uplift = np.asarray(uplift, dtype=object)
+    return _binary_uplift_scores(uplift)
+
+
 def _curve_inputs(y_true, uplift, treatment, strategy):
     _check_curve_strategy(strategy)
     check_consistent_length(y_true, uplift, treatment)
     _check_indices(y_true, uplift, treatment)
-    if strategy == 'by_group':
-        if np.ma.is_masked(uplift):
-            raise ValueError("uplift cannot contain masked scores.")
-        # Preserve integer ranks in lists that also contain floats.
-        if isinstance(uplift, (list, tuple)):
-            uplift = np.asarray(uplift, dtype=object)
-    uplift = _binary_uplift_scores(uplift)
+    uplift = _ranking_scores(uplift)
     y_true, treatment = _curve_labels(y_true, treatment, strategy)
     return y_true, uplift, treatment
+
+
+def _finite_score(value):
+    # Check the original precision, even outside the float64 range.
+    if isinstance(value, Decimal):
+        return value.is_finite()
+    if isinstance(value, np.generic):
+        # np.timedelta64 is also an np.integer.
+        return value.dtype.kind in 'biuf' and np.isfinite(value)
+    return isinstance(value, (int, Fraction)) or (isinstance(value, float) and np.isfinite(value))
+
+
+def _curve_order(scores):
+    if scores.dtype.kind == 'O':
+        if not all(map(_finite_score, scores)):
+            raise ValueError("uplift must contain finite real scores.")
+        scores = np.array([_priority_scalar(value) for value in scores], dtype=object)
+    elif scores.dtype.kind not in 'biuf' or not np.isfinite(scores).all():
+        raise ValueError("uplift must contain finite real scores.")
+    return _score_order(scores)
+
+
+def _score_order(scores):
+    """Return decreasing priority order and the end of each tied block."""
+    order = np.argsort(scores, kind='mergesort')[::-1]
+    ranked = scores[order]
+    return order, np.r_[ranked[1:] != ranked[:-1], True]
 
 
 def _ranked_groups(y_true, uplift, treatment):
@@ -447,7 +477,7 @@ def _ranked_groups(y_true, uplift, treatment):
     for group in (1, 0):
         mask = treatment == group
         scores = uplift[mask]
-        order, ends = _gain_order(scores, len(scores))
+        order, ends = _curve_order(scores)
         yield y_true[mask][order] == 1, ends
 
 
@@ -559,7 +589,7 @@ def qini_curve(y_true, uplift, treatment, *, strategy='overall'):
 
     Args:
         y_true (1d array-like): Observed binary outcomes (0 or 1).
-        uplift (array-like): One predicted score per sample, with shape
+        uplift (array-like): One finite real score per sample, with shape
             (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment (1) and control (0) labels.
         strategy (str): With ``'overall'`` (default, Adjusted Qini), apply
@@ -576,6 +606,10 @@ def qini_curve(y_true, uplift, treatment, *, strategy='overall'):
         tuple of two arrays: Audience sizes and the estimated number
         of extra responses among treated customers. The curve starts
         at (0, 0). With ``'by_group'``, audience sizes can be fractional.
+
+    Raises:
+        ValueError: For invalid, missing or masked scores, invalid
+            strategies or missing experimental groups.
 
     See also:
         :func:`.qini_auc_score`: Compute the normalized Qini coefficient.
@@ -630,19 +664,14 @@ def qini_curve(y_true, uplift, treatment, *, strategy='overall'):
     if strategy == 'by_group':
         return _group_qini_curve(*_ranked_groups(y_true, uplift, treatment))
 
-    desc_score_indices = np.argsort(uplift, kind="mergesort")[::-1]
-
-    y_true = y_true[desc_score_indices]
-    treatment = treatment[desc_score_indices]
-    uplift = uplift[desc_score_indices]
+    order, ends = _curve_order(uplift)
+    threshold_indices = np.flatnonzero(ends)
+    y_true, treatment = y_true[order], treatment[order]
 
     y_true_ctrl, y_true_trmnt = y_true.copy(), y_true.copy()
 
     y_true_ctrl[treatment == 1] = 0
     y_true_trmnt[treatment == 0] = 0
-
-    distinct_value_indices = np.where(np.diff(uplift))[0]
-    threshold_indices = np.r_[distinct_value_indices, uplift.size - 1]
 
     num_trmnt = np.cumsum(treatment, dtype=np.float64)[threshold_indices]
     y_trmnt = np.cumsum(y_true_trmnt, dtype=np.float64)[threshold_indices]
@@ -771,7 +800,7 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True, *, strategy=
 
     Args:
         y_true (1d array-like): Observed binary outcomes (0 or 1).
-        uplift (array-like): One predicted score per sample, with shape
+        uplift (array-like): One finite real score per sample, with shape
             (n_samples,) or (n_samples, 1).
         treatment (1d array-like): Treatment (1) and control (0) labels.
         negative_effect (bool): If True, normalize by the maximum attainable
@@ -796,7 +825,8 @@ def qini_auc_score(y_true, uplift, treatment, negative_effect=True, *, strategy=
         The score is undefined if the random and reference areas are equal.
 
     Raises:
-        ValueError: If ``negative_effect=False`` and the observed net gain
+        ValueError: For invalid, missing or masked scores, or if
+            ``negative_effect=False`` and the observed net gain
             is negative or the theoretical reference area above random
             is zero. With ``'by_group'`` and ``negative_effect=True``, the
             area is zero if both groups have constant outcomes.
@@ -888,13 +918,7 @@ def _check_metric_vector(values, name, *, allow_infinite=False):
 
 def _gain_order(uplift, n):
     """Return decreasing priority order and the end of each tied block."""
-    if np.ma.is_masked(uplift):
-        raise ValueError("uplift cannot contain masked scores.")
-    # Keep large integer ranks distinct even in a list
-    # with floating-point scores.
-    if isinstance(uplift, (list, tuple)):
-        uplift = np.asarray(uplift, dtype=object)
-    scores = _binary_uplift_scores(uplift)
+    scores = _ranking_scores(uplift)
     if len(scores) != n:
         raise ValueError("Expected one uplift score for each outcome.")
     _check_metric_vector(scores, 'uplift')
@@ -902,9 +926,7 @@ def _gain_order(uplift, n):
         # Avoid implicit rounding when comparing Python
         # and NumPy scalars.
         scores = _exact_index(scores).to_numpy()
-    order = np.argsort(scores, kind='mergesort')[::-1]
-    ranked = scores[order]
-    return order, np.r_[ranked[1:] != ranked[:-1], True]
+    return _score_order(scores)
 
 
 def _gain_inputs(y_true, uplift, treatment, propensity, outcome_predictions, outcome_labels,
@@ -974,8 +996,8 @@ def gain_curve(
     Args:
         y_true (1D array-like): Finite observed outcomes, including signed
             amounts, counts or binary outcomes.
-        uplift (array-like): Finite scores of shape (n_samples,) or
-            (n_samples, 1). Larger scores have higher priority.
+        uplift (array-like): Finite, unmasked scores of shape
+            (n_samples,) or (n_samples, 1). Larger scores rank first.
         treatment (1D array-like): Observed assignments, 0 for control and
             1 for treatment. Both groups must occur in the sample.
         propensity (dict or pandas.DataFrame): Positive assignment probabilities
@@ -1022,8 +1044,8 @@ def gain_auc_score(y_true, uplift, treatment, *, propensity, outcome_predictions
 
     Args:
         y_true (1D array-like): Finite numeric or binary outcomes.
-        uplift (array-like): Held-out ranking scores, shape (n_samples,) or
-            (n_samples, 1). Equal scores share one threshold.
+        uplift (array-like): Finite, unmasked held-out scores of shape
+            (n_samples,) or (n_samples, 1). Equal scores share one threshold.
         treatment (1D array-like): Observed assignments with both 0 and 1.
         propensity (dict or pandas.DataFrame): Assignment probabilities
             for actions 0 and 1 as in :func:`.gain_curve`.

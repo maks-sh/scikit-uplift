@@ -246,3 +246,19 @@ msgstr "**升级前（0.7）**"
 #: migration.rst
 msgid "**After (0.8)**"
 msgstr "**升级后（0.8）**"
+
+#: migration.rst
+msgid "Validating ranking scores"
+msgstr "检查排序分数"
+
+#: migration.rst
+msgid "Qini and AUUC expect one finite real score per observation. In 0.8, a NaN could put a customer first in the ranking. In 0.9, both metrics raise ``ValueError`` for NaN, infinity, missing values and masked scores, including masks inside a list of rows."
+msgstr "Qini 和 AUUC 要求每条观测都有一个有限的实数分数。在 0.8 版中，如果某位客户的预测值为 NaN，该客户可能会被排在首位。在 0.9 版中，遇到 NaN、无穷大、缺失值或被掩码遮蔽的分数时，这两个指标都会抛出 ``ValueError``。即使掩码位于列表中的某一行，也会触发此错误。"
+
+#: migration.rst
+msgid "Check the predictions before scoring. For this numeric array, the check reports row 0. Trace the missing prediction to its source, fix it and regenerate scores for the same rows."
+msgstr "计算指标前，请先检查预测值。对于上面的数值数组，检查结果指出第 0 行有问题。请找出预测值缺失的原因，修复后再为原来的各行重新生成分数。"
+
+#: migration.rst
+msgid "Mixed integer and floating-point scores keep their original order. For example, ``2**53 + 1`` ranks above ``float(2**53)`` in a Python list. If you already stored both values in a ``float64`` array, they compare equal. The metrics cannot recover the lost precision."
+msgstr "整数和浮点数混用时，分数会保留原有的大小关系。例如，在 Python 列表中，``2**53 + 1`` 排在 ``float(2**53)`` 前面。如果事先将这两个值存入 ``float64`` 数组，它们就会变得相等。计算指标时无法恢复已经丢失的精度。"
