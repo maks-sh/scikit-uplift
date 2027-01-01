@@ -36,15 +36,7 @@ class ArchiveGuideAnchors(HTMLParser):
 
 
 def check_citation_urls(main, page, lookup):
-    blocks = main.select("section#references")
-    # The guide index uses a rubric so its one citation stays out of the sidebar.
-    rubric = main.select_one(".rubric#references")
-    if rubric:
-        for sibling in rubric.find_next_siblings():
-            if sibling.name == "section" or "rubric" in sibling.get("class", []):
-                break
-            blocks.append(sibling)
-    for block in blocks:
+    for block in main.select("section#references"):
         for link in block.select("a.external[href]"):
             url = link["href"].split("#")[0]
             assert url in lookup, (page, url)
@@ -79,6 +71,10 @@ def check_references(root):
                 compile(block.get_text(), str(page), "exec")
         if page.name == "references.html":
             continue
+        if page == root / "index.html":
+            assert main.select_one('p#references a[href="references.html"]'), page
+        if page == root / "introduction/index.html":
+            assert not main.select_one('section#references a[href="../references.html"]'), page
         check_citation_urls(main, page, lookup)
         for link in main.select("a.external[href]"):
             url = link["href"].split("#")[0]

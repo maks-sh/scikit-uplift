@@ -48,6 +48,8 @@ def render(app, tree, docname):
         return
     zh = app.config.language == "zh_CN"
     env = app.env
+    if docname == "user_guide/introduction/index":
+        return
     if docname != CATALOG:
         for heading in tree.findall(lambda n: isinstance(n, (nodes.title, nodes.rubric))):
             if heading.astext() not in ("References", "参考文献"):

@@ -62,6 +62,10 @@ probability and statistics. The guide introduces causal inference as you go.
 
    For a hands-on route through the guide, :doc:`plan a Hillstrom campaign </tutorials/hillstrom-campaign>`. Choose 10,000 of 50,000 customers and design a test against the current targeting rule.
 
+.. _references:
+
+:doc:`Browse all guide references <references>` to see which chapters cite each source.
+
 .. toctree::
    :maxdepth: 3
    :caption: Contents
@@ -72,12 +76,6 @@ probability and statistics. The guide introduces causal inference as you go.
    ./policies/index
    Datasets <./datasets/index>
    ./references
-
-.. _references:
-
-.. rubric:: A review of uplift modeling research
-
-1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\ . In International Conference on Predictive Applications and APIs (pp. 1-13).
 
 Credits
 --------

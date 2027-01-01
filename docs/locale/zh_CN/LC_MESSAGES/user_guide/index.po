@@ -125,11 +125,8 @@ msgstr "你可以通过 `提交 Issue <https://github.com/maks-sh/scikit-uplift/
 msgid "If you also use the scikit-uplift library, you can cite it separately. See the :ref:`Citation section <citation>` for the library entry and a download of both BibTeX entries."
 msgstr "如果你也使用了 scikit-uplift 库，可以单独引用它。请参阅 :ref:`如何引用 <citation>`，查看库的引用信息并下载两条 BibTeX 引用记录。"
 
-msgid "A review of uplift modeling research"
-msgstr "增量建模研究综述"
-
-msgid "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ . In International Conference on Predictive Applications and APIs (pp. 1-13)."
-msgstr "1️⃣ Gutierrez, P., & Gérardy, J. Y. (2017). `Causal Inference and Uplift Modelling: A Review of the Literature <https://proceedings.mlr.press/v67/gutierrez17a.html>`__\\ . In International Conference on Predictive Applications and APIs (pp. 1-13)."
+msgid ":doc:`Browse all guide references <references>` to see which chapters cite each source."
+msgstr ":doc:`浏览全部参考文献 <references>`，查看每篇文献在哪些章节中被引用。"
 
 msgid "How uplift modeling works"
 msgstr "增量建模的流程"
