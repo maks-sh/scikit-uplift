@@ -159,6 +159,39 @@ def test_binary_ranking_metrics_accept_one_column_only(metric, kwargs):
             metric(y, multiple_scores, labels, **kwargs)
 
 
+@pytest.mark.parametrize("winsize", [
+    0, -1, 5, 2.0, 1.5, True, np.bool_(True), np.array(True), [2], np.array([2]),
+    np.timedelta64(2, "D"),
+])
+def test_treatment_balance_curve_invalid_window(winsize):
+    with pytest.raises(ValueError, match="winsize"):
+        treatment_balance_curve([4, 3, 2, 1], [1, 1, 0, 0], winsize)
+
+
+@pytest.mark.parametrize("winsize, expected", [
+    (1, [1, 1, 0, 0]),
+    (np.int64(2), [1, 0.5, 0]),
+    (np.array(4), [0.5]),
+])
+def test_treatment_balance_curve_window(winsize, expected):
+    x, balance = treatment_balance_curve([4, 3, 2, 1], [1, 1, 0, 0], winsize)
+    np.testing.assert_allclose(x, np.linspace(1, 100, len(expected)))
+    np.testing.assert_allclose(balance, expected)
+
+
+def test_treatment_balance_curve_alignment():
+    index = [3, 1, 4, 2]
+    uplift = pd.DataFrame({"score": [2, 4, 1, 3]}, index=index)
+    treatment = pd.Series([0, 1, 0, 1], index=index)
+    with pytest.raises(ValueError, match="Pandas indices"):
+        treatment_balance_curve(uplift, treatment.iloc[::-1], winsize=2)
+
+    for scores in (uplift, uplift.to_numpy()):
+        x, balance = treatment_balance_curve(scores, treatment, winsize=2)
+        np.testing.assert_allclose(x, [1, 50.5, 100])
+        np.testing.assert_allclose(balance, [1, 0.5, 0])
+
+
 def test_treatment_balance_curve_accepts_one_column_only():
     treatment = [0, 1, 0, 1, 1, 0]
     scores = np.array([.1, .7, .2, .5, .6, .3])
