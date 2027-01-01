@@ -736,8 +736,8 @@ def test_boxed_binary_values_retain_fractional_means(scalar):
 def test_boxed_floating_point_means_keep_binary_precision(dtype, middle):
     y = np.array([dtype(1), dtype(0), middle(0), middle(1), dtype(0), dtype(1)], dtype=object)
     table = uplift_by_percentile(y, np.arange(6), [1, 0] * 3, bins=1)
-    assert table.uplift.dtype == dtype
-    assert table.uplift.item() == dtype(1 / 3) - dtype(2 / 3)
+    assert table.uplift.dtype == np.float64
+    assert table.uplift.item() == 1 / 3 - 2 / 3
 
 
 def test_outcome_type_uses_full_sample_and_can_be_fixed():
@@ -767,8 +767,8 @@ def test_empty_band_preserves_binary_precision(dtype):
     y = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 1], dtype=dtype)
     args = (y, np.arange(10, 0, -1), [1, 1, 1] + [0] * 7)
     table = uplift_by_percentile(*args, bins=2, std=True, total=True)
-    expected = np.array([1 / 3, np.nan, 1 / 3], dtype=dtype)
-    assert table["response_rate_treatment"].dtype == dtype
+    expected = np.array([1 / 3, np.nan, 1 / 3], dtype=np.float64)
+    assert table["response_rate_treatment"].dtype == np.float64
     np.testing.assert_array_equal(table["response_rate_treatment"], expected)
     np.testing.assert_array_equal(
         table["std_treatment"],
@@ -1569,3 +1569,57 @@ def test_multimetric_uplift_scorers_share_one_prediction_per_fold():
                             error_score="raise", return_estimator=True)
     assert [model.calls_ for model in result["estimator"]] == [1, 1, 1]
     np.testing.assert_array_equal(result["test_a"], result["test_b"])
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32])
+def test_binary_rates_near_one(dtype):
+    y = np.ones(10000, dtype=dtype)
+    y[0] = 0
+    args = (y, np.arange(10000), np.repeat([1, 0], 5000))
+    rate = 4999 / 5000
+    variance = rate * (1 - rate) / 5000
+    table = uplift_by_percentile(*args, "by_group", bins=1, std=True)
+    assert table.uplift.item() == pytest.approx(-0.0002, abs=1e-15)
+    assert table.std_uplift.item() == pytest.approx(np.sqrt(variance), abs=1e-15)
+    means, variances, _ = response_rate_by_percentile(*args, "treatment", "by_group", 1)
+    assert means.item() == rate
+    assert variances.item() == pytest.approx(variance, abs=1e-20)
+    assert uplift_at_k(*args, "by_group", 5000) == pytest.approx(-0.0002, abs=1e-15)
+
+
+def test_asd_subtracts_effects_before_rounding():
+    offset = 2**54
+    scores = [4, 3, 2, 1]
+    treatment = [1, 0] * 2
+    train = [offset + 1, 0] * 2
+    valid = [offset, 0] * 2
+    assert average_squared_deviation(
+        train, scores, treatment, valid, scores, treatment, bins=2
+    ) == 1
+
+
+def test_weighted_uplift_averages_before_rounding():
+    offset = 2**54
+    y = [offset + 1, 0, -offset, 0]
+    assert _legacy_wau(y, [4, 3, 2, 1], [1, 0] * 2, bins=2) == 0.5
+
+
+def test_asd_mixed_outcomes_and_missing_bands():
+    scores = [4, 3, 2, 1]
+    treatment = [1, 0, 1, 1]
+    binary = ([1, 0, 0, 0], scores, treatment)
+    numeric = ([2, 0, 0, 0], scores, treatment)
+    assert average_squared_deviation(*binary, *numeric, bins=1) == pytest.approx(1 / 9)
+    assert np.isnan(average_squared_deviation(*binary, *numeric, bins=2))
+    assert average_squared_deviation(*binary, *binary, bins=2) == 0
+    disjoint = ([1, 0, 0, 0], scores, [1, 1, 0, 0])
+    assert np.isnan(average_squared_deviation(*disjoint, *disjoint, bins=2))
+
+
+def test_out_of_range_effects_raise_even_when_they_cancel():
+    limit = np.finfo(float).max
+    args = ([limit, -limit, -limit, limit], [4, 3, 2, 1], [1, 0] * 2)
+    with pytest.raises(ValueError, match="Rescale"):
+        average_squared_deviation(*args, *args, bins=2)
+    with pytest.raises(ValueError, match="Rescale"):
+        _legacy_wau(*args, bins=2)
