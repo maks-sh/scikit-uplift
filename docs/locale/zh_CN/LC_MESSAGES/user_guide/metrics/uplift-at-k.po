@@ -178,7 +178,7 @@ msgid "Limitations"
 msgstr "局限性"
 
 msgid "Compare models at the same cutoff and with the same strategy. Small groups make estimates unstable. In the example above, a single visit changes the control rate under **overall** by 100 percentage points. If either group is missing, the difference cannot be estimated."
-msgstr "比较模型时固定筛选比例和策略。小样本估计不稳定。上例使用 overall 时，一次访问即可使对照组访问率变化 100 个百分点。缺少任意一组时无法估计差值。"
+msgstr "比较模型时固定筛选比例和策略。小样本估计不稳定。上例使用 overall 时，多一位访客即可使对照组访问率变化 100 个百分点。缺少任意一组时无法估计差值。"
 
 msgid "Uplift@k includes everyone above the cutoff. To compare the first 20% with the *next* 20% separately, see :doc:`Uplift by percentile <uplift-by-percentile>`."
 msgstr "Uplift@k 包含所有入选者。要分别比较前 20% 和接下来的 20%，请参阅\\ :doc:`按百分位区间计算增量 <uplift-by-percentile>`。"

@@ -54,7 +54,7 @@ msgstr "策略建议给 #30038 发送 M。我们观察到这位顾客收到 W �
 msgid "5. Count matches across the test set"
 msgstr "5. 统计整个测试集的匹配情况"
 
-msgid "Of the 6,381 customers whose assignments matched our policy, 1,174 visited. How can we use those visits to estimate a rate for all 19,200 customers?"
+msgid "Of the 6,381 customers whose assignments matched our policy, 1,174 visited. How can we use that count to estimate a rate for all 19,200 customers?"
 msgstr "在分配与推荐匹配的 6,381 位顾客中，1,174 位访问了网站。如何据此估计全部 19,200 位顾客的访问率？"
 
 msgid "Policy value and policy gain"
@@ -87,7 +87,7 @@ msgstr "2. 为匹配的顾客加权"
 msgid "The assignment probability is called the propensity. Its reciprocal gives the weight. Here each match represents three customers on average."
 msgstr "分配概率也称为倾向得分。其倒数就是权重。这里每位匹配的顾客平均代表三位顾客。"
 
-msgid "3. Count the weighted visits"
+msgid "3. Count weighted visitors"
 msgstr "3. 计算加权访问人数"
 
 msgid "Multiply the observed visit indicator by three on matches. A mismatch contributes zero to the IPS sum, even if the customer visited."

@@ -126,7 +126,7 @@ msgstr "即便一条规则选对了邮件，模型仍可能高估它的效果。
 msgid "Suppose the model predicts an average increase of **6 percentage points** in the visit rate for email A in a band of 100 customers. Each customer had a 25% chance of receiving A, a 25% chance of receiving B and a 50% chance of receiving no email."
 msgstr "假设某一段有 100 位顾客，模型预测给他们发邮件 A 会让访问率平均提高 **6 个百分点**。实验中，每位顾客收到邮件 A 和邮件 B 的概率各为 25%，不收到邮件的概率为 50%。"
 
-msgid "Of the 20 customers who received A, six visited. IPS counts 6 × 4 = 24 weighted visits."
+msgid "Of the 20 customers who received A, six visited. The weighted visitor count is 6 × 4 = 24."
 msgstr "收到 A 的 20 位顾客中有 6 位访问了网站。按 IPS 加权后，访问人数计为 6 × 4 = 24。"
 
 msgid "Of the 50 who received no email, ten visited. IPS counts 10 × 2 = 20."
@@ -171,7 +171,7 @@ msgstr "以百分点（pp）比较平均预测值与 IPS 估计值。只换算�
 msgid "**Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`"
 msgstr "**完整笔记本** · :doc:`Hillstrom 营销案例 </tutorials/hillstrom-campaign>`"
 
-msgid "The calibration table uses :ref:`inverse propensity scoring (IPS) <cumulative-gain-curve-propensity>`. Weight each visit by the reciprocal of the probability of its assignment. Subtract weighted control visits from weighted email visits and divide by everyone in the bin."
+msgid "The calibration table uses :ref:`inverse propensity scoring (IPS) <cumulative-gain-curve-propensity>`. Weight each visitor by the reciprocal of their assignment probability. Subtract the weighted visitor count in the control group from that in the email group and divide by the number of customers in the bin."
 msgstr "校准表采用 :ref:`逆倾向评分加权（IPS） <cumulative-gain-curve-propensity>`。每位访客的权重为顾客分到所在组的概率的倒数。用邮件组加权访问人数减去对照组加权访问人数，再除以区间内的总人数。"
 
 msgid "Here each customer had a 50% chance of email. In the first bin IPS gives (4 × 2 − 2 × 2) / 20 = 20%. This equals the difference in visit rates because both groups have ten customers. With unequal group sizes, the two estimates can differ."

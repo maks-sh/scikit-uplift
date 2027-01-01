@@ -126,8 +126,8 @@ msgstr "1. 一致性"
 msgid "Define the exact campaign and outcome window. The outcome we observe must match the potential outcome for the assigned option. For an assignment effect, even an unopened email stays in the email group."
 msgstr "明确邮件内容和观察窗口。观测结果必须等于分配方案对应的潜在结果。估计分配效应时，即使未打开邮件，顾客仍归入邮件组。"
 
-msgid "Use the same visit window — Start at assignment · Count visits for 14 days"
-msgstr "使用相同的访问观察窗口 — 从分组时开始，记录 14 天内的访问"
+msgid "Use the same visit window — Start at assignment · Count visitors over 14 days"
+msgstr "使用相同的访问观察窗口 — 从分组时开始，统计 14 天内的访客人数"
 
 msgid "2. No interference"
 msgstr "2. 无干扰"

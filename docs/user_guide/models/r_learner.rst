@@ -12,7 +12,7 @@ The :doc:`X-learner <x_learner>` builds its targets using predictions from the o
 What is a residual?
 ===================
 
-In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, compare Mens E-Mail with No E-Mail and count visits within 14 days. We’ll use illustrative predictions and assume equal assignment probabilities within this pair.
+In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, compare Mens E-Mail with No E-Mail and record whether each customer visited within 14 days. We’ll use illustrative predictions and assume equal assignment probabilities within this pair.
 
 .. image:: ../../_static/images/user_guide/models/rlearn57_visit.svg
    :align: center

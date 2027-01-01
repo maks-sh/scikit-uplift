@@ -81,13 +81,13 @@ Which outcomes can we observe?
    5. Count matches across the test set
    ------------------------------------
 
-   Of the 6,381 customers whose assignments matched our policy, 1,174 visited. How can we use those visits to estimate a rate for all 19,200 customers?
+   Of the 6,381 customers whose assignments matched our policy, 1,174 visited. How can we use that count to estimate a rate for all 19,200 customers?
 
    .. image:: ../../_static/images/user_guide/policies/hillstrom-eval-5.svg
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Of the 6,381 customers whose assignments matched our policy, 1,174 visited. How can we use those visits to estimate a rate for all 19,200 customers?
+      :alt: Of the 6,381 customers whose assignments matched our policy, 1,174 visited. How can we use that count to estimate a rate for all 19,200 customers?
 
 .. _#what-would-happen-if-we-followed-the-rule:
 
@@ -139,8 +139,9 @@ We observe the outcome under the recommended action only on matches. IPS gives t
       :alt: The assignment probability is called the propensity. Its reciprocal gives the weight. Here each match represents three customers on average.
 
    .. _#evaluation-8:
+   .. _#count-the-weighted-visits:
 
-   3. Count the weighted visits
+   3. Count weighted visitors
    ----------------------------
 
    Multiply the observed visit indicator by three on matches. A mismatch contributes zero to the IPS sum, even if the customer visited.

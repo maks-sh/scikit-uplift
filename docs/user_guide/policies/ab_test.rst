@@ -102,9 +102,10 @@ For this **fictional follow-up**, we use a small audience and 50% coverage to ma
       :alt: Among recipients, 80 regular visitors in A and 20 occasional visitors in B visited. Did the response model win?
 
    .. _#where-did-the-regular-buyers-go:
+   .. _#count-visits-without-email:
 
-   6. Count visits without email
-   -----------------------------
+   6. Count visitors without email
+   -------------------------------
 
    Look at the people each policy skipped. In B, 79 regular visitors came back without an email. In A, only 10 occasional visitors did.
 

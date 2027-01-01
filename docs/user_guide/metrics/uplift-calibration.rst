@@ -134,7 +134,7 @@ Look for a pattern across bins. With only ten customers per group in each bin, o
 
    For each bin, take the absolute difference between the mean prediction and the estimated uplift. Our five equal-sized bins give 4.375, 0.625, 5.625, 10.625 and 4.375 pp. Their mean is the **expected uplift calibration error (EUCE)**, 5.125 pp. The largest gap is the **maximum uplift calibration error (MUCE)**, 10.625 pp. Both depend on binning and sampling noise.
 
-The calibration table uses :ref:`inverse propensity scoring (IPS) <cumulative-gain-curve-propensity>`. Weight each visit by the reciprocal of the probability of its assignment. Subtract weighted control visits from weighted email visits and divide by everyone in the bin.
+The calibration table uses :ref:`inverse propensity scoring (IPS) <cumulative-gain-curve-propensity>`. Weight each visitor by the reciprocal of their assignment probability. Subtract the weighted visitor count in the control group from that in the email group and divide by the number of customers in the bin.
 
 Here each customer had a 50% chance of email. In the first bin IPS gives (4 × 2 − 2 × 2) / 20 = 20%. This equals the difference in visit rates because both groups have ten customers. With unequal group sizes, the two estimates can differ.
 
@@ -180,7 +180,7 @@ A model can pick the right email and still overstate its effect. To check the si
 
 Suppose the model predicts an average increase of **6 percentage points** in the visit rate for email A in a band of 100 customers. Each customer had a 25% chance of receiving A, a 25% chance of receiving B and a 50% chance of receiving no email.
 
-* Of the 20 customers who received A, six visited. IPS counts 6 × 4 = 24 weighted visits.
+* Of the 20 customers who received A, six visited. The weighted visitor count is 6 × 4 = 24.
 * Of the 50 who received no email, ten visited. IPS counts 10 × 2 = 20.
 * The 30 who received B contribute zero to this comparison but still count in the denominator.
 

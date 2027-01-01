@@ -66,8 +66,8 @@ msgstr "5. 只比较收件人"
 msgid "Among recipients, 80 regular visitors in A and 20 occasional visitors in B visited. Did the response model win?"
 msgstr "收件人中，A 组有 80 位常客访问，B 组有 20 位偶尔访问者访问。响应模型赢了吗？"
 
-msgid "6. Count visits without email"
-msgstr "6. 统计未收邮件者的访问"
+msgid "6. Count visitors without email"
+msgstr "6. 统计未收邮件的访客人数"
 
 msgid "Look at the people each policy skipped. In B, 79 regular visitors came back without an email. In A, only 10 occasional visitors did."
 msgstr "看看两种策略跳过的顾客。B 组有 79 位常客没收到邮件也回来访问，A 组只有 10 位偶尔访问者回来。"

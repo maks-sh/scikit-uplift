@@ -145,7 +145,7 @@ We observe visits :math:`Y` and assignment :math:`W`. When can the difference in
       :align: center
       :width: 100%
       :class: intro-art intro-w680
-      :alt: Use the same visit window — Start at assignment · Count visits for 14 days
+      :alt: Use the same visit window — Start at assignment · Count visitors over 14 days
 
    .. _#assumption-2:
 

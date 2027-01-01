@@ -21,7 +21,7 @@ msgstr ":doc:`X-learner <x_learner>` 用另一组的预测值构造目标。R-le
 msgid "What is a residual?"
 msgstr "什么是残差？"
 
-msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, compare Mens E-Mail with No E-Mail and count visits within 14 days. We’ll use illustrative predictions and assume equal assignment probabilities within this pair."
+msgid "In the :ref:`Hillstrom experiment <#a-real-marketing-experiment-hillstrom>`, compare Mens E-Mail with No E-Mail and record whether each customer visited within 14 days. We’ll use illustrative predictions and assume equal assignment probabilities within this pair."
 msgstr "在 :ref:`Hillstrom 实验 <#a-real-marketing-experiment-hillstrom>`\\ 中比较男装邮件组和对照组，观察 14 天内是否访问。下面用假设的预测值演示，两组分配概率相同。"
 
 msgid "A visit minus a 14% prediction gives a residual of 0.86."
