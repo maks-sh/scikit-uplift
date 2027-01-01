@@ -173,3 +173,10 @@ def test_gain_scorer_selects_aligned_rows_in_each_fold():
     with pytest.raises(TypeError, match='DataFrame'):
         make_uplift_scorer('gain_auc_score', t, propensity=HALF,
                            outcome_predictions=np.ones((len(t), 2)))
+
+
+@pytest.mark.parametrize("metric", [gain_curve, gain_auc_score])
+def test_gain_rejects_nested_mask(metric):
+    scores = [[3], np.ma.array([2], mask=True), [1], [0]]
+    with pytest.raises(ValueError, match="uplift.*masked"):
+        metric([1, 0, 1, 0], scores, [1, 1, 0, 0], propensity=HALF)

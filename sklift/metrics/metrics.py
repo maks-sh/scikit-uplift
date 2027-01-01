@@ -426,11 +426,12 @@ def _curve_labels(y_true, treatment, strategy):
 
 
 def _ranking_scores(uplift):
-    if np.ma.is_masked(uplift):
+    # Array conversion can discard the mask of a one-column row.
+    sequence = isinstance(uplift, (list, tuple))
+    if np.ma.is_masked(uplift) or (sequence and any(map(np.ma.is_masked, uplift))):
         raise ValueError("uplift cannot contain masked scores.")
-    # Keep large integer ranks distinct even in a list
-    # with floating-point scores.
-    if isinstance(uplift, (list, tuple)):
+    # Keep large integer ranks distinct in mixed numeric sequences.
+    if sequence:
         uplift = np.asarray(uplift, dtype=object)
     return _binary_uplift_scores(uplift)
 
@@ -995,8 +996,8 @@ def gain_curve(
     Args:
         y_true (1D array-like): Finite observed outcomes, including signed
             amounts, counts or binary outcomes.
-        uplift (array-like): Finite scores of shape (n_samples,) or
-            (n_samples, 1). Larger scores have higher priority.
+        uplift (array-like): Finite, unmasked scores of shape
+            (n_samples,) or (n_samples, 1). Larger scores rank first.
         treatment (1D array-like): Observed assignments, 0 for control and
             1 for treatment. Both groups must occur in the sample.
         propensity (dict or pandas.DataFrame): Positive assignment probabilities
@@ -1043,8 +1044,8 @@ def gain_auc_score(y_true, uplift, treatment, *, propensity, outcome_predictions
 
     Args:
         y_true (1D array-like): Finite numeric or binary outcomes.
-        uplift (array-like): Held-out ranking scores, shape (n_samples,) or
-            (n_samples, 1). Equal scores share one threshold.
+        uplift (array-like): Finite, unmasked held-out scores of shape
+            (n_samples,) or (n_samples, 1). Equal scores share one threshold.
         treatment (1D array-like): Observed assignments with both 0 and 1.
         propensity (dict or pandas.DataFrame): Assignment probabilities
             for actions 0 and 1 as in :func:`.gain_curve`.

@@ -106,8 +106,8 @@ def rank_average_treatment_effect(y_true, uplift, treatment, *, propensity,
     Args:
         y_true (1D array-like): Finite observed outcomes, including signed
             amounts, counts or binary outcomes.
-        uplift (array-like): Fixed priority scores of shape (n_samples,) or
-            (n_samples, 1). Larger scores have higher priority.
+        uplift (array-like): Finite, unmasked priority scores of shape
+            (n_samples,) or (n_samples, 1). Larger scores rank first.
         treatment (1D array-like): Assignments with both control (0) and
             treatment (1) present. Supply at least four independent rows.
         propensity (dict or pandas.DataFrame): Known, positive assignment

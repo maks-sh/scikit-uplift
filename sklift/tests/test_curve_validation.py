@@ -128,3 +128,31 @@ def test_overall_imbalanced_constant_scores(negative_effect):
     assert uplift_auc_score(y, scores, t) == 0
     np.testing.assert_equal(perfect_qini_curve(y, t, negative_effect), ([0, 1, 5], [0, 1, 1]))
     np.testing.assert_allclose(perfect_uplift_curve(y, t), ([0, 1, 3, 5], [0, 1, 3, 5 / 3]))
+
+
+@pytest.mark.parametrize("metric", [qini_curve, uplift_curve, qini_auc_score, uplift_auc_score])
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("scores", [
+    [np.ma.array([3], mask=True), [2], [1], [0]],
+    ([3], np.ma.array([-3], mask=True), [1], [0]),
+    [np.ma.array([i], mask=i == 0) for i in range(3, -1, -1)],
+    [[3], [np.ma.masked], [1], [0]],
+    np.array([3, 2, np.ma.masked, 0], dtype=object),
+])
+def test_nested_masked_scores(metric, strategy, scores):
+    with pytest.raises(ValueError, match="uplift.*scores"):
+        metric([1, 0, 1, 0], scores, [1, 1, 0, 0], strategy=strategy)
+
+
+@pytest.mark.parametrize("metric", [qini_curve, uplift_curve, qini_auc_score, uplift_auc_score])
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("first, ranks", [
+    (2**53 + 1, [3, 2, 1, 0]),
+    (2**53, [2, 2, 1, 0]),
+])
+def test_nested_unmasked_scores(metric, strategy, first, ranks):
+    y, t = [1, 0, 1, 0], [1, 1, 0, 0]
+    expected = metric(y, ranks, t, strategy=strategy)
+    for scores in ([[first], [float(2**53)], [1], [0]],
+                   (np.ma.array([first], mask=False), [float(2**53)], [1], [0])):
+        np.testing.assert_equal(metric(y, scores, t, strategy=strategy), expected)
