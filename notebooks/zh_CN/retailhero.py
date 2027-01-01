@@ -15,7 +15,7 @@ import nbformat as nb
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / 'RetailHero_EN.ipynb'
 TARGET = HERE.parent / 'RetailHero_ZH.ipynb'
-SOURCE_SHA256 = '2511f3e7bf0350a52211381dc65daca5a38f6c888916b37a68c43d03c935d3a2'
+SOURCE_SHA256 = 'd617ed973398ca9e64f5e94d084b44a8171d54bc7d09ca13d62387744e134d75'
 # Keep published image filenames independent of the estimator labels.
 PLOTS = {
     11: ('solomodel', 'SLearner'),
