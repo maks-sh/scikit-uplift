@@ -27,6 +27,11 @@ public health programs.
 
 :doc:`Start with a randomized experiment <introduction/index>` · :doc:`Evaluate predictions you already have <metrics/index>`
 
+.. rubric:: What you need to know
+
+You need a basic understanding of Python, scikit-learn, supervised learning,
+probability and statistics. The guide introduces causal inference as you go.
+
 .. container:: guide-roadmap
 
    How uplift modeling works
@@ -41,26 +46,13 @@ public health programs.
 
    Keep randomizing actions for a sample of customers.
 
-.. rubric:: What you need to know
+   .. container:: guide-resources
 
-You need a basic understanding of Python, scikit-learn, supervised learning,
-probability and statistics. The guide introduces causal inference as you go.
+      :doc:`Datasets <datasets/index>` Explore real-world experiments.
 
-.. rubric:: How to use this guide
+      .. _references:
 
-* :doc:`Introduction <introduction/index>` — Define the outcome and set up treatment
-  and control groups.
-* :doc:`Models <models/index>` — Estimate how each treatment changes a customer's
-  expected outcome.
-* :doc:`Metrics <metrics/index>` — Test a ranking on customers held out of training.
-* :doc:`Policies <policies/index>` — Choose a treatment or no treatment for each
-  customer within a budget.
-* :doc:`Datasets <datasets/index>` — Find an experiment with the treatments and
-  outcomes you want to study.
-* .. _references:
-
-  :doc:`References <references>` — Explore the research behind uplift modeling
-  and see where each paper is discussed in the guide.
+      :doc:`References <references>` Find the research behind the guide.
 
 .. hint::
 

@@ -72,7 +72,9 @@ def check_references(root):
         if page.name == "references.html":
             continue
         if page == root / "index.html":
-            assert main.select_one('li:last-child p#references a[href="references.html"]'), page
+            assert len(main.select(".guide-roadmap li a")) == 7, page
+            assert main.select_one('.guide-resources a[href="datasets/index.html"]'), page
+            assert main.select_one('.guide-resources p#references a[href="references.html"]'), page
         if page == root / "introduction/index.html":
             assert not main.select_one('section#references a[href="../references.html"]'), page
         check_citation_urls(main, page, lookup)
