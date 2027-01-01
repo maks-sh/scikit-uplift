@@ -1187,7 +1187,11 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
         k (float or int): Fraction strictly between 0 and 1, rounded down
             to a row count, or a positive count below the sample size.
             With ``'by_group'``, the fraction or count applies to each
-            group separately.
+            group separately. We multiply the ranking size by the
+            shortest round-trip decimal representation of the fraction
+            before rounding down. For example, 0.29 selects 29 of 100.
+            NumPy float16 and float32 values are first widened to Python
+            floats, so ``np.float32(0.7)`` selects 6 of 10.
 
     Returns:
         float: Difference in outcome units. For binary outcomes with
@@ -1231,17 +1235,19 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
         raise ValueError(f'k={k} should be a positive integer smaller than the number '
                          f'of samples {n_samples} or a float in the (0, 1) range.')
 
+    if k_type == 'f':
+        # item() widens narrow floats but preserves extended precision.
+        numerator, denominator = Decimal(str(np.asarray(k).item())).as_integer_ratio()
+
     if strategy == 'overall':
-        size = int(n_samples * k) if k_type == 'f' else k
+        size = n_samples * numerator // denominator if k_type == 'f' else k
         control = y[:size][groups[:size] == 0]
         treated = y[:size][groups[:size] == 1]
     else:
         control, treated = y[groups == 0], y[groups == 1]
         if k_type == 'f':
-            # Preserve NumPy's promotion of the
-            # original group counts with k.
-            control = control[:int(np.intp(len(control)) * k)]
-            treated = treated[:int(np.intp(len(treated)) * k)]
+            control = control[:len(control) * numerator // denominator]
+            treated = treated[:len(treated) * numerator // denominator]
             if binary and (not len(control) or not len(treated)):
                 return np.nan
         else:

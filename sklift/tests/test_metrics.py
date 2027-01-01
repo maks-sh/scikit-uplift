@@ -1,6 +1,7 @@
 import itertools
 import pickle
 import warnings
+from decimal import localcontext
 from inspect import signature
 
 import joblib
@@ -800,6 +801,41 @@ def test_numeric_ties_follow_reverse_input_order():
     assert uplift_at_k(*args, "by_group", k=1) == 3
     assert uplift_at_k(*args, "overall", k=2) == 3
     np.testing.assert_array_equal(uplift_by_percentile(*args, bins=2).uplift, [3, 5.5])
+
+
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+@pytest.mark.parametrize("k, overall, by_group", [
+    (np.nextafter(.29, 0.), 0, 0),
+    (.29, -1 / 15, 1 / 58 - 1 / 29),
+    (np.float64(.29), -1 / 15, 1 / 58 - 1 / 29),
+    (np.nextafter(.29, 1.), -1 / 15, 1 / 58 - 1 / 29),
+    (.298, -1 / 15, 1 / 59 - 1 / 29),
+])
+def test_uplift_at_k_decimal_cutoff(strategy, k, overall, by_group):
+    if strategy == "overall":
+        treatment = np.arange(100) % 2
+        y = np.zeros(100, dtype=int)
+        y[28:30] = 1  # Control at rank 29, treatment at rank 30.
+        expected = overall
+    else:
+        treatment = [0] * 100 + [1] * 200
+        y = np.zeros(300, dtype=int)
+        y[28] = y[100 + 57] = 1  # Control at rank 29, treatment at rank 58.
+        expected = by_group
+
+    with localcontext() as context:
+        context.prec = 2
+        result = uplift_at_k(y, -np.arange(len(y)), treatment, strategy, k)
+    assert result == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("k", [
+    np.float32(.7),
+    np.nextafter(np.longdouble("0.7"), np.longdouble(0)),
+])
+def test_uplift_at_k_overall_preserves_fraction_below_cutoff(k):
+    y = [0] * 6 + [1] + [0] * 3
+    assert uplift_at_k(y, -np.arange(10), [1, 0] * 5, "overall", k) == 0
 
 
 def test_binary_fractional_cutoff_preserves_numpy_count_promotion():
