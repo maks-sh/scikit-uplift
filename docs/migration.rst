@@ -641,5 +641,14 @@ With metadata routing enabled, call
 to cross-validation or parameter search. This lets the outer router pass both the
 assignments and the weights to the learner.
 
+.. hint::
+
+    If parallel cross-validation fails with an unclear error, retry with ``n_jobs=1`` and
+    ``error_score="raise"`` to see the original exception. With metadata routing enabled,
+    specify which steps should receive ``sample_weight``. For example, if only the learner
+    needs weights, use ``StandardScaler().set_fit_request(sample_weight=False)`` for the
+    scaling step.
+    If the scorer also accepts weights, configure its ``set_score_request`` separately.
+
 For weighted fits with metadata routing, put parameter search around the learner.
 A nested search may send weights only to a transformer, so the learner rejects it.
