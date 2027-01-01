@@ -36,7 +36,15 @@ class ArchiveGuideAnchors(HTMLParser):
 
 
 def check_citation_urls(main, page, lookup):
-    for block in main.select("section#references"):
+    blocks = main.select("section#references")
+    # A references rubric ends at the next rubric or section.
+    rubric = main.select_one(".rubric#references")
+    if rubric:
+        for sibling in rubric.find_next_siblings():
+            if sibling.name == "section" or "rubric" in sibling.get("class", []):
+                break
+            blocks.append(sibling)
+    for block in blocks:
         for link in block.select("a.external[href]"):
             url = link["href"].split("#")[0]
             assert url in lookup, (page, url)
