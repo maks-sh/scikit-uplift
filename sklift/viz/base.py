@@ -23,6 +23,8 @@ def plot_uplift_preds(trmnt_preds, ctrl_preds, log=False, bins=100):
 
     The third panel shows the treatment prediction minus the control
     prediction for each observation. All panels show observation counts.
+    Predictions are converted to float64 before subtraction, so integers
+    with magnitude above ``2**53`` may lose precision.
 
     Args:
         trmnt_preds (1d array-like): Finite real predictions under treatment.
