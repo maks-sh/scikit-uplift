@@ -130,3 +130,10 @@ def test_paired_row_ids(index):
 def test_rate_invalid_inputs(bad):
     with pytest.raises(ValueError):
         rate(**bad)
+
+
+@pytest.mark.parametrize("name", ["uplift", "reference_uplift"])
+def test_rate_rejects_nested_mask(name):
+    scores = ([3], [2], [1], np.ma.array([0], mask=True))
+    with pytest.raises(ValueError, match="uplift.*masked"):
+        rate(**{name: scores})

@@ -13,7 +13,7 @@ myst:
 * 🔨 something that previously didn’t work as documented – or according to reasonable expectations – should now work.
 * ❗️ you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
-## Version 0.9.0 (unreleased)
+## Version 0.9.0
 
 {#v0-9-0-sklift-models}
 ### [sklift.models](api/models/index.rst)
@@ -32,6 +32,8 @@ myst:
 * 💥 Evaluate {ref}`continuous outcomes and counts <continuous-outcome-metrics>` with `uplift_at_k` (also in cross-validation), `average_squared_deviation` and percentile tables and plots. In percentile tables and plots, use `outcome_type="continuous"` for sample standard errors even when a subset contains only zeros and ones. [#355](https://github.com/maks-sh/scikit-uplift/pull/355).
 * ❗️ [`weighted_average_uplift`](api/metrics/weighted_average_uplift.rst) and its [`make_uplift_scorer`](api/metrics/make_uplift_scorer.rst) option are deprecated in 0.9.0 and will be removed in 1.0.0. Calls and scorer creation emit a `FutureWarning`; the calculation is unchanged. Opposite rankings can receive the same score. See the {ref}`migration guide <migrate-from-weighted-average-uplift>` to choose a metric for your campaign. [#425](https://github.com/maks-sh/scikit-uplift/pull/425).
 * 🔨 Improve numerical accuracy and input validation for uplift metrics: avoid integer overflow, preserve distinct large numeric scores and reject misaligned pandas rows. [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) rejects nonbinary outcomes and treatment labels. [#355](https://github.com/maks-sh/scikit-uplift/pull/355), [#375](https://github.com/maks-sh/scikit-uplift/pull/375), [#377](https://github.com/maks-sh/scikit-uplift/pull/377). Report nonbinary labels clearly instead of NumPy shape errors ([#408](https://github.com/maks-sh/scikit-uplift/pull/408) by [@ahad-hossin](https://github.com/ahad-hossin)).
+* ❗️ Overall Qini and uplift curves and their AUC scores now preserve distinct ranks in mixed integer and floating-point inputs and raise `ValueError` for masked, missing, infinite or nonnumeric scores. Qini, AUUC, Gain and RATE also reject masked scores inside nested lists and tuples. [#438](https://github.com/maks-sh/scikit-uplift/pull/438). Previously accepted invalid scores can raise an error; pass finite, unmasked real numeric scores.
+* ❗️ [`max_prof_uplift`](api/metrics/max_prof_uplift.rst) returns `NaN` for profit until the targeted audience includes both treatment and control. Skip these points when choosing a cutoff. If either group is missing from the full sample, the function raises `ValueError`. For example, use `profit.idxmax()` instead of `np.argmax(profit.to_numpy())` when choosing the best defined cutoff. [#439](https://github.com/maks-sh/scikit-uplift/pull/439).
 * 🔨 Save uplift scorers and fitted searches using pickle or joblib when their inputs are serializable, and reject misaligned pandas validation rows before scoring. [#382](https://github.com/maks-sh/scikit-uplift/pull/382), [#383](https://github.com/maks-sh/scikit-uplift/pull/383).
 
 {#v0-9-0-sklift-datasets}
@@ -51,12 +53,14 @@ myst:
 
 * 🔥 Rebuild the English and Simplified Chinese User Guide around the Hillstrom randomized email experiment, from defining the causal question and collecting data to training models, evaluating uplift and choosing a treatment policy. New diagrams, step-by-step examples, formulas and runnable Python snippets explain the seven modeling approaches, ranking and calibration metrics, budget allocation and A/B testing. [#431](https://github.com/maks-sh/scikit-uplift/pull/431), [#433](https://github.com/maks-sh/scikit-uplift/pull/433).
 * 📝 Expand the [References](user_guide/references.rst) and connect relevant API pages, datasets and worked tutorials to each part of the guide. Refresh [Quick Start](quick_start.rst) and migration examples. [#426](https://github.com/maks-sh/scikit-uplift/pull/426), [#431](https://github.com/maks-sh/scikit-uplift/pull/431), [#433](https://github.com/maks-sh/scikit-uplift/pull/433).
+* 📝 Explain how [ranking metrics are related](user_guide/metrics/choosing-an-uplift-metric.rst), with a bilingual diagram and a worked Hillstrom calculation verifying both the normalized by-group AUUC/Qini identity and the gain AUC/RATE QINI identity under matching definitions. [#437](https://github.com/maks-sh/scikit-uplift/pull/437).
 
 {#v0-9-0-tutorials}
 ### [Tutorials](tutorials.rst)
 
 * 🔥 Follow the [Hillstrom campaign case study](tutorials/hillstrom-campaign.nblink) from a randomized experiment to a 10,000-email decision, including model selection, an independent holdout, monetary outcomes, budgets and the design of a new A/B test. [#429](https://github.com/maks-sh/scikit-uplift/pull/429).
 * 💥 [Evaluate models from CausalML and EconML](tutorials/evaluate-causalml-econml.nblink) with scikit-uplift metrics on the same randomized experiment. [#430](https://github.com/maks-sh/scikit-uplift/pull/430).
+* 💥 Compare nine uplift model variants in the [X5 RetailHero tutorial](tutorials/retailhero-uplift-models.nblink), available in English, Russian and Simplified Chinese. Includes all five meta-learners, class transformation, transformed outcome and both dependent data representation variants on the same validation split. [#434](https://github.com/maks-sh/scikit-uplift/pull/434).
 * 📝 Add an [exploratory analysis of the Michigan household experiment](tutorials/michigan-household-experiment.nblink) and update metric and policy examples for continuous outcomes, calibration and ranking comparisons. [#355](https://github.com/maks-sh/scikit-uplift/pull/355), [#357](https://github.com/maks-sh/scikit-uplift/pull/357), [#359](https://github.com/maks-sh/scikit-uplift/pull/359), [#361](https://github.com/maks-sh/scikit-uplift/pull/361), [#365](https://github.com/maks-sh/scikit-uplift/pull/365).
 
 {#v0-9-0-miscellaneous}
@@ -64,6 +68,8 @@ myst:
 
 * ❗️ Require scikit-learn 1.1.3 or later, the first release with Python 3.11 wheels. If pinning scikit-learn 1.1.3, use NumPy 1.x. [#384](https://github.com/maks-sh/scikit-uplift/pull/384).
 * 📝 Improve documentation navigation and downloads with separate language and version menus, a shared GitHub and PyPI README, and independently built development documentation. [#354](https://github.com/maks-sh/scikit-uplift/pull/354), [#358](https://github.com/maks-sh/scikit-uplift/pull/358), [#366](https://github.com/maks-sh/scikit-uplift/pull/366), [#374](https://github.com/maks-sh/scikit-uplift/pull/374).
+* 📝 Align the README and bilingual [Overview](index.rst), expand the [migration guide](migration.rst) for upgrades from 0.7 to 0.8 and 0.8 to 0.9, link directly to the metric guides, and add four documented community references to the [Hall of Fame](hall_of_fame.rst). [#436](https://github.com/maks-sh/scikit-uplift/pull/436).
+* 📝 Publish a documentation index for agents and both language-specific page sitemaps. [#427](https://github.com/maks-sh/scikit-uplift/pull/427).
 
 ## Version 0.8.0
 

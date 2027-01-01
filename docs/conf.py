@@ -121,6 +121,9 @@ notebook_revision = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or ""
 
 # Keep links to sections published under earlier notebook headings.
 NOTEBOOK_SECTION_ALIASES = {
+    "tutorials/retailhero-uplift-models": {
+        "短信该发给谁？用-X5-RetailHero-数据比较九种模型方案": ("短信该发给谁？用-X5-RetailHero-数据比较五种增量模型",),
+    },
     "tutorials/compare-uplift-models-with-qini": {
         "Try-different-values-of-k": ("Uplift@k-for-ClassTransformation", "Uplift@k-for-TwoModels"),
     },

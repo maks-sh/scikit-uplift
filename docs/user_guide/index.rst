@@ -65,7 +65,7 @@ probability and statistics. The guide introduces causal inference as you go.
    :caption: Contents
 
    ./introduction/index
-   Models <./models/index>
+   ./models/index
    ./metrics/index
    ./policies/index
    Datasets <./datasets/index>
