@@ -210,10 +210,11 @@ Compare the mean prediction and the IPS estimate in percentage points (pp). Only
 
 .. code-block:: python
 
+   import numpy as np
    from sklift.metrics import policy_calibration_table
 
    table = policy_calibration_table(
-       y_test, score[:, None], w_test, control=0, treatment_labels=[1],
+       y_test, np.asarray(score)[:, None], w_test, control=0, treatment_labels=[1],
        propensity={0: 0.5, 1: 0.5}, bins=5,
    )
    report = table[["bin", "n_samples"]].copy()

@@ -110,7 +110,7 @@ We’ll use this split to plot one point on the Qini curve for 100 customers.
       :align: center
       :width: 100%
       :class: intro-art
-      :alt: Scaling four control visits to 24 recipients gives six expected visits without email. Nine minus six gives three.
+      :alt: At the control group’s visit rate, six of the 24 recipients would be expected to visit without email. Nine visited, giving an estimated three additional visitors.
 
    .. _#qini-step-3:
 
@@ -227,13 +227,13 @@ We selected 40% of the 100 customers. Did we select 40% of each group? The email
    :class: intro-art
    :alt: Overall selects 48% and 32%. By group selects 40% of each arm.
 
-The yellow marks show where we cut the five score bands. The bars below show what fraction of each group we select. With ``overall``, we use one cutoff and scale control visits by the ratio of selected group sizes.
+The yellow marks show where we cut the five score bands. The bars below show what fraction of each group we select. With ``overall``, we use one cutoff and scale the number of visitors in the control group by the ratio of selected group sizes.
 
 .. math::
 
    Q_{\rm overall}(k)=Y_T(k)-Y_C(k)\cdot{\color{#08794c}\frac{N_T(k)}{N_C(k)}}
 
-With ``by_group``, rank each group separately by the same score. At coverage q, take the top fraction q of each. The starred counts are visits in these selections. T and C are the full group sizes.
+With ``by_group``, rank each group separately by the same score. At coverage q, take the top fraction q of each. The starred counts give the number of visitors selected in each group. T and C are the full group sizes.
 
 .. math::
 
@@ -347,7 +347,7 @@ The treatment share varies across cutoffs, so the two areas above random differ 
 Will AUUC and Qini always select the same model?
 ================================================
 
-No. Take the same 100 customers and call the ranking above **Model A**. **Model B** swaps the third and fourth groups of 20 customers. The email assignments and visits stay the same. Only the top 60 changes.
+No. Take the same 100 customers and call the ranking above **Model A**. **Model B** swaps the third and fourth groups of 20 customers. Each customer keeps the same email assignment and visit outcome. Only the top 60 changes.
 
 .. image:: ../../_static/images/user_guide/metrics/qn80_winners.svg
    :align: center
@@ -484,7 +484,7 @@ The scores differ by more than a factor of ten even though the targeting decisio
 How is Qini related to ROC AUC?
 ===============================
 
-Can we calculate Qini using two ordinary ROC AUC scores? **Yes, for by_group with negative_effect=True.** Use observed visits as labels and the same predicted uplift as the score in both groups.
+Can we calculate Qini using two ordinary ROC AUC scores? **Yes, for by_group with negative_effect=True.** Use each customer’s binary visit indicator as the label and the same predicted uplift as the score in both groups.
 
 .. _#roc-pairs:
 
@@ -499,7 +499,7 @@ Pick a visitor and a nonvisitor from the same group. A win means the visitor ran
    :class: intro-art
    :alt: Visitors rank above nonvisitors in 16 of 20 email pairs and 7 of 20 control pairs.
 
-In the email group, visitors near the top increase estimated gain. In control, early visits raise the estimate of how many people would have visited anyway. We subtract that estimate. So, holding the other terms fixed, **a lower control AUC increases Qini**. We never observe both outcomes for one person.
+In the email group, visitors near the top increase estimated gain. In the control group, visitors near the top raise the estimate of how many people would have visited anyway. We subtract that estimate. So, holding the other terms fixed, **a lower control AUC increases Qini**. We never observe both outcomes for one person.
 
 .. _#auc-difference:
 

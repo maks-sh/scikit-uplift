@@ -75,8 +75,8 @@ msgstr "2. 计算 k = 40 时的 Qini"
 msgid "The control group has only 16 customers. At its visit rate, we would expect :math:`4 \\cdot 24/16 = 6` of the 24 email recipients to visit without the email. We observed 9 visitors, so the estimated gain is 3 visitors."
 msgstr "对照组只有 16 人。按对照组的访问率估算，邮件组的 24 人如果没有收到邮件，预计会有 :math:`4 \\cdot 24/16 = 6` 人访问。实际有 9 人访问，因此预计新增 3 位访客。"
 
-msgid "Scaling four control visits to 24 recipients gives six expected visits without email. Nine minus six gives three."
-msgstr "把对照组的 4 位访客按 24 人折算，预计不发邮件会有 6 位访客。9 减去 6 得到 3。"
+msgid "At the control group’s visit rate, six of the 24 recipients would be expected to visit without email. Nine visited, giving an estimated three additional visitors."
+msgstr "按对照组的访问率估计，24 位收件人中有 6 位即使不发邮件也会访问。实际有 9 位访客，估计新增 3 位。"
 
 msgid "3. Plot the point"
 msgstr "3. 标出这一点"
@@ -219,13 +219,13 @@ msgstr "我们选中了 100 位顾客中的 40%。两组也各选了 40% 吗？�
 msgid "Overall selects 48% and 32%. By group selects 40% of each arm."
 msgstr "整体排序选取 48% 和 32%，分组排序各取 40%。"
 
-msgid "The yellow marks show where we cut the five score bands. The bars below show what fraction of each group we select. With ``overall``, we use one cutoff and scale control visits by the ratio of selected group sizes."
+msgid "The yellow marks show where we cut the five score bands. The bars below show what fraction of each group we select. With ``overall``, we use one cutoff and scale the number of visitors in the control group by the ratio of selected group sizes."
 msgstr "黄色标记表示在五个分数段中的截取位置。下方条形图表示各组的入选比例。使用 ``overall`` 时，两组共用一个阈值，并按入选人数之比对对照组的访客数进行缩放。"
 
 msgid "Q_{\\rm overall}(k)=Y_T(k)-Y_C(k)\\cdot{\\color{#08794c}\\frac{N_T(k)}{N_C(k)}}"
 msgstr "Q_{\\rm overall}(k)=Y_T(k)-Y_C(k)\\cdot{\\color{#08794c}\\frac{N_T(k)}{N_C(k)}}"
 
-msgid "With ``by_group``, rank each group separately by the same score. At coverage q, take the top fraction q of each. The starred counts are visits in these selections. T and C are the full group sizes."
+msgid "With ``by_group``, rank each group separately by the same score. At coverage q, take the top fraction q of each. The starred counts give the number of visitors selected in each group. T and C are the full group sizes."
 msgstr "``by_group`` 按同一分数在各组内分别排序，覆盖率为 q 时各取前 q 比例。星号表示组内入选者中的访客数，T 和 C 为两组总人数。"
 
 msgid "Q_{\\rm by\\_group}(q)=Y_T^*(q)-Y_C^*(q)\\cdot{\\color{#8653bd}\\frac{T}{C}}"
@@ -327,7 +327,7 @@ msgstr "各截点的干预组占比不同，两条曲线超出随机基线的面
 msgid "Will AUUC and Qini always select the same model?"
 msgstr "AUUC 和 Qini 总会选出同一个模型吗？"
 
-msgid "No. Take the same 100 customers and call the ranking above **Model A**. **Model B** swaps the third and fourth groups of 20 customers. The email assignments and visits stay the same. Only the top 60 changes."
+msgid "No. Take the same 100 customers and call the ranking above **Model A**. **Model B** swaps the third and fourth groups of 20 customers. Each customer keeps the same email assignment and visit outcome. Only the top 60 changes."
 msgstr "不一定。沿用上面 100 位顾客的示例，将原排序称为\\ **模型 A**。**模型 B** 将第三组和第四组（各 20 人）互换。邮件分配和访问记录保持不变，只有前 60 人这个截点的入选名单发生变化。"
 
 msgid "Model A wins on normalized AUUC (0.083 vs. 0.078). Model B wins on Qini (0.134 vs. 0.114)."
@@ -489,8 +489,8 @@ msgstr "对于 :ref:`RATE QINI <rank-average-treatment-effect>`，按最佳顺�
 msgid "How is Qini related to ROC AUC?"
 msgstr "Qini 与 ROC AUC 有什么关系？"
 
-msgid "Can we calculate Qini using two ordinary ROC AUC scores? **Yes, for by_group with negative_effect=True.** Use observed visits as labels and the same predicted uplift as the score in both groups."
-msgstr "能用两个普通 ROC AUC 算出 Qini 吗？**当策略为 by_group 且 negative_effect=True 时可以。**\\ 两组都用实际访问作为标签，用预测增量作为分数。"
+msgid "Can we calculate Qini using two ordinary ROC AUC scores? **Yes, for by_group with negative_effect=True.** Use each customer’s binary visit indicator as the label and the same predicted uplift as the score in both groups."
+msgstr "能用两个普通 ROC AUC 算出 Qini 吗？**当策略为 by_group 且 negative_effect=True 时可以。**\\ 两组都用每位顾客是否访问网站作为二元标签，用预测增量作为分数。"
 
 msgid "Two groups, two ranking problems"
 msgstr "两组顾客，两个排序问题"
@@ -501,7 +501,7 @@ msgstr "从同一组中选出一位访客和一位未访问者。如果访客排
 msgid "Visitors rank above nonvisitors in 16 of 20 email pairs and 7 of 20 control pairs."
 msgstr "20 对访客与非访客中，邮件组有 16 对访客在前，对照组有 7 对。"
 
-msgid "In the email group, visitors near the top increase estimated gain. In control, early visits raise the estimate of how many people would have visited anyway. We subtract that estimate. So, holding the other terms fixed, **a lower control AUC increases Qini**. We never observe both outcomes for one person."
+msgid "In the email group, visitors near the top increase estimated gain. In the control group, visitors near the top raise the estimate of how many people would have visited anyway. We subtract that estimate. So, holding the other terms fixed, **a lower control AUC increases Qini**. We never observe both outcomes for one person."
 msgstr "邮件组访客越靠前，估计增量越大。对照组访客越靠前，估计即使不发邮件也会访问的人数越多。计算增量时要减去这部分。因此其他条件相同时，**对照组 AUC 越低，Qini 越高**。我们无法同时观察一个人的两种结果。"
 
 msgid "When Qini is the difference between two AUCs"
