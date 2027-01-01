@@ -121,6 +121,44 @@ The old positional comparison gives −1. With aligned IDs, customers 101 and 10
 the estimate is +1. For cross-validation, keep the same IDs on the treatment Series passed to
 :func:`.make_uplift_scorer`.
 
+Validating ranking scores
+-------------------------
+
+Qini and AUUC expect one finite real score per observation. In 0.8, a NaN could put a customer
+first in the ranking. In 0.9, both metrics raise ``ValueError`` for NaN, infinity, missing values
+and masked scores, including masks inside a list of rows.
+
+.. code-block:: python
+
+    import numpy as np
+    from sklift.metrics import qini_auc_score
+
+    y, treatment = [1, 0, 1, 0], [1, 1, 0, 0]
+    scores = np.array([np.nan, 2.0, 1.0, 0.0])
+
+**Before (0.8)**
+
+.. code-block:: python
+
+    print(qini_auc_score(y, scores, treatment))  # 0.3333333333333333
+
+**After (0.9)**
+
+Check the predictions before scoring. For this numeric array, the check reports row 0.
+Trace the missing prediction to its source, fix it and regenerate scores for the same rows.
+
+.. code-block:: python
+
+    invalid = np.ma.getmaskarray(scores) | ~np.isfinite(np.ma.getdata(scores))
+    if invalid.any():
+        print("Check predictions at rows", np.flatnonzero(invalid))
+    else:
+        print(qini_auc_score(y, scores, treatment))
+
+Mixed integer and floating-point scores keep their original order. For example, ``2**53 + 1``
+ranks above ``float(2**53)`` in a Python list. If you already stored both values in a
+``float64`` array, they compare equal. The metrics cannot recover the lost precision.
+
 .. _migrate-from-weighted-average-uplift:
 
 Migrating from weighted average uplift
