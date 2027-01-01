@@ -186,7 +186,8 @@ def check_templates(sites):
             filename = path.relative_to(folder).as_posix()
             html = read_html(path)
             noindex = html.select('head meta[name="robots"][content*="noindex"]')
-            assert bool(noindex) == (filename == "404.html"), (locale, filename)
+            expected = ["noindex,follow"] if filename in {"404.html", "search.html"} else []
+            assert [tag["content"] for tag in noindex] == expected, (locale, filename)
             author, = html.select('footer [role="contentinfo"] a[href="https://uk.linkedin.com/in/maks-sh"]')
             assert author.get_text(strip=True) == "Maksim Shevchenko", (locale, filename)
             if filename == "user_guide/models/r_learner.html":
