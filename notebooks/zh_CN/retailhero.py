@@ -15,7 +15,7 @@ import nbformat as nb
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / 'RetailHero_EN.ipynb'
 TARGET = HERE.parent / 'RetailHero_ZH.ipynb'
-SOURCE_SHA256 = 'd617ed973398ca9e64f5e94d084b44a8171d54bc7d09ca13d62387744e134d75'
+SOURCE_SHA256 = '107073c93a21a56d03d5b1f2fd79b94e589b0df00263684cd3bdbfc98ac615a5'
 # Keep published image filenames independent of the estimator labels.
 PLOTS = {
     11: ('solomodel', 'SLearner'),
@@ -28,7 +28,7 @@ ALT = ('{model} 在验证集上的三幅直方图。从左到右依次是发短�
 
 # Each entry replaces one consecutive block of comments, never executable lines.
 COMMENTS = {
-    2: ['在当前内核中升级 scikit-uplift，并安装 CatBoost 和 pandas。'],
+    2: ['在当前内核中安装 scikit-uplift、CatBoost 和 pandas。'],
     7: [
         '按顾客编号对齐顾客信息、干预标记和购买标签。',
         '把 first_issue_date 和 first_redeem_date 转换为时间戳，并计算两者的时间差。',
