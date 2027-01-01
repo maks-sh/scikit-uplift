@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="Arial, PingFang SC, sans-serif" font-weight="700" text-anchor="middle"><title>Different heights, same ranking</title>
+<rect width="640" height="360" fill="#10111b"/><rect width="640" height="58" fill="#49ed81"/>
+<text x="320" y="39" font-size="26" fill="#10111b">Different heights, same ranking</text>
+<text x="320" y="94" font-size="24" fill="#c5cfe2">Additional visitors</text>
+<path d="M78 118v141h221" stroke="#c5cfe2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="48" y="138" font-size="22" fill="#60daca">0.5</text>
+<text x="61" y="268" font-size="22" fill="white">0</text>
+<text x="289" y="283" font-size="22" fill="white">5</text>
+<text x="181" y="285" font-size="21" fill="#c5cfe2">Customers</text>
+<path d="M78 259 L130.5 194.5 L183 194.5 L235.5 130 L288 130" stroke="#60daca" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="78" cy="259" r="6" fill="#60daca"/>
+<circle cx="130.5" cy="194.5" r="6" fill="#60daca"/>
+<circle cx="183" cy="194.5" r="6" fill="#60daca"/>
+<circle cx="235.5" cy="130" r="6" fill="#60daca"/>
+<circle cx="288" cy="130" r="6" fill="#60daca"/>
+<text x="196" y="230" font-size="25" fill="#60daca">Qini</text>
+<path d="M389 118v141h221" stroke="#c5cfe2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="359" y="138" font-size="22" fill="#be9aff">2.5</text>
+<text x="372" y="268" font-size="22" fill="white">0</text>
+<text x="600" y="283" font-size="22" fill="white">5</text>
+<text x="492" y="285" font-size="21" fill="#c5cfe2">Customers</text>
+<path d="M389 259 L441.5 194.5 L494 194.5 L546.5 130 L599 130" stroke="#be9aff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="389" cy="259" r="6" fill="#be9aff"/>
+<circle cx="441.5" cy="194.5" r="6" fill="#be9aff"/>
+<circle cx="494" cy="194.5" r="6" fill="#be9aff"/>
+<circle cx="546.5" cy="130" r="6" fill="#be9aff"/>
+<circle cx="599" cy="130" r="6" fill="#be9aff"/>
+<text x="507" y="230" font-size="25" fill="#be9aff">Uplift</text>
+<text x="320" y="339" font-size="32" fill="#ffdc70">Uplift = 5 × Qini</text>
+</svg>

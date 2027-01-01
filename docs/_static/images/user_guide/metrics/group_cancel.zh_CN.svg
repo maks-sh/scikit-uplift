@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="Arial, PingFang SC, sans-serif" font-weight="700" text-anchor="middle"><title>比例因子相互抵消</title>
+<rect width="640" height="360" fill="#10111b"/><rect width="640" height="58" fill="#49ed81"/>
+<text x="320" y="39" font-size="26" fill="#10111b">比例因子相互抵消</text>
+<text x="320" y="99" font-size="27" fill="#ffdc70">c = N / T</text>
+<text x="191" y="155" font-size="38" fill="#ffdc70">c</text>
+<text x="338" y="155" font-size="33" fill="white">× ( A<tspan dy="7" font-size="21">Q</tspan><tspan dy="-7"> </tspan> − B<tspan dy="7" font-size="21">Q</tspan><tspan dy="-7"> </tspan> )</text>
+<path d="M171 160q18 -15 39 -32" stroke="#ff707e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="191" y="224" font-size="38" fill="#ffdc70">c</text>
+<text x="338" y="224" font-size="33" fill="white">× ( P<tspan dy="7" font-size="21">Q</tspan><tspan dy="-7"> </tspan> − B<tspan dy="7" font-size="21">Q</tspan><tspan dy="-7"> </tspan> )</text>
+<path d="M171 229q18 -15 39 -32" stroke="#ff707e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M147 176Q320 174 493 176" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="105" y="259" width="430" height="78" rx="12" stroke="#69e8ae" stroke-width="3" fill="none"/><text x="320" y="311" font-size="40" fill="#69e8ae">AUUC<tspan dy="9" font-size="23">norm</tspan><tspan dy="-9"> = Qini</tspan></text>
+</svg>
