@@ -362,6 +362,8 @@ Evaluate two-week spending for every test customer, including those who spent no
 
 **Full notebook** · :doc:`Hillstrom campaign </tutorials/hillstrom-campaign>`
 
+To train directly on spending, see :doc:`Uplift modeling with continuous outcomes </tutorials/continuous-outcomes>`.
+
 To give different parts of the ranking more weight, continue to :doc:`RATE <rate>`.
 
 .. _cumulative-gain-curve-references:

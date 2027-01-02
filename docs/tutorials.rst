@@ -50,6 +50,7 @@ experiment to compare seven uplift models, choose 10,000 recipients from
    tutorials/x-learner-hillstrom
    tutorials/multi-treatment-uplift
    tutorials/r-learner-weights
+   tutorials/continuous-outcomes
 
 Model interpretation
 --------------------

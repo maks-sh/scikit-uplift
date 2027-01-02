@@ -53,6 +53,12 @@
     "title": "用 R-learner 估计发邮件对访问率的影响",
     "description": "用 Hillstrom 数据学习如何在 scikit-learn 流水线中传递 R-learner 的样本权重。先把两种邮件合并成一种干预，再分别估计每种邮件带来的访问率增量。"
   },
+  "continuous-outcomes": {
+    "file": "continuous_outcomes_ZH.ipynb",
+    "section": "建模与验证",
+    "title": "连续型结果的增量建模",
+    "description": "用六种基于 CatBoost 的增量模型估计 Hillstrom 实验中发邮件带来的新增消费金额。在给定预算下与随机选择比较增益，再用 AUTOC 评估整个排序。"
+  },
   "uplift-model-shap-values": {
     "file": "uplift_shap_ZH.ipynb",
     "section": "模型解释",
