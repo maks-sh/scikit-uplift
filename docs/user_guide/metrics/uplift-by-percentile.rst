@@ -100,6 +100,31 @@ The :ref:`selection strategy <uplift-at-k-strategies>` also applies here. With *
 
 If you used weighted average uplift (WAU), see :ref:`how to choose a replacement <migrate-from-weighted-average-uplift>`.
 
+.. _percentile-ties:
+
+What if a tie spans two bands?
+==============================
+
+Four customers received an email. Their scores are 3, 2, 2 and 1. The first two visited the site. Split the ranking in half. Depending on which customer with score 2 comes first, the visit rate in the top half is either 100% or 50%.
+
+By default, ``tie_method="reverse_input"`` places later rows first among equal scores. If the campaign breaks ties at random, use ``tie_method="average"`` with ``strategy="by_group"``. The two customers with score 2 each have a half chance of entering the top band. Its expected visit rate is 75%.
+
+.. code-block:: python
+
+   from sklift.metrics import uplift_by_percentile
+
+   table = uplift_by_percentile(
+       [1, 1, 0, 0, 1, 0, 0, 0],
+       [3, 2, 2, 1, 3, 2, 2, 1],
+       [1, 1, 1, 1, 0, 0, 0, 0],
+       strategy="by_group", bins=2, tie_method="average",
+   )
+   print(table["uplift"].tolist())  # [0.25, 0.25]
+
+The control rates are 50% and 0%, so both bands show 25 percentage points of uplift. Averaging keeps each group’s band sizes fixed. When the split is uneven, earlier bands get the extra customers. Compare the first band with Uplift@k only when both select the same counts per group.
+
+The plot accepts the same option and omits error bars. Keep ``std=False`` in the table. The usual standard errors describe a single allocation of customers to bands. With ``overall``, even the group counts can change, so averaging is unavailable.
+
 .. _#interpretation:
 
 How do I read the plot?

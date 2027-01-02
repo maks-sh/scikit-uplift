@@ -1099,7 +1099,7 @@ def _priority_scalar(value):
     return _python_scalar(value)
 
 
-def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
+def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto', *, return_scores=False):
     """Validate before dropping row IDs and keep the historical tie order."""
     check_consistent_length(y_true, uplift, treatment)
     _check_indices(y_true, uplift, treatment)
@@ -1137,6 +1137,8 @@ def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
     if outcome_type == 'binary' and not binary:
         raise ValueError("Binary y_true must contain only 0 and 1.")
     order = np.argsort(scores, kind='mergesort')[::-1]
+    if return_scores:
+        return y[order], groups[order], binary, scores[order]
     return y[order], groups[order], binary
 
 
@@ -1273,7 +1275,45 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
     return _difference(_mean_outcome(treated, binary), _mean_outcome(control, binary), binary)
 
 
-def _group_stats(y, treatment, strategy, bins, group, binary, total=False):
+def _average_band_means(y, scores, bands, binary):
+    """Each occupied position contributes its score block's mean."""
+    cuts = np.cumsum([len(band) for band in bands[:-1]])
+    cuts = cuts[cuts < len(y)].astype(np.intp)
+    cuts = cuts[scores[cuts - 1] == scores[cuts]]
+    if not len(cuts):
+        return [_mean_outcome(band, binary) for band in bands]
+
+    # Only pool blocks that cross a cut. A block may span many bands.
+    edges = np.r_[0, np.flatnonzero(scores[1:] != scores[:-1]) + 1, len(y)]
+    blocks = np.unique(np.searchsorted(edges, cuts))
+    pooled = {}
+    for i in blocks:
+        left, right = edges[i - 1:i + 1]
+        pooled[int(left)] = int(right), _mean_outcome(y[left:right], binary)
+
+    means = []
+    start = 0
+    next_block = iter(pooled)
+    left = next(next_block, len(y))
+    for band in bands:
+        end = start + len(band)
+        total = 0
+        while start < end:
+            if start < left:
+                stop = min(end, left)
+                mean = _mean_outcome(y[start:stop], binary)
+            else:
+                right, mean = pooled[left]
+                stop = min(end, right)
+                if stop == right:
+                    left = next(next_block, len(y))
+            total += (stop - start) * mean
+            start = stop
+        means.append(total / len(band) if len(band) else np.nan)
+    return means
+
+
+def _group_stats(y, treatment, strategy, bins, group, binary, total=False, *, average_scores=None):
     if strategy not in ('overall', 'by_group'):
         raise ValueError("strategy must be 'overall' or 'by_group'.")
     if not isinstance(bins, int) or bins <= 0 or bins >= len(y):
@@ -1287,11 +1327,15 @@ def _group_stats(y, treatment, strategy, bins, group, binary, total=False):
                  zip(np.array_split(y, bins), np.array_split(mask, bins))]
     else:
         bands = np.array_split(y[mask], bins)
+    if average_scores is None:
+        means = [_mean_outcome(band, binary) for band in bands]
+    else:
+        means = _average_band_means(y[mask], average_scores[mask], bands, binary)
     if total:
         bands.append(y[mask])
+        means.append(_mean_outcome(bands[-1], binary))
     counts = np.array([len(band) for band in bands])
-    means = np.array([_mean_outcome(band, binary) for band in bands])
-    return means, counts, bands
+    return np.array(means), counts, bands
 
 
 def _binary_variance(means, counts):
@@ -1422,7 +1466,7 @@ def _weighted_average_uplift(y_true, uplift, treatment, strategy='overall', bins
 
 def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                          bins=10, std=False, total=False, string_percentiles=True,
-                         *, outcome_type='auto'):
+                         *, outcome_type='auto', tie_method='reverse_input'):
     """Compare treated and control means in descending predicted uplift bands.
 
     See the :ref:`worked revenue example <continuous-outcome-metrics>`
@@ -1431,7 +1475,7 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     Args:
         y_true (1D array-like): Finite real outcomes, including binary responses.
         uplift (array-like): Predicted scores of shape (n_samples,) or
-            (n_samples, 1). Tied scores are taken in reverse input order.
+            (n_samples, 1). Equal scores follow ``tie_method``.
             Infinite scores are allowed. Missing scores are invalid.
         treatment (1D array-like): Treatment (1) and control (0) labels.
             All pandas inputs must share the same row order and index.
@@ -1448,6 +1492,10 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
             of zeros and ones and ``'continuous'`` otherwise. Set
             ``'continuous'`` for counts even when only 0 and 1 occur.
             Explicit ``'binary'`` requires values in {0, 1}.
+        tie_method (str): ``'reverse_input'`` (default) takes later rows
+            first for equal scores. With ``strategy='by_group'`` and
+            ``std=False``, ``'average'`` averages each band over uniform
+            orderings of tied rows within each group. Counts stay fixed.
 
     Returns:
         pandas.DataFrame: Each band has ``n_treatment``, ``n_control``,
@@ -1465,9 +1513,18 @@ def uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     """
     if not all(isinstance(flag, bool) for flag in (std, total, string_percentiles)):
         raise ValueError("std, total and string_percentiles must be bool.")
-    y, groups, binary = _ranked_outcomes(y_true, uplift, treatment, outcome_type)
-    treated, nt, treated_bands = _group_stats(y, groups, strategy, bins, 1, binary, total)
-    control, nc, control_bands = _group_stats(y, groups, strategy, bins, 0, binary, total)
+    if not isinstance(tie_method, str) or tie_method not in ('reverse_input', 'average'):
+        raise ValueError("tie_method must be 'reverse_input' or 'average'.")
+    average = tie_method == 'average'
+    if average and (strategy != 'by_group' or std):
+        raise ValueError("tie_method='average' requires strategy='by_group' and std=False.")
+    ranked = _ranked_outcomes(y_true, uplift, treatment, outcome_type, return_scores=average)
+    y, groups, binary = ranked[:3]
+    scores = ranked[3] if average else None
+    treated, nt, treated_bands = _group_stats(y, groups, strategy, bins, 1, binary, total,
+                                             average_scores=scores)
+    control, nc, control_bands = _group_stats(y, groups, strategy, bins, 0, binary, total,
+                                             average_scores=scores)
     effects = _difference(treated, control, binary)
     name = 'response_rate' if binary else 'mean_outcome'
     if not binary:
