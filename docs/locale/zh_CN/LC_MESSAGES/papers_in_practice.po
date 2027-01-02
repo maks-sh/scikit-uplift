@@ -13,110 +13,66 @@ msgstr ""
 msgid "Papers in Practice"
 msgstr "论文实践"
 
-#: papers_in_practice.rst:4
-msgid "**Read a paper. Test one finding. Publish your notebook.**"
-msgstr "**读一篇论文，验证一个结论，发表你的笔记本。**"
-
 #: papers_in_practice.rst:6
-msgid "Which uplift modeling paper made you want to try the experiment yourself? Test a finding in Python with scikit-uplift. You’ll get feedback on your experiment. **Accepted notebooks appear in the official documentation with your name on them.**"
-msgstr "哪篇增量建模论文让你想亲手做一次实验？用 Python 和 scikit-uplift 检验论文中的一个结论。你会收到关于实验的反馈。**笔记本一经采纳，就会署上你的名字，收录在官方文档中。**"
+msgid "**Which uplift modeling paper would you like to put to the test?** Pick one finding and try to reproduce it in a Python notebook with scikit-uplift."
+msgstr "**你最想亲手验证哪篇增量建模论文？** 选出其中一个结论，试着用 scikit-uplift 在 Python 笔记本中复现它。"
 
-#: papers_in_practice.rst:12
-msgid "Choose a paper"
-msgstr "选择论文"
+#: papers_in_practice.rst:9
+msgid "You’ll get feedback on your experiment. If your notebook is accepted, we’ll publish it **under your name in the scikit-uplift documentation**. You can link to it from your portfolio, and anyone can rerun your analysis."
+msgstr "审阅者会就你的实验提出反馈。笔记本获采纳后，我们会在 **scikit-uplift 官方文档中署名发表你的作品**。你可以把它收入个人作品集，其他读者也能亲自运行实验。"
 
-#: papers_in_practice.rst:14
-msgid "Run an experiment"
-msgstr "开展实验"
+#: papers_in_practice.rst:15
+msgid "From paper to published notebook"
+msgstr "从阅读论文到发表笔记本"
 
-#: papers_in_practice.rst:16
-msgid "Compare results"
-msgstr "比较结果"
+#: papers_in_practice.rst:17
+msgid "**Choose a paper** Identify one result you want to check"
+msgstr "**选择论文** 找出一个你想验证的结论"
 
-#: papers_in_practice.rst:18
-msgid "Publish your work"
-msgstr "发表成果"
+#: papers_in_practice.rst:19
+msgid "**Run the experiment** Recreate the setup in a Jupyter notebook"
+msgstr "**开展实验** 在 Jupyter 笔记本中重现论文的实验设置"
 
-#: papers_in_practice.rst:22
+#: papers_in_practice.rst:21
+msgid "**Compare results** Show the paper’s result alongside yours"
+msgstr "**比较结果** 并排展示论文结果和你的实验结果"
+
+#: papers_in_practice.rst:23
+msgid "**Publish your work** Accepted notebooks carry your name"
+msgstr "**发表成果** 获采纳的笔记本将署上你的名字"
+
+#: papers_in_practice.rst:30
 msgid "`Find an experiment <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__ `Suggest a paper <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFinding%20to%20test%3A%20%0A%0AExperiment%20plan%3A%20>`__"
 msgstr "`选择实验 <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__ `推荐论文 <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFinding%20to%20test%3A%20%0A%0AExperiment%20plan%3A%20>`__"
 
-#: papers_in_practice.rst:25
-msgid "Why contribute?"
-msgstr "为什么参与？"
+#: papers_in_practice.rst:37
+msgid "How much of a paper should I reproduce?"
+msgstr "需要复现整篇论文吗？"
 
-#: papers_in_practice.rst:32
-msgid "**Learn by testing an idea**"
-msgstr "**动手验证，理解方法**"
-
-#: papers_in_practice.rst:34
-msgid "Change the size of the control group. Can you explain why one learner’s error changes more than another’s?"
-msgstr "改变对照组的样本量。为什么一种模型的误差变化比另一种更大？"
-
-#: papers_in_practice.rst:39
-msgid "**Build a portfolio**"
-msgstr "**积累作品**"
-
-#: papers_in_practice.rst:41
-msgid "Share a link that shows how you designed a fair comparison, wrote the code and interpreted the evidence."
-msgstr "用一个链接展示你如何设计公平的比较、开展实验并解读实验结果。"
+#: papers_in_practice.rst:40
+msgid "One comparison is enough. `Künzel et al. (2019) <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__ studied how an :doc:`X-learner <user_guide/models/x_learner>` uses a large control group. Here’s one question you could test. **As the control group grows, does the X-learner estimate treatment effects more accurately than the T-learner?**"
+msgstr "一个对比实验就够了。例如，`Künzel 等人（2019 年） <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__ 研究了 :doc:`X-learner <user_guide/models/x_learner>` 如何利用大规模对照组的信息。你可以检验这样一个问题：**随着对照组扩大，X-learner 对干预效应的估计会比 T-learner 更准确吗？**"
 
 #: papers_in_practice.rst:46
-msgid "**Get an independent review**"
-msgstr "**获得独立反馈**"
+msgid "Simulate data with known treatment effects. Keep the treatment group and test set fixed. Add more control observations to the training set and plot both models’ errors against the size of the control group. Explain how your setup differs from the paper’s."
+msgstr "用模拟数据得到已知的真实干预效应。固定干预组和测试集，逐步增加训练集中对照组的样本量，在同一张图上画出两个模型估计干预效应的误差。如果简化了论文的实验设置，请说明改动及原因。"
 
-#: papers_in_practice.rst:48
-msgid "Discuss your assumptions and choices with reviewers before other readers run your notebook."
-msgstr "在其他读者运行笔记本前，和审阅者一起讨论实验假设和设计选择。"
+#: papers_in_practice.rst:54
+msgid "**What if the results differ?** Report the difference and show how it varies across runs. If an advantage disappears when you change one assumption, that’s a useful finding for anyone choosing between the two models."
+msgstr "**如果结果与论文不同呢？** 报告差异，并展示多次运行时差异的变化。如果改变一个假设后模型的优势就消失了，这对正在选择模型的读者很有帮助。"
 
-#: papers_in_practice.rst:53
-msgid "**Help others choose a method**"
-msgstr "**帮助他人选择方法**"
+#: papers_in_practice.rst:60
+msgid "How do I get my notebook published?"
+msgstr "如何发表我的笔记本？"
 
-#: papers_in_practice.rst:55
-msgid "Show readers when a published finding holds and where it breaks down. They can rerun your experiment with their own assumptions."
-msgstr "告诉读者论文结论在什么条件下成立，何时不再适用。他们还可以调整假设，重新运行你的实验。"
-
-#: papers_in_practice.rst:61
-msgid "Pick an experiment"
-msgstr "选择实验"
-
-#: papers_in_practice.rst:64
-msgid "You can start with basic Python and one research question. Check the discussion on GitHub and leave a comment with your plan so others can coordinate with you."
-msgstr "有 Python 基础和一个想研究的问题就可以开始。先看看 GitHub 上的讨论，留言说明你的计划，方便大家协作。"
+#: papers_in_practice.rst:63
+msgid "**Discuss your plan.** Comment on an open experiment or suggest a paper from the :doc:`User Guide references <user_guide/references>` or your own reading. Share the paper, the finding and how you plan to test it."
+msgstr "**讨论实验计划。** 在开放任务下留言，或从 :doc:`用户指南参考文献 <user_guide/references>` 和自己读过的论文中推荐一篇。请提供论文链接，说明想验证的结论和实验方法。"
 
 #: papers_in_practice.rst:67
-msgid "Have a different question? Browse the :doc:`User Guide references <user_guide/references>` or suggest a paper you’ve read."
-msgstr "想研究别的问题？浏览 :doc:`用户指南参考文献 <user_guide/references>`，或推荐你读过的论文。"
+msgid "**Make it runnable.** Write the notebook in English. Credit the paper, data and any code you use. Record package versions, random seeds and data splits. Restart the kernel, run all cells in order and save the outputs."
+msgstr "**确保他人可以运行。** 用英文编写笔记本，注明论文、数据和代码来源。记录软件包版本、随机种子和数据划分方式。重启内核，按顺序运行所有单元格并保存输出。"
 
-#: papers_in_practice.rst:70
-msgid "What if the results differ?"
-msgstr "结果不同怎么办？"
-
-#: papers_in_practice.rst:73
-msgid "**Negative results are welcome.** Report the gap and how much your estimates vary across runs. If you change the data or the model, show that comparison separately. A reader should be able to tell which result comes from the original setup and which comes from your extension."
-msgstr "**我们也欢迎未能复现原文结论的实验。** 请报告结果的差距和多次运行时估计值的波动范围。如果更换数据或模型，请单独展示比较结果，让读者分清哪些结果来自原始设置，哪些来自你的扩展实验。"
-
-#: papers_in_practice.rst:78
-msgid "Contribute a notebook"
-msgstr "提交笔记本"
-
-#: papers_in_practice.rst:81
-msgid "**Choose a paper.** Cite the paper and explain which finding you want to test. One result is enough. Credit any data and code you use."
-msgstr "**选择一篇论文。** 引用原文，说明你想检验哪个结论。一个结论就够了。请注明数据和代码来源。"
-
-#: papers_in_practice.rst:84
-msgid "**Run the experiment.** Write an English notebook. Record package versions, random seeds and data splits."
-msgstr "**运行实验。** 用英文编写笔记本，记录软件包版本、随机种子和数据划分方式。"
-
-#: papers_in_practice.rst:87
-msgid "**Compare the results.** Put your findings next to the published ones in a chart or table. Explain what you learned."
-msgstr "**比较结果。** 用图表并排展示你的结果和论文结果，说明你的发现。"
-
-#: papers_in_practice.rst:90
-msgid "**Submit your notebook.** Restart the kernel, run all cells in order and save the outputs. Open a pull request against ``dev``. Maintainers handle documentation and translation."
-msgstr "**提交笔记本。** 重启内核，按顺序运行所有单元格并保存输出。向 ``dev`` 分支提交拉取请求。维护者会负责文档整合和翻译。"
-
-#: papers_in_practice.rst:94
-msgid "`Read the notebook submission guide <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__"
-msgstr "`阅读笔记本提交指南 <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__"
+#: papers_in_practice.rst:71
+msgid "**Open a pull request** against ``dev`` following the `submission guide <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__. Reviewers will discuss the experiment with you. Once it’s accepted, maintainers handle publication and translation."
+msgstr "按照 `提交指南 <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__ 向 ``dev`` 分支 **提交拉取请求**。审阅者会与你讨论实验。笔记本获采纳后，维护者会负责发布和翻译。"

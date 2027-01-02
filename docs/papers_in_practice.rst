@@ -1,95 +1,74 @@
 Papers in Practice
 ******************
 
-**Read a paper. Test one finding. Publish your notebook.**
+.. _why-contribute:
 
-Which uplift modeling paper made you want to try the experiment yourself? Test a finding in
-Python with scikit-uplift. You’ll get feedback on your experiment. **Accepted notebooks
-appear in the official documentation with your name on them.**
+**Which uplift modeling paper would you like to put to the test?** Pick one finding and try to
+reproduce it in a Python notebook with scikit-uplift.
+
+You’ll get feedback on your experiment. If your notebook is accepted, we’ll publish it **under
+your name in the scikit-uplift documentation**. You can link to it from your portfolio, and
+anyone can rerun your analysis.
 
 .. container:: pip-flow
 
-   Choose a paper
+   From paper to published notebook
 
-   Run an experiment
+   #. **Choose a paper** Identify one result you want to check
 
-   Compare results
+   #. **Run the experiment** Recreate the setup in a Jupyter notebook
 
-   Publish your work
+   #. **Compare results** Show the paper’s result alongside yours
+
+   #. **Publish your work** Accepted notebooks carry your name
+
+.. _practice-experiments:
+.. _pick-an-experiment:
 
 .. container:: pip-actions
 
-   `Find an experiment <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__ `Suggest a paper
+   `Find an experiment
+   <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__
+   `Suggest a paper
    <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFinding%20to%20test%3A%20%0A%0AExperiment%20plan%3A%20>`__
 
-Why contribute?
-===============
-
-.. container:: pip-benefits
-
-   .. container:: pip-benefit
-
-      **Learn by testing an idea**
-
-      Change the size of the control group. Can you explain why one learner’s error changes
-      more than another’s?
-
-   .. container:: pip-benefit
-
-      **Build a portfolio**
-
-      Share a link that shows how you designed a fair comparison, wrote the code and
-      interpreted the evidence.
-
-   .. container:: pip-benefit
-
-      **Get an independent review**
-
-      Discuss your assumptions and choices with reviewers before other readers run your
-      notebook.
-
-   .. container:: pip-benefit
-
-      **Help others choose a method**
-
-      Show readers when a published finding holds and where it breaks down. They can rerun
-      your experiment with their own assumptions.
-
 .. _what-would-you-compare:
-.. _practice-experiments:
 
-Pick an experiment
-==================
+How much of a paper should I reproduce?
+=======================================
 
-You can start with basic Python and one research question. Check the discussion on GitHub
-and leave a comment with your plan so others can coordinate with you.
+One comparison is enough. `Künzel et al. (2019)
+<https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__ studied how an :doc:`X-learner
+<user_guide/models/x_learner>` uses a large control group. Here’s one question you could test.
+**As the control group grows, does the X-learner estimate treatment effects more accurately than
+the T-learner?**
 
-Have a different question? Browse the :doc:`User Guide references <user_guide/references>`
-or suggest a paper you’ve read.
+Simulate data with known treatment effects. Keep the treatment group and test set fixed. Add
+more control observations to the training set and plot both models’ errors against the size of
+the control group. Explain how your setup differs from the paper’s.
 
-What if the results differ?
-===========================
+.. _what-if-the-results-differ:
 
-**Negative results are welcome.** Report the gap and how much your estimates vary across
-runs. If you change the data or the model, show that comparison separately. A reader should
-be able to tell which result comes from the original setup and which comes from your
-extension.
+.. hint::
 
-Contribute a notebook
-=====================
+   **What if the results differ?** Report the difference and show how it varies across runs. If an
+   advantage disappears when you change one assumption, that’s a useful finding for anyone
+   choosing between the two models.
 
-#. **Choose a paper.** Cite the paper and explain which finding you want to test. One result
-   is enough. Credit any data and code you use.
+.. _contribute-a-notebook:
 
-#. **Run the experiment.** Write an English notebook. Record package versions, random seeds
-   and data splits.
+How do I get my notebook published?
+===================================
 
-#. **Compare the results.** Put your findings next to the published ones in a chart or
-   table. Explain what you learned.
+**Discuss your plan.** Comment on an open experiment or suggest a paper from the :doc:`User
+Guide references <user_guide/references>` or your own reading. Share the paper, the finding and
+how you plan to test it.
 
-#. **Submit your notebook.** Restart the kernel, run all cells in order and save the
-   outputs. Open a pull request against ``dev``. Maintainers handle documentation and
-   translation.
+**Make it runnable.** Write the notebook in English. Credit the paper, data and any code you
+use. Record package versions, random seeds and data splits. Restart the kernel, run all cells in
+order and save the outputs.
 
-`Read the notebook submission guide
-<https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__
+**Open a pull request** against ``dev`` following the `submission guide
+<https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__. Reviewers
+will discuss the experiment with you. Once it’s accepted, maintainers handle publication and
+translation.
