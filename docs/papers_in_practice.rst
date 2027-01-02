@@ -3,24 +3,24 @@ Papers in Practice
 
 **Read a paper. Test one finding. Publish your notebook.**
 
-Which result would you like to see for yourself? Pick one figure or table and recreate it in
+Which uplift modeling paper made you want to try the experiment yourself? Test a finding in
 Python with scikit-uplift. You’ll get feedback on your experiment. **Accepted notebooks
 appear in the official documentation with your name on them.**
+
+.. container:: pip-flow
+
+   Choose a paper
+
+   Run an experiment
+
+   Compare results
+
+   Publish your work
 
 .. container:: pip-actions
 
    `Find an experiment <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__ `Suggest a paper
-   <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFigure%20or%20claim%3A%20%0A%0AExperiment%20plan%3A%20>`__
-
-.. container:: pip-flow
-
-   Choose a figure
-
-   Write Python
-
-   Compare results
-
-   Share your work
+   <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFinding%20to%20test%3A%20%0A%0AExperiment%20plan%3A%20>`__
 
 Why contribute?
 ===============
@@ -78,8 +78,8 @@ extension.
 Contribute a notebook
 =====================
 
-#. **Choose one finding.** Cite the paper and identify the figure, table or claim. Credit
-   any data and code you use.
+#. **Choose a paper.** Cite the paper and explain which finding you want to test. One result
+   is enough. Credit any data and code you use.
 
 #. **Run the experiment.** Write an English notebook. Record package versions, random seeds
    and data splits.

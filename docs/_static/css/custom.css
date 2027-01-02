@@ -239,7 +239,7 @@ html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
     font-weight: bold;
     color: white;
     margin: 0;
-    padding: 0 .2rem;
+    padding: 0;
     font-size: clamp(.8rem, 2vw, 1rem);
     line-height: 1.35;
     overflow-wrap: anywhere;

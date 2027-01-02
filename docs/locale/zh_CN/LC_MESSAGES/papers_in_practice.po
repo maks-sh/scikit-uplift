@@ -18,28 +18,28 @@ msgid "**Read a paper. Test one finding. Publish your notebook.**"
 msgstr "**读一篇论文，验证一个结论，发表你的笔记本。**"
 
 #: papers_in_practice.rst:6
-msgid "Which result would you like to see for yourself? Pick one figure or table and recreate it in Python with scikit-uplift. You’ll get feedback on your experiment. **Accepted notebooks appear in the official documentation with your name on them.**"
-msgstr "哪项研究结果让你想亲手验证一下？选一张图或一张表，用 Python 和 scikit-uplift 复现它。你会收到关于实验的反馈。**笔记本一经采纳，就会署上你的名字，收录在官方文档中。**"
+msgid "Which uplift modeling paper made you want to try the experiment yourself? Test a finding in Python with scikit-uplift. You’ll get feedback on your experiment. **Accepted notebooks appear in the official documentation with your name on them.**"
+msgstr "哪篇增量建模论文让你想亲手做一次实验？用 Python 和 scikit-uplift 检验论文中的一个结论。你会收到关于实验的反馈。**笔记本一经采纳，就会署上你的名字，收录在官方文档中。**"
 
 #: papers_in_practice.rst:12
-msgid "`Find an experiment <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__ `Suggest a paper <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFigure%20or%20claim%3A%20%0A%0AExperiment%20plan%3A%20>`__"
-msgstr "`选择实验 <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__ `推荐论文 <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFigure%20or%20claim%3A%20%0A%0AExperiment%20plan%3A%20>`__"
+msgid "Choose a paper"
+msgstr "选择论文"
 
-#: papers_in_practice.rst:17
-msgid "Choose a figure"
-msgstr "选择图表"
+#: papers_in_practice.rst:14
+msgid "Run an experiment"
+msgstr "开展实验"
 
-#: papers_in_practice.rst:19
-msgid "Write Python"
-msgstr "编写代码"
-
-#: papers_in_practice.rst:21
+#: papers_in_practice.rst:16
 msgid "Compare results"
 msgstr "比较结果"
 
-#: papers_in_practice.rst:23
-msgid "Share your work"
-msgstr "分享成果"
+#: papers_in_practice.rst:18
+msgid "Publish your work"
+msgstr "发表成果"
+
+#: papers_in_practice.rst:22
+msgid "`Find an experiment <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__ `Suggest a paper <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFinding%20to%20test%3A%20%0A%0AExperiment%20plan%3A%20>`__"
+msgstr "`选择实验 <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__ `推荐论文 <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFinding%20to%20test%3A%20%0A%0AExperiment%20plan%3A%20>`__"
 
 #: papers_in_practice.rst:25
 msgid "Why contribute?"
@@ -59,7 +59,7 @@ msgstr "**积累作品**"
 
 #: papers_in_practice.rst:41
 msgid "Share a link that shows how you designed a fair comparison, wrote the code and interpreted the evidence."
-msgstr "用一个链接展示你如何设计公平的比较、编写代码并解读实验结果。"
+msgstr "用一个链接展示你如何设计公平的比较、开展实验并解读实验结果。"
 
 #: papers_in_practice.rst:46
 msgid "**Get an independent review**"
@@ -102,8 +102,8 @@ msgid "Contribute a notebook"
 msgstr "提交笔记本"
 
 #: papers_in_practice.rst:81
-msgid "**Choose one finding.** Cite the paper and identify the figure, table or claim. Credit any data and code you use."
-msgstr "**选定一个结论。** 引用论文，指明图表或论点，注明数据和代码来源。"
+msgid "**Choose a paper.** Cite the paper and explain which finding you want to test. One result is enough. Credit any data and code you use."
+msgstr "**选择一篇论文。** 引用原文，说明你想检验哪个结论。一个结论就够了。请注明数据和代码来源。"
 
 #: papers_in_practice.rst:84
 msgid "**Run the experiment.** Write an English notebook. Record package versions, random seeds and data splits."
