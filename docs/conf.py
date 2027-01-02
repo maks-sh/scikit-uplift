@@ -227,6 +227,12 @@ def resolve_notebook_links(app, doctree, docname):
     revision = app.config.notebook_revision or "master"
     for link in doctree.findall(nodes.reference):
         uri = link.get("refuri", "")
+        # Newly added notebooks can link to dev before their first release.
+        if is_notebook and app.config.notebook_revision and uri.startswith((
+            github.removesuffix("master/") + "dev/notebooks/", colab + "dev/notebooks/",
+        )):
+            link["refuri"] = uri.replace("/blob/dev/", f"/blob/{revision}/", 1)
+            continue
         source_links = (
             ("https://github.com/maks-sh/scikit-uplift/blob/", "GitHub"),
         )
