@@ -9,7 +9,7 @@ appear in the official documentation with your name on them.**
 
 .. container:: pip-actions
 
-   :ref:`Find an experiment <practice-experiments>` `Suggest a paper
+   `Find an experiment <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__ `Suggest a paper
    <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFigure%20or%20claim%3A%20%0A%0AExperiment%20plan%3A%20>`__
 
 .. container:: pip-flow
@@ -63,11 +63,6 @@ Pick an experiment
 
 You can start with basic Python and one research question. Check the discussion on GitHub
 and leave a comment with your plan so others can coordinate with you.
-
-.. include:: _includes/practice_experiments.inc
-
-`Browse all open experiments on GitHub
-<https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__
 
 Have a different question? Browse the :doc:`User Guide references <user_guide/references>`
 or suggest a paper you’ve read.

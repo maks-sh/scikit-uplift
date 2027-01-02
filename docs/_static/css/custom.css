@@ -250,21 +250,14 @@ html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
     gap: 1rem;
     margin-bottom: 1.5rem;
 }
-.pip-benefit, .pip-experiment {
+.pip-benefit {
     padding: 1rem;
     background: #f2f7fb;
     border-left: 4px solid #0062a2;
 }
-.pip-experiment {
-    margin-bottom: 1rem;
-}
-.rst-content :is(.pip-benefit, .pip-experiment) p {
+.rst-content .pip-benefit p {
     margin-bottom: .45rem;
 }
-.rst-content :is(.pip-benefit, .pip-experiment) p:last-child {
+.rst-content .pip-benefit p:last-child {
     margin-bottom: 0;
-}
-.pip-experiment a {
-    color: #005993;
-    text-decoration: underline;
 }
