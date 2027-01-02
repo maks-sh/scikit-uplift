@@ -79,9 +79,10 @@ and `*_ZH.ipynb` download in [tutorials.json](../docs/locale/zh_CN/tutorials.jso
 
 For a prose-only translation edit, the generator can reuse verified results. When code, source
 fingerprints or plot labels change, prepare a fresh draft with `--prepare`, run and save it in
-a clean kernel, then use `--record`. Compare both runs with the same data, seeds and dependencies.
-Check splits, scores, plots, Chinese glyphs, alt text and quoted numbers. Commit the translation
-source, generated notebook and any registry changes together. Run the
+a clean kernel, then use `--record`. Follow the
+[shared execution and result checks](#compare-language-editions) for all corresponding language
+variants. Check Chinese glyphs, alt text and quoted numbers. Commit the translation source,
+generated notebook and any registry changes together. Run the
 [checks for both languages](../docs/AGENTS.md#check-internal-links-in-both-languages)
 to verify the rendered tutorials and downloads.
 
@@ -133,6 +134,28 @@ Compute the wheel's SHA-256 with `python -m pip hash`. After setup, inspect
 Confirm `archive_info.hashes.sha256` matches the candidate digest and `sklift.__file__`
 points inside the kernel's environment. Discard setup output containing machine paths.
 See [wheel verification](../.github/guides/verify-wheel.md) for distribution checks.
+
+### Compare language editions
+
+When verifying or refreshing saved results for corresponding language editions (English,
+Simplified Chinese or Russian), use one shared validation environment with separate fresh
+kernels and working directories. Record in the review evidence:
+
+- The scikit-uplift release or candidate commit, identical wheel filename and SHA-256,
+  Python version, platform and resolved dependency versions. Apply any necessary version
+  constraints only in the verification environment, not the reader setup.
+- The verified dataset releases, checksums, subsets and loader options, split membership
+  (for example, stable row IDs or their hashes), seeds, model and metric parameters.
+- A comparison of unrounded numeric outputs on aligned rows, score and model rankings,
+  and plotted data. Require exact counts and split membership; justify any absolute or
+  relative tolerances for floating-point differences. Check that model selection and
+  conclusions agree. Review translated labels, formatting and glyphs separately from
+  numerical parity.
+
+If an environment difference or nondeterminism cannot be avoided, document its cause,
+the measured discrepancies and their impact before accepting saved results. Investigate
+changes in the selected model or conclusions rather than treating them as numeric tolerance.
+Do not claim parity for unverified runs. Prose-only corrections can reuse verified outputs.
 
 ### Data, outputs and accessibility
 
