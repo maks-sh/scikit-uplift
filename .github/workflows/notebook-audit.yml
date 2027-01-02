@@ -1,4 +1,4 @@
-name: Notebook resource audit
+name: Hillstrom tuple diagnostic
 on:
   push:
     branches: ['audit/notebooks-d773597']
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        family: [RetailHero, EDA_X5_dataset, EDA_Criteo_dataset, uplift_model_selection_tutorial, EDA_Megafon_dataset, EDA_Lenta_dataset, uplift_metrics_tutorial_advanced, uplift_metrics_tutorial, EDA_Lazada_dataset, EDA_Criteo_UVET_dataset, evaluate_causalml_econml, uplift_shap, pipeline_usage, hillstrom_campaign, EDA_Hillstrom_dataset, continuous_outcomes, EDA_Gym_dataset, EDA_Orange_dataset, EDA_Michigan_dataset, compare_targeting_policies, synthetic_uplift_classification, multi_treatment_hillstrom, r_learner_hillstrom, x_learner_hillstrom]
+        family: [EDA_Hillstrom_dataset]
     env:
       FAMILY: ${{ matrix.family }}
       PIP_DISABLE_PIP_VERSION_CHECK: '1'

@@ -60,6 +60,14 @@ def images(code):
 def measure(path):
     nb = nbformat.read(path,4)
     code = [c for c in nb.cells if c.cell_type == 'code']
+    # Diagnostic only. The saved files and wheel remain on the original dev SHA.
+    changed = []
+    for i,c in enumerate(code, 1):
+        source = re.sub(r'cat_features=\[([^\]]+)\]', r'cat_features=(\1)', c.source)
+        if source != c.source:
+            changed.append(i)
+            c.source = source
+    assert changed == [50, 61], changed
     previous = [text(c) for c in code]
     stats = dict(name=path.stem, family=family, status='setup', rss=0, cells=[], before=assets(),
                  saved_images=images(code), wheel=digest, python=platform.python_version(),
