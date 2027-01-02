@@ -106,6 +106,10 @@ jobs:
           test "$(grep -cF 'www.googletagmanager.com/gtag/js?id=G-' "$RUNNER_TEMP/docs-zh/index.html")" -eq 1
           test "$(grep -cF 'js/notebook-links.js' "$RUNNER_TEMP/docs-zh/index.html")" -eq 1
           python -m sphinx -W -b singlehtml -d "$RUNNER_TEMP/docs-zh/.doctrees" docs "$RUNNER_TEMP/docs-zh-archive"
+      - name: Check mobile API layout in Chrome
+        run: |
+          python -m pip install playwright==1.56.0
+          python docs/tests/check_api_layout.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh"
       - name: Check all Chinese pages, tutorials and downloads
         run: python docs/tests/check_zh_cn.py "$RUNNER_TEMP/docs" "$RUNNER_TEMP/docs-zh" "$RUNNER_TEMP/gettext" --complete --archive "$RUNNER_TEMP/docs-zh-archive"
       - name: Check page sitemaps against both HTML builds

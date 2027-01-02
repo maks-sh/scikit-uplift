@@ -163,6 +163,16 @@ It does not parse URLs inside CSS or JavaScript. Use root-relative or absolute
 paths for 404 navigation so it works at any depth. Link directly to the final page
 even when Read the Docs redirects an old URL.
 
+## Check mobile API layout
+
+With Google Chrome installed, check both HTML builds for horizontal overflow at 320 and 375 px.
+Playwright is only needed for this check. CI uses Chrome from the Ubuntu runner.
+
+```sh
+python -m pip install playwright==1.56.0
+python docs/tests/check_api_layout.py "$html_dir" "$zh_dir"
+```
+
 ## Check published URLs
 
 A local build cannot verify Read the Docs routing. Keep published paths, section anchors and
