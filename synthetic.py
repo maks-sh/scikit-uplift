@@ -34,14 +34,25 @@ class Stop:
     def after_iteration(self,info):
         return info.iteration < stop
 
-for mode in ['AnyImprovement','No']:
-    for stop in [1,2,3,4,5]:
+for mode in ['AnyImprovement']:
+    for target in [None,378,380]:
+        stop=2
         with tempfile.TemporaryDirectory() as tmp:
             snap=Path(tmp)/'s.cbsnapshot'
             model=CatBoostClassifier(iterations=200,depth=6,learning_rate=.1,random_seed=42,thread_count=1,task_type='CPU',verbose=False,train_dir=tmp,save_snapshot=True,snapshot_interval=0,snapshot_file=str(snap),leaf_estimation_backtracking=mode)
             model.fit(X[:n],y[:n],callbacks=[Stop()])
             data=snap.read_bytes()
-            model.save_model(str(Path(tmp)/'m.json'),format='json')
+            assert data.count(prefix)==1 and model.tree_count_==2
+            pos=data.index(prefix)+len(prefix)
+            old=struct.unpack_from('<Q',data,pos)[0]
+            assert old in (378,380)
+            if target is not None:
+                snap.write_bytes(data[:pos]+struct.pack('<Q',target)+data[pos+8:])
+            stop=3
+            resumed=CatBoostClassifier(**model.get_params())
+            resumed.fit(X[:n],y[:n],callbacks=[Stop()])
+            resumed.save_model(str(Path(tmp)/'m.json'),format='json')
             trees=json.loads((Path(tmp)/'m.json').read_text())['oblivious_trees']
+            assert len(trees)==3
             split=[(v['float_feature_index'],v['border']) for v in trees[-1]['splits']]
-            print('TRACE',platform.machine(),mode,len(trees),data.count(prefix),struct.unpack_from('<Q',data,data.rfind(prefix)+24)[0] if prefix in data else data[-80:].hex(),split[0])
+            print('TRACE',platform.machine(),old,target,split)
