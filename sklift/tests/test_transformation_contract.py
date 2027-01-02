@@ -16,6 +16,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.validation import check_is_fitted
 
+from sklift.metrics import qini_curve, uplift_curve
 from sklift.models import ClassTransformation, ClassTransformationReg
 
 
@@ -185,3 +186,41 @@ def test_regression_rejects_invalid_predictions(output):
     X = pd.DataFrame({"x": [0., 1.]})
     with pytest.raises(ValueError, match="prediction|inconsistent|finite"):
         _fit_regressor(output).predict(X)
+
+
+@pytest.mark.parametrize("value", [
+    10**400,
+    Decimal("1e400"),
+    Fraction(3, 2),
+    np.finfo(np.longdouble).max,
+])
+def test_regression_predictions_are_valid_curve_scores(value):
+    X = pd.DataFrame({"x": [0., 0., 1., 1.]}, index=[17, 9, 45, 3])
+    predictions = np.array([value, 1, 0, -1], dtype=object)
+    model = _fit_regressor(predictions)
+    result = model.predict(X)
+    assert result is model.estimator_.predictions
+    assert_array_equal(result, predictions)
+
+    y, t = [1, 0, 1, 0], [1, 1, 0, 0]
+    for metric in (qini_curve, uplift_curve):
+        for strategy in ("overall", "by_group"):
+            expected = metric(y, [3, 2, 1, 0], t, strategy=strategy)
+            assert_array_equal(metric(y, result, t, strategy=strategy), expected)
+
+
+@pytest.mark.parametrize("value", [
+    np.nan, np.inf, -np.inf, np.longdouble("NaN"), Decimal("Infinity"),
+    Decimal("NaN"), np.timedelta64(1, "D"), np.complex128(2), pd.NA,
+])
+def test_regression_and_curves_reject_nonfinite_or_nonreal_scores(value):
+    X = pd.DataFrame({"x": [0., 0., 1., 1.]}, index=[17, 9, 45, 3])
+    predictions = np.array([value, 1, 0, -1], dtype=object)
+    model = _fit_regressor(predictions)
+    with pytest.raises(ValueError, match="finite real"):
+        model.predict(X)
+
+    for metric in (qini_curve, uplift_curve):
+        for strategy in ("overall", "by_group"):
+            with pytest.raises(ValueError, match="finite real"):
+                metric([1, 0, 1, 0], predictions, [1, 1, 0, 0], strategy=strategy)

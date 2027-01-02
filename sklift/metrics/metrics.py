@@ -1,5 +1,4 @@
 import warnings
-from decimal import Decimal
 from fractions import Fraction
 from functools import partial
 from inspect import signature
@@ -13,7 +12,7 @@ from sklearn.utils.validation import check_consistent_length
 from sklearn.metrics import make_scorer
 
 from ..utils import check_is_binary
-from ..utils._validation import _check_indices, _exact_index, _numeric, _python_scalar
+from ..utils._validation import _check_indices, _exact_index, _finite_score, _numeric, _python_scalar
 from .policy import _policy_scores
 from .scoring import _check_row_ids
 
@@ -449,16 +448,6 @@ def _curve_inputs(y_true, uplift, treatment, strategy):
     uplift = _ranking_scores(uplift)
     y_true, treatment = _curve_labels(y_true, treatment, strategy)
     return y_true, uplift, treatment
-
-
-def _finite_score(value):
-    # Check the original precision, even outside the float64 range.
-    if isinstance(value, Decimal):
-        return value.is_finite()
-    if isinstance(value, np.generic):
-        # np.timedelta64 is also an np.integer.
-        return value.dtype.kind in 'biuf' and np.isfinite(value)
-    return isinstance(value, (int, Fraction)) or (isinstance(value, float) and np.isfinite(value))
 
 
 def _curve_order(scores):
