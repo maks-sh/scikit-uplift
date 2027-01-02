@@ -1,7 +1,7 @@
 {
-  "sha256": "d322e4c2935ce6afa689ac80af3b0a0a67f3269d4a6941b97698062a1fc03577",
+  "sha256": "2919a331addfe5d6f70cdea6e7dc9c45847f246a4a155c9468c8e3e6efafea07",
   "markdown": {
-    "0": "# 连续型结果的增量建模\n\n如果只能给五分之一的顾客发邮件，他们会多花多少钱？我们用 Hillstrom 实验数据，按预计发邮件能增加的消费金额给顾客排序，再看看这样选人能否比随机选取同样多的顾客带来更多收入。\n\n[GitHub](https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/continuous_outcomes_ZH.ipynb) · [English](https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/continuous_outcomes.ipynb)\n\n## 准备运行环境\n\n本例的消费金额指标需要 Python 3.11 及以上版本和 scikit-uplift 0.9.0 及以上版本。",
+    "0": "# 连续型结果的增量建模\n\n如果只能给五分之一的顾客发邮件，他们会多花多少钱？我们用 Hillstrom 实验数据，按预计发邮件能增加的消费金额给顾客排序，再看看这样选人能否比随机选取同样多的顾客带来更多收入。\n\n[GitHub](https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/continuous_outcomes_ZH.ipynb) · [English](https://github.com/maks-sh/scikit-uplift/blob/dev/notebooks/continuous_outcomes.ipynb)\n\n## 准备运行环境\n\n本例的消费金额指标需要 Python 3.11 及以上版本和 scikit-uplift 0.9.0 及以上版本。 本例的结果使用 Python 3.12、scikit-uplift 0.9.0、CatBoost 1.2.10 和 scikit-learn 1.10.0 得到。",
     "2": "## 保留消费金额为零的顾客\n\n邮件既可能影响顾客是否购买，也可能影响购买金额。剔除未购买的顾客会忽略第一种影响，还会让我们比较两个在**随机分组后**才筛选出来的群体。这里的结果变量是每位顾客在两周内的消费总额，以美元计，包括零。\n\n实验随机分配了 64,000 位顾客。我们保留其中分到**男装邮件组**（Mens E-Mail，记为 1）或**不发邮件组**（No E-Mail，记为 0）的 42,613 人。在这两组中，每位顾客收到邮件的概率均为 50%。特征只包括发邮件之前的购买记录和顾客状态。我们用相同的行索引选取特征、消费金额和分组标签。",
     "4": "## 估计每位顾客会多花多少钱\n\n在训练集中，干预组顾客平均消费 1.28 美元，对照组为 0.63 美元。不过，29,829 人中有 29,568 人没有消费。分组越小，几笔大额订单就越容易改变均值。\n\n我们用 **T-learner** 决定给谁发邮件。它在两组中各拟合一个消费金额模型。对同一位顾客，用发邮件时的预测金额减去不发邮件时的预测金额。查看测试集的消费金额之前，我们就固定了选取前 20% 顾客的规则和六个模型的设置。\n\n每次拟合都用较浅的 CatBoost 树和平方损失估计条件均值。**S-learner** 把分组标签作为特征，只拟合一个模型。**X-learner** 用预测值填补无法观测的结果，再综合两个效应模型的估计。**R** 和 **DR** 都用折外预测，分别从残差和校正后的结果差值中学习效应。在这个实验中，**ClassTransformationReg** 的学习目标是实际消费金额的两倍，干预组取正号，对照组取负号。",
     "6": "## 给前五分之一的顾客发邮件能增加多少收入？\n\n第一个预测值表示预计多消费约 8 美分。每位顾客只能观测到一种结果，因此我们在独立测试集上按组检验排序效果。\n\n* **前 20% 的增量**将两组顾客一起排序，选出前五分之一，再用其中干预组的平均消费金额减去对照组的平均消费金额。\n* **覆盖 20% 时的增益**以不发邮件为基准，计算平均到**全部符合条件的顾客**身上的新增消费金额。先将选中顾客中干预组和对照组的消费总额之差乘以 2，再除以测试集总人数。乘以 2 是因为两组的分配概率均为 50%。\n* **增益曲线下面积**是[累积增益](https://www.uplift-modeling.com/en/latest/user_guide/metrics/cumulative-gain-curve.html)与随机选择的增益之差在全部覆盖率上的积分。三列的单位都是美元。\n\nscikit-uplift 的归一化 AUUC 和 Qini 分数以二元结果的完美排序为基准。如果只看是否购买，10 美元的订单和 200 美元的订单就没有区别了。",
@@ -18,7 +18,8 @@
     "Gain@20%": "覆盖 20% 时的增益",
     "Gain AUC": "增益曲线下面积",
     "Standard error:": "标准误：",
-    " USD": " 美元"
+    " USD": " 美元",
+    "Random gain at 20% (USD):": "随机选择 20% 时的增益（美元）："
   },
   "alt": []
 }
