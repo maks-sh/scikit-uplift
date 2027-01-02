@@ -15,6 +15,11 @@ Basic
   `English <hillstrom_campaign.ipynb>`__ ·
   `简体中文 <hillstrom_campaign_ZH.ipynb>`__.
 
+* **Uplift modeling with continuous outcomes.** Estimate how much extra
+  customers spend when they receive an email and compare six rankings.
+  `English <continuous_outcomes.ipynb>`__ ·
+  `简体中文 <continuous_outcomes_ZH.ipynb>`__.
+
 * **Compare uplift models on X5 RetailHero.** Train and compare uplift models
   in a retail SMS campaign.
   `English <https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html>`__ ·

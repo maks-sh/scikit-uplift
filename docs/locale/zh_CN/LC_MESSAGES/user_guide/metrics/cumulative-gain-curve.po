@@ -266,3 +266,6 @@ msgstr ":ref:`计算累计增益 <#calculate-gain>` · :ref:`增益曲线下面�
 
 msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
 msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"
+
+msgid "To train directly on spending, see :doc:`Uplift modeling with continuous outcomes </tutorials/continuous-outcomes>`."
+msgstr "如需直接用消费金额训练模型，请参阅 :doc:`连续型结果的增量建模 </tutorials/continuous-outcomes>`。"
