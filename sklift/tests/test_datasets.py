@@ -255,12 +255,17 @@ def test_fetch_criteo10(
 
 
 @pytest.mark.parametrize(
-    'target_col, treatment_col',
-    [('visit', 'new_trmnt'), ('new_target', 'treatment')]
+    'target_col, treatment_col, invalid_argument',
+    [('visit', 'new_trmnt', 'treatment_col=new_trmnt'),
+     ('new_target', 'treatment', 'target_col=new_target')]
 )
-def test_fetch_criteo_errors(target_col, treatment_col):
-    with pytest.raises(ValueError):
-        fetch_criteo(target_col=target_col, treatment_col=treatment_col)
+def test_fetch_criteo_errors(target_col, treatment_col, invalid_argument, monkeypatch):
+    monkeypatch.setattr(
+        dataset_loaders, "_get_data", lambda **kwargs: pytest.fail("unexpected data access")
+    )
+    with pytest.raises(ValueError) as exc:
+        fetch_criteo(target_col=target_col, treatment_col=treatment_col, download_if_missing=False)
+    assert str(exc.value).endswith(f"Got value {invalid_argument}.")
 
 
 @pytest.fixture
