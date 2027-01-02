@@ -7,9 +7,8 @@ from sklearn.base import BaseEstimator, clone
 from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_consistent_length, check_is_fitted
 
-from ..metrics.metrics import _finite_score
 from ..utils import check_is_binary
-from ..utils._validation import _check_indices, _numeric, _same_index
+from ..utils._validation import _check_indices, _finite_score, _numeric, _same_index
 from ._base import _UpliftEstimator, _declares_allow_nan, _routed_weight_names
 
 

@@ -1,4 +1,7 @@
-"""Row and label checks shared by multi-treatment models and metrics."""
+"""Row, label and numeric checks shared by models and metrics."""
+
+from decimal import Decimal
+from fractions import Fraction
 
 import numpy as np
 import pandas as pd
@@ -91,6 +94,16 @@ def _check_labels(values, name):
             not isinstance(values, np.ndarray) or values.dtype.kind == 'O'):
         labels = np.array([_python_scalar(v) for v in labels], dtype=object)
     return labels
+
+
+def _finite_score(value):
+    # Check the original precision, even outside the float64 range.
+    if isinstance(value, Decimal):
+        return value.is_finite()
+    if isinstance(value, np.generic):
+        # np.timedelta64 is also an np.integer.
+        return value.dtype.kind in 'biuf' and np.isfinite(value)
+    return isinstance(value, (int, Fraction)) or (isinstance(value, float) and np.isfinite(value))
 
 
 def _numeric(values, name, ndim):
