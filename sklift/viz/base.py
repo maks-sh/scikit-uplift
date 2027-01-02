@@ -462,7 +462,7 @@ def plot_uplift_curve(y_true, uplift, treatment,
 
 def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                               kind='line', bins=10, string_percentiles=True, *,
-                              outcome_type='auto'):
+                              outcome_type='auto', tie_method='reverse_input'):
     """Plot group means and their difference by predicted uplift percentile.
 
     Error bars show one standard error from
@@ -491,6 +491,9 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
             all outcomes are 0 or 1 and mean outcomes otherwise. Set
             ``continuous`` to use sample standard errors even on a 0/1
             subset, or ``binary`` to require 0/1 outcomes.
+        tie_method (str): ``'reverse_input'`` (default) takes later rows
+            first among ties. With ``strategy='by_group'``, ``'average'``
+            shows means over uniform tie orderings without error bars.
 
     Returns:
         matplotlib.axes.Axes or numpy.ndarray: A single axis for a line plot
@@ -509,8 +512,9 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
                          f' Invalid value string_percentiles: {string_percentiles}')
 
     df = uplift_by_percentile(y_true, uplift, treatment, strategy=strategy,
-                              std=True, total=True, bins=bins, string_percentiles=False,
-                              outcome_type=outcome_type)
+                              std=isinstance(tie_method, str) and tie_method == 'reverse_input',
+                              total=True, bins=bins, string_percentiles=False,
+                              outcome_type=outcome_type, tie_method=tie_method)
 
     overall = df.at['total', 'uplift']
     df = df.drop(index='total')
@@ -522,13 +526,13 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     ylabel = f'Uplift = treatment {label} - control {label}'
 
     mean_trmnt = df[f'{column}_treatment'].values
-    std_trmnt = df['std_treatment'].values
+    std_trmnt = df['std_treatment'].values if 'std_treatment' in df else None
 
     mean_ctrl = df[f'{column}_control'].values
-    std_ctrl = df['std_control'].values
+    std_ctrl = df['std_control'].values if 'std_control' in df else None
 
     uplift_score = df['uplift'].values
-    std_uplift = df['std_uplift'].values
+    std_uplift = df['std_uplift'].values if 'std_uplift' in df else None
 
     if not binary and (0 < abs(overall) < 0.00005 or abs(overall) > 1e8):
         overall_label = f'{overall:.4e}'
@@ -539,7 +543,7 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     if kind == 'line':
         fig, axes = plt.subplots(ncols=1, nrows=1, figsize=(8, 6))
         # Missing groups can leave an isolated point with no line segment.
-        marker = 'o' if not binary or np.isnan(uplift_score).any() else None
+        marker = 'o' if len(percentiles) == 1 or not binary or np.isnan(uplift_score).any() else None
         axes.errorbar(percentiles, mean_trmnt, yerr=std_trmnt,
                       marker=marker, linewidth=2, color='forestgreen', label=f'treatment\n{label}')
         axes.errorbar(percentiles, mean_ctrl, yerr=std_ctrl,

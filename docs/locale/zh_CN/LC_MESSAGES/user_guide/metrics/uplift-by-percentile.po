@@ -185,3 +185,18 @@ msgstr "为什么第一个区间有 **2,557 位顾客**？12,784 人分成五组
 
 msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
 msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"
+
+msgid "What if a tie spans two bands?"
+msgstr "如果同分顾客分布在两个区间怎么办？"
+
+msgid "Four customers received an email. Their scores are 3, 2, 2 and 1. The first two visited the site. Split the ranking in half. Depending on which customer with score 2 comes first, the visit rate in the top half is either 100% or 50%."
+msgstr "四位顾客收到了邮件，分数依次为 3、2、2 和 1。前两位访问了网站。将排名分成两半，前一半的访问率是 100% 还是 50%，取决于两位得分为 2 的顾客中谁排在前面。"
+
+msgid "By default, ``tie_method=\"reverse_input\"`` places later rows first among equal scores. If the campaign breaks ties at random, use ``tie_method=\"average\"`` with ``strategy=\"by_group\"``. The two customers with score 2 each have a half chance of entering the top band. Its expected visit rate is 75%."
+msgstr "默认情况下，``tie_method=\"reverse_input\"`` 将同分顾客中输入靠后的行排在前面。如果营销活动随机决定同分顾客的顺序，可结合使用 ``tie_method=\"average\"`` 和 ``strategy=\"by_group\"``。两位得分为 2 的顾客各有一半的机会进入第一个区间，该区间的预期访问率为 75%。"
+
+msgid "The control rates are 50% and 0%, so both bands show 25 percentage points of uplift. Averaging keeps each group’s band sizes fixed. When the split is uneven, earlier bands get the extra customers. Compare the first band with Uplift@k only when both select the same number of customers per group and handle ties at the cutoff the same way."
+msgstr "对照组两个区间的访问率分别为 50% 和 0%，因此两个区间的增量均为 25 个百分点。取平均时，各组每个区间的人数保持不变。若无法均分，多出的顾客会分配到靠前的区间。仅当两种方法在每组中选取的人数相同，且对分界处同分顾客的处理方式一致时，才将第一个区间与 Uplift@k 比较。"
+
+msgid "The plot accepts the same option and omits error bars. Keep ``std=False`` in the table. The usual standard errors describe a single allocation of customers to bands. With ``overall``, even the group counts can change, so averaging is unavailable."
+msgstr "绘图函数也支持这一选项，此时不显示误差棒。请在表格中保留 ``std=False``。常规标准误描述的是顾客分配到各区间的一种具体结果。使用 ``overall`` 时，连组内人数也可能发生变化，因此不支持取平均。"
