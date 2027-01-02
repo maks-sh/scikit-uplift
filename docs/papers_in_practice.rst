@@ -43,11 +43,11 @@ One comparison is enough. `Künzel et al. (2019)
 **As the control group grows, does the X-learner estimate treatment effects more accurately than
 the T-learner?**
 
+.. _what-if-the-results-differ:
+
 Simulate data with known treatment effects. Keep the treatment group and test set fixed. Add
 more control observations to the training set and plot both models’ errors against the size of
 the control group. Explain how your setup differs from the paper’s.
-
-.. _what-if-the-results-differ:
 
 .. hint::
 

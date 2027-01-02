@@ -53,7 +53,7 @@ msgstr "需要复现整篇论文吗？"
 msgid "One comparison is enough. `Künzel et al. (2019) <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__ studied how an :doc:`X-learner <user_guide/models/x_learner>` uses a large control group. Here’s one question you could test. **As the control group grows, does the X-learner estimate treatment effects more accurately than the T-learner?**"
 msgstr "一个对比实验就够了。例如，`Künzel 等人（2019 年） <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__ 研究了 :doc:`X-learner <user_guide/models/x_learner>` 如何利用大规模对照组的信息。你可以检验这样一个问题：**随着对照组扩大，X-learner 对干预效应的估计会比 T-learner 更准确吗？**"
 
-#: papers_in_practice.rst:46
+#: papers_in_practice.rst:48
 msgid "Simulate data with known treatment effects. Keep the treatment group and test set fixed. Add more control observations to the training set and plot both models’ errors against the size of the control group. Explain how your setup differs from the paper’s."
 msgstr "用模拟数据得到已知的真实干预效应。固定干预组和测试集，逐步增加训练集中对照组的样本量，在同一张图上画出两个模型估计干预效应的误差。如果简化了论文的实验设置，请说明改动及原因。"
 
