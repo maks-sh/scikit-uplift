@@ -1,4 +1,4 @@
-name: Check Lenta without leaf backtracking
+name: CatBoost CPU synthetic comparison
 on:
   push:
     branches: ['audit/notebooks-d773597']
@@ -13,20 +13,21 @@ jobs:
       max-parallel: 8
       matrix:
         host: [ubuntu-24.04-arm, ubuntu-24.04]
-        family: [no_back]
     env:
-      FAMILY: ${{ matrix.family }}
-      OMP_NUM_THREADS: '2'
-      OPENBLAS_NUM_THREADS: '2'
-      MKL_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          sparse-checkout: synthetic.py
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11'
+          python-version: '3.11.14'
       - run: |
-          python -m pip install -q . catboost==1.2.10 numpy==2.4.6 scikit-learn==1.9.1 pandas==3.1.2
-          python -u probe.py
+          python -m pip install -q catboost==1.2.10 numpy==2.4.6
+          cd "$RUNNER_TEMP"
+          python -u "$GITHUB_WORKSPACE/synthetic.py"
