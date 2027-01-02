@@ -31,10 +31,3 @@ jobs:
           python -m pip install -q catboost==1.2.10 numpy==2.4.6
           cd "$RUNNER_TEMP"
           python -u "$GITHUB_WORKSPACE/synthetic.py"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: ${{ matrix.host }}
-          path: |
-            ${{ runner.temp }}/aarch64.json
-            ${{ runner.temp }}/x86_64.json
-          retention-days: 3
