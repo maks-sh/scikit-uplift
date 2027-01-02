@@ -121,7 +121,7 @@ By default, ``tie_method="reverse_input"`` places later rows first among equal s
    )
    print(table["uplift"].tolist())  # [0.25, 0.25]
 
-The control rates are 50% and 0%, so both bands show 25 percentage points of uplift. Averaging keeps each group’s band sizes fixed. When the split is uneven, earlier bands get the extra customers. Compare the first band with Uplift@k only when both select the same counts per group.
+The control rates are 50% and 0%, so both bands show 25 percentage points of uplift. Averaging keeps each group’s band sizes fixed. When the split is uneven, earlier bands get the extra customers. Compare the first band with Uplift@k only when both select the same number of customers per group and handle ties at the cutoff the same way.
 
 The plot accepts the same option and omits error bars. Keep ``std=False`` in the table. The usual standard errors describe a single allocation of customers to bands. With ``overall``, even the group counts can change, so averaging is unavailable.
 
