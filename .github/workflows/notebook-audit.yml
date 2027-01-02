@@ -1,4 +1,4 @@
-name: Reproduce Lenta with explicit budget
+name: Verify documented Pipeline training environment
 on:
   push:
     branches: ['audit/notebooks-d773597']
@@ -13,12 +13,10 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - {host: ubuntu-24.04-arm, family: arm}
-          - {host: ubuntu-latest, family: baseline}
-          - {host: ubuntu-latest, family: 'pandas==2.3.3'}
-          - {host: ubuntu-latest, family: 'scikit-learn==1.8.0'}
-          - {host: ubuntu-latest, family: 'numpy==2.2.6'}
-          - {host: ubuntu-latest, family: historical}
+          - {host: ubuntu-latest, family: original}
+          - {host: ubuntu-latest, family: dev}
+          - {host: ubuntu-latest, family: control}
+          - {host: ubuntu-latest, family: latest}
     env:
       FAMILY: ${{ matrix.family }}
       OMP_NUM_THREADS: '2'
@@ -31,10 +29,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - run: |
-          args=()
-          if [[ "$FAMILY" == *==* ]]; then args+=("$FAMILY"); fi
-          python -m pip install -q . catboost==1.2.10 "${args[@]}"
-          if [[ "$FAMILY" == historical ]]; then git restore --source=v0.6.0 -- sklift; fi
-          python -u probe.py
+          cp probe.py "$RUNNER_TEMP/"
+          model='xgboost==3.4.1'
+          if [[ "$FAMILY" == control ]]; then model='xgboost==3.2.0'; fi
+          if [[ "$FAMILY" == latest ]]; then model=xgboost; fi
+          if [[ "$FAMILY" == original ]]; then git checkout --detach v0.7.1; fi
+          python -m pip install -q . category_encoders "$model"
+          python -u "$RUNNER_TEMP/probe.py"
