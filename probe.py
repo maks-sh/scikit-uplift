@@ -6,6 +6,8 @@ def run(n,limit):
  g={}
  for i,c in enumerate(a[1:limit],2):
   if limit==13 and i in [3,4,5,12]:continue
+  if os.environ['FAMILY']=='historical' and limit==13:
+   c['source']=[l.replace('verbose=False,','verbose=False, cat_features=["gender"],') for l in c['source'] if 'estimator_fit_params' not in l]
   exec(''.join(l for l in c['source'] if not l.startswith('%')),g)
  p=g['uplift_ct' if limit==13 else 'uplift_predictions']
  print('RESULT',n,h(g['X_val'].index),h(p),len(np.unique(p)),flush=True)

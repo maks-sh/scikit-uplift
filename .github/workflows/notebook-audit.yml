@@ -1,4 +1,4 @@
-name: Verify Hillstrom EN and regenerate ZH
+name: Compare architectures and historical sklift
 on:
   push:
     branches: ['audit/notebooks-d773597']
@@ -6,16 +6,17 @@ permissions:
   contents: read
 jobs:
   measure:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.host }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix:
-        family: [EDA_Hillstrom_dataset]
+        include:
+          - {host: ubuntu-24.04-arm, family: arm}
+          - {host: ubuntu-latest, family: historical}
     env:
       FAMILY: ${{ matrix.family }}
-      PIP_DISABLE_PIP_VERSION_CHECK: '1'
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '2'
       MKL_NUM_THREADS: '2'
@@ -27,16 +28,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Prepare audit environment
-        run: |
-          timeout 120 sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk
-          python -m pip install -q nbclient ipykernel psutil
-          python -m pip wheel --no-deps -w "$RUNNER_TEMP/wheel" .
-          python verify.py
-          git diff -- notebooks/EDA_Hillstrom_dataset_ZH.ipynb > zh.patch
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: translation
-          path: zh.patch
-          retention-days: 3
+      - run: |
+          python -m pip install -q . catboost==1.2.10 category_encoders==2.13.0 xgboost==3.2.0 pandas==3.1.2 scikit-learn==1.9.1 numpy==2.4.6
+          if [[ "$FAMILY" == historical ]]; then git restore --source=v0.6.0 -- sklift; fi
+          python -u probe.py
