@@ -42,10 +42,6 @@ L=dict(leaf_estimation_iterations=1)
 D={**Z,**B}
 F={**D,**N,**L}
 cases={
- 'baseline':[('default',1000,4,{}),('no_back',1000,4,N)],
- 'noise':[('zero',1000,4,Z),('zero_no_back',1000,4,{**Z,**N})],
- 'sampling':[('fixed',1000,4,D),('fixed_no_back',1000,4,{**D,**N})],
- 'short':[('short',100,4,{}),('short_fixed',100,4,D),('short_no_back',100,4,{**D,**N}),('short_one',100,4,F),('medium',300,4,D),('medium_one',300,4,F)],
- 'single':[('short_single',100,1,D),('short_single_one',100,1,F),('single_one',1000,1,F)],
- 'leaf':[('leaf_one',1000,4,L),('all_one',1000,4,F),('no_boot',1000,4,B)]}
+ 'repeat':[('medium_one',300,4,F),('short_one',100,4,F),('short_no_back',100,4,{**D,**N}),('short_fixed',100,4,D),('medium',300,4,D),('default',1000,4,{})],
+ 'ablation':[('medium_no_back',300,4,{**D,**N}),('medium_leaf',300,4,L),('medium_default',300,4,{}),('medium_zero',300,4,Z),('medium_one_auto',300,4,{**D,**L})]}
 for name,trees,threads,opts in cases[os.environ['FAMILY']]:trial(name,trees,threads,**opts)

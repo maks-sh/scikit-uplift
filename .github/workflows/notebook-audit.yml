@@ -1,4 +1,4 @@
-name: Lenta reproducibility and fit time
+name: Repeat Lenta timing and isolate 300-tree effects
 on:
   push:
     branches: ['audit/notebooks-d773597']
@@ -13,7 +13,7 @@ jobs:
       max-parallel: 8
       matrix:
         host: [ubuntu-24.04-arm, ubuntu-24.04]
-        family: [baseline, noise, sampling, short, single, leaf]
+        family: [repeat, ablation]
     env:
       FAMILY: ${{ matrix.family }}
       OMP_NUM_THREADS: '2'
