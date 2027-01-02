@@ -1,0 +1,18 @@
+{% macro t(en, cn) -%}{{ cn if zh else en }}{%- endmacro %}
+<p>{{ t('Does a high chance of visiting after an email also mean a large increase in visits? The','收到邮件后的访问概率越高，邮件带来的增量就越大吗？') }} <a href="{{ rates.source }}">{{ t('Hillstrom experiment','Hillstrom 试验') }}</a> {{ t('randomly assigned 64,000 customers to one of three groups. The outcome is any visit within two weeks.', '将 64,000 位顾客随机分为三组。结果变量是两周内是否访问过网站。') }}</p>
+<table class="trial-arms">
+ <caption>{{ t('Visits by experimental group','试验各组的访问情况') }}</caption>
+ <thead><tr><th scope="col">{{ t('Assignment','分组') }}</th><th scope="col">{{ t('Customers','顾客人数') }}</th><th scope="col">{{ t('Visitors','访客人数') }}</th><th scope="col">{{ t('Visit rate','访问率') }}</th></tr></thead>
+ <tbody>
+ {% for key,name in [('control',t('No email','不发邮件')),('mens',t('Men’s merchandise','男装邮件')),('womens',t('Women’s merchandise','女装邮件'))] %}
+ {% set row = rates.arms[key] %}
+ <tr><th scope="row">{{ name }}</th><td>{{ '{:,}'.format(row.n) }}</td><td>{{ '{:,}'.format(row.visitors) }}</td><td>{{ row.rate_pct }}%</td></tr>
+ {% endfor %}
+ </tbody>
+</table>
+<p>{{ t('For the comparison on the','在') }} <a href="{{ pathto('index') }}#trial">{{ t('homepage','首页的比较') }}</a>{{ t(', we kept the 42,613 customers who were assigned the men’s email or no email. We split them at random into 29,829 training and 12,784 test customers (seed 42).', '中，我们只使用了男装邮件组与对照组共 42,613 人，随机分为训练集 29,829 人和测试集 12,784 人（随机种子 42）。') }}</p>
+<p>{{ t('A single','我们用同一个') }} <a href="{{ pathto('user_guide/models/two_models') }}">{{ t('T-learner','T 学习器') }}</a> {{ t('fits a logistic regression in each arm using only pre-treatment features. We rank the same test customers twice. Response uses their predicted probability of visiting with email. Uplift subtracts their predicted probability without email.', '仅根据干预前特征，为两组各拟合一个逻辑回归模型。对同一批测试顾客，响应排序使用发邮件时的预测访问概率，增量排序则再减去不发邮件时的预测访问概率。') }}</p>
+<p>{{ t('Within these two arms, each assignment has probability ½. For each ranking we add 2 for each selected visitor assigned email and subtract 2 for each selected visitor assigned no email. Everyone else contributes zero. The sum estimates extra visitors compared with emailing nobody.', '在保留的两组中，每种分配的概率均为 ½。对于排序选中的访客，实际分到邮件组的每人计 +2，分到对照组的每人计 −2，其他人计 0。求和得到相对不发邮件预计新增的访客人数。') }}</p>
+<p>{{ t('At 20% coverage, 2,557 people are selected per ranking and 1,303 are shared. Subtracting the two totals gives 218 − 224 = −6 visitors. We pair each person’s two contributions, multiply the sample standard deviation of the differences by the square root of 12,784, and obtain a standard error of 42.76 visitors.', '覆盖率为 20% 时，两份名单各有 2,557 人，其中 1,303 人重合。两种排序的估计差值为 218 − 224 = −6 位访客。对每个人的两次贡献求差，将这些差值的样本标准差乘以 12,784 的平方根，得到标准误 42.76 位访客。') }}</p>
+<p>{{ t('The approximate 95% interval is −6 ± 1.96 × 42.76, or −90 to +78 visitors after rounding. It applies only at 20% for these fitted rankings. It does not cover the whole curve or uncertainty from fitting a new model.', '近似 95% 置信区间为 −6 ± 1.96 × 42.76，四舍五入后为 −90 至 +78 位访客。这个区间仅适用于此处已拟合模型在覆盖率为 20% 时的差值，不适用于整条曲线，也不包含重新训练带来的不确定性。') }}</p>
+<p><a href="../../_static/hillstrom-rankings.csv"{% if not dev %} download{% endif %}>{{ t('Download the curve data (CSV)','下载曲线数据（CSV）') }}</a> · <a {% if dev %}href="https://github.com/maks-sh/scikit-uplift/blob/{{ revision }}/docs/_ext/presentation/hillstrom.py"{% else %}href="../../_static/hillstrom.py" download{% endif %}>{{ t('Reproduce the comparison (Python)','复现比较结果（Python）') }}</a> · <a href="{{ pathto('tutorials/hillstrom-email-data-analysis') }}">{{ t('Explore the full dataset','查看完整数据集') }}</a></p>

@@ -1,0 +1,22 @@
+<section id="api-sklift" class="directory">
+ <div class="directory-top">
+  <h1>{{ 'API 参考' if zh else 'API reference' }}{{ anchor|safe }}</h1>
+  <label hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+  <input type="search" autocomplete="off" aria-label="{{ '筛选 API' if zh else 'Filter API' }}" placeholder="{{ '筛选类和函数' if zh else 'Filter classes and functions' }}"></label>
+ </div>
+ {% if zh %}<p>类和函数的<a href="{{ root }}index.html">详细说明为英文</a>。迁移指南提供中文版。</p>{% endif %}
+ <nav aria-label="{{ 'API 章节' if zh else 'API sections' }}">
+ {% for key,title,rows in groups %}<a href="#api-{{ key }}">{{ title }}</a>{% endfor %}
+ </nav>
+ <p role="status" hidden></p>
+ {% for key,title,rows in groups %}
+ <section id="api-{{ key }}">
+ <h2>{{ title }}<a href="{{ '../migration.html' if key=='migration' else root+key+'/index.html' }}">{{ ('迁移指南' if zh else 'Migration guide') if key=='migration' else 'sklift.'+key }} <span aria-hidden="true">→</span></a></h2>
+ <ul>
+ {% for name,summary,module,path in rows %}
+ <li><a href="{{ root }}{{ path }}" data-path="sklift.{{ module }}.{{ name }}"><code>{{ name }}</code><span>{{ summary }}</span></a></li>
+ {% endfor %}
+ </ul>
+ </section>
+ {% endfor %}
+</section>

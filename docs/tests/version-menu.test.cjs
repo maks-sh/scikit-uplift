@@ -174,6 +174,7 @@ function browserFixture(provider) {
         getElementById: id => root.find(node => node.id === id),
         querySelector: selector => {
             if (selector === '.wy-side-nav-search') return sidebar;
+            if (selector === '.editions #sklift-version-menu') return root.find(node => node.pydata);
             const meta = selector.match(/^meta\[name="([^"]+)"\]$/);
             if (meta) return head.find(node => node.tagName === 'meta' && node.attributes.name === meta[1]);
             return null;
@@ -569,4 +570,23 @@ test('translation refresh uses the last valid Addons event when the global is mi
         assert.equal(fixture.sidebar.all('nav').length, 1);
         assert.equal(fixture.listeners['readthedocs-addons-data-ready'].length, 1);
     }
+});
+
+test('PyData fills the existing header with published versions and downloads', () => {
+    const fixture = browserFixture({data: config});
+    const panel = new Element('div');
+    panel.id = 'sklift-version-menu';
+    panel.pydata = true;
+    panel.replaceChildren = () => { panel.children = []; };
+    fixture.window.document.body.append(panel);
+    const data = config();
+    data.versions.active[1].hidden = true;
+    install(fixture.window);
+    fixture.emit({data: () => data});
+    assert.deepEqual(panel.all('a').map(link => link.href), [
+        origin + '/en/latest/', origin + '/en/v0.6.0/', origin + '/en/v0.1.2/',
+        origin + '/_/downloads/en/latest/htmlzip/',
+    ]);
+    assert.equal(panel.all('a')[0].attributes['aria-current'], 'true');
+    assert.equal(fixture.sidebar.children.length, 0);
 });

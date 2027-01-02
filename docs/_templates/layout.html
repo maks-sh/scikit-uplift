@@ -1,23 +1,25 @@
 {% extends "!layout.html" %}
-  {% block document %}
-    {% if dev_docs %}{% include "dev-notice.html" %}{% endif %}
-    {% if builder == "singlehtml" and language == "zh-CN" %}<span id="document-{{ root_doc|e }}"></span>{% endif %}
-    {{ super() }}
-  {% endblock %}
-  {%- block htmltitle %}
-    {%- if guide_title %}
-      <title>{{ guide_title|e }} — {{ docstitle|e }}</title>
-    {%- elif pagename == root_doc %}
-      <title>{{ title|striptags|e }}</title>
-    {%- else %}
-      {{ super() }}
-    {%- endif %}
-  {%- endblock %}
-  {%- block extrahead %}
-    {%- if guide_description %}
+{% if latest_docs or pagename in ("user_guide/datasets/index", "user_guide/models/index",
+                   "user_guide/introduction/cate", "api/datasets/index", "api/metrics/qini_curve",
+                   "api/metrics/qini_auc_score", "api/metrics/uplift_auc_score", "api/metrics/uplift_at_k",
+                   "api/viz/plot_qini_curve") or pagename.startswith("api/datasets/fetch_") %}
+  {% set docstitle = project %}
+{% endif %}
+{% block htmltitle %}
+  {% if guide_title %}<title>{{ guide_title|e }} — {{ docstitle|e }}</title>
+  {% elif pagename == root_doc %}<title>{{ title|striptags|e }}</title>{% else %}{{ super() }}{% endif %}
+{% endblock %}
+{% block extrahead %}
+  <meta name="docsearch:language" content="{{ language }}">
+  <script>
+    // Resolve PyData's stored preference before the first paint.
+    if (document.documentElement.dataset.mode === 'auto')
+      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  </script>
+  {%- if guide_description %}
     <meta name="description" content="{{ guide_description|e }}" />
     {%- endif %}
-    {{ super() }}
+
     {%- if latest_docs %}
     <meta name="sklift-release" content="{{ release|e }}" />
     {%- endif %}
@@ -57,41 +59,60 @@
     {%- for language, url in (tutorial_alternates|default({})).items() %}
     <link rel="alternate" hreflang="{{ language }}" href="{{ url|e }}" />
     {%- endfor %}
-  {% endblock %}
-  {% block navigation %}
+  {% if pagename == 'api/index' and builder == 'html' %}
+  <link rel="stylesheet" href="{{ pathto('_static/directory.css', 1) }}">
+  <script defer src="{{ pathto('_static/directory.js', 1) }}"></script>
+  {% endif %}
+  {% if home %}
+  {% include "copy-icon.html" %}
+  <script defer src="{{ pathto('_static/chart.js', 1) }}"></script>
+  <script>
+    if (new URLSearchParams(location.search).get("example") === "hillstrom" &&
+        !["#assumptions", "#synthetic-example"].includes(location.hash))
+      document.documentElement.dataset.example = "hillstrom";
+  </script>
+  {% endif %}
+{% endblock %}
+{% block content %}
+  {% if dev_docs %}{% include "dev-notice.html" %}{% endif %}
+  {% if builder == 'singlehtml' %}
+    <main class="archive wrap" id="main-content">
+      {% if zh %}<span id="document-{{ root_doc }}"></span>{% endif %}
+      <article class="bd-article rst-content" role="main">{{ body }}</article>
+    </main>
+  {% elif home %}
+    {# Sphinx 5 looks for an explicit role when building a search snippet. #}
+    {{ super()|replace('<main id="main-content"', '<main role="main" id="main-content"') }}
+  {% else %}
     {{ super() }}
-    {% if language == 'zh-CN' %}
-    <aside class="translation-feedback" aria-labelledby="translation-feedback-title">
-      <strong id="translation-feedback-title">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-6 4zM7 9h10M7 13h6"/>
-        </svg>
-        帮助我们改进中文翻译
-      </strong>
-      <p>中文文档借助大语言模型（LLM）翻译。发现翻译有误或读起来不自然？在这个 Issue 下留言，附上页面链接和原句即可。也欢迎直接提交 PR。</p>
-      <a href="https://github.com/maks-sh/scikit-uplift/issues/290" rel="noreferrer">反馈翻译问题<span aria-hidden="true"> ↗</span></a>
-    </aside>
+  {% endif %}
+{% endblock %}
+{% block docs_navbar %}
+  {% include "masthead.html" %}
+{% endblock %}
+{% block docs_main %}
+  {% if home %}
+    {{ body }}
+  {% else %}
+    {% if pagename == '404' %}
+      <a href="{{ pathto('quick_start') }}">{{ '快速入门' if zh else 'Quick start' }}</a>
     {% endif %}
-  {% endblock %}
-  {% block menu %}
-    <div style="padding: 10px 10px; text-align: center;">
-      <a class="github-button" href="https://github.com/maks-sh/scikit-uplift"
-         data-icon="octicon-star" data-size="large" data-show-count="true"
-         aria-label="Star maks-sh/scikit-uplift on GitHub">Star on GitHub</a>
-    </div>
-    {{ super() }}
-    {% if language == 'zh-CN' %}
-    <ul class="english-references">
-      <li class="toctree-l1"><a class="reference" href="{{ dev_english|default('https://www.uplift-modeling.com/en/latest/') }}changelog.html">版本历史（英文）</a></li>
-    </ul>
+    {{ super()|replace('class="bd-article"', 'class="bd-article rst-content"') }}
+  {% endif %}
+{% endblock %}
+{% block footer %}
+  <footer class="study-footer" aria-label="{{ _('Footer') }}">
+    {% set credit = copyright|replace(' and Contributors', ' 和贡献者') if zh else copyright %}
+    <span role="contentinfo">© {{ credit|e|replace('Maksim Shevchenko', '<a href="https://uk.linkedin.com/in/maks-sh">Maksim Shevchenko</a>'|safe) }}</span>
+    {% if home %}
+      <a href="#scikit-uplift">{{ '返回顶部' if zh else 'Back to top' }} ↑</a>
+    {% elif builder == 'html' %}
+      <a href="{{ pathto('index') }}#citation">{{ '引用 scikit-uplift' if zh else 'Cite scikit-uplift' }}</a>
     {% endif %}
-  {% endblock %}
-
-{%- if latest_docs or pagename in ("user_guide/datasets/index", "user_guide/models/index",
-                     "user_guide/introduction/cate", "api/datasets/index",
-                     "api/metrics/qini_curve", "api/metrics/qini_auc_score",
-                     "api/metrics/uplift_auc_score", "api/metrics/uplift_at_k",
-                     "api/viz/plot_qini_curve") or pagename.startswith("api/datasets/fetch_") %}
-  {%- set docstitle = project %}
-{%- endif %}
+    {% if zh %}
+      <a href="https://www.uplift-modeling.com/en/latest/changelog.html">版本历史（英文）</a>
+      <span class="translation-feedback">中文文档借助大语言模型（LLM）翻译。<a href="https://github.com/maks-sh/scikit-uplift/issues/290">反馈翻译问题 ↗</a></span>
+    {% endif %}
+    <a href="https://github.com/maks-sh/scikit-uplift/issues">{{ '报告问题' if zh else 'Report an issue' }} ↗</a>
+  </footer>
+{% endblock %}

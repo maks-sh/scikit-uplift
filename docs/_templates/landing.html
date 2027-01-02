@@ -1,0 +1,25 @@
+{% macro t(en, cn) -%}{{ cn if zh else en }}{%- endmacro %}
+<div class="landing wrap" id="{{ top_anchor }}">
+ <div class="hero" id="scikit-uplift">
+  <div class="intro">
+   <p class="topic">{{ t('Uplift modeling in Python','用 Python 做增量建模') }}</p>
+   <h1>{{ t('Predict the ','预测干预') }}<br>{{ t('difference','带来的改变') }}</h1>
+   <p class="lead">
+    {{ t('Estimate how a treatment changes an outcome with scikit-learn models', '用 scikit-learn 模型估计干预对结果的影响') }}{{ '。' if zh else '. ' }}<span>{{ t('For example, how much does an email affect the likelihood of a site visit?', '例如，发送邮件会使顾客访问网站的概率变化多少？') }}</span>
+   </p>
+   <div class="actions">
+    <a class="read" href="{{ pathto('user_guide/index') }}">{{ t('Read the textbook','阅读免费教材') }} <span aria-hidden="true">→</span></a>
+    <a class="start" href="{{ pathto('quick_start') }}">{{ t('Quick start','快速开始') }}</a>
+   </div>
+   <div class="pip-install"><pre>pip install scikit-uplift</pre></div>
+  </div>
+  {% include "synthetic.html" %}
+  {% include "rates.html" %}
+  {% include "benefits.html" %}
+ </div>
+ {% include "textbook.html" %}
+ {% include "library.html" %}
+ {% include "calculation.html" %}
+ {% include "heldout.html" %}
+ {% include "cite.html" %}
+</div>

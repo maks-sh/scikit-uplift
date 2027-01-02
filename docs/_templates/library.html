@@ -1,0 +1,31 @@
+<section class="spread practice" id="examples" aria-labelledby="practice-title">
+ <div class="story">
+  <p class="context">Python 3.11+ · scikit-uplift 0.8+</p>
+  <h2 id="practice-title">{{ t('Fit an uplift model','训练增量模型') }}</h2>
+  <p>{{ t('Simulate a randomized experiment with 1,000 customers.', '模拟一项有 1,000 位顾客参与的随机试验。') }} <code>X</code> {{ t('contains customer features,','记录顾客特征，') }} <code>t</code> {{ t('records treatment assignment and','记录分组，') }} <code>y</code> {{ t('records whether each customer bought the product.', '记录是否购买。') }}</p>
+  <p>{{ t('Set aside the first customer. A T-learner trains on the other 999, fitting separate models for treatment and control.', '留出第一位顾客，用其余 999 人的数据训练 T 学习器，分别为干预组和对照组拟合模型。') }}</p>
+  <p>{{ t('For that first customer, the predicted chance of buying rises from 28.3% to 30.7% with treatment. That’s an uplift of 2.4 percentage points.', '对于留出的顾客，模型预测购买概率从不干预时的 28.3% 升至干预时的 30.7%，即估计增量为 2.4 个百分点。') }}</p>
+  <div class="reading-links">
+   <a href="{{ pathto('quick_start') }}">{{ t('Quick start','快速开始') }} <span aria-hidden="true">→</span></a>
+   <a href="{{ pathto('api/index') }}">{{ t('API reference','API 参考') }} <span aria-hidden="true">→</span></a>
+  </div>
+ </div>
+ <div class="source-sample">
+  <div class="resource-head">
+   <a href="{{ pathto('user_guide/models/two_models') }}">TLearner</a>
+   <button type="button" hidden data-copy-target="example-code">{{ t('Copy code','复制代码') }}</button>
+  </div>
+  <pre aria-label="{{ t('Python example','Python 示例') }}"><code id="example-code">{{ example|trim }}</code><code id="narrow-example">{{ compact|trim }}</code></pre>
+  <div class="sample-output"><span>{{ t('Output','输出') }}</span><samp>+2.4 pp</samp></div>
+ </div>
+</section>
+<nav class="workshops" aria-labelledby="notebooks-title">
+ <h3 id="notebooks-title"><a href="{{ pathto('tutorials') }}">{{ t('Example notebooks', '示例笔记本') }} <span aria-hidden="true">→</span></a></h3>
+ <ul>
+  <li><a href="{{ pathto('tutorials/retailhero-uplift-models') }}">{{ t('Compare models on RetailHero SMS data','用 RetailHero 短信数据比较模型') }}</a></li>
+  <li><a href="{{ pathto('tutorials/scikit-learn-uplift-pipeline') }}">{{ t('Build a scikit-learn pipeline','构建 scikit-learn 流水线') }}</a></li>
+  <li><a href="{{ pathto('tutorials/uplift-model-cross-validation') }}">{{ t('Run cross-validation','使用交叉验证') }}</a></li>
+  <li><a href="{{ pathto('tutorials/evaluate-causalml-econml') }}">{{ t('Evaluate CausalML and EconML models','评估 CausalML 和 EconML 模型') }}</a></li>
+ </ul>
+{% include 'practice-link.html' %}
+</nav>

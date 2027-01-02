@@ -80,15 +80,30 @@ def check_shap_sidebar(site):
         site / "tutorials/uplift-model-shap-values-ru.html": "SHAP values for uplift models in Python (Russian)",
     }
     for page in (site / "tutorials.html", *labels):
-        sidebar = read_html(page).select_one(".wy-menu-vertical")
+        catalog = page == site / "tutorials.html"
+        sidebar = read_html(page).select_one(".example-index" if catalog else ".bd-docs-nav")
         for target, label in labels.items():
             href = "#" if target == page else Path(os.path.relpath(target, page.parent)).as_posix()
             link = sidebar.find("a", href=href)
-            assert link and link.get_text(strip=True) == label, (page, href)
+            assert link, (page, href)
+            if catalog and target.stem.endswith("-ru"):
+                assert link.get("lang") == "ru" and link["aria-label"] == label
+            else:
+                assert link.get_text(strip=True) == (label.removesuffix(" (English)") if catalog else label), (page, href)
 
 
 def check_dataset_examples(site):
     """Each loader has its own description and a round trip to its worked example."""
+    index = read_html(site / "api/datasets/index.html")
+    groups = {
+        heading.text: {node.text for node in heading.find_next_sibling("ul").select("code")}
+        for heading in index.select(".module-groups h2")
+    }
+    assert groups["Local cache"] == {"get_data_dir", "clear_data_dir"}
+    assert groups["Synthetic data"] == {"make_uplift_classification"}
+    assert groups["Experiments and competition data"] == {
+        path.stem for path in (site / "api/datasets").glob("fetch_*.html")
+    }
     titles = set()
     descriptions = set()
     for page in (site / "api/datasets").glob("fetch_*.html"):

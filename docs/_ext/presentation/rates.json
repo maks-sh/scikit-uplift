@@ -1,0 +1,33 @@
+{
+  "source": "https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html",
+  "n": 64000,
+  "outcome": "At least one website visit within two weeks",
+  "comparison": "Each email vs no email, approximate pointwise 95% confidence intervals",
+  "arms": {
+    "control": {
+      "n": 21306,
+      "visitors": 2262,
+      "rate_pct": 10.62
+    },
+    "mens": {
+      "n": 21307,
+      "visitors": 3894,
+      "rate_pct": 18.28,
+      "delta_pp": 7.66,
+      "ci95_pp": [
+        7.0,
+        8.32
+      ]
+    },
+    "womens": {
+      "n": 21387,
+      "visitors": 3238,
+      "rate_pct": 15.14,
+      "delta_pp": 4.52,
+      "ci95_pp": [
+        3.89,
+        5.16
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{% macro t(en, cn) -%}{{ cn if zh else en }}{%- endmacro %}
+<div class="reading-order">
+ <p>{{ t('Browse the references by topic', '按主题查阅参考文献') }} ·
+  <a id="foundations" href="{{ pathto('user_guide/references') }}#topic-intro">{{ t('Foundations','基础理论') }}</a> ·
+  <a id="ranking-and-evaluation" href="{{ pathto('user_guide/references') }}#topic-metrics">{{ t('Metrics','评估指标') }}</a> ·
+  <a id="applied-uplift" href="{{ pathto('user_guide/references') }}#topic-policy">{{ t('Policies','干预策略') }}</a>
+ </p>
+ <h3 id="habr">{{ t('Introduction in Russian','俄文入门文章') }}</h3>
+ <p><span lang="ru">Аплифт-моделирование на Хабре</span> ·
+ {% for article in ['485980','485976','538934'] %}
+  <a href="https://habr.com/ru/company/ru_mts/blog/{{ article }}/" hreflang="ru">{{ t('Part ' ~ loop.index, '第 ' ~ loop.index ~ ' 篇') }}</a>{% if not loop.last %} · {% endif %}
+ {% endfor %}</p>
+</div>

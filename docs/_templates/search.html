@@ -1,0 +1,14 @@
+{% extends "!search.html" %}
+{% block htmltitle %}<title>{{ _("Search") }} — {{ docstitle|e }}</title>{% endblock %}
+{% block docs_body %}
+  <div class="bd-search-container">
+    <h1>{{ _('Search') }}</h1>
+    <noscript>{{ '请启用 JavaScript 进行搜索。' if zh else 'Enable JavaScript to search the documentation.' }}</noscript>
+    <form class="bd-search d-flex align-items-center" method="get" action="{{ pathto('search') }}">
+      <input type="search" name="q" class="form-control" autofocus
+             placeholder="{{ theme_search_bar_text }}" aria-label="{{ theme_search_bar_text }}">
+      <button class="btn" type="submit">{{ _('Search') }}</button>
+    </form>
+    <div id="search-results" aria-live="polite"></div>
+  </div>
+{% endblock %}

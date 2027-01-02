@@ -1,0 +1,45 @@
+<section id="citation" class="spread cite" aria-labelledby="citation-title">
+ <div class="story" id="id1">
+  <h2 id="citation-title">{{ t('Cite scikit-uplift','引用 scikit-uplift') }}</h2>
+  <p>{{ t('Cite the library, the User Guide or both. If you used the library, include the version in your methods.', '请根据实际使用情况引用软件库、用户指南或两者。使用软件库时，请在论文的方法部分注明版本。') }}</p>
+  <a class="follow" href="{{ bib_url|e }}" download="CITATION.bib">{{ t('Download both BibTeX entries','下载两条 BibTeX 记录') }} <span aria-hidden="true">↓</span></a>
+ </div>
+ <div class="citations">
+  {% for key,title,author,url in [
+   ('library', 'scikit-uplift', t('Maksim Shevchenko and contributors','Maksim Shevchenko 及项目贡献者'), 'https://github.com/maks-sh/scikit-uplift'),
+   ('guide', t('User Guide for uplift modeling and causal inference','增量建模与因果推断用户指南'), t('Maksim Shevchenko and Irina Elisova · 2020','Maksim Shevchenko 和 Irina Elisova · 2020'),pathto('user_guide/index') + '#citations')] %}
+   <div class="work">
+    <div><a href="{{ url }}">{{ title }}</a>
+     <p class="aside">{{ author }}</p>
+    </div>
+    <button type="button" hidden data-copy-target="bib-{{ key }}" aria-label="{{ t('Copy BibTeX for ','复制 BibTeX 引用 · ') }}{{ title }}">{{ t('Copy BibTeX','复制 BibTeX') }}</button>
+    <template id="bib-{{ key }}">{{ entries[loop.index0]|e }}</template>
+   </div>
+  {% endfor %}
+ </div>
+</section>
+<section class="project" id="project-info" aria-label="{{ t('Project information','项目信息') }}">
+ <div>
+  <h3>scikit-uplift</h3>
+  <p>{{ t('Open source under the','开源许可证为') }} <a href="https://github.com/maks-sh/scikit-uplift/blob/master/LICENSE">{{ t('MIT license','MIT') }}</a>{{ t('.','。') }}</p>
+  <a class="mail" href="mailto:team%40uplift-modeling.com">team@uplift-modeling.com</a>
+ </div>
+ <nav aria-labelledby="resources">
+  <h3 id="resources">{{ t('Documentation','文档') }}</h3>
+  <a href="{{ pathto('install') }}">{{ t('Installation','安装') }}</a>
+  <a href="{{ pathto('migration') }}">{{ t('Migration guide','迁移指南') }}</a>
+  <a href="{{ pathto('user_guide/datasets/index') }}">{{ t('Datasets','数据集') }}</a>
+  {% if not zh %}<a href="{{ pathto('changelog') }}">{{ t('Release notes','版本历史') }}</a>{% endif %}
+ </nav>
+ <nav id="community" aria-labelledby="community-title">
+  <h3 id="community-title">{{ t('Community','社区') }}</h3>
+  <a href="{{ pathto('contributing') }}">{{ t('Contributing guide','贡献指南') }}</a>
+  <a href="https://github.com/maks-sh/scikit-uplift/graphs/contributors">{{ t('Contributors','贡献者') }}</a>
+  <a href="https://github.com/maks-sh/scikit-uplift/blob/master/.github/CODE_OF_CONDUCT.md">{{ t('Code of conduct','行为准则') }}</a>
+ </nav>
+ <div>
+  <h3>{{ t('Published work','发表成果') }}</h3>
+  <p>{{ t('Used scikit-uplift in a paper?','论文中使用了 scikit-uplift？') }} <a href="https://github.com/maks-sh/scikit-uplift/issues/new">{{ t('Share your publication','分享你的论文') }}</a> {{ t('for the','并将其收录到') }} <a href="{{ pathto('hall_of_fame') }}">{{ t('Hall of Fame','项目荣誉榜') }}</a>{{ t('.','。') }}</p>
+ </div>
+</section>
+<p class="copy-message" role="status" aria-live="polite"></p>

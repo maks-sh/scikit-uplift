@@ -3,7 +3,7 @@
    :alt: Contributors
 
 .. meta::
-    :description: Choose an uplift model in Python, evaluate it with uplift@k and Qini curves, and use scikit-uplift to explore a real retail SMS experiment.
+    :description: Learn uplift modeling in Python with scikit-uplift. Fit scikit-learn models, compare rankings with Qini curves, and explore the Hillstrom email experiment.
 
 .. _scikit-uplift:
 

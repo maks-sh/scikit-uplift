@@ -61,12 +61,12 @@ def check_tutorials(zh, index, lessons, base):
     catalog = read_html(zh / "tutorials.html")
     assert not catalog.select('[role="main"] a[href^="http"], [role="main"] a[href*=".ipynb"]')
     check_menu("tutorials.html", '[role="main"]')
-    check_menu("tutorials.html", ".wy-menu-vertical")
+    assert catalog.select_one('.site-links a[aria-current="page"][href="#"]')
     downloads = set()
     for name, item in lessons.items():
         filename = name + ".html"
         page = zh / filename
-        check_menu(filename, ".wy-menu-vertical")
+        check_menu(filename, ".bd-docs-nav")
         html = read_html(page)
         assert CHINESE.search(titles[name]) and CHINESE.search(item["title"])
         assert [t["content"] for t in html.select('meta[name="description"]')] == [item["description"]]
@@ -189,14 +189,26 @@ def check_templates(sites):
             directives = [(tag["name"].lower(), tag.get("content")) for tag in robots]
             expected = [("robots", "noindex,follow")] if filename in {"404.html", "search.html"} else []
             assert directives == expected, (locale, filename, directives)
+            desktop = html.select(".site-links > a, .site-links .more a:not(:first-child)")
+            mobile = html.select(".mobile-links nav a")
+            assert len(desktop) == len(mobile) >= 8, (locale, filename)
+            assert [(a["href"], a.text) for a in desktop] == [
+                (a["href"], a.text) for a in mobile
+            ], (locale, filename)
+            assert html.select_one(".more a")["href"] == desktop[4]["href"]
+            if filename == "index.html":
+                assert len(html.select("#why-sklift.why-row a")) == 3
+                assert html.select_one("#synthetic-example #synthetic-note")
+                assert html.select_one("#trial #hillstrom-comparison")
+                assert html.select_one('.editions summary').text.strip() == 'latest'
             author, = html.select('footer [role="contentinfo"] a[href="https://uk.linkedin.com/in/maks-sh"]')
             assert author.get_text(strip=True) == "Maksim Shevchenko", (locale, filename)
             if filename == "user_guide/models/r_learner.html":
                 for selector, en_label, zh_label in (
-                    (".wy-menu[role='navigation']", "Navigation menu", "导航菜单"),
-                    ("nav.wy-nav-top", "Mobile navigation menu", "移动端导航菜单"),
-                    ("[role='navigation']:has(> .wy-breadcrumbs)", "Page navigation", "页面导航"),
-                    ("footer [role='navigation']", "Footer", "页脚"),
+                    (".site-links", "Navigation menu", "导航菜单"),
+                    (".mobile-links nav", "Mobile navigation menu", "移动端导航菜单"),
+                    ("nav:has(> .bd-breadcrumbs)", "Breadcrumb", "当前位置"),
+                    ("footer.study-footer", "Footer", "页脚"),
                 ):
                     label = zh_label if locale == "zh-cn" else en_label
                     landmark, = html.select(selector)
@@ -204,7 +216,7 @@ def check_templates(sites):
             cards = html.select(".translation-feedback")
             if locale == "zh-cn":
                 card, = cards
-                assert card.find_parent(class_="wy-side-scroll") and "LLM" in card.text
+                assert card.find_parent("footer") and "LLM" in card.text
                 link, = card.select("a[href]")
                 assert link["href"] == "https://github.com/maks-sh/scikit-uplift/issues/290", filename
             else:
@@ -254,7 +266,9 @@ def check_pages(en, zh, templates, complete=False):
     canonical = read_html(zh / "index.html").select_one('link[rel="canonical"]')
     base = urljoin(canonical["href"], "./") if canonical else "https://www.uplift-modeling.com/zh-cn/latest/"
     assert "/zh-cn/" in base, base
-    assert read_html(zh / "index.html").select_one('form[action$="search.html"]')
+    assert read_html(zh / "index.html").select_one('.utilities a[href="search.html"]')
+    search = read_html(zh / "search.html").select_one('.bd-search-container form input[name="q"]')
+    assert search["placeholder"] == search["aria-label"] == "搜索文档"
     check_tutorials(zh, index, lessons, base)
     for lesson in HILLSTROM_NOTEBOOKS.keys() & lessons.keys():
         # A single download has no local copy of the other notebook.
@@ -269,7 +283,7 @@ def check_pages(en, zh, templates, complete=False):
     sites = {"zh-cn": (base, zh), "en": ("https://www.uplift-modeling.com/en/latest/", en)}
     check_templates(sites)
     api = read_html(zh / "api/index.html")
-    assert api.select_one('[role="main"] a[href="https://www.uplift-modeling.com/en/latest/api/index.html"]')
+    assert api.select_one('[role="main"] a[href="/en/latest/api/index.html"]')
     for _, site in sites.values():
         # Line numbers in the rendered text break Python copied from Markdown.
         quick_start = site / "quick_start.html"
@@ -280,13 +294,17 @@ def check_pages(en, zh, templates, complete=False):
         for number, example in enumerate(examples, 1):
             compile(example.get_text(), f"{quick_start} block {number}", "exec")
 
-        menu = read_html(site / "api/index.html").select_one(".wy-menu-vertical")
-        assert menu.select_one('.toctree-l2 > a[href="../migration.html"]')
-        assert not menu.select_one('.toctree-l1 > a[href="../migration.html"]')
+        menu = read_html(site / "api/index.html").select_one(".directory")
+        assert menu.select_one('#api-migration a[href="../migration.html"]')
+        assert len(menu.select('a[href="../migration.html"]')) == 1
 
         model_dir = site / "user_guide/models"
         models = read_html(model_dir / "index.html")
-        chapters = [a["href"] for a in models.select('[role="main"] .toctree-wrapper a')]
+        # A lesson already linked in the text is omitted from the closing list.
+        source = (DOCS / 'user_guide/models/index.rst').read_text(encoding='utf-8')
+        chapters = [name + '.html' for name in re.findall(
+            r'^   ([\w-]+)$', source.split('.. toctree::', 1)[1], re.M)]
+        assert set(chapters) <= {a["href"] for a in models.select('[role="main"] a[href]')}
         assert chapters, site
         meta = models.select_one("#how-do-the-five-meta-learners-estimate-uplift")
         assert meta and meta.select_one("#s-learner-vs-t-learner"), site
@@ -295,7 +313,7 @@ def check_pages(en, zh, templates, complete=False):
         expected_diagram = "uplift_approaches.zh_CN.svg" if site == zh else "uplift_approaches.svg"
         assert diagram and diagram["src"].endswith(expected_diagram) and diagram.get("alt"), site
         for page in ["index.html", *chapters]:
-            menu = read_html(model_dir / page).select(".wy-menu-vertical .toctree-l2.current .toctree-l3 > a")
+            menu = read_html(model_dir / page).select(".bd-docs-nav .toctree-l1.current .toctree-l2 > a")
             assert [page if a["href"] == "#" else a["href"] for a in menu] == chapters, (site, page)
     for filename in sorted(files):
         html = read_html(zh / filename)
@@ -306,12 +324,16 @@ def check_pages(en, zh, templates, complete=False):
         assert not html.select("link[hreflang]"), filename
         for link in html.select('a[href*="tutorials/"]'):
             target = urljoin(base + filename, link["href"]).split("#")[0]
-            if target.startswith(base):
+            if "lang-link" in link.get("class", []):
+                assert filename.startswith("tutorials/") and link["hreflang"] in ("en", "ru")
+                suffix = "-ru.html" if link["hreflang"] == "ru" else ".html"
+                assert target == sites["en"][0] + filename.removesuffix(".html") + suffix
+            elif target.startswith(base):
                 assert target.removeprefix(base).removesuffix(".html") in lessons, link
             elif "/en/" in target:
                 assert target.endswith("-ru.html") and "俄文" in link.text, link
                 assert target.removeprefix(sites["en"][0]).removesuffix("-ru.html") in lessons, link
-        references = html.select(".wy-menu-vertical .english-references a")
+        references = html.select('footer a[href$="changelog.html"]')
         assert [(a.text, urljoin(base + filename, a["href"])) for a in references] == [
             ("版本历史（英文）", sites["en"][0] + "changelog.html"),
         ], filename

@@ -1,0 +1,22 @@
+{% macro t(en, cn) -%}{{ cn if zh else en }}{%- endmacro %}
+<section class="why why-row" id="why-sklift" aria-labelledby="why-title">
+ <h2 id="why-title">{{ t('Why sklift?', '为什么选择 sklift？') }}</h2>
+ <ul>
+  {% for url, title, detail in [
+   ('user_guide/models/index.html#how-do-the-five-meta-learners-estimate-uplift',
+     t('Models', '模型'),
+     t('Fit S-, T-, X-, R- and DR-learners with scikit-learn estimators.', '用 scikit-learn 估计器训练 S、T、X、R 和 DR 学习器。')),
+   ('tutorials/uplift-metrics.html',
+     t('Metrics', '评估指标'),
+     t('Compare models with uplift@k, Qini curves and AUUC.', '用 uplift@k、Qini 曲线和 AUUC 比较模型。')),
+   ('user_guide/datasets/index.html#compare-the-datasets',
+     t('Datasets', '数据集'),
+     t('Load data from real experiments such as Hillstrom and Criteo.', '加载 Hillstrom 和 Criteo 等真实试验的数据。'))
+  ] %}
+   <li>
+    <a href="{{ url }}">{{ title }} <span aria-hidden="true">→</span></a>
+    <p>{{ detail }}</p>
+   </li>
+  {% endfor %}
+ </ul>
+</section>
