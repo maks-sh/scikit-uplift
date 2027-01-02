@@ -1,4 +1,4 @@
-name: Verify reported notebook scores
+name: X learner isolated retry
 on:
   push:
     branches: ['audit/notebooks-d773597']
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        family: [uplift_metrics_tutorial, pipeline_usage]
+        family: [x_learner_hillstrom]
     env:
       FAMILY: ${{ matrix.family }}
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
@@ -29,7 +29,7 @@ jobs:
           python-version: '3.11'
       - name: Prepare audit environment
         run: |
-          sudo apt-get update -qq
+          timeout 120 sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
           python -m pip install -q nbclient ipykernel psutil
           cp audit_runner.py "$RUNNER_TEMP/"
