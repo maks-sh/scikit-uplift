@@ -228,6 +228,14 @@ def _positive_probability(estimator, X, *, design=None):
     return probabilities[:, positive[0]]
 
 
+def _effect_from_outcomes(levels):
+    with np.errstate(over="ignore"):
+        effects = levels[:, 1:] - levels[:, :1]
+    if not np.isfinite(effects).all():
+        raise ValueError("Effect predictions must contain finite values.")
+    return effects
+
+
 def _ddr_features(X, prediction, method):
     """Append the first model's prediction to the second model's features."""
     if not isinstance(X, pd.DataFrame):
@@ -383,9 +391,12 @@ class TLearner(_UpliftEstimator):
             ndarray: Effects of shape (n_samples, n_active_treatments) in
             ``treatment_labels_`` order. With one active treatment the shape is
             (n_samples, 1). Use ``model.predict(X)[:, 0]`` for a 1D array.
+
+        Raises:
+            ValueError: If subtracting finite outcome predictions produces
+                non-finite effects.
         """
-        levels = self.predict_outcomes(X)
-        return levels[:, 1:] - levels[:, :1]
+        return _effect_from_outcomes(self.predict_outcomes(X))
 
     def predict_outcomes(self, X):
         """Predict the probability of class 1 or the numeric outcome under each action.
@@ -565,9 +576,12 @@ class SLearner(_UpliftEstimator):
             ndarray: Effects of shape (n_samples, n_active_treatments) in
             ``treatment_labels_`` order. With one active treatment the shape is
             (n_samples, 1). Use ``model.predict(X)[:, 0]`` for a 1D array.
+
+        Raises:
+            ValueError: If subtracting finite outcome predictions produces
+                non-finite effects.
         """
-        levels = self.predict_outcomes(X)
-        return levels[:, 1:] - levels[:, :1]
+        return _effect_from_outcomes(self.predict_outcomes(X))
 
     def predict_outcomes(self, X):
         """Predict the probability of class 1 or the numeric outcome under each action.
