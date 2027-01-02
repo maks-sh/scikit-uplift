@@ -440,7 +440,7 @@ def fetch_criteo(target_col='visit', treatment_col='treatment', data_home=None, 
         treatment_col = treatment_cols
     elif treatment_col not in treatment_cols:
         raise ValueError(f"The treatment_col must be an element of {treatment_cols + ['all']}. "
-                         f"Got value target_col={treatment_col}.")
+                         f"Got value treatment_col={treatment_col}.")
 
     target_cols = ['visit', 'conversion']
     if target_col == 'all':
