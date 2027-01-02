@@ -1,0 +1,46 @@
+name: Notebook resource audit
+on:
+  push:
+    branches: ['audit/notebooks-d773597']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        family: [RetailHero, EDA_X5_dataset, EDA_Criteo_dataset, uplift_model_selection_tutorial, EDA_Megafon_dataset, EDA_Lenta_dataset, uplift_metrics_tutorial_advanced, uplift_metrics_tutorial, EDA_Lazada_dataset, EDA_Criteo_UVET_dataset, evaluate_causalml_econml, uplift_shap, pipeline_usage, hillstrom_campaign, EDA_Hillstrom_dataset, continuous_outcomes, EDA_Gym_dataset, EDA_Orange_dataset, EDA_Michigan_dataset, compare_targeting_policies, synthetic_uplift_classification, multi_treatment_hillstrom, r_learner_hillstrom, x_learner_hillstrom]
+    env:
+      FAMILY: ${{ matrix.family }}
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare audit environment
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          python -m pip install -q nbclient ipykernel psutil
+          cp audit_runner.py "$RUNNER_TEMP/"
+          git checkout --detach d773597f3f412ada7f4fd5df4d77014459b8de38
+          python -m pip wheel --no-deps -w "$RUNNER_TEMP/wheel" .
+      - name: Execute in fresh kernels outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: python -u audit_runner.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: audit-${{ matrix.family }}
+          path: ${{ runner.temp }}/results/*.json
+          retention-days: 5
