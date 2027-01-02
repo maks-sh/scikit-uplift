@@ -67,3 +67,15 @@ def test_plot_averages_without_error_bars(kind):
             np.testing.assert_allclose([p.get_height() for p in ax.patches], [.25, .25])
     finally:
         plt.close(ax.figure)
+
+
+def test_single_averaged_band_has_visible_markers():
+    ax = plot_uplift_by_percentile([1, 0, 1, 0], [1]*4, [1, 1, 0, 0],
+                                   strategy='by_group', bins=1, tie_method='average')
+    try:
+        assert len(ax.lines) == 3
+        for line, expected in zip(ax.lines, [.5, .5, 0]):
+            np.testing.assert_allclose(line.get_ydata(), [expected])
+            assert line.get_marker() == 'o'
+    finally:
+        plt.close(ax.figure)
