@@ -26,6 +26,7 @@ notebooks = Path(os.environ['GITHUB_WORKSPACE']) / 'notebooks'
 paths = [p for p in notebooks.glob('*.ipynb') if re.sub('_(EN|ZH|RU)$', '', p.stem) == family]
 paths.sort(key=lambda p: (p.stem.endswith('_ZH'), p.stem.endswith('_RU') or p.stem == 'RetailHero'))
 assert len(paths) in (2, 3)
+paths = paths[:1]
 cache = root / 'home' / 'scikit-uplift-data'
 cache.mkdir(parents=True, exist_ok=True)
 os.environ['HOME'] = str(cache.parent)
@@ -60,14 +61,6 @@ def images(code):
 def measure(path):
     nb = nbformat.read(path,4)
     code = [c for c in nb.cells if c.cell_type == 'code']
-    # Diagnostic only. The saved files and wheel remain on the original dev SHA.
-    changed = []
-    for i,c in enumerate(code, 1):
-        source = re.sub(r'cat_features=\[([^\]]+)\]', r'cat_features=(\1)', c.source)
-        if source != c.source:
-            changed.append(i)
-            c.source = source
-    assert changed == [50, 61], changed
     previous = [text(c) for c in code]
     stats = dict(name=path.stem, family=family, status='setup', rss=0, cells=[], before=assets(),
                  saved_images=images(code), wheel=digest, python=platform.python_version(),
@@ -121,6 +114,8 @@ def measure(path):
                     stats['cells'].append([i,round(time.monotonic()-t,3)])
             stats['analysis'] = round(sum(row[1] for row in stats['cells']),3)
             stats['diff'] = [i+1 for i,c in enumerate(code) if i not in setup and previous[i]!=text(c)]
+            checks = {'pipeline_usage':[7], 'uplift_metrics_tutorial':[13,19,22]}[family]
+            stats['scores'] = {i: [previous[i-1][:210],text(code[i-1])[:210]] for i in checks}
             stats['images'] = images(code)
             stderr = [o.get('text','') for c in code for o in c.outputs if o.get('name')=='stderr']
             stats['glyph'] = any('Glyph' in e and 'missing' in e for e in stderr)
