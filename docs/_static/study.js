@@ -113,7 +113,7 @@
   }
   if (location.pathname.endsWith('/search.html')) {
     const query = new URLSearchParams(location.search).get('q');
-    if (query) for (const link of document.querySelectorAll('.lang-link'))
+    if (query) for (const link of document.querySelectorAll('.lang-link[href$="/search.html"]'))
       link.search = new URLSearchParams({q:query});
     const results = document.getElementById('search-results');
     if (query && results) {
@@ -176,7 +176,7 @@
   const quota = document.querySelector('#quota');
   if (!quota) return;
   if (html.dataset.example === 'hillstrom') {
-    for (const link of document.querySelectorAll('.lang-link')) link.search = '?example=hillstrom';
+    for (const link of translations) link.search = '?example=hillstrom';
     document.querySelector('.identity').href = '?example=hillstrom';
   }
   // Archived comparison pages predate the per-page rates and have three groups.

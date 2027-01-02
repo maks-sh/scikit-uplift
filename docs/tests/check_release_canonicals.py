@@ -139,6 +139,9 @@ def check_release(site, latest, language, version):
         page = read_html(site / filename)
         assert not page.head.select('meta[name="sklift-release"]'), filename
         if filename == "user_guide/introduction/comparison.html":
+            other = "en" if language == "zh-cn" else "zh-cn"
+            link, = page.select(".languages .lang-link")
+            assert link["href"] == f"/{other}/latest/{filename}", link
             label = "文档" if language == "zh-cn" else "documentation"
             suffix = f" — scikit-uplift {metadata.version('scikit-uplift')} {label}"
             assert page.title.get_text(strip=True).endswith(suffix), (filename, page.title)

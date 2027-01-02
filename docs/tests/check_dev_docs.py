@@ -79,6 +79,9 @@ def check_page(name, text, language, revision, version, archive, source=None, of
     other = "en" if language == "zh-cn" else "zh-cn"
     links = {a["href"] for a in notices[0].select("a[href]")}
     switch = f"/{other}/dev/"
+    for link in page.select("a.lang-link"):
+        if link.get("hreflang", "").lower() == other and link["href"] != switch:
+            raise ValueError(f"{name}: language switch must open {switch}")
     destinations = {ORIGIN + switch} if archive else {switch, ORIGIN + switch}
     if f"{ORIGIN}/{language}/latest/" not in links or links.isdisjoint(destinations):
         raise ValueError(f"{name}: missing release or language link in dev notice")

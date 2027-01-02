@@ -11,21 +11,31 @@ DOCS = HERE.parents[1]
 def language_options(app, page):
     """Use the same page when translated, otherwise label the homepage link."""
     name = page.removesuffix('-ru') if page.startswith('tutorials/') else page
-    catalogs = DOCS / 'locale/zh_CN/LC_MESSAGES'
-    translated = (name in {'search', 'tutorials'} or name in app.config.chinese_tutorials
-                  or (catalogs / (name + '.po')).is_file())
+    current = app.config.html_context['edition_version']
+    source = 'zh-cn' if app.config.language == 'zh_CN' else 'en'
+    translated = app.config.html_context['translated_paths']
     options = [
         ('en', 'English', 'en', name),
-        ('zh-CN', '简体中文', 'zh-cn', name if translated else None),
+        ('zh-CN', '简体中文', 'zh-cn', name),
     ]
     # A few notebooks have a Russian translation inside the English edition.
     if name in app.config.chinese_tutorials and (DOCS / (name + '-ru.nblink')).is_file():
         options.append(('ru', 'Русский', 'en', name + '-ru'))
     for code, label, edition, target in options:
-        fallback = target is None or page == '404'
-        path = 'index' if fallback else target
+        if code == 'ru' and source == 'zh-cn' and current == 'dev':
+            continue
+        cross_project = edition != source
+        version = current if not cross_project or current == 'dev' else 'latest'
+        # The two dev builds can publish independently. Russian notebooks
+        # live in the English project, so EN/RU changes keep the same version.
+        fallback = cross_project and (
+            current == 'dev' or (name != 'search' and name + '.html' not in translated)
+        )
+        path = target + '.html'
+        if fallback:
+            path = '' if current == 'dev' else 'index.html'
         yield dict(code=code, label=label, fallback=fallback,
-                   url=f'/{edition}/{app.config.html_context["edition_version"]}/{path}.html')
+                   url=f'/{edition}/{version}/{path}')
 
 
 def page_context(app, page, template, context, tree):

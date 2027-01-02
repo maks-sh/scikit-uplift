@@ -48,7 +48,6 @@ plot_treatment_balance_curve|Visualize treatment balance across the ranking.|绘
 plot_uplift_by_percentile|Compare uplift across score bands.|比较各分数段的增量。
 """),
     ('datasets','Datasets','数据集',"""
-make_uplift_classification|Generate a synthetic classification experiment.|生成合成分类试验数据。
 fetch_hillstrom|Hillstrom email experiment|Hillstrom 邮件试验
 fetch_criteo|Criteo advertising experiment|Criteo 广告试验
 fetch_criteo_uvet|Criteo UVET bid multiplier experiment|Criteo UVET 出价倍数试验
@@ -59,6 +58,7 @@ fetch_lazada|Lazada voucher experiment|Lazada 优惠券试验
 fetch_orange|Orange Belgium customer retention campaigns|Orange 比利时客户留存活动
 fetch_michigan|Michigan household experiment|密歇根家庭试验
 fetch_gym|Gym attendance incentives|健身房出勤激励试验
+make_uplift_classification|Generate a synthetic classification experiment.|生成合成分类试验数据。
 get_data_dir|Locate the dataset cache.|查看数据集缓存目录。
 clear_data_dir|Remove cached datasets.|删除缓存的数据集。
 """),
@@ -124,8 +124,6 @@ def module_body(html, page):
     }
     names = [line.split('|')[0] for key, _, _, items in GROUPS if key == module
              for line in items.strip().splitlines()]
-    if module == 'datasets':
-        names = names[3:] + names[:3]
     links = {a['href'].split('.')[0]: a for a in body.select('.toctree-l1 > a')}
     wrappers = body.select('.toctree-wrapper')
     groups = list(buckets[module])

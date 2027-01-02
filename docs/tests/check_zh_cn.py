@@ -267,7 +267,8 @@ def check_pages(en, zh, templates, complete=False):
     base = urljoin(canonical["href"], "./") if canonical else "https://www.uplift-modeling.com/zh-cn/latest/"
     assert "/zh-cn/" in base, base
     assert read_html(zh / "index.html").select_one('.utilities a[href="search.html"]')
-    assert read_html(zh / "search.html").select_one('form:has(input[name="q"])')
+    search = read_html(zh / "search.html").select_one('.bd-search-container form input[name="q"]')
+    assert search["placeholder"] == search["aria-label"] == "搜索文档"
     check_tutorials(zh, index, lessons, base)
     for lesson in HILLSTROM_NOTEBOOKS.keys() & lessons.keys():
         # A single download has no local copy of the other notebook.

@@ -94,6 +94,16 @@ def check_shap_sidebar(site):
 
 def check_dataset_examples(site):
     """Each loader has its own description and a round trip to its worked example."""
+    index = read_html(site / "api/datasets/index.html")
+    groups = {
+        heading.text: {node.text for node in heading.find_next_sibling("ul").select("code")}
+        for heading in index.select(".module-groups h2")
+    }
+    assert groups["Local cache"] == {"get_data_dir", "clear_data_dir"}
+    assert groups["Synthetic data"] == {"make_uplift_classification"}
+    assert groups["Experiments and competition data"] == {
+        path.stem for path in (site / "api/datasets").glob("fetch_*.html")
+    }
     titles = set()
     descriptions = set()
     for page in (site / "api/datasets").glob("fetch_*.html"):

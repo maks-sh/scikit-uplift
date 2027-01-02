@@ -643,6 +643,7 @@ def check_chinese_catalogs(app):
 def configure_chinese_docs(app, config):
     if config.language.lower() == 'zh-cn':
         raise ConfigError('Use -D language=zh_CN for the Sphinx translation catalogs.')
+    config.html_theme_options['search_bar_text'] = '搜索文档' if config.language == 'zh_CN' else 'Search the docs'
     config.chinese_tutorials = load_chinese_tutorials(app)
     # Include the reviewed paths in the standalone script used on frozen releases.
     translated = translated_documents(app.srcdir, CHINESE_PAGES, config.chinese_tutorials)
@@ -781,7 +782,6 @@ html_theme_options = dict(
     navbar_persistent=[], primary_sidebar_end=[], footer_start=['copyright'],
     footer_end=[], secondary_sidebar_items=['guide-toc'],
     article_header_start=['reader-breadcrumbs'],
-    search_bar_text='搜索文档' if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn' else 'Search the docs',
 )
 html_sidebars = {'index': [], 'tutorials': [], 'user_guide/index': [],
                  'api/index': [], 'papers_in_practice': [], '**': ['sidebar-nav-bs']}
