@@ -14,41 +14,145 @@ msgid "Papers in Practice"
 msgstr "论文实践"
 
 #: papers_in_practice.rst:4
-msgid "Can you reproduce a published result with scikit-uplift? Pick one figure, table or claim from an uplift modeling paper. In a Jupyter notebook, run the experiment and show your result alongside the authors’ result."
-msgstr "能用 scikit-uplift 复现论文中的结果吗？从一篇增量建模论文中选一张图、一张表或一个结论。在 Jupyter 笔记本中运行实验，把你的结果与原文的结果并排展示。"
+msgid "**Read a paper. Test one finding. Publish your notebook.**"
+msgstr "**读一篇论文，验证一个结论，发表你的笔记本。**"
 
-#: papers_in_practice.rst:8
-msgid "What would you compare?"
-msgstr "可以比较什么？"
+#: papers_in_practice.rst:6
+msgid "Which result would you like to see for yourself? Pick one figure or table and recreate it in Python with scikit-uplift. You’ll get feedback on your experiment. **Accepted notebooks appear in the official documentation with your name on them.**"
+msgstr "哪项研究结果让你想亲手验证一下？选一张图或一张表，用 Python 和 scikit-uplift 复现它。你会收到关于实验的反馈。**笔记本一经采纳，就会署上你的名字，收录在官方文档中。**"
 
-#: papers_in_practice.rst:11
-msgid "Suppose you have many more control customers than treated customers. **When does an X-learner estimate treatment effects more accurately than a T-learner?**"
-msgstr "假设对照组顾客远多于干预组顾客。**在什么条件下，X-learner 能比 T-learner 更准确地估计干预效应？**"
+#: papers_in_practice.rst:12
+msgid ":ref:`Find an experiment <practice-experiments>` `Suggest a paper <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFigure%20or%20claim%3A%20%0A%0AExperiment%20plan%3A%20>`__"
+msgstr ":ref:`选择实验 <practice-experiments>` `推荐论文 <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFigure%20or%20claim%3A%20%0A%0AExperiment%20plan%3A%20>`__"
 
-#: papers_in_practice.rst:14
-msgid "One place to start is `Künzel et al. (2019) <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__. Choose one simulation from the paper. Match the way the authors generate the data, the group sizes and the base learners. Compare both models on the same test observations using the paper’s error measure."
-msgstr "可以从 `Künzel 等人（2019 年）的论文 <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__ 入手。选择文中的一项模拟实验，沿用原文的数据生成方法、各组样本量和基学习器。在同一批测试样本上，用论文中的误差指标比较两个模型。"
+#: papers_in_practice.rst:17
+msgid "Choose a figure"
+msgstr "选择图表"
 
 #: papers_in_practice.rst:19
-msgid "In a simulation you know the true conditional effect. In the :doc:`Hillstrom tutorial <tutorials/x-learner-hillstrom>`, you observe each customer’s outcome under just one assignment. You can compare the value of the email policies the models recommend, but that answers a different question."
-msgstr "在模拟实验中，你知道真实的条件平均干预效应。在 :doc:`Hillstrom 教程 <tutorials/x-learner-hillstrom>` 中，每位顾客只能观测到一种分组下的结果。你可以比较两个模型推荐的邮件投放策略的价值，但这回答的是另一个问题。"
+msgid "Write Python"
+msgstr "编写代码"
 
-#: papers_in_practice.rst:24
+#: papers_in_practice.rst:21
+msgid "Compare results"
+msgstr "比较结果"
+
+#: papers_in_practice.rst:23
+msgid "Share your work"
+msgstr "分享成果"
+
+#: papers_in_practice.rst:25
+msgid "Why contribute?"
+msgstr "为什么参与？"
+
+#: papers_in_practice.rst:32
+msgid "**Learn by testing an idea**"
+msgstr "**动手验证，理解方法**"
+
+#: papers_in_practice.rst:34
+msgid "Change the size of the control group. Can you explain why one learner’s error changes more than another’s?"
+msgstr "改变对照组的样本量。为什么一种模型的误差变化比另一种更大？"
+
+#: papers_in_practice.rst:39
+msgid "**Build a portfolio**"
+msgstr "**积累作品**"
+
+#: papers_in_practice.rst:41
+msgid "Share a link that shows how you designed a fair comparison, wrote the code and interpreted the evidence."
+msgstr "用一个链接展示你如何设计公平的比较、编写代码并解读实验结果。"
+
+#: papers_in_practice.rst:46
+msgid "**Get an independent review**"
+msgstr "**获得独立反馈**"
+
+#: papers_in_practice.rst:48
+msgid "Discuss your assumptions and choices with reviewers before other readers run your notebook."
+msgstr "在其他读者运行笔记本前，和审阅者一起讨论实验假设和设计选择。"
+
+#: papers_in_practice.rst:53
+msgid "**Help others choose a method**"
+msgstr "**帮助他人选择方法**"
+
+#: papers_in_practice.rst:55
+msgid "Show readers when a published finding holds and where it breaks down. They can rerun your experiment with their own assumptions."
+msgstr "告诉读者论文结论在什么条件下成立，何时不再适用。他们还可以调整假设，重新运行你的实验。"
+
+#: papers_in_practice.rst:61
+msgid "Pick an experiment"
+msgstr "选择实验"
+
+#: papers_in_practice.rst:64
+msgid "You can start with basic Python and one research question. Check the discussion on GitHub and leave a comment with your plan so others can coordinate with you."
+msgstr "有 Python 基础和一个想研究的问题就可以开始。先看看 GitHub 上的讨论，留言说明你的计划，方便大家协作。"
+
+#: _includes/practice_experiments.inc:3
+msgid "**Does the X-learner benefit from unequal group sizes?**"
+msgstr "**组间样本量不均衡时，X-learner 是否更有优势？**"
+
+#: _includes/practice_experiments.inc:5
+msgid "Künzel et al. (2019) · Figure 1"
+msgstr "Künzel et al. (2019) · 图 1"
+
+#: _includes/practice_experiments.inc:7
+msgid "Simulate balanced and imbalanced groups. Compare X- and T-learner errors against the known treatment effects on the same test set. Adapt the idea behind the figure without trying to match its exact numbers."
+msgstr "模拟样本量均衡和不均衡的两种情况。在同一测试集上，用已知的干预效应比较 X-learner 和 T-learner 的误差。重现实验思路即可，无需逐一复现图中的数值。"
+
+#: _includes/practice_experiments.inc:11
+msgid "`Read paper <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__ · `View task #392 <https://github.com/maks-sh/scikit-uplift/issues/392>`__"
+msgstr "`阅读论文 <https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__ · `查看任务 #392 <https://github.com/maks-sh/scikit-uplift/issues/392>`__"
+
+#: _includes/practice_experiments.inc:16
+msgid "**Can AUTOC detect a benefit that reaches only a few people?**"
+msgstr "**当只有少数人受益时，AUTOC 能检测到效果吗？**"
+
+#: _includes/practice_experiments.inc:18
+msgid "Yadlowsky et al. (2025) · Figure 2"
+msgstr "Yadlowsky et al. (2025) · 图 2"
+
+#: _includes/practice_experiments.inc:20
+msgid "Simulate 400 people and vary the share who benefit from treatment (10%, 50% or 100%). Across repeated runs, compare the signal-to-noise ratios of RATE QINI and AUTOC."
+msgstr "模拟 400 人的实验，将受益比例分别设为 10%、50% 和 100%。重复运行实验，比较 RATE QINI 和 AUTOC 的信噪比。"
+
+#: _includes/practice_experiments.inc:23
+msgid "`Read paper <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__ · `View task #393 <https://github.com/maks-sh/scikit-uplift/issues/393>`__"
+msgstr "`阅读论文 <https://pmc.ncbi.nlm.nih.gov/articles/PMC12002561/>`__ · `查看任务 #393 <https://github.com/maks-sh/scikit-uplift/issues/393>`__"
+
+#: papers_in_practice.rst:69
+msgid "`Browse all open experiments on GitHub <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__"
+msgstr "`在 GitHub 上查看所有开放任务 <https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__"
+
+#: papers_in_practice.rst:72
+msgid "Have a different question? Browse the :doc:`User Guide references <user_guide/references>` or suggest a paper you’ve read."
+msgstr "想研究别的问题？浏览 :doc:`用户指南参考文献 <user_guide/references>`，或推荐你读过的论文。"
+
+#: papers_in_practice.rst:75
 msgid "What if the results differ?"
 msgstr "结果不同怎么办？"
 
-#: papers_in_practice.rst:27
-msgid "**Negative results are welcome.** Report the size of the gap and how much your estimate varies across runs. If you try a different base learner or change the treatment share, show that experiment separately so readers can see what changed."
-msgstr "**我们也欢迎未能复现原文结论的实验。** 请报告结果相差多少，以及多次运行时估计值的波动范围。如果你更换了基学习器或调整了干预组比例，请单独展示这次实验，方便读者看出变化。"
+#: papers_in_practice.rst:78
+msgid "**Negative results are welcome.** Report the gap and how much your estimates vary across runs. If you change the data or the model, show that comparison separately. A reader should be able to tell which result comes from the original setup and which comes from your extension."
+msgstr "**我们也欢迎未能复现原文结论的实验。** 请报告结果的差距和多次运行时估计值的波动范围。如果更换数据或模型，请单独展示比较结果，让读者分清哪些结果来自原始设置，哪些来自你的扩展实验。"
 
-#: papers_in_practice.rst:31
+#: papers_in_practice.rst:83
 msgid "Contribute a notebook"
 msgstr "提交笔记本"
 
-#: papers_in_practice.rst:34
-msgid "Choose a paper from the :doc:`User Guide references <user_guide/references>` or bring your own. Cite the exact result, data and any code you use. Record package versions, random seeds and data splits. Restart the kernel, run all cells in order and save the outputs."
-msgstr "可以从 :doc:`用户指南参考文献 <user_guide/references>` 中选一篇论文，也可以自己选。请注明要复现的具体结果、数据来源和使用的代码，记录软件包版本、随机种子和数据划分方式。重启内核，按顺序运行所有单元格并保存输出。"
+#: papers_in_practice.rst:86
+msgid "**Choose one finding.** Cite the paper and identify the figure, table or claim. Credit any data and code you use."
+msgstr "**选定一个结论。** 引用论文，指明图表或论点，注明数据和代码来源。"
 
-#: papers_in_practice.rst:38
-msgid "Follow the `notebook submission guide <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__ and open a pull request against ``dev``. Write the notebook in English. A Simplified Chinese translation is optional."
-msgstr "请按照 `笔记本提交指南 <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__ 向 ``dev`` 分支提交拉取请求。请用英文编写笔记本，也可附上简体中文译本。"
+#: papers_in_practice.rst:89
+msgid "**Run the experiment.** Write an English notebook. Record package versions, random seeds and data splits."
+msgstr "**运行实验。** 用英文编写笔记本，记录软件包版本、随机种子和数据划分方式。"
+
+#: papers_in_practice.rst:92
+msgid "**Compare the results.** Put your findings next to the published ones in a chart or table. Explain what you learned."
+msgstr "**比较结果。** 用图表并排展示你的结果和论文结果，说明你的发现。"
+
+#: papers_in_practice.rst:95
+msgid "**Submit your notebook.** Restart the kernel, run all cells in order and save the outputs. Open a pull request against ``dev``. Maintainers handle documentation and translation."
+msgstr "**提交笔记本。** 重启内核，按顺序运行所有单元格并保存输出。向 ``dev`` 分支提交拉取请求。维护者会负责文档整合和翻译。"
+
+#: papers_in_practice.rst:99
+msgid "`Read the notebook submission guide <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__"
+msgstr "`阅读笔记本提交指南 <https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__"

@@ -264,3 +264,6 @@ msgstr ":doc:`看看其他人如何使用 scikit-uplift <hall_of_fame>`。浏览
 
 msgid "Reproduce a finding in :doc:`Papers in Practice <papers_in_practice>` and compare your results with the paper."
 msgstr "在 :doc:`论文实践 <papers_in_practice>` 中复现一项研究结果，并与原文对比。"
+
+msgid ":doc:`Reproduce a result with Papers in Practice <papers_in_practice>`. Get feedback on your experiment and author credit for your accepted notebook in the official documentation."
+msgstr ":doc:`通过论文实践复现研究结果 <papers_in_practice>`。获得实验反馈，笔记本获采纳后将署名收录在官方文档中。"

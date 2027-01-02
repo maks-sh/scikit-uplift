@@ -1,41 +1,100 @@
 Papers in Practice
 ******************
 
-Can you reproduce a published result with scikit-uplift? Pick one figure, table or claim
-from an uplift modeling paper. In a Jupyter notebook, run the experiment and show your
-result alongside the authors’ result.
+**Read a paper. Test one finding. Publish your notebook.**
 
-What would you compare?
-=======================
+Which result would you like to see for yourself? Pick one figure or table and recreate it in
+Python with scikit-uplift. You’ll get feedback on your experiment. **Accepted notebooks
+appear in the official documentation with your name on them.**
 
-Suppose you have many more control customers than treated customers. **When does an
-X-learner estimate treatment effects more accurately than a T-learner?**
+.. container:: pip-actions
 
-One place to start is `Künzel et al. (2019)
-<https://pmc.ncbi.nlm.nih.gov/articles/PMC6410831/>`__. Choose one simulation from the
-paper. Match the way the authors generate the data, the group sizes and the base learners.
-Compare both models on the same test observations using the paper’s error measure.
+   :ref:`Find an experiment <practice-experiments>` `Suggest a paper
+   <https://github.com/maks-sh/scikit-uplift/issues/new?title=Papers%20in%20Practice%3A%20&body=Paper%20URL%3A%20%0A%0AFigure%20or%20claim%3A%20%0A%0AExperiment%20plan%3A%20>`__
 
-In a simulation you know the true conditional effect. In the :doc:`Hillstrom tutorial
-<tutorials/x-learner-hillstrom>`, you observe each customer’s outcome under just one
-assignment. You can compare the value of the email policies the models recommend, but that
-answers a different question.
+.. container:: pip-flow
+
+   Choose a figure
+
+   Write Python
+
+   Compare results
+
+   Share your work
+
+Why contribute?
+===============
+
+.. container:: pip-benefits
+
+   .. container:: pip-benefit
+
+      **Learn by testing an idea**
+
+      Change the size of the control group. Can you explain why one learner’s error changes
+      more than another’s?
+
+   .. container:: pip-benefit
+
+      **Build a portfolio**
+
+      Share a link that shows how you designed a fair comparison, wrote the code and
+      interpreted the evidence.
+
+   .. container:: pip-benefit
+
+      **Get an independent review**
+
+      Discuss your assumptions and choices with reviewers before other readers run your
+      notebook.
+
+   .. container:: pip-benefit
+
+      **Help others choose a method**
+
+      Show readers when a published finding holds and where it breaks down. They can rerun
+      your experiment with their own assumptions.
+
+.. _what-would-you-compare:
+.. _practice-experiments:
+
+Pick an experiment
+==================
+
+You can start with basic Python and one research question. Check the discussion on GitHub
+and leave a comment with your plan so others can coordinate with you.
+
+.. include:: _includes/practice_experiments.inc
+
+`Browse all open experiments on GitHub
+<https://github.com/maks-sh/scikit-uplift/issues?q=is%3Aissue%20is%3Aopen%20label%3Apapers-in-practice>`__
+
+Have a different question? Browse the :doc:`User Guide references <user_guide/references>`
+or suggest a paper you’ve read.
 
 What if the results differ?
 ===========================
 
-**Negative results are welcome.** Report the size of the gap and how much your estimate
-varies across runs. If you try a different base learner or change the treatment share, show
-that experiment separately so readers can see what changed.
+**Negative results are welcome.** Report the gap and how much your estimates vary across
+runs. If you change the data or the model, show that comparison separately. A reader should
+be able to tell which result comes from the original setup and which comes from your
+extension.
 
 Contribute a notebook
 =====================
 
-Choose a paper from the :doc:`User Guide references <user_guide/references>` or bring your
-own. Cite the exact result, data and any code you use. Record package versions, random seeds
-and data splits. Restart the kernel, run all cells in order and save the outputs.
+#. **Choose one finding.** Cite the paper and identify the figure, table or claim. Credit
+   any data and code you use.
 
-Follow the `notebook submission guide
-<https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__ and open
-a pull request against ``dev``. Write the notebook in English. A Simplified Chinese
-translation is optional.
+#. **Run the experiment.** Write an English notebook. Record package versions, random seeds
+   and data splits.
+
+#. **Compare the results.** Put your findings next to the published ones in a chart or
+   table. Explain what you learned.
+
+#. **Submit your notebook.** Restart the kernel, run all cells in order and save the
+   outputs. Open a pull request against ``dev``. Maintainers handle documentation and
+   translation.
+
+`Read the notebook submission guide
+<https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice>`__

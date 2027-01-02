@@ -205,3 +205,66 @@ html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
     outline: 2px solid #9bd8ff;
     outline-offset: 2px;
 }
+
+/* Papers in Practice */
+.rst-content .pip-actions p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.pip-actions a {
+    border: 1px solid #0062a2;
+    border-radius: 5px;
+    padding: .6rem 1rem;
+    font-weight: bold;
+    color: #0062a2;
+}
+.pip-actions a:first-child {
+    background: #0062a2;
+    color: white;
+}
+.pip-actions a:hover, .pip-actions a:focus-visible {
+    text-decoration: underline;
+}
+.pip-flow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: #10111b url("../images/practice-flow.svg") center 1rem / 100% auto no-repeat;
+    padding: calc(25% + 1rem) 0 1.25rem;
+    border-top: 6px solid #0062a2;
+    margin-bottom: 1.5rem;
+}
+.rst-content .pip-flow p {
+    text-align: center;
+    font-weight: bold;
+    color: white;
+    margin: 0;
+    padding: 0 .2rem;
+    font-size: clamp(.8rem, 2vw, 1rem);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.pip-benefits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.pip-benefit, .pip-experiment {
+    padding: 1rem;
+    background: #f2f7fb;
+    border-left: 4px solid #0062a2;
+}
+.pip-experiment {
+    margin-bottom: 1rem;
+}
+.rst-content :is(.pip-benefit, .pip-experiment) p {
+    margin-bottom: .45rem;
+}
+.rst-content :is(.pip-benefit, .pip-experiment) p:last-child {
+    margin-bottom: 0;
+}
+.pip-experiment a {
+    color: #005993;
+    text-decoration: underline;
+}
