@@ -1,0 +1,25 @@
+<figure class="observed demo" aria-labelledby="trial-title">
+ <figcaption>
+  <p class="context">{{ t('Hillstrom randomized trial · 64,000 customers', 'Hillstrom 随机试验 · 64,000 位顾客') }}</p>
+  <h2 id="trial-title">{{ t('Did the email bring visitors?', '邮件带来了更多访客吗？') }}</h2>
+  <p>{{ t('Share of each group that visited the site within two weeks.', '各组中两周内访问过网站的顾客占比。') }}</p>
+ </figcaption>
+ <div class="rates">
+  {% for key, title in [('control', t('No email','不发邮件')), ('mens', t('Men’s merchandise email','男装促销邮件')), ('womens', t('Women’s merchandise email','女装促销邮件'))] %}
+    {% set arm = rates.arms[key] %}
+    <div class="arm {{ key }}">
+     <div><span>{{ title }}</span> <strong>{{ arm.rate_pct }}%</strong></div>
+     <div class="bar" aria-hidden="true"><span style="width:{{ arm.rate_pct * 5 }}%"></span></div>
+    </div>
+  {% endfor %}
+  <div class="bar-scale" aria-hidden="true"><span>0%</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span></div>
+ </div>
+ <p class="gain-caption">{{ t('Average increase over no email, in percentage points', '相对不发邮件，访问率平均提高的百分点') }}</p>
+ <div class="legend">
+  {% for key, title in [('mens', t('Men’s email','男装邮件')), ('womens', t('Women’s email','女装邮件'))] %}
+   {% set arm = rates.arms[key] %}
+   <div class="{{ key }}"><div><strong>{{ title }}</strong><small>≈ 95% {{ t('CI','置信区间') }} {{ '%.2f'|format(arm.ci95_pp[0]) }}–{{ arm.ci95_pp[1] }}</small></div><span>+{{ arm.delta_pp }}</span></div>
+  {% endfor %}
+ </div>
+ <a class="how" href="#trial">{{ t('Does this tell us who to email?', '根据平均增量就能决定给谁发邮件吗？') }} ↓</a>
+</figure>

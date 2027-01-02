@@ -22,8 +22,8 @@ msgid "Contributors"
 msgstr "项目贡献者"
 
 #: index.rst:5
-msgid "Choose an uplift model in Python, evaluate it with uplift@k and Qini curves, and use scikit-uplift to explore a real retail SMS experiment."
-msgstr "在 Python 中选择增量模型，用 uplift@k 和 Qini 曲线评估模型表现，再用 scikit-uplift 分析零售业的一次真实短信营销实验。"
+msgid "Learn uplift modeling in Python with scikit-uplift. Fit scikit-learn models, compare rankings with Qini curves, and explore the Hillstrom email experiment."
+msgstr "用 scikit-uplift 学习 Python 增量建模。训练 scikit-learn 模型，用 Qini 曲线比较排序效果，并分析 Hillstrom 邮件营销试验。"
 
 #: index.rst:12
 msgid "scikit-uplift — Uplift modeling in Python"

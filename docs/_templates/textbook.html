@@ -1,0 +1,25 @@
+<section class="spread book" id="textbook" aria-labelledby="book-title">
+ <div class="story">
+  <p class="context">{{ t('User Guide · Free textbook for ML practitioners', '用户指南 · 面向机器学习从业者的免费教材') }}</p>
+  <h2 id="book-title"><a href="{{ pathto('user_guide/index') }}">{{ t('Uplift modeling and causal inference','增量建模与因果推断') }}</a></h2>
+  <p>{{ t('Who should receive an offer? Design an experiment, compare S-, T-, X-, R- and DR-learners, then test your decision on new data.', '该给谁发优惠？学习如何设计试验，比较 S、T、X、R 和 DR 学习器，再用新数据评估决策。') }}</p>
+  <p class="byline">{{ t('By Irina Elisova and Maksim Shevchenko','作者为 Irina Elisova 和 Maksim Shevchenko') }}</p>
+  <div class="reading-links">
+   <a href="{{ pathto('user_guide/index') }}">{{ t('Read the textbook','阅读教材') }} <span aria-hidden="true">→</span></a>
+   <a id="papers-and-materials" href="{{ pathto('user_guide/references') }}">{{ t('References','参考文献') }} <span aria-hidden="true">→</span></a>
+  </div>
+ </div>
+ <nav class="chapter-list" id="tags" aria-label="{{ t('User Guide chapters','用户指南章节') }}">
+  {% for path, chapter, lesson in [
+    ('introduction',t('Introduction','引言'),t('Design an experiment','设计随机试验')),
+    ('models',t('Models','模型'),t('Estimate treatment effects','估计干预效应')),
+    ('metrics',t('Metrics','评估指标'),t('Evaluate a ranking','评估排序质量')),
+    ('policies',t('Policies','干预策略'),t('Choose actions within a budget','在预算内选择干预方式')),
+    ('datasets',t('Datasets','数据集'),t('Explore uplift datasets','探索增量建模数据集'))] %}
+   <a href="{{ pathto('user_guide/' + path + '/index') }}">
+    <span class="ordinal" aria-hidden="true">0{{ loop.index }}</span>
+    <strong>{{ chapter }}</strong> <span class="lesson">{{ lesson }}</span> <span aria-hidden="true">→</span>
+   </a>
+  {% endfor %}
+ </nav>
+</section>

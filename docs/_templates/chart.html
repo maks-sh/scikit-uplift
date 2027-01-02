@@ -1,0 +1,27 @@
+{% macro t(en, cn) -%}{{ cn if zh else en }}{%- endmacro %}
+{% macro caption() -%}
+<figcaption class="chart-heading">
+ <h2 id="synthetic-title">{{ t('How many extra visitors?', '能新增多少位访客？') }}</h2>
+ <div class="source-note">
+  <button type="button" aria-describedby="synthetic-note" hidden>
+   {{ t('Synthetic example', '合成示例') }}
+   <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor">
+    <circle cx="8" cy="8" r="6.6" stroke-width="1.35"/>
+    <path d="M8 7.3v4" stroke-width="1.55" stroke-linecap="round"/>
+    <circle cx="8" cy="4.8" r=".95" fill="currentColor" stroke="none"/>
+   </svg>
+  </button>
+  <noscript>{{ t('Synthetic example.', '合成示例。') }}</noscript>
+  <span id="synthetic-note">{{ t('Both rankings use known visit probabilities. No models were fitted.', '两种排序都使用预先设定的访问概率，未训练模型。') }}</span>
+ </div>
+ <p>{{ t('Expected increase over two weeks compared with sending no email.', '与不发邮件相比，两周内预计新增的访客人数。') }}</p>
+</figcaption>
+<div class="graph">
+ <span class="y-label">{{ t('Extra visitors', '新增访客人数') }}</span>
+{% endmacro %}
+{% macro quota() -%}
+<label for="quota" id="quota-label">
+ <span>{{ t('Customers emailed', '邮件收件人数') }}</span>
+ <span class="selection" aria-hidden="true"><b id="emails">100</b> {{ t('of 300', '/ 300') }}</span>
+</label>
+{%- endmacro %}

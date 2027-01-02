@@ -1,0 +1,946 @@
+{
+  "meta": {
+    "source": "https://blog.minethatdata.com/2008/03/",
+    "dataset_md5": "a68a81291f53a14f4e29002629803ba3",
+    "dataset_sha256": "bab6578f60db5d792f1c2372c502f029152a5249cf5ea84390f3b7f885d7234f",
+    "full_n": 64000,
+    "eligible_n": 42613,
+    "train_n": 29829,
+    "holdout_n": 12784,
+    "train_split_seed": 42,
+    "tie_seed": 2026,
+    "sklift_version": "0.8.1.dev35+ge74a33354",
+    "sklearn_version": "1.9.1",
+    "numpy_version": "2.4.6",
+    "pandas_version": "3.1.2",
+    "features": [
+      "recency",
+      "history",
+      "mens",
+      "womens",
+      "newbie",
+      "zip_code",
+      "channel"
+    ],
+    "holdout_treated": 6345,
+    "holdout_control": 6439,
+    "treated_visits": 1167,
+    "control_visits": 710,
+    "propensity": 0.5,
+    "treatment": "Mens E-Mail",
+    "control": "No E-Mail",
+    "outcome": "any website visit during two weeks",
+    "model": "TLearner with two logistic regressions; StandardScaler numeric recency/history, raw binary mens/womens/newbie, OneHotEncoder zip_code/channel; max_iter=1000, default C=1; no tuning"
+  },
+  "rows": [
+    {
+      "percent": 0,
+      "k": 0,
+      "response": 0,
+      "uplift": 0,
+      "overlap": 0,
+      "delta": 0,
+      "delta_se": 0.0
+    },
+    {
+      "percent": 1,
+      "k": 128,
+      "response": 2,
+      "uplift": 14,
+      "overlap": 0,
+      "delta": 12,
+      "delta_se": 16.97089
+    },
+    {
+      "percent": 2,
+      "k": 256,
+      "response": 22,
+      "uplift": 22,
+      "overlap": 35,
+      "delta": 0,
+      "delta_se": 22.45082
+    },
+    {
+      "percent": 3,
+      "k": 384,
+      "response": 38,
+      "uplift": 38,
+      "overlap": 102,
+      "delta": 0,
+      "delta_se": 24.332
+    },
+    {
+      "percent": 4,
+      "k": 511,
+      "response": 52,
+      "uplift": 66,
+      "overlap": 219,
+      "delta": 14,
+      "delta_se": 24.73929
+    },
+    {
+      "percent": 5,
+      "k": 639,
+      "response": 66,
+      "uplift": 80,
+      "overlap": 306,
+      "delta": 14,
+      "delta_se": 26.45826
+    },
+    {
+      "percent": 6,
+      "k": 767,
+      "response": 64,
+      "uplift": 76,
+      "overlap": 415,
+      "delta": 12,
+      "delta_se": 26.83366
+    },
+    {
+      "percent": 7,
+      "k": 895,
+      "response": 72,
+      "uplift": 94,
+      "overlap": 511,
+      "delta": 22,
+      "delta_se": 27.05586
+    },
+    {
+      "percent": 8,
+      "k": 1023,
+      "response": 108,
+      "uplift": 106,
+      "overlap": 636,
+      "delta": -2,
+      "delta_se": 27.78597
+    },
+    {
+      "percent": 9,
+      "k": 1151,
+      "response": 128,
+      "uplift": 144,
+      "overlap": 773,
+      "delta": 16,
+      "delta_se": 26.98216
+    },
+    {
+      "percent": 10,
+      "k": 1278,
+      "response": 132,
+      "uplift": 166,
+      "overlap": 923,
+      "delta": 34,
+      "delta_se": 24.57553
+    },
+    {
+      "percent": 11,
+      "k": 1406,
+      "response": 140,
+      "uplift": 144,
+      "overlap": 989,
+      "delta": 4,
+      "delta_se": 26.53401
+    },
+    {
+      "percent": 12,
+      "k": 1534,
+      "response": 156,
+      "uplift": 156,
+      "overlap": 1026,
+      "delta": 0,
+      "delta_se": 29.5308
+    },
+    {
+      "percent": 13,
+      "k": 1662,
+      "response": 164,
+      "uplift": 166,
+      "overlap": 1059,
+      "delta": 2,
+      "delta_se": 31.93868
+    },
+    {
+      "percent": 14,
+      "k": 1790,
+      "response": 170,
+      "uplift": 174,
+      "overlap": 1079,
+      "delta": 4,
+      "delta_se": 34.06009
+    },
+    {
+      "percent": 15,
+      "k": 1918,
+      "response": 176,
+      "uplift": 176,
+      "overlap": 1100,
+      "delta": 0,
+      "delta_se": 36.44316
+    },
+    {
+      "percent": 16,
+      "k": 2045,
+      "response": 188,
+      "uplift": 188,
+      "overlap": 1115,
+      "delta": 0,
+      "delta_se": 38.26375
+    },
+    {
+      "percent": 17,
+      "k": 2173,
+      "response": 196,
+      "uplift": 198,
+      "overlap": 1181,
+      "delta": 2,
+      "delta_se": 38.93736
+    },
+    {
+      "percent": 18,
+      "k": 2301,
+      "response": 204,
+      "uplift": 200,
+      "overlap": 1225,
+      "delta": -4,
+      "delta_se": 40.20106
+    },
+    {
+      "percent": 19,
+      "k": 2429,
+      "response": 222,
+      "uplift": 204,
+      "overlap": 1259,
+      "delta": -18,
+      "delta_se": 41.71463
+    },
+    {
+      "percent": 20,
+      "k": 2557,
+      "response": 224,
+      "uplift": 218,
+      "overlap": 1303,
+      "delta": -6,
+      "delta_se": 42.75676
+    },
+    {
+      "percent": 21,
+      "k": 2685,
+      "response": 242,
+      "uplift": 218,
+      "overlap": 1353,
+      "delta": -24,
+      "delta_se": 44.00121
+    },
+    {
+      "percent": 22,
+      "k": 2812,
+      "response": 240,
+      "uplift": 220,
+      "overlap": 1431,
+      "delta": -20,
+      "delta_se": 44.36353
+    },
+    {
+      "percent": 23,
+      "k": 2940,
+      "response": 250,
+      "uplift": 236,
+      "overlap": 1518,
+      "delta": -14,
+      "delta_se": 45.30061
+    },
+    {
+      "percent": 24,
+      "k": 3068,
+      "response": 252,
+      "uplift": 242,
+      "overlap": 1603,
+      "delta": -10,
+      "delta_se": 45.65255
+    },
+    {
+      "percent": 25,
+      "k": 3196,
+      "response": 268,
+      "uplift": 252,
+      "overlap": 1687,
+      "delta": -16,
+      "delta_se": 46.04504
+    },
+    {
+      "percent": 26,
+      "k": 3324,
+      "response": 296,
+      "uplift": 248,
+      "overlap": 1770,
+      "delta": -48,
+      "delta_se": 46.81871
+    },
+    {
+      "percent": 27,
+      "k": 3452,
+      "response": 290,
+      "uplift": 266,
+      "overlap": 1838,
+      "delta": -24,
+      "delta_se": 47.66689
+    },
+    {
+      "percent": 28,
+      "k": 3580,
+      "response": 290,
+      "uplift": 276,
+      "overlap": 1897,
+      "delta": -14,
+      "delta_se": 48.70493
+    },
+    {
+      "percent": 29,
+      "k": 3707,
+      "response": 286,
+      "uplift": 290,
+      "overlap": 1966,
+      "delta": 4,
+      "delta_se": 49.15473
+    },
+    {
+      "percent": 30,
+      "k": 3835,
+      "response": 296,
+      "uplift": 302,
+      "overlap": 2046,
+      "delta": 6,
+      "delta_se": 49.84166
+    },
+    {
+      "percent": 31,
+      "k": 3963,
+      "response": 294,
+      "uplift": 302,
+      "overlap": 2137,
+      "delta": 8,
+      "delta_se": 50.28114
+    },
+    {
+      "percent": 32,
+      "k": 4091,
+      "response": 306,
+      "uplift": 298,
+      "overlap": 2234,
+      "delta": -8,
+      "delta_se": 50.51925
+    },
+    {
+      "percent": 33,
+      "k": 4219,
+      "response": 298,
+      "uplift": 298,
+      "overlap": 2331,
+      "delta": 0,
+      "delta_se": 50.44005
+    },
+    {
+      "percent": 34,
+      "k": 4347,
+      "response": 312,
+      "uplift": 306,
+      "overlap": 2419,
+      "delta": -6,
+      "delta_se": 50.87435
+    },
+    {
+      "percent": 35,
+      "k": 4474,
+      "response": 336,
+      "uplift": 324,
+      "overlap": 2496,
+      "delta": -12,
+      "delta_se": 51.22689
+    },
+    {
+      "percent": 36,
+      "k": 4602,
+      "response": 340,
+      "uplift": 336,
+      "overlap": 2602,
+      "delta": -4,
+      "delta_se": 51.61596
+    },
+    {
+      "percent": 37,
+      "k": 4730,
+      "response": 354,
+      "uplift": 352,
+      "overlap": 2709,
+      "delta": -2,
+      "delta_se": 51.49958
+    },
+    {
+      "percent": 38,
+      "k": 4858,
+      "response": 376,
+      "uplift": 358,
+      "overlap": 2800,
+      "delta": -18,
+      "delta_se": 52.11705
+    },
+    {
+      "percent": 39,
+      "k": 4986,
+      "response": 396,
+      "uplift": 364,
+      "overlap": 2908,
+      "delta": -32,
+      "delta_se": 52.23154
+    },
+    {
+      "percent": 40,
+      "k": 5114,
+      "response": 408,
+      "uplift": 378,
+      "overlap": 3023,
+      "delta": -30,
+      "delta_se": 52.34638
+    },
+    {
+      "percent": 41,
+      "k": 5241,
+      "response": 418,
+      "uplift": 398,
+      "overlap": 3141,
+      "delta": -20,
+      "delta_se": 52.38495
+    },
+    {
+      "percent": 42,
+      "k": 5369,
+      "response": 438,
+      "uplift": 398,
+      "overlap": 3236,
+      "delta": -40,
+      "delta_se": 52.53657
+    },
+    {
+      "percent": 43,
+      "k": 5497,
+      "response": 450,
+      "uplift": 418,
+      "overlap": 3339,
+      "delta": -32,
+      "delta_se": 52.76493
+    },
+    {
+      "percent": 44,
+      "k": 5625,
+      "response": 480,
+      "uplift": 430,
+      "overlap": 3443,
+      "delta": -50,
+      "delta_se": 52.80173
+    },
+    {
+      "percent": 45,
+      "k": 5753,
+      "response": 488,
+      "uplift": 450,
+      "overlap": 3562,
+      "delta": -38,
+      "delta_se": 52.80251
+    },
+    {
+      "percent": 46,
+      "k": 5881,
+      "response": 478,
+      "uplift": 466,
+      "overlap": 3697,
+      "delta": -12,
+      "delta_se": 52.46145
+    },
+    {
+      "percent": 47,
+      "k": 6008,
+      "response": 472,
+      "uplift": 476,
+      "overlap": 3816,
+      "delta": 4,
+      "delta_se": 52.00202
+    },
+    {
+      "percent": 48,
+      "k": 6136,
+      "response": 472,
+      "uplift": 480,
+      "overlap": 3955,
+      "delta": 8,
+      "delta_se": 51.84791
+    },
+    {
+      "percent": 49,
+      "k": 6264,
+      "response": 474,
+      "uplift": 482,
+      "overlap": 4096,
+      "delta": 8,
+      "delta_se": 51.46069
+    },
+    {
+      "percent": 50,
+      "k": 6392,
+      "response": 480,
+      "uplift": 484,
+      "overlap": 4229,
+      "delta": 4,
+      "delta_se": 51.38293
+    },
+    {
+      "percent": 51,
+      "k": 6520,
+      "response": 494,
+      "uplift": 478,
+      "overlap": 4339,
+      "delta": -16,
+      "delta_se": 51.2268
+    },
+    {
+      "percent": 52,
+      "k": 6648,
+      "response": 518,
+      "uplift": 482,
+      "overlap": 4454,
+      "delta": -36,
+      "delta_se": 51.22601
+    },
+    {
+      "percent": 53,
+      "k": 6776,
+      "response": 544,
+      "uplift": 498,
+      "overlap": 4579,
+      "delta": -46,
+      "delta_se": 51.18632
+    },
+    {
+      "percent": 54,
+      "k": 6903,
+      "response": 542,
+      "uplift": 516,
+      "overlap": 4717,
+      "delta": -26,
+      "delta_se": 50.79517
+    },
+    {
+      "percent": 55,
+      "k": 7031,
+      "response": 546,
+      "uplift": 512,
+      "overlap": 4857,
+      "delta": -34,
+      "delta_se": 51.03051
+    },
+    {
+      "percent": 56,
+      "k": 7159,
+      "response": 552,
+      "uplift": 516,
+      "overlap": 5002,
+      "delta": -36,
+      "delta_se": 50.5183
+    },
+    {
+      "percent": 57,
+      "k": 7287,
+      "response": 552,
+      "uplift": 526,
+      "overlap": 5155,
+      "delta": -26,
+      "delta_se": 50.16118
+    },
+    {
+      "percent": 58,
+      "k": 7415,
+      "response": 562,
+      "uplift": 538,
+      "overlap": 5304,
+      "delta": -24,
+      "delta_se": 49.64018
+    },
+    {
+      "percent": 59,
+      "k": 7543,
+      "response": 594,
+      "uplift": 538,
+      "overlap": 5465,
+      "delta": -56,
+      "delta_se": 49.0708
+    },
+    {
+      "percent": 60,
+      "k": 7670,
+      "response": 594,
+      "uplift": 552,
+      "overlap": 5625,
+      "delta": -42,
+      "delta_se": 48.45664
+    },
+    {
+      "percent": 61,
+      "k": 7798,
+      "response": 610,
+      "uplift": 558,
+      "overlap": 5768,
+      "delta": -52,
+      "delta_se": 47.91626
+    },
+    {
+      "percent": 62,
+      "k": 7926,
+      "response": 624,
+      "uplift": 556,
+      "overlap": 5927,
+      "delta": -68,
+      "delta_se": 47.91469
+    },
+    {
+      "percent": 63,
+      "k": 8054,
+      "response": 622,
+      "uplift": 574,
+      "overlap": 6097,
+      "delta": -48,
+      "delta_se": 47.15924
+    },
+    {
+      "percent": 64,
+      "k": 8182,
+      "response": 626,
+      "uplift": 588,
+      "overlap": 6269,
+      "delta": -38,
+      "delta_se": 46.17417
+    },
+    {
+      "percent": 65,
+      "k": 8310,
+      "response": 626,
+      "uplift": 606,
+      "overlap": 6422,
+      "delta": -20,
+      "delta_se": 45.95796
+    },
+    {
+      "percent": 66,
+      "k": 8437,
+      "response": 632,
+      "uplift": 618,
+      "overlap": 6607,
+      "delta": -14,
+      "delta_se": 45.30061
+    },
+    {
+      "percent": 67,
+      "k": 8565,
+      "response": 650,
+      "uplift": 634,
+      "overlap": 6795,
+      "delta": -16,
+      "delta_se": 44.54363
+    },
+    {
+      "percent": 68,
+      "k": 8693,
+      "response": 662,
+      "uplift": 656,
+      "overlap": 6966,
+      "delta": -6,
+      "delta_se": 43.59066
+    },
+    {
+      "percent": 69,
+      "k": 8821,
+      "response": 678,
+      "uplift": 666,
+      "overlap": 7136,
+      "delta": -12,
+      "delta_se": 42.80341
+    },
+    {
+      "percent": 70,
+      "k": 8949,
+      "response": 696,
+      "uplift": 678,
+      "overlap": 7305,
+      "delta": -18,
+      "delta_se": 41.90599
+    },
+    {
+      "percent": 71,
+      "k": 9077,
+      "response": 710,
+      "uplift": 682,
+      "overlap": 7481,
+      "delta": -28,
+      "delta_se": 41.08614
+    },
+    {
+      "percent": 72,
+      "k": 9204,
+      "response": 712,
+      "uplift": 680,
+      "overlap": 7668,
+      "delta": -32,
+      "delta_se": 40.39861
+    },
+    {
+      "percent": 73,
+      "k": 9332,
+      "response": 722,
+      "uplift": 674,
+      "overlap": 7851,
+      "delta": -48,
+      "delta_se": 39.89918
+    },
+    {
+      "percent": 74,
+      "k": 9460,
+      "response": 730,
+      "uplift": 686,
+      "overlap": 8007,
+      "delta": -44,
+      "delta_se": 39.39505
+    },
+    {
+      "percent": 75,
+      "k": 9588,
+      "response": 738,
+      "uplift": 692,
+      "overlap": 8156,
+      "delta": -46,
+      "delta_se": 38.52208
+    },
+    {
+      "percent": 76,
+      "k": 9716,
+      "response": 748,
+      "uplift": 702,
+      "overlap": 8339,
+      "delta": -46,
+      "delta_se": 37.68216
+    },
+    {
+      "percent": 77,
+      "k": 9844,
+      "response": 760,
+      "uplift": 710,
+      "overlap": 8530,
+      "delta": -50,
+      "delta_se": 36.82269
+    },
+    {
+      "percent": 78,
+      "k": 9972,
+      "response": 762,
+      "uplift": 720,
+      "overlap": 8721,
+      "delta": -42,
+      "delta_se": 36.05501
+    },
+    {
+      "percent": 79,
+      "k": 10099,
+      "response": 768,
+      "uplift": 726,
+      "overlap": 8905,
+      "delta": -42,
+      "delta_se": 35.26981
+    },
+    {
+      "percent": 80,
+      "k": 10227,
+      "response": 770,
+      "uplift": 740,
+      "overlap": 9099,
+      "delta": -30,
+      "delta_se": 34.4677
+    },
+    {
+      "percent": 81,
+      "k": 10355,
+      "response": 778,
+      "uplift": 754,
+      "overlap": 9283,
+      "delta": -24,
+      "delta_se": 33.34729
+    },
+    {
+      "percent": 82,
+      "k": 10483,
+      "response": 788,
+      "uplift": 756,
+      "overlap": 9484,
+      "delta": -32,
+      "delta_se": 32.12477
+    },
+    {
+      "percent": 83,
+      "k": 10611,
+      "response": 794,
+      "uplift": 766,
+      "overlap": 9685,
+      "delta": -28,
+      "delta_se": 30.85471
+    },
+    {
+      "percent": 84,
+      "k": 10739,
+      "response": 796,
+      "uplift": 788,
+      "overlap": 9869,
+      "delta": -8,
+      "delta_se": 29.80041
+    },
+    {
+      "percent": 85,
+      "k": 10866,
+      "response": 806,
+      "uplift": 792,
+      "overlap": 10077,
+      "delta": -14,
+      "delta_se": 28.35573
+    },
+    {
+      "percent": 86,
+      "k": 10994,
+      "response": 802,
+      "uplift": 802,
+      "overlap": 10267,
+      "delta": 0,
+      "delta_se": 27.13038
+    },
+    {
+      "percent": 87,
+      "k": 11122,
+      "response": 810,
+      "uplift": 810,
+      "overlap": 10461,
+      "delta": 0,
+      "delta_se": 26.07783
+    },
+    {
+      "percent": 88,
+      "k": 11250,
+      "response": 812,
+      "uplift": 816,
+      "overlap": 10649,
+      "delta": 4,
+      "delta_se": 24.82029
+    },
+    {
+      "percent": 89,
+      "k": 11378,
+      "response": 820,
+      "uplift": 822,
+      "overlap": 10854,
+      "delta": 2,
+      "delta_se": 23.41031
+    },
+    {
+      "percent": 90,
+      "k": 11506,
+      "response": 840,
+      "uplift": 832,
+      "overlap": 11032,
+      "delta": -8,
+      "delta_se": 22.97904
+    },
+    {
+      "percent": 91,
+      "k": 11633,
+      "response": 852,
+      "uplift": 846,
+      "overlap": 11213,
+      "delta": -6,
+      "delta_se": 22.0008
+    },
+    {
+      "percent": 92,
+      "k": 11761,
+      "response": 862,
+      "uplift": 862,
+      "overlap": 11395,
+      "delta": 0,
+      "delta_se": 19.18408
+    },
+    {
+      "percent": 93,
+      "k": 11889,
+      "response": 868,
+      "uplift": 876,
+      "overlap": 11571,
+      "delta": 8,
+      "delta_se": 17.8891
+    },
+    {
+      "percent": 94,
+      "k": 12017,
+      "response": 878,
+      "uplift": 872,
+      "overlap": 11736,
+      "delta": -6,
+      "delta_se": 15.87504
+    },
+    {
+      "percent": 95,
+      "k": 12145,
+      "response": 884,
+      "uplift": 886,
+      "overlap": 11903,
+      "delta": 2,
+      "delta_se": 15.10025
+    },
+    {
+      "percent": 96,
+      "k": 12273,
+      "response": 880,
+      "uplift": 890,
+      "overlap": 12085,
+      "delta": 10,
+      "delta_se": 14.00027
+    },
+    {
+      "percent": 97,
+      "k": 12400,
+      "response": 884,
+      "uplift": 902,
+      "overlap": 12250,
+      "delta": 18,
+      "delta_se": 12.48947
+    },
+    {
+      "percent": 98,
+      "k": 12528,
+      "response": 898,
+      "uplift": 896,
+      "overlap": 12420,
+      "delta": -2,
+      "delta_se": 9.59202
+    },
+    {
+      "percent": 99,
+      "k": 12656,
+      "response": 906,
+      "uplift": 904,
+      "overlap": 12590,
+      "delta": -2,
+      "delta_se": 8.24651
+    },
+    {
+      "percent": 100,
+      "k": 12784,
+      "response": 914,
+      "uplift": 914,
+      "overlap": 12784,
+      "delta": 0,
+      "delta_se": 0.0
+    }
+  ]
+}

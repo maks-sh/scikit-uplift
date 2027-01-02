@@ -1,0 +1,48 @@
+<figure class="known demo" id="synthetic-example" aria-labelledby="synthetic-title">
+ {% import 'chart.html' as chart with context %}
+ {{ chart.caption() }}
+ <div class="axis" aria-hidden="true"><span>+30</span><span>+20</span><span>+10</span><span>0</span></div>
+  <svg viewBox="0 0 600 240" preserveAspectRatio="none" role="img"
+       aria-label="{{ t('At 100 emails, uplift gives 25 extra visitors and response gives 5. Both peak at 30 for 200 emails and fall to 20 at 300.', '发送 100 封邮件时，按增量排序新增 25 位访客，按响应排序新增 5 位。发送 200 封时均达到峰值 30 位，发送 300 封时降至 20 位。') }}">
+   <path class="grid" d="M0 0H600M0 80H600M0 160H600M0 240H600M200 0V240M400 0V240M600 0V240"/>
+   <path class="axes" d="M0 0V240H600"/>
+   <path class="series uplift" d="{{ synthetic_paths.uplift }}"/>
+   <path class="series response" d="{{ synthetic_paths.response }}"/>
+   <path class="crosshair" d="M200 -8V240"/>
+  </svg>
+  <span class="marker response" style="left:33.333%;top:83.333%"></span>
+  <span class="marker uplift" style="left:33.333%;top:16.667%"></span>
+ </div>
+ <div class="range">
+  <input type="range" disabled id="quota" data-groups="{{ synthetic_groups|tojson }}" min="0" max="300" step="10" value="100" aria-labelledby="quota-label" aria-describedby="expected none-label no-email">
+  <div class="scale" aria-hidden="true"><span>0</span><span>100</span><span>200</span><span>300</span></div>
+  {{ chart.quota() }}
+ </div>
+ <table class="legend results" aria-labelledby="synthetic-title">
+  <thead>
+   <tr>
+    <td></td>
+    <th scope="col" id="none-label"><strong>{{ t('No email','不发邮件') }}</strong></th>
+    <th scope="col" class="response">
+     <strong>{{ t('Response model ranking','按响应模型排序') }}</strong>
+     <small>{{ t('Who’s most likely to visit if emailed?', '收到邮件后，谁最可能访问网站？') }}</small>
+    </th>
+    <th scope="col" class="uplift">
+     <strong>{{ t('Uplift model ranking','按增量模型排序') }}</strong>
+     <small>{{ t('Whose chance of visiting rises most?', '邮件让谁的访问概率提高最多？') }}</small>
+    </th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <th scope="row" id="expected">{{ t('Expected visitors','预计访客人数') }}</th>
+    <td id="no-email"><b id="base-total">{{ '%g'|format(base_visitors) }}</b></td>
+    {% for key in ['response', 'uplift'] %}
+    {% set increase = initial_gains[key] %}
+    <td class="{{ key }}"><b id="{{ key }}-total">{{ '%g'|format(base_visitors + increase) }}</b> <span>(<span id="{{ key }}-count">{{ '%+g'|format(increase) }}</span>)</span></td>
+    {% endfor %}
+   </tr>
+  </tbody>
+ </table>
+ <a class="how" href="#assumptions">{{ t('Where do the numbers come from?', '这些数字是怎么算出来的？') }} ↓</a>
+</figure>

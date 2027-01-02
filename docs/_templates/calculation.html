@@ -1,0 +1,54 @@
+<section class="known spread calculation" id="assumptions" aria-labelledby="why-ranking">
+ <div class="story">
+  <p class="context">{{ t('The calculation', '计算过程') }}</p>
+  <h2 id="why-ranking">{{ t('Why the rankings differ', '两种排序为何不同') }}</h2>
+  <p>{{ t('Each row represents 50 customers. Multiply each group’s size by its visit probability without email. The six groups add up to 110 expected visitors.', '每行代表 50 位顾客。把各组人数乘以不发邮件时的访问概率，再把六组相加，就得到 110 位预计访客。') }}</p>
+  <p><strong class="response">{{ t('Response', '响应模型') }}</strong>{{ t(' sorts by the Email column. The first group ranks highest at 67%, but 65% would visit anyway. Sending 50 emails adds just one visitor on average.', '按“发邮件”列排序。第一组排在首位，发邮件时预计有 67% 的人访问网站，但不发邮件也有 65%。给这 50 人发邮件，平均只新增 1 位访客。') }}</p>
+  <p><strong class="uplift">{{ t('Uplift', '增量模型') }}</strong>{{ t(' sorts by the Change column. The third group comes first because its visit probability rises from 6% to 38%. That adds 16 visitors per 50 emails.', '按“变化”列排序。第三组的访问概率从 6% 升至 38%，增幅最大，因此排在首位。给这 50 人发邮件，平均能新增 16 位访客。') }}</p>
+  <div class="reading-links">
+   <a href="#synthetic-example">{{ t('Back to the chart','返回图表') }} <span aria-hidden="true">↑</span></a>
+   <a href="{{ pathto('user_guide/introduction/comparison') }}">{{ t('Response vs. uplift','响应与增量') }} <span aria-hidden="true">→</span></a>
+  </div>
+ </div>
+ <div class="ledger">
+  <div class="allocation">
+   <label for="allocation-quota">{{ t('Emails sent','发送邮件数') }}</label>
+   <input type="range" id="allocation-quota" min="0" max="300" step="10" value="100" disabled>
+   <span><b id="allocation-count">100</b> / 300</span>
+  </div>
+  <table aria-labelledby="why-ranking" aria-describedby="breakdown-key">
+   <thead>
+    <tr>
+     <th colspan="3" scope="colgroup">{{ t('Chance of a visit','访问概率') }}</th>
+     <th colspan="2" scope="colgroup">{{ t('Extra visitors','新增访客') }}</th>
+    </tr>
+    <tr>
+     <th scope="col">{{ t('No email','不发邮件') }}</th>
+     <th scope="col">{{ t('Email','发邮件') }}</th>
+     <th scope="col">{{ t('Change','变化') }}</th>
+     <th scope="col" class="response">{{ t('Response','响应') }}</th>
+     <th scope="col" class="uplift">{{ t('Uplift','增量') }}</th>
+    </tr>
+   </thead>
+   <tbody>
+    {% for (a,b),response,uplift in breakdown %}
+    <tr>
+     <td>{{ a }}%</td><td>{{ b }}%</td><td>{{ '%+d'|format(b-a)|replace('-', '−') }} {{ t('pp','') }}</td>
+     {% for model,value in [('response',response),('uplift',uplift)] %}
+     <td class="{{ model }} contribution"{% if value is none %} data-empty{% endif %}>{{ '–' if value is none else '%+g'|format(value) }}</td>
+     {% endfor %}
+    </tr>
+    {% endfor %}
+   </tbody>
+   <tfoot>
+    <tr><th scope="row" colspan="3">{{ t('Total extra visitors','预计新增访客总数') }}</th>
+     {% for model in ['response','uplift'] %}
+      <td class="{{ model }}">{{ '%+g'|format(initial_gains[model]) }}</td>
+     {% endfor %}
+    </tr>
+   </tfoot>
+  </table>
+  <p class="aside" id="breakdown-key">{{ t('pp = percentage points. Multiply the number emailed in each group by the change in probability. A dash means no emails.', '变化以百分点为单位。各组收到邮件的人数乘以访问概率的变化，即为预计新增访客数。横线表示该组无人收到邮件。') }}</p>
+  <p class="takeaway">{{ t('Both curves peak at 200 emails. In the last two groups, sending an email makes a visit less likely.', '两条曲线都在发送 200 封邮件时达到峰值。继续发送就会选中那些收到邮件后访问概率反而降低的人。') }}</p>
+ </div>
+</section>

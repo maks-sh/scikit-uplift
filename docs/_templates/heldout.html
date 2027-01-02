@@ -1,0 +1,39 @@
+<section class="spread trial" id="trial" aria-labelledby="hillstrom-comparison">
+ <div class="story">
+  <p class="context">{{ t('Randomized experiment · 64,000 customers', '随机试验 · 64,000 位顾客') }}</p>
+  <h2 id="hillstrom-comparison">{{ t('The Hillstrom email experiment', 'Hillstrom 邮件试验') }}</h2>
+  <p>{{ t('Which ranking brings in more visitors in a real campaign? We tested both on 12,784 customers held out from the men’s merchandise email and no-email groups.', '在真实营销活动中，哪种排序能带来更多访客？我们从男装邮件组和不发邮件组中留出 12,784 位顾客，比较两种排序。') }}</p>
+  <p>{{ t('If we email the top 20%, each ranking selects 2,557 customers. Only 1,303 appear on both lists.', '如果给排名前 20% 的顾客发邮件，两种排序各选出 2,557 人，其中仅有 1,303 人同时出现在两份名单上。') }}</p>
+  <p><strong>{{ t('At 20%, neither ranking has a clear advantage.', '在覆盖率为 20% 时，两种排序都没有明显优势。') }}</strong> {{ t('Uplift yields an estimated six fewer visitors than response. The approximate 95% confidence interval for the difference spans −90 to +78 visitors.', '增量排序比响应排序估计少带来 6 位访客。差值的近似 95% 置信区间为 −90 至 +78 位访客。') }}</p>
+  <div class="reading-links">
+   <a href="{{ pathto('user_guide/metrics/index') }}#hillstrom-ranking">{{ t('See the calculation','查看计算过程') }} <span aria-hidden="true">→</span></a>
+   <a href="{{ pathto('tutorials/hillstrom-email-data-analysis') }}">{{ t('Explore the data','探索数据集') }} <span aria-hidden="true">→</span></a>
+   <a href="{{ pathto('tutorials/hillstrom-campaign') }}">{{ t('Plan a 10,000-email campaign','规划一万封邮件的营销活动') }} <span aria-hidden="true">→</span></a>
+  </div>
+ </div>
+ <figure class="demo" aria-labelledby="hillstrom-plot">
+  <figcaption id="hillstrom-plot">{{ t('Estimated extra visitors over two weeks','两周内预计新增的访客人数') }}</figcaption>
+  <p class="aside">{{ t('Compared with sending no email to anyone.', '与所有人都不收到邮件相比。') }}</p>
+  <div class="graph">
+   <div class="axis" aria-hidden="true"><span>1,000</span><span>750</span><span>500</span><span>250</span><span>0</span></div>
+   <svg viewBox="0 0 600 240" preserveAspectRatio="none" role="img"
+        aria-label="{{ t('The two estimates track each other closely. At 20% coverage the response ranking yields 224 extra visitors and the uplift ranking yields 218. Both reach 914 at full coverage.', '两条曲线走势接近。在覆盖率为 20% 时，响应排序估计新增 224 位访客，增量排序估计新增 218 位。全部发送时均为 914 位。') }}">
+    <path class="grid" d="M0 0H600M0 60H600M0 120H600M0 180H600M0 240H600M150 0V240M300 0V240M450 0V240M600 0V240"/>
+    <path class="axes" d="M0 0V240H600"/>
+    {% for kind in ['uplift','response'] %}
+    <polyline class="series {{ kind }}" points="{% for row in experiment.rows %}{{ 6*row.percent }},{{ '%.2f'|format(240-row[kind]*0.24) }} {% endfor %}"/>
+    {% endfor %}
+    <path class="crosshair" d="M120 0V240"/>
+   </svg>
+   <span class="cut" aria-hidden="true">20%</span>
+   <span class="marker response" style="left:20%;top:{{ 100 - point.response / 10 }}%"></span>
+   <span class="marker uplift same" style="left:20%;top:{{ 100 - point.uplift / 10 }}%"></span>
+  </div>
+  <div class="scale" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+  <p class="gain-caption">{{ t('Share of customers emailed', '收到邮件的顾客占比') }}</p>
+  <div class="legend">
+   <div class="response"><strong>{{ t('Response at 20%', '响应排序（20%）') }}</strong><span>+{{ point.response }}</span></div>
+   <div class="uplift"><strong>{{ t('Uplift at 20%', '增量排序（20%）') }}</strong><span>+{{ point.uplift }}</span></div>
+  </div>
+ </figure>
+</section>
