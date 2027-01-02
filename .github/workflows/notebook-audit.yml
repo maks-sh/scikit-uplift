@@ -1,4 +1,4 @@
-name: CatBoost CPU synthetic comparison
+name: Lenta reproducibility and fit time
 on:
   push:
     branches: ['audit/notebooks-d773597']
@@ -13,21 +13,26 @@ jobs:
       max-parallel: 8
       matrix:
         host: [ubuntu-24.04-arm, ubuntu-24.04]
+        family: [baseline, noise, sampling, short, single, leaf]
     env:
-      OMP_NUM_THREADS: '1'
-      OPENBLAS_NUM_THREADS: '1'
-      MKL_NUM_THREADS: '1'
+      FAMILY: ${{ matrix.family }}
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 1
-          sparse-checkout: synthetic.py
-          sparse-checkout-cone-mode: false
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11.14'
       - run: |
-          python -m pip install -q catboost==1.2.10 numpy==2.4.6
-          cd "$RUNNER_TEMP"
-          python -u "$GITHUB_WORKSPACE/synthetic.py"
+          python -m pip install -q . catboost==1.2.10 numpy==2.4.6 scikit-learn==1.9.1 pandas==3.1.2
+          python -u probe.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: ${{ matrix.family }}-${{ matrix.host }}
+          path: bench/*.json
+          retention-days: 5
