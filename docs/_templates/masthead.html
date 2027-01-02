@@ -1,0 +1,114 @@
+{% macro links(mobile=false) %}
+  {% set items = [('install','安装' if zh else 'Install'),
+      ('user_guide/index','用户指南' if zh else 'User Guide'),('api/index','API'),
+      ('tutorials','示例' if zh else 'Examples'),
+      ('hall_of_fame','项目荣誉榜' if zh else 'Hall of Fame'),
+      ('papers_in_practice','论文实践' if zh else 'Papers in Practice'),
+      ('contributing','贡献指南' if zh else 'Contributing'),
+      ('changelog','版本历史（英文）' if zh else 'Changelog')] %}
+  {% macro link(path,name) %}
+    <a href="{{ 'https://www.uplift-modeling.com/en/latest/changelog.html' if zh and path=='changelog' else pathto(path) }}"{% if pagename==path %} aria-current="page"{% elif pagename.startswith(path.split('/')[0] ~ '/') or (pagename=='migration' and path=='api/index') %} aria-current="location"{% endif %}>{{ name }}</a>
+  {% endmacro %}
+  {% if mobile %}
+    {% for path,name in items %}{{ link(path,name) }}{% endfor %}
+  {% else %}
+    {% for path,name in items[:5] %}{{ link(path,name) }}{% endfor %}
+    <details class="more drop">
+      <summary>{{ '更多' if zh else 'More' }}</summary>
+      <div>{% for path,name in items[4:] %}{{ link(path,name) }}{% endfor %}</div>
+    </details>
+  {% endif %}
+{% endmacro %}
+<header class="mast bd-header">
+ <div class="wrap">
+  <a class="identity" href="{{ pathto('index') }}">
+    {% include "brand-mark.html" %}
+    <span class="brand-copy">
+      <span class="brand-name">scikit-uplift</span>
+      <span class="descriptor">{{ '用 Python 做增量建模' if zh else 'Uplift modeling in Python' }}</span>
+    </span>
+  </a>
+  <nav class="site-links" aria-label="{{ _('Navigation menu') }}">{{ links() }}</nav>
+  <div class="utilities">
+   <a class="icon-link" href="{{ pathto('search') }}" aria-label="{{ '搜索' if zh else 'Search' }}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
+   </a>
+   <details class="editions drop">
+    <summary aria-label="{{ edition_version|e }} · {{ '版本与下载' if zh else 'Versions and downloads' }}">{{ edition_version|e }}</summary>
+    <div id="sklift-version-menu">
+      <a href="{{ pathto('index') }}" aria-current="true">{{ edition_version|e }}</a>
+      {% if edition_version != 'latest' %}<a href="/{{ edition }}/latest/">latest</a>{% endif %}
+    </div>
+   </details>
+   {% set language_label = '选择语言' if zh else 'Choose language' %}
+   <details class="languages drop">
+     <summary class="icon-link" aria-label="{{ language_label }}" title="{{ language_label }}">
+       <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round">
+         <path d="M2 5h12M8 2v3m4 0c-1 5-4 9-10 12m2.5-9a19 19 0 0 0 7 7M13 22l4.5-12L22 22m-7.5-4h6"/>
+       </svg>
+     </summary>
+     <nav aria-label="{{ language_label }}">
+       {% for option in language_options %}
+         {% if option.code == active_language %}
+           <span lang="{{ option.code }}" aria-current="true">
+             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 8 4 4 8-9"/></svg>
+             {{ option.label }}
+           </span>
+         {% else %}
+           <a class="lang-link" href="{{ option.url }}" hreflang="{{ option.code }}">
+             <span lang="{{ option.code }}">{{ option.label }}</span>
+             {% if option.fallback %}<small>{{ '首页' if zh else 'Homepage' }}</small>{% endif %}
+           </a>
+         {% endif %}
+       {% endfor %}
+     </nav>
+   </details>
+   {% set theme_label = '外观' if zh else 'Theme' %}
+   <details class="themes drop" hidden>
+     <summary class="icon-link" aria-label="{{ theme_label }}"></summary>
+     <div role="group" aria-label="{{ theme_label }}">
+       {% for mode, name in [('auto','跟随系统' if zh else 'Follow system'),
+                             ('light','浅色' if zh else 'Light'),
+                             ('dark','深色' if zh else 'Dark')] %}
+         <button type="button" value="{{ mode }}">
+           <svg viewBox="0 0 24 24" aria-hidden="true">
+             {% if mode == 'auto' %}
+               <rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M12 17.5V21M8 21h8"/>
+             {% elif mode == 'light' %}
+               <circle cx="12" cy="12" r="4"/><path d="M12 1V4 M12 20V23 M1 12H4 M20 12H23 M4 4L6 6 M18 18L20 20 M4 20L6 18 M18 6L20 4"/>
+             {% else %}
+               <path d="M20.9 14A9 9 0 0 1 10 3.1 9 9 0 1 0 20.9 14Z"/>
+             {% endif %}
+           </svg>
+           <span>{{ name }}</span>
+           <svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 8 4 4 8-9"/></svg>
+         </button>
+       {% endfor %}
+     </div>
+   </details>
+   {% set repo_label = '在 GitHub 上查看 scikit-uplift' if zh else 'View scikit-uplift on GitHub' %}
+   <a class="icon-link repo-link" href="https://github.com/maks-sh/scikit-uplift"
+      aria-label="{{ repo_label }}" title="{{ repo_label }}">
+     <i class="fa-brands fa-github" aria-hidden="true"></i>
+   </a>
+   <details class="mobile-links drop">
+     <summary class="icon-link" aria-label="{{ '打开菜单' if zh else 'Navigation' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22M2 12H22M2 19H22"/></svg></summary>
+     <nav aria-label="{{ _('Mobile navigation menu') }}">{{ links(true) }}</nav>
+   </details>
+  </div>
+ </div>
+</header>
+{% if not home and (sidebars or not remove_sidebar_secondary) %}
+ <div class="reader-tools">
+  {% if sidebars %}
+    <label class="reader-toggle" for="__primary" role="button" tabindex="0" aria-expanded="false">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>{{ '章节目录' if zh else 'Browse this section' }}
+    </label>
+  {% endif %}
+  {% if not remove_sidebar_secondary %}
+    <label class="page-toggle" for="__secondary" role="button" tabindex="0" aria-expanded="false">
+      <i class="fa-solid fa-list" aria-hidden="true"></i>{{ _('On this page') }}
+    </label>
+  {% endif %}
+ </div>
+{% endif %}

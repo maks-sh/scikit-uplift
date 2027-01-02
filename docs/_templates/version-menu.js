@@ -100,6 +100,28 @@ function menuData(config, origin, pathname = '', translatedPaths = new Set(), ha
 
 function render(document, data) {
     const chinese = data.currentLanguage === 'zh-cn';
+    // The PyData header already owns language selection and keyboard handling.
+    const panel = document.querySelector('.editions #sklift-version-menu');
+    if (panel) {
+        if (data.versions.length) {
+            panel.replaceChildren();
+            for (const {slug, href} of data.versions) {
+                const link = element('a', slug);
+                link.href = href;
+                if (slug === data.currentSlug) link.setAttribute('aria-current', 'true');
+                panel.append(link);
+            }
+        } else {
+            for (const link of panel.querySelectorAll('a[download]')) link.remove();
+        }
+        for (const {label, href} of data.downloads) {
+            const link = element('a', label);
+            link.href = href;
+            link.setAttribute('download', '');
+            panel.append(link);
+        }
+        return panel;
+    }
     function icon(kind) {
         function svgElement(tag, attributes) {
             const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
