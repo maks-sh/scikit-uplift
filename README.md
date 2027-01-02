@@ -37,6 +37,9 @@ python -m pip install scikit-uplift
 - [Compare uplift models on real retail data](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models.html).
   Use the X5 RetailHero SMS experiment to compare nine model variants on the same dataset.
   Also available in [Russian](https://www.uplift-modeling.com/en/latest/tutorials/retailhero-uplift-models-ru.html) and [Simplified Chinese](https://www.uplift-modeling.com/zh-cn/latest/tutorials/retailhero-uplift-models.html).
+- [Reproduce a result with Papers in
+  Practice](https://www.uplift-modeling.com/en/latest/papers_in_practice.html). Get feedback on your
+  experiment and author credit for your accepted notebook in the official documentation.
 - [See how others use scikit-uplift](https://www.uplift-modeling.com/en/latest/hall_of_fame.html).
   Explore research papers, courses, books and competition solutions.
   The second-place solution in the X5 RetailHero competition
@@ -303,6 +306,9 @@ If you have any questions, please contact us at <team@uplift-modeling.com>
 
 Explore the [reading list](https://www.uplift-modeling.com/en/latest/index.html#papers-and-materials)
 for research on uplift modeling, ranking metrics and treatment policies.
+
+[Contribute a Papers in Practice notebook](https://github.com/maks-sh/scikit-uplift/tree/dev/notebooks/papers_in_practice)
+to compare your results with a published finding.
 
 ---
 

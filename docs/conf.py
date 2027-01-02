@@ -414,6 +414,7 @@ CHINESE_PAGES = [
     'api/index',
     'migration',
     'contributing',
+    'papers_in_practice',
     'hall_of_fame',
     'user_guide/index',
     'user_guide/references',

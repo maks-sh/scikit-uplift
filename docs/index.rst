@@ -42,6 +42,8 @@ Why sklift
 * :doc:`Compare uplift models on real retail data <tutorials/retailhero-uplift-models>`.
   Use the X5 RetailHero SMS experiment to compare nine model variants on the same dataset.
   Also available in :doc:`Russian <tutorials/retailhero-uplift-models-ru>`.
+* :doc:`Reproduce a result with Papers in Practice <papers_in_practice>`. Get feedback on your
+  experiment and author credit for your accepted notebook in the official documentation.
 * :doc:`See how others use scikit-uplift <hall_of_fame>`.
   Explore research papers, courses, books and competition solutions.
   The second-place solution in the X5 RetailHero competition
@@ -162,6 +164,7 @@ If you have any questions, please contact us at team@uplift-modeling.com
    User Guide <user_guide/index>
    api/index
    tutorials
+   papers_in_practice
    contributing
    changelog
    hall_of_fame
@@ -173,6 +176,8 @@ Papers and materials
 #####################
 
 Browse the :doc:`User Guide references <user_guide/references>` to find research on uplift modeling and the chapters that use it.
+
+Reproduce a finding in :doc:`Papers in Practice <papers_in_practice>` and compare your results with the paper.
 
 ===============
 

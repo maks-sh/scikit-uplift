@@ -261,3 +261,9 @@ msgstr "用户指南"
 
 msgid ":doc:`See how others use scikit-uplift <hall_of_fame>`. Explore research papers, courses, books and competition solutions. The second-place solution in the X5 RetailHero competition used scikit-uplift’s ``ClassTransformation`` with XGBoost."
 msgstr ":doc:`看看其他人如何使用 scikit-uplift <hall_of_fame>`。浏览研究论文、课程、书籍和竞赛方案。X5 RetailHero 竞赛的亚军方案将 scikit-uplift 的 ``ClassTransformation`` 与 XGBoost 结合使用。"
+
+msgid "Reproduce a finding in :doc:`Papers in Practice <papers_in_practice>` and compare your results with the paper."
+msgstr "在 :doc:`论文实践 <papers_in_practice>` 中复现一项研究结果，并与原文对比。"
+
+msgid ":doc:`Reproduce a result with Papers in Practice <papers_in_practice>`. Get feedback on your experiment and author credit for your accepted notebook in the official documentation."
+msgstr ":doc:`通过论文实践复现研究结果 <papers_in_practice>`。获得实验反馈，笔记本获采纳后将署名收录在官方文档中。"

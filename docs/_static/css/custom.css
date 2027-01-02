@@ -205,3 +205,88 @@ html[lang="zh-CN"] .rst-content table.docutils :is(th, td) > p {
     outline: 2px solid #9bd8ff;
     outline-offset: 2px;
 }
+
+/* Papers in Practice */
+.pip-flow {
+    container-type: inline-size;
+    background: #10111b;
+    color: white;
+    margin-bottom: 1rem;
+}
+.rst-content .pip-flow > p {
+    background: #0062a2;
+    text-align: center;
+    font-size: clamp(19px, 4cqi, 30px);
+    line-height: 1.2;
+    font-weight: bold;
+    padding: .65em;
+    margin: 0;
+}
+.rst-content .pip-flow ol {
+    margin: 0 4%;
+    counter-reset: stage;
+}
+.rst-content .pip-flow ol li {
+    display: grid;
+    grid-template-columns: 2em 1fr 28%;
+    gap: 3%;
+    align-items: center;
+    margin: 0;
+    padding: 1em 0;
+    font-size: clamp(15px, 2.5cqi, 19px);
+    --ink: #dba5ff;
+    --pos: 0%;
+}
+.rst-content .pip-flow li + li { border-top: 1px solid #34394b; }
+.rst-content .pip-flow ol li:nth-child(2) { --ink: #84bfff; --pos: 33.333%; }
+.rst-content .pip-flow ol li:nth-child(3) { --ink: #43ed93; --pos: 66.667%; }
+.rst-content .pip-flow ol li:nth-child(4) { --ink: #ffa052; --pos: 100%; }
+.pip-flow li::before {
+    counter-increment: stage;
+    content: counter(stage);
+    border-radius: 50%;
+    background: var(--ink);
+    color: #10111b;
+    font-weight: bold;
+    text-align: center;
+    line-height: 2;
+}
+.rst-content .pip-flow li p {
+    margin: 0;
+    font-size: inherit;
+    line-height: 1.35;
+}
+.pip-flow strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1.32em;
+    margin-bottom: .15em;
+}
+.pip-flow li::after {
+    content: "";
+    aspect-ratio: 2;
+    background: url("../images/practice-flow.svg") center var(--pos) / 100% auto no-repeat;
+}
+@container (max-width: 470px) {
+    .rst-content .pip-flow ol li {
+        grid-template-columns: 2em 1fr;
+        row-gap: .5em;
+        align-items: start;
+    }
+    .pip-flow li::after { grid-column: 2; width: 136px; }
+}
+.rst-content .pip-actions p {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .75rem;
+    text-align: center;
+}
+.pip-actions a {
+    border: 1px solid #0062a2;
+    border-radius: 4px;
+    padding: .65rem;
+    color: #0062a2;
+    font-weight: bold;
+}
+.pip-actions a:first-child { background: #0062a2; color: white; }
+.pip-actions a:hover, .pip-actions a:focus-visible { text-decoration: underline; }
