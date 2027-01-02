@@ -23,9 +23,12 @@ pool = Pool(X[:n], y[:n])
 pool.quantize(border_count=254,random_seed=42)
 pool.save_quantization_borders('borders.txt')
 print('BORDERS',sha256(Path('borders.txt').read_bytes()).hexdigest())
-for name, kw in [('base',{}),('all',dict(border_count=255)),('small',dict(border_count=32)),('no',dict(bootstrap_type='No')),('time',dict(has_time=True)),('strong',dict(random_strength=1e6)),('zero',dict(random_strength=0)),('gumbel',dict(random_score_type='Gumbel')),('both',dict(bootstrap_type='No',has_time=True)),('fixed',dict(bootstrap_type='No',has_time=True,border_count=255)),('rand',dict(bootstrap_type='No',has_time=True,border_count=255,random_strength=1e6))]:
+for name,kw in [('base',{}),('no_back',dict(leaf_estimation_backtracking='No')),('one',dict(leaf_estimation_iterations=1)),('explicit',dict(leaf_estimation_iterations=10,leaf_estimation_backtracking='AnyImprovement')),('ten_no',dict(leaf_estimation_iterations=10,leaf_estimation_backtracking='No'))]:
     model=CatBoostClassifier(iterations=200,depth=6,learning_rate=.1,random_seed=42,thread_count=1,task_type="CPU",allow_writing_files=False,verbose=False,**kw)
     model.fit(X[:n],y[:n])
+    prob=model.predict_proba(X[n:],thread_count=1)[:,1]
+    params=model.get_all_params()
+    print("CHECK",platform.machine(),name,params['leaf_estimation_iterations'],params['leaf_estimation_backtracking'],sha256(np.argsort(-prob).tobytes()).hexdigest()[:16],prob.tolist())
     model.save_model('model.json',format='json')
     trees=json.loads(Path('model.json').read_text())['oblivious_trees']
     for i,t in enumerate(trees):
