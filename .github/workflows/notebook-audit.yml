@@ -1,4 +1,4 @@
-name: Cross-check Lenta scores and CatBoost trees on both architectures
+name: Compare Lenta model reproducibility
 on:
   push:
     branches: ['audit/notebooks-d773597']
@@ -12,12 +12,8 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        include:
-          - {host: ubuntu-24.04-arm, family: arm}
-          - {host: ubuntu-latest, family: baseline}
-          - {host: ubuntu-latest, family: 'pandas==2.3.3'}
-          - {host: ubuntu-latest, family: 'scikit-learn==1.8.0'}
-          - {host: ubuntu-latest, family: 'numpy==2.2.6'}
+        host: [ubuntu-24.04-arm, ubuntu-24.04]
+        family: [single, short, full]
     env:
       FAMILY: ${{ matrix.family }}
       OMP_NUM_THREADS: '2'
@@ -32,8 +28,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          args=()
-          if [[ "$FAMILY" == *==* ]]; then args+=("$FAMILY"); fi
-          python -m pip install -q . catboost==1.2.10 "${args[@]}"
-          if [[ "$FAMILY" == historical ]]; then git restore --source=v0.6.0 -- sklift; fi
+          python -m pip install -q . catboost==1.2.10 numpy==2.4.6 scikit-learn==1.9.1 pandas==3.1.2
           python -u probe.py
