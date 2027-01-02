@@ -473,6 +473,9 @@ def plot_uplift_by_percentile(y_true, uplift, treatment, strategy='overall',
     treatment mean minus the control mean across the full sample.
     This difference is independent of the ranking and bin settings.
 
+    Pandas inputs must share the same row index in the same order.
+    Other inputs are matched by position.
+
     Args:
         y_true (1d array-like): Finite real outcomes.
         uplift (array-like): One predicted score per sample, with shape
@@ -672,6 +675,11 @@ def plot_multi_treatment_qini(y_true, uplift, treatment, *, control, propensity,
                               outcome_predictions=None, outcome_labels=None, ax=None, **kwargs):
     """Plot estimated mean gain over control against total campaign spend.
 
+    Pandas inputs with one row per customer must share the same row
+    index in the same order. Other row inputs are matched by position.
+    A pandas Series of per-treatment costs is indexed by treatment label,
+    not customer.
+
     Args:
         y_true (1D array-like): Observed outcomes on held-out rows.
         uplift (2D array-like): Predicted effects relative to control.
@@ -716,6 +724,9 @@ def plot_policy_calibration(y_true, uplift, treatment, *, control, propensity,
     propensity scoring (IPS) estimate for the same customers. Both use the
     outcome's units. Points above the diagonal have a larger estimate than
     prediction.
+
+    Pandas inputs must share the same row index in the same order.
+    Other row inputs are matched by position.
 
     Args:
         y_true (1D array-like): Numeric outcomes on the holdout.

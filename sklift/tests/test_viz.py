@@ -407,6 +407,34 @@ def test_prediction_log_domain(treatment, control):
         plot_uplift_preds(treatment, control, log=True)
 
 
+@pytest.mark.parametrize("strategy, kind", [("overall", "line"), ("by_group", "bar")])
+def test_percentile_plot_row_alignment(strategy, kind):
+    ids = ["b", "a", "b", "c", "d", "a", "e", "f"]
+    y = pd.Series([1, 0, 0, 1, 1, 0, 1, 0], index=ids)
+    scores = pd.DataFrame({"score": np.arange(8, 0, -1)}, index=ids)
+    treatment = pd.Series([1, 0] * 4, index=ids)
+    options = dict(strategy=strategy, kind=kind, bins=2)
+    before = plt.get_fignums()
+    with pytest.raises(ValueError, match="indices"):
+        plot_uplift_by_percentile(y, scores, treatment.iloc[::-1], **options)
+    different_ids = scores.set_axis(range(8))
+    with pytest.raises(ValueError, match="indices"):
+        plot_uplift_by_percentile(y, different_ids, treatment.to_numpy(), **options)
+    assert plt.get_fignums() == before
+
+    def plotted_values(result):
+        if kind == "line":
+            return result.lines[2].get_ydata()
+        return [bar.get_height() for bar in result[0].patches]
+
+    expected = plot_uplift_by_percentile(
+        y.to_numpy(), scores.to_numpy(), treatment.to_numpy(), **options
+    )
+    for predictions in (scores, scores.to_numpy()):
+        actual = plot_uplift_by_percentile(y, predictions, treatment, **options)
+        assert_allclose(plotted_values(actual), plotted_values(expected))
+
+
 def test_plot_uplift_by_percentile():
     y_true, uplift, treatment = make_predictions()
 

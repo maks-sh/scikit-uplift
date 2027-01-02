@@ -170,6 +170,40 @@ def test_plot_matches_the_holdout_curve_on_supplied_axes(holdout):
         plt.close(fig)
 
 
+def test_multi_treatment_plot_row_alignment(holdout):
+    # Non-default and repeated labels still match when all row orders agree.
+    ids = ["customer b", "customer b", "customer a"]
+    uplift = holdout["uplift"].set_axis(ids)
+    holdout.update(
+        y_true=pd.Series(holdout["y_true"], index=ids),
+        uplift=uplift,
+        treatment=pd.Series(holdout["treatment"], index=ids),
+        propensity=pd.DataFrame(holdout["propensity"], index=ids),
+        costs=uplift + 1,
+        available=pd.DataFrame(True, index=ids, columns=uplift.columns),
+        outcome_predictions=pd.DataFrame(0., index=ids, columns=list("ABC")),
+    )
+    fig, (ax, positional_ax) = plt.subplots(ncols=2)
+    try:
+        for key in ("treatment", "propensity", "costs", "available", "outcome_predictions"):
+            misaligned = {**holdout, key: holdout[key].iloc[::-1]}
+            with pytest.raises(ValueError, match="indices"):
+                plot_multi_treatment_qini(**misaligned, ax=ax)
+            assert not ax.has_data()
+
+        plot_multi_treatment_qini(**holdout, ax=ax)
+        positional = {key: (value.to_numpy() if isinstance(value, (pd.Series, pd.DataFrame))
+                            and key != "propensity" else value)
+                      for key, value in holdout.items()}
+        plot_multi_treatment_qini(
+            **positional, treatment_labels=list(uplift), outcome_labels=list("ABC"),
+            ax=positional_ax,
+        )
+        np.testing.assert_allclose(ax.lines[0].get_data(), positional_ax.lines[0].get_data())
+    finally:
+        plt.close(fig)
+
+
 @pytest.mark.parametrize("changes", [
     {"budget": -1}, {"budget": np.nan}, {"budget": np.inf}, {"budget": [1]},
     {"costs": [-1, 1]}, {"costs": [1, np.nan]}, {"costs": [1, np.inf]}, {"costs": [1]},
