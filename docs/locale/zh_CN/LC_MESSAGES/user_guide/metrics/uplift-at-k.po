@@ -213,8 +213,53 @@ msgstr "在 100 位顾客中，29% 和 29.8% 都会选出 29 位。在 300 位�
 msgid "For the 100% point in the illustration, subtract the two full-group visit rates directly. ``uplift_at_k`` rejects both ``k=1.0`` and a count equal to the full sample size."
 msgstr "要计算图中覆盖率为 100% 的点，直接将两组全体顾客的访问率相减。``uplift_at_k`` 不接受 ``k=1.0``，也不接受等于样本总量的整数。"
 
-msgid "**What if scores tie at the cutoff?** ``uplift_at_k`` takes tied customers in reverse input order. Fix a random row order before checking outcomes and use it for every model. Keep each customer’s outcome, score and assignment together. See the :ref:`Hillstrom comparison <choosing-an-uplift-metric-worked-example>`."
-msgstr "**如果分界处有同分顾客怎么办？** ``uplift_at_k`` 按输入行的逆序选取同分顾客。查看结果前先固定一个随机行序，对所有模型使用相同的行序。每位顾客的结果、分数和分组必须保持对齐。参见 :ref:`Hillstrom 比较示例 <choosing-an-uplift-metric-worked-example>`。"
-
 msgid "Prepare the Hillstrom data and train a T-learner (scikit-uplift 0.9.0+)"
 msgstr "准备 Hillstrom 数据并训练 T-learner（scikit-uplift 0.9.0 及以上版本）"
+
+msgid "What if scores tie at the cutoff?"
+msgstr "分界处有同分顾客怎么办？"
+
+msgid "You have three places on the mailing list. Customers C and D share the last score. Which one gets the last place?"
+msgstr "邮件名单还需从四位顾客中选出三位。C 和 D 的分数相同，最后一个名额给谁？"
+
+msgid "1. One place left"
+msgstr "1. 还剩一个名额"
+
+msgid "With ``overall`` and ``k=3``, A and B qualify. C and D both score 0.1. A visit counts as 1."
+msgstr "设置 ``overall`` 和 ``k=3`` 时，A 和 B 入选。C 和 D 的分数都是 0.1。访问过网站记为 1。"
+
+msgid "A received the email and visited. B received no email. Neither B, C nor D visited."
+msgstr "A 收到邮件并访问了网站。B 没有收到邮件。B、C 和 D 都没有访问网站。"
+
+msgid "2. C takes the last place"
+msgstr "2. C 获得最后一个名额"
+
+msgid "C received the email. One of two treated customers visited, compared with zero of one in control."
+msgstr "C 收到了邮件。处理组两人中有一人访问，对照组一人未访问。"
+
+msgid "Selecting A, B and C gives 50 percentage points of uplift."
+msgstr "选中 A、B 和 C，增量为 50 个百分点。"
+
+msgid "3. D takes the last place"
+msgstr "3. D 获得最后一个名额"
+
+msgid "D was in control. A is now the only treated customer. Neither control customer visited."
+msgstr "D 属于对照组。此时只有 A 收到了邮件，对照组两人都没有访问。"
+
+msgid "Selecting A, B and D gives 100 percentage points of uplift."
+msgstr "选中 A、B 和 D，增量为 100 个百分点。"
+
+msgid "4. Average the two results"
+msgstr "4. 对两种结果取平均"
+
+msgid "Each choice is equally likely. Average the two differences in visit rates. Giving C and D half a row each would give 66.7 percentage points because the group sizes change."
+msgstr "两种选择的概率相同，应对两次访问率之差取平均。由于组内人数会变，给 C 和 D 各赋一半权重会得到 66.7 个百分点。"
+
+msgid "The average of 50 and 100 percentage points is 75 percentage points."
+msgstr "50 和 100 个百分点的平均值为 75 个百分点。"
+
+msgid "By default, ``tie_method=\"reverse_input\"`` picks the last tied row first. Swapping C and D changes the result. Use ``tie_method=\"average\"`` to average over all equally likely selections without shuffling rows."
+msgstr "默认的 ``tie_method=\"reverse_input\"`` 优先选择输入中靠后的同分行。交换 C 和 D 会改变结果。使用 ``tie_method=\"average\"`` 可对所有等概率的选择取平均，无需打乱行序。"
+
+msgid "With ``by_group``, each group has a fixed quota. If three customers tie for one place in a group, each contributes one third of their outcome to that group’s total. With either strategy, ``average`` raises ``ValueError`` if any possible selection leaves a group empty. Increase the budget in that case."
+msgstr "使用 ``by_group`` 时，每组的名额固定。如果组内三位同分顾客竞争一个名额，每人的结果按三分之一计入该组总和。两种策略下，只要有一种可能的选择会使某组为空，``average`` 就会抛出 ``ValueError``。此时请增加预算。"

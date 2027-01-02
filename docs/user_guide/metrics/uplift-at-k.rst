@@ -184,14 +184,88 @@ In large randomized experiments where everyone has the same chance of receiving 
      - 4 total
      - 4 per group
 
+.. _uplift-at-k-ties:
+
+What if scores tie at the cutoff?
+=================================
+
+You have three places on the mailing list. Customers C and D share the last score. Which one gets the last place?
+
+.. carousel::
+   :local:
+
+   .. _uplift-cutoff-1:
+
+   1. One place left
+   -----------------
+
+   With ``overall`` and ``k=3``, A and B qualify. C and D both score 0.1. A visit counts as 1.
+
+   .. image:: ../../_static/images/user_guide/metrics/cutoff_1.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: A received the email and visited. B received no email. Neither B, C nor D visited.
+
+   .. _uplift-cutoff-2:
+
+   2. C takes the last place
+   -------------------------
+
+   C received the email. One of two treated customers visited, compared with zero of one in control.
+
+   .. image:: ../../_static/images/user_guide/metrics/cutoff_2.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Selecting A, B and C gives 50 percentage points of uplift.
+
+   .. _uplift-cutoff-3:
+
+   3. D takes the last place
+   -------------------------
+
+   D was in control. A is now the only treated customer. Neither control customer visited.
+
+   .. image:: ../../_static/images/user_guide/metrics/cutoff_3.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: Selecting A, B and D gives 100 percentage points of uplift.
+
+   .. _uplift-cutoff-4:
+
+   4. Average the two results
+   --------------------------
+
+   Each choice is equally likely. Average the two differences in visit rates. Giving C and D half a row each would give 66.7 percentage points because the group sizes change.
+
+   .. image:: ../../_static/images/user_guide/metrics/cutoff_4.svg
+      :align: center
+      :width: 100%
+      :class: intro-art
+      :alt: The average of 50 and 100 percentage points is 75 percentage points.
+
+By default, ``tie_method="reverse_input"`` picks the last tied row first. Swapping C and D changes the result. Use ``tie_method="average"`` to average over all equally likely selections without shuffling rows.
+
+.. code-block:: python
+
+   from sklift.metrics import uplift_at_k
+
+   visits = [1, 0, 0, 0]
+   scores = [0.3, 0.2, 0.1, 0.1]
+   email = [1, 0, 1, 0]
+   print(uplift_at_k(visits, scores, email, "overall", k=3, tie_method="average"))
+   # 0.75
+
+With ``by_group``, each group has a fixed quota. If three customers tie for one place in a group, each contributes one third of their outcome to that group’s total. With either strategy, ``average`` raises ``ValueError`` if any possible selection leaves a group empty. Increase the budget in that case.
+
 .. _#limitations:
 
 Limitations
 ===========
 
 Compare models at the same cutoff and with the same strategy. Small groups make estimates unstable. In the example above, a single visit changes the control rate under **overall** by 100 percentage points. If either group is missing, the difference cannot be estimated.
-
-**What if scores tie at the cutoff?** ``uplift_at_k`` takes tied customers in reverse input order. Fix a random row order before checking outcomes and use it for every model. Keep each customer’s outcome, score and assignment together. See the :ref:`Hillstrom comparison <choosing-an-uplift-metric-worked-example>`.
 
 The :doc:`Hillstrom campaign tutorial </tutorials/hillstrom-campaign>` plans a new mailing for 10,000 of 50,000 eligible customers. Check which model leads at 20%, then compare the same models at 10%.
 

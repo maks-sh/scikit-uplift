@@ -1099,7 +1099,7 @@ def _priority_scalar(value):
     return _python_scalar(value)
 
 
-def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
+def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto', *, return_scores=False):
     """Validate before dropping row IDs and keep the historical tie order."""
     check_consistent_length(y_true, uplift, treatment)
     _check_indices(y_true, uplift, treatment)
@@ -1137,6 +1137,8 @@ def _ranked_outcomes(y_true, uplift, treatment, outcome_type='auto'):
     if outcome_type == 'binary' and not binary:
         raise ValueError("Binary y_true must contain only 0 and 1.")
     order = np.argsort(scores, kind='mergesort')[::-1]
+    if return_scores:
+        return y[order], groups[order], binary, scores[order]
     return y[order], groups[order], binary
 
 
@@ -1182,7 +1184,69 @@ def _difference(treated, control, binary, *, exact=False):
         raise ValueError("Uplift exceeds the floating-point range. Rescale y_true.") from exc
 
 
-def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
+def _cutoff_block(scores, size):
+    """Return the fixed prefix and end of the partially selected block."""
+    if size == len(scores) or scores[size - 1] != scores[size]:
+        return size, size
+    tied = scores == scores[size]
+    return int(np.argmax(tied)), len(scores) - int(np.argmax(tied[::-1]))
+
+
+def _mixed_mean(prefix, block, share):
+    """Weight the two means before rounding a potentially small contrast."""
+    if not len(prefix):
+        return _mean_outcome(block, False)
+    fixed = _mean_outcome(prefix, False)
+    if not len(block):
+        return fixed
+    return fixed + share * (_mean_outcome(block, False) - fixed)
+
+
+def _quota_mean(y, scores, size):
+    start, end = _cutoff_block(scores, size)
+    return _mixed_mean(y[:start], y[start:end], Fraction(size - start, size))
+
+
+def _boundary_shares(t, c, mt, mc, slots):
+    """Expected fraction of each selected arm coming from the tied block."""
+    lo, hi = max(0, slots - mc), min(slots, mt)
+    if t + lo == 0 or c + slots - hi == 0:
+        raise ValueError("Some tie resolutions leave a group empty. Try a larger k.")
+    if lo == hi:
+        return Fraction(lo, t + lo), Fraction(slots - lo, c + slots - lo)
+
+    # J ~ Hypergeom(mt + mc, mt, slots). Start at a mode and multiply
+    # adjacent probability ratios outwards to avoid enormous binomials.
+    mode = (slots + 1) * (mt + 1) // (mt + mc + 2)
+    j = np.arange(lo, hi + 1, dtype=np.longdouble)
+    left = j[:-1]
+    ratios = (mt - left) * (slots - left) / ((left + 1) * (mc - slots + left + 1))
+    weights = np.ones_like(j)
+    mid = mode - lo
+    with np.errstate(under='ignore'):
+        weights[:mid] = np.cumprod(1 / ratios[:mid][::-1])[::-1]
+        weights[mid + 1:] = np.cumprod(ratios[mid:])
+        weights /= weights.sum()
+
+        def share(counts, fixed):
+            value = np.sum(weights * (counts / (fixed + counts)))
+            return Fraction(*value.as_integer_ratio())
+
+        return share(j, t), share(slots - j, c)
+
+
+def _pooled_average(y, groups, scores, size):
+    start, end = _cutoff_block(scores, size)
+    above = groups[:start] == 1
+    tied = groups[start:end] == 1
+    t, mt = int(above.sum()), int(tied.sum())
+    wt, wc = _boundary_shares(t, start - t, mt, end - start - mt, int(size) - start)
+    treated = _mixed_mean(y[:start][above], y[start:end][tied], wt)
+    control = _mixed_mean(y[:start][~above], y[start:end][~tied], wc)
+    return _difference(treated, control, False)
+
+
+def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3, *, tie_method='reverse_input'):
     """Compute uplift@k for the customers with the highest predicted uplift.
 
     Subtract the mean control outcome from the mean treated outcome
@@ -1193,8 +1257,8 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
     Args:
         y_true (1D array-like): Finite real outcomes, including binary responses.
         uplift (array-like): Predicted scores of shape (n_samples,) or
-            (n_samples, 1). Higher scores come first, with ties in reverse
-            input order. Infinite scores are allowed. Missing scores are invalid.
+            (n_samples, 1). Higher scores come first, with ties resolved by
+            ``tie_method``. Infinite scores are allowed. Missing scores are invalid.
         treatment (1D array-like): Treatment (1) and control (0) labels.
             All pandas inputs must share the same row order and index.
         strategy (str): Select the top k rows from the pooled ranking
@@ -1207,13 +1271,21 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
             Otherwise round down the product of the stored fraction and
             the ranking size. Pass an integer for an exact budget.
 
+        tie_method (str): ``'reverse_input'`` (default) takes later rows
+            first among equal scores. ``'average'`` averages uplift over
+            uniform selections without replacement at the cutoff.
+            With ``'by_group'``, each group has its own fixed quota.
+            With ``'overall'``, the selected group sizes can vary.
+            See :ref:`uplift-at-k-ties`.
+
     Returns:
         float: Difference in outcome units. For binary outcomes with
-        ``'by_group'``, an empty fractional selection returns NaN.
+        ``'by_group'`` and ``'reverse_input'``, an empty fractional selection returns NaN.
 
     Raises:
         ValueError: If inputs are invalid or a selected group is empty,
-            except for the binary case described above.
+            except for the binary case described above. With ``'average'``,
+            every possible selection must contain both groups.
 
     .. versionchanged:: 0.1.0
         Added integer counts for ``k`` and the ``strategy`` parameter.
@@ -1239,7 +1311,13 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
     With ``"by_group"``, we take the top two from each group. One
     customer in each pair bought the product, so uplift is 0.
     """
-    y, groups, binary = _ranked_outcomes(y_true, uplift, treatment)
+    if not isinstance(tie_method, str) or tie_method not in ('reverse_input', 'average'):
+        raise ValueError("tie_method must be 'reverse_input' or 'average'.")
+    average = tie_method == 'average'
+    ranked = _ranked_outcomes(y_true, uplift, treatment, return_scores=average)
+    y, groups, binary = ranked[:3]
+    if average:
+        scores = ranked[3]
     if strategy not in ('overall', 'by_group'):
         raise ValueError("strategy must be 'overall' or 'by_group'.")
 
@@ -1251,21 +1329,30 @@ def uplift_at_k(y_true, uplift, treatment, strategy, k=0.3):
 
     if strategy == 'overall':
         size = _fractional_cutoff(n_samples, k) if k_type == 'f' else k
+        if average:
+            return _pooled_average(y, groups, scores, size)
         control = y[:size][groups[:size] == 0]
         treated = y[:size][groups[:size] == 1]
     else:
         control, treated = y[groups == 0], y[groups == 1]
         if k_type == 'f':
-            control = control[:_fractional_cutoff(len(control), k)]
-            treated = treated[:_fractional_cutoff(len(treated), k)]
-            if binary and (not len(control) or not len(treated)):
+            nc = _fractional_cutoff(len(control), k)
+            nt = _fractional_cutoff(len(treated), k)
+            if binary and not average and (not nc or not nt):
                 return np.nan
         else:
             for name, arm in [('control', control), ('treatment', treated)]:
                 if k > len(arm):
                     raise ValueError(f'k={k} exceeds the number of observations '
                                      f'in the {name} group: {len(arm)}')
-            control, treated = control[:k], treated[:k]
+            nc = nt = int(k)
+        if average and nc and nt:
+            return _difference(
+                _quota_mean(treated, scores[groups == 1], nt),
+                _quota_mean(control, scores[groups == 0], nc),
+                False,
+            )
+        control, treated = control[:nc], treated[:nt]
 
     if not len(control) or not len(treated):
         raise ValueError(f'With strategy={strategy} and k={k}, there are no observations '
