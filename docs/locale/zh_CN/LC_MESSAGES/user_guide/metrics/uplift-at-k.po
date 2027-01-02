@@ -235,7 +235,7 @@ msgid "2. C takes the last place"
 msgstr "2. C 获得最后一个名额"
 
 msgid "C received the email. One of two treated customers visited, compared with zero of one in control."
-msgstr "C 收到了邮件。处理组两人中有一人访问，对照组一人未访问。"
+msgstr "C 收到了邮件。干预组两人中有一人访问，对照组一人未访问。"
 
 msgid "Selecting A, B and C gives 50 percentage points of uplift."
 msgstr "选中 A、B 和 C，增量为 50 个百分点。"
