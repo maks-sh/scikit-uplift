@@ -1,5 +1,5 @@
 {
-  "sha256": "154b48a157f5db89ad9962bf0ba1caf968b2cf098ea2ffaf347e7fbd3fe37e95",
+  "sha256": "9e38f3183b0c2095e1bdc4978e198ea018a4a6192b6a26116624f11b6d830db1",
   "markdown": {
     "0": "# Hillstrom 邮件实验中，哪些顾客更可能因为邮件而访问网站？",
     "1": "## 加载数据\n\n参与实验的 64,000 名顾客在此前 12 个月内都买过商品。他们被随机分到人数大致相等的三组。一组收到介绍男士商品的邮件，一组收到介绍女士商品的邮件，另一组不收邮件。\n\n用 `fetch_hillstrom()` 读取数据。参数和返回值见 [fetch_hillstrom API 文档（英文）](https://www.uplift-modeling.com/en/latest/api/datasets/fetch_hillstrom.html)。",
