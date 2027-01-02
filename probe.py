@@ -1,28 +1,58 @@
-import json,os,hashlib,platform
+"""Run from the repository root with FAMILY=pipeline or FAMILY=lenta."""
+import hashlib
+import json
+import os
+import platform
+from pathlib import Path
+
 import numpy as np
-from sklift.metrics import uplift_at_k,qini_auc_score,uplift_auc_score
-def h(x):return hashlib.sha256(np.asarray(x).tobytes()).hexdigest()[:16]
-if os.environ['FAMILY']=='pipeline':
- for c in [c for c in json.load(open('notebooks/pipeline_usage_EN.ipynb'))['cells'] if c['cell_type']=='code'][1:]:
-  exec(''.join(l for l in c['source'] if not l.startswith('%')))
- print('TRACE',platform.machine(),'pipeline',h(uplift_predictions),h(np.argsort(uplift_predictions,kind='stable')),uplift_30)
- raise SystemExit
-a=[c for c in json.load(open('notebooks/uplift_metrics_tutorial.ipynb'))['cells'] if c['cell_type']=='code']
-def cell(i):exec(''.join(a[i-1]['source']),globals())
-for i in (2,6,7,8,9):cell(i)
-def report(name,p):
- r=np.argsort(p,kind='stable')[::-1]
- t=(y_val,p,trmnt_val)
- print('TRACE',platform.machine(),name,h(p),h(r),h(np.sort(r[:len(r)//10])),*[round(uplift_at_k(*t,strategy=s,k=.1)*100,4) for s in ('overall','by_group')],round(qini_auc_score(*t),6),round(uplift_auc_score(*t),6),flush=True)
-for depth in (4,6):
- ct_model=ClassTransformation(CatBoostClassifier(random_state=42,verbose=False,thread_count=1,iterations=100,depth=depth,learning_rate=.1,bootstrap_type='No',random_strength=0))
- cell(10)
- cell(11)
- report('cat'+str(depth),uplift_ct)
-from sklearn.ensemble import RandomForestClassifier
+import pandas as pd
 from xgboost import XGBClassifier
-for name,model in [('forest',RandomForestClassifier(n_estimators=50,max_depth=6,random_state=42,n_jobs=1)),('xgb',XGBClassifier(n_estimators=100,max_depth=4,random_state=42,n_jobs=1))]:
- train=pd.get_dummies(X_train,columns=['gender'],dtype=int)
- val=pd.get_dummies(X_val,columns=['gender'],dtype=int).reindex(columns=train.columns,fill_value=0)
- ct=ClassTransformation(model).fit(train,y_train,trmnt_train)
- report(name,ct.predict(val))
+
+from sklift.metrics import qini_auc_score, uplift_at_k, uplift_auc_score
+from sklift.models import ClassTransformation
+
+
+def digest(values):
+    return hashlib.sha256(np.asarray(values).tobytes()).hexdigest()[:16]
+
+
+def notebook(name, selected):
+    # Only run the reviewed notebook cells from this checkout.
+    data = json.loads(Path('notebooks', name + '.ipynb').read_text())
+    cells = [c for c in data['cells'] if c['cell_type'] == 'code']
+    scope = {}
+    for i in selected:
+        source = ''.join(line for line in cells[i - 1]['source'] if not line.startswith('%'))
+        exec(source, scope)
+    return scope
+
+
+def verify(scores, expected):
+    hashes = digest(scores), digest(np.argsort(scores, kind='stable'))
+    print('TRACE', platform.machine(), *hashes, flush=True)
+    if hashes != expected:
+        raise AssertionError((hashes, expected))
+
+
+if os.environ['FAMILY'] == 'pipeline':
+    data = notebook('pipeline_usage_EN', range(2, 8))
+    verify(data['uplift_predictions'], ('45f5c79864864a89', '9fa7dec371889a2a'))
+elif os.environ['FAMILY'] == 'lenta':
+    data = notebook('uplift_metrics_tutorial', [2, 6, 7, 8])
+    train = pd.get_dummies(data['X_train'], columns=['gender'], dtype=int)
+    val = pd.get_dummies(data['X_val'], columns=['gender'], dtype=int)
+    val = val.reindex(columns=train.columns, fill_value=0)
+    estimator = XGBClassifier(n_estimators=100, max_depth=4, random_state=42, n_jobs=1)
+    model = ClassTransformation(estimator).fit(train, data['y_train'], data['trmnt_train'])
+    scores = model.predict(val)
+    args = data['y_val'], scores, data['trmnt_val']
+    print('TRACE', platform.machine(), digest(np.argsort(scores, kind='stable')[::-1]),
+          uplift_at_k(*args, strategy='overall', k=.1),
+          uplift_at_k(*args, strategy='by_group', k=.1),
+          qini_auc_score(*args), uplift_auc_score(*args), flush=True)
+    if (digest(scores), digest(np.argsort(scores, kind='stable')[::-1])) != (
+            '609b7162b5ec8e93', '781fd5be92c62dfb'):
+        raise AssertionError('Lenta predictions or descending rank changed')
+else:
+    raise ValueError('Expected FAMILY=pipeline or FAMILY=lenta')
