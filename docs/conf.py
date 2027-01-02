@@ -753,7 +753,8 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'Readme.rst', 'AGENTS.md
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 #
-html_theme = 'sphinx_rtd_theme'
+html_theme = 'pydata_sphinx_theme'
+extensions.append('docs._ext.presentation')
 html_baseurl = os.environ.get('READTHEDOCS_CANONICAL_URL', '')
 if html_baseurl:
     # A hosted 404 can be served at any URL. Local HTML uses relative links.
@@ -763,32 +764,35 @@ if html_baseurl:
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
-html_css_files = [
-    'css/custom.css',
-]
+html_css_files = ['study.css', 'home.css']
 if dev_docs:
     html_copy_source = False
     html_css_files.append('css/dev-notice.css')
-html_js_files = [
-    'https://buttons.github.io/buttons.js',
-    ('js/external-links.js', {'defer': 'defer'}),
-    ('js/version-menu.js', {'defer': 'defer'}),
-]
-html_logo = "./_static/sklift-logo.png"
-
-# Removing the view source link
+html_js_files = [(name, {'defer': 'defer'}) for name in
+                 ('js/external-links.js', 'js/version-menu.js', 'study.js', 'home.js')]
 html_show_sourcelink = False
-
-html_theme_options = {
-    'navigation_depth': 3,
+html_context = {
+    'default_mode': 'auto',
+    'edition_version': (os.environ.get('READTHEDOCS_VERSION')
+                        or urlsplit(html_baseurl).path.rstrip('/').split('/')[-1] or 'latest'),
 }
+html_theme_options = dict(
+    navigation_depth=4, navbar_start=[], navbar_center=[], navbar_end=[],
+    navbar_persistent=[], primary_sidebar_end=[], footer_start=['copyright'],
+    footer_end=[], secondary_sidebar_items=['guide-toc'],
+    article_header_start=['reader-breadcrumbs'],
+    search_bar_text='搜索文档' if os.environ.get('READTHEDOCS_LANGUAGE') == 'zh-cn' else 'Search the docs',
+)
+html_sidebars = {'index': [], 'tutorials': [], 'user_guide/index': [],
+                 'api/index': [], 'papers_in_practice': [], '**': ['sidebar-nav-bs']}
 
 if (
     not dev_docs
     and os.environ.get('READTHEDOCS_PROJECT') in ('scikit-uplift', 'scikit-uplift-zh-cn')
     and os.environ.get('READTHEDOCS_VERSION_TYPE') in ('branch', 'tag')
 ):
-    html_theme_options['analytics_id'] = 'G-FGKE2YFGYT'
+    html_theme_options['analytics'] = {'google_analytics_id': 'G-FGKE2YFGYT'}
+    html_context['theme_analytics_id'] = 'G-FGKE2YFGYT'
     html_js_files.append(('js/notebook-links.js', {'defer': 'defer'}))
 
 trim_footnote_reference_space = True

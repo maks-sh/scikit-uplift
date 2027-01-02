@@ -80,11 +80,16 @@ def check_shap_sidebar(site):
         site / "tutorials/uplift-model-shap-values-ru.html": "SHAP values for uplift models in Python (Russian)",
     }
     for page in (site / "tutorials.html", *labels):
-        sidebar = read_html(page).select_one(".wy-menu-vertical")
+        catalog = page == site / "tutorials.html"
+        sidebar = read_html(page).select_one(".example-index" if catalog else ".bd-docs-nav")
         for target, label in labels.items():
             href = "#" if target == page else Path(os.path.relpath(target, page.parent)).as_posix()
             link = sidebar.find("a", href=href)
-            assert link and link.get_text(strip=True) == label, (page, href)
+            assert link, (page, href)
+            if catalog and target.stem.endswith("-ru"):
+                assert link.get("lang") == "ru" and link["aria-label"] == label
+            else:
+                assert link.get_text(strip=True) == (label.removesuffix(" (English)") if catalog else label), (page, href)
 
 
 def check_dataset_examples(site):

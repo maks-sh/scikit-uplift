@@ -1,5 +1,6 @@
 sphinx==5.1.1
-sphinx-rtd-theme==1.0.0
+pydata-sphinx-theme==0.14.4
+accessible-pygments
 sphinx-notfound-page==1.1.0
 myst-parser
 sphinxcontrib-bibtex
