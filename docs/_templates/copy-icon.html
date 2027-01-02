@@ -1,0 +1,70 @@
+<style>
+ .landing .pip-install .copy-icon {
+   display:grid;
+   place-items:center;
+   position:relative;
+   padding:0;
+   flex:0 0 2.75rem;
+   height:2.75rem;
+   border:0;
+   border-radius:4px;
+ }
+ .copy-icon svg {
+   width:1.2rem;
+   height:1.2rem;
+   fill:none;
+   stroke:currentColor;
+   stroke-width:1.8;
+   stroke-linecap:round;
+   stroke-linejoin:round;
+ }
+ .copy-icon:not([data-copied]) .check, .copy-icon[data-copied] .sheets { display:none; }
+ .landing .pip-install .copy-icon[data-copied] { color:var(--teal); }
+ .copy-icon[data-copied] + [role=status] { clip-path:inset(50%); }
+ .copy-icon:not([data-copied],[data-dismissed]):is(:hover,:focus-visible)::after {
+   content:attr(aria-label);
+   position:absolute;
+   bottom:100%;
+   right:0;
+   white-space:nowrap;
+   font-size:.8rem;
+   font-weight:500;
+   padding:.4rem .55rem;
+   color:var(--paper);
+   background:var(--ink);
+   border-radius:4px;
+ }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Keep the existing copy handler, localized label, live region and manual fallback.
+  const button = document.querySelector('.intro .pip-install button');
+  if (!button) return;
+  const status = button.parentElement.querySelector('[role="status"]');
+  if (!status) return;
+  const copied = document.querySelector('script[src*="/copy-install.js"]')?.dataset.copied || 'Copied.';
+  button.classList.add('copy-icon');
+  button.innerHTML = `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+    <g class="sheets">
+      <rect x="8.5" y="8.5" width="12.5" height="13" rx="2"/>
+      <path d="M5 15.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2V5"/>
+    </g>
+    <path class="check" d="m4 12 5 5L20 6" stroke-width="2.4"/>
+  </svg>`;
+  const dismiss = () => button.setAttribute('data-dismissed','');
+  const reset = () => button.removeAttribute('data-dismissed');
+  button.addEventListener('click', dismiss);
+  button.addEventListener('pointerenter', reset);
+  button.addEventListener('focus', reset);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') dismiss();
+  });
+  let timer;
+  new MutationObserver(() => {
+    clearTimeout(timer);
+    const success = status.textContent === copied;
+    button.toggleAttribute('data-copied', success);
+    if (success) timer = setTimeout(() => { status.textContent = ''; }, 1800);
+  }).observe(status, {childList:true});
+});
+</script>

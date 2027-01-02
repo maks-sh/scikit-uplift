@@ -1,0 +1,17 @@
+{% if guide_headings %}
+  {% set headings %}
+    <ul class="visible nav section-nav flex-column">
+    {% for anchor, heading in guide_headings %}
+      <li class="toc-h2 nav-item toc-entry"><a class="nav-link" href="#{{ anchor|e }}">{{ heading|e }}</a></li>
+    {% endfor %}
+    </ul>
+  {% endset %}
+{% else %}
+  {% set headings = reader_headings if reader_headings is defined else generate_toc_html() %}
+{% endif %}
+{% if headings %}
+ <div class="page-toc tocsection onthispage" id="on-this-page">
+  <i class="fa-solid fa-list" aria-hidden="true"></i> {{ _('On this page') }}
+ </div>
+ <nav class="bd-toc-nav page-toc" aria-labelledby="on-this-page">{{ headings }}</nav>
+{% endif %}

@@ -1,0 +1,14 @@
+{% if parents %}
+<nav aria-label="{{ _('Breadcrumb') }}">
+  <ul class="bd-breadcrumbs">
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="{{ pathto(root_doc) }}" class="nav-link" aria-label="{{ _('Home') }}">
+        <i class="fa-solid fa-home" aria-hidden="true"></i>
+      </a>
+    </li>
+    {% for parent in parents if parent.link %}
+      <li class="breadcrumb-item"><a class="nav-link" href="{{ parent.link|e }}">{{ parent.title }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
