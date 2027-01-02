@@ -702,6 +702,40 @@ def test_t_ddr_widens_large_predictions_before_subtraction(method, dtype):
     np.testing.assert_array_equal(model.predict(X[:1]), [[2 * limit]])
 
 
+class LookupRegressor(LinearRegression):
+    def fit(self, X, y):
+        self.values_ = dict(zip(map(tuple, X), y))
+        return self
+
+    def predict(self, X):
+        return np.asarray([self.values_[tuple(row)] for row in X])
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+@pytest.mark.parametrize("sign", [-1, 1])
+@pytest.mark.parametrize("n_arms", [2, 3])
+def test_finite_outcome_predictions_can_overflow_uplift(learner, sign, n_arms):
+    X = np.zeros((n_arms, 1))
+    y = sign * np.array([-1e308, 1e308, 0])[:n_arms]
+    model = learner(LookupRegressor()).fit(X, y, np.arange(n_arms))
+    np.testing.assert_array_equal(model.predict_outcomes(X[:1]), y[None, :])
+    with np.errstate(over="raise"), pytest.raises(ValueError, match="Effect predictions.*finite"):
+        model.predict(X[:1])
+
+
+@pytest.mark.parametrize("learner", LEARNERS)
+@pytest.mark.parametrize("sign", [-1, 1])
+@pytest.mark.parametrize("n_arms", [2, 3])
+def test_finite_uplift_retains_float64_boundary(learner, sign, n_arms):
+    X = np.zeros((n_arms, 1))
+    limit = np.finfo(float).max
+    y = sign * np.array([-limit / 2, limit / 2, 0])[:n_arms]
+    model = learner(LookupRegressor()).fit(X, y, np.arange(n_arms))
+    np.testing.assert_array_equal(model.predict_outcomes(X[:1]), y[None, :])
+    expected = np.array([[sign * limit, sign * limit / 2]])[:, :n_arms - 1]
+    np.testing.assert_array_equal(model.predict(X[:1]), expected)
+
+
 @pytest.mark.parametrize("method, first", [("ddr_control", 0), ("ddr_treatment", 1)])
 def test_t_ddr_design_and_fit_options(sample, method, first):
     class CaptureRidge(Ridge):
