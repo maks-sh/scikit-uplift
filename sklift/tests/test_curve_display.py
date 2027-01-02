@@ -221,15 +221,18 @@ def test_qini_plot_propagates_validation_errors(ax):
 
 
 @pytest.mark.parametrize("plot", [plot_qini_curve, plot_uplift_curve])
-def test_binary_curve_plot_row_alignment(ax, plot):
-    y = pd.Series([1, 0, 0, 1])
-    scores = pd.DataFrame({"score": [4, 3, 2, 1]})
-    t = pd.Series([1, 0, 1, 0])
+@pytest.mark.parametrize("strategy", ["overall", "by_group"])
+def test_binary_curve_plot_row_alignment(ax, plot, strategy):
+    # Duplicate customer labels are valid if the order of rows agrees.
+    ids = ["second", "first", "second", "third"]
+    y = pd.Series([1, 0, 0, 1], index=ids)
+    scores = pd.DataFrame({"score": [4, 3, 2, 1]}, index=ids)
+    t = pd.Series([1, 0, 1, 0], index=ids)
     with pytest.raises(ValueError, match="indices"):
-        plot(y, scores, t.iloc[::-1], ax=ax)
+        plot(y, scores, t.iloc[::-1], ax=ax, strategy=strategy)
     with pytest.raises(ValueError, match="indices"):
-        plot(y, scores.iloc[::-1], t.to_numpy(), ax=ax, perfect=False)
+        plot(y, scores.iloc[::-1], t.to_numpy(), ax=ax, strategy=strategy, perfect=False)
     assert not ax.lines
-    display = plot(y, scores, t, ax=ax)
-    positional = plot(y.to_numpy(), scores.to_numpy(), t.to_numpy(), ax=ax)
+    display = plot(y, scores, t, ax=ax, strategy=strategy)
+    positional = plot(y.to_numpy(), scores.to_numpy(), t.to_numpy(), ax=ax, strategy=strategy)
     np.testing.assert_array_equal(display.y_actual, positional.y_actual)
