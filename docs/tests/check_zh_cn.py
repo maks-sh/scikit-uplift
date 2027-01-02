@@ -185,8 +185,10 @@ def check_templates(sites):
         for path in folder.rglob("*.html"):
             filename = path.relative_to(folder).as_posix()
             html = read_html(path)
-            noindex = html.select('head meta[name="robots"][content*="noindex"]')
-            assert bool(noindex) == (filename == "404.html"), (locale, filename)
+            robots = html.select('head meta[name="robots" i], head meta[name="googlebot" i]')
+            directives = [(tag["name"].lower(), tag.get("content")) for tag in robots]
+            expected = [("robots", "noindex,follow")] if filename in {"404.html", "search.html"} else []
+            assert directives == expected, (locale, filename, directives)
             author, = html.select('footer [role="contentinfo"] a[href="https://uk.linkedin.com/in/maks-sh"]')
             assert author.get_text(strip=True) == "Maksim Shevchenko", (locale, filename)
             if filename == "user_guide/models/r_learner.html":

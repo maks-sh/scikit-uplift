@@ -9,6 +9,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: quick_start.rst:6
+msgid "Train an S-learner with scikit-uplift, predict treatment effects on a validation set and compare uplift models with Qini curves."
+msgstr "用 scikit-uplift 训练 S-learner，在验证集上预测干预效应，并用 Qini 曲线比较增量模型。"
+
 #: quick_start.rst:3
 msgid "Quick Start"
 msgstr "快速上手"

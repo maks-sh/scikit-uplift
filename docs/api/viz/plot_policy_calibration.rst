@@ -2,6 +2,11 @@
 `sklift.viz <./>`_.plot_policy_calibration
 ******************************************
 
+.. title:: Plot an uplift calibration curve in Python — plot_policy_calibration
+
+.. meta::
+   :description: Plot predicted and estimated uplift for each treatment on a randomized test set. Use the diagonal to spot overestimation and underestimation.
+
 .. autofunction:: sklift.viz.base.plot_policy_calibration
 
 See the :ref:`worked example <uplift-calibration-plot>` and
